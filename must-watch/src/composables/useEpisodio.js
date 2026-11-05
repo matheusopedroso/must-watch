@@ -10,6 +10,7 @@ import { useRoute } from 'vue-router'
 import { detalhesEpisodio, resumoSerie } from '@/services/tmdb/series'
 import { ondeAssistir } from '@/services/tmdb/descoberta'
 import { chaveDoEpisodio } from '@/utils/episodio'
+import { tipoDoErro } from '@/utils/erroCarregar'
 
 export function useEpisodio({ aoCarregar = async () => {} } = {}) {
   const route = useRoute()
@@ -41,7 +42,7 @@ export function useEpisodio({ aoCarregar = async () => {} } = {}) {
     provedoresSerie.value = null
     erro.value = false
     if (!id || !temp || !ep) {
-      erro.value = true
+      erro.value = 'nao-existe'
       return
     }
     try {
@@ -55,12 +56,14 @@ export function useEpisodio({ aoCarregar = async () => {} } = {}) {
       serie.value = dadosSerie
       provedoresSerie.value = provedores
       await aoCarregar(dadosEpisodio)
-    } catch {
-      erro.value = true
+    } catch (e) {
+      if (aindaE(id, temp, ep)) erro.value = tipoDoErro(e)
     }
   }
 
   watch([serieId, temporada, numero], carregar, { immediate: true })
+  // o "Tentar de novo" do aviso de erro (components/ErroCarregar.vue)
+  const tentarDeNovo = () => carregar([serieId.value, temporada.value, numero.value])
 
-  return { serieId, temporada, numero, serieChave, chaveEpisodio, episodio, serie, provedoresSerie, erro, midiaSerie }
+  return { serieId, temporada, numero, serieChave, chaveEpisodio, episodio, serie, provedoresSerie, erro, midiaSerie, tentarDeNovo }
 }

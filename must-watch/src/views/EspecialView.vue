@@ -14,7 +14,7 @@
  */
 import { onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import EstadoVazio from '@/components/EstadoVazio.vue'
+import ErroCarregar from '@/components/ErroCarregar.vue'
 import PaginaEspecial from '@/components/especial/PaginaEspecial.vue'
 import EmBreveEspecial from '@/components/especial/EmBreveEspecial.vue'
 import { carregarEspecial } from '@/repositorios/especiais'
@@ -23,6 +23,8 @@ import { acabouDeAbrir, emBreveDoEspecial, estaNoAr, fundoDoEspecial } from '@/u
 import { useTemaStore } from '@/stores/tema'
 import { definirSeo, seoNaoEncontrado } from '@/utils/seo'
 import { imagemCompleta } from '@/utils/textosSeo'
+import { tipoDoErro } from '@/utils/erroCarregar'
+import { voltarOu } from '@/utils/navegacao'
 
 const route = useRoute()
 const router = useRouter()
@@ -68,11 +70,11 @@ async function abrir(slug, { forcar = false, tentativa = 0 } = {}) {
       emBreve.value = breve
       definirSeo({ titulo: `${breve.titulo} (em breve) | Must Watch`, descricao: breve.subtitulo || `${breve.titulo}: em breve no Must Watch.`, imagem: imagemCompleta(breve.fundo, 'w1280'), robots: 'noindex,follow' })
     } else {
-      erro.value = { titulo: 'Página não encontrada', texto: 'Ela pode ter saído do ar.' }
+      erro.value = 'nao-existe'
       seoNaoEncontrado('Página especial não encontrada')
     }
-  } catch {
-    erro.value = { titulo: 'Não deu para carregar a página', texto: 'Confira a internet e tente de novo.' }
+  } catch (e) {
+    if (route.params.slug === slug) erro.value = tipoDoErro(e)
   }
 }
 watch(() => route.params.slug, (slug) => abrir(slug), { immediate: true })
@@ -86,17 +88,13 @@ function seo(e) {
   })
 }
 
-function voltar() {
-  if (window.history.length > 1) router.back()
-  else router.push('/')
-}
+// volta para a tela anterior do app; quem chegou pelo link vai para a Início (utils/navegacao.js)
+const voltar = () => voltarOu(router, '/')
 const partilhar = () => compartilhar({ titulo: especial.value?.titulo, texto: especial.value?.subtitulo || '' })
 </script>
 
 <template>
-  <EstadoVazio v-if="erro" class="m-t-md" :titulo="erro.titulo" :texto="erro.texto">
-    <button class="btn-secundario pequeno" type="button" @click="voltar">Voltar</button>
-  </EstadoVazio>
+  <ErroCarregar v-if="erro" class="m-t-md" :tipo="erro" o-que="a página" @tentar="abrir(route.params.slug, { forcar: true })" @voltar="voltar" />
 
   <div v-else-if="!especial && !emBreve" class="largura-conteudo d-grid gap-default m-t-md" aria-busy="true" aria-label="Carregando a página">
     <div class="esqueleto linha destaque radius-sx" />

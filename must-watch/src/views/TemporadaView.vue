@@ -26,7 +26,7 @@ import { plural, rotuloEstreia } from '@/utils/midia'
 import { dadosDaTemporada, nomeDeArquivo, notasDosEpisodios } from '@/utils/cartaoCompartilhar'
 import { proximoNaoVisto } from '@/utils/temporadas'
 import IconeApp from '@/components/IconeApp.vue'
-import EstadoVazio from '@/components/EstadoVazio.vue'
+import ErroCarregar from '@/components/ErroCarregar.vue'
 import Abas from '@/components/Abas.vue'
 import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import AcaoIcone from '@/components/AcaoIcone.vue'
@@ -56,7 +56,7 @@ const ABAS = [
 ]
 
 const {
-  serieId, numero, serie, episodios, carregando, erro, chave, temporada, tituloTemporada, podeAcompanhar,
+  serieId, numero, serie, episodios, carregando, erro, chave, temporada, tituloTemporada, podeAcompanhar, tentarDeNovo,
 } = useTemporada({
   aoCarregar: (dados) => {
     if (dados.chave) dublagens.carregar(dados.chave) // dublagens: vem do elenco, logo abaixo
@@ -170,13 +170,7 @@ function compartilhar() {
       @compartilhar="compartilhar"
     />
 
-    <EstadoVazio
-      v-if="erro"
-      class="detalhe-erro"
-      titulo="Não foi possível carregar a temporada"
-      texto="Verifique sua conexão e tente novamente.">
-      <button class="btn-secundario pequeno" type="button" @click="voltar">Voltar</button>
-    </EstadoVazio>
+    <ErroCarregar v-if="erro" class="detalhe-erro" :tipo="erro" o-que="a temporada" @tentar="tentarDeNovo" @voltar="voltar" />
 
     <template v-else-if="serie">
       <!-- o banner, igual ao da página do título (assets/components/_hero-banner.scss): a cena da

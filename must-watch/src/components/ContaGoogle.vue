@@ -56,7 +56,7 @@ onMounted(() => {
     </template>
     <p v-if="!conta.conectadoGoogle" class="aj-nota">Ao entrar, o que você já marcou neste aparelho vai junto para a conta.</p>
 
-    <p v-if="conta.erro" class="aj-erro">{{ conta.erro }}</p>
+    <p v-if="conta.erro" class="aj-erro" role="alert">{{ conta.erro }}</p>
   </CartaoAjuste>
 </template>
 

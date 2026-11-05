@@ -1,7 +1,7 @@
 <script setup>
 import { voltarOu } from '@/utils/navegacao'
 import IconeApp from '@/components/IconeApp.vue'
-import EstadoVazio from '@/components/EstadoVazio.vue'
+import ErroCarregar from '@/components/ErroCarregar.vue'
 import { computed, defineAsyncComponent, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import BarraFlutuante from '@/components/BarraFlutuante.vue'
@@ -67,7 +67,7 @@ const conta = useContaStore()
 const dublagens = useDublagensStore()
 
 // o título (rota, TMDB, notas que chegam depois) e o progresso na série: composables próprios
-const { chave, midia, erro, carregando, carregandoNotas } = useTitulo()
+const { chave, midia, erro, carregando, carregandoNotas, tentarDeNovo } = useTitulo()
 // o progresso na série e, começada, quanto falta (a dica da linha de progresso do banner)
 const { temporadas, progressoPorTemporada, progressoSerie, vistosAnimado, pctAnimado, dicaProgresso } = useProgressoDaSerie(midia, chave)
 // SEO: título de busca, description com as vozes e dados estruturados (composables/useSeoDoTitulo.js)
@@ -244,13 +244,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
       @compartilhar="compartilhar"
     />
 
-    <EstadoVazio
-      v-if="erro && !midia"
-      class="detalhe-erro"
-      titulo="Não deu para carregar"
-      texto="Volte e tente abrir o título novamente.">
-      <button class="btn-secundario pequeno" @click="voltar">Voltar</button>
-    </EstadoVazio>
+    <ErroCarregar v-if="erro && !midia" class="detalhe-erro" :tipo="erro" o-que="o título" @tentar="tentarDeNovo" @voltar="voltar" />
 
     <template v-else-if="midia">
       <!-- o banner: a cena de ponta a ponta (computador) ou a galeria (celular), com o título,
@@ -588,7 +582,6 @@ h1.com-logo { line-height: 0; }
 .carregando { padding: 32px 8px; }
 .carregando .linha { height: 15px; border-radius: var(--raio-sx); margin: 0 auto 8px; }
 .ancora-abas { scroll-margin-top: calc(var(--nav-stack-offset) + 72px); }
-.detalhe-erro :is(.btn-principal, .btn-secundario) { margin-top: 16px; }
 
 /* tablet: uma coluna, a ficha some (ela está na aba Detalhes) */
 @media (max-width: 760px) {

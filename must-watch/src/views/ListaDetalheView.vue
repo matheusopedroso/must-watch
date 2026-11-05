@@ -328,7 +328,7 @@ async function excluir() {
             <button type="button" class="btn-secundario pequeno" @click="editando = false">Cancelar</button>
             <button type="submit" class="btn-principal pequeno">Salvar</button>
           </div>
-          <p v-if="erroNome" class="msg-erro m-0">{{ erroNome }}</p>
+          <p v-if="erroNome" class="msg-erro m-0" role="alert">{{ erroNome }}</p>
         </form>
       </template>
       <template #acoes>

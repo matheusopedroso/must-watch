@@ -33,7 +33,7 @@ import { idDaPessoa } from '@/utils/pessoaLocal'
 import { voltarPara } from '@/utils/navegacao'
 import { dadosDoEpisodio, nomeDeArquivo } from '@/utils/cartaoCompartilhar'
 import IconeApp from '@/components/IconeApp.vue'
-import EstadoVazio from '@/components/EstadoVazio.vue'
+import ErroCarregar from '@/components/ErroCarregar.vue'
 import Abas from '@/components/Abas.vue'
 import OndeAssistir from '@/components/OndeAssistir.vue'
 import GaleriaImagens from '@/components/GaleriaImagens.vue'
@@ -67,7 +67,7 @@ const oferecerAnteriores = useMarcarAnteriores()
 /* ── carregar ───────────────────────────────────────────────────────────────── */
 
 const {
-  serieId, temporada, numero, serieChave, chaveEpisodio, episodio, serie, provedoresSerie, erro, midiaSerie,
+  serieId, temporada, numero, serieChave, chaveEpisodio, episodio, serie, provedoresSerie, erro, midiaSerie, tentarDeNovo,
 } = useEpisodio({
   aoCarregar: async (dados) => {
     recomecar(dados)
@@ -235,13 +235,7 @@ const montarCartao = useJaAbriu(cartaoAberto)
       @compartilhar="compartilhar"
     />
 
-    <EstadoVazio
-      v-if="erro"
-      class="detalhe-erro"
-      titulo="Não foi possível carregar o episódio"
-      texto="Verifique sua conexão e tente novamente.">
-      <button class="btn-secundario pequeno" type="button" @click="voltar">Voltar</button>
-    </EstadoVazio>
+    <ErroCarregar v-if="erro" class="detalhe-erro" :tipo="erro" o-que="o episódio" @tentar="tentarDeNovo" @voltar="voltar" />
 
     <template v-else-if="episodio">
       <!-- o banner, igual ao do título e da temporada (assets/components/_hero-banner.scss): a imagem

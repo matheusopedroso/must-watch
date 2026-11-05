@@ -111,6 +111,6 @@ async function copiar() {
       <SeloPlano v-if="!pode" recurso="conectarApps" />
       Só o catálogo: o Must Watch não transmite nada, só mostra os títulos para você abrir lá.
     </p>
-    <p v-if="erro" class="aj-erro">{{ erro }}</p>
+    <p v-if="erro" class="aj-erro" role="alert">{{ erro }}</p>
   </CartaoAjuste>
 </template>

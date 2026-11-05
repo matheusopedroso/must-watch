@@ -152,7 +152,7 @@ watch(() => props.aberto, (a) => { if (a && etapa.value !== 'parado' && !ocupado
           <span :style="{ width: `${etapa === 'gravando' ? 100 : pct}%` }"></span>
         </div>
       </div>
-      <p v-if="etapa === 'erro'" class="msg-erro">{{ erro }}</p>
+      <p v-if="etapa === 'erro'" class="msg-erro" role="alert">{{ erro }}</p>
 
       <div class="acoes">
         <button class="btn-secundario" type="button" @click="fechar">{{ ocupado ? 'Cancelar' : 'Fechar' }}</button>

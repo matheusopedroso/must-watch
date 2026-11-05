@@ -71,7 +71,7 @@ watch(() => route.path, () => { if (ui.loginObrigatorio) fechar() })
         {{ conta.carregando ? 'Entrando…' : 'Entrar com Google' }}
       </button>
       <button class="cancelar" type="button" @click="fechar">Agora não</button>
-      <p v-if="conta.erro" class="msg-erro">{{ conta.erro }}</p>
+      <p v-if="conta.erro" class="msg-erro" role="alert">{{ conta.erro }}</p>
     </div>
   </ModalBase>
 </template>

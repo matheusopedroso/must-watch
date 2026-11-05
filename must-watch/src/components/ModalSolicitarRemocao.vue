@@ -89,7 +89,7 @@ async function enviar() {
     <label class="rotulo" for="contato-remocao">Contato para retorno <small>(opcional: e-mail ou rede social)</small></label>
     <input id="contato-remocao" v-model="contato" class="campo" type="text" maxlength="200" autocomplete="email" />
 
-    <p v-if="erro" class="msg-erro">{{ erro }}</p>
+    <p v-if="erro" class="msg-erro" role="alert">{{ erro }}</p>
 
     <div class="acoes">
       <button class="btn-secundario" type="button" :disabled="enviando" @click="emit('fechar')">Cancelar</button>

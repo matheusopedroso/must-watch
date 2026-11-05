@@ -11,22 +11,24 @@ import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import PaginaColecao from '@/components/colecao/PaginaColecao.vue'
 import { carregarColecao } from '@/repositorios/colecoes'
+import { tipoDoErro } from '@/utils/erroCarregar'
 
 const route = useRoute()
 const colecao = ref(null)
 const erro = ref(null)
-watch(() => route.params.slug, async (slug) => {
+async function abrir(slug) {
   colecao.value = null
   erro.value = null
   try {
     const dados = await carregarColecao(slug)
     if (route.params.slug !== slug) return
     if (dados?.titulos?.length) colecao.value = dados
-    else erro.value = { titulo: 'Coleção não encontrada', texto: 'Ela pode ter saído do ar.' }
-  } catch {
-    erro.value = { titulo: 'Não deu para carregar a coleção', texto: 'Volte e tente abrir de novo.' }
+    else erro.value = 'nao-existe'
+  } catch (e) {
+    if (route.params.slug === slug) erro.value = tipoDoErro(e)
   }
-}, { immediate: true })
+}
+watch(() => route.params.slug, abrir, { immediate: true })
 </script>
 
 <template>
@@ -38,6 +40,7 @@ watch(() => route.params.slug, async (slug) => {
     :itens="colecao?.titulos || []"
     :carregando="!colecao && !erro"
     :erro="erro"
+    @tentar="abrir(route.params.slug)"
     :numerada="Boolean(colecao?.numerada)"
     :texto-ordem="colecao?.numerada ? 'Na ordem para assistir' : ''"
   />

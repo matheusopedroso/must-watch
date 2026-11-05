@@ -161,7 +161,7 @@ async function enviar() {
     <label class="rotulo" for="obs-sugestao">Observação <small>(opcional: fonte, temporada…)</small></label>
     <textarea id="obs-sugestao" v-model="observacao" class="campo area" rows="2" maxlength="500"></textarea>
 
-    <p v-if="erro" class="msg-erro">{{ erro }}</p>
+    <p v-if="erro" class="msg-erro" role="alert">{{ erro }}</p>
 
     <div class="acoes">
       <button class="btn-secundario medio" type="button" :disabled="enviando" @click="emit('fechar')">Cancelar</button>

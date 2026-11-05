@@ -192,7 +192,7 @@ watch(versao, () => { if (salva.value) rascunho.value = copiar(matrizAtual()) })
     <p v-if="desligadoEmTodos.length" class="aj-nota m-t-sx">
       Desligado para todo mundo: {{ desligadoEmTodos.join(', ') }}.
     </p>
-    <p v-if="erro" class="aj-erro m-t-sx">{{ erro }}</p>
+    <p v-if="erro" class="aj-erro m-t-sx" role="alert">{{ erro }}</p>
 
     <div class="acoes d-flex align-center flex-wrap gap-sx m-t-default">
       <button type="button" class="btn-principal medio" :disabled="salva || salvando" @click="salvar">

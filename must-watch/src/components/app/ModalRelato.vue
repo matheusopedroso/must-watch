@@ -95,7 +95,7 @@ async function enviar() {
     <!-- o que vai junto, à vista: ninguém manda dado sem saber -->
     <p class="junto txt-color-muted">Vai junto: {{ contexto.tela || contexto.rota }} · versão {{ contexto.versao || '?' }} · {{ contexto.aparelho }}</p>
 
-    <p v-if="erro" class="msg-erro">{{ erro }}</p>
+    <p v-if="erro" class="msg-erro" role="alert">{{ erro }}</p>
 
     <div class="d-flex justify-end gap-sx m-t-default">
       <button class="btn-secundario" type="button" :disabled="enviando" @click="ui.fecharRelato()">Cancelar</button>

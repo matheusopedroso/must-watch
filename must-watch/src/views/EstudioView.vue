@@ -28,7 +28,7 @@ import { voltarOu } from '@/utils/navegacao'
 import { descricaoEstudio } from '@/utils/gerarDescricao'
 import { idDaPessoa } from '@/utils/pessoaLocal'
 import IconeApp from '@/components/IconeApp.vue'
-import EstadoVazio from '@/components/EstadoVazio.vue'
+import ErroCarregar from '@/components/ErroCarregar.vue'
 import Abas from '@/components/Abas.vue'
 import BuscaLista from '@/components/BuscaLista.vue'
 import BarraFlutuante from '@/components/BarraFlutuante.vue'
@@ -56,7 +56,7 @@ const ui = useUiStore()
 const conta = useContaStore()
 
 const dados = useEstudio()
-const { id, estudo, obras, dubladores, erro, carregando, tituloPorChave } = dados
+const { id, estudo, obras, dubladores, erro, carregando, tituloPorChave, tentarDeNovo } = dados
 const {
   ehAdmin, desativado, alternandoDesativado, menuAdmin, opcoesAdmin, escolherAdmin,
   editando, salvandoEdicao, salvarEdicao, transferindo, salvandoTransferencia, transferirDublagens,
@@ -189,13 +189,7 @@ function compartilhar() {
       @compartilhar="compartilhar"
     />
 
-    <EstadoVazio
-      v-if="erro"
-      class="detalhe-erro"
-      titulo="Não foi possível carregar o estúdio"
-      texto="Verifique sua conexão e tente novamente.">
-      <button class="btn-secundario pequeno" type="button" @click="voltar">Voltar</button>
-    </EstadoVazio>
+    <ErroCarregar v-if="erro" class="detalhe-erro" :tipo="erro" o-que="o estúdio" @tentar="tentarDeNovo" @voltar="voltar" />
 
     <template v-else-if="estudo">
       <!-- o banner no padrão da página da pessoa (paginas/_pessoa.scss → .hero-pessoa): a arte do

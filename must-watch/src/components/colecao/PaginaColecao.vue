@@ -10,7 +10,8 @@
  *   views/ColecaoView.vue   a coleção montada pelo admin (/colecao/:slug), com séries também
  *
  *   <PaginaColecao tipo="franquia" :nome :sinopse :fundo :itens :carregando :erro numerada
- *     texto-ordem="Em ordem de lançamento" />
+ *     texto-ordem="Em ordem de lançamento" @tentar="carregar" />
+ *   erro: 'nao-existe' | 'falha' (o aviso é o components/ErroCarregar.vue; @tentar refaz a consulta)
  *
  * O resto sai do aparelho: histórico, suas notas e o índice de títulos dublados. Os números:
  * utils/franquia.js. "Imagem": o cartão para postar (utils/cartaoColecao.js, o mesmo desenho do
@@ -21,7 +22,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useMediaQuery } from '@vueuse/core'
 import IconeApp from '@/components/IconeApp.vue'
 import AmbienteCena from '@/components/AmbienteCena.vue'
-import EstadoVazio from '@/components/EstadoVazio.vue'
+import ErroCarregar from '@/components/ErroCarregar.vue'
 import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import AcaoIcone from '@/components/AcaoIcone.vue'
 import HeroGaleria from '@/components/titulo/HeroGaleria.vue'
@@ -54,11 +55,12 @@ const props = defineProps({
   fundo: { type: String, default: null }, // a cena da capa (vem antes das cenas dos títulos)
   itens: { type: Array, default: () => [] },
   carregando: { type: Boolean, default: false },
-  erro: { type: Object, default: null }, // { titulo, texto }
+  erro: { type: [String, Boolean], default: false }, // 'nao-existe' | 'falha' (utils/erroCarregar.js)
   numerada: { type: Boolean, default: false }, // a ordem importa: numera os cartões
   textoOrdem: { type: String, default: '' }, // "Em ordem de lançamento"
   rotuloMedia: { type: String, default: 'Média TMDB' },
 })
+const emit = defineEmits(['tentar'])
 
 const router = useRouter()
 const route = useRoute()
@@ -166,9 +168,7 @@ function compartilhar() {
       @compartilhar="compartilhar"
     />
 
-    <EstadoVazio v-if="erro" class="m-t-md" :titulo="erro.titulo" :texto="erro.texto">
-      <button class="btn-secundario pequeno" type="button" @click="voltar">Voltar</button>
-    </EstadoVazio>
+    <ErroCarregar v-if="erro" class="m-t-md" :tipo="erro" :o-que="tipo === 'franquia' ? 'a franquia' : 'a coleção'" @tentar="emit('tentar')" @voltar="voltar" />
 
     <div v-else-if="carregando" class="carregando d-grid gap-default" aria-busy="true" :aria-label="`Carregando a ${rotulo.toLowerCase()}`">
       <div class="esqueleto linha destaque radius-sx" />

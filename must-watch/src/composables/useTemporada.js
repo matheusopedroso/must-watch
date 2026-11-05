@@ -9,6 +9,7 @@ import { useRoute } from 'vue-router'
 import { detalhes as buscarDetalhes } from '@/services/tmdb/detalhes'
 import { episodiosDaTemporada } from '@/services/tmdb/series'
 import { temporadasParaAcompanhar } from '@/utils/inicio'
+import { tipoDoErro } from '@/utils/erroCarregar'
 
 export function useTemporada({ aoCarregar = () => {} } = {}) {
   const route = useRoute()
@@ -40,14 +41,16 @@ export function useTemporada({ aoCarregar = () => {} } = {}) {
       serie.value = dados
       episodios.value = eps
       aoCarregar(dados)
-    } catch {
-      erro.value = true
+    } catch (e) {
+      if (id === serieId.value && n === numero.value) erro.value = tipoDoErro(e)
     } finally {
       carregando.value = false
     }
   }
 
   watch([serieId, numero], carregar, { immediate: true })
+  // o "Tentar de novo" do aviso de erro (components/ErroCarregar.vue)
+  const tentarDeNovo = () => carregar([serieId.value, numero.value])
 
-  return { serieId, numero, serie, episodios, carregando, erro, chave, temporada, tituloTemporada, podeAcompanhar }
+  return { serieId, numero, serie, episodios, carregando, erro, chave, temporada, tituloTemporada, podeAcompanhar, tentarDeNovo }
 }

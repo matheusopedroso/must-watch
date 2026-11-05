@@ -12,20 +12,22 @@ import { useRoute } from 'vue-router'
 import PaginaColecao from '@/components/colecao/PaginaColecao.vue'
 import { franquiaDoTmdb } from '@/services/tmdb/relacionados'
 import { nomeDaFranquia } from '@/utils/franquia'
+import { tipoDoErro } from '@/utils/erroCarregar'
 
 const route = useRoute()
 const franquia = ref(null)
 const erro = ref(null)
-watch(() => route.params.id, async (id) => {
+async function abrir(id) {
   franquia.value = null
   erro.value = null
   try {
     const dados = await franquiaDoTmdb(id)
     if (String(route.params.id) === String(id)) franquia.value = dados
-  } catch {
-    erro.value = { titulo: 'Não deu para carregar a franquia', texto: 'Volte e tente abrir de novo.' }
+  } catch (e) {
+    if (String(route.params.id) === String(id)) erro.value = tipoDoErro(e)
   }
-}, { immediate: true })
+}
+watch(() => route.params.id, abrir, { immediate: true })
 
 const nome = computed(() => nomeDaFranquia(franquia.value?.nome))
 </script>
@@ -39,6 +41,7 @@ const nome = computed(() => nomeDaFranquia(franquia.value?.nome))
     :itens="franquia?.filmes || []"
     :carregando="!franquia && !erro"
     :erro="erro"
+    @tentar="abrir(route.params.id)"
     numerada
     texto-ordem="Em ordem de lançamento"
   />

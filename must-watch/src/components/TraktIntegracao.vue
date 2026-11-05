@@ -97,7 +97,7 @@ const logoFalhou = ref(false)
       <button class="aj-link aj-link-perigo" :disabled="trakt.carregando" @click="desconectar">Desconectar</button>
     </div>
 
-    <p v-if="trakt.erro" class="aj-erro">{{ trakt.erro }}</p>
+    <p v-if="trakt.erro" class="aj-erro" role="alert">{{ trakt.erro }}</p>
   </CartaoAjuste>
 </template>
 

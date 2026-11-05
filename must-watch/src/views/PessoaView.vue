@@ -36,7 +36,7 @@ import CartaoFicha from '@/components/banner/CartaoFicha.vue'
 import { fichaDaPessoa } from '@/utils/detalhesPessoa'
 import { useMediaQuery } from '@vueuse/core'
 import VozPrincipal from '@/components/pessoa/VozPrincipal.vue'
-import EstadoVazio from '@/components/EstadoVazio.vue'
+import ErroCarregar from '@/components/ErroCarregar.vue'
 import EsqueletoPessoa from '@/components/pessoa/EsqueletoPessoa.vue'
 import ModalSolicitarRemocao from '@/components/ModalSolicitarRemocao.vue'
 import ModalTransferirDublagens from '@/components/ModalTransferirDublagens.vue'
@@ -66,7 +66,7 @@ const fecharModais = () => modais.value?.fechar()
 // página aberta a quem chega pelo link: seguir pede conta no beta, então só aparece para quem tem
 const conta = useContaStore()
 const dados = usePessoa(props.papel, { aoTrocar: fecharModais })
-const { id, semTmdb, pessoa, pessoaBase, complemento, erro, dublagens, perfilDublador, dubladoresDoAtor, vozesAdicionais, carregandoDublagem } = dados
+const { id, semTmdb, pessoa, pessoaBase, complemento, erro, dublagens, perfilDublador, dubladoresDoAtor, vozesAdicionais, carregandoDublagem, tentarDeNovo } = dados
 
 /*
  * SEO (utils/seo.js): "Fulano: personagens dublados e trabalhos" e "Voz brasileira de Zoro (One
@@ -225,13 +225,7 @@ function aoEnviarRemocao() {
       @compartilhar="compartilhar"
     />
 
-    <EstadoVazio
-      v-if="erro"
-      class="detalhe-erro"
-      :titulo="`Não foi possível carregar o ${ROTULO_PAPEL.toLowerCase()}`"
-      texto="Verifique sua conexão e tente novamente.">
-      <button class="btn-secundario pequeno" type="button" @click="voltar">Voltar</button>
-    </EstadoVazio>
+    <ErroCarregar v-if="erro" class="detalhe-erro" :tipo="erro" :o-que="`o ${ROTULO_PAPEL.toLowerCase()}`" @tentar="tentarDeNovo" @voltar="voltar" />
 
     <template v-else-if="pessoa">
       <!-- o fundo: a arte do app (manchas de luz nas cores dele, public/banners/pessoa.webp, ~10 KB),

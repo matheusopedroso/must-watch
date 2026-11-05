@@ -19,6 +19,7 @@ import {
 } from '@/utils/busca'
 import IconeApp from '@/components/IconeApp.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
+import ErroCarregar from '@/components/ErroCarregar.vue'
 import TopoPagina from '@/components/TopoPagina.vue'
 import GradeMidias from '@/components/GradeMidias.vue'
 import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
@@ -208,7 +209,7 @@ onMounted(carregarEmAlta)
 
   <GradeMidias v-else-if="estado === 'buscando'" densidade-fixa="padrao" :esqueletos="6" />
 
-  <EstadoVazio v-else-if="estado === 'erro'" titulo="Não deu para buscar" texto="Verifique sua conexão e tente de novo." />
+  <ErroCarregar v-else-if="estado === 'erro'" o-que="a busca" sem-voltar @tentar="buscarAgora" />
 
   <EstadoVazio
     v-else-if="nadaEncontrado"

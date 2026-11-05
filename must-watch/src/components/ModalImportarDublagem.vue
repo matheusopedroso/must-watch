@@ -398,7 +398,7 @@ const avisoPendentes = (n) => `${n} ${n === 1 ? 'fica pendente' : 'ficam pendent
       </div>
 
       <p v-if="processando" class="aviso">Lendo a página e procurando os dubladores no TMDB…</p>
-      <p v-if="erro" class="msg-erro">{{ erro }}</p>
+      <p v-if="erro" class="msg-erro" role="alert">{{ erro }}</p>
 
       <button class="alternar" type="button" @click="modoColar = !modoColar; erro = ''">
         {{ modoColar ? 'Buscar a página na wiki' : 'Colar uma ficha, o link do DubLanet ou o código da página' }}

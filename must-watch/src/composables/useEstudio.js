@@ -2,7 +2,7 @@
  * Carrega o estúdio da EstudioView: dados, títulos e dubladores vêm do mesmo índice
  * (estudios.carregarObras, 1 leitura). As regras ficam em utils/estudio.js.
  *
- *   const { id, estudo, obras, dubladores, erro, carregando, tituloPorChave, tirarTitulos } = useEstudio()
+ *   const { id, estudo, obras, dubladores, erro, carregando, tituloPorChave, tirarTitulos, tentarDeNovo } = useEstudio()
  *
  * Resposta que chega depois de trocar de estúdio é descartada (compara com o id atual).
  */
@@ -11,6 +11,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useEstudiosStore } from '@/stores/estudios'
 import { limparNomeEstudio } from '@/utils/nomeEstudio'
 import { semTitulos } from '@/utils/estudio'
+import { tipoDoErro } from '@/utils/erroCarregar'
 
 export function useEstudio() {
   const route = useRoute()
@@ -53,13 +54,15 @@ export function useEstudio() {
       dubladores.value = resultado?.dubladores || []
     } catch (e) {
       console.warn('[Must Watch] Não foi possível carregar o estúdio:', e)
-      erro.value = true
+      if (id.value === valor) erro.value = tipoDoErro(e)
     } finally {
       if (id.value === valor) carregando.value = false
     }
   }
 
   watch(id, carregar, { immediate: true })
+  // o "Tentar de novo" do aviso de erro (components/ErroCarregar.vue)
+  const tentarDeNovo = () => carregar(id.value)
 
-  return { id, estudo, obras, dubladores, erro, carregando, tituloPorChave, tirarTitulos }
+  return { id, estudo, obras, dubladores, erro, carregando, tituloPorChave, tirarTitulos, tentarDeNovo }
 }

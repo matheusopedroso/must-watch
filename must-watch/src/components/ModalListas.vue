@@ -147,7 +147,7 @@ function criar() {
           {{ midia ? 'Criar e salvar' : 'Criar lista' }}
         </button>
       </form>
-      <p v-if="erro" class="msg-erro">{{ erro }}</p>
+      <p v-if="erro" class="msg-erro" role="alert">{{ erro }}</p>
     </div>
   </ModalBase>
 </template>

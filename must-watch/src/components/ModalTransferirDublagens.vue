@@ -158,7 +158,7 @@ function confirmar() {
         autocomplete="off"
       />
       <p v-if="buscando" class="aviso">Buscando…</p>
-      <p v-if="erro || erroBusca" class="msg-erro">{{ erro || erroBusca }}</p>
+      <p v-if="erro || erroBusca" class="msg-erro" role="alert">{{ erro || erroBusca }}</p>
       <div v-if="!modoLocal && resultados.length" class="lista-pessoas">
         <button v-for="p in resultados" :key="p.local || `tmdb-${p.id}`" class="pessoa" type="button" @click="escolher(p)">
           <FotoPessoa :foto="p.fotoExibir" :tamanho="40" />

@@ -12,6 +12,7 @@ import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import IconeApp from '@/components/IconeApp.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
+import ErroCarregar from '@/components/ErroCarregar.vue'
 import { lerJuntos, responderJuntos } from '@/repositorios/juntos'
 import { listaProvedores } from '@/services/tmdb/listas'
 import { imagem } from '@/services/tmdb/imagens'
@@ -113,11 +114,13 @@ async function mandarDeNovo() {
       <div class="esqueleto juntos-esqueleto-bloco radius-md"></div>
     </div>
 
+    <ErroCarregar v-else-if="falhou" o-que="o convite" @tentar="carregar" />
+
     <EstadoVazio
-      v-else-if="falhou || !juntos"
+      v-else-if="!juntos"
       emoji="🍿"
       titulo="Convite não encontrado"
-      :texto="falhou ? 'Sem conexão agora. Tente abrir o link de novo.' : 'O link pode ter sido apagado por quem mandou.'"
+      texto="O link pode ter sido apagado por quem mandou."
     />
 
     <EstadoVazio

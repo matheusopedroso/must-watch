@@ -20,7 +20,7 @@ import { rotaPessoa } from '@/utils/rotasPessoa'
 import { plural } from '@/utils/midia'
 import Abas from '@/components/Abas.vue'
 import BotaoVoltar from '@/components/BotaoVoltar.vue'
-import EstadoVazio from '@/components/EstadoVazio.vue'
+import ErroCarregar from '@/components/ErroCarregar.vue'
 import CreditoDublagem from '@/components/CreditoDublagem.vue'
 import AbaVozes from '@/components/pessoa/AbaVozes.vue'
 import AbaTitulosDublados from '@/components/pessoa/AbaTitulosDublados.vue'
@@ -35,7 +35,7 @@ const ehDiretor = props.papel === 'diretor'
 const router = useRouter()
 
 const modais = ref(null)
-const { id, pessoa, erro, dublagens, dubladoresDoAtor, vozesAdicionais } = usePessoa(props.papel, { aoTrocar: () => modais.value?.fechar() })
+const { id, pessoa, erro, tentarDeNovo, dublagens, dubladoresDoAtor, vozesAdicionais } = usePessoa(props.papel, { aoTrocar: () => modais.value?.fechar() })
 const { vozes, atoresDublados, titulos } = useDublagemDaPessoa(dubladoresDoAtor, dublagens, vozesAdicionais)
 const creditosFicha = useCreditosFicha(() => pessoa.value?.nome)
 const rotulosCreditos = rotulosDeCreditos(ehDiretor)
@@ -74,7 +74,7 @@ watchEffect(() => {
 <template>
   <!-- .ator-page: o visual das listas é o da página da pessoa (paginas/_pessoa.scss) -->
   <div class="trabalhos-pessoa ator-page">
-    <EstadoVazio v-if="erro" titulo="Não foi possível carregar" texto="Verifique sua conexão e tente novamente." />
+    <ErroCarregar v-if="erro" :tipo="erro" o-que="os trabalhos" :reserva="voltarPara" @tentar="tentarDeNovo" />
 
     <template v-else>
       <header class="topo d-grid gap-default">

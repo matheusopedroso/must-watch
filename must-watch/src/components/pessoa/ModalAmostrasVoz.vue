@@ -354,7 +354,7 @@ const ROTULO_BOTAO = { preparando: 'Preparando o áudio…', enviando: 'Enviando
         </button>
       </div>
     </details>
-    <p v-if="erro" class="msg-erro">{{ erro }}</p>
+    <p v-if="erro" class="msg-erro" role="alert">{{ erro }}</p>
   </ModalBase>
 </template>
 

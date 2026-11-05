@@ -15,6 +15,7 @@ import { usePessoasStore } from '@/stores/pessoas'
 import { ehIdLocal } from '@/utils/pessoaLocal'
 import { nomeDaUrl } from '@/utils/destinoPessoa'
 import { mesclarPessoa } from '@/utils/pessoa'
+import { erroNaoExiste, tipoDoErro } from '@/utils/erroCarregar'
 
 export function usePessoa(papel, { aoTrocar = () => {} } = {}) {
   const route = useRoute()
@@ -93,7 +94,7 @@ export function usePessoa(papel, { aoTrocar = () => {} } = {}) {
         const [resultado, extra] = await Promise.all([dadosDublador, pessoasStore.carregar(valor)])
         if (!aindaE(valor)) return
         const nome = extra?.nome || resultado?.perfil?.nome || nomeDaUrl(valor, route.query.nome)
-        if (!nome && !resultado?.obras?.length && !resultado?.vozesAdicionais?.length) throw new Error('Pessoa não encontrada')
+        if (!nome && !resultado?.obras?.length && !resultado?.vozesAdicionais?.length) throw erroNaoExiste('Pessoa não encontrada')
         pessoaBase.value = { id: valor, local: true, nome: nome || 'Dublador', foto: null, biografia: '', obras: [] }
       } else {
         // espera também o complemento (pessoas/{id}, em paralelo; do aparelho, na hora): a foto,
@@ -103,15 +104,17 @@ export function usePessoa(papel, { aoTrocar = () => {} } = {}) {
         if (!aindaE(valor)) return // trocou de pessoa no meio: a resposta é da anterior
         pessoaBase.value = base
       }
-    } catch {
-      erro.value = true
+    } catch (e) {
+      if (aindaE(valor)) erro.value = tipoDoErro(e)
     }
   }
 
   watch(id, carregar, { immediate: true })
+  // o "Tentar de novo" do aviso de erro (components/ErroCarregar.vue)
+  const tentarDeNovo = () => carregar(id.value)
 
   return {
-    id, semTmdb, pessoaBase, complemento, pessoa, erro,
+    id, semTmdb, pessoaBase, complemento, pessoa, erro, tentarDeNovo,
     dublagens, perfilDublador, dubladoresDoAtor, vozesAdicionais, recarregarDublagem, carregandoDublagem,
   }
 }

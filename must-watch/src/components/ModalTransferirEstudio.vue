@@ -59,7 +59,7 @@ function confirmar() {
 
     <label class="rotulo">Estúdio de destino</label>
     <SeletorEstudio v-model="destino" />
-    <p v-if="mesmoEstudio" class="msg-erro">Escolha um estúdio diferente deste.</p>
+    <p v-if="mesmoEstudio" class="msg-erro" role="alert">Escolha um estúdio diferente deste.</p>
 
     <div class="previa-topo">
       <span>{{ marcadas.size }} de {{ obras.length }} títulos</span>

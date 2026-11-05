@@ -87,7 +87,7 @@ const resumo = computed(() => {
       </ul>
     </template>
 
-    <p v-if="etapa === 'erro'" class="aj-erro">{{ erro }}</p>
+    <p v-if="etapa === 'erro'" class="aj-erro" role="alert">{{ erro }}</p>
   </CartaoAjuste>
 </template>
 

@@ -147,7 +147,7 @@ async function aplicar() {
     </template>
     <p v-else class="aviso">Esta obra ainda não tem dubladores cadastrados.</p>
 
-    <p v-if="erro" class="msg-erro">{{ erro }}</p>
+    <p v-if="erro" class="msg-erro" role="alert">{{ erro }}</p>
 
     <div class="acoes">
       <button class="btn-secundario medio" type="button" :disabled="salvando" @click="emit('fechar')">Cancelar</button>
