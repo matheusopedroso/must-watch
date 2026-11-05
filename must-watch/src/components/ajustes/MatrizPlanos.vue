@@ -195,11 +195,11 @@ watch(versao, () => { if (salva.value) rascunho.value = copiar(matrizAtual()) })
     <p v-if="erro" class="aj-erro m-t-sx">{{ erro }}</p>
 
     <div class="acoes d-flex align-center flex-wrap gap-sx m-t-default">
-      <button type="button" class="btn primary small" :disabled="salva || salvando" @click="salvar">
+      <button type="button" class="btn-principal medio" :disabled="salva || salvando" @click="salvar">
         {{ salvando ? 'Salvando…' : 'Salvar' }}
       </button>
-      <button type="button" class="btn contorno smaller" :disabled="salva || salvando" @click="descartar">Descartar</button>
-      <button type="button" class="btn link-discreto" :disabled="noPadrao || salvando" @click="voltarAoPadrao">
+      <button type="button" class="btn-secundario pequeno" :disabled="salva || salvando" @click="descartar">Descartar</button>
+      <button type="button" class="btn-link" :disabled="noPadrao || salvando" @click="voltarAoPadrao">
         Voltar ao padrão do código
       </button>
     </div>

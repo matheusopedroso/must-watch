@@ -69,9 +69,9 @@ async function salvar(canal) {
         <input v-model="nome" class="campo p-sx radius-sx" type="text" maxlength="80" placeholder="Ex.: Mr. Bean" />
       </label>
       <div class="d-flex flex-wrap gap-sx">
-        <button class="btn primary radius-md medium" type="button" :disabled="!slug || salvando" @click="salvar({ slug, nome, titulo: midia?.titulo, poster: midia?.poster })">Salvar</button>
-        <a v-if="slug" class="btn contorno radius-md smaller" :href="linkCanalPluto({ slug })" target="_blank" rel="noopener">Testar link</a>
-        <button v-if="existente" class="btn contorno radius-md smaller" type="button" :disabled="salvando" @click="salvar(null)">Remover</button>
+        <button class="btn-principal" type="button" :disabled="!slug || salvando" @click="salvar({ slug, nome, titulo: midia?.titulo, poster: midia?.poster })">Salvar</button>
+        <a v-if="slug" class="btn-secundario pequeno" :href="linkCanalPluto({ slug })" target="_blank" rel="noopener">Testar link</a>
+        <button v-if="existente" class="btn-secundario pequeno" type="button" :disabled="salvando" @click="salvar(null)">Remover</button>
       </div>
     </div>
   </ModalBase>

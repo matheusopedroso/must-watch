@@ -112,11 +112,3 @@
   :root { --faixa-posteres: 8; --faixa-cenas: 5; }
 }
 
-/* O .btn.primary do design system nasce com a cor fixa nas suas próprias --button-h/s/l.
-   :root .btn.primary é mais específico que .btn.primary, então religa as três à cor
-   escolhida sem tocar no design system (ver assets/components/button/_variants.scss). */
-:root .btn.primary {
-  --button-h: var(--gold-h);
-  --button-s: var(--gold-s);
-  --button-l: var(--gold-l);
-}

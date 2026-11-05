@@ -66,8 +66,8 @@ async function instalar() {
     <PassosInstalar v-if="vendoPassos && instalacao.modo !== 'prompt'" />
     <template #acoes>
       <button class="agora-nao" type="button" @click="dispensar">Agora não</button>
-      <button v-if="instalacao.modo === 'prompt'" class="btn primary radius-md smaller" type="button" @click="instalar">Instalar</button>
-      <button v-else class="btn primary radius-md smaller" type="button" :aria-expanded="vendoPassos" @click="vendoPassos = !vendoPassos">
+      <button v-if="instalacao.modo === 'prompt'" class="btn-principal pequeno" type="button" @click="instalar">Instalar</button>
+      <button v-else class="btn-principal pequeno" type="button" :aria-expanded="vendoPassos" @click="vendoPassos = !vendoPassos">
         {{ vendoPassos ? 'Esconder' : instalacao.modo === 'app' ? 'Como abrir' : 'Como instalar' }}
       </button>
     </template>

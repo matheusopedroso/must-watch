@@ -48,7 +48,7 @@ const proposta = (s) => (s.tipo === 'estudio'
     </template>
 
     <template v-if="!itens" #acao>
-      <button class="btn contorno smaller" type="button" :disabled="carregando" @click="abrir">
+      <button class="btn-secundario pequeno" type="button" :disabled="carregando" @click="abrir">
         {{ carregando ? 'Carregando…' : 'Ver' }}
       </button>
     </template>

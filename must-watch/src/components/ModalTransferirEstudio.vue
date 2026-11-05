@@ -90,8 +90,8 @@ function confirmar() {
     </label>
 
     <div class="acoes">
-      <button class="btn gray small" type="button" :disabled="salvando" @click="emit('fechar')">Cancelar</button>
-      <button class="btn primary small" type="button" :disabled="!podeConfirmar" @click="confirmar">
+      <button class="btn-secundario medio" type="button" :disabled="salvando" @click="emit('fechar')">Cancelar</button>
+      <button class="btn-principal medio" type="button" :disabled="!podeConfirmar" @click="confirmar">
         {{ salvando ? 'Transferindo…' : `Transferir ${marcadas.size} ${marcadas.size === 1 ? 'título' : 'títulos'}` }}
       </button>
     </div>

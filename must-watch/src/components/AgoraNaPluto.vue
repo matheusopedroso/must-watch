@@ -119,7 +119,7 @@ async function abrir(p) {
         </button>
         <strong class="agora-titulo nome-vivo" :title="p.titulo">{{ p.titulo }}</strong>
         <small class="agora-info">{{ p.canal.nome }} · até {{ hora(p.fim) }}</small>
-        <a class="btn contorno smaller radius-md full-width agora-assistir m-t-sx" :href="linkCanalPluto(p.canal)" target="_blank" rel="noopener" :aria-label="`Assistir ${p.titulo} na Pluto TV`">
+        <a class="btn-secundario pequeno w-full agora-assistir m-t-sx" :href="linkCanalPluto(p.canal)" target="_blank" rel="noopener" :aria-label="`Assistir ${p.titulo} na Pluto TV`">
           <span class="ponto radius-full" aria-hidden="true" />Assistir
         </a>
       </article>
@@ -158,7 +158,7 @@ async function abrir(p) {
 .agora-titulo { overflow: hidden; color: var(--cream); font-family: var(--ui); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
 .agora-info { overflow: hidden; color: var(--muted); font-size: var(--texto-min); text-overflow: ellipsis; white-space: nowrap; }
 /* botão "contorno" do design system (button/_special-variants.scss), largura do cartão;
-   aqui só o ponto vermelho ao lado do texto (o .btn é grid e empilharia o ponto em cima) */
+   aqui só o ponto vermelho ao lado do texto (sem o flex do botão o ponto ficaria em cima) */
 .agora-assistir { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; }
 .ponto { display: inline-block; width: 8px; height: 8px; flex: 0 0 auto; background: var(--ao-vivo); animation: piscar 1.4s ease-in-out infinite; }
 @keyframes piscar { 50% { opacity: 0.25; } }

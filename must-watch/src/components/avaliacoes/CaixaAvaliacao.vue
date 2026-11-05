@@ -97,7 +97,7 @@ defineExpose({ abrir })
         </span>
         <span v-if="minha.descricao" class="trecho">{{ minha.descricao }}</span>
       </div>
-      <button class="btn contorno radius-md small m-l-auto" type="button" @click="abrir">Editar</button>
+      <button class="btn-secundario medio m-l-auto" type="button" @click="abrir">Editar</button>
     </div>
 
     <!-- aberta: escrever / editar -->
@@ -132,8 +132,8 @@ defineExpose({ abrir })
         <span v-if="!nota && sujo" class="dica">Escolha a nota para publicar</span>
         <span class="acoes d-flex align-center gap-sx m-l-auto">
           <button v-if="minha" type="button" class="apagar" :disabled="salvando" @click="clicarApagar">{{ confirmandoApagar ? 'Apagar mesmo?' : 'Apagar' }}</button>
-          <button v-if="minha || sujo" type="button" class="btn contorno radius-md small" @click="cancelar">Cancelar</button>
-          <button type="submit" class="btn primary radius-md small" :disabled="!nota || salvando">
+          <button v-if="minha || sujo" type="button" class="btn-secundario medio" @click="cancelar">Cancelar</button>
+          <button type="submit" class="btn-principal medio" :disabled="!nota || salvando">
             {{ salvando ? 'Publicando…' : minha ? 'Salvar' : 'Publicar' }}
           </button>
         </span>

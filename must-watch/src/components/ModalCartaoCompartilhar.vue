@@ -108,13 +108,13 @@ const baixar = arquivo.baixar
     </p>
 
     <div class="rodape d-flex justify-between align-center gap-default">
-      <button type="button" class="btn contorno smaller" :disabled="gerando" @click="gerar">Gerar de novo</button>
+      <button type="button" class="btn-secundario pequeno" :disabled="gerando" @click="gerar">Gerar de novo</button>
       <span class="d-flex gap-sx">
-        <button type="button" class="btn contorno smaller" :disabled="!imagem" @click="baixar">Baixar</button>
+        <button type="button" class="btn-secundario pequeno" :disabled="!imagem" @click="baixar">Baixar</button>
         <button
           v-if="podeCompartilharArquivo"
           type="button"
-          class="btn primary radius-md smaller"
+          class="btn-principal pequeno"
           @click="compartilhar"
         >Compartilhar</button>
       </span>

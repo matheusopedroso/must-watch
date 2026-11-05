@@ -31,9 +31,9 @@ const volta = computed(() => (route.name === 'home' ? undefined : route.fullPath
   <TopoApp :abas="ABAS_VISITANTE" :oculto="props.oculto" lado-no-celular compacto rotulo="Explore sem conta">
     <template #lado>
       <Transition name="aparece">
-        <RouterLink v-if="mostraConvite" class="btn primary radius-pilula small" :to="{ name: 'entrar', query: { lista: '1', volta } }">Pedir convite</RouterLink>
+        <RouterLink v-if="mostraConvite" class="btn-principal medio" :to="{ name: 'entrar', query: { lista: '1', volta } }">Pedir convite</RouterLink>
       </Transition>
-      <RouterLink class="btn vidro radius-pilula small" :to="{ name: 'entrar', query: { volta } }">Entrar</RouterLink>
+      <RouterLink class="btn-secundario medio vidro" :to="{ name: 'entrar', query: { volta } }">Entrar</RouterLink>
     </template>
   </TopoApp>
 </template>

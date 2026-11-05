@@ -109,7 +109,7 @@ async function escolher(item = null) {
 
     <div class="rodape d-flex justify-between align-center gap-default">
       <span class="conta">{{ comPoster.length }} com pôster</span>
-      <button type="button" class="btn contorno smaller" @click="emit('fechar')">Fechar</button>
+      <button type="button" class="btn-secundario pequeno" @click="emit('fechar')">Fechar</button>
     </div>
   </ModalBase>
 </template>

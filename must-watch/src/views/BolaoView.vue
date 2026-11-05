@@ -145,13 +145,13 @@ async function apurarAgora() {
       <p class="m-0">Você foi chamado para um grupo do bolão (código <strong>{{ convite }}</strong>).</p>
       <span class="d-flex gap-sx m-l-auto">
         <button class="link" type="button" @click="limparConvite">agora não</button>
-        <button class="btn primary radius-md medium" type="button" :disabled="bolao.ocupadoGrupo.value" @click="entrarPeloLink">Entrar no grupo</button>
+        <button class="btn-principal" type="button" :disabled="bolao.ocupadoGrupo.value" @click="entrarPeloLink">Entrar no grupo</button>
       </span>
     </section>
 
     <section v-if="!comConta" class="aviso d-flex flex-wrap align-center gap-default p-default radius-default m-b-md">
       <p class="m-0">Para palpitar e jogar com os amigos, entre com a sua conta Google.</p>
-      <button class="btn primary radius-md medium m-l-auto" type="button" @click="comLogin(() => bolao.carregar())">Entrar</button>
+      <button class="btn-principal m-l-auto" type="button" @click="comLogin(() => bolao.carregar())">Entrar</button>
     </section>
 
     <div v-if="bolao.carregando.value" class="d-grid gap-default" aria-busy="true">
@@ -209,7 +209,7 @@ async function apurarAgora() {
       </p>
       <PlacarBolao v-if="linhasPlacar.length" :linhas="linhasPlacar" :eu="eu" />
       <EstadoVazio v-else emoji="⏳" titulo="O placar sai durante a cerimônia" texto="A apuração roda de meia em meia hora enquanto os prêmios são entregues." />
-      <button v-if="conta.usuario?.admin" class="btn contorno medium m-t-md" type="button" :disabled="apurando" @click="apurarAgora">
+      <button v-if="conta.usuario?.admin" class="btn-secundario m-t-md" type="button" :disabled="apurando" @click="apurarAgora">
         {{ apurando ? 'Apurando…' : 'Apurar agora (admin)' }}
       </button>
     </template>
@@ -218,7 +218,7 @@ async function apurarAgora() {
   <!-- palpites sem salvar: a barra fica à vista até salvar -->
   <div v-if="bolao.aberto.value && bolao.mudou.value" class="salvar position-fixed d-flex align-center gap-default p-sx radius-pilula" role="status">
     <span>Palpites sem salvar</span>
-    <button class="btn primary radius-md medium" type="button" :disabled="bolao.salvando.value" @click="salvar">
+    <button class="btn-principal" type="button" :disabled="bolao.salvando.value" @click="salvar">
       {{ bolao.salvando.value ? 'Salvando…' : 'Salvar palpites' }}
     </button>
   </div>

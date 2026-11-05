@@ -42,8 +42,8 @@ onBeforeUnmount(() => clearInterval(relogio))
       </h1>
       <p class="m-0 texto">{{ SUBTITULO_VITRINE }}</p>
       <div class="d-flex flex-wrap justify-center gap-sx m-t-sx">
-        <RouterLink class="btn primary radius-md medium brilho" :to="{ name: 'entrar', query: { lista: '1' } }">Pedir convite</RouterLink>
-        <RouterLink class="btn contorno radius-md medium" :to="{ name: 'entrar' }">Já tenho convite</RouterLink>
+        <RouterLink class="btn-principal brilho" :to="{ name: 'entrar', query: { lista: '1' } }">Pedir convite</RouterLink>
+        <RouterLink class="btn-secundario" :to="{ name: 'entrar' }">Já tenho convite</RouterLink>
       </div>
       <nav class="d-flex flex-wrap justify-center gap-sx m-t-sx" aria-label="Explore sem conta">
         <RouterLink v-for="p in PAGINAS_ABERTAS" :key="p.para" :to="p.para" class="tag-credito link alvo-toque">{{ p.rotulo }}</RouterLink>

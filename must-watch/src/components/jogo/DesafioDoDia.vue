@@ -66,7 +66,7 @@ async function compartilhar() {
     titulo="Sem desafio hoje"
     texto="As vozes da semana ainda não chegaram. Enquanto isso, dá para jogar com as vozes que você segue."
   >
-    <button class="btn primary radius-md small" type="button" @click="emit('jogo-livre')">Jogo livre</button>
+    <button class="btn-principal medio" type="button" @click="emit('jogo-livre')">Jogo livre</button>
   </EstadoVazio>
 
   <PerguntaVoz
@@ -92,8 +92,8 @@ async function compartilhar() {
       Melhor sequência: {{ estado.historico.melhor }} · Volte amanhã para um desafio novo.
     </p>
     <div class="d-flex flex-wrap flex-center gap-sx">
-      <button class="btn primary radius-md small" type="button" @click="compartilhar">Compartilhar resultado</button>
-      <button class="btn contorno radius-md small" type="button" @click="emit('jogo-livre')">Jogo livre</button>
+      <button class="btn-principal medio" type="button" @click="compartilhar">Compartilhar resultado</button>
+      <button class="btn-secundario medio" type="button" @click="emit('jogo-livre')">Jogo livre</button>
     </div>
   </section>
 </template>

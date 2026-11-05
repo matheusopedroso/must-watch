@@ -29,8 +29,8 @@ const volta = computed(() => route.fullPath)
       <p class="m-0">Filmes e séries com a dublagem brasileira no centro. Estamos em beta fechado.</p>
     </div>
     <div class="d-flex flex-wrap flex-center gap-sx">
-      <RouterLink class="btn primary radius-md medium" :to="{ name: 'entrar', query: { lista: '1', volta } }">Pedir convite</RouterLink>
-      <RouterLink class="btn contorno medium" :to="{ name: 'entrar', query: { volta } }">
+      <RouterLink class="btn-principal" :to="{ name: 'entrar', query: { lista: '1', volta } }">Pedir convite</RouterLink>
+      <RouterLink class="btn-secundario" :to="{ name: 'entrar', query: { volta } }">
         <span class="rotulo-longo">Já tenho convite</span><span class="rotulo-curto">Entrar</span>
       </RouterLink>
     </div>
@@ -57,7 +57,7 @@ const volta = computed(() => route.fullPath)
   .texto { flex: 0 1 auto; }
   .texto p, .conhecer { display: none; }
   .convite-visitante > .d-flex { flex-wrap: nowrap; }
-  .convite-visitante .btn { padding-inline: 16px; }
+  .convite-visitante :is(.btn-principal, .btn-secundario) { padding-inline: 16px; }
   .rotulo-longo { display: none; }
   .rotulo-curto { display: inline; }
 }

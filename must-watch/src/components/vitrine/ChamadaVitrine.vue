@@ -45,8 +45,8 @@ const itens = computed(() => [
       <p class="m-0 txt-color-muted">O Must Watch está em beta fechado e cresce com a ajuda de quem usa. Peça um convite ou entre com o seu código.</p>
     </div>
     <div class="d-flex flex-wrap justify-center gap-sx">
-      <RouterLink class="btn primary radius-md medium brilho" :to="{ name: 'entrar', query: { lista: '1' } }">Pedir convite</RouterLink>
-      <RouterLink class="btn contorno radius-md medium" :to="{ name: 'entrar' }">Já tenho convite</RouterLink>
+      <RouterLink class="btn-principal brilho" :to="{ name: 'entrar', query: { lista: '1' } }">Pedir convite</RouterLink>
+      <RouterLink class="btn-secundario" :to="{ name: 'entrar' }">Já tenho convite</RouterLink>
     </div>
   </section>
 </template>

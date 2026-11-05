@@ -48,7 +48,7 @@ function tocar() {
 
 <template>
   <div ref="alvo" class="d-flex justify-center m-t-sm">
-    <button class="btn primary-line" type="button" :disabled="carregando" @click="tocar">
+    <button class="btn-secundario ativo" type="button" :disabled="carregando" @click="tocar">
       <template v-if="carregando">Carregando…</template>
       <template v-else>Carregar mais<template v-if="restantes"> ({{ restantes }})</template></template>
     </button>
@@ -56,9 +56,5 @@ function tocar() {
 </template>
 
 <style scoped>
-.btn {
-  min-width: 170px;
-  justify-content: center;
-}
-.btn:disabled { opacity: 0.55; cursor: default; }
+.btn-secundario { min-width: 170px; }
 </style>

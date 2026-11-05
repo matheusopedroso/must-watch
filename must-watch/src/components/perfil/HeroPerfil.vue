@@ -126,12 +126,12 @@ function escolherBanner(nova) {
       <span class="esqueleto esq-botao radius-pilula" aria-hidden="true" />
     </template>
     <template v-else #acoes>
-      <button v-if="opcoesDoBanner.length" type="button" class="btn contorno smaller banner" @click="abrirBanner">
+      <button v-if="opcoesDoBanner.length" type="button" class="btn-secundario pequeno banner" @click="abrirBanner">
         <IconeApp nome="imagem" />Banner
         <SeloPlano v-if="!podeTrocar" recurso="bannerPerfil" :link="false" />
       </button>
-      <button v-if="conta.conectadoGoogle" type="button" class="btn contorno smaller" @click="emit('editar')">Editar perfil</button>
-      <button v-else type="button" class="btn primary radius-md smaller" :disabled="conta.carregando" @click="emit('entrar')">
+      <button v-if="conta.conectadoGoogle" type="button" class="btn-secundario pequeno" @click="emit('editar')">Editar perfil</button>
+      <button v-else type="button" class="btn-principal pequeno" :disabled="conta.carregando" @click="emit('entrar')">
         {{ conta.carregando ? 'Abrindo…' : 'Entrar com Google' }}
       </button>
     </template>

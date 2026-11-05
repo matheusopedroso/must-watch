@@ -108,8 +108,8 @@ const build = __APP_BUILD__
          radius-md nele não faz nada — o que destoava era o tamanho.
          Com acesso, nada aqui: a tela tem o menu do app (meta.menuComConta) -->
     <div v-if="!conta.acesso" class="acoes d-flex flex-wrap align-center gap-sx">
-      <RouterLink class="btn primary radius-md medium" :to="{ name: 'entrar', query: { lista: '1' } }">Pedir meu convite</RouterLink>
-      <RouterLink class="btn contorno medium" :to="{ name: 'entrar' }">Já tenho um código</RouterLink>
+      <RouterLink class="btn-principal" :to="{ name: 'entrar', query: { lista: '1' } }">Pedir meu convite</RouterLink>
+      <RouterLink class="btn-secundario" :to="{ name: 'entrar' }">Já tenho um código</RouterLink>
     </div>
 
     <p class="versao">Must Watch {{ versao }} · build de {{ build }}</p>

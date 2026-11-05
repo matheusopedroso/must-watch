@@ -59,7 +59,7 @@ const sugestoes = computed(() => vozesParaSeguir({ doHistorico: doHistorico.valu
           <small class="motivo txt-color-muted">{{ v.motivo }}</small>
         </span>
         <button
-          class="btn contorno smaller"
+          class="btn-secundario pequeno"
           :class="{ ativo: seguir.seguindo(v.id) }"
           type="button"
           :aria-pressed="seguir.seguindo(v.id)"
@@ -93,6 +93,6 @@ const sugestoes = computed(() => vozesParaSeguir({ doHistorico: doHistorico.valu
 .quem { flex: 1; min-width: 0; }
 .nome { overflow: hidden; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .motivo { font-size: 12px; line-height: 1.35; }
-.btn { flex: 0 0 auto; }
+:is(.btn-principal, .btn-secundario) { flex: 0 0 auto; }
 .vazio { margin: 0; font-size: 12px; line-height: 1.5; }
 </style>

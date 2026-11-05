@@ -325,8 +325,8 @@ async function excluir() {
             @input="erroNome = ''"
           />
           <div class="d-flex gap-sx">
-            <button type="button" class="btn contorno smaller" @click="editando = false">Cancelar</button>
-            <button type="submit" class="btn primary radius-md smaller">Salvar</button>
+            <button type="button" class="btn-secundario pequeno" @click="editando = false">Cancelar</button>
+            <button type="submit" class="btn-principal pequeno">Salvar</button>
           </div>
           <p v-if="erroNome" class="msg-erro m-0">{{ erroNome }}</p>
         </form>
@@ -370,7 +370,7 @@ async function excluir() {
       :emoji="ehQueroVer ? '❤' : '🎞️'"
       :titulo="ehQueroVer ? 'Sua lista está vazia' : 'Nenhum título ainda'"
       :texto="ehQueroVer ? 'Toque no coração sobre o pôster de um filme ou série para guardá-lo aqui.' : 'Toque no ícone de marcador em qualquer filme ou série para salvar aqui.'">
-      <RouterLink to="/busca" class="btn primary radius-md small ir-busca">Buscar títulos</RouterLink>
+      <RouterLink to="/busca" class="btn-principal medio ir-busca">Buscar títulos</RouterLink>
     </EstadoVazio>
   </template>
 
@@ -431,8 +431,6 @@ async function excluir() {
   font-weight: 600;
   outline: none;
 }
-/* ação principal do estado vazio: dourada, centralizada (o .btn é bloco) */
-.ir-busca {
-  margin: 16px auto 0;
-}
+/* ação principal do estado vazio: dourada, centralizada */
+.ir-busca { display: flex; width: fit-content; margin: 16px auto 0; }
 </style>

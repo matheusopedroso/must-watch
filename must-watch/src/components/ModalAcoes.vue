@@ -136,7 +136,7 @@ function escolher(opcao) {
 .acao-ativa .acao-icone { background: var(--teal); color: var(--sobre-teal); }
 .acao-textos { flex: 1; min-width: 0; }
 .acao-marca { flex: 0 0 auto; color: var(--teal); font-size: 16px; font-weight: 800; }
-/* ação destrutiva: cor de perigo do design system ($straw, a mesma do .btn.danger) */
+/* ação destrutiva: cor de perigo do design system ($straw, a mesma do .btn-principal.perigo) */
 .acao-perigo {
   border-color: color-mix(in srgb, var(--color-straw) 45%, transparent);
   background: color-mix(in srgb, var(--color-straw) 8%, transparent);

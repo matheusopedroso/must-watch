@@ -52,11 +52,11 @@ const membros = (g) => (g.membrosIds || []).map((uid) => ({ uid, ...(g.membros?.
     <div v-if="grupos.length < MAX_GRUPOS" class="formularios d-grid gap-sx">
       <form class="d-flex gap-sx" @submit.prevent="criar">
         <input v-model="nome" class="campo" type="text" maxlength="40" placeholder="Nome do grupo (ex.: Família)" aria-label="Nome do grupo novo" />
-        <button class="btn primary radius-md medium" type="submit" :disabled="ocupado || nome.trim().length < 2">Criar</button>
+        <button class="btn-principal" type="submit" :disabled="ocupado || nome.trim().length < 2">Criar</button>
       </form>
       <form class="d-flex gap-sx" @submit.prevent="entrar">
         <input v-model="codigo" class="campo codigo" type="text" maxlength="8" placeholder="Código de um grupo" aria-label="Código do grupo" autocapitalize="characters" />
-        <button class="btn contorno medium" type="submit" :disabled="ocupado || !codigoValido()">Entrar</button>
+        <button class="btn-secundario" type="submit" :disabled="ocupado || !codigoValido()">Entrar</button>
       </form>
     </div>
 
@@ -70,7 +70,7 @@ const membros = (g) => (g.membrosIds || []).map((uid) => ({ uid, ...(g.membros?.
         <span class="codigo-grupo radius-pilula">{{ g.codigo }}</span>
         <span class="txt-color-muted">{{ plural((g.membrosIds || []).length, 'pessoa', 'pessoas') }}</span>
         <span class="d-flex gap-sx m-l-auto">
-          <button class="btn contorno smaller d-flex align-center gap-sx" type="button" @click="chamar(g)"><IconeApp nome="compartilhar" />Chamar amigos</button>
+          <button class="btn-secundario pequeno d-flex align-center gap-sx" type="button" @click="chamar(g)"><IconeApp nome="compartilhar" />Chamar amigos</button>
           <button class="link" type="button" :disabled="ocupado" @click="emit('sair', g.codigo)">sair</button>
         </span>
       </header>
@@ -96,5 +96,5 @@ const membros = (g) => (g.membrosIds || []).map((uid) => ({ uid, ...(g.membros?.
 .membro { padding: 4px 16px 4px 4px; border: 1px solid rgba(var(--cream-rgb), 0.1); font-size: 13px; }
 .membro .foto { width: 24px; height: 24px; object-fit: cover; }
 .link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: var(--texto-min); text-decoration: underline; cursor: pointer; }
-.btn.smaller svg { width: 14px; height: 14px; }
+.pequeno svg { width: 14px; height: 14px; }
 </style>

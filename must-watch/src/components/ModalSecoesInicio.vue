@@ -106,7 +106,7 @@ const restaurar = () => { config.home = JSON.parse(JSON.stringify(HOME_PADRAO)) 
 
     <div class="rodape d-flex align-center justify-between gap-default">
       <button type="button" class="restaurar" :disabled="padrao" @click="restaurar">Restaurar padrão</button>
-      <button type="button" class="btn primary radius-md medium" @click="emit('fechar')">Pronto</button>
+      <button type="button" class="btn-principal" @click="emit('fechar')">Pronto</button>
     </div>
   </ModalBase>
 </template>

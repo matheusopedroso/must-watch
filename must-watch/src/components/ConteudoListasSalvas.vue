@@ -24,7 +24,7 @@ onMounted(async () => {
     v-if="!conta.conectadoGoogle"
     titulo="Entre para salvar listas"
     texto="As listas de outras pessoas que você salvar ficam aqui, em qualquer aparelho.">
-    <button class="btn primary radius-md medium m-t-default" type="button" @click="ui.exigirLogin('lista')">Entrar</button>
+    <button class="btn-principal m-t-default" type="button" @click="ui.exigirLogin('lista')">Entrar</button>
   </EstadoVazio>
   <GradeListasPublicas v-else-if="carregando || publicas.listaSalvas.length" :listas="publicas.listaSalvas" :carregando="carregando" />
   <EstadoVazio

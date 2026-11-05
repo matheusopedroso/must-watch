@@ -4,7 +4,7 @@
  * baixo; no computador, no canto, sem cobrir o meio. Ícone, título e texto; o resto por slot.
  *   <AvisoFlutuante :aberto titulo texto>
  *     (conteúdo extra)
- *     <template #acoes><button class="agora-nao">…</button><button class="btn primary …">…</button></template>
+ *     <template #acoes><button class="agora-nao">…</button><button class="btn-principal">…</button></template>
  *   </AvisoFlutuante>
  */
 import { useId } from 'vue'

@@ -201,8 +201,8 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
     </p>
 
     <div class="rodape d-flex align-center justify-between gap-default">
-      <button type="button" class="btn contorno smaller" @click="emit('fechar')">Fechar</button>
-      <button type="button" class="btn primary radius-md smaller" :disabled="!podeBuscar || buscando" @click="decidir">
+      <button type="button" class="btn-secundario pequeno" @click="emit('fechar')">Fechar</button>
+      <button type="button" class="btn-principal pequeno" :disabled="!podeBuscar || buscando" @click="decidir">
         <span v-if="buscando" class="giro" aria-hidden="true" />
         {{ mostrandoResultado ? 'Trocar todos' : 'Ver o que eu achei' }}
       </button>

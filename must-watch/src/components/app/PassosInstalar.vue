@@ -50,8 +50,8 @@ async function copiar() {
     </ol>
     <p v-if="guia.nota" class="nota">{{ guia.nota }}</p>
     <div v-if="guia.acoes.length" class="d-flex flex-wrap gap-sx">
-      <a v-if="guia.acoes.includes('chrome')" class="btn primary radius-md smaller" :href="linkChrome">Abrir no Chrome</a>
-      <button v-if="guia.acoes.includes('copiar')" class="btn contorno smaller d-flex align-center gap-sx" type="button" @click="copiar">
+      <a v-if="guia.acoes.includes('chrome')" class="btn-principal pequeno" :href="linkChrome">Abrir no Chrome</a>
+      <button v-if="guia.acoes.includes('copiar')" class="btn-secundario pequeno d-flex align-center gap-sx" type="button" @click="copiar">
         <IconeApp nome="copiar" class="icone-copiar" />
         Copiar link
       </button>

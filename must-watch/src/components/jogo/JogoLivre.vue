@@ -79,7 +79,7 @@ const arquivo = useArquivoImagem(cartao, () => `must-watch-jogo-da-voz-${resulta
     titulo="Ainda faltam vozes"
     texto="O jogo precisa de pelo menos 4 vozes. Siga alguns dubladores e volte aqui."
   >
-    <RouterLink :to="{ name: 'dubladores' }" class="btn primary radius-md small">Ver dubladores</RouterLink>
+    <RouterLink :to="{ name: 'dubladores' }" class="btn-principal medio">Ver dubladores</RouterLink>
   </EstadoVazio>
 
   <section v-else-if="fase === 'inicio'" class="cartao-jogo d-grid gap-default p-sm radius-default txt-align-center">
@@ -88,7 +88,7 @@ const arquivo = useArquivoImagem(cartao, () => `must-watch-jogo-da-voz-${resulta
       São 10 perguntas, com as vozes que você segue e os destaques da semana.
     </p>
     <p v-if="recorde" class="recorde txt-color-golden txt-weight-bold">Seu recorde: {{ recorde }} acertos</p>
-    <button class="btn primary radius-md medium" type="button" @click="comecar">Começar</button>
+    <button class="btn-principal" type="button" @click="comecar">Começar</button>
   </section>
 
   <PerguntaVoz
@@ -110,9 +110,9 @@ const arquivo = useArquivoImagem(cartao, () => `must-watch-jogo-da-voz-${resulta
     <img v-if="cartao" class="previa radius-default m-i-auto" :src="cartao.url" alt="Cartão com o resultado do Jogo da voz" />
     <div v-else-if="gerandoCartao" class="esqueleto previa radius-default m-i-auto" aria-hidden="true" />
     <div class="d-flex flex-wrap flex-center gap-sx">
-      <button v-if="arquivo.podeCompartilhar.value" class="btn primary radius-md small" type="button" @click="arquivo.compartilhar('Jogo da voz — Must Watch')">Compartilhar</button>
-      <button v-if="cartao" class="btn contorno radius-md small" type="button" @click="arquivo.baixar">Baixar</button>
-      <button class="btn contorno radius-md small" type="button" @click="comecar">Jogar de novo</button>
+      <button v-if="arquivo.podeCompartilhar.value" class="btn-principal medio" type="button" @click="arquivo.compartilhar('Jogo da voz — Must Watch')">Compartilhar</button>
+      <button v-if="cartao" class="btn-secundario medio" type="button" @click="arquivo.baixar">Baixar</button>
+      <button class="btn-secundario medio" type="button" @click="comecar">Jogar de novo</button>
     </div>
   </section>
 </template>

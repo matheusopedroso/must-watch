@@ -66,7 +66,7 @@ async function aplicar() {
       />
       <div class="linha d-flex align-center gap-sx flex-wrap">
         <CampoSelect v-model="plano" class="escolha" classe-campo="p-sx radius-sx" rotulo="Plano" :opcoes="PLANOS" chave-valor="id" chave-rotulo="nome" :desativado="enviando" />
-        <button type="submit" class="btn contorno smaller" :disabled="enviando">
+        <button type="submit" class="btn-secundario pequeno" :disabled="enviando">
           {{ enviando ? 'Definindo…' : 'Definir' }}
         </button>
       </div>

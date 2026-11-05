@@ -184,7 +184,7 @@ const escolher = (acao) => agir(acao, dubladorMenu.value)
 
   <div class="dubladores">
     <div v-if="ehAdmin && filtro === 'parecidos' && (seguros.length || juntandoVarios)" class="d-flex flex-wrap align-center gap-sx m-b-default">
-      <button class="btn primary radius-md smaller" type="button" :disabled="Boolean(juntandoVarios)" @click="juntarVarios(seguros)">
+      <button class="btn-principal pequeno" type="button" :disabled="Boolean(juntandoVarios)" @click="juntarVarios(seguros)">
         {{ juntandoVarios ? `Juntando… faltam ${juntandoVarios}` : `Juntar os de nome igual (${seguros.length})` }}
       </button>
       <small class="txt-color-muted">Os de uma letra de diferença ficam para conferir um a um, pelo "⋮".</small>

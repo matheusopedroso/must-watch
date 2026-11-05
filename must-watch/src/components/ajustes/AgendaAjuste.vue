@@ -35,7 +35,7 @@ const generoDeHoje = computed(() => agenda.value[hoje]?.nome || '')
       <button
         v-if="liberado"
         type="button"
-        class="btn contorno smaller"
+        class="btn-secundario pequeno"
         @click="aberto = true"
       >Organizar</button>
       <SeloPlano v-else recurso="agenda" />

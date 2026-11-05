@@ -66,7 +66,7 @@ const estadoDaOpcao = (o) => {
       <component :is="rotaPessoa(pergunta.certa.id) ? RouterLink : 'span'" class="link-voz" :to="rotaPessoa(pergunta.certa.id, { aba: 'dublados' })">
         {{ escolhida === pergunta.certa.id ? 'Isso!' : 'Era' }} {{ pergunta.certa.nome }} →
       </component>
-      <button class="btn primary radius-md small" type="button" @click="emit('seguir')">{{ ultima ? rotuloFim : 'Próxima' }}</button>
+      <button class="btn-principal medio" type="button" @click="emit('seguir')">{{ ultima ? rotuloFim : 'Próxima' }}</button>
     </div>
   </section>
 </template>

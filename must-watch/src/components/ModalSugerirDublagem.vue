@@ -164,8 +164,8 @@ async function enviar() {
     <p v-if="erro" class="msg-erro">{{ erro }}</p>
 
     <div class="acoes">
-      <button class="btn gray small" type="button" :disabled="enviando" @click="emit('fechar')">Cancelar</button>
-      <button class="btn primary small" type="button" :disabled="!podeEnviar" @click="enviar">
+      <button class="btn-secundario medio" type="button" :disabled="enviando" @click="emit('fechar')">Cancelar</button>
+      <button class="btn-principal medio" type="button" :disabled="!podeEnviar" @click="enviar">
         {{ enviando ? 'Enviando…' : 'Enviar sugestão' }}
       </button>
     </div>

@@ -139,7 +139,7 @@ async function tirar() {
       </ul>
 
       <div v-if="previa" class="d-grid gap-sx">
-        <button type="button" class="btn contorno smaller justify-self-start" :aria-expanded="verCelular" @click="verCelular = !verCelular">
+        <button type="button" class="btn-secundario pequeno justify-self-start" :aria-expanded="verCelular" @click="verCelular = !verCelular">
           {{ verCelular ? 'Fechar a prévia' : 'Ver no celular' }}
         </button>
         <div v-if="verCelular" class="d-flex justify-center">
@@ -151,12 +151,12 @@ async function tirar() {
 
       <div class="d-flex flex-wrap align-center justify-between gap-sx">
         <span class="d-flex align-center gap-sx">
-          <button v-if="existente" type="button" class="btn contorno smaller perigo" :disabled="publicando" @click="tirar">Tirar do ar</button>
-          <RouterLink v-if="existente" class="btn contorno smaller" :to="{ name: 'colecao', params: { slug: existente.slug } }" @click="emit('fechar')">Abrir</RouterLink>
+          <button v-if="existente" type="button" class="btn-secundario pequeno perigo" :disabled="publicando" @click="tirar">Tirar do ar</button>
+          <RouterLink v-if="existente" class="btn-secundario pequeno" :to="{ name: 'colecao', params: { slug: existente.slug } }" @click="emit('fechar')">Abrir</RouterLink>
         </span>
         <span class="d-flex align-center gap-sx">
-          <button type="button" class="btn contorno smaller" @click="emit('fechar')">Cancelar</button>
-          <button type="submit" class="btn primary radius-md smaller" :disabled="publicando || validos < 2">
+          <button type="button" class="btn-secundario pequeno" @click="emit('fechar')">Cancelar</button>
+          <button type="submit" class="btn-principal pequeno" :disabled="publicando || validos < 2">
             {{ publicando ? 'Publicando…' : existente ? 'Atualizar' : 'Publicar' }}
           </button>
         </span>

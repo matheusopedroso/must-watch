@@ -100,7 +100,7 @@ function terminar(completo) {
     <footer class="rodape d-flex align-center justify-end gap-default">
       <button v-if="!ultimo && atual !== 'conta'" class="link txt-color-muted" type="button" @click="pular">Pular</button>
       <!-- na conta, a ação dourada é o "Entrar com Google" do cartão: aqui fica a saída discreta -->
-      <button class="btn radius-md medium" :class="atual === 'conta' ? 'contorno' : 'primary'" type="button" @click="avancar">
+      <button :class="atual === 'conta' ? 'btn-secundario' : 'btn-principal'" type="button" @click="avancar">
         {{ atual === 'conta' ? 'Continuar sem o Google' : ultimo ? 'Começar a usar' : 'Continuar' }}
       </button>
     </footer>

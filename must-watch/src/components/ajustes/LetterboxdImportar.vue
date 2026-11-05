@@ -51,8 +51,8 @@ const resumo = computed(() => {
     <template #icone><IconeApp nome="importar" /></template>
 
     <template #acao>
-      <button v-if="etapa === 'procurando'" class="btn contorno smaller" type="button" @click="cancelar">Cancelar</button>
-      <button v-else class="btn contorno smaller" type="button" :disabled="ocupado" @click="seletor?.click()">
+      <button v-if="etapa === 'procurando'" class="btn-secundario pequeno" type="button" @click="cancelar">Cancelar</button>
+      <button v-else class="btn-secundario pequeno" type="button" :disabled="ocupado" @click="seletor?.click()">
         {{ etapa === 'pronto' ? 'Importar outro' : 'Importar' }}
       </button>
     </template>

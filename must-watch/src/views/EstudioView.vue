@@ -194,7 +194,7 @@ function compartilhar() {
       class="detalhe-erro"
       titulo="Não foi possível carregar o estúdio"
       texto="Verifique sua conexão e tente novamente.">
-      <button class="btn contorno radius-md smaller" type="button" @click="voltar">Voltar</button>
+      <button class="btn-secundario pequeno" type="button" @click="voltar">Voltar</button>
     </EstadoVazio>
 
     <template v-else-if="estudo">
@@ -403,7 +403,7 @@ function compartilhar() {
 
         <button
           v-if="idDaPessoa(dubladorAberto)"
-          class="btn medium radius-md primary voz-modal-perfil full-width"
+          class="btn-principal voz-modal-perfil w-full"
           type="button"
           @click="abrirPerfilDoDublador"
         >Ver página de {{ dubladorAberto.nome }}</button>

@@ -95,7 +95,7 @@ const partilhar = () => compartilhar({ titulo: especial.value?.titulo, texto: es
 
 <template>
   <EstadoVazio v-if="erro" class="m-t-md" :titulo="erro.titulo" :texto="erro.texto">
-    <button class="btn contorno radius-md smaller" type="button" @click="voltar">Voltar</button>
+    <button class="btn-secundario pequeno" type="button" @click="voltar">Voltar</button>
   </EstadoVazio>
 
   <div v-else-if="!especial && !emBreve" class="largura-conteudo d-grid gap-default m-t-md" aria-busy="true" aria-label="Carregando a página">

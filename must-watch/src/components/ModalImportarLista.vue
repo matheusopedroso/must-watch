@@ -90,8 +90,8 @@ watch(() => props.aberto, (a) => { if (a && etapa.value !== 'parado' && !ocupado
       </ul>
       <p v-if="resultado.naoAchados.length" class="dica">Os não achados dá para buscar e adicionar à mão.</p>
       <div class="acoes">
-        <button class="btn muted radius-md medium" type="button" @click="recomecar">Importar outra</button>
-        <button class="btn primary radius-md medium" type="button" @click="abrirLista">Abrir a lista</button>
+        <button class="btn-secundario" type="button" @click="recomecar">Importar outra</button>
+        <button class="btn-principal" type="button" @click="abrirLista">Abrir a lista</button>
       </div>
     </template>
 
@@ -155,8 +155,8 @@ watch(() => props.aberto, (a) => { if (a && etapa.value !== 'parado' && !ocupado
       <p v-if="etapa === 'erro'" class="msg-erro">{{ erro }}</p>
 
       <div class="acoes">
-        <button class="btn muted radius-md medium" type="button" @click="fechar">{{ ocupado ? 'Cancelar' : 'Fechar' }}</button>
-        <button class="btn primary radius-md medium" type="button" :disabled="!podeImportar" @click="comecar">
+        <button class="btn-secundario" type="button" @click="fechar">{{ ocupado ? 'Cancelar' : 'Fechar' }}</button>
+        <button class="btn-principal" type="button" :disabled="!podeImportar" @click="comecar">
           {{ ocupado ? 'Importando…' : pedidos.length ? `Importar ${plural(pedidos.length, 'título', 'títulos')}` : 'Importar' }}
         </button>
       </div>

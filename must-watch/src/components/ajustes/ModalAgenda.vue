@@ -67,10 +67,10 @@ const trocar = (indice, valor) => config.definirGeneroDoDia(indice, Number(valor
     </p>
 
     <div class="rodape d-flex align-center justify-between gap-default m-t-default">
-      <button type="button" class="btn link-discreto" :disabled="padrao" @click="config.restaurarAgenda()">
+      <button type="button" class="btn-link" :disabled="padrao" @click="config.restaurarAgenda()">
         {{ padrao ? 'Já está no padrão' : `Restaurar o padrão (${trocados} ${trocados === 1 ? 'dia trocado' : 'dias trocados'})` }}
       </button>
-      <button type="button" class="btn primary medium" @click="emit('fechar')">Pronto</button>
+      <button type="button" class="btn-principal" @click="emit('fechar')">Pronto</button>
     </div>
   </ModalBase>
 </template>

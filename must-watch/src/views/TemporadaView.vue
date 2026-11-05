@@ -175,7 +175,7 @@ function compartilhar() {
       class="detalhe-erro"
       titulo="Não foi possível carregar a temporada"
       texto="Verifique sua conexão e tente novamente.">
-      <button class="btn contorno radius-md smaller" type="button" @click="voltar">Voltar</button>
+      <button class="btn-secundario pequeno" type="button" @click="voltar">Voltar</button>
     </EstadoVazio>
 
     <template v-else-if="serie">

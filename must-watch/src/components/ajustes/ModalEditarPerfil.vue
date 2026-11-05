@@ -92,11 +92,11 @@ function salvar() {
           <template v-else>{{ inicial }}</template>
         </span>
         <div class="foto-acoes d-grid gap-sx">
-          <label class="btn contorno smaller rotulo-arquivo">
+          <label class="btn-secundario pequeno rotulo-arquivo">
             {{ carregandoFoto ? 'Preparando…' : (temFotoPropria ? 'Trocar foto' : 'Enviar foto') }}
             <input ref="arquivo" type="file" accept="image/*" :disabled="carregandoFoto" @change="escolherFoto" />
           </label>
-          <button v-if="temFotoPropria" type="button" class="btn link-discreto" @click="tirarFoto">
+          <button v-if="temFotoPropria" type="button" class="btn-link" @click="tirarFoto">
             {{ conta.usuario?.foto ? 'Voltar à foto do Google' : 'Tirar foto' }}
           </button>
           <p v-if="erroFoto" class="erro">{{ erroFoto }}</p>
@@ -150,8 +150,8 @@ function salvar() {
       <EscolherTitulo v-model="rascunho.serieDaVida" tipo="serie" rotulo="Série da vida" />
 
       <div class="acoes d-flex align-center justify-between gap-default">
-        <button type="button" class="btn link-discreto" @click="emit('fechar')">Cancelar</button>
-        <button type="submit" class="btn primary medium" :disabled="carregandoFoto || dataRuim">Salvar</button>
+        <button type="button" class="btn-link" @click="emit('fechar')">Cancelar</button>
+        <button type="submit" class="btn-principal" :disabled="carregandoFoto || dataRuim">Salvar</button>
       </div>
     </form>
   </ModalBase>

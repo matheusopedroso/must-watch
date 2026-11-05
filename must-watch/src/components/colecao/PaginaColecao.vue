@@ -167,7 +167,7 @@ function compartilhar() {
     />
 
     <EstadoVazio v-if="erro" class="m-t-md" :titulo="erro.titulo" :texto="erro.texto">
-      <button class="btn contorno radius-md smaller" type="button" @click="voltar">Voltar</button>
+      <button class="btn-secundario pequeno" type="button" @click="voltar">Voltar</button>
     </EstadoVazio>
 
     <div v-else-if="carregando" class="carregando d-grid gap-default" aria-busy="true" :aria-label="`Carregando a ${rotulo.toLowerCase()}`">

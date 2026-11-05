@@ -86,15 +86,15 @@ async function copiar() {
   >
     <template #icone><IconeApp nome="conectar" /></template>
     <template v-if="!url" #acao>
-      <button class="btn contorno smaller" type="button" :disabled="ocupado" @click="gerar">
+      <button class="btn-secundario pequeno" type="button" :disabled="ocupado" @click="gerar">
         {{ pode ? (ocupado ? 'Gerando…' : 'Gerar meu link') : 'Liberar com o Pro' }}
       </button>
     </template>
 
     <template v-if="url">
       <div class="aj-acoes">
-        <a class="btn contorno smaller" :href="linkStremio">Instalar no Stremio</a>
-        <button class="btn contorno smaller" type="button" @click="copiar">Copiar link</button>
+        <a class="btn-secundario pequeno" :href="linkStremio">Instalar no Stremio</a>
+        <button class="btn-secundario pequeno" type="button" @click="copiar">Copiar link</button>
       </div>
       <p class="aj-nota">
         No Nuvio: Configurações → Addons → cole o link. Sem o Stremio instalado, use o

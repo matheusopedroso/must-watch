@@ -42,10 +42,10 @@ useEventListener('keydown', (e) => {
         <h2 id="confirmacao-titulo">{{ ui.confirmacao.titulo }}</h2>
         <p v-if="ui.confirmacao.mensagem" id="confirmacao-mensagem">{{ ui.confirmacao.mensagem }}</p>
         <div class="acoes">
-          <button class="btn muted radius-md medium" type="button" @click="ui.responderConfirmacao(false)">
+          <button class="btn-secundario" type="button" @click="ui.responderConfirmacao(false)">
             {{ ui.confirmacao.cancelar }}
           </button>
-          <button class="btn radius-md medium" :class="ui.confirmacao.perigo ? 'danger' : 'primary'" type="button" @click="ui.responderConfirmacao(true)">
+          <button class="btn-principal" :class="{ perigo: ui.confirmacao.perigo }" type="button" @click="ui.responderConfirmacao(true)">
             {{ ui.confirmacao.confirmar }}
           </button>
         </div>
@@ -86,6 +86,6 @@ p { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.7; white-s
   .cartao { padding: 24px; }
   h2 { font-size: 26px; }
   .acoes { flex-direction: column-reverse; }
-  .acoes .btn { width: 100%; justify-content: center; }
+  .acoes button { width: 100%; justify-content: center; }
 }
 </style>

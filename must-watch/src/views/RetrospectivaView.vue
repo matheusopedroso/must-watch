@@ -79,7 +79,7 @@ const frase = computed(() => {
         <p class="sobre">{{ periodo.titulo }}</p>
         <h2>Você assistiu <span class="dourado">{{ contar(resumo.titulos, 'título', 'títulos') }}</span></h2>
         <p class="frase">{{ frase }}</p>
-        <button v-if="temCartaoRetrospectiva(dadosDoCartao)" class="btn primary radius-md smaller compartilhar d-inline-flex align-center gap-sx" type="button" @click="abrirCartao">
+        <button v-if="temCartaoRetrospectiva(dadosDoCartao)" class="btn-principal pequeno compartilhar d-inline-flex align-center gap-sx" type="button" @click="abrirCartao">
           <svg class="traco" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="18" cy="5" r="2.5" />
             <circle cx="6" cy="12" r="2.5" />

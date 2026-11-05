@@ -50,7 +50,7 @@ onMounted(() => {
 
     <!-- a ação principal da tela (única em dourado) -->
     <template v-if="!conta.conectadoGoogle" #acao>
-      <button class="btn primary radius-md small" :disabled="conta.carregando" @click="entrar">
+      <button class="btn-principal medio" :disabled="conta.carregando" @click="entrar">
         {{ conta.carregando ? 'Abrindo Google…' : 'Entrar com Google' }}
       </button>
     </template>

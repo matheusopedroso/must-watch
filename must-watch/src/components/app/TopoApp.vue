@@ -113,7 +113,7 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
 /* do tamanho do menu do meio (8 + 32 + 8) */
 .lado :deep(.sino),
 .lado :deep(.foto) { width: 48px; height: 48px; }
-.lado :deep(.btn) {
+.lado :deep(:is(.btn-principal, .btn-secundario)) {
   min-height: 48px;
   padding-inline: 24px;
   font-size: 11px;
@@ -123,8 +123,8 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
   text-decoration: none;
   white-space: nowrap;
 }
-.lado :deep(.btn.vidro) { color: var(--cream); }
-.lado :deep(.btn.vidro:hover) { border-color: rgba(var(--gold-rgb), 0.5); }
+.lado :deep(.btn-secundario.vidro) { color: var(--cream); }
+.lado :deep(.btn-secundario.vidro:hover) { border-color: rgba(var(--gold-rgb), 0.5); }
 .marca {
   position: relative; /* a figurinha do tema (EnfeiteLogo) */
   justify-self: start;
@@ -185,6 +185,6 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
   .marca img { filter: drop-shadow(0 2px 12px rgba(0, 0, 0, 0.55)); }
   .lado { display: none; }
   .lado-no-celular .lado { display: flex; }
-  .lado :deep(.btn) { min-height: 40px; padding-inline: 16px; }
+  .lado :deep(:is(.btn-principal, .btn-secundario)) { min-height: 40px; padding-inline: 16px; }
 }
 </style>

@@ -97,8 +97,8 @@ const tirar = () => emit('update:modelValue', null)
         <small v-if="escolhido.ano">{{ escolhido.ano }}</small>
       </span>
       <span class="botoes d-flex gap-sx m-l-auto">
-        <button type="button" class="btn contorno smaller" @click="abrir">Trocar</button>
-        <button type="button" class="btn link-discreto" @click="tirar">Tirar</button>
+        <button type="button" class="btn-secundario pequeno" @click="abrir">Trocar</button>
+        <button type="button" class="btn-link" @click="tirar">Tirar</button>
       </span>
     </div>
 
@@ -136,7 +136,7 @@ const tirar = () => emit('update:modelValue', null)
         </li>
       </ul>
 
-      <button type="button" class="btn link-discreto" @click="fechar">Cancelar</button>
+      <button type="button" class="btn-link" @click="fechar">Cancelar</button>
     </div>
   </div>
 </template>

@@ -53,7 +53,7 @@ watch(() => route.query.abrir, (pedido) => {
         Responda três coisas e eu separo três títulos — do seu Quero ver, das suas listas e do
         que combina com você.
       </span>
-      <span class="convite-botao btn primary radius-md smaller" aria-hidden="true">Decidir por mim</span>
+      <span class="btn-principal pequeno convite-botao" aria-hidden="true">Decidir por mim</span>
     </button>
 
     <ModalQueroVerHoje v-if="jaAbriu" :aberto="aberto" @fechar="aberto = false" />

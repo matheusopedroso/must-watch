@@ -65,7 +65,7 @@ watch(() => props.titulo, (t) => {
         </button>
       </div>
 
-      <button class="btn medium radius-md primary voz-modal-perfil full-width" type="button" @click="emit('abrir-obra', titulo)">
+      <button class="btn-principal voz-modal-perfil w-full" type="button" @click="emit('abrir-obra', titulo)">
         Ver {{ titulo.tipo === 'serie' ? 'a série' : 'o filme' }}
       </button>
     </template>

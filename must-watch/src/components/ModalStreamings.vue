@@ -74,7 +74,7 @@ function alternarFiltro(ligado) {
     <div class="rodape">
       <button v-if="boasVindas && !selecionados.size" class="limpar" @click="emit('fechar')">Agora não</button>
       <button v-else-if="selecionados.size" class="limpar" @click="escolha.limpar()">Limpar</button>
-      <button class="btn primary radius-md medium aplicar" :disabled="!mudou" @click="aplicar">
+      <button class="btn-principal aplicar" :disabled="!mudou" @click="aplicar">
         {{
           selecionados.size
             ? `Aplicar ${selecionados.size} streaming${selecionados.size > 1 ? 's' : ''}`

@@ -121,7 +121,7 @@ const resumo = computed(() => {
     :emoji="biblioteca.tipo === 'serie' ? '📺' : '🎬'"
     :titulo="biblioteca.tipo === 'serie' ? 'Nenhuma série ainda' : 'Nenhum filme ainda'"
     texto="Marque o que você assistiu ou toque no coração para guardar no Quero ver: aparece tudo aqui.">
-    <RouterLink to="/busca" class="btn primary radius-md small ir-busca">Buscar títulos</RouterLink>
+    <RouterLink to="/busca" class="btn-principal medio ir-busca">Buscar títulos</RouterLink>
   </EstadoVazio>
 </template>
 
@@ -130,6 +130,6 @@ const resumo = computed(() => {
 @media (max-width: 760px) { .formato-topo { justify-content: flex-start; } }
 .mais { margin-top: 24px; }
 .vazio-filtro { padding-top: 32px; }
-/* ação principal do estado vazio: dourada, centralizada (o .btn é bloco) */
-.ir-busca { margin: 16px auto 0; }
+/* ação principal do estado vazio: dourada, centralizada */
+.ir-busca { display: flex; width: fit-content; margin: 16px auto 0; }
 </style>

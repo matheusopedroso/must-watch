@@ -70,8 +70,8 @@ function responder(item, terminou) {
           </span>
         </div>
         <div class="terminou-acoes d-flex align-center gap-sx">
-          <button class="btn primary smaller" type="button" @click="responder(item, true)">Terminei</button>
-          <button class="btn contorno smaller" type="button" @click="responder(item, false)">Ainda não</button>
+          <button class="btn-principal pequeno" type="button" @click="responder(item, true)">Terminei</button>
+          <button class="btn-secundario pequeno" type="button" @click="responder(item, false)">Ainda não</button>
         </div>
       </article>
     </div>
@@ -91,6 +91,6 @@ function responder(item, terminou) {
 /* celular: os botões descem e dividem a largura */
 @media (max-width: 560px) {
   .terminou-acoes { flex: 1 1 100%; }
-  .terminou-acoes .btn { flex: 1 1 0; justify-content: center; }
+  .terminou-acoes :is(.btn-principal, .btn-secundario) { flex: 1 1 0; justify-content: center; }
 }
 </style>

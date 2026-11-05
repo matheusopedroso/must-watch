@@ -240,7 +240,7 @@ function tentarDeNovo(chave) {
 
 
     <div class="mais">
-      <button v-if="!carregando && !ehCinema" class="btn contorno radius-md smaller" type="button" @click="carregarMais">
+      <button v-if="!carregando && !ehCinema" class="btn-secundario pequeno" type="button" @click="carregarMais">
         {{ dias.length ? 'Carregar semana anterior' : 'Tentar de novo' }}
       </button>
     </div>

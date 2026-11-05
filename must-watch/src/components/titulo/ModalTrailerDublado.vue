@@ -55,11 +55,11 @@ async function salvar(url) {
       </label>
       <img v-if="videoId" class="previa radius-sx" :src="miniaturaYoutube(videoId)" alt="Miniatura do vídeo" />
       <div class="d-flex flex-wrap gap-sx">
-        <button class="btn primary radius-md medium" type="button" :disabled="!videoId || salvando" @click="salvar(link)">
+        <button class="btn-principal" type="button" :disabled="!videoId || salvando" @click="salvar(link)">
           {{ salvando ? 'Salvando…' : 'Salvar' }}
         </button>
-        <a v-if="videoId" class="btn contorno radius-md smaller" :href="`https://www.youtube.com/watch?v=${videoId}`" target="_blank" rel="noopener">Ver no YouTube</a>
-        <button v-if="atual" class="btn contorno radius-md smaller" type="button" :disabled="salvando" @click="salvar(null)">Remover o atual</button>
+        <a v-if="videoId" class="btn-secundario pequeno" :href="`https://www.youtube.com/watch?v=${videoId}`" target="_blank" rel="noopener">Ver no YouTube</a>
+        <button v-if="atual" class="btn-secundario pequeno" type="button" :disabled="salvando" @click="salvar(null)">Remover o atual</button>
       </div>
     </div>
   </ModalBase>

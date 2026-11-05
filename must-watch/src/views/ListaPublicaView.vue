@@ -114,19 +114,19 @@ const voltar = () => voltarPara(router, { name: 'listas', query: { aba: salva.va
       v-else
       titulo="Esta lista não está mais pública"
       texto="Quem fez pode ter tornado a lista privada ou excluído.">
-      <button v-if="salva" class="btn contorno radius-md smaller m-t-default" type="button" @click="tirarDasSalvas">Tirar das Salvas</button>
+      <button v-if="salva" class="btn-secundario pequeno m-t-default" type="button" @click="tirarDasSalvas">Tirar das Salvas</button>
     </EstadoVazio>
   </template>
   <template v-else>
     <HeroLista :nome="lista.nome" :rotulo="rotulo" :itens="itens" :capa-chave="capaChave" :banner="lista.banner || null" :dono="lista.dono" @voltar="voltar">
       <template #acoes>
-        <button class="btn contorno radius-md smaller" type="button" @click="compartilhar">Compartilhar</button>
-        <button v-if="cartao.pode.value" class="btn contorno radius-md smaller" type="button" @click="cartao.abrir()">Imagem</button>
-        <RouterLink v-if="ehDono" class="btn contorno radius-md smaller" :to="{ name: 'lista', params: { id: lista.listaId } }">Editar</RouterLink>
+        <button class="btn-secundario pequeno" type="button" @click="compartilhar">Compartilhar</button>
+        <button v-if="cartao.pode.value" class="btn-secundario pequeno" type="button" @click="cartao.abrir()">Imagem</button>
+        <RouterLink v-if="ehDono" class="btn-secundario pequeno" :to="{ name: 'lista', params: { id: lista.listaId } }">Editar</RouterLink>
         <button
           v-else
-          class="btn radius-md small"
-          :class="salva ? 'secondary' : 'primary'"
+          class="medio"
+          :class="salva ? 'btn-secundario' : 'btn-principal'"
           type="button"
           :disabled="salvando"
           :aria-pressed="salva"

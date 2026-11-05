@@ -46,12 +46,12 @@ const linkJustWatch = computed(() => `https://www.justwatch.com/br/busca?q=${enc
   <aside class="onde-assistir">
     <div class="kicker">Onde assistir</div>
     <template v-if="classico">
-      <button class="btn primary radius-md full-width" type="button" @click="assistir">Assistir grátis aqui</button>
+      <button class="btn-principal w-full" type="button" @click="assistir">Assistir grátis aqui</button>
       <p class="nota-classico m-t-sx m-b-default">Domínio público, sem anúncios, pelo Internet Archive · {{ legendado ? 'legendado em português' : 'áudio original' }}</p>
     </template>
     <OpcoesStreaming v-else-if="opcoes?.length" :opcoes="opcoes" />
     <ProvedoresLista v-else :provedores="provedores" />
-    <a class="btn primary-line full-width" :href="linkJustWatch" target="_blank" rel="noopener">
+    <a class="btn-secundario ativo w-full" :href="linkJustWatch" target="_blank" rel="noopener">
       Ver opções
     </a>
   </aside>

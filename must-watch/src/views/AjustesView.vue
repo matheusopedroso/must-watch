@@ -128,7 +128,7 @@ async function solicitarConteudoAdulto() {
         <CartaoAjuste titulo="Seu plano" :selo="nomeDoMeuPlano" ligado descricao="O que está liberado para você. Os planos pagos chegam em breve.">
           <template #icone><IconeSecao nome="plano" /></template>
           <template v-if="ehAdmin" #acao>
-            <RouterLink class="btn contorno smaller" :to="{ name: 'planos' }">Ver planos</RouterLink>
+            <RouterLink class="btn-secundario pequeno" :to="{ name: 'planos' }">Ver planos</RouterLink>
           </template>
         </CartaoAjuste>
       </template>
@@ -171,7 +171,7 @@ async function solicitarConteudoAdulto() {
         <CartaoAjuste titulo="Vozes que você segue" :selo="totalVozes ? String(totalVozes) : ''" descricao="Título novo com a voz de quem você segue vira aviso aqui.">
           <template #icone><IconeSecao nome="vozes" /></template>
           <template #acao>
-            <RouterLink class="btn contorno smaller" :to="{ name: 'vozes' }">Ver vozes</RouterLink>
+            <RouterLink class="btn-secundario pequeno" :to="{ name: 'vozes' }">Ver vozes</RouterLink>
           </template>
         </CartaoAjuste>
         <AvisosAjuste />
@@ -181,20 +181,20 @@ async function solicitarConteudoAdulto() {
         <CartaoAjuste titulo="Reportar um problema" descricao="Algo estranho, uma dublagem errada ou uma ideia: tudo ajuda nesta fase de testes.">
           <template #icone><IconeSecao nome="relatar" /></template>
           <template #acao>
-            <button class="btn contorno smaller" type="button" @click="ui.abrirRelato()">Reportar</button>
+            <button class="btn-secundario pequeno" type="button" @click="ui.abrirRelato()">Reportar</button>
           </template>
         </CartaoAjuste>
         <MinhasSugestoes v-if="podeSugerir" />
         <CartaoAjuste titulo="Sobre o Must Watch" descricao="Versão, créditos e de onde vêm os dados.">
           <template #icone><IconeSecao nome="sobre" /></template>
           <template #acao>
-            <RouterLink class="btn contorno smaller" :to="{ name: 'sobre' }">Abrir</RouterLink>
+            <RouterLink class="btn-secundario pequeno" :to="{ name: 'sobre' }">Abrir</RouterLink>
           </template>
         </CartaoAjuste>
         <CartaoAjuste titulo="Contato" :descricao="EMAIL_CONTATO">
           <template #icone><IconeSecao nome="ajuda" /></template>
           <template #acao>
-            <a class="btn contorno smaller" :href="mailtoContato('Contato pelo app')">Escrever</a>
+            <a class="btn-secundario pequeno" :href="mailtoContato('Contato pelo app')">Escrever</a>
           </template>
         </CartaoAjuste>
       </template>
@@ -203,7 +203,7 @@ async function solicitarConteudoAdulto() {
         <CartaoAjuste titulo="Painel de administração" descricao="Importar dublagens, completar dubladores e convites do beta.">
           <template #icone><IconeSecao nome="admin" /></template>
           <template #acao>
-            <RouterLink class="btn contorno smaller" :to="{ name: 'admin' }">Abrir</RouterLink>
+            <RouterLink class="btn-secundario pequeno" :to="{ name: 'admin' }">Abrir</RouterLink>
           </template>
         </CartaoAjuste>
         <PlanosAdmin />

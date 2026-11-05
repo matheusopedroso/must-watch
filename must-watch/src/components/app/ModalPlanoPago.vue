@@ -48,11 +48,11 @@ const plano = computed(() => nomeDoPlano(exige(ui.planoPedido) || 'pro'))
       <div class="acoes d-grid gap-sx w-full m-t-sx">
         <RouterLink
           v-if="ehAdmin"
-          class="btn contorno radius-md medium w-full"
+          class="btn-secundario w-full"
           :to="{ name: 'planos', query: ui.planoPedido ? { recurso: ui.planoPedido } : {} }"
           @click="ui.fecharPlano()"
         >Ver os planos</RouterLink>
-        <button class="btn primary radius-md medium w-full" type="button" @click="ui.fecharPlano()">Entendi</button>
+        <button class="btn-principal w-full" type="button" @click="ui.fecharPlano()">Entendi</button>
       </div>
     </div>
   </ModalBase>

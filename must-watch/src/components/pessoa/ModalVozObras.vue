@@ -55,7 +55,7 @@ const emit = defineEmits(['fechar', 'abrir-obra', 'abrir-pessoa'])
 
       <button
         v-if="voz.id"
-        class="btn medium radius-md primary voz-modal-perfil full-width"
+        class="btn-principal voz-modal-perfil w-full"
         type="button"
         @click="emit('abrir-pessoa', voz.id)"
       >Ver página de {{ voz.nome }}</button>

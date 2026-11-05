@@ -1,11 +1,17 @@
-/* ═══ Botões em pílula do app ═══
-   O de destaque (degradê da cor escolhida em Aparência) e o secundário (contorno), com texto
-   em caixa alta. Valem no app inteiro (antes: só no admin, e cada tela tinha a sua cópia).
-     <button class="btn-principal">Salvar</button>
-     <button class="btn-secundario">Cancelar</button>
-     .pequeno       32px de altura (dentro de linhas e cartões)
-     w-full         ocupa a linha (utilitário)
-   Também servem em <a>/<RouterLink>. */
+/* ═══ Os botões do app (um sistema só) ═══
+   Pílula, texto em caixa alta. Servem em <button>, <a> e <RouterLink>.
+     <button class="btn-principal">Salvar</button>       a ação principal da tela (degradê da cor de destaque)
+     <button class="btn-secundario">Cancelar</button>    as outras ações (contorno)
+     <button class="btn-link">Tirar</button>             a ação que não merece contorno ("Cancelar", "Voltar")
+   Tamanhos (a altura):
+     (nenhum)  48px — a ação de um formulário ou de uma tela
+     .medio    40px — barras e cabeçalhos
+     .pequeno  32px — dentro de linhas e cartões
+   Variações do secundário:
+     .ativo    ligado (ex.: lista pública): na cor de destaque
+     .perigo   destrutivo (excluir): avermelhado — também no principal (confirmar uma exclusão)
+     .vidro    por cima de imagem (topo das páginas): fundo escuro translúcido
+   w-full (utilitário) ocupa a linha. Carregando: :aria-busy (assets/components/_carregando.scss). */
 .btn-principal,
 .btn-secundario {
   display: inline-flex;
@@ -18,30 +24,71 @@
   font-family: var(--ui);
   font-size: 12px;
   font-weight: 700;
+  line-height: 1.2;
   letter-spacing: 0.08em;
+  text-align: center;
   text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
-  transition: filter 0.15s, background 0.15s, border-color 0.15s;
+  transition: filter 0.15s, background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
 }
 .btn-principal {
   border: 0;
   background: var(--degrade-destaque);
   color: var(--sobre-destaque);
 }
-.btn-principal:hover:not(:disabled) { filter: brightness(1.06); }
+.btn-principal:hover:not(:disabled) { filter: brightness(1.06); box-shadow: 0 0 0 4px rgba(var(--gold-rgb), 0.18); }
 .btn-secundario {
   border: 1px solid rgba(var(--cream-rgb), 0.2);
   background: none;
   color: var(--cream);
 }
-.btn-secundario:hover:not(:disabled) { border-color: rgba(var(--cream-rgb), 0.4); }
+.btn-secundario:hover:not(:disabled) { border-color: rgba(var(--gold-rgb), 0.6); background: rgba(var(--gold-rgb), 0.06); }
 .btn-principal:disabled,
 .btn-secundario:disabled { opacity: 0.55; cursor: default; }
 .btn-principal:focus-visible,
-.btn-secundario:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.btn-secundario:focus-visible,
+.btn-link:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* tamanhos */
+.btn-principal.medio,
+.btn-secundario.medio { min-height: 40px; padding: 0 16px; }
 .btn-principal.pequeno,
 .btn-secundario.pequeno { min-height: 32px; padding: 0 16px; font-size: var(--texto-min); }
+
+/* variações */
+.btn-secundario.ativo { border-color: var(--gold); color: var(--gold); }
+.btn-secundario.perigo { border-color: rgba(var(--perigo-rgb), 0.45); color: var(--erro); }
+.btn-secundario.perigo:hover:not(:disabled) { border-color: var(--erro); background: rgba(var(--perigo-rgb), 0.08); color: #f0a995; }
+.btn-principal.perigo { background: var(--erro); color: var(--ink); }
+.btn-principal.perigo:hover:not(:disabled) { box-shadow: 0 0 0 4px rgba(var(--perigo-rgb), 0.25); }
+.btn-secundario.vidro {
+  border-color: rgba(var(--cream-rgb), 0.24);
+  background: rgba(var(--ink-rgb), 0.42);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.btn-secundario.vidro:hover:not(:disabled) { border-color: rgba(var(--gold-rgb), 0.5); background: rgba(var(--ink-rgb), 0.56); }
+
 /* o ícone dentro do botão (ex.: <IconeApp nome="compartilhar" />Compartilhar) */
 .btn-principal svg,
 .btn-secundario svg { width: 16px; height: 16px; flex: 0 0 auto; }
+
+/* link discreto */
+.btn-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 4px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-family: var(--ui);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.btn-link:hover:not(:disabled) { color: var(--cream); }
+.btn-link:disabled { opacity: 0.55; cursor: default; }

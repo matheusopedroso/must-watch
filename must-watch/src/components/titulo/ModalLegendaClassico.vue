@@ -158,18 +158,18 @@ async function remover() {
         </div>
         <span class="rotulo txt-align-center">Atraso da legenda</span>
         <div class="d-flex align-center justify-center gap-sx">
-          <button class="btn contorno smaller radius-md" type="button" @click="mexer(-1)">−1 s</button>
-          <button class="btn contorno smaller radius-md" type="button" @click="mexer(-0.1)">−0,1</button>
+          <button class="btn-secundario pequeno" type="button" @click="mexer(-1)">−1 s</button>
+          <button class="btn-secundario pequeno" type="button" @click="mexer(-0.1)">−0,1</button>
           <strong class="valor txt-align-center">{{ atrasoTexto }}</strong>
-          <button class="btn contorno smaller radius-md" type="button" @click="mexer(0.1)">+0,1</button>
-          <button class="btn contorno smaller radius-md" type="button" @click="mexer(1)">+1 s</button>
+          <button class="btn-secundario pequeno" type="button" @click="mexer(0.1)">+0,1</button>
+          <button class="btn-secundario pequeno" type="button" @click="mexer(1)">+1 s</button>
         </div>
         <p class="texto-ajuda txt-align-center">Legenda antes da fala: aumente o atraso. Depois da fala: diminua.</p>
       </template>
 
       <div class="d-flex flex-wrap justify-end gap-sx">
-        <button v-if="existente" class="btn contorno smaller radius-md" type="button" :disabled="salvando" @click="remover">Tirar a legenda</button>
-        <button class="btn primary radius-md medium" type="button" :disabled="!falas.length || !mudou || salvando" @click="salvar">
+        <button v-if="existente" class="btn-secundario pequeno" type="button" :disabled="salvando" @click="remover">Tirar a legenda</button>
+        <button class="btn-principal" type="button" :disabled="!falas.length || !mudou || salvando" @click="salvar">
           {{ salvando ? 'Salvando…' : 'Salvar' }}
         </button>
       </div>

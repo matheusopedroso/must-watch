@@ -59,7 +59,7 @@ padding: 0; margin-bottom: 0; border: 0; background: transparent; color: var(--g
 .hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; color: rgba(var(--cream-rgb), 0.78); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
 .acoes-pessoa { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
 /* seguir, IMDb, apoiar, site: todos da mesma altura */
-.acoes-pessoa .btn { min-height: 40px; }
+.acoes-pessoa :is(.btn-principal, .btn-secundario) { min-height: 40px; }
 .acao-imdb { margin-top: 0; }
 .conteudo { width: min(1040px, calc(100% - 32px)); margin: -4px auto 0; }
 .filmografia-painel { animation: subir 0.25s ease both; }
@@ -157,7 +157,7 @@ border-radius: 8px;
   .poster { width: 100%; }
   .hero-info { text-align: left; }
   .acoes-pessoa { align-items: stretch; }
-  .acoes-pessoa .btn { justify-content: center; }
+  .acoes-pessoa :is(.btn-principal, .btn-secundario) { justify-content: center; }
 }
 @media (max-width: 500px) {
   .conteudo { width: min(100% - 24px, 1040px); }

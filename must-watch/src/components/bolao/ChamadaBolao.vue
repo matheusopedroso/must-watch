@@ -25,7 +25,7 @@ const textos = computed(() => ({
       <strong>Bolão do Oscar {{ ano }}</strong>
       <small v-if="textos.apoio" class="txt-color-muted">{{ textos.apoio }}</small>
     </span>
-    <span class="btn primary radius-md smaller m-l-auto">{{ textos.botao }}</span>
+    <span class="btn-principal pequeno m-l-auto">{{ textos.botao }}</span>
   </RouterLink>
 </template>
 
@@ -35,6 +35,6 @@ const textos = computed(() => ({
 small { font-size: 13px; }
 @media (max-width: 560px) {
   .chamada-bolao { flex-wrap: wrap; }
-  .chamada-bolao .btn { margin-left: 0; width: 100%; justify-content: center; }
+  .chamada-bolao :is(.btn-principal, .btn-secundario) { margin-left: 0; width: 100%; justify-content: center; }
 }
 </style>

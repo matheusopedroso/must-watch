@@ -58,7 +58,7 @@ const resumo = computed(() => {
 
     <GradeMidias v-if="visiveis.length" formato-fixo="poster" densidade-fixa="padrao" :midias="visiveis" />
     <div v-if="midias.length > quantos" class="d-flex justify-center">
-      <button class="btn contorno radius-md smaller" type="button" @click="quantos += POR_VEZ">
+      <button class="btn-secundario pequeno" type="button" @click="quantos += POR_VEZ">
         Mostrar mais ({{ midias.length - quantos }})
       </button>
     </div>

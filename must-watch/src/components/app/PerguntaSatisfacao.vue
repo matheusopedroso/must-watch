@@ -88,7 +88,7 @@ async function enviar() {
     </div>
     <template #acoes>
       <button class="agora-nao" type="button" @click="agoraNao">Agora não</button>
-      <button class="btn primary radius-md smaller" type="button" :disabled="nota === null || enviando" @click="enviar">
+      <button class="btn-principal pequeno" type="button" :disabled="nota === null || enviando" @click="enviar">
         {{ enviando ? 'Enviando…' : 'Enviar' }}
       </button>
     </template>

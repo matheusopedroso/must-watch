@@ -57,7 +57,7 @@ onMounted(() => {
     </template>
 
     <template #acao>
-      <button class="btn contorno smaller" type="button" @click="aberto = true">
+      <button class="btn-secundario pequeno" type="button" @click="aberto = true">
         {{ ids.length ? 'Mudar' : 'Escolher' }}
       </button>
     </template>

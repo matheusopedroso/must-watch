@@ -112,8 +112,8 @@ const rotaDo = (item) => ({ name: 'detalhes', params: { tipo: item.tipo, id: ite
       </label>
 
       <div class="acoes">
-        <button class="btn muted radius-md medium" type="button" :disabled="girando" @click="girar">Girar de novo</button>
-        <RouterLink v-if="sorteado" class="btn primary radius-md medium" :to="rotaDo(sorteado)" @click="emit('fechar')">Ver o título</RouterLink>
+        <button class="btn-secundario" type="button" :disabled="girando" @click="girar">Girar de novo</button>
+        <RouterLink v-if="sorteado" class="btn-principal" :to="rotaDo(sorteado)" @click="emit('fechar')">Ver o título</RouterLink>
       </div>
     </template>
   </ModalBase>

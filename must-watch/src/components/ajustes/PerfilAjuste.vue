@@ -44,7 +44,7 @@ const paraTitulo = (item) => ({ name: 'detalhes', params: { tipo: item.tipo, id:
       <IconeApp nome="perfil" />
     </template>
     <template #acao>
-      <button type="button" class="btn contorno smaller" @click="emit('editar')">Editar</button>
+      <button type="button" class="btn-secundario pequeno" @click="emit('editar')">Editar</button>
     </template>
 
     <ul class="resumo d-flex flex-wrap gap-sx lista-limpa">

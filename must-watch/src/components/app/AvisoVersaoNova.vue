@@ -17,7 +17,7 @@ const depois = ref(false)
     <div v-if="pronta && !depois" class="versao-nova d-flex align-center gap-sx p-sx radius-default" role="status">
       <IconeApp nome="sincronizar" class="icone" />
       <span class="texto">Tem versão nova do Must Watch.</span>
-      <button class="btn primary radius-md smaller" type="button" @click="atualizarAgora">Atualizar</button>
+      <button class="btn-principal pequeno" type="button" @click="atualizarAgora">Atualizar</button>
       <button class="depois" type="button" aria-label="Atualizar depois" @click="depois = true">Depois</button>
     </div>
   </Transition>

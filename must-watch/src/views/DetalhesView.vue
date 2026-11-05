@@ -249,7 +249,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
       class="detalhe-erro"
       titulo="Não deu para carregar"
       texto="Volte e tente abrir o título novamente.">
-      <button class="btn contorno radius-md smaller" @click="voltar">Voltar</button>
+      <button class="btn-secundario pequeno" @click="voltar">Voltar</button>
     </EstadoVazio>
 
     <template v-else-if="midia">
@@ -278,7 +278,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
         <button
           v-if="midia.completo && conta.acesso"
           type="button"
-          class="trocar-banner btn contorno smaller d-inline-flex align-center gap-sx"
+          class="btn-secundario pequeno trocar-banner d-inline-flex align-center gap-sx"
           :title="banner.escolhido ? 'Banner trocado — escolher outro' : 'Trocar o banner'"
           aria-label="Trocar o banner"
           @click="banner.abrir()"
@@ -588,7 +588,7 @@ h1.com-logo { line-height: 0; }
 .carregando { padding: 32px 8px; }
 .carregando .linha { height: 15px; border-radius: var(--raio-sx); margin: 0 auto 8px; }
 .ancora-abas { scroll-margin-top: calc(var(--nav-stack-offset) + 72px); }
-.detalhe-erro .btn { margin-top: 16px; }
+.detalhe-erro :is(.btn-principal, .btn-secundario) { margin-top: 16px; }
 
 /* tablet: uma coluna, a ficha some (ela está na aba Detalhes) */
 @media (max-width: 760px) {

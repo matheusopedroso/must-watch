@@ -5,7 +5,7 @@
  * estilo do emoji repetido em três delas.
  *
  *   <EstadoVazio emoji="⏸️" titulo="Nenhuma série pausada" texto="…">
- *     <RouterLink to="/" class="btn …">Ir para a Início</RouterLink>
+ *     <RouterLink to="/" class="btn-secundario">Ir para a Início</RouterLink>
  *   </EstadoVazio>
  *
  * Texto com marcação (<code>, <b>): slot #texto. Classes extras (ex.: `detalhe-erro`) caem no

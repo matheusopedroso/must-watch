@@ -83,10 +83,10 @@ const logoFalhou = ref(false)
     </template>
 
     <template #acao>
-      <button v-if="!trakt.conectado" class="btn contorno smaller" :disabled="trakt.carregando" @click="trakt.conectar">
+      <button v-if="!trakt.conectado" class="btn-secundario pequeno" :disabled="trakt.carregando" @click="trakt.conectar">
         {{ trakt.carregando ? 'Abrindo Trakt…' : 'Conectar' }}
       </button>
-      <button v-else class="btn contorno smaller" :disabled="trakt.sincronizando" @click="sincronizar">
+      <button v-else class="btn-secundario pequeno" :disabled="trakt.sincronizando" @click="sincronizar">
         {{ trakt.sincronizando ? 'Sincronizando…' : 'Sincronizar' }}
       </button>
     </template>

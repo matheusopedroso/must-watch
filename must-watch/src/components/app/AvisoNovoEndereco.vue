@@ -43,10 +43,10 @@ async function entrar() {
   <AvisoFlutuante :aberto="!dispensado" :titulo="`O Must Watch agora é ${DOMINIO}`" :texto="texto">
     <template #acoes>
       <button class="agora-nao" type="button" @click="dispensar">Agora não</button>
-      <button v-if="precisaDoGoogle" class="btn primary radius-md smaller" type="button" :disabled="conta.carregando" @click="entrar">
+      <button v-if="precisaDoGoogle" class="btn-principal pequeno" type="button" :disabled="conta.carregando" @click="entrar">
         {{ conta.carregando ? 'Abrindo Google…' : 'Entrar com Google' }}
       </button>
-      <a v-else class="btn primary radius-md smaller" :href="destino">Ir para o novo endereço</a>
+      <a v-else class="btn-principal pequeno" :href="destino">Ir para o novo endereço</a>
     </template>
   </AvisoFlutuante>
 </template>

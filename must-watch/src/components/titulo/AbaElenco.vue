@@ -237,7 +237,7 @@ watchDebounced(elencoAtual, (lista) => {
       </p>
 
       <div v-if="!buscandoElenco && abaElenco === 'demais' && restanteSecundario" class="elenco-mais-wrap">
-        <button class="btn contorno radius-md smaller" type="button" @click="qtdSecundario += 20">
+        <button class="btn-secundario pequeno" type="button" @click="qtdSecundario += 20">
           Carregar mais ({{ Math.min(20, restanteSecundario) }})
         </button>
       </div>

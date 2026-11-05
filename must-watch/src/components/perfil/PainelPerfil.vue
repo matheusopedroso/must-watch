@@ -163,7 +163,7 @@ function seloDe(id) {
           Marque o que você já assistiu, salve o que quer ver e siga as vozes de que gosta: seus números,
           suas listas e suas vozes aparecem nesta tela.
         </p>
-        <RouterLink to="/busca" class="btn primary radius-md smaller">Buscar títulos</RouterLink>
+        <RouterLink to="/busca" class="btn-principal pequeno">Buscar títulos</RouterLink>
       </div>
     </div>
 

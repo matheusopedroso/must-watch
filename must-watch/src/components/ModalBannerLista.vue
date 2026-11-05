@@ -105,7 +105,7 @@ function escolher(cena = null) {
     <p v-if="!buscando && !carregando && !opcoes.length" class="vazio">{{ vazio }}</p>
 
     <div class="rodape d-flex justify-end">
-      <button type="button" class="btn contorno smaller" @click="emit('fechar')">Fechar</button>
+      <button type="button" class="btn-secundario pequeno" @click="emit('fechar')">Fechar</button>
     </div>
   </ModalBase>
 </template>

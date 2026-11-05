@@ -47,14 +47,14 @@ async function instalar() {
 
     <section v-if="instalacao.instalado" class="cartao d-grid gap-default p-sm radius-md txt-align-center">
       <strong>Você já está no app instalado ✓</strong>
-      <RouterLink class="btn primary radius-md medium m-i-auto" :to="{ name: 'home' }">Ir para o início</RouterLink>
+      <RouterLink class="btn-principal m-i-auto" :to="{ name: 'home' }">Ir para o início</RouterLink>
     </section>
 
     <template v-else>
       <section class="cartao d-grid gap-default p-sm radius-md" aria-labelledby="instalar-aparelho">
         <p id="instalar-aparelho" class="aparelho">{{ guia ? 'Passos para' : 'Seu aparelho' }}: <b>{{ aparelho }}</b></p>
         <template v-if="comBotao">
-          <button class="btn primary radius-md medium" type="button" @click="instalar">Instalar agora</button>
+          <button class="btn-principal" type="button" @click="instalar">Instalar agora</button>
           <p class="nota">Se a janela não abrir, dá para instalar pelo menu:</p>
         </template>
         <PassosInstalar :info="guia?.info || null" />

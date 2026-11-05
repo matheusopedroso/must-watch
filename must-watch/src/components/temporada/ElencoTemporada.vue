@@ -41,7 +41,7 @@ const emit = defineEmits(['abrir', 'ver-dubladores', 'mais'])
       </div>
       <p v-else class="vazio-caixa">Ninguém encontrado para essa busca.</p>
       <div v-if="restantes > 0" class="flex-center-x m-t-sm">
-        <button class="btn contorno radius-md smaller" type="button" @click="emit('mais')">
+        <button class="btn-secundario pequeno" type="button" @click="emit('mais')">
           Carregar mais ({{ restantes }})
         </button>
       </div>

@@ -4,8 +4,8 @@
  * descrição e, à direita, UMA ação compacta (slot "acao": botão pequeno, chave liga/desliga ou link).
  * No celular a ação desce para baixo do texto. O slot padrão (corpo) é para o que vem depois:
  * perfil, última sincronização, logos, avisos.
- * Hierarquia dos botões na tela: dourado (btn primary small) só para a ação principal da página
- * (entrar com Google); o resto com o botão de contorno do design system (btn contorno smaller);
+ * Hierarquia dos botões na tela: dourado (btn-principal medio) só para a ação principal da página
+ * (entrar com Google); o resto com o botão de contorno do design system (btn-secundario pequeno);
  * preferências com a chave liga/desliga (Interruptor); sair/desconectar como link (.aj-link).
  * Peças prontas para o corpo: .aj-acoes, .aj-info, .aj-nota (com link no texto), .aj-erro, .aj-link (+ .aj-link-perigo).
  */
@@ -148,7 +148,7 @@ function temConteudo(nos) {
 @media (max-width: 560px) {
   .topo { flex-wrap: wrap; }
   .acao { flex-basis: 100%; }
-  .acao :slotted(.btn) { width: 100%; }
+  .acao :slotted(:is(.btn-principal, .btn-secundario)) { width: 100%; }
   .topo:has(> .acao > .interruptor) { flex-wrap: nowrap; }
   .acao:has(> .interruptor) { flex-basis: auto; }
 }
@@ -165,10 +165,10 @@ function temConteudo(nos) {
   flex-wrap: wrap;
   gap: 8px;
 }
-:slotted(.aj-acoes .btn) {
+:slotted(.aj-acoes :is(.btn-principal, .btn-secundario)) {
   flex: 0 0 auto;
 }
-:slotted(.aj-acoes .btn:disabled) {
+:slotted(.aj-acoes :is(.btn-principal, .btn-secundario):disabled) {
   opacity: 0.55;
   pointer-events: none;
 }

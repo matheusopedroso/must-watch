@@ -228,7 +228,7 @@ export const vozesDaDublagem = (elenco = [], atores = {}) => elenco
  * A vitrine (a "/"): vai no index.html na hora do build (vite.config.js → vitrineNoHtml), não
  * pela função — a "/" é um arquivo estático no Hosting. Sem leitura nenhuma.
  * É a PRIMEIRA PINTURA de quem visita: o topo sai com o mesmo desenho do topo da VitrineView
- * (estilo .ssr-vitrine no index.html + as classes globais do app, como .btn e .tag-credito), então
+ * (estilo .ssr-vitrine no index.html + as classes globais do app, como .btn-principal e .tag-credito), então
  * o título aparece na hora — antes, a tela ficava no logo até o app inteiro subir (o "LCP" do
  * Google passava de 13 s no celular). Quando o app monta, troca pela mesma tela, agora viva.
  */
@@ -238,15 +238,15 @@ export function htmlDaVitrine() {
   return [
     '<div class="ssr-vitrine">',
     '<header class="ssr-topo"><a href="/" aria-label="Must Watch, início"><img src="/must-watch-logo.svg" alt="Must Watch" width="74" height="32"></a>',
-    '<a class="btn contorno radius-md small" href="/entrar">Entrar</a></header>',
+    '<a class="btn-secundario medio" href="/entrar">Entrar</a></header>',
     '<section class="ssr-hero"><div class="ssr-conteudo">',
     '<span class="ssr-selo">Beta fechado</span>',
     // o fim do título com o mesmo desenho do app (dourado, PALAVRAS_VITRINE[0]): a mesma caixa
     // de quando o app monta — o título do HTML continua sendo o "maior conteúdo" (LCP), sem esperar o JS
     `<h1>${escaparHtml(TITULO_VITRINE).replace(/seus (.+)$/, 'seus<br><span class="ssr-palavra">$1</span>')}</h1>`,
     `<p class="ssr-texto">${escaparHtml(SUBTITULO_VITRINE)}</p>`,
-    '<div class="ssr-acoes"><a class="btn primary radius-md medium" href="/entrar?lista=1">Pedir convite</a>',
-    '<a class="btn contorno radius-md medium" href="/entrar">Já tenho convite</a></div>',
+    '<div class="ssr-acoes"><a class="btn-principal" href="/entrar?lista=1">Pedir convite</a>',
+    '<a class="btn-secundario" href="/entrar">Já tenho convite</a></div>',
     `<nav class="ssr-acoes" aria-label="Explore sem conta">${atalhos}</nav>`,
     '</div></section>',
     '<section class="ssr-recursos"><h2>Filmes e séries com a dublagem brasileira no centro</h2>',

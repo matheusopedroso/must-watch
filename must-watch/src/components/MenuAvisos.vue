@@ -107,7 +107,7 @@ function dispensar(chave = null) {
 
         <RouterLink
           :to="{ path: '/ajustes', query: { aba: 'avisos' } }"
-          class="btn contorno smaller radius-md full-width"
+          class="btn-secundario pequeno w-full"
           @click="fechar"
         >
           {{ restantes ? `Ver todos os avisos (+${restantes})` : 'Ver todos os avisos' }}

@@ -98,8 +98,8 @@ async function enviar() {
     <p v-if="erro" class="msg-erro">{{ erro }}</p>
 
     <div class="d-flex justify-end gap-sx m-t-default">
-      <button class="btn muted radius-md medium" type="button" :disabled="enviando" @click="ui.fecharRelato()">Cancelar</button>
-      <button class="btn primary radius-md medium" type="button" :disabled="enviando || !texto.trim()" @click="enviar">
+      <button class="btn-secundario" type="button" :disabled="enviando" @click="ui.fecharRelato()">Cancelar</button>
+      <button class="btn-principal" type="button" :disabled="enviando || !texto.trim()" @click="enviar">
         {{ enviando ? 'Enviando…' : 'Enviar' }}
       </button>
     </div>

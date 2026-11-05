@@ -166,7 +166,7 @@ async function testar() {
     <template #acao>
       <button
         type="button"
-        class="btn contorno smaller"
+        class="btn-secundario pequeno"
         :disabled="!suportado || bloqueado || precisaInstalar || ocupado"
         @click="alternar"
       >
@@ -177,14 +177,14 @@ async function testar() {
     <template v-if="ligado">
       <div class="aj-info">
         <span>Não está chegando aviso? Faça um teste que não passa pelo servidor.</span>
-        <button type="button" class="btn contorno smaller" :disabled="ocupado" @click="testar">Testar aqui</button>
+        <button type="button" class="btn-secundario pequeno" :disabled="ocupado" @click="testar">Testar aqui</button>
       </div>
       <div class="aj-info">
         <span>
           {{ entrega }}
           <template v-if="!recebido"> Renovar troca o código deste aparelho — resolve quando ele morreu sem avisar (app reinstalado, dados do site limpos).</template>
         </span>
-        <button type="button" class="btn contorno smaller" :disabled="ocupado" @click="renovar">Renovar registro</button>
+        <button type="button" class="btn-secundario pequeno" :disabled="ocupado" @click="renovar">Renovar registro</button>
       </div>
       <p v-if="registro" class="aj-nota">Código deste aparelho: {{ registro }}</p>
     </template>
