@@ -65,7 +65,7 @@ test('mover aba: sobe, desce e não sai da lista', () => {
 })
 
 test('abertura: só pode ser uma aba que está na barra', () => {
-  assert.equal(rotaDeAbertura({ ...APARENCIA_PADRAO, abertura: 'descobrir' }), '/descobrir')
+  assert.equal(rotaDeAbertura({ ...APARENCIA_PADRAO, abertura: 'descobrir' }), '/novidades')
   // escolheu "listas" mas a aba foi tirada depois: cai na primeira da barra
   assert.equal(rotaDeAbertura({ abas: ['busca', 'inicio'], abertura: 'listas' }), '/busca')
 })
@@ -103,7 +103,7 @@ test('aplicar destaque escreve as variáveis; id inventado cai no primeiro', () 
 })
 
 test('as abas do util batem com as rotas de verdade do app', () => {
-  assert.deepEqual(ABAS_BARRA.map((a) => a.para), ['/', '/busca', '/descobrir', '/listas'])
+  assert.deepEqual(ABAS_BARRA.map((a) => a.para), ['/', '/busca', '/novidades', '/listas'])
 })
 
 /* ── o que aparece no cartão e o tamanho da grade ──────────────────── */

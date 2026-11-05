@@ -193,7 +193,7 @@ export function comFormatoDaTela(aparencia, tela, formato) {
 export const ABAS_BARRA = [
   { id: 'inicio', para: '/', rotulo: 'Início', icone: 'inicio' },
   { id: 'busca', para: '/busca', rotulo: 'Buscar', icone: 'busca' },
-  { id: 'descobrir', para: '/descobrir', rotulo: 'Descobrir', icone: 'descobrir' },
+  { id: 'descobrir', para: '/novidades', rotulo: 'Novidades', icone: 'descobrir' }, // o id fica (é o que está salvo nas preferências)
   { id: 'listas', para: '/listas', rotulo: 'Listas', icone: 'listas' },
 ]
 

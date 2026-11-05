@@ -26,7 +26,7 @@ const COLUNAS = [
     links: [
       { rotulo: 'Início', para: '/' },
       { rotulo: 'Buscar', para: '/busca', fechada: true },
-      { rotulo: 'Descobrir', para: '/descobrir', fechada: true },
+      { rotulo: 'Novidades', para: '/novidades', fechada: true },
       { rotulo: 'Listas', para: '/listas', fechada: true },
     ],
   },

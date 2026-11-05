@@ -1,6 +1,6 @@
 <script setup>
 /*
- * Descobrir: as novidades dia a dia, cada dia com a grade de cartões no tamanho das outras
+ * Novidades (antes "Descobrir"; /descobrir leva para cá): as novidades dia a dia, cada dia com a grade de cartões no tamanho das outras
  * grades do app (o cartão diz onde assistir):
  *
  *   HOJE 12
@@ -185,7 +185,7 @@ function tentarDeNovo(chave) {
 
 <template>
   <!-- o padrão das telas de conteúdo: título à esquerda, os tipos (abas) à direita -->
-  <TopoPagina titulo="Descobrir" :resumo="ehCinema ? 'Estreias nos cinemas' : 'Novidades nos streamings'" :descricao="explicacao">
+  <TopoPagina titulo="Novidades" :resumo="ehCinema ? 'Estreias nos cinemas' : 'Novidades nos streamings'" :descricao="explicacao">
     <template #direita><Abas v-model="filtro" :abas="FILTROS" rotulo="Tipo de título" direita /></template>
   </TopoPagina>
 

@@ -197,7 +197,7 @@ const seloTemas = computed(() => (!temas.value ? 'Desligado' : temaDoMomento.val
     titulo="Tamanho da grade"
     :selo="densidade.nome"
     ligado
-    descricao="Quantos títulos por linha na Busca, na Descobrir e nas filmografias."
+    descricao="Quantos títulos por linha na Busca, nas Novidades e nas filmografias."
   >
     <template #icone>
       <svg aria-hidden="true" class="traco" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>

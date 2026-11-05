@@ -31,7 +31,7 @@ export const VALIDADE_DIAS = 45 // depois disso o documento expira (política de
 /* o nome da tela (nome da rota) como aparece no painel */
 const NOMES_TELAS = {
   home: 'Início', detalhes: 'Título', temporada: 'Temporada', episodio: 'Episódio', busca: 'Busca',
-  descobrir: 'Descobrir', sessao: 'Sessão do dia', ator: 'Pessoa', diretor: 'Direção', dubladores: 'Dubladores',
+  novidades: 'Novidades', sessao: 'Sessão do dia', ator: 'Pessoa', diretor: 'Direção', dubladores: 'Dubladores',
   estudios: 'Estúdios', estudio: 'Estúdio', listas: 'Listas', lista: 'Lista', 'lista-publica': 'Lista pública',
   ajustes: 'Perfil', vozes: 'Vozes seguidas', retrospectiva: 'Retrospectiva', planos: 'Planos', sobre: 'Sobre',
   entrar: 'Entrar', 'boas-vindas': 'Boas-vindas',
