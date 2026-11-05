@@ -1,4 +1,5 @@
 /* Configurações do app: agenda da semana e filtros da Sessão do dia */
+import { CATALOGO_GENEROS } from '@/utils/generos'
 import { defineStore } from 'pinia'
 import { computed, watch } from 'vue'
 import { AVISOS_PADRAO } from '@/utils/avisos'
@@ -17,26 +18,8 @@ import { firebaseConfigurado, obterUsuarioFirebase, garantirUsuarioFirebase } fr
 import { carregarConfig, salvarConfig } from '@/repositorios/usuario'
 
 /* Gêneros de FILME do TMDB (séries usam uma lista um pouco diferente — fica para depois) */
-export const CATALOGO_GENEROS = [
-  { id: 28, nome: 'Ação' },
-  { id: 12, nome: 'Aventura' },
-  { id: 16, nome: 'Animação' },
-  { id: 35, nome: 'Comédia' },
-  { id: 80, nome: 'Crime' },
-  { id: 99, nome: 'Documentário' },
-  { id: 18, nome: 'Drama' },
-  { id: 10751, nome: 'Família' },
-  { id: 14, nome: 'Fantasia' },
-  { id: 36, nome: 'História' },
-  { id: 27, nome: 'Terror' },
-  { id: 10402, nome: 'Música' },
-  { id: 9648, nome: 'Mistério' },
-  { id: 10749, nome: 'Romance' },
-  { id: 878, nome: 'Ficção científica' },
-  { id: 53, nome: 'Suspense' },
-  { id: 10752, nome: 'Guerra' },
-  { id: 37, nome: 'Faroeste' },
-]
+// o catálogo mora em utils/generos.js (as regras puras usam sem puxar a loja); segue saindo daqui
+export { CATALOGO_GENEROS }
 
 /* Um gênero por dia da semana (índice 0 = domingo). Mora em utils/agenda.js, junto das
    regras que a tela de ajuste usa; segue saindo daqui para quem já importava do store. */

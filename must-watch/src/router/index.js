@@ -86,6 +86,7 @@ const router = createRouter({
       meta: { publica: true, menuComConta: true, title: 'Episódio | Must Watch' },
       component: () => import('@/views/EpisodioView.vue'),
     },
+    { path: '/o-que-ver', name: 'o-que-ver', meta: { title: 'O que ver — Must Watch', description: 'Sem um nome em mente? Responda umas perguntas e receba sugestões de filmes e séries.' }, component: () => import('@/views/OQueVerView.vue') },
     // a antiga Descobrir (links compartilhados e salvos continuam abrindo, com os filtros)
     { path: '/descobrir', redirect: (to) => ({ path: '/novidades', query: to.query, hash: to.hash }) },
     { path: '/novidades', name: 'novidades', meta: { title: 'Novidades — Must Watch', description: 'Novidades nos streamings, dia a dia: filmes que chegaram ao digital e séries com episódio novo.' }, component: () => import('@/views/DescobrirView.vue') },

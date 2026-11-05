@@ -76,3 +76,20 @@
 .credito-fonte { color: var(--muted); font-size: var(--texto-min); line-height: 1.5; }
 .credito-fonte a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .credito-fonte a:hover { color: var(--gold); }
+
+/*
+ * Barra de ações presa no fim da folha (o "Aplicar" de uma folha comprida fica sempre à mão):
+ *   <div class="modal-rodape-fixo">…botões…</div>
+ * Encosta nas bordas da folha (o padding de 24/32 do ModalBase) e respeita a área segura do iPhone.
+ */
+.modal-rodape-fixo {
+  position: sticky;
+  bottom: calc(-32px - env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 16px -24px calc(-32px - env(safe-area-inset-bottom));
+  padding: 16px 24px calc(16px + env(safe-area-inset-bottom));
+  background: var(--ink);
+  border-top: 1px solid rgba(var(--cream-rgb), 0.08);
+}

@@ -267,7 +267,7 @@ test('selo: cada plano tem a sua letra e uma cor fixa; desligado em todos vira u
 test('plano ainda desconhecido (null, a conta carregando): a aparência mantém a escolha, sem piscar', async () => {
   const { destaqueAplicado, abasEscolhidas, aberturaAplicada } = await import('../src/utils/aparencia.js')
   const { agendaAplicada } = await import('../src/utils/agenda.js')
-  const aparencia = { destaque: 'coral', abas: ['listas', 'busca'], abertura: 'busca' }
+  const aparencia = { destaque: 'coral', abas: ['listas', 'busca'], abasVistas: ['inicio', 'busca', 'descobrir', 'o-que-ver', 'listas'], abertura: 'busca' }
   assert.equal(destaqueAplicado(aparencia, null), 'coral')
   assert.equal(destaqueAplicado(aparencia, 'gratis'), 'dourado') // conferido e sem o plano: o padrão
   assert.deepEqual(abasEscolhidas(aparencia, null).map((a) => a.id), ['listas', 'busca'])

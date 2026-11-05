@@ -221,7 +221,7 @@ watch(
     </div>
 
     <!-- barra fixa no fim da folha -->
-    <div class="rodape">
+    <div class="rodape modal-rodape-fixo">
       <button class="btn-secundario limpar" :disabled="!temAlgo" @click="limparTudo">Limpar tudo</button>
       <button class="btn-principal aplicar" @click="aplicar">Aplicar</button>
     </div>
@@ -343,18 +343,6 @@ font-size: 0.75rem;
 font-size: 0.75rem;
   font-weight: 600;
   opacity: 0.75;
-}
-/* barra fixa com as ações */
-.rodape {
-  position: sticky;
-bottom: calc(-32px - env(safe-area-inset-bottom));
-  display: flex;
-  align-items: center;
-gap: 16px;
-margin: 16px -24px calc(-32px - env(safe-area-inset-bottom));
-padding: 16px 24px calc(16px + env(safe-area-inset-bottom));
-  background: var(--ink);
-  border-top: 1px solid rgba(var(--cream-rgb), 0.08);
 }
 .limpar {
   flex: 1;

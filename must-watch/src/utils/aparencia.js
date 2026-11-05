@@ -194,10 +194,19 @@ export const ABAS_BARRA = [
   { id: 'inicio', para: '/', rotulo: 'Início', icone: 'inicio' },
   { id: 'busca', para: '/busca', rotulo: 'Buscar', icone: 'busca' },
   { id: 'descobrir', para: '/novidades', rotulo: 'Novidades', icone: 'descobrir' }, // o id fica (é o que está salvo nas preferências)
+  { id: 'o-que-ver', para: '/o-que-ver', rotulo: 'O que ver', icone: 'lampada' },
   { id: 'listas', para: '/listas', rotulo: 'Listas', icone: 'listas' },
 ]
 
 export const MINIMO_DE_ABAS = 2
+
+/*
+ * Aba nova (que a pessoa ainda não conhecia quando montou a barra) entra no fim — senão quem já
+ * mexeu na barra nunca a veria. `abasVistas` guarda as que existiam na última mudança; quem montou
+ * a barra antes de ele existir conhecia estas:
+ */
+const ABAS_ANTES_DE_VISTAS = ['inicio', 'busca', 'descobrir', 'listas']
+const comVistas = (aparencia) => ({ ...aparencia, abasVistas: ABAS_BARRA.map((a) => a.id) })
 
 export const APARENCIA_PADRAO = {
   cartao: 'poster',
@@ -242,9 +251,11 @@ const destaquePorId = (id) => DESTAQUES.find((d) => d.id === id) || DESTAQUES[0]
 export function abasEscolhidas(aparencia, plano = null) {
   if (plano && !pode(plano, 'abas')) return ABAS_BARRA.map((a) => ({ ...a }))
   const validas = ABAS_BARRA.map((a) => a.id)
+  const vistas = aparencia?.abasVistas || ABAS_ANTES_DE_VISTAS
   const escolhidas = (aparencia?.abas || [])
     .filter((id, i, lista) => validas.includes(id) && lista.indexOf(id) === i)
-  const lista = escolhidas.length >= MINIMO_DE_ABAS ? escolhidas : APARENCIA_PADRAO.abas
+  const novas = escolhidas.length ? validas.filter((id) => !vistas.includes(id) && !escolhidas.includes(id)) : []
+  const lista = escolhidas.length >= MINIMO_DE_ABAS ? [...escolhidas, ...novas] : APARENCIA_PADRAO.abas
   return lista.map((id) => ABAS_BARRA.find((a) => a.id === id))
 }
 
@@ -269,7 +280,7 @@ export function alternarAbaBarra(aparencia, id, ligada) {
   const abas = ligada
     ? ABAS_BARRA.map((a) => a.id).filter((x) => atuais.includes(x) || x === id)
     : atuais.filter((x) => x !== id)
-  return { ...aparencia, abas, abertura: abas.includes(aparencia?.abertura) ? aparencia.abertura : abas[0] }
+  return comVistas({ ...aparencia, abas, abertura: abas.includes(aparencia?.abertura) ? aparencia.abertura : abas[0] })
 }
 
 /* sobe (-1) ou desce (+1) uma aba na barra → nova aparência */
@@ -279,7 +290,7 @@ export function moverAbaBarra(aparencia, id, passo) {
   const j = i + passo
   if (i < 0 || j < 0 || j >= abas.length) return aparencia
   ;[abas[i], abas[j]] = [abas[j], abas[i]]
-  return { ...aparencia, abas }
+  return comVistas({ ...aparencia, abas })
 }
 
 /* escreve a cor escolhida nas variáveis do <html> (o id de DESTAQUES, ou a cor pronta de um tema) */

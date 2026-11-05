@@ -214,3 +214,36 @@ export async function titulosRelacionados(tipo, id) {
   relacionadosCache.set(chave, lista)
   return lista
 }
+
+/*
+ * "Parecidos com" (página O que ver): os similares do TMDB (mesmos gêneros e palavras-chave),
+ * que dão outra lista que as recomendações; vazios, as recomendações. Até 20, em cache por título.
+ */
+const similaresCache = new Map()
+export async function titulosSimilares(tipo, id) {
+  const chave = `${tipo}:${id}`
+  if (similaresCache.has(chave)) return similaresCache.get(chave)
+  const caminho = `${TIPOS[tipo]}/${id}`
+  const limpar = (d) => (d?.results || []).filter((x) => x.poster_path).slice(0, 20).map((x) => normalizar(x, tipo))
+  let lista = limpar(await tmdb(`${caminho}/similar`).catch(() => null))
+  if (!lista.length) lista = await titulosRelacionados(tipo, id)
+  similaresCache.set(chave, lista)
+  return lista
+}
+
+/*
+ * A classificação indicativa de um título (a do Brasil; sem ela, a americana) → o código ("12",
+ * "PG-13") ou null. Uma consulta leve por título, em cache: o "O que ver" confere só os que vão
+ * para a tela, e só quando a pessoa escolheu uma idade.
+ */
+const classificacaoCache = new Map()
+export function codigoDaClassificacao(tipo, id) {
+  const chave = `${tipo}:${id}`
+  if (!classificacaoCache.has(chave)) {
+    const pedido = tipo === 'serie'
+      ? tmdb(`tv/${id}/content_ratings`).then((d) => classificacaoSerie(d)?.codigo ?? null)
+      : tmdb(`movie/${id}/release_dates`).then((d) => classificacaoFilme(d)?.codigo ?? null)
+    classificacaoCache.set(chave, pedido.catch(() => { classificacaoCache.delete(chave); return null }))
+  }
+  return classificacaoCache.get(chave)
+}

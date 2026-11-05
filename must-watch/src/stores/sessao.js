@@ -2,6 +2,7 @@
   Sessão do dia: sorteia 4 títulos do gênero do dia, respeitando os filtros (a Início em banner, 8).
   Agora a sessão pode trabalhar com filmes, séries ou os dois juntos.
 */
+import { generoPara } from '@/utils/generos'
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
@@ -48,28 +49,6 @@ export const FILTROS_RAPIDOS = [
 ]
 
 /* Os ids de gênero do TMDB variam entre filmes e séries. */
-const GENEROS_TV = {
-  // mesmo id ou equivalente direto
-  16: 16, // Animação
-  35: 35, // Comédia
-  80: 80, // Crime
-  99: 99, // Documentário
-  18: 18, // Drama
-  10751: 10751, // Família
-  36: 36, // História
-  9648: 9648, // Mistério
-  10402: 35, // Música -> Comédia/variedades quando não há gênero musical próprio em TV
-  37: 37, // Faroeste
-  // equivalentes aproximados para gêneros sem correspondente 1:1 em TV
-  28: 10759, // Ação -> Action & Adventure
-  12: 10759, // Aventura -> Action & Adventure
-  14: 10765, // Fantasia -> Sci-Fi & Fantasy
-  27: 10765, // Terror -> Sci-Fi & Fantasy
-  878: 10765, // Ficção científica -> Sci-Fi & Fantasy
-  53: 9648, // Suspense -> Mystery
-  10749: 18, // Romance -> Drama
-  10752: 10768, // Guerra -> War & Politics
-}
 
 /* Filtros extras (botão de filtro ao lado dos chips) */
 export const ANO_INICIAL = 1900
@@ -121,10 +100,6 @@ function campoData(tipo, parte) {
   return tipo === 'serie' ? `first_air_date.${parte}` : `primary_release_date.${parte}`
 }
 
-function generoPara(tipo, generoId) {
-  if (!generoId || tipo !== 'serie') return generoId
-  return GENEROS_TV[generoId] ?? null
-}
 
 export const useSessaoStore = defineStore('sessao', () => {
   const config = useConfigStore()
