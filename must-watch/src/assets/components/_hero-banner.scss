@@ -167,4 +167,6 @@ $fim-do-banner: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55
   .banner-progresso-linha { justify-content: center; }
   .banner-barra { flex: 1 1 auto; max-width: 200px; }
   .banner-agenda, .banner-falta { text-align: center; }
+  /* o "Visto em…" (DataVisto, CampoData discreto) */
+  .hero-banner .campo-caixa.discreto { display: flex; justify-content: center; width: 100%; }
 }

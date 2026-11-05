@@ -1,6 +1,7 @@
 <script setup>
 /*
- * "Visto em 12 mar. 2025" — discreto, embaixo das ações do episódio. Um toque abre o calendário
+ * "Visto em 12 mar. 2025" — discreto, embaixo das ações do episódio e do filme. Viu "antes de
+ * usar o app" (filme, sem data): "Visto antes do app", e o toque deixa escolher o dia. Um toque abre o calendário
  * do app (CampoData, no modo discreto) para corrigir o dia; não deixa escolher depois de hoje.
  * Só desenha e avisa a nova data (`mudar`, em ms); quem grava é a tela. Regras: utils/dataVisto.js.
  */
@@ -12,10 +13,11 @@ import { chaveDoDia } from '@/utils/datas'
 
 const props = defineProps({
   quando: { type: [Number, String, Boolean], default: null }, // o instante gravado
+  antes: { type: Boolean, default: false }, // viu antes de usar o app (sem data)
 })
 const emit = defineEmits(['mudar'])
 
-const rotulo = computed(() => rotuloDoVisto(props.quando))
+const rotulo = computed(() => rotuloDoVisto(props.quando) || (props.antes ? 'Visto antes do app' : ''))
 const dia = computed(() => diaDoVisto(props.quando))
 
 function escolher(iso) {

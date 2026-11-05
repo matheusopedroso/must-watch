@@ -188,3 +188,24 @@ test('marcar como visto tira do Quero ver (você marcou ou o 1º episódio); imp
   historico.marcarEpisodio(serie.chave, 1, 1, serie)
   assert.equal(listas.estaEmQueroVer(serie.chave), false)
 })
+
+test('data corrigida ("Visto em…"): a correção mais nova vale, mesmo com a data para trás', () => {
+  // outro aparelho guardou a data antiga (mais nova); o banco tem a correção para trás
+  const local = [{ chave: 'f', visto: 'antes', quando: 900, atualizadoEm: 10 }]
+  const remoto = [{ chave: 'f', visto: 'hoje', quando: 300, atualizadoEm: 20, dataCorrigidaEm: 20 }]
+  const r = mesclarHistorico(local, remoto)[0]
+  assert.equal(r.quando, 300)
+  assert.equal(r.visto, 'hoje')
+  assert.equal(precisaSubir(local[0], remoto[0]), false) // a antiga não sobe de volta
+  // corrigida aqui depois (ainda não subiu): a daqui vale
+  const daqui = mesclarHistorico([{ chave: 'f', quando: 100, dataCorrigidaEm: 30 }], remoto)[0]
+  assert.equal(daqui.quando, 100)
+  // sem correção nenhuma: continua a mais nova
+  assert.equal(mesclarHistorico([{ chave: 'f', quando: 900 }], [{ chave: 'f', quando: 300 }])[0].quando, 900)
+})
+
+test('episódio de data corrigida: fica a do banco, e a antiga daqui não sobe', () => {
+  assert.deepEqual(mesclarEpisodios({ a: 900, b: 5 }, { a: 300, b: 3 }, ['a']), { a: 300, b: 5 })
+  const subir = oQueSubir([], { a: 900, b: 5 }, { historico: [], episodiosVistos: { a: 300, b: 3 }, datasCorrigidas: ['a'] })
+  assert.deepEqual(subir.episodios, [['b', 5]])
+})

@@ -174,7 +174,21 @@ export const useHistoricoStore = defineStore('historico', () => {
     const chave = chaveEpisodio(serieChave, temporada, episodio)
     if (!episodiosVistos.value[chave] || !(Number(quando) > 0)) return false
     episodiosVistos.value = { ...episodiosVistos.value, [chave]: Number(quando) }
-    void sinc.salvarEpisodio(chave, Number(quando))
+    void sinc.salvarEpisodio(chave, Number(quando), { corrigida: true })
+    return true
+  }
+
+  /*
+   * O mesmo para um filme (ou série marcada inteira): o dia em que viu. Quem viu "antes de usar o
+   * app" e escolhe um dia passa a ter a data. O Trakt não muda (lá viraria uma segunda vez).
+   */
+  function definirDataTitulo(chave, quando) {
+    const item = porChave.value.get(chave)
+    if (!item || !(Number(quando) > 0)) return false
+    const agora = Date.now()
+    const novo = { ...item, visto: 'hoje', quando: Number(quando), dataCorrigidaEm: agora, atualizadoEm: agora }
+    itens.value = itens.value.map((i) => (i.chave === chave ? novo : i)).sort((a, b) => carimboHistorico(b) - carimboHistorico(a))
+    void sinc.salvarItem(novo)
     return true
   }
 
@@ -260,6 +274,7 @@ export const useHistoricoStore = defineStore('historico', () => {
     marcarEpisodio,
     desmarcarEpisodio,
     definirDataEpisodio,
+    definirDataTitulo,
     alternarEpisodio,
     alternarTemporada,
     completarPoster,

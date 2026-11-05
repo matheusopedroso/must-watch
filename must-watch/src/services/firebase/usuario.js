@@ -30,7 +30,7 @@ function itemDoHistorico(dados) {
 }
 
 export async function carregarDadosFirebase(uid, { desde = null } = {}) {
-  const vazio = { historico: [], episodiosVistos: {}, reacoes: {}, removidos: { historico: [], episodios: [] }, marca: 0, completo: !desde }
+  const vazio = { historico: [], episodiosVistos: {}, reacoes: {}, removidos: { historico: [], episodios: [] }, datasCorrigidas: [], marca: 0, completo: !desde }
   if (!firebaseConfigurado || !uid) return vazio
 
   const contexto = await obterContextoFirestore()
@@ -44,7 +44,7 @@ export async function carregarDadosFirebase(uid, { desde = null } = {}) {
 
   const [historicoSnap, episodiosSnap] = await Promise.all([getDocs(consulta('historico')), getDocs(consulta('episodiosVistos'))])
 
-  const resultado = { ...vazio, reacoes: {}, removidos: { historico: [], episodios: [] }, completo: !desde }
+  const resultado = { ...vazio, reacoes: {}, removidos: { historico: [], episodios: [] }, datasCorrigidas: [], completo: !desde }
   let marca = Number(desde) || 0
   for (const item of historicoSnap.docs) {
     const dados = item.data() || {}
@@ -58,6 +58,7 @@ export async function carregarDadosFirebase(uid, { desde = null } = {}) {
     if (!dados.chave) continue
     if (dados.removido) { resultado.removidos.episodios.push(dados.chave); continue }
     if (dados.quando) resultado.episodiosVistos[dados.chave] = Number(dados.quando)
+    if (dados.dataCorrigidaEm) resultado.datasCorrigidas.push(dados.chave) // utils/historico.js: vale a do banco
     // a reação ao episódio (utils/reacoes.js); null = tirada
     if ('reacao' in dados) resultado.reacoes[dados.chave] = dados.reacao || null
   }
@@ -361,8 +362,10 @@ export async function removerHistoricoFirebase(uid, chave) {
 /*
  * reacao: a reação ao episódio (utils/reacoes.js), no mesmo documento — nada a mais por isso.
  * undefined não mexe (marcar o episódio não apaga a reação de outro aparelho); null tira.
+ * corrigida: a pessoa mudou o dia ("Visto em…") — marca dataCorrigidaEm (utils/historico.js).
+ * Desmarcar regrava o documento inteiro, então marcar de novo começa sem a marca.
  */
-export async function salvarEpisodioFirebase(uid, chave, quando, { reacao } = {}) {
+export async function salvarEpisodioFirebase(uid, chave, quando, { reacao, corrigida = false } = {}) {
   if (!firebaseConfigurado || !uid || !chave) return
 
   const contexto = await obterContextoFirestore()
@@ -378,6 +381,7 @@ export async function salvarEpisodioFirebase(uid, chave, quando, { reacao } = {}
       removido: false,
       sinc: serverTimestamp(),
       ...(reacao !== undefined ? { reacao: reacao || null } : {}),
+      ...(corrigida ? { dataCorrigidaEm: Date.now() } : {}),
     },
     { merge: true },
   )

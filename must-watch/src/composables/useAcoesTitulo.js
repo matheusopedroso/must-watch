@@ -41,7 +41,13 @@ export function useAcoesTitulo(midia, { podeGerarImagem = computed(() => false),
   /* ── Assistido e nota ─────────────────────────────────────────────────────── */
 
   const visto = computed(() => (midia.value ? historico.comoAssistiu(chave()) : null))
-  const notaPessoal = computed(() => historico.itens.find((i) => i.chave === chave())?.notaUsuario ?? null)
+  const itemVisto = computed(() => (chave() ? historico.itens.find((i) => i.chave === chave()) : null))
+  const notaPessoal = computed(() => itemVisto.value?.notaUsuario ?? null)
+  // "Visto em…" (components/DataVisto.vue): o dia marcado (ou o do Trakt); tocar troca o dia
+  const quandoVisto = computed(() => itemVisto.value?.quando ?? itemVisto.value?.ultimaAssistidaEm ?? null)
+  function mudarDataVisto(quando) {
+    if (historico.definirDataTitulo(chave(), quando)) ui.avisar('Data atualizada ✓')
+  }
   const avaliacaoAtual = computed(() => (chave() ? avaliacoes.obter(chave()) : null))
   const marcandoComo = ref(null) // 'escolher' abre o modal da nota
 
@@ -140,7 +146,7 @@ export function useAcoesTitulo(midia, { podeGerarImagem = computed(() => false),
 
   return {
     naLista,
-    visto, notaPessoal, avaliacaoAtual, marcandoComo, clicarAssistido, confirmarNota,
+    visto, notaPessoal, avaliacaoAtual, marcandoComo, clicarAssistido, confirmarNota, quandoVisto, mudarDataVisto,
     pausada,
     vendoMaisAcoes, maisAcoes, maisAtivo, escolherMaisAcao, editandoPluto, versaoPluto, editandoLegenda,
     compartilhar,

@@ -58,6 +58,7 @@ const ModalCanalPluto = defineAsyncComponent(() => import('@/components/titulo/M
 const ModalLegendaClassico = defineAsyncComponent(() => import('@/components/titulo/ModalLegendaClassico.vue'))
 const ModalEpisodiosPessoa = defineAsyncComponent(() => import('@/components/ModalEpisodiosPessoa.vue'))
 const ModalCartaoCompartilhar = defineAsyncComponent(() => import('@/components/ModalCartaoCompartilhar.vue'))
+const DataVisto = defineAsyncComponent(() => import('@/components/DataVisto.vue')) // só quem viu o filme (traz o calendário)
 const ModalMaratona = defineAsyncComponent(() => import('@/components/serie/ModalMaratona.vue'))
 const ModalBannerLista = defineAsyncComponent(() => import('@/components/ModalBannerLista.vue'))
 
@@ -212,7 +213,7 @@ const temporadasAcompanhaveis = computed(() => temporadasParaAcompanhar(midia.va
  */
 const {
   naLista,
-  visto, notaPessoal, avaliacaoAtual, marcandoComo, clicarAssistido, confirmarNota,
+  visto, notaPessoal, avaliacaoAtual, marcandoComo, clicarAssistido, confirmarNota, quandoVisto, mudarDataVisto,
   pausada,
   vendoMaisAcoes, maisAcoes, maisAtivo, escolherMaisAcao, editandoPluto, versaoPluto, editandoLegenda,
   compartilhar,
@@ -365,6 +366,8 @@ const montarLegenda = useJaAbriu(editandoLegenda)
                 <IconeApp nome="mais-vertical-fino" />
               </AcaoIcone>
             </div>
+            <!-- filme visto: quando (um toque muda o dia) -->
+            <DataVisto v-if="midia.tipo === 'filme' && visto" class="m-t-sx" :quando="quandoVisto" :antes="visto === 'antes'" @mudar="mudarDataVisto" />
 
             <!-- a sinopse: três linhas e "Mostrar mais" -->
             <SinopseBanner :texto="midia.sinopse || ''" :idioma="midia.sinopseIdioma || ''" :lingua="midia.sinopseLingua || null" />

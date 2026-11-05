@@ -3,9 +3,15 @@
  * episódios, juntar o que está no aparelho com o que veio do banco, o que precisa subir e as
  * estatísticas. Nada aqui grava nem consulta. Testes em tests/historico.test.mjs.
  *
- * Item:      entrada da mídia (utils/midia.js entradaDe) + { visto, quando, notaUsuario, origem, atualizadoEm }
+ * Item:      entrada da mídia (utils/midia.js entradaDe) + { visto, quando, notaUsuario, origem, atualizadoEm, dataCorrigidaEm? }
  *              visto: 'hoje' (assistiu pelo app) | 'antes' (já tinha visto)
  * Episódios: { 'serie:1399:s1e3': quando }
+ *
+ * Data corrigida ("Visto em…", components/DataVisto.vue): normalmente vale a data mais nova de
+ * cada lado (uma marcação feita offline não se perde). Mas quem corrige pode pôr a data para
+ * TRÁS — aí a correção mais recente vale, senão outro aparelho, com a data antiga guardada,
+ * desfaria a troca (e ainda subiria a antiga de volta). Itens: o campo dataCorrigidaEm; episódios:
+ * a lista remoto.datasCorrigidas (o documento do episódio guarda dataCorrigidaEm).
  */
 import { entradaDe } from '@/utils/midia'
 import { carimboDeItem } from '@/utils/filaContinuar'
@@ -59,6 +65,10 @@ export function mesclarHistorico(local, remoto) {
     if (!item?.chave) continue
     const r = mapa.get(item.chave)
     if (!r) { mapa.set(item.chave, { ...item }); continue }
+    // a correção de data mais recente (de qualquer lado) decide o "quando" e o "como viu"
+    const corrigida = Number(r.dataCorrigidaEm || 0) || Number(item.dataCorrigidaEm || 0)
+      ? (Number(r.dataCorrigidaEm || 0) >= Number(item.dataCorrigidaEm || 0) ? r : item)
+      : null
     mapa.set(item.chave, {
       ...item,
       ...r,
@@ -66,7 +76,8 @@ export function mesclarHistorico(local, remoto) {
       visto: item.visto ?? r.visto ?? null,
       poster: r.poster || item.poster || null,
       fundo: r.fundo || item.fundo || null,
-      quando: maior(item.quando, r.quando),
+      quando: corrigida ? corrigida.quando ?? null : maior(item.quando, r.quando),
+      ...(corrigida ? { visto: corrigida.visto ?? item.visto ?? r.visto ?? null, dataCorrigidaEm: corrigida.dataCorrigidaEm } : {}),
       ultimaAssistidaEm: maior(item.ultimaAssistidaEm, r.ultimaAssistidaEm),
       atualizadoEm: maior(item.atualizadoEm, r.atualizadoEm),
     })
@@ -74,10 +85,15 @@ export function mesclarHistorico(local, remoto) {
   return [...mapa.values()].sort((a, b) => carimboHistorico(b) - carimboHistorico(a))
 }
 
-/* episódios: fica a data mais nova de cada um (o banco pode guardar { quando } ou o número) */
-export function mesclarEpisodios(local, remoto) {
+/*
+ * episódios: fica a data mais nova de cada um (o banco pode guardar { quando } ou o número) —
+ * menos os de data corrigida (`corrigidas`, sem os pendentes daqui): esses ficam como no banco
+ */
+export function mesclarEpisodios(local, remoto, corrigidas = []) {
   const resultado = { ...(remoto || {}) }
+  const doBanco = new Set(corrigidas)
   for (const [chave, valor] of Object.entries(local || {})) {
+    if (doBanco.has(chave) && chave in resultado) continue
     const daqui = Number(valor?.quando || valor || 0)
     const deLa = Number(resultado[chave]?.quando || resultado[chave] || 0)
     if (daqui >= deLa) resultado[chave] = daqui
@@ -92,9 +108,11 @@ export function mesclarEpisodios(local, remoto) {
 export function precisaSubir(item, remotoItem) {
   if (!item?.chave) return false
   if (!remotoItem) return true
+  // o banco tem uma correção de data mais nova: a data maior daqui é a antiga, não sobe
+  const bancoCorrigiu = Number(remotoItem.dataCorrigidaEm || 0) > Number(item.dataCorrigidaEm || 0)
   return (
     Number(item.atualizadoEm || 0) > Number(remotoItem.atualizadoEm || 0)
-    || Number(item.quando || 0) > Number(remotoItem.quando || 0)
+    || (!bancoCorrigiu && Number(item.quando || 0) > Number(remotoItem.quando || 0))
     || Number(item.ultimaAssistidaEm || 0) > Number(remotoItem.ultimaAssistidaEm || 0)
     || (item.notaUsuario ?? null) !== (remotoItem.notaUsuario ?? null)
     || (item.poster || null) !== (remotoItem.poster || null)
@@ -105,10 +123,11 @@ export function precisaSubir(item, remotoItem) {
 /* os itens e os episódios do aparelho que precisam subir para o banco */
 export function oQueSubir(localHistorico, localEpisodios, remoto) {
   const remotoPorChave = new Map((remoto?.historico || []).filter((i) => i?.chave).map((i) => [i.chave, i]))
+  const corrigidas = new Set(remoto?.datasCorrigidas || [])
   return {
     historico: (localHistorico || []).filter((item) => precisaSubir(item, remotoPorChave.get(item?.chave))),
     episodios: Object.entries(localEpisodios || {})
-      .filter(([chave, quando]) => Number(quando || 0) > Number(remoto?.episodiosVistos?.[chave] || 0)),
+      .filter(([chave, quando]) => !corrigidas.has(chave) && Number(quando || 0) > Number(remoto?.episodiosVistos?.[chave] || 0)),
   }
 }
 

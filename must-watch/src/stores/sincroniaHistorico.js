@@ -93,7 +93,7 @@ export function criarSincroniaHistorico({ itens, episodiosVistos, reacoes = { va
   const salvarItem = (item) => gravar('historico', item.chave, (uid) => repoUsuario.salvarHistorico(uid, item), 'salvar histórico')
   const removerItem = (chave) => gravar('historico', chave, (uid) => repoUsuario.removerHistorico(uid, chave), 'remover histórico')
   const reacaoDe = (chave) => (chave in (reacoes.value || {}) ? reacoes.value[chave] : undefined)
-  const salvarEpisodio = (chave, quando) => gravar('episodios', chave, (uid) => repoUsuario.salvarEpisodio(uid, chave, quando, { reacao: reacaoDe(chave) }), 'salvar episódio')
+  const salvarEpisodio = (chave, quando, { corrigida = false } = {}) => gravar('episodios', chave, (uid) => repoUsuario.salvarEpisodio(uid, chave, quando, { reacao: reacaoDe(chave), corrigida }), 'salvar episódio')
   const removerEpisodio = (chave) => gravar('episodios', chave, (uid) => repoUsuario.removerEpisodio(uid, chave), 'remover episódio')
 
   /* importação: tudo em lotes; sem conta ou com erro, tudo fica pendente */
@@ -160,7 +160,8 @@ export function criarSincroniaHistorico({ itens, episodiosVistos, reacoes = { va
     const historicoBase = semRemovidosLista(localHistorico, remoto.removidos?.historico, pend.historico)
     const episodiosBase = semRemovidosMapa(localEpisodios, remoto.removidos?.episodios, pend.episodios)
     itens.value = mesclarHistorico(historicoBase, remoto.historico)
-    episodiosVistos.value = mesclarEpisodios(episodiosBase, remoto.episodiosVistos)
+    const corrigidas = (remoto.datasCorrigidas || []).filter((chave) => !(pend.episodios || []).includes(chave))
+    episodiosVistos.value = mesclarEpisodios(episodiosBase, remoto.episodiosVistos, corrigidas)
     reacoes.value = aplicarReacoes(reacoes.value, remoto, pend.episodios)
     return { historicoBase, episodiosBase }
   }
