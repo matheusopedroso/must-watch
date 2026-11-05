@@ -66,7 +66,7 @@ const {
 })
 
 const {
-  vistoEp, todosVistos, proximoAqui, progresso, vistosAnimado, pctAnimado,
+  vistoEp, todosVistos, proximoAqui, progresso, vistosAnimado, pctAnimado, faltaProgresso, dicaProgresso,
   alternarEpisodio, alternarTodos, processando,
   reagindo, reacaoEp, reagir, reacoesDaTemporada,
 } = useVistosDaTemporada({ serieId, numero, chave, serie, episodios, temporada })
@@ -214,13 +214,15 @@ function compartilhar() {
               <span>{{ plural(episodios.length || temporada?.episodios || 0, 'episódio', 'episódios') }}</span>
             </div>
 
-            <!-- progresso na temporada, as suas reações e o próximo episódio (o mesmo da página da série) -->
+            <!-- progresso na temporada, quanto falta (discreto), as suas reações e o próximo episódio (o mesmo da página da série) -->
             <ProgressoBanner
               v-if="episodios.length"
               :vistos="progresso.vistos ? vistosAnimado : 0"
               :total="progresso.lancados"
               :pct="progresso.pct"
               :pct-animado="pctAnimado"
+              :dica="dicaProgresso"
+              :falta="faltaProgresso"
               :proximo="proximoAqui"
               rotulo="Progresso na temporada"
             >

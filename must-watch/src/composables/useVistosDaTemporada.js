@@ -3,6 +3,8 @@
  * utils/progressoSerie.js), marcar um episódio (e oferecer os
  * anteriores), marcar/desmarcar a temporada inteira e a reação a cada episódio (utils/reacoes.js:
  * logo depois de marcar, o "Como foi?" aparece no episódio por alguns segundos).
+ * faltaProgresso / dicaProgresso: quanto falta para fechar a temporada (utils/quantoFalta.js), com a
+ * duração dos episódios que faltam e o seu ritmo na série — a linha discreta embaixo do progresso.
  *
  *   const v = useVistosDaTemporada({ serieId, numero, chave, serie, episodios, temporada })
  */
@@ -13,7 +15,9 @@ import { useNumeroAnimado } from '@/composables/useFeedback'
 import { useMarcarAnteriores } from '@/composables/useMarcarAnteriores'
 import { lancadosNaTemporada } from '@/utils/progressoSerie'
 import { dadosDaReacao, resumoDasReacoes } from '@/utils/reacoes'
-import { chaveEpisodio } from '@/utils/historico'
+import { chaveEpisodio, episodiosDaSerieEm } from '@/utils/historico'
+import { hojeIso } from '@/utils/anteriores'
+import { quantoFalta, textoFaltaCurto, textoQuantoFalta } from '@/utils/quantoFalta'
 
 const TEMPO_PARA_REAGIR_MS = 8000
 
@@ -40,6 +44,25 @@ export function useVistosDaTemporada({ serieId, numero, chave, serie, episodios,
   // microinteração: número de vistos e % contam até o valor novo
   const vistosAnimado = useNumeroAnimado(() => progresso.value?.vistos || 0)
   const pctAnimado = useNumeroAnimado(() => progresso.value?.pct || 0)
+
+  /* ── quanto falta ── a duração média dos que faltam (já lançados), senão a da série */
+  const falta = computed(() => {
+    const p = progresso.value
+    if (!p.vistos) return null
+    const hoje = hojeIso()
+    const duracoes = episodios.value
+      .filter((e) => !vistoEp(e.numero) && (!e.data || e.data <= hoje) && Number(e.duracao) > 0)
+      .map((e) => Number(e.duracao))
+    const duracao = duracoes.length ? duracoes.reduce((a, b) => a + b, 0) / duracoes.length : serie.value?.duracao
+    const mapa = historico.episodiosVistos || {}
+    const vistosEm = episodiosDaSerieEm(mapa, chave.value).map((k) => Number(typeof mapa[k] === 'number' ? mapa[k] : mapa[k]?.quando || 0))
+    return quantoFalta({ lancados: p.lancados, vistos: p.vistos, duracao, vistosEm })
+  })
+  const faltaProgresso = computed(() => textoFaltaCurto(falta.value))
+  const dicaProgresso = computed(() => {
+    const t = textoQuantoFalta(falta.value)
+    return [t?.linha, t?.ritmo].filter(Boolean).join(' · ')
+  })
 
   /* ── reações ── */
   const reagindo = ref(null) // o episódio que acabou de ser marcado: o "Como foi?" aparece nele
@@ -84,7 +107,7 @@ export function useVistosDaTemporada({ serieId, numero, chave, serie, episodios,
   }
 
   return {
-    vistoEp, vistos, todosVistos, proximoAqui, lancados, progresso, vistosAnimado, pctAnimado,
+    vistoEp, vistos, todosVistos, proximoAqui, lancados, progresso, vistosAnimado, pctAnimado, faltaProgresso, dicaProgresso,
     alternarEpisodio, alternarTodos, processando,
     reagindo, reacaoEp, reagir, reacoesDaTemporada,
   }
