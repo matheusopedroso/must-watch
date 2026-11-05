@@ -120,7 +120,7 @@ defineExpose({ abrir })
           <span class="rotulo">Nota</span>
           <SeletorEstrelas v-model="nota" rotulo="Sua nota" class="estrelas-nota" />
         </div>
-        <div class="d-flex align-center gap-sx">
+        <div class="d-flex align-center flex-wrap gap-sx">
           <span class="rotulo d-inline-flex align-center gap-sx"><IconeApp nome="microfone" />Dublagem</span>
           <SeletorEstrelas v-model="dublagem" rotulo="Nota da dublagem" limpavel class="estrelas-dublagem" />
           <small v-if="!dublagem" class="dica">opcional</small>
@@ -130,7 +130,7 @@ defineExpose({ abrir })
       <div class="rodape d-flex align-center flex-wrap gap-sx">
         <button type="button" class="chip" :class="{ ativo: spoiler }" :aria-pressed="spoiler" @click="spoiler = !spoiler">Contém spoiler</button>
         <span v-if="!nota && sujo" class="dica">Escolha a nota para publicar</span>
-        <span class="acoes d-flex align-center gap-sx m-l-auto">
+        <span class="acoes d-flex align-center flex-wrap gap-sx m-l-auto">
           <button v-if="minha" type="button" class="apagar" :disabled="salvando" @click="clicarApagar">{{ confirmandoApagar ? 'Apagar mesmo?' : 'Apagar' }}</button>
           <button v-if="minha || sujo" type="button" class="btn-secundario medio" @click="cancelar">Cancelar</button>
           <button type="submit" class="btn-principal medio" :disabled="!nota || salvando">
@@ -161,6 +161,8 @@ defineExpose({ abrir })
 .estrelas-nota { font-size: 1.5rem; }
 .estrelas-dublagem { font-size: 1.25rem; }
 .dica { color: var(--muted); font-size: 0.75rem; }
+/* a grade não passa da largura da caixa (com o texto maior, a linha das notas esticava tudo) */
+.caixa-avaliacao form { grid-template-columns: minmax(0, 1fr); }
 .notas { padding-left: 56px; } /* alinha com o texto, depois da foto */
 .rodape { padding-left: 56px; }
 .apagar { padding: 0 8px; border: 0; background: none; color: var(--erro); cursor: pointer; font-family: var(--ui); font-size: 0.75rem; font-weight: 700; }

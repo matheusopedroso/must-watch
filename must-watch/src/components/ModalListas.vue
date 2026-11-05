@@ -271,11 +271,13 @@ margin: 0 0 8px;
 }
 .criar-linha {
   display: flex;
-gap: 8px;
+  flex-wrap: wrap;
+  gap: 8px;
 }
-.criar-btn { flex: 0 0 auto; white-space: nowrap; } /* divide a linha com o campo */
+/* divide a linha com o campo; com o texto maior (ou tela estreita), desce e ocupa a linha toda */
+.criar-btn { flex: 1 0 auto; white-space: nowrap; }
 
 .descricao-modal { margin: 0; }
 /* o campo divide a linha com o botão de criar */
-.campo { flex: 1; min-width: 0; }
+.campo { flex: 999 1 11rem; min-width: 0; }
 </style>
