@@ -20,6 +20,7 @@ import TopoPagina from '@/components/TopoPagina.vue'
 import BotaoVoltar from '@/components/BotaoVoltar.vue'
 import TraktIntegracao from '@/components/TraktIntegracao.vue'
 import ConectarApps from '@/components/ajustes/ConectarApps.vue'
+import BaixarDados from '@/components/ajustes/BaixarDados.vue'
 import LetterboxdImportar from '@/components/ajustes/LetterboxdImportar.vue'
 import NetflixImportar from '@/components/ajustes/NetflixImportar.vue'
 import ContaGoogle from '@/components/ContaGoogle.vue'
@@ -133,6 +134,7 @@ async function solicitarConteudoAdulto() {
             <RouterLink class="btn-secundario pequeno" :to="{ name: 'planos' }">Ver planos</RouterLink>
           </template>
         </CartaoAjuste>
+        <BaixarDados />
       </template>
 
       <template v-else-if="secao.id === 'importar'">

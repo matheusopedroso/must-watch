@@ -14,7 +14,7 @@
  * largo (a largura toda: a matriz de planos).
  */
 export const SECOES = [
-  { id: 'conta', titulo: 'Conta', descricao: 'Seu perfil, a conta Google e o seu plano', icone: 'conta', layout: 'colunas' },
+  { id: 'conta', titulo: 'Conta', descricao: 'Seu perfil, a conta Google, o seu plano e os seus dados', icone: 'conta', layout: 'colunas' },
   { id: 'importar', titulo: 'Importar', descricao: 'Letterboxd e Netflix: traga o que você já viu', icone: 'importar', layout: 'colunas' },
   { id: 'conectar', titulo: 'Conectar', descricao: 'Trakt, Stremio e Nuvio: o Must Watch junto dos apps que você usa', icone: 'conectar', layout: 'colunas' },
   { id: 'conteudo', titulo: 'Conteúdo', descricao: 'Streamings, seções da Início, região e o que não mostrar', icone: 'conteudo', layout: 'colunas' },

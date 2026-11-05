@@ -38,3 +38,13 @@ export function lerCsv(texto) {
   const nomes = cabecalho.map((n) => n.trim())
   return linhas.map((l) => Object.fromEntries(nomes.map((n, i) => [n, l[i] ?? ''])))
 }
+
+/*
+ * Escrever: linhas (listas de valores) → texto CSV, com o BOM no começo (o Excel abre os acentos
+ * certos) e \r\n entre as linhas. Campo com vírgula, aspas ou quebra de linha vai entre aspas.
+ */
+const campoCsv = (v) => {
+  const s = v === null || v === undefined ? '' : String(v)
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+}
+export const escreverCsv = (linhas = [], { bom = true } = {}) => `${bom ? '\uFEFF' : ''}${linhas.map((l) => l.map(campoCsv).join(',')).join('\r\n')}\r\n`
