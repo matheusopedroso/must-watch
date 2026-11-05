@@ -511,20 +511,33 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 }
 .onde-logo { width: 32px; height: 32px; object-fit: cover; }
 
-/* a barrinha tem 4 px, mas o toque vale 24 px de altura (o padding sem fundo: background-clip) */
+/*
+ * O botão é transparente e tem 24 px de altura (o alvo de toque); a barrinha de 4 px é o ::before,
+ * no meio. O anel do teclado contorna a barrinha, não a caixa de toque (que ficava um "ovo" em volta).
+ */
 .bolinha {
+  position: relative;
   width: 24px;
   height: 24px;
   border: 0;
-  padding: 10px 0;
-  background: rgba(var(--cream-rgb), 0.22);
-  background-clip: content-box;
+  padding: 0;
+  background: none;
   cursor: pointer;
-  transition: background 0.18s, width 0.18s;
+  transition: width 0.18s;
 }
-/* background-color (não o atalho background, que voltaria o clip para a caixa toda) */
-.bolinha:hover { background-color: rgba(var(--cream-rgb), 0.4); }
-.bolinha.ativa { width: 40px; background-color: var(--gold); }
+.bolinha::before {
+  content: '';
+  position: absolute;
+  inset: 10px 0;
+  border-radius: 2px; /* numa barra de 4 px já é redonda; o anel do foco acompanha com cantos discretos */
+  background: rgba(var(--cream-rgb), 0.22);
+  transition: background 0.18s;
+}
+.bolinha:hover::before { background: rgba(var(--cream-rgb), 0.4); }
+.bolinha.ativa { width: 40px; }
+.bolinha.ativa::before { background: var(--gold); }
+.bolinha:focus-visible { outline: none !important; }
+.bolinha:focus-visible::before { outline: 2px solid var(--gold); outline-offset: 2px; }
 
 /* ─── tela cheia: o banner do topo da Início ─────────────────────────────── */
 /* de ponta a ponta da tela (o body corta o que passa: overflow-x: clip); texto e controles
