@@ -24,6 +24,7 @@ import TopoPagina from '@/components/TopoPagina.vue'
 import GradeMidias from '@/components/GradeMidias.vue'
 import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
 import RecentesBusca from '@/components/busca/RecentesBusca.vue'
+import AbertosPorUltimo from '@/components/busca/AbertosPorUltimo.vue'
 import PessoasDaBusca from '@/components/busca/PessoasDaBusca.vue'
 import RespostaBusca from '@/components/busca/RespostaBusca.vue'
 import { useBuscaPorVoz } from '@/composables/useBuscaPorVoz'
@@ -234,6 +235,8 @@ onMounted(carregarEmAlta)
         <IconeApp nome="seta-direita" class="atalho-seta" />
       </RouterLink>
     </nav>
+    <!-- o que você abriu por último (títulos e pessoas), para voltar sem digitar -->
+    <AbertosPorUltimo />
     <h2 class="busca-secao">Em alta esta semana</h2>
     <GradeMidias formato-fixo="poster" densidade-fixa="padrao" :midias="emAltaVisiveis" :esqueletos="carregandoEmAlta ? 6 : 0" />
   </template>

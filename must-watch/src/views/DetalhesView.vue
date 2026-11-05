@@ -51,6 +51,7 @@ import { useLogoTitulo } from '@/composables/useLogoTitulo'
 import { usaLogoNoTitulo } from '@/utils/aparencia'
 import { comTransliteracao } from '@/utils/nomeLatino'
 import AmbienteCena from '@/components/AmbienteCena.vue'
+import { useRecentesStore } from '@/stores/recentes'
 
 /* modais que a maioria nunca abre: baixam no primeiro uso (useJaAbriu), não com a página */
 const ModalCanalPluto = defineAsyncComponent(() => import('@/components/titulo/ModalCanalPluto.vue'))
@@ -68,6 +69,9 @@ const dublagens = useDublagensStore()
 
 // o título (rota, TMDB, notas que chegam depois) e o progresso na série: composables próprios
 const { chave, midia, erro, carregando, carregandoNotas, tentarDeNovo } = useTitulo()
+// "Abertos por último" na Busca: também quem chega pelo link, e não só pelo cartão (ui.abrirDetalhes)
+const recentes = useRecentesStore()
+watch(() => (midia.value?.titulo ? midia.value.chave : null), (c) => { if (c) recentes.lembrarTitulo(midia.value) })
 // o progresso na série e, começada, quanto falta (a dica da linha de progresso do banner)
 const { temporadas, progressoPorTemporada, progressoSerie, vistosAnimado, pctAnimado, dicaProgresso } = useProgressoDaSerie(midia, chave)
 // SEO: título de busca, description com as vozes e dados estruturados (composables/useSeoDoTitulo.js)

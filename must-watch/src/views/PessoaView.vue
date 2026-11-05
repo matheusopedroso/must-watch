@@ -48,6 +48,7 @@ import ModaisTrabalhos from '@/components/pessoa/ModaisTrabalhos.vue'
 import CreditoDublagem from '@/components/CreditoDublagem.vue'
 import BotaoSeguirDublador from '@/components/pessoa/BotaoSeguirDublador.vue'
 import AcaoIcone from '@/components/AcaoIcone.vue'
+import { useRecentesStore } from '@/stores/recentes'
 
 const props = defineProps({
   papel: { type: String, default: 'ator' }, // ator | diretor
@@ -97,6 +98,12 @@ const {
 
 const ehDublador = computed(() => dublagens.value.length > 0 || Boolean(perfilDublador.value))
 const situacao = computed(() => situacaoDaPessoa(pessoa.value, complemento.value, perfilDublador.value))
+// "Abertos por último" na Busca (stores/recentes.js): quando a pessoa carrega, e de novo ao saber que dubla
+const recentes = useRecentesStore()
+watch(() => [pessoa.value?.id, pessoa.value?.nome, pessoa.value?.foto, ehDublador.value], () => {
+  const p = pessoa.value
+  if (p?.id && p.nome) recentes.lembrarPessoa({ id: p.id, nome: p.nome, foto: p.foto, papel: props.papel, rotulo: ehDublador.value ? 'Dublador' : ROTULO_PAPEL })
+})
 const falecido = computed(() => situacao.value === 'falecido')
 const podeApoiarDublador = computed(() => Boolean(perfilDublador.value?.urlApoio) && !falecido.value)
 // legenda com a origem da foto exibida (TMDB, Dublagem Wiki ou o site do link)
