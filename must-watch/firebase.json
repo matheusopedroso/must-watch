@@ -55,6 +55,16 @@
         ]
       },
       {
+        "comment": "dados montados na publicação (dist/dados: títulos populares da Busca): 1 dia no aparelho e na CDN",
+        "source": "/dados/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=86400"
+          }
+        ]
+      },
+      {
         "source": "/assets/**",
         "headers": [
           {

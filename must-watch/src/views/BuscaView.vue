@@ -27,6 +27,8 @@ import RecentesBusca from '@/components/busca/RecentesBusca.vue'
 import PessoasDaBusca from '@/components/busca/PessoasDaBusca.vue'
 import RespostaBusca from '@/components/busca/RespostaBusca.vue'
 import { useBuscaPorVoz } from '@/composables/useBuscaPorVoz'
+import { useSugestaoBusca } from '@/composables/useSugestaoBusca'
+import SugestoesBusca from '@/components/busca/SugestoesBusca.vue'
 
 /*
  * Atalhos da dublagem (no início da busca). Ícones como caminhos SVG (traço, 24×24);
@@ -43,7 +45,7 @@ const pessoasStore = usePessoasStore()
 const recentes = useRecentesStore()
 
 const {
-  campo, texto, filtro, estado,
+  campo, texto, filtro, estado, consulta,
   filmes, series, pagina, totalPaginas, carregandoMais,
   diretores, atores, dubladores, termos, personagens, resposta,
   termoSelecionado, obrasTermo, carregandoTermo,
@@ -114,6 +116,15 @@ const subtitulo = computed(() => subtituloDaBusca(estado.value, contagens.value)
 const mostrarResposta = computed(() => Boolean(resposta.value) && ['todos', 'filme', 'serie', 'dublador'].includes(filtro.value))
 const midiasDaResposta = computed(() => filtrarMidias(resposta.value?.midias || [], filtro.value))
 const nadaEncontrado = computed(() => !mostrarResposta.value && nadaNaBusca(estado.value, filtro.value, contagens.value))
+/*
+ * "Você quis dizer…?" (erro de digitação ou de fala): a busca não achou título nem pessoa (com
+ * pessoa, o texto era um nome, e os nomes já perdoam erro). Os termos não contam: o TMDB acha uma
+ * palavra-chave parecida ("interstellar") e nenhum título.
+ */
+const semTitulos = computed(() => !['inicio', 'buscando', 'erro'].includes(estado.value) && !mostrarResposta.value
+  && !filmes.value.length && !series.value.length
+  && !dubladores.value.length && !personagens.value.length && !atores.value.length && !diretores.value.length)
+const sugestoes = useSugestaoBusca(consulta, semTitulos)
 
 // a foto do dublador: o complemento local prevalece (useBusca já pediu o lote)
 const cartoesDubladores = computed(() => dubladores.value.map((d) => cartaoDublador(d, pessoasStore.fotoFinal(d.id, d.foto))))
@@ -234,7 +245,9 @@ onMounted(carregarEmAlta)
   <EstadoVazio
     v-else-if="nadaEncontrado"
     titulo="Nada encontrado"
-    texto="Confira a grafia ou tente pelo título original, nome de ator/diretor ou um termo." />
+    texto="Confira a grafia ou tente pelo título original, nome de ator/diretor ou um termo.">
+    <SugestoesBusca :sugestoes="sugestoes" @escolher="refazerBusca" />
+  </EstadoVazio>
 
   <template v-else>
     <!-- a pergunta entendida ("filmes com a voz do Briggs", "dublado pela Delart"): a resposta no topo -->
@@ -288,6 +301,7 @@ onMounted(carregarEmAlta)
       class="aviso-filtro"
     >
       <p>{{ dublagem.ativo ? 'Nenhum título desta busca tem dublagem cadastrada no app.' : 'Não há filmes ou séries para o filtro selecionado.' }}</p>
+      <SugestoesBusca :sugestoes="sugestoes" @escolher="refazerBusca" />
     </section>
 
     <!-- rolagem infinita: a próxima página vem sozinha perto do fim (o botão fica para o teclado) -->

@@ -21,7 +21,8 @@
     "dev:emulador": "vite --mode emulador",
     "teste:maratona": "npm run build:funcoes && firebase emulators:exec --only firestore --project demo-mw \"node scripts/testarMaratona.mjs\"",
     "teste:juntos": "firebase emulators:exec --only firestore --project demo-mw \"node scripts/testarJuntos.mjs\"",
-    "teste:bolao": "npm run build:funcoes && firebase emulators:exec --only firestore --project demo-mw \"node --import ./tests/registrar.mjs scripts/testarBolao.mjs\""
+    "teste:bolao": "npm run build:funcoes && firebase emulators:exec --only firestore --project demo-mw \"node --import ./tests/registrar.mjs scripts/testarBolao.mjs\"",
+    "titulos-populares": "node scripts/titulosPopulares.mjs"
   },
   "dependencies": {
     "@breezystack/lamejs": "^1.2.7",

@@ -223,7 +223,7 @@ export function useBusca() {
   onBeforeUnmount(parar)
 
   return {
-    campo, texto, filtro, estado,
+    campo, texto, filtro, estado, consulta,
     filmes, series, pagina, totalPaginas, carregandoMais,
     diretores, atores, dubladores, termos, personagens, resposta,
     termoSelecionado, obrasTermo, carregandoTermo,

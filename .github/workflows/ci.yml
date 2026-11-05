@@ -88,6 +88,11 @@ jobs:
         # nos pull requests, sem as variáveis: só confere que compila
         run: npm run build
 
+      - name: Títulos populares (o "Você quis dizer…?" da Busca)
+        # dist/dados/titulos-populares.json (scripts/titulosPopulares.mjs); falhou, a Busca só fica sem a sugestão
+        if: steps.publicar.outputs.sim == 'true'
+        run: npm run titulos-populares
+
       - name: Peso da primeira abertura
         # passou do orçamento (scripts/orcamentoInicial.mjs), não publica
         run: npm run orcamento
