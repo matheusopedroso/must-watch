@@ -63,6 +63,11 @@ test('episódios viram eventos dentro da janela, com o link da página', () => {
   assert.equal(eventos.length, 2)
   assert.equal(eventos[0].titulo, 'Série · T2E1 · O Começo')
   assert.equal(eventos[1].titulo, 'Série · T2E2') // nome genérico não repete
+  // com o nome em inglês da mesma consulta, ele entra no lugar do "Episódio 2"
+  const comIngles = eventosDaSerie({ id: 1, titulo: 'S' }, [{
+    season_number: 2, episodes: [{ season_number: 2, episode_number: 2, name: 'Episódio 2', air_date: '2026-11-17' }],
+  }], LIMITES, { '2:2': 'The Return' })
+  assert.equal(comIngles[0].titulo, 'S · T2E2 · The Return')
   assert.equal(eventos[0].url, 'https://mustwatch.com.br/episodio/1399/2/1')
   assert.match(eventos[0].descricao, /Estreia da temporada 2/)
 })

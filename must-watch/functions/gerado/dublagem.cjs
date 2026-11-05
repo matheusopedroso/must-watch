@@ -612,6 +612,19 @@ function idDoVideoYoutube(texto) {
 	return id && CODIGO.test(id) ? id : null;
 }
 //#endregion
+//#region src/utils/nomeEpisodio.js
+var GENERICO$1 = /^(?:epis[oó]dio|episode|[ée]pisode|ep\.?|cap[ií]tulo|chapter|folge|aflevering|odcinek)\s*#?\s*\d+$|^第\s*\d+\s*[話话集回]$|^\d+$/i;
+var nomeGenerico = (nome) => {
+	const limpo = String(nome ?? "").trim();
+	return !limpo || GENERICO$1.test(limpo);
+};
+function nomeDoEpisodio(traduzido, ingles, numero) {
+	if (!nomeGenerico(traduzido)) return String(traduzido).trim();
+	if (!nomeGenerico(ingles)) return String(ingles).trim();
+	return numero ? `Episódio ${numero}` : "";
+}
+var algumGenerico = (episodios = [], campo = "name") => episodios.some((e) => nomeGenerico(e?.[campo]));
+//#endregion
 //#region src/utils/amostrasVoz.js
 var MAX_AMOSTRAS = 10;
 var CAMINHO_AUDIO = /^amostras\/(\d{1,10}|mw-[a-z0-9-]{1,140})\/[a-z0-9]{8,40}\.mp3$/;
@@ -3106,6 +3119,7 @@ exports.PRIMEIRO_ANO = PRIMEIRO_ANO;
 exports.RANKING_GERAL = RANKING_GERAL;
 exports.SITE = SITE;
 exports.VERSAO_INDICE_ESTUDIOS = VERSAO_INDICE_ESTUDIOS;
+exports.algumGenerico = algumGenerico;
 exports.analisarPersonagem = analisarPersonagem;
 exports.anosDoPremio = anosDoPremio;
 exports.aplicarFichaNoIndice = aplicarFichaNoIndice;
@@ -3185,6 +3199,8 @@ exports.montarIndiceEstudios = montarIndiceEstudios;
 exports.montarRanking = montarRanking;
 exports.nomeComAno = nomeComAno;
 exports.nomeDaFranquia = nomeDaFranquia;
+exports.nomeDoEpisodio = nomeDoEpisodio;
+exports.nomeGenerico = nomeGenerico;
 exports.normalizarFicha = normalizarFicha;
 exports.obraDoTmdb = obraDoTmdb;
 exports.obrasDaEdicao = obrasDaEdicao;

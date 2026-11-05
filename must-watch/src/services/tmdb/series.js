@@ -5,6 +5,22 @@
 import { personagemPtBr } from '@/utils/personagem'
 import { detalhesEpisodioCache, temporadasCache, tmdb } from './cliente.js'
 import { episodioResumo } from './detalhes.js'
+import { algumGenerico, nomeDoEpisodio, nomeGenerico } from '@/utils/nomeEpisodio'
+import { idiomaAtual } from '@/utils/regiao'
+
+/*
+ * O TMDB em inglês, para o nome do episódio que em português é só "Episódio 4" (utils/nomeEpisodio.js).
+ * Só consulta quando algum nome é genérico e o app não está em inglês; falhou, segue sem.
+ */
+const emIngles = () => /^en\b/i.test(idiomaAtual() || '')
+async function versaoEmIngles(caminho, params = {}) {
+  if (emIngles()) return null
+  try {
+    return await tmdb(caminho, params, 'en-US')
+  } catch {
+    return null
+  }
+}
 
 /* ═══ LISTAGENS ═══ */
 
@@ -64,12 +80,14 @@ export async function episodiosDaTemporada(id, numero) {
   if (temporadasCache.has(chave)) return temporadasCache.get(chave)
 
   const d = await tmdb(`tv/${id}/season/${numero}`)
+  const en = algumGenerico(d.episodes) ? await versaoEmIngles(`tv/${id}/season/${numero}`) : null
+  const doEn = new Map((en?.episodes || []).map((e) => [e.episode_number, e]))
   const episodios = (d.episodes || []).map((e) => ({
     id: e.id,
     numero: e.episode_number,
     temporada: e.season_number,
-    nome: e.name || `Episódio ${e.episode_number}`,
-    sinopse: e.overview || '',
+    nome: nomeDoEpisodio(e.name, doEn.get(e.episode_number)?.name, e.episode_number),
+    sinopse: e.overview || doEn.get(e.episode_number)?.overview || '', // a de inglês só se já veio pelo nome
     data: e.air_date || null,
     imagem: e.still_path || null,
     nota: e.vote_average ? Number(e.vote_average.toFixed(1)) : null,
@@ -95,12 +113,15 @@ export async function notasDosEpisodios(id, numeros = []) {
   const grupos = []
   for (let i = 0; i < lista.length; i += POR_CONSULTA) grupos.push(lista.slice(i, i + POR_CONSULTA))
   const busca = Promise.all(grupos.map(async (grupo) => {
-    const d = await tmdb(`tv/${chave}`, { append_to_response: grupo.map((n) => `season/${n}`).join(',') })
+    const params = { append_to_response: grupo.map((n) => `season/${n}`).join(',') }
+    const d = await tmdb(`tv/${chave}`, params)
+    const generico = grupo.some((n) => algumGenerico(d[`season/${n}`]?.episodes))
+    const en = generico ? await versaoEmIngles(`tv/${chave}`, params) : null
     return grupo.map((n) => ({
       numero: n,
       episodios: (d[`season/${n}`]?.episodes || []).map((e) => ({
         numero: e.episode_number,
-        nome: e.name || '',
+        nome: nomeDoEpisodio(e.name, en?.[`season/${n}`]?.episodes?.find((x) => x.episode_number === e.episode_number)?.name, 0),
         nota: e.vote_average ? Number(e.vote_average) : null,
         votos: Number(e.vote_count || 0),
         data: e.air_date || null,
@@ -249,15 +270,9 @@ export async function detalhesEpisodio(serieId, temporada, episodio) {
     append_to_response: 'credits,external_ids,images', // images: galeria do topo no celular
   })
 
-  let sinopse = d.overview || ''
-  if (!sinopse) {
-    try {
-      const en = await tmdb(`tv/${sId}/season/${temp}/episode/${ep}`, {}, 'en-US')
-      sinopse = en.overview || ''
-    } catch {
-      /* segue sem sinopse */
-    }
-  }
+  // sem sinopse ou com o nome genérico ("Episódio 4"): a versão em inglês completa os dois
+  const en = !d.overview || nomeGenerico(d.name) ? await versaoEmIngles(`tv/${sId}/season/${temp}/episode/${ep}`) : null
+  const sinopse = d.overview || en?.overview || ''
 
   /*
    * O TMDB separa o elenco de um episódio em `cast` e `guest_stars`.
@@ -330,7 +345,7 @@ export async function detalhesEpisodio(serieId, temporada, episodio) {
     serieId: sId,
     temporada: temp,
     episodio: ep,
-    nome: d.name || `Episódio ${ep}`,
+    nome: nomeDoEpisodio(d.name, en?.name, ep),
     sinopse,
     data: d.air_date || null,
     duracao: d.runtime ?? null,

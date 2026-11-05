@@ -17,6 +17,7 @@ import { idiomaAtual, paisAtual } from '@/utils/regiao'
 import { guardarNota, lerNota } from '@/utils/cacheNotas'
 import { escolherLogos } from '@/utils/logoTitulo'
 import { palavrasChave, temasDoTitulo } from '@/utils/temasTitulo'
+import { nomeGenerico } from '@/utils/nomeEpisodio'
 
 /* ═══ DETALHES COMPLETOS ═══ */
 /*
@@ -29,7 +30,7 @@ export function episodioResumo(e) {
   return {
     temporada: Number(e.season_number),
     episodio: Number(e.episode_number),
-    nome: e.name || null,
+    nome: nomeGenerico(e.name) ? null : e.name, // "Episódio 4" não diz nada: o cartão já mostra T2 · E4
     data: e.air_date || null,
     imagem: e.still_path || null,
   }

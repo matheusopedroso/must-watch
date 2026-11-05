@@ -16,12 +16,14 @@
  * CUSTO: a resposta sai com 6 h de cache na CDN do Hosting (os apps de calendário pedem de hora
  * em hora, alguns a cada poucos minutos: quase tudo para na CDN). Quando chega aqui: 1 leitura do
  * token + 1 do acompanhamento + 1 consulta ao Auth (o acesso, com cache de 10 min) + TMDB: 2
- * consultas por série (a série e as temporadas, juntas num append) e 1 por filme, com cache de
+ * consultas por série (a série e as temporadas, juntas num append; +1 em inglês quando o nome em
+ * português é só "Episódio 4") e 1 por filme, com cache de
  * 6 h na instância — mil pessoas acompanhando a mesma série = as mesmas 2 consultas.
  *
  * Testes em tests/calendario-ics.test.mjs (a parte pura: rota, alvos, eventos e o texto do .ics).
  */
 const crypto = require('node:crypto')
+const { nomeDoEpisodio, algumGenerico } = require('./gerado/dublagem.cjs') // src/utils/nomeEpisodio.js
 
 const SITE = 'https://mustwatch.com.br' // o mesmo de src/utils/dominio.js
 const TMDB_API = 'https://api.themoviedb.org/3'
@@ -98,8 +100,11 @@ function janela(agora) {
   return { de: dia(-DIAS_ANTES), ate: dia(DIAS_DEPOIS) }
 }
 
-/* os episódios de uma série (as temporadas já vindas do TMDB) → eventos dentro da janela */
-function eventosDaSerie(serie, temporadas, { de, ate }) {
+/*
+ * os episódios de uma série (as temporadas já vindas do TMDB) → eventos dentro da janela.
+ * nomesEn: { "2:5": "The Return" }, para o nome que em português é só "Episódio 5"
+ */
+function eventosDaSerie(serie, temporadas, { de, ate }, nomesEn = {}) {
   const eventos = []
   for (const t of temporadas || []) {
     for (const ep of t?.episodes || []) {
@@ -108,12 +113,11 @@ function eventosDaSerie(serie, temporadas, { de, ate }) {
       const s = Number(ep.season_number ?? t.season_number)
       const e = Number(ep.episode_number)
       if (!s || !e) continue
-      const nome = String(ep.name || '').trim()
-      const generico = /^(episódio|episode)\s*\d+$/i.test(nome)
+      const nome = nomeDoEpisodio(ep.name, nomesEn[`${s}:${e}`], 0)
       eventos.push({
         uid: `mw-serie-${serie.id}-s${s}e${e}@mustwatch.com.br`,
         data,
-        titulo: `${serie.titulo} · T${s}E${e}${nome && !generico ? ` · ${nome}` : ''}`,
+        titulo: `${serie.titulo} · T${s}E${e}${nome ? ` · ${nome}` : ''}`,
         descricao: e === 1 ? `Estreia da temporada ${s} de ${serie.titulo}.` : `Episódio ${e} da temporada ${s} de ${serie.titulo}.`,
         url: `${SITE}/episodio/${serie.id}/${s}/${e}`,
       })
@@ -223,12 +227,12 @@ function registrar(exports, { db, REGION_OPTIONS, TMDB_KEY }) {
 
   /* TMDB com cache na instância (a mesma série serve para todo mundo que a acompanha) */
   const cacheTmdb = new Map() // caminho → { em, dados }
-  async function tmdb(caminho, params = {}) {
-    const chave = `${caminho}?${new URLSearchParams(params)}`
+  async function tmdb(caminho, params = {}, idioma = 'pt-BR') {
+    const chave = `${idioma}:${caminho}?${new URLSearchParams(params)}`
     const salvo = cacheTmdb.get(chave)
     if (salvo && Date.now() - salvo.em < VALIDADE_TMDB_MS) return salvo.dados
     const url = new URL(`${TMDB_API}/${caminho}`)
-    url.search = new URLSearchParams({ api_key: TMDB_KEY.value(), language: 'pt-BR', ...params })
+    url.search = new URLSearchParams({ api_key: TMDB_KEY.value(), language: idioma, ...params })
     const r = await fetch(url, { headers: { 'User-Agent': USER_AGENT } })
     const dados = r.ok ? await r.json() : null // 404: título que saiu do TMDB fica de fora
     if (cacheTmdb.size > 3000) cacheTmdb.clear()
@@ -245,9 +249,16 @@ function registrar(exports, { db, REGION_OPTIONS, TMDB_KEY }) {
         if (!tv) return
         const numeros = temporadasParaPedir(alvo, tv)
         if (!numeros.length) return
-        const comTemporadas = await tmdb(`tv/${alvo.id}`, { append_to_response: numeros.map((n) => `season/${n}`).join(',') })
+        const params = { append_to_response: numeros.map((n) => `season/${n}`).join(',') }
+        const comTemporadas = await tmdb(`tv/${alvo.id}`, params)
         const temporadas = numeros.map((n) => comTemporadas?.[`season/${n}`]).filter(Boolean)
-        eventos.push(...eventosDaSerie({ id: alvo.id, titulo: tv.name || alvo.titulo }, temporadas, limites))
+        // nome genérico ("Episódio 4"): a mesma consulta em inglês (1 a mais, também em cache)
+        const nomesEn = {}
+        if (temporadas.some((t) => algumGenerico(t.episodes))) {
+          const en = await tmdb(`tv/${alvo.id}`, params, 'en-US').catch(() => null)
+          for (const n of numeros) for (const ep of en?.[`season/${n}`]?.episodes || []) nomesEn[`${n}:${ep.episode_number}`] = ep.name
+        }
+        eventos.push(...eventosDaSerie({ id: alvo.id, titulo: tv.name || alvo.titulo }, temporadas, limites, nomesEn))
       }),
       ...filmes.map(async (filme) => {
         const d = await tmdb(`movie/${filme.id}`, { append_to_response: 'release_dates' })

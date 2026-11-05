@@ -14,6 +14,8 @@ export { idLocalDe } from './pessoaLocal'
 export { fotoExibidaDaPessoa } from './fotoPessoa'
 export { limparNomeEstudio, slugEstudio } from './nomeEstudio'
 export { idDoVideoYoutube } from './youtube'
+// o nome do episódio quando o português é só "Episódio 4" (functions/calendario.js e notificacoes.js)
+export { nomeGenerico, nomeDoEpisodio, algumGenerico } from './nomeEpisodio'
 // amostras de voz do dublador (functions/amostrasVoz.js): a lista gravada e o "editor só soma"
 export { limparAmostras, soSomou, audiosQueSairam, MAX_AMOSTRAS } from './amostrasVoz'
 export { compactarIndiceDublador, entradaParaGravar } from './indiceCompacto'

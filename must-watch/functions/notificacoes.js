@@ -24,6 +24,7 @@
  *
  * Roda uma vez por dia, de manhã (horário de São Paulo) — nunca de madrugada.
  */
+const { nomeGenerico } = require('./gerado/dublagem.cjs') // src/utils/nomeEpisodio.js
 const TMDB_API = 'https://api.themoviedb.org/3'
 const DOC_ENVIADOS = 'avisosEnviados'
 const JANELA_DIAS = 2 // episódio que saiu hoje ou ontem (cobre uma falha isolada da rotina)
@@ -173,7 +174,7 @@ async function ultimoEpisodio(serieId, chaveTmdb, agora, janela = JANELA_DIAS) {
     serie: d.name || d.original_name || `Série ${serieId}`,
     temporada: Number(ep.season_number),
     episodio: Number(ep.episode_number),
-    nome: ep.name || '',
+    nome: nomeGenerico(ep.name) ? '' : ep.name, // "Episódio 4" não diz nada: o aviso já tem T2 · E4
     data: soData(ep.air_date),
     imagem: ep.still_path || d.backdrop_path || d.poster_path || null,
     poster: d.poster_path || null, // vira o ícone do aviso: dá para reconhecer a série de relance
