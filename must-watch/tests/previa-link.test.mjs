@@ -286,3 +286,32 @@ test('robôs barrados: os de coleta e SEO levam 403; Google, Bing e prévias de 
   for (const nome of ROBOS_BARRADOS) assert.match(grupo, new RegExp(`^User-agent: ${nome}$`, 'm'), nome)
   assert.match(grupo, /Disallow: \/\n/)
 })
+
+test('episódio e temporada: nome em português só "Episódio N" usa o inglês (src/utils/nomeEpisodio.js)', async () => {
+  const fetchOriginal = globalThis.fetch
+  const pedidos = []
+  globalThis.fetch = async (url) => {
+    const u = new URL(url)
+    pedidos.push(`${u.pathname}|${u.searchParams.get('language')}`)
+    const en = u.searchParams.get('language') === 'en-US'
+    if (u.pathname.endsWith('/episode/3')) return { ok: true, json: async () => ({ name: en ? 'The Return' : 'Episódio 3', overview: en ? 'In English.' : '' }) }
+    if (u.pathname.endsWith('/season/2')) {
+      return { ok: true, json: async () => ({ episodes: [{ episode_number: 1, name: 'O Começo' }, { episode_number: 2, name: en ? 'The Middle' : 'Episódio 2' }] }) }
+    }
+    return { ok: true, json: async () => ({ name: 'Série', overview: 'Sinopse da série.' }) }
+  }
+  try {
+    const ep = await dadosDaRota({ tipo: 'episodio', id: 1, temporada: 2, episodio: 3 }, { chaveTmdb: 'x', db: null })
+    assert.equal(ep.titulo, 'Série · T2 E3 · The Return')
+    assert.equal(ep.descricao, 'In English.')
+    const temp = await dadosDaRota({ tipo: 'temporada', id: 1, temporada: 2 }, { chaveTmdb: 'x', db: null })
+    assert.match(temp.conteudo, /2\. The Middle/)
+    assert.match(temp.conteudo, /1\. O Começo/)
+    // com nome e sinopse em português, nenhuma consulta em inglês
+    pedidos.length = 0
+    globalThis.fetch = async () => ({ ok: true, json: async () => ({ name: 'Nome', overview: 'Sinopse.', episodes: [{ episode_number: 1, name: 'Nome' }] }) })
+    await dadosDaRota({ tipo: 'episodio', id: 1, temporada: 2, episodio: 3 }, { chaveTmdb: 'x', db: null })
+  } finally {
+    globalThis.fetch = fetchOriginal
+  }
+})

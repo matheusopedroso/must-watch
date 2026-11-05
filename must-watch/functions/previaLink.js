@@ -174,11 +174,17 @@ const urlDaPrevia = (bucket, caminho, versao) =>
 
 /* ─────────────── a busca de cada tipo de página ─────────────── */
 
-async function doTmdb(caminho, chave, params = '') {
-  const r = await fetch(`${TMDB_API}${caminho}?api_key=${chave}&language=pt-BR${params}`)
+async function doTmdb(caminho, chave, params = '', lingua = 'pt-BR') {
+  const r = await fetch(`${TMDB_API}${caminho}?api_key=${chave}&language=${lingua}${params}`)
   if (!r.ok) throw Object.assign(new Error(`TMDB ${r.status} em ${caminho}`), { status: r.status })
   return r.json()
 }
+
+/*
+ * A versão em inglês, para o nome do episódio que em português é só "Episódio 4" (o mesmo que o
+ * app faz: src/utils/nomeEpisodio.js). Só é pedida quando falta o nome; falhou, a página sai sem.
+ */
+const doTmdbEmIngles = (caminho, chave) => doTmdb(caminho, chave, '', 'en-US').catch(() => null)
 
 /* o mesmo, dizendo se a leitura deu certo (para mandar ao app "não tem dublagem" só quando é verdade) */
 const lerDocComCerteza = (db, colecao, id) => (db
@@ -245,18 +251,24 @@ async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => nu
       doTmdb(`/tv/${rota.id}`, chaveTmdb),
       doTmdb(`/tv/${rota.id}/season/${rota.temporada}/episode/${rota.episodio}`, chaveTmdb),
     ])
-    const nome = ep.name ? ` · ${ep.name}` : ''
+    // nome genérico ou sem sinopse: a versão em inglês completa (como a página do app)
+    const en = seo.nomeGenerico(ep.name) || !ep.overview
+      ? await doTmdbEmIngles(`/tv/${rota.id}/season/${rota.temporada}/episode/${rota.episodio}`, chaveTmdb)
+      : null
+    const nomeEp = seo.nomeDoEpisodio(ep.name, en?.name, 0) // vazio: sem nome nenhum
+    const sinopse = ep.overview || en?.overview || ''
+    const nome = nomeEp ? ` · ${nomeEp}` : ''
     const base = { serieId: rota.id, serie: serie.name, temporada: rota.temporada, episodio: rota.episodio }
     return {
       titulo: `${serie.name} · T${rota.temporada} E${rota.episodio}${nome}`,
-      descricao: ep.overview || serie.overview,
+      descricao: sinopse || serie.overview,
       imagem: bannerDe(ep.still_path) || bannerDe(serie.backdrop_path),
       tipo: 'video.episode',
       // sem nome no TMDB, o app mostra "Episódio N": o mesmo aqui
-      tituloPagina: seo.tituloDoEpisodio({ ...base, nome: ep.name || `Episódio ${rota.episodio}` }),
-      descricaoPagina: seo.descricaoDoEpisodio({ ...base, sinopse: ep.overview }),
-      esquema: seo.esquemaEpisodio({ ...base, nome: ep.name, sinopse: ep.overview, imagem: ep.still_path, data: ep.air_date }),
-      conteudo: seo.htmlDoEpisodio({ ...base, nome: ep.name, sinopse: ep.overview || serie.overview }),
+      tituloPagina: seo.tituloDoEpisodio({ ...base, nome: nomeEp || `Episódio ${rota.episodio}` }),
+      descricaoPagina: seo.descricaoDoEpisodio({ ...base, sinopse }),
+      esquema: seo.esquemaEpisodio({ ...base, nome: nomeEp, sinopse, imagem: ep.still_path, data: ep.air_date }),
+      conteudo: seo.htmlDoEpisodio({ ...base, nome: nomeEp, sinopse: sinopse || serie.overview }),
     }
   }
 
@@ -266,6 +278,8 @@ async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => nu
       doTmdb(`/tv/${rota.id}/season/${rota.temporada}`, chaveTmdb),
     ])
     const base = { serieId: rota.id, serie: serie.name, temporada: rota.temporada }
+    const en = seo.algumGenerico(temp.episodes) ? await doTmdbEmIngles(`/tv/${rota.id}/season/${rota.temporada}`, chaveTmdb) : null
+    const nomeEn = new Map((en?.episodes || []).map((e) => [e.episode_number, e.name]))
     return {
       titulo: `${serie.name} · Temporada ${rota.temporada}`,
       descricao: temp.overview || serie.overview,
@@ -276,7 +290,7 @@ async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => nu
       esquema: seo.esquemaTemporada({ ...base, sinopse: temp.overview, imagem: temp.poster_path || serie.poster_path }),
       conteudo: seo.htmlDaTemporada({
         ...base, sinopse: temp.overview || serie.overview,
-        episodios: (temp.episodes || []).map((e) => ({ numero: e.episode_number, nome: e.name })),
+        episodios: (temp.episodes || []).map((e) => ({ numero: e.episode_number, nome: seo.nomeDoEpisodio(e.name, nomeEn.get(e.episode_number), 0) })),
       }),
     }
   }
