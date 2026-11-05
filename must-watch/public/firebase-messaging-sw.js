@@ -13,7 +13,17 @@ const ICONE = '/icon-192.png'
 /* o badge é o desenho que o Android põe na barra de status. Ele usa SÓ o recorte da imagem
    (alfa), então um PNG colorido vira uma mancha cinza: este é o "W" branco em fundo vazado. */
 const BADGE = '/badge-96.png'
-const VERSAO = 4
+const VERSAO = 5
+
+/* o endereço oficial (src/utils/dominio.js). O service worker do endereço antigo (quem ligou os
+   avisos em mustwatch-app.web.app) abre os avisos no novo, não no antigo */
+const SITE = 'https://mustwatch.com.br'
+const DOMINIOS_ANTIGOS = ['mustwatch-app.web.app', 'mustwatch-app.firebaseapp.com']
+function destinoOficial(link) {
+  const base = DOMINIOS_ANTIGOS.includes(self.location.hostname) ? SITE : self.location.origin
+  const url = new URL(link || '/', base)
+  return DOMINIOS_ANTIGOS.includes(url.hostname) ? `${SITE}${url.pathname}${url.search}${url.hash}` : url.href
+}
 
 /* ------------------------------------------------------------------ *
  * Registro do último push recebido.
@@ -118,18 +128,20 @@ self.addEventListener('push', (evento) => {
 })
 
 /*
- * Tocar no aviso: abre a página do episódio (ou traz a aba que já está aberta).
+ * Tocar no aviso: abre a página do episódio (ou traz a aba que já está aberta, se for do
+ * mesmo endereço do link — no endereço antigo, abre o novo).
  * No botão "Marcar como visto" o destino leva ?visto=1 — quem marca é o app ao abrir a
  * página (ver EpisodioView), porque o service worker não tem a sessão para gravar sozinho.
  */
 self.addEventListener('notificationclick', (evento) => {
   evento.notification.close()
-  const link = evento.notification.data?.link || '/'
+  const link = destinoOficial(evento.notification.data?.link || '/')
   const destino = evento.action === 'visto' ? `${link}${link.includes('?') ? '&' : '?'}visto=1` : link
+  const origem = new URL(destino).origin
   evento.waitUntil((async () => {
     const abas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
     for (const aba of abas) {
-      if (new URL(aba.url).origin === self.location.origin) {
+      if (new URL(aba.url).origin === origem) {
         await aba.focus()
         return aba.navigate(destino).catch(() => {})
       }

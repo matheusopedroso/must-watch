@@ -178,7 +178,7 @@ test('servidor: o aviso sai uma vez só, para quem ligou os avisos e não deslig
   const r = await avisar(db, messaging, 2027, 'lembrete', pessoas, () => ({ titulo: 'T', corpo: 'C' }))
   assert.equal(r.enviados, 1)
   assert.deepEqual(enviados.map((m) => m.tokens), [['tok-ana']])
-  assert.equal(enviados[0].data.link, '/bolao/2027')
+  assert.equal(enviados[0].data.link, 'https://mustwatch.com.br/bolao/2027') // completo: abre o endereço oficial
   assert.ok(banco['bolao/2027/controle/avisos'].lembrete > 0)
   assert.deepEqual(await avisar(db, messaging, 2027, 'lembrete', pessoas, () => ({ titulo: 'T', corpo: 'C' })), { enviados: 0, jaFoi: true })
   assert.equal(enviados.length, 1) // a segunda rodada não repete

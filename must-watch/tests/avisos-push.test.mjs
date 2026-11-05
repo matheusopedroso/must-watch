@@ -326,7 +326,7 @@ test('rotina: avisa quem segue o dublador, uma vez por dublador, sem repetir', a
   assert.equal(mensagens.length, 1, 'um aviso por dublador, não um por título')
   assert.equal(mensagens[0].notification.title, 'Wendel Bezerra')
   assert.equal(mensagens[0].notification.body, '2 novas dublagens: Dark, Duna')
-  assert.equal(mensagens[0].data.link, '/ator/7339')
+  assert.equal(mensagens[0].data.link, 'https://mustwatch.com.br/ator/7339') // completo: abre o endereço oficial
   assert.equal(mensagens[0].data.icone, 'https://image.tmdb.org/t/p/w185/w.jpg')
   assert.ok(f.gravado.enviados.dublagens['7339|filme:1'])
 

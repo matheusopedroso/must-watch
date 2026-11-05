@@ -218,16 +218,29 @@ const resumirAparelho = (a) => ({
   token: String(a.token || '').slice(0, 12) + '…',
 })
 
+/*
+ * O link do aviso, sempre no endereço oficial. O aviso é tratado pelo service worker do endereço
+ * onde a pessoa ligou os avisos — quem ligou no antigo (mustwatch-app.web.app) recebia o link
+ * relativo e abria lá. Completo, ele abre o novo de qualquer lugar.
+ */
+const SITE = 'https://mustwatch.com.br' // o mesmo de src/utils/dominio.js
+function linkOficial(link) {
+  const caminho = String(link || '/')
+  if (/^https?:\/\//i.test(caminho)) return caminho
+  return `${SITE}${caminho.startsWith('/') ? '' : '/'}${caminho}`
+}
+
 /* envia e apaga os tokens que o FCM recusou (aparelho trocado, app desinstalado) */
-async function enviar(db, messaging, tokens, { titulo, corpo, link, imagem, tag, icone, acoes }, logger) {
+async function enviar(db, messaging, tokens, { titulo, corpo, link: caminho, imagem, tag, icone, acoes }, logger) {
   if (!tokens.length) return { enviados: 0, removidos: 0, porToken: [] }
-  const etiqueta = tag || link || 'must-watch'
+  const link = linkOficial(caminho)
+  const etiqueta = tag || caminho || 'must-watch'
   const resultado = await messaging.sendEachForMulticast({
     tokens,
     notification: { title: titulo, body: corpo, ...(imagem ? { imageUrl: imagem } : {}) },
     // o service worker monta a notificação na mão, então tudo que ele precisa vai no data
     data: {
-      link: link || '/',
+      link,
       tag: etiqueta,
       ...(icone ? { icone } : {}),
       ...(acoes ? { acoes: '1' } : {}),
@@ -236,7 +249,7 @@ async function enviar(db, messaging, tokens, { titulo, corpo, link, imagem, tag,
       // Urgency normal (o padrão) pode ficar esperando o aparelho sair do modo de economia —
       // no Android isso vira "nunca chegou". Aviso de episódio é para mostrar na hora.
       headers: { Urgency: 'high', TTL: '86400' },
-      fcmOptions: { link: link || '/' },
+      fcmOptions: { link },
       notification: { icon: icone || '/icon-192.png', badge: '/badge-96.png', tag: etiqueta },
     },
   })
@@ -536,6 +549,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
 module.exports = {
   executarAvisos,
   enviar, // também os avisos ao admin (avisosAdmin.js) e os do bolão (bolao.js)
+  linkOficial,
   soOsTokens,
   juntarInteressados,
   juntarSeguidores,
