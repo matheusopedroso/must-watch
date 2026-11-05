@@ -19,6 +19,7 @@
  * resumo ("4 à mão · automática ligada"): a página com muitas seções cabe na tela e é mais fácil
  * de reordenar. O que estava aberto (aba, busca) continua lá ao abrir de novo.
  */
+import CampoSelect from '@/components/campos/CampoSelect.vue'
 import { computed, ref } from 'vue'
 import IconeApp from '@/components/IconeApp.vue'
 import Interruptor from '@/components/Interruptor.vue'
@@ -244,15 +245,11 @@ const tirarVoz = (id) => atualizar({ vozes: vozes.value.filter((v) => v.id !== i
       <div class="d-flex flex-wrap gap-default">
         <label class="d-grid gap-sx">
           <span class="rotulo">O quê</span>
-          <select class="campo compacto" :value="regra.midia" @change="mudarRegra({ midia: $event.target.value })">
-            <option v-for="m in MIDIAS" :key="m.id" :value="m.id">{{ m.rotulo }}</option>
-          </select>
+          <CampoSelect compacto rotulo="Tipo de título" :opcoes="MIDIAS" chave-valor="id" :model-value="regra.midia" @update:model-value="mudarRegra({ midia: $event })" />
         </label>
         <label class="d-grid gap-sx">
           <span class="rotulo">Ordem</span>
-          <select class="campo compacto" :value="regra.ordem" @change="mudarRegra({ ordem: $event.target.value })">
-            <option v-for="o in ORDENS" :key="o.id" :value="o.id">{{ o.rotulo }}</option>
-          </select>
+          <CampoSelect compacto rotulo="Ordem" :opcoes="ORDENS" chave-valor="id" :model-value="regra.ordem" @update:model-value="mudarRegra({ ordem: $event })" />
         </label>
         <label class="d-grid gap-sx">
           <span class="rotulo">De (ano)</span>

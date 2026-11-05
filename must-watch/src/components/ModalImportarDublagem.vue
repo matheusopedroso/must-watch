@@ -19,6 +19,7 @@ import { montarCasoImportacao } from '@/utils/casoImportacao'
 import { rotuloDoCasamento } from '@/utils/correspondenciaWiki'
 import { useUiStore } from '@/stores/ui'
 import { buscarNomesLatinos, nomeLatinoDe, nomeParaExibir } from '@/services/nomesLatinos'
+import CampoSelect from '@/components/campos/CampoSelect.vue'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },
@@ -471,16 +472,14 @@ const avisoPendentes = (n) => `${n} ${n === 1 ? 'fica pendente' : 'ficam pendent
           <span class="selo">{{ ROTULO_SITUACAO[l.situacao] }}</span>
           <!-- sem ator no elenco do TMDB: escolher à mão, ou deixar pendente (a rotina grava quando aparecer) -->
           <div v-if="podeEscolher(l) && elencoEscolhivel.length" class="previa-escolha d-grid gap-sx" @click="naoMarcar">
-            <select
-              class="escolher-ator radius-default"
-              :value="l.como === 'escolha' ? String(l.ator?.id) : ''"
-              :disabled="escolhendo === l.id"
-              :aria-label="`Quem é ${l.linha.original} no elenco?`"
-              @change="escolher(l, $event.target.value)"
-            >
-              <option value="">{{ l.como === 'escolha' ? 'Nenhum (deixar sem ator)' : 'Quem é no elenco? Escolher…' }}</option>
-              <option v-for="p in elencoEscolhivel" :key="p.id" :value="String(p.id)">{{ rotuloDoAtor(p) }}</option>
-            </select>
+            <CampoSelect
+              compacto
+              :rotulo="`Quem é ${l.linha.original} no elenco?`"
+              :opcoes="[{ valor: '', rotulo: l.como === 'escolha' ? 'Nenhum (deixar sem ator)' : 'Quem é no elenco? Escolher…' }, ...elencoEscolhivel.map((p) => ({ valor: String(p.id), rotulo: rotuloDoAtor(p) }))]"
+              :model-value="l.como === 'escolha' ? String(l.ator?.id) : ''"
+              :desativado="escolhendo === l.id"
+              @update:model-value="escolher(l, $event)"
+            />
             <small v-if="escolhendo === l.id" class="txt-color-muted">Procurando as vozes no TMDB…</small>
             <small v-else-if="l.situacao === 'sem-ator'" class="previa-pendente txt-color-muted">
               {{ guardaPendencias ? 'Não está no elenco do TMDB: fica pendente e entra sozinho quando aparecer.' : 'Não está no elenco do TMDB: escolha o ator para importar.' }}

@@ -1,0 +1,121 @@
+/*
+ * Os campos que abrem uma janelinha (components/campos/: CampoData, CampoSelect) e a janelinha.
+ * Importado pelos componentes: fica fora do CSS da primeira abertura.
+ *   .campo.campo-gatilho  o campo (o mesmo .campo dos outros): ícone, texto e a seta
+ *   .campo-pop            a janelinha: embaixo do campo no computador; folha embaixo no celular
+ *   .campo-pop-fundo      o escurecido por trás da folha (celular)
+ */
+.campo-caixa {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.campo.campo-gatilho {
+  justify-content: flex-start;
+  text-align: left;
+  cursor: pointer;
+
+  &.vazio .campo-gatilho-texto { color: var(--muted); }
+  &.aberto { border-color: var(--gold); box-shadow: 0 0 0 4px rgba(var(--gold-rgb), 0.16); }
+}
+.campo-gatilho-texto { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.campo-gatilho-icone { width: 20px; height: 20px; flex: 0 0 auto; color: var(--gold); }
+.campo-gatilho-seta { width: 16px; height: 16px; flex: 0 0 auto; color: var(--muted); transition: transform 0.2s; }
+.campo-gatilho.aberto .campo-gatilho-seta { transform: rotate(180deg); }
+.campo-caixa:has(.campo-limpar) .campo-gatilho { padding-right: 48px; }
+.campo-limpar {
+  position: absolute;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+
+  &:hover { color: var(--cream); background: rgba(var(--cream-rgb), 0.08); }
+  svg { width: 16px; height: 16px; }
+}
+
+/* ── a janelinha ── */
+.campo-pop-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(0, 0, 0, 0.55);
+  animation: campo-pop-aparece 0.16s ease-out;
+}
+.campo-pop {
+  position: fixed;
+  z-index: 1000;
+  padding: 16px;
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
+  border-radius: var(--raio);
+  background: var(--ink-2);
+  color: var(--cream);
+  font-family: var(--ui);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+  animation: campo-pop-entra 0.16s ease-out;
+
+  // no celular: uma folha presa embaixo, na largura da tela
+  &.celular {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    max-height: 80vh;
+    padding: 24px 16px calc(16px + env(safe-area-inset-bottom));
+    border-radius: var(--raio) var(--raio) 0 0;
+    animation-name: campo-pop-sobe;
+  }
+}
+@keyframes campo-pop-entra { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes campo-pop-sobe { from { transform: translateY(100%); } }
+@keyframes campo-pop-aparece { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .campo-pop, .campo-pop-fundo { animation: none; }
+}
+
+/* ── a lista do CampoSelect ── */
+.lista-pop {
+  display: grid;
+  gap: 8px;
+  padding: 8px;
+
+  &.celular { padding: 16px 8px calc(16px + env(safe-area-inset-bottom)); }
+}
+.lista-pop-titulo { margin: 0 8px 8px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.lista-pop-opcoes {
+  display: grid;
+  gap: 2px;
+  max-height: 320px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  outline: none;
+
+  .celular & { max-height: calc(80vh - 96px); }
+}
+.lista-pop-opcao {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  color: var(--cream);
+  font-size: 14px;
+  line-height: 1.4;
+  cursor: pointer;
+  user-select: none;
+
+  .celular & { padding: 16px; font-size: 16px; }
+  &.ativa { background: rgba(var(--cream-rgb), 0.08); }
+  &.escolhida { color: var(--gold); font-weight: 700; }
+  &[aria-disabled='true'] { color: rgba(var(--cream-rgb), 0.3); cursor: default; }
+  small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
+}
+.lista-pop-marca { width: 16px; height: 16px; flex: 0 0 auto; margin-left: auto; color: var(--gold); }

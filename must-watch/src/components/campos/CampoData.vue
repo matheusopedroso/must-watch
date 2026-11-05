@@ -14,10 +14,13 @@
  * abre embaixo do campo (ou em cima, se não couber); no celular, como uma folha na parte de baixo.
  * Teclado: setas andam pelos dias, PageUp/PageDown pelos meses, Enter escolhe, Esc fecha.
  * O título do mês troca para os anos e depois os meses (data de nascimento: anos para trás).
- * As contas: utils/calendario.js. O visual: assets/components/_calendario.scss.
+ * As contas: utils/calendario.js. O visual: assets/components/_campo-pop.scss (o campo e a
+ * janelinha, os mesmos do CampoSelect) e _calendario.scss (a grade).
  */
+import '@/assets/components/_campo-pop.scss'
 import '@/assets/components/_calendario.scss'
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, ref } from 'vue'
+import { usePopoverCampo } from '@/composables/usePopoverCampo'
 import IconeApp from '@/components/IconeApp.vue'
 import { chaveDoDia } from '@/utils/datas'
 import {
@@ -46,30 +49,15 @@ const texto = computed(() => {
   return props.comHora && valor.value.hora ? `${textoDoCampo(valor.value.data)}, ${valor.value.hora}` : textoDoCampo(valor.value.data)
 })
 
-/* ── abrir, posicionar e fechar ── */
-const aberto = ref(false)
+/* ── abrir e fechar (a janelinha: composables/usePopoverCampo.js) ── */
 const campo = ref(null)
 const pop = ref(null)
-const posicao = ref({})
-const celular = ref(false)
+const { aberto, celular, posicao, abrir: abrirPop, fechar, prenderTab } = usePopoverCampo(campo, pop)
 const vista = ref('dias') // 'dias' | 'anos' | 'meses'
 const mes = ref({ ano: 2026, mes: 0 })
 const foco = ref('') // o dia com o foco do teclado
 const hoje = ref(chaveDoDia())
 const horaRascunho = ref('20:00')
-
-function posicionar() {
-  if (!aberto.value || !campo.value) return
-  celular.value = window.matchMedia('(max-width: 560px)').matches
-  if (celular.value) { posicao.value = {}; return }
-  const r = campo.value.getBoundingClientRect()
-  const altura = pop.value?.offsetHeight || 400
-  const largura = pop.value?.offsetWidth || 320
-  const cabeEmbaixo = r.bottom + 8 + altura <= window.innerHeight - 8
-  const topo = cabeEmbaixo ? r.bottom + 8 : Math.max(8, r.top - 8 - altura)
-  const esquerda = Math.min(Math.max(8, r.left), window.innerWidth - largura - 8)
-  posicao.value = { top: `${topo}px`, left: `${esquerda}px` }
-}
 
 async function abrir() {
   hoje.value = chaveDoDia()
@@ -79,38 +67,13 @@ async function abrir() {
   foco.value = base
   vista.value = props.comecarPelosAnos && !valor.value.data ? 'anos' : 'dias'
   horaRascunho.value = valor.value.hora || '20:00'
-  aberto.value = true
-  await nextTick()
-  posicionar()
+  await abrirPop()
   focarDia()
-}
-
-function fechar(devolverFoco = true) {
-  if (!aberto.value) return
-  aberto.value = false
-  if (devolverFoco) campo.value?.focus({ preventScroll: true })
 }
 
 function focarDia() {
   nextTick(() => pop.value?.querySelector(`[data-dia="${foco.value}"]`)?.focus({ preventScroll: true }))
 }
-
-function foraDoCalendario(e) {
-  if (!aberto.value) return
-  if (pop.value?.contains(e.target) || campo.value?.contains(e.target)) return
-  fechar(false)
-}
-watch(aberto, (a) => {
-  const metodo = a ? 'addEventListener' : 'removeEventListener'
-  document[metodo]('pointerdown', foraDoCalendario, true)
-  window[metodo]('resize', posicionar)
-  window[metodo]('scroll', posicionar, true)
-})
-onBeforeUnmount(() => {
-  document.removeEventListener('pointerdown', foraDoCalendario, true)
-  window.removeEventListener('resize', posicionar)
-  window.removeEventListener('scroll', posicionar, true)
-})
 
 /* ── escolher ── */
 function escolher(iso) {
@@ -194,15 +157,6 @@ function teclado(e) {
   mes.value = { ano: p.ano, mes: p.mes }
   focarDia()
 }
-function prenderTab(e) {
-  e.stopPropagation() // o modal por trás não leva o foco embora
-  const itens = [...pop.value.querySelectorAll('button:not([disabled]), select')].filter((x) => x.tabIndex !== -1)
-  if (!itens.length) return
-  const i = itens.indexOf(document.activeElement)
-  const proximo = e.shiftKey ? (i <= 0 ? itens.length - 1 : i - 1) : (i === itens.length - 1 ? 0 : i + 1)
-  e.preventDefault()
-  itens[proximo].focus()
-}
 
 /* as horas e os minutos (com hora) */
 const HORAS = Array.from({ length: 24 }, (_, h) => String(h).padStart(2, '0'))
@@ -215,30 +169,30 @@ const minutoEscolhido = computed(() => {
 </script>
 
 <template>
-  <div class="campo-data-caixa" :class="{ compacto }">
+  <div class="campo-caixa" :class="{ compacto }">
     <button
       ref="campo"
       type="button"
-      class="campo campo-data d-flex align-center gap-sx"
+      class="campo campo-gatilho campo-data d-flex align-center gap-sx"
       :class="[classeCampo, { compacto, vazio: !texto, aberto }]"
       :aria-label="`${rotulo}: ${texto || 'sem data'}`"
       aria-haspopup="dialog"
       :aria-expanded="aberto"
       @click="aberto ? fechar() : abrir()"
     >
-      <IconeApp nome="calendario" class="campo-data-icone" />
-      <span class="campo-data-texto">{{ texto || placeholder }}</span>
+      <IconeApp nome="calendario" class="campo-gatilho-icone" />
+      <span class="campo-gatilho-texto">{{ texto || placeholder }}</span>
     </button>
-    <button v-if="limpavel && modelo" type="button" class="campo-data-limpar flex-center radius-full" :aria-label="`Tirar a data de ${rotulo}`" @click="limpar">
+    <button v-if="limpavel && modelo" type="button" class="campo-limpar flex-center radius-full" :aria-label="`Tirar a data de ${rotulo}`" @click="limpar">
       <IconeApp nome="fechar" />
     </button>
 
     <Teleport to="body">
-      <div v-if="aberto && celular" class="calendario-fundo" aria-hidden="true" @click="fechar()"></div>
+      <div v-if="aberto && celular" class="campo-pop-fundo" aria-hidden="true" @click="fechar()"></div>
       <div
         v-if="aberto"
         ref="pop"
-        class="calendario-pop d-grid gap-sx"
+        class="campo-pop calendario-pop d-grid gap-sx"
         :class="{ celular }"
         :style="posicao"
         role="dialog"
@@ -285,7 +239,7 @@ const minutoEscolhido = computed(() => {
         </div>
 
         <div v-if="comHora" class="calendario-hora d-flex align-center gap-sx">
-          <IconeApp nome="relogio" class="campo-data-icone" />
+          <IconeApp nome="relogio" class="campo-gatilho-icone" />
           <select class="campo compacto" aria-label="Hora" :value="horaEscolhida" @change="mudarHora(`${$event.target.value}:${minutoEscolhido}`)">
             <option v-for="h in HORAS" :key="h" :value="h">{{ h }}h</option>
           </select>

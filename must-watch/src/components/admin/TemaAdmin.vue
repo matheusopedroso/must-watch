@@ -14,6 +14,7 @@ import { useUiStore } from '@/stores/ui'
 import { TEMAS, resumoDoTema } from '@/utils/temas'
 import { chaveDoDia } from '@/utils/datas'
 import CampoData from '@/components/campos/CampoData.vue'
+import CampoSelect from '@/components/campos/CampoSelect.vue'
 
 const tema = useTemaStore()
 const ui = useUiStore()
@@ -70,9 +71,7 @@ async function salvar() {
     <div v-if="modo !== 'auto'" class="d-flex flex-wrap align-end gap-sx">
       <label v-if="modo === 'forcar'" class="d-grid gap-sx">
         <span class="rotulo">Tema</span>
-        <select v-model="escolhido" class="campo">
-          <option v-for="t in TEMAS" :key="t.id" :value="t.id">{{ t.nome }}</option>
-        </select>
+        <CampoSelect v-model="escolhido" rotulo="Tema" :opcoes="TEMAS" chave-valor="id" chave-rotulo="nome" />
       </label>
       <div class="d-grid gap-sx">
         <span class="rotulo">Até (inclusive)</span>

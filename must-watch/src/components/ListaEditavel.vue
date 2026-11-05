@@ -7,6 +7,7 @@
  * Devolve sempre uma lista nova (não mexe na que recebeu).
  */
 import IconeApp from '@/components/IconeApp.vue'
+import CampoSelect from '@/components/campos/CampoSelect.vue'
 
 const props = defineProps({
   modelValue: { type: Array, default: () => [] },
@@ -26,9 +27,7 @@ const adicionar = () => emit('update:modelValue', [...props.modelValue, nova()])
   <div class="d-grid gap-sx">
     <div v-for="(linha, i) in modelValue" :key="i" class="d-flex align-center gap-sx">
       <template v-for="c in campos" :key="c.chave">
-        <select v-if="c.opcoes" class="campo compacto parte curta" :aria-label="c.rotulo" :value="linha[c.chave]" @change="trocar(i, c.chave, $event.target.value)">
-          <option v-for="o in c.opcoes" :key="o.valor" :value="o.valor">{{ o.rotulo }}</option>
-        </select>
+        <CampoSelect v-if="c.opcoes" class="parte curta" compacto :rotulo="c.rotulo" :opcoes="c.opcoes" :model-value="linha[c.chave]" @update:model-value="trocar(i, c.chave, $event)" />
         <input
           v-else
           class="campo compacto parte"

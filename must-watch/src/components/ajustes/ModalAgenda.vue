@@ -5,9 +5,9 @@
  * Abre de dois lugares: do cartão em Perfil → Conteúdo e do lápis ao lado da tira de dias
  * na própria Sessão — que é onde a pessoa percebe que quinta é Terror e pensa "queria trocar".
  *
- * A escolha é um <select> de verdade, não uma fileira de chips: são 7 dias × 18 gêneros, e
- * 126 pílulas numa tela de celular seriam um labirinto. O select nativo abre a roleta do
- * sistema, já funciona com teclado e leitor de tela, e cabe nas sete linhas sem rolar.
+ * A escolha é uma lista (CampoSelect), não uma fileira de chips: são 7 dias × 18 gêneros, e
+ * 126 pílulas numa tela de celular seriam um labirinto. A lista abre como folha no celular,
+ * funciona com teclado e leitor de tela, e cabe nas sete linhas sem rolar.
  *
  * Gravação: muda e já vale — a Sessão do dia relê na hora (o store persiste com atraso,
  * como todo o resto das configurações). Nada de botão "salvar" para um campo só.
@@ -16,6 +16,7 @@ import { computed } from 'vue'
 import ModalBase from '@/components/ModalBase.vue'
 import { CATALOGO_GENEROS, useConfigStore } from '@/stores/config'
 import { diasRepetidos, ehPadrao, nomeDoDia, quantosTrocados } from '@/utils/agenda'
+import CampoSelect from '@/components/campos/CampoSelect.vue'
 
 defineProps({ aberto: { type: Boolean, default: false } })
 const emit = defineEmits(['fechar'])
@@ -46,14 +47,17 @@ const trocar = (indice, valor) => config.definirGeneroDoDia(indice, Number(valor
           {{ nomeDoDia(d.dia) }}
           <small v-if="i === hoje">hoje</small>
         </span>
-        <select
-          class="escolha p-sx radius-sx m-l-auto"
-          :value="d.genero"
-          :aria-label="`Gênero de ${nomeDoDia(d.dia)}`"
-          @change="trocar(i, $event.target.value)"
-        >
-          <option v-for="g in CATALOGO_GENEROS" :key="g.id" :value="g.id">{{ g.nome }}</option>
-        </select>
+        <CampoSelect
+          class="escolha m-l-auto"
+          classe-campo="p-sx radius-sx"
+          compacto
+          :rotulo="`Gênero de ${nomeDoDia(d.dia)}`"
+          :opcoes="CATALOGO_GENEROS"
+          chave-valor="id"
+          chave-rotulo="nome"
+          :model-value="d.genero"
+          @update:model-value="trocar(i, $event)"
+        />
       </li>
     </ul>
 

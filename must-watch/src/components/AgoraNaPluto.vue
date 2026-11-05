@@ -114,6 +114,8 @@ async function abrir(p) {
           <span v-else class="agora-sem-capa p-sx">{{ p.titulo }}</span>
           <!-- só dá para saber com o título ligado ao TMDB pelo servidor (p.chave) -->
           <MarcaDublagem v-if="p.chave && temDublagemAdmin({ chave: p.chave })" class="agora-marca" />
+          <!-- abrindo: o giro por cima do pôster (o pôster continua à vista) -->
+          <span v-if="abrindo === p.titulo" class="giro agora-giro" aria-hidden="true" />
         </button>
         <strong class="agora-titulo nome-vivo" :title="p.titulo">{{ p.titulo }}</strong>
         <small class="agora-info">{{ p.canal.nome }} · até {{ hora(p.fim) }}</small>
@@ -161,4 +163,5 @@ async function abrir(p) {
 .ponto { display: inline-block; width: 8px; height: 8px; flex: 0 0 auto; background: var(--ao-vivo); animation: piscar 1.4s ease-in-out infinite; }
 @keyframes piscar { 50% { opacity: 0.25; } }
 @media (prefers-reduced-motion: reduce) { .ponto { animation: none; } }
+.agora-giro { position: absolute; inset: 0; width: 32px; height: 32px; margin: auto; color: var(--cream); filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6)); }
 </style>

@@ -71,3 +71,15 @@ test('nenhum campo de data nativo sobrou: todos usam o CampoData (components/cam
   const nativos = lista('src').filter((p) => !p.endsWith('CampoData.vue') && /<input[^>]*type="(date|datetime-local)"/.test(readFileSync(p, 'utf8')))
   assert.deepEqual(nativos, [])
 })
+
+test('nenhuma lista nativa (<select>) fora dos campos do app: usam o CampoSelect', async () => {
+  const { readdirSync, readFileSync, statSync } = await import('node:fs')
+  const { join } = await import('node:path')
+  const lista = (pasta) => readdirSync(pasta).flatMap((n) => {
+    const c = join(pasta, n)
+    return statSync(c).isDirectory() ? lista(c) : n.endsWith('.vue') ? [c] : []
+  })
+  // dentro do calendário (hora e minutos) fica o nativo: uma lista abrindo de outra janelinha fecharia a primeira
+  const nativos = lista('src').filter((p) => !p.includes('components/campos/') && /<select[\s>]/.test(readFileSync(p, 'utf8')))
+  assert.deepEqual(nativos, [])
+})

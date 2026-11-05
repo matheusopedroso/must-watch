@@ -33,6 +33,8 @@
 }
 .admin .campos textarea { padding: 8px 16px; border-radius: var(--raio); line-height: 1.5; resize: vertical; }
 .admin .campos select option { background: var(--ink-2); }
+/* a lista do app (components/campos/CampoSelect.vue) com a mesma altura e letra dos campos daqui */
+.admin .campos .campo-gatilho { min-height: 40px; padding: 0 16px; background: rgba(var(--cream-rgb), 0.04); font-size: 13px; }
 .admin .campos input:focus, .admin .campos select:focus, .admin .campos textarea:focus { border-color: var(--gold); }
 .admin .dica { margin: 8px 0 0; color: var(--muted); font-size: 11.5px; }
 /* "nada para conferir" das listas da Auditoria (vínculos, páginas da wiki, versões trocadas) */

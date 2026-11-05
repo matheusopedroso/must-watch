@@ -6,6 +6,7 @@
  * de quadradinhos; o app anota 1 dia por pessoa: services/firebase/uso.js), vistos e listas.
  * Lido ao abrir e no "Atualizar" (não fica guardado: são dados de pessoas).
  */
+import CampoSelect from '@/components/campos/CampoSelect.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import Interruptor from '@/components/Interruptor.vue'
@@ -158,15 +159,15 @@ async function definirEditor(p, mudanca) {
               @update:model-value="definirEditor(p, { ativo: $event })"
             />
             <template v-if="p.editor?.ativo">
-              <select
+              <CampoSelect
                 class="editor-limite"
-                :value="p.editor.limiteDia"
-                :disabled="salvandoEditor === p.uid"
-                aria-label="Limite de obras por dia"
-                @change="definirEditor(p, { limiteDia: Number($event.target.value) })"
-              >
-                <option v-for="n in LIMITES" :key="n" :value="n">{{ n }}/dia</option>
-              </select>
+                compacto
+                rotulo="Limite de obras por dia"
+                :opcoes="LIMITES.map((n) => ({ valor: n, rotulo: `${n}/dia` }))"
+                :model-value="p.editor.limiteDia"
+                :desativado="salvandoEditor === p.uid"
+                @update:model-value="definirEditor(p, { limiteDia: $event })"
+              />
               <small class="sub">hoje {{ p.editor.hoje || 0 }}</small>
             </template>
             <small v-else class="sub">{{ p.google ? 'não é editor' : 'sem Google' }}</small>
@@ -242,8 +243,5 @@ async function definirEditor(p, mudanca) {
 .faixa span { height: 12px; border-radius: 2px; background: rgba(var(--cream-rgb), 0.07); }
 .faixa span.usou { background: var(--teal); }
 .dias { flex: 0 0 auto; color: var(--muted); font-size: var(--texto-min); font-variant-numeric: tabular-nums; }
-.editor-limite {
-  min-height: 32px; padding: 0 8px; border-radius: var(--raio-sx); border: 1px solid rgba(var(--cream-rgb), 0.15);
-  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font: inherit; font-size: 12px;
-}
+.editor-limite { width: auto; flex: 0 0 140px; }
 </style>

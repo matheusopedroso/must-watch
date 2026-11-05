@@ -12,6 +12,7 @@ import { alterarAtivoConvite, criarConvite, listarConvites } from '@/repositorio
 import { ehProducao } from '@/utils/dominio'
 import { CANAIS, linkDoConvite, situacaoDoConvite } from '@/utils/listaEspera'
 import { dataNumerica as data } from '@/utils/datas'
+import CampoSelect from '@/components/campos/CampoSelect.vue'
 
 const ui = useUiStore()
 
@@ -112,9 +113,7 @@ const ROTULOS = { ativo: 'ativo', esgotado: 'esgotado', expirado: 'expirado', de
         </label>
         <label>
           <span>Validade</span>
-          <select v-model.number="novo.validadeDias">
-            <option v-for="v in VALIDADES" :key="v.dias" :value="v.dias">{{ v.rotulo }}</option>
-          </select>
+          <CampoSelect v-model="novo.validadeDias" compacto rotulo="Validade" :opcoes="VALIDADES" chave-valor="dias" />
         </label>
         <label>
           <span>Canal</span>

@@ -32,6 +32,7 @@ import {
 } from '@/utils/contatosDivulgacao'
 import { modeloPorId } from '@/utils/mensagensDivulgacao'
 import { diaMesCurto as dataCurta } from '@/utils/datas'
+import CampoSelect from '@/components/campos/CampoSelect.vue'
 
 const ui = useUiStore()
 const dubladores = useDubladoresStore()
@@ -387,12 +388,10 @@ const ultimoContato = (c) => {
 
           <div class="lado d-grid gap-sx">
             <span v-if="horaDoFollowup(c)" class="selo hora">Hora do follow-up</span>
-            <label class="d-grid gap-sx">
+            <div class="d-grid gap-sx">
               <span class="rotulo">Etapa</span>
-              <select :id="`etapa-${c.id}`" class="campo-lista" :value="c.status" :disabled="ocupado === c.id" @change="mudarEtapa(c, $event.target.value)">
-                <option v-for="e in ETAPAS" :key="e.id" :value="e.id">{{ e.rotulo }}</option>
-              </select>
-            </label>
+              <CampoSelect compacto rotulo="Etapa" :opcoes="ETAPAS" chave-valor="id" :model-value="c.status" :desativado="ocupado === c.id" @update:model-value="mudarEtapa(c, $event)" />
+            </div>
             <span v-if="c.contatoEm" class="detalhe">{{ ultimoContato(c) }}</span>
             <label class="d-grid gap-sx">
               <span class="rotulo">Anotações</span>

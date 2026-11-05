@@ -7,6 +7,7 @@
  * (composables/useImportarLista.js). No fim, o resumo e os não achados, para conferir.
  * Regras de leitura: utils/importarLista.js.
  */
+import CampoSelect from '@/components/campos/CampoSelect.vue'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import ModalBase from '@/components/ModalBase.vue'
@@ -133,11 +134,12 @@ watch(() => props.aberto, (a) => { if (a && etapa.value !== 'parado' && !ocupado
       <p v-if="leitura.cortados" class="dica">A importação vai até {{ MAX_ITENS_IMPORTAR }} títulos: {{ leitura.cortados }} ficam de fora.</p>
 
       <label class="rotulo" for="importar-destino">Para onde</label>
-      <select id="importar-destino" v-model="destino" class="campo" :disabled="ocupado">
-        <option value="nova">Uma lista nova</option>
-        <option value="quero-ver">Quero ver</option>
-        <option v-for="l in listas.listas" :key="l.id" :value="l.id">{{ l.nome }}</option>
-      </select>
+      <CampoSelect
+        v-model="destino"
+        rotulo="Para onde vão os títulos"
+        :opcoes="[{ valor: 'nova', rotulo: 'Uma lista nova' }, { valor: 'quero-ver', rotulo: 'Quero ver' }, ...listas.listas.map((l) => ({ valor: l.id, rotulo: l.nome }))]"
+        :desativado="ocupado"
+      />
       <p v-if="leitura.numerada && destino !== 'nova'" class="dica">Os números (#1, #2…) só ficam numa lista nova; aqui os títulos entram no fim, na ordem da lista.</p>
       <template v-if="destino === 'nova'">
         <label class="rotulo" for="importar-nome">Nome da lista nova</label>

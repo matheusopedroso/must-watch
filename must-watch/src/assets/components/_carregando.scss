@@ -1,25 +1,34 @@
 /*
  * Botão processando (ação que depende do servidor): <button :aria-busy="salvando">.
- * Mostra um giro antes do texto, sem travar a tela; o aria-busy também avisa leitores
- * de tela. Junto com :disabled evita clique duplo.
+ * O giro aparece NO LUGAR do conteúdo (texto e ícone somem, mas continuam ocupando o espaço):
+ * o botão não muda de tamanho nem quebra a linha. Antes o giro entrava antes do texto e
+ * empurrava tudo — o botão crescia e o texto ia para a linha de baixo. O aria-busy também
+ * avisa leitores de tela. Junto com :disabled evita clique duplo.
  */
+:where(button[aria-busy='true']) {
+  position: relative; // :where: quem já é absolute/fixed (botão flutuante) continua sendo
+}
 button[aria-busy='true'] {
   cursor: progress;
+  -webkit-text-fill-color: transparent; // o texto some; a cor (currentColor) fica para o giro
 }
+button[aria-busy='true'] > * { visibility: hidden; }
 button[aria-busy='true']::before {
   content: '';
-  display: inline-block;
-  flex: 0 0 auto;
-  width: 12px;
-  height: 12px;
-  margin-right: 8px;
-  vertical-align: -2px;
+  position: absolute;
+  inset: 0;
+  width: 16px;
+  height: 16px;
+  margin: auto;
   border-radius: 50%;
   border: 2px solid currentColor;
   border-top-color: transparent;
+  -webkit-text-fill-color: currentColor;
   animation: girar 0.8s linear infinite;
 }
-/* o botão que já traz o próprio giro (no lugar de um ícone, por cima da foto): sem o de antes do texto */
+/* o botão que já traz o próprio giro (no lugar de um ícone, por cima da foto): fica com o dele */
+button[aria-busy='true']:has(.giro) { -webkit-text-fill-color: currentColor; }
+button[aria-busy='true']:has(.giro) > * { visibility: visible; }
 button[aria-busy='true']:has(.giro)::before { content: none; }
 
 /*

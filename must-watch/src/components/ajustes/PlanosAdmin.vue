@@ -15,6 +15,7 @@ import CartaoAjuste from '@/components/CartaoAjuste.vue'
 import { chamarFuncaoFirebase } from '@/services/firebase/base'
 import { PLANOS, nomeDoPlano } from '@/utils/planos'
 import { useUiStore } from '@/stores/ui'
+import CampoSelect from '@/components/campos/CampoSelect.vue'
 
 const ui = useUiStore()
 const email = ref('')
@@ -64,9 +65,7 @@ async function aplicar() {
         :disabled="enviando"
       />
       <div class="linha d-flex align-center gap-sx flex-wrap">
-        <select v-model="plano" class="campo escolha p-sx radius-sx" aria-label="Plano" :disabled="enviando">
-          <option v-for="p in PLANOS" :key="p.id" :value="p.id">{{ p.nome }}</option>
-        </select>
+        <CampoSelect v-model="plano" class="escolha" classe-campo="p-sx radius-sx" rotulo="Plano" :opcoes="PLANOS" chave-valor="id" chave-rotulo="nome" :desativado="enviando" />
         <button type="submit" class="btn contorno smaller" :disabled="enviando">
           {{ enviando ? 'Definindo…' : 'Definir' }}
         </button>

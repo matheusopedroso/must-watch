@@ -12,6 +12,7 @@
  * português e metade em inglês até cada entrada vencer. É raro de acontecer e é melhor ser
  * honesto sobre isso do que entregar uma tela misturada.
  */
+import CampoSelect from '@/components/campos/CampoSelect.vue'
 import { computed, ref } from 'vue'
 import CartaoAjuste from '@/components/CartaoAjuste.vue'
 import { useConfigStore } from '@/stores/config'
@@ -76,26 +77,12 @@ const restaurar = () => trocar('pais', REGIAO_PADRAO).then(() => {
     <div class="campos d-grid gap-default">
       <label class="campo-rotulo">
         <span>Região</span>
-        <select
-          class="campo p-sx radius-sx"
-          :value="atual.pais"
-          :disabled="trocando"
-          @change="trocar('pais', $event.target.value)"
-        >
-          <option v-for="r in REGIOES" :key="r.id" :value="r.id">{{ r.nome }}</option>
-        </select>
+        <CampoSelect classe-campo="p-sx radius-sx" rotulo="Região" :opcoes="REGIOES" chave-valor="id" chave-rotulo="nome" :model-value="atual.pais" :desativado="trocando" @update:model-value="trocar('pais', $event)" />
       </label>
 
       <label class="campo-rotulo">
         <span>Idioma dos títulos</span>
-        <select
-          class="campo p-sx radius-sx"
-          :value="atual.idioma"
-          :disabled="trocando"
-          @change="trocar('idioma', $event.target.value)"
-        >
-          <option v-for="i in IDIOMAS" :key="i.id" :value="i.id">{{ i.nome }}</option>
-        </select>
+        <CampoSelect classe-campo="p-sx radius-sx" rotulo="Idioma dos títulos" :opcoes="IDIOMAS" chave-valor="id" chave-rotulo="nome" :model-value="atual.idioma" :desativado="trocando" @update:model-value="trocar('idioma', $event)" />
       </label>
     </div>
 

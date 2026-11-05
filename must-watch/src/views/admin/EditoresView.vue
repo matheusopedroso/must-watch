@@ -8,6 +8,7 @@
  * Quem é editor e o limite por dia: Admin → Testadores. Regras de texto: utils/editores.js.
  * Custo: 1 consulta dos pedidos + 1 das últimas 60 edições ao abrir.
  */
+import CampoSelect from '@/components/campos/CampoSelect.vue'
 import { computed, inject, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import CabecalhoTriagem from '@/components/admin/CabecalhoTriagem.vue'
@@ -210,10 +211,14 @@ async function desfazer(e) {
     <section class="d-grid gap-sx" aria-labelledby="editores-historico">
       <div class="barra-filtros">
         <h2 id="editores-historico" class="grupo-titulo">Histórico<span v-if="edicoes.length" class="contagem">{{ edicoesVisiveis.length }}</span></h2>
-        <select v-if="editores.length > 1" v-model="filtro" class="filtro m-l-auto" aria-label="Filtrar por editor">
-          <option value="">Todos os editores</option>
-          <option v-for="ed in editores" :key="ed.uid" :value="ed.uid">{{ ed.nome }}</option>
-        </select>
+        <CampoSelect
+          v-if="editores.length > 1"
+          v-model="filtro"
+          class="filtro m-l-auto"
+          compacto
+          rotulo="Filtrar por editor"
+          :opcoes="[{ valor: '', rotulo: 'Todos os editores' }, ...editores.map((ed) => ({ valor: ed.uid, rotulo: ed.nome }))]"
+        />
       </div>
       <p v-if="!edicoesVisiveis.length" class="vazio-lista">{{ carregando ? 'Carregando…' : 'Nenhuma edição ainda.' }}</p>
       <ul v-else class="lista-densa">
@@ -257,10 +262,7 @@ async function desfazer(e) {
 .data, .quem { color: var(--muted); font-size: var(--texto-min); }
 .linhas { margin: 0; padding-left: 16px; font-size: 12.5px; line-height: 1.55; color: rgba(var(--cream-rgb), 0.86); }
 .resumo { justify-self: start; padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 12px; cursor: pointer; }
-.filtro {
-  min-height: 32px; padding: 0 8px; border-radius: var(--raio-sx); border: 1px solid rgba(var(--cream-rgb), 0.15);
-  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font: inherit; font-size: 12px;
-}
+.filtro { width: auto; flex: 0 1 240px; }
 @media (max-width: 560px) {
   .item { grid-template-columns: minmax(0, 1fr); }
   .acoes-item { justify-content: flex-end; }

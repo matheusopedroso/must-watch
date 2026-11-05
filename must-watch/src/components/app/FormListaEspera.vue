@@ -14,6 +14,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useContaStore } from '@/stores/conta'
 import { CANAIS, canalDaOrigem, lerOrigem, validarPedido } from '@/utils/listaEspera'
 import { dataNumerica as quando } from '@/utils/datas'
+import CampoSelect from '@/components/campos/CampoSelect.vue'
 
 const props = defineProps({
   pedido: { type: Object, default: null },
@@ -104,10 +105,7 @@ async function enviar() {
       </label>
       <label class="d-grid gap-sx">
         <span class="rotulo">Como conheceu o Must Watch?</span>
-        <select v-model="canal">
-          <option value="" disabled>Escolha uma opção</option>
-          <option v-for="c in CANAIS" :key="c.id" :value="c.id">{{ c.rotulo }}</option>
-        </select>
+        <CampoSelect v-model="canal" rotulo="Como conheceu o Must Watch?" :opcoes="CANAIS" chave-valor="id" classe-campo="radius-default" />
       </label>
       <p v-if="erro" class="msg-erro" role="alert">{{ erro }}</p>
       <button class="btn-principal w-full m-t-sx" type="submit" :disabled="enviando">{{ enviando ? 'Enviando…' : 'Entrar na lista' }}</button>

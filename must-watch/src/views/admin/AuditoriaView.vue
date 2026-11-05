@@ -9,6 +9,7 @@
  * "Resolvido" apaga à mão (ex.: título que não tem dublagem mesmo).
  * Leitura: 50 por vez + contagem por grupo (consulta de contagem, barata).
  */
+import CampoSelect from '@/components/campos/CampoSelect.vue'
 import { computed, onMounted, ref } from 'vue'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { useUiStore } from '@/stores/ui'
@@ -146,10 +147,14 @@ const rotaDoTitulo = (chave) => {
       </div>
       <div class="barra-filtros">
         <input v-model="busca" class="busca" type="search" placeholder="Buscar por título, página ou mensagem" aria-label="Buscar na auditoria" />
-        <select v-if="motivosDoGrupo.length > 1" v-model="motivo" class="motivo" aria-label="Motivo">
-          <option value="todos">Todos os motivos</option>
-          <option v-for="m in motivosDoGrupo" :key="m" :value="m">{{ MOTIVOS[m] || m }}</option>
-        </select>
+        <CampoSelect
+          v-if="motivosDoGrupo.length > 1"
+          v-model="motivo"
+          class="motivo"
+          compacto
+          rotulo="Motivo"
+          :opcoes="[{ valor: 'todos', rotulo: 'Todos os motivos' }, ...motivosDoGrupo.map((m) => ({ valor: m, rotulo: MOTIVOS[m] || m }))]"
+        />
       </div>
 
       <p v-if="carregando && !itens.length" class="vazio-lista">Carregando…</p>
@@ -196,13 +201,13 @@ const rotaDoTitulo = (chave) => {
 </template>
 
 <style scoped>
-.busca, .motivo {
+.busca {
   min-height: 40px; padding: 0 16px; border-radius: var(--raio-pilula); border: 1px solid rgba(var(--cream-rgb), 0.14);
   background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font-family: var(--ui); font-size: 13px; outline: none;
 }
 .busca { flex: 1 1 240px; min-width: 0; }
-.motivo option { background: var(--ink-2); }
-.busca:focus, .motivo:focus { border-color: rgba(var(--gold-rgb), 0.5); }
+.motivo { width: auto; flex: 0 1 280px; }
+.busca:focus { border-color: rgba(var(--gold-rgb), 0.5); }
 .carregados { color: var(--muted); font-size: var(--texto-min); }
 .selo.erro { border-color: rgba(var(--erro-rgb), 0.5); color: var(--erro); }
 .selo.sem-dublagem { border-color: rgba(var(--gold-rgb), 0.45); color: var(--gold); }

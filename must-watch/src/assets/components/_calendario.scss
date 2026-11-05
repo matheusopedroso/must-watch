@@ -1,77 +1,9 @@
 /*
- * O campo de data e o calendário do app (components/campos/CampoData.vue).
- * Importado pelo componente: fica fora do CSS da primeira abertura.
- *   .campo.campo-data    o campo (o mesmo .campo dos outros), com o ícone e o texto da data
- *   .calendario-pop      o calendário: embaixo do campo no computador; folha embaixo no celular
+ * A grade do calendário (components/campos/CampoData.vue). O campo e a janelinha são os de todos
+ * os campos que abrem uma (assets/components/_campo-pop.scss). Importado pelo componente.
  */
-.campo-data-caixa {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 100%;
-}
-
-.campo.campo-data {
-  justify-content: flex-start;
-  text-align: left;
-  cursor: pointer;
-  padding-left: 16px;
-  padding-right: 48px; // o "x" de limpar
-
-  &.vazio .campo-data-texto { color: var(--muted); }
-  &.aberto { border-color: var(--gold); }
-}
-.campo-data-texto { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.campo-data-icone { width: 20px; height: 20px; flex: 0 0 auto; color: var(--gold); }
-.campo-data-limpar {
-  position: absolute;
-  right: 8px;
-  width: 32px;
-  height: 32px;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  cursor: pointer;
-
-  &:hover { color: var(--cream); background: rgba(var(--cream-rgb), 0.08); }
-  svg { width: 16px; height: 16px; }
-}
-
-/* ── o calendário ── */
-.calendario-fundo {
-  position: fixed;
-  inset: 0;
-  z-index: 999;
-  background: rgba(0, 0, 0, 0.55);
-}
 .calendario-pop {
-  position: fixed;
-  z-index: 1000;
   width: 320px;
-  padding: 16px;
-  border: 1px solid rgba(var(--cream-rgb), 0.12);
-  border-radius: var(--raio);
-  background: var(--ink-2);
-  color: var(--cream);
-  font-family: var(--ui);
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
-  animation: calendario-entra 0.16s ease-out;
-
-  // no celular: uma folha presa embaixo, na largura da tela
-  &.celular {
-    left: 0;
-    right: 0;
-    bottom: 0;
-    width: auto;
-    padding: 24px 16px calc(16px + env(safe-area-inset-bottom));
-    border-radius: var(--raio) var(--raio) 0 0;
-    animation-name: calendario-sobe;
-  }
-}
-@keyframes calendario-entra { from { opacity: 0; transform: translateY(-4px); } }
-@keyframes calendario-sobe { from { transform: translateY(100%); } }
-@media (prefers-reduced-motion: reduce) {
-  .calendario-pop { animation: none; }
 }
 
 .calendario-titulo {

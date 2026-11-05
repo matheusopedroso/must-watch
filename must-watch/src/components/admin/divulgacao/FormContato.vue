@@ -11,6 +11,7 @@ import { useDubladoresStore } from '@/stores/dubladores'
 import { useEstudiosStore } from '@/stores/estudios'
 import { buscarVozes } from '@/utils/cartaoDivulgacao'
 import { PRIORIDADES, REDES, TIPOS, buscarEstudios, handlesDasRedes, redesDoFormulario } from '@/utils/contatosDivulgacao'
+import CampoSelect from '@/components/campos/CampoSelect.vue'
 
 const props = defineProps({
   contato: { type: Object, default: null }, // null = novo
@@ -77,15 +78,11 @@ function enviar() {
       </label>
       <label>
         <span>Tipo</span>
-        <select :id="`${prefixo}-tipo`" v-model="campos.tipo">
-          <option v-for="t in TIPOS" :key="t.id" :value="t.id">{{ t.rotulo }}</option>
-        </select>
+        <CampoSelect v-model="campos.tipo" compacto rotulo="Tipo" :opcoes="TIPOS" chave-valor="id" />
       </label>
       <label>
         <span>Prioridade</span>
-        <select :id="`${prefixo}-prioridade`" v-model.number="campos.prioridade">
-          <option v-for="p in PRIORIDADES" :key="p.id" :value="p.id">{{ p.rotulo }}</option>
-        </select>
+        <CampoSelect v-model="campos.prioridade" compacto rotulo="Prioridade" :opcoes="PRIORIDADES" chave-valor="id" />
       </label>
       <label class="largo">
         <span>Personagens ou assunto</span>

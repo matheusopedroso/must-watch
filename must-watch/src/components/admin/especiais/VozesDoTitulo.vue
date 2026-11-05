@@ -12,6 +12,7 @@ import { imagem } from '@/services/tmdb/imagens'
 import { elencosDoTitulo } from '@/utils/cartaoDivulgacao'
 import { vozesDoElenco } from '@/utils/especiais'
 import { useFotosDasVozes } from '@/composables/useFotosDasVozes'
+import CampoSelect from '@/components/campos/CampoSelect.vue'
 
 const props = defineProps({
   titulosDaPagina: { type: Array, default: () => [] }, // [{ chave, tipo, id, titulo, poster }]
@@ -79,9 +80,7 @@ async function buscarTitulos(texto) {
       <div class="d-flex flex-wrap align-center gap-sx">
         <img v-if="titulo.poster" class="poster radius-sx" :src="imagem(titulo.poster, 'c')" alt="" />
         <strong>{{ titulo.titulo }}</strong>
-        <select v-if="elencos.length > 1" v-model="versao" class="campo compacto" aria-label="Qual dublagem">
-          <option v-for="e in elencos" :key="e.id" :value="e.id">{{ [e.estudio, e.ano].filter(Boolean).join(' · ') || 'Dublagem' }}</option>
-        </select>
+        <CampoSelect v-if="elencos.length > 1" v-model="versao" class="vozes-versao" compacto rotulo="Qual dublagem" :opcoes="elencos.map((e) => ({ valor: e.id, rotulo: [e.estudio, e.ano].filter(Boolean).join(' · ') || 'Dublagem' }))" />
         <button v-if="faltam.length > 1" class="btn-secundario pequeno m-l-auto" type="button" :disabled="cheio" @click="emit('escolher', faltam)">
           Adicionar todas ({{ faltam.length }})
         </button>

@@ -30,6 +30,7 @@ import {
   MAX_SECOES, MAX_TEXTO, campoDeBrasilia, contagemDoTema, isoDeBrasilia, limparEspecial, linkDoEspecial, novaSecao, paginaEmBreve, secaoTemConteudo, situacaoDoEspecial, slugDoTitulo,
 } from '@/utils/especiais'
 import { chaveDoDia, diaMesHora } from '@/utils/datas'
+import CampoSelect from '@/components/campos/CampoSelect.vue'
 
 const especial = defineModel('especial', { type: Object, required: true })
 const props = defineProps({
@@ -177,10 +178,7 @@ const copiar = () => compartilhar({ titulo: especial.value.titulo, url: linkDoEs
       <div class="d-flex flex-wrap gap-default">
         <label class="d-grid gap-sx">
           <span class="rotulo">Tema</span>
-          <select class="campo compacto" :value="especial.tema || ''" @change="atualizar({ tema: $event.target.value || null })">
-            <option value="">Nenhum (as cores do app)</option>
-            <option v-for="t in TEMAS" :key="t.id" :value="t.id">{{ t.nome }}</option>
-          </select>
+          <CampoSelect compacto rotulo="Tema" :opcoes="[{ valor: '', rotulo: 'Nenhum (as cores do app)' }, ...TEMAS.map((t) => ({ valor: t.id, rotulo: t.nome }))]" :model-value="especial.tema || ''" @update:model-value="atualizar({ tema: $event || null })" />
         </label>
       </div>
       <small class="aviso">

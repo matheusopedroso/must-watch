@@ -9,6 +9,7 @@
  * No padrão das telas de conteúdo: TopoPagina (as premiações em abas à direita), BarraFiltros
  * (categorias à esquerda, o ano à direita) e os indicados em grade de 6 por linha.
  */
+import CampoSelect from '@/components/campos/CampoSelect.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import TopoPagina from '@/components/TopoPagina.vue'
@@ -124,12 +125,15 @@ const { estilo: colunas } = useColunasGrade({ densidadeFixa: () => 'padrao' })
       >{{ c.nome }}</button>
     </template>
     <template #direita>
-      <label class="escolha-ano d-flex align-center gap-sx radius-pilula">
-        <span class="txt-color-muted">Ano</span>
-        <select :value="ano" aria-label="Ano da premiação" @change="ir({ ano: Number($event.target.value) })">
-          <option v-for="a in anos" :key="a" :value="a">{{ a }}</option>
-        </select>
-      </label>
+      <CampoSelect
+        class="escolha-ano"
+        compacto
+        icone="calendario"
+        rotulo="Ano da premiação"
+        :opcoes="anos.map((a) => ({ valor: a, rotulo: String(a) }))"
+        :model-value="ano"
+        @update:model-value="ir({ ano: $event })"
+      />
     </template>
   </BarraFiltros>
 
@@ -175,12 +179,7 @@ const { estilo: colunas } = useColunasGrade({ densidadeFixa: () => 'padrao' })
 <style scoped>
 .premios { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); margin-inline: auto; }
 /* o ano, no mesmo formato do "Ordenar" das outras barras */
-.escolha-ano {
-  min-height: 40px; padding: 0 8px 0 16px; border: 1px solid rgba(var(--cream-rgb), 0.14); background: rgba(var(--cream-rgb), 0.04);
-  font-family: var(--ui); font-size: 12px;
-}
-.escolha-ano select { border: 0; background: transparent; color: var(--cream); font: inherit; font-weight: 700; padding: 8px; cursor: pointer; }
-.escolha-ano select option { background: var(--ink-2); }
+.escolha-ano { width: auto; flex: 0 0 auto; }
 .progresso { margin-bottom: 24px; background: rgba(var(--cream-rgb), 0.04); border: 1px solid rgba(var(--cream-rgb), 0.1); font-size: 14px; }
 .indicados-barra { --barra-transicao: width 0.4s; }
 .categoria + .categoria { margin-top: 40px; }
