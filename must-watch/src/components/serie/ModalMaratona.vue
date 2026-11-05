@@ -8,6 +8,7 @@
 import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import ModalBase from '@/components/ModalBase.vue'
+import CampoData from '@/components/campos/CampoData.vue'
 import { useMaratona } from '@/composables/useMaratona'
 import { useHistoricoStore } from '@/stores/historico'
 import { useUiStore } from '@/stores/ui'
@@ -113,7 +114,7 @@ async function apagar() {
           <legend class="txt-weight-bold m-b-sx">Até quando</legend>
           <div class="d-flex flex-wrap gap-sx align-center">
             <button v-for="p in prazos" :key="p.id" type="button" class="chip" :class="{ ativo: ate === p.dia }" :aria-pressed="ate === p.dia" @click="ate = p.dia">{{ p.rotulo }}</button>
-            <input v-model="ate" class="campo maratona-data" type="date" :min="hoje" :max="somarDias(hoje, 90)" aria-label="Outra data" />
+            <CampoData v-model="ate" class="maratona-data" :min="hoje" :max="somarDias(hoje, 90)" rotulo="Outra data" placeholder="Outra data" />
           </div>
         </fieldset>
 
@@ -143,6 +144,6 @@ async function apagar() {
 
 <style scoped>
 .maratona-grupo { border: 0; }
-.maratona-data { width: auto; min-width: 160px; }
+.maratona-data { flex: 1 1 240px; width: auto; }
 .maratona-conta { background: rgba(var(--gold-rgb), 0.08); border: 1px solid rgba(var(--gold-rgb), 0.3); }
 </style>

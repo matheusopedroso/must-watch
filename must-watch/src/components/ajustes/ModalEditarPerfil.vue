@@ -12,6 +12,7 @@
  */
 import { computed, ref, watch } from 'vue'
 import ModalBase from '@/components/ModalBase.vue'
+import CampoData from '@/components/campos/CampoData.vue'
 import EscolherTitulo from '@/components/ajustes/EscolherTitulo.vue'
 import { CATALOGO_GENEROS, useConfigStore } from '@/stores/config'
 import { useContaStore } from '@/stores/conta'
@@ -53,6 +54,7 @@ const fotoAtual = computed(() => fotoDeExibicao(rascunho.value, conta.usuario))
 const temFotoPropria = computed(() => Boolean(rascunho.value.foto))
 const inicial = computed(() => (rascunho.value.nome || conta.usuario?.nome || 'M').trim().charAt(0).toUpperCase())
 const hoje = new Date().toISOString().slice(0, 10)
+const nascimentoMinimo = `${new Date().getFullYear() - IDADE_MAXIMA}-01-01`
 
 async function escolherFoto(evento) {
   const file = evento.target.files?.[0]
@@ -118,10 +120,10 @@ function salvar() {
       </p>
 
       <!-- nascimento -->
-      <label class="campo-rotulo">
+      <div class="campo-rotulo">
         <span>Data de nascimento</span>
-        <input v-model="rascunho.nascimento" type="date" class="campo p-sx radius-sx" :max="hoje" autocomplete="bday" />
-      </label>
+        <CampoData v-model="rascunho.nascimento" classe-campo="p-sx radius-sx" :min="nascimentoMinimo" :max="hoje" rotulo="Data de nascimento" limpavel comecar-pelos-anos />
+      </div>
       <p v-if="dataRuim" class="erro">Essa data não existe, está no futuro ou passa de {{ IDADE_MAXIMA }} anos.</p>
       <p v-else-if="idade !== null" class="dica">
         Isso dá <strong>{{ idade }} anos</strong>. Guardamos a data, não a idade — assim ela continua certa no ano que vem.

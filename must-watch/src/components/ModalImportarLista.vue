@@ -170,7 +170,6 @@ watch(() => props.aberto, (a) => { if (a && etapa.value !== 'parado' && !ocupado
 .rotulo { display: block; margin: 16px 0 8px; color: var(--muted); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
 .rotulo small { text-transform: none; letter-spacing: 0; }
 .campo.area { min-height: 160px; font-size: 14px; }
-select.campo { appearance: auto; }
 .arquivo {
   margin-top: 16px; text-align: left; cursor: pointer; color: var(--cream);
   border: 1px dashed rgba(var(--gold-rgb), 0.5); background: rgba(var(--gold-rgb), 0.05);

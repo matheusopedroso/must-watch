@@ -13,6 +13,7 @@ import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import IconeApp from '@/components/IconeApp.vue'
 import Interruptor from '@/components/Interruptor.vue'
+import CampoData from '@/components/campos/CampoData.vue'
 import SecaoEspecialEditor from './SecaoEspecialEditor.vue'
 import EscolhaCena from './EscolhaCena.vue'
 import EscolhaDestaque from './EscolhaDestaque.vue'
@@ -197,10 +198,10 @@ const copiar = () => compartilhar({ titulo: especial.value.titulo, url: linkDoEs
             <span class="rotulo">Texto</span>
             <input class="campo compacto" :value="especial.contagem.rotulo" maxlength="60" @input="contagem({ rotulo: $event.target.value })" />
           </label>
-          <label class="d-grid gap-sx">
+          <div class="d-grid gap-sx">
             <span class="rotulo">Até (horário de Brasília)</span>
-            <input class="campo compacto" type="datetime-local" :value="campoDeBrasilia(especial.contagem.ate)" @change="contagem({ ate: isoDeBrasilia($event.target.value) })" />
-          </label>
+            <CampoData compacto com-hora rotulo="Contagem até" :model-value="campoDeBrasilia(especial.contagem.ate)" @update:model-value="contagem({ ate: isoDeBrasilia($event) })" />
+          </div>
           <button v-if="dataDoTema" class="btn-secundario pequeno" type="button" @click="contagem(dataDoTema)">Usar a data do tema</button>
         </div>
         <template v-if="comContagem">
@@ -231,10 +232,10 @@ const copiar = () => compartilhar({ titulo: especial.value.titulo, url: linkDoEs
             do tema do especial). Só um especial por vez: o mais recente salvo com o destaque ligado. Precisa estar no ar.
           </small>
           <small v-if="!temSecaoDeTitulos" class="aviso alerta">Monte uma seção de títulos: é ela que aparece na Início.</small>
-          <label class="d-flex flex-wrap align-center gap-sx">
+          <div class="d-flex flex-wrap align-center gap-sx">
             <span class="rotulo">Até (inclusive, opcional)</span>
-            <input class="campo compacto" type="date" :min="hoje" :value="especial.naInicio.ate || ''" @change="atualizar({ naInicio: { ate: $event.target.value || null } })" />
-          </label>
+            <CampoData class="campo-data-curto" compacto limpavel rotulo="Na Início até" placeholder="Sem fim" :min="hoje" :model-value="especial.naInicio.ate || ''" @update:model-value="atualizar({ naInicio: { ate: $event || null } })" />
+          </div>
         </template>
       </div>
 
@@ -275,10 +276,10 @@ const copiar = () => compartilhar({ titulo: especial.value.titulo, url: linkDoEs
           <Interruptor :model-value="Boolean(especial.publicada)" rotulo="No ar" @update:model-value="atualizar({ publicada: $event })" />
           <span><strong>No ar</strong> <small class="aviso">{{ avisoNoAr }}</small></span>
         </span>
-        <label v-if="especial.publicada" class="d-flex flex-wrap align-center gap-sx m-l-auto">
+        <div v-if="especial.publicada" class="d-flex flex-wrap align-center gap-sx m-l-auto">
           <span class="rotulo">A partir de (horário de Brasília, opcional)</span>
-          <input class="campo compacto" type="datetime-local" :value="campoPublicar" @change="mudarPublicar($event.target.value)" />
-        </label>
+          <CampoData class="campo-data-curto" compacto com-hora limpavel rotulo="No ar a partir de" placeholder="Agora" :model-value="campoPublicar" @update:model-value="mudarPublicar($event)" />
+        </div>
       </div>
       <small class="aviso link">{{ link }}</small>
       <ul v-if="erros.length" class="erros m-0">
@@ -301,6 +302,7 @@ const copiar = () => compartilhar({ titulo: especial.value.titulo, url: linkDoEs
 
 <style scoped>
 .rotulo { color: var(--muted); font-size: 12px; font-weight: 700; }
+.campo-data-curto { width: auto; flex: 0 1 280px; }
 .aviso { color: var(--muted); font-size: 12px; }
 .endereco .campo { flex: 1; }
 .prefixo { color: var(--muted); font-size: 14px; }

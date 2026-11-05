@@ -6,6 +6,7 @@
  * Quem mostra: utils/midia.js → dataCurta ("1995") e utils/pessoa.js → textoIdade ("74 ou 75 anos").
  */
 import { computed, ref, watch } from 'vue'
+import CampoData from '@/components/campos/CampoData.vue'
 
 const modelo = defineModel({ type: String, default: '' })
 defineProps({
@@ -40,7 +41,7 @@ function alternar(marcado) {
       placeholder="AAAA"
       :aria-label="`${rotulo} (só o ano)`"
     />
-    <input v-else v-model="modelo" class="campo" type="date" :aria-label="rotulo" />
+    <CampoData v-else v-model="modelo" class="campo-data-ou-ano" :rotulo="rotulo" limpavel comecar-pelos-anos />
     <label class="d-flex align-center gap-sx txt-color-muted legenda">
       <input type="checkbox" :checked="soAno" @change="alternar($event.target.checked)" />
       <span>Só o ano</span>
@@ -50,5 +51,5 @@ function alternar(marcado) {
 
 <style scoped>
 .ano { width: 96px; }
-input[type="date"] { color-scheme: dark; }
+.campo-data-ou-ano { flex: 1 1 240px; width: auto; }
 </style>

@@ -10,15 +10,41 @@
   font-family: var(--ui);
   font-size: 16px; /* abaixo de 16px o iPhone dá zoom ao focar */
   outline: none;
-  transition: border-color 0.15s;
-}
-.campo:focus {
-  border-color: var(--gold);
-}
-/* select: a lista que abre é do sistema e seguia o color-scheme claro do :root (texto creme
-   em fundo branco, ilegível). Escuro só no campo, com as opções nas cores do app. */
-select.campo {
+  /* o que o navegador desenha dentro do campo (setinhas de número, relógio, a lista do select)
+     no tema escuro, em vez do claro do :root */
   color-scheme: dark;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+.campo::placeholder { color: var(--muted); opacity: 1; }
+.campo:hover:not(:disabled):not(:focus) { border-color: rgba(var(--cream-rgb), 0.26); }
+/* o foco: a borda na cor de destaque e um halo suave (dá para ver em qual campo se está) */
+.campo:focus,
+.campo:focus-visible {
+  border-color: var(--gold);
+  background: rgba(var(--cream-rgb), 0.07);
+  box-shadow: 0 0 0 4px rgba(var(--gold-rgb), 0.16);
+}
+.campo:disabled { opacity: 0.55; cursor: not-allowed; }
+.campo[aria-invalid='true'] { border-color: var(--erro); }
+.campo[aria-invalid='true']:focus { box-shadow: 0 0 0 4px rgba(var(--erro-rgb), 0.16); }
+/* o ícone do sistema nos campos nativos de data/hora que sobrarem: claro e com a mãozinha
+   (no escuro ele vinha quase apagado). Os de data do app usam components/campos/CampoData.vue */
+.campo::-webkit-calendar-picker-indicator {
+  opacity: 0.75;
+  cursor: pointer;
+  filter: invert(0.85) sepia(0.3) saturate(2) hue-rotate(5deg);
+}
+.campo::-webkit-calendar-picker-indicator:hover { opacity: 1; }
+/* select: a seta do app no lugar da do sistema (cada navegador desenhava uma). Neutra: a cor de
+   destaque muda por pessoa e uma imagem não lê variável */
+select.campo {
+  appearance: none;
+  padding-right: 48px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a39b8e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 16px;
+  cursor: pointer;
 }
 select.campo option {
   background: var(--ink-2);
@@ -46,3 +72,4 @@ textarea.campo,
 .rotulo-campo { color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 /* campo mais baixo, para listas com várias linhas (components/ListaEditavel.vue) */
 .campo.compacto { padding: 8px 16px; font-size: 16px; }
+select.campo.compacto { padding-right: 40px; background-position: right 12px center; }

@@ -403,7 +403,6 @@ function salvar() {
   margin: 0 4px 8px; color: var(--teal); font-size: var(--texto-min);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-input[type="date"] { color-scheme: dark; }
 .foto-linha { display: flex; align-items: center; gap: 8px; }
 .foto-previa {
   width: 54px; height: 54px; flex: 0 0 auto; border-radius: 50%; overflow: hidden;

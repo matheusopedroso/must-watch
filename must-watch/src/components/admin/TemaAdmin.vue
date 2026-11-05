@@ -13,6 +13,7 @@ import { useTemaStore } from '@/stores/tema'
 import { useUiStore } from '@/stores/ui'
 import { TEMAS, resumoDoTema } from '@/utils/temas'
 import { chaveDoDia } from '@/utils/datas'
+import CampoData from '@/components/campos/CampoData.vue'
 
 const tema = useTemaStore()
 const ui = useUiStore()
@@ -73,10 +74,10 @@ async function salvar() {
           <option v-for="t in TEMAS" :key="t.id" :value="t.id">{{ t.nome }}</option>
         </select>
       </label>
-      <label class="d-grid gap-sx">
+      <div class="d-grid gap-sx">
         <span class="rotulo">Até (inclusive)</span>
-        <input v-model="ate" class="campo" type="date" :min="hoje" />
-      </label>
+        <CampoData v-model="ate" :min="hoje" rotulo="Até (inclusive)" />
+      </div>
     </div>
 
     <div>
