@@ -26,6 +26,7 @@ import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
 import RecentesBusca from '@/components/busca/RecentesBusca.vue'
 import PessoasDaBusca from '@/components/busca/PessoasDaBusca.vue'
 import RespostaBusca from '@/components/busca/RespostaBusca.vue'
+import { useBuscaPorVoz } from '@/composables/useBuscaPorVoz'
 
 /*
  * Atalhos da dublagem (no início da busca). Ícones como caminhos SVG (traço, 24×24);
@@ -48,6 +49,14 @@ const {
   termoSelecionado, obrasTermo, carregandoTermo,
   aoDigitar, buscarAgora, refazerBusca, limpar, carregarMais, selecionarTermo,
 } = useBusca()
+
+/* busca por voz (composables/useBuscaPorVoz.js): o texto aparece enquanto a pessoa fala e busca no fim */
+const { disponivel: vozDisponivel, ouvindo, alternar: alternarVoz } = useBuscaPorVoz({
+  aoOuvir: (fala, final) => {
+    if (final) refazerBusca(fala)
+    else texto.value = fala
+  },
+})
 
 /*
  * ?q=texto (o "Compartilhar → Must Watch" ou um link direto): busca na hora e tira o q da URL —
@@ -155,7 +164,7 @@ onMounted(carregarEmAlta)
         v-model="texto"
         class="campo"
         type="search"
-        placeholder="Filme, dublador ou “quem dubla o Goku?”"
+        :placeholder="ouvindo ? 'Ouvindo… pode falar' : 'Filme, dublador ou “quem dubla o Goku?”'"
         autocomplete="off"
         autocorrect="off"
         spellcheck="false"
@@ -165,8 +174,19 @@ onMounted(carregarEmAlta)
         @focus="campoComFoco = true"
         @blur="campoComFoco = false"
       />
-      <button v-if="texto" type="button" class="limpar alvo-toque" aria-label="Limpar busca" @click="limpar">
+      <button v-if="texto && !ouvindo" type="button" class="limpar alvo-toque" aria-label="Limpar busca" @click="limpar">
         ×
+      </button>
+      <button
+        v-else-if="vozDisponivel"
+        type="button"
+        class="voz alvo-toque grid-center"
+        :class="{ ouvindo }"
+        :aria-label="ouvindo ? 'Parar de ouvir' : 'Buscar por voz'"
+        :aria-pressed="ouvindo"
+        @click="alternarVoz"
+      >
+        <IconeApp nome="microfone" />
       </button>
 
       <!-- recentes: lista que abre abaixo do campo (com foco e campo vazio) -->
@@ -335,6 +355,30 @@ onMounted(carregarEmAlta)
   font-size: 18px;
   line-height: 1;
   cursor: pointer;
+}
+/* o microfone (busca por voz), no lugar do "×" com o campo vazio; ouvindo, pulsa na cor de destaque */
+.voz {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+}
+.campo-wrap .voz svg { position: static; transform: none; width: 18px; height: 18px; stroke: currentColor; }
+.voz:hover { color: var(--cream); }
+.voz.ouvindo { background: var(--gold); color: var(--sobre-destaque); animation: voz-pulso 1.2s ease-in-out infinite; }
+@keyframes voz-pulso {
+  50% { box-shadow: 0 0 0 8px rgba(var(--gold-rgb), 0.18); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .voz.ouvindo { animation: none; }
 }
 .filtros {
   display: flex;
