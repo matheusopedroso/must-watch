@@ -55,6 +55,7 @@ import { useJaAbriu } from '@/composables/useJaAbriu'
 import { pedirAvaliacao } from '@/composables/useMinhaAvaliacao'
 import { estrelasComVirgula, notaEmEstrelas } from '@/utils/listaAvaliacoes'
 import ReacoesEpisodio from '@/components/ReacoesEpisodio.vue'
+import DataVisto from '@/components/DataVisto.vue'
 
 /* modais que baixam no primeiro uso (useJaAbriu), não com a página */
 const ModalDubladores = defineAsyncComponent(() => import('@/components/ModalDubladores.vue'))
@@ -157,6 +158,14 @@ const tituloAvaliacao = computed(() => tituloDaAvaliacao({
 const visto = computed(() => Boolean(chaveEpisodio.value) && historico.episodioVisto(serieChave.value, temporada.value, numero.value))
 // a reação ao episódio ("Como foi?", utils/reacoes.js): aparece depois de marcar como visto
 const reacao = computed(() => (chaveEpisodio.value ? historico.reacaoDoEpisodio(serieChave.value, temporada.value, numero.value) : null))
+// quando foi visto (o mapa guarda o instante; marcações antigas podem vir como { quando })
+const quandoVisto = computed(() => {
+  const v = visto.value ? historico.episodiosVistos?.[chaveEpisodio.value] : null
+  return typeof v === 'number' ? v : v?.quando ?? null
+})
+function mudarDataVisto(quando) {
+  if (historico.definirDataEpisodio(serieChave.value, temporada.value, numero.value, quando)) ui.avisar('Data atualizada ✓')
+}
 async function reagir(id) {
   if (!(await ui.exigirLogin('visto', () => reagir(id)))) return
   historico.reagirEpisodio(serieChave.value, temporada.value, numero.value, id, midiaSerie.value)
@@ -352,7 +361,9 @@ const montarCartao = useJaAbriu(cartaoAberto)
                 <IconeApp nome="mais-vertical-fino" />
               </AcaoIcone>
             </div>
-            <ReacoesEpisodio v-if="visto" class="m-t-default" :valor="reacao" @escolher="reagir" />
+            <!-- visto: quando (um toque muda o dia) e "Como foi?" -->
+            <DataVisto v-if="visto" class="m-t-sx" :quando="quandoVisto" @mudar="mudarDataVisto" />
+            <ReacoesEpisodio v-if="visto" class="m-t-sx" :valor="reacao" @escolher="reagir" />
             <!-- a sinopse: três linhas e "Mostrar mais" (a mesma do título e da temporada) -->
             <button v-if="protegido" class="spoiler-revelar pilula m-t-default" type="button" @click="revelar">
               <IconeApp nome="olho" />Você ainda não viu: mostrar sinopse e imagens

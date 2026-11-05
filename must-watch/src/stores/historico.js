@@ -166,6 +166,18 @@ export const useHistoricoStore = defineStore('historico', () => {
     sincronizarSeriePorEpisodio(midia)
   }
 
+  /*
+   * Corrige quando o episódio foi visto ("Visto em…", components/DataVisto.vue). Grava no banco
+   * (com a reação, que fica); o Trakt não muda — lá a troca viraria uma segunda vez assistida.
+   */
+  function definirDataEpisodio(serieChave, temporada, episodio, quando) {
+    const chave = chaveEpisodio(serieChave, temporada, episodio)
+    if (!episodiosVistos.value[chave] || !(Number(quando) > 0)) return false
+    episodiosVistos.value = { ...episodiosVistos.value, [chave]: Number(quando) }
+    void sinc.salvarEpisodio(chave, Number(quando))
+    return true
+  }
+
   function desmarcarEpisodio(serieChave, temporada, episodio) {
     const chave = chaveEpisodio(serieChave, temporada, episodio)
     if (!episodiosVistos.value[chave]) return
@@ -247,6 +259,7 @@ export const useHistoricoStore = defineStore('historico', () => {
     reagirEpisodio,
     marcarEpisodio,
     desmarcarEpisodio,
+    definirDataEpisodio,
     alternarEpisodio,
     alternarTemporada,
     completarPoster,
