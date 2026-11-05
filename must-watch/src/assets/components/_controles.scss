@@ -1,0 +1,88 @@
+/*
+ * Os controles nativos com o visual do app: caixa de marcar, controle deslizante (range) e o
+ * botão de escolher arquivo. Antes cada tela punha um accent-color e o resto ficava como o
+ * sistema desenha (caixa branca no Windows, azul no Android).
+ * Tudo em :where() (peso zero): a tela que precisa de outra coisa (a FaixaDupla, por exemplo)
+ * sobrescreve sem brigar.
+ *   <input type="checkbox">  caixa de 20 px (a tela pode mudar o tamanho: o ✓ acompanha)
+ *   <input type="range">     trilho fino e bolinha na cor de destaque
+ *   <input type="file">      o botão "Escolher arquivo" como um botão do app
+ */
+
+/* ── caixa de marcar ── */
+:where(input[type='checkbox']) {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1.5px solid rgba(var(--cream-rgb), 0.38);
+  border-radius: 6px;
+  background: rgba(var(--cream-rgb), 0.04);
+  cursor: pointer;
+  vertical-align: middle;
+  transition: background 0.15s, border-color 0.15s;
+}
+:where(input[type='checkbox'])::before {
+  content: '';
+  width: 0.7em;
+  height: 0.7em;
+  // o ✓ (recorte), na cor que fica legível em cima da cor de destaque
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+  background: var(--sobre-destaque);
+  transform: scale(0);
+  transition: transform 0.12s ease-out;
+}
+:where(input[type='checkbox']):hover:not(:disabled) { border-color: rgba(var(--cream-rgb), 0.6); }
+:where(input[type='checkbox']):checked,
+:where(input[type='checkbox']):indeterminate {
+  border-color: var(--gold);
+  background: var(--gold);
+}
+:where(input[type='checkbox']):checked::before { transform: scale(1); }
+// "alguns marcados" (marcar todos da triagem): um traço no lugar do ✓
+:where(input[type='checkbox']):indeterminate::before { clip-path: inset(40% 10%); transform: scale(1); }
+:where(input[type='checkbox']):focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+:where(input[type='checkbox']):disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ── controle deslizante ── */
+:where(input[type='range']) {
+  appearance: none;
+  height: 24px;
+  background: transparent;
+  cursor: pointer;
+}
+:where(input[type='range'])::-webkit-slider-runnable-track { height: 4px; border-radius: 999px; background: rgba(var(--cream-rgb), 0.18); }
+:where(input[type='range'])::-moz-range-track { height: 4px; border-radius: 999px; background: rgba(var(--cream-rgb), 0.18); }
+:where(input[type='range'])::-moz-range-progress { height: 4px; border-radius: 999px; background: var(--gold); }
+:where(input[type='range'])::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px; // centra no trilho de 4px
+  border: 0;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 4px rgba(var(--gold-rgb), 0.16);
+}
+:where(input[type='range'])::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: var(--gold); }
+:where(input[type='range']):focus-visible { outline: none; }
+:where(input[type='range']):focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 6px rgba(var(--gold-rgb), 0.35); }
+:where(input[type='range']):disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ── escolher arquivo (o input que fica à vista; os escondidos usam um botão do app) ── */
+:where(input[type='file']) { color: var(--muted); font-family: var(--ui); font-size: 12px; }
+:where(input[type='file'])::file-selector-button {
+  margin-right: 16px;
+  padding: 8px 16px;
+  border: 1px solid rgba(var(--cream-rgb), 0.28);
+  border-radius: 999px;
+  background: none;
+  color: var(--cream);
+  font: 700 12px var(--ui);
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+:where(input[type='file'])::file-selector-button:hover { border-color: var(--gold); color: var(--gold); }

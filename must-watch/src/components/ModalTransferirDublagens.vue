@@ -237,7 +237,6 @@ svg { width: 18px; height: 18px; stroke: var(--muted); stroke-width: 1.8; }
   background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.08);
 }
 .obra.marcada { border-color: rgba(var(--gold-rgb), 0.4); background: rgba(var(--gold-rgb), 0.05); }
-.obra input { accent-color: var(--gold); width: 16px; height: 16px; }
 .obra img, .sem-poster { width: 34px; aspect-ratio: 2 / 3; border-radius: var(--raio-sx); object-fit: cover; background: var(--ink-2); }
 .obra-info { min-width: 0; display: grid; gap: 4px; }
 .obra-info strong { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

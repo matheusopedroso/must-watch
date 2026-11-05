@@ -138,7 +138,6 @@ const rotuloAtual = (d) => (!d.biografia ? 'sem biografia' : d.origemBiografia =
 <style scoped>
 .filtros { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 16px; font-size: 12.5px; color: var(--muted); }
 .filtros label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
-.filtros input, .linha input { accent-color: var(--gold); }
 .acoes { display: flex; gap: 8px; }
 .topo { display: flex; justify-content: space-between; align-items: center; margin: 16px 4px 8px; color: var(--muted); font-size: 12px; }
 .atalhos { display: flex; gap: 8px; }

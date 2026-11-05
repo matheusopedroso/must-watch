@@ -367,7 +367,7 @@ textarea.campo { min-height: 160px; }
   background: rgba(var(--veu-rgb), 0.8); color: var(--cream); font-size: 12px; line-height: 1.5;
 }
 .controles { width: min(320px, 100%); margin-inline: auto; }
-.linha-tempo { flex: 1; min-width: 0; accent-color: var(--gold); }
+.linha-tempo { flex: 1; min-width: 0; }
 .video-barra { --barra-fundo: 0.1; --barra-transicao: width 0.2s linear; }
 .pronto { border: 1px solid rgba(var(--teal-rgb), 0.5); background: rgba(var(--teal-rgb), 0.08); }
 .aviso-formato { margin: 0; border: 1px dashed rgba(var(--erro-rgb), 0.6); color: var(--erro); font-size: 12px; }

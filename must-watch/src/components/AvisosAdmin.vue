@@ -150,7 +150,6 @@ async function testarMeusAparelhos() {
 
 <style scoped>
 .repetir { margin-top: 16px; color: var(--muted); font-size: 12px; line-height: 1.5; cursor: pointer; }
-.repetir input { flex: 0 0 auto; accent-color: var(--gold); cursor: pointer; }
 .explica { margin: 0 0 16px; color: var(--muted); font-size: 12px; line-height: 1.55; }
 .rotulo-lista { margin: 16px 0 8px; color: var(--muted); font-size: var(--texto-min); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
 .resumo { margin: 16px 0 8px; color: var(--muted); font-size: 12px; line-height: 1.6; }

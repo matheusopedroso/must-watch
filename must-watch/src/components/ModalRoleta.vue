@@ -145,7 +145,6 @@ const rotaDo = (item) => ({ name: 'detalhes', params: { tipo: item.tipo, id: ite
 .nome { margin: 8px 0 0; font-family: var(--display); font-size: 24px; line-height: 1.15; }
 .ano { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
 .filtro { margin-top: 8px; color: var(--muted); font-size: 13px; cursor: pointer; }
-.filtro input { accent-color: var(--gold); width: 16px; height: 16px; }
 .vazio { color: var(--muted); font-size: 13px; }
 .acoes { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 @media (prefers-reduced-motion: reduce) { .fita.animando { transition: none; } }

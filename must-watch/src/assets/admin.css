@@ -102,7 +102,7 @@
 .admin .grupo-titulo .contagem { margin-left: 8px; color: var(--gold); letter-spacing: 0; }
 
 /* Triagem das filas (composables/useTriagem.js): caixa de marcar, linha com o foco do teclado */
-.admin .marcar { width: 16px; height: 16px; flex: 0 0 auto; margin: 0; accent-color: var(--gold); cursor: pointer; }
+/* a caixa em si é a do app (assets/components/_controles.scss) */
 .admin .lista-densa > li.marcado { background: rgba(var(--gold-rgb), 0.06); }
 .admin .lista-densa > li[data-triagem-foco="true"] { box-shadow: inset 3px 0 0 var(--gold); }
 .admin .atalhos-teclado { color: var(--muted); font-size: 11px; }

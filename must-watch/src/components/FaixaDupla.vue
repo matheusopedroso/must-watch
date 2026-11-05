@@ -86,7 +86,8 @@ input::-webkit-slider-runnable-track {
   background: none;
   height: 100%;
 }
-input::-moz-range-track {
+input::-moz-range-track,
+input::-moz-range-progress {
   background: none;
 }
 input::-webkit-slider-thumb {
