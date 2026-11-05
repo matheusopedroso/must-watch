@@ -45,6 +45,7 @@ import AcaoIcone from '@/components/AcaoIcone.vue'
 import ModalAcoes from '@/components/ModalAcoes.vue'
 import SecaoAvaliacoes from '@/components/titulo/SecaoAvaliacoes.vue'
 import HeroGaleria from '@/components/titulo/HeroGaleria.vue'
+import OndeParei from '@/components/serie/OndeParei.vue'
 import SinopseBanner from '@/components/banner/SinopseBanner.vue'
 import { useJaAbriu } from '@/composables/useJaAbriu'
 import { pedirAvaliacao } from '@/composables/useMinhaAvaliacao'
@@ -326,6 +327,8 @@ const montarCartao = useJaAbriu(cartaoAberto)
       </section>
 
       <main class="conteudo">
+        <!-- voltando à série depois de um tempo: os últimos que você viu e quem é quem -->
+        <OndeParei class="m-b-md" :serie-id="serieId" :serie-chave="serieChave" :alvo="{ temporada, episodio: numero }" />
         <Abas v-model="aba" :abas="ABAS" variante="capsula" rotulo="Seções do episódio" />
 
         <div v-if="aba === 'detalhes'" class="topo-episodio">

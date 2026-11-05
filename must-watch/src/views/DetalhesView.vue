@@ -9,6 +9,7 @@ import AcaoIcone from '@/components/AcaoIcone.vue'
 import BotaoAcompanhar from '@/components/BotaoAcompanhar.vue'
 import ModalAcoes from '@/components/ModalAcoes.vue'
 import HeroGaleria from '@/components/titulo/HeroGaleria.vue'
+import OndeParei from '@/components/serie/OndeParei.vue'
 import FichaHero from '@/components/titulo/FichaHero.vue'
 import DadosTitulo from '@/components/titulo/DadosTitulo.vue'
 import AcaoLista from '@/components/titulo/AcaoLista.vue'
@@ -366,6 +367,8 @@ const montarLegenda = useJaAbriu(editandoLegenda)
         </div>
 
         <template v-else-if="midia.completo">
+          <!-- voltando à série depois de um tempo: os últimos que você viu e quem é quem -->
+          <OndeParei v-if="midia.tipo === 'serie'" class="m-b-md" :serie-id="midia.id" :serie-chave="chave" com-continuar />
           <div ref="abasTitulo" class="ancora-abas" aria-hidden="true"></div>
           <Abas v-model="aba" :abas="ABAS" variante="capsula" rotulo="Detalhes do título" />
 
