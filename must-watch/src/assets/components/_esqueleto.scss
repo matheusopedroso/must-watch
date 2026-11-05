@@ -1,5 +1,10 @@
-/* bloco animado enquanto algo carrega */
-.esqueleto {
+/*
+ * bloco animado enquanto algo carrega. Também a moldura de uma capa (v-surgir, .capa-viva) até a
+ * imagem chegar: ao trocar Pôster | Cena a imagem nova demora um instante, e sem isto o cartão
+ * ficava vazio (ou com a capa antiga cortada no formato novo).
+ */
+.esqueleto,
+.capa-viva:has(> img.surge:not(.surgiu)) {
   background: linear-gradient(100deg, var(--ink-2) 30%, var(--ink-3) 50%, var(--ink-2) 70%);
   background-size: 240% 100%;
   animation: brilho 1.3s linear infinite;

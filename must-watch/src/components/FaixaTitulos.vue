@@ -143,7 +143,7 @@ function abrir(item) {
         <div class="faixa-capa-caixa">
           <button class="faixa-capa capa-viva radius-default overflow-hidden" :class="{ 'sem-cena': item.semCena }" type="button" @click="abrir(item)">
             <!-- o nome do botão é o que se vê: o título (no alt da capa) e o selo ("Novo", "Estreia") -->
-            <img v-if="item.imagem" draggable="false" :src="pedeCapa(i) ? imagem(item.imagem, formato === 'cena' ? 'g' : 'c') : undefined" :alt="item.titulo" loading="lazy" />
+            <img v-if="item.imagem" v-surgir draggable="false" :src="pedeCapa(i) ? imagem(item.imagem, formato === 'cena' ? 'g' : 'c') : undefined" :alt="item.titulo" loading="lazy" />
             <span v-else class="faixa-sem-capa p-sx">{{ item.titulo }}</span>
             <span v-if="item.selo" class="faixa-selo" :class="item.seloClasse">{{ item.selo }}</span>
             <MarcaDublagem v-if="temDublagemAdmin(item)" class="faixa-marca" />
