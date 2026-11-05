@@ -10,8 +10,9 @@ test('candidatos: sem os vistos (se pedido) e sem repetir na rodada', () => {
   assert.deepEqual(candidatosDaRoleta(ITENS, { jaVisto: visto }).map((i) => i.chave), ['a', 'c', 'd'])
   assert.deepEqual(candidatosDaRoleta(ITENS, { jaVisto: visto, soNaoVistos: false }).map((i) => i.chave), ['a', 'b', 'c', 'd'])
   assert.deepEqual(candidatosDaRoleta(ITENS, { jaVisto: visto, jaSorteados: ['a', 'c'] }).map((i) => i.chave), ['d'])
-  // todos já saíram: volta a lista inteira
-  assert.deepEqual(candidatosDaRoleta(ITENS, { jaVisto: visto, jaSorteados: ['a', 'c', 'd'] }).map((i) => i.chave), ['a', 'c', 'd'])
+  // todos já saíram: recomeça, menos o último que saiu (não cai no mesmo duas vezes seguidas)
+  assert.deepEqual(candidatosDaRoleta(ITENS, { jaVisto: visto, jaSorteados: ['a', 'c', 'd'] }).map((i) => i.chave), ['a', 'c'])
+  assert.deepEqual(candidatosDaRoleta([ITENS[0]], { jaSorteados: ['a'] }).map((i) => i.chave), ['a']) // um só: ele mesmo
   assert.deepEqual(candidatosDaRoleta([], {}), [])
 })
 
@@ -43,4 +44,16 @@ test('fita com 2 candidatos: alterna e para no sorteado', () => {
     assert.equal(fita.at(-1), dois[i % 2])
     fita.slice(1).forEach((item, k) => assert.notEqual(item.chave, fita[k].chave))
   }
+})
+
+test('quanto tempo você tem: só os que cabem (sem a duração, fica de fora com limite)', async () => {
+  const { cabeNoTempo, TEMPOS_DA_ROLETA } = await import('@/utils/roleta')
+  const itens = [
+    { chave: 'curto', duracao: 85 }, { chave: 'longo', duracao: 169 }, { chave: 'episodio', duracao: 45 }, { chave: 'sem' },
+  ]
+  assert.deepEqual(candidatosDaRoleta(itens, { maxMinutos: 90 }).map((i) => i.chave), ['curto', 'episodio'])
+  assert.deepEqual(candidatosDaRoleta(itens, { maxMinutos: null }).map((i) => i.chave), ['curto', 'longo', 'episodio', 'sem'])
+  assert.deepEqual(candidatosDaRoleta(itens, { maxMinutos: 30 }), [])
+  assert.equal(cabeNoTempo({ duracao: 120 }, 120), true)
+  assert.equal(TEMPOS_DA_ROLETA[0].minutos, null) // o primeiro é o "Tanto faz"
 })

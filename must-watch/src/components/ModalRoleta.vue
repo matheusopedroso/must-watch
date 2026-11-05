@@ -5,15 +5,19 @@
  * Por padrão só entram os que você ainda não viu (stores/historico.js). Nada é consultado nem
  * gravado: só a lista que já está no aparelho.
  * Aberto pela tela da lista e do Quero ver (views/ListaDetalheView.vue), com os itens visíveis
- * (respeita o filtro "Com dublagem").
+ * (respeita o filtro "Com dublagem" e o "Nos meus streamings").
+ * "Quanto tempo você tem?" (utils/roleta.js → TEMPOS_DA_ROLETA): só entram os que cabem; a duração
+ * que falta vem do TMDB e fica na lista (composables/useDuracoesDaLista.js). A escolha fica no aparelho.
  */
 import { computed, nextTick, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
+import { useLocalStorage } from '@vueuse/core'
+import { useDuracoesDaLista } from '@/composables/useDuracoesDaLista'
 import ModalBase from '@/components/ModalBase.vue'
 import { useHistoricoStore } from '@/stores/historico'
 import { imagem } from '@/services/tmdb/imagens'
-import { candidatosDaRoleta, fitaDaRoleta, sortear } from '@/utils/roleta'
-import { plural } from '@/utils/midia'
+import { TEMPOS_DA_ROLETA, candidatosDaRoleta, fitaDaRoleta, sortear } from '@/utils/roleta'
+import { formatarDuracao, plural } from '@/utils/midia'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },
@@ -25,10 +29,13 @@ const historico = useHistoricoStore()
 
 const soNaoVistos = ref(true)
 const jaSorteados = ref([])
-const candidatos = computed(() => candidatosDaRoleta(props.itens, {
-  jaVisto: (k) => historico.jaAssistiu(k), soNaoVistos: soNaoVistos.value, jaSorteados: jaSorteados.value,
-}))
-const totalNaRoleta = computed(() => candidatosDaRoleta(props.itens, { jaVisto: (k) => historico.jaAssistiu(k), soNaoVistos: soNaoVistos.value }).length)
+// "Quanto tempo você tem?" (null = tanto faz); fica no aparelho para a próxima vez
+const tempo = useLocalStorage('mustwatch:roleta-tempo', null, { serializer: { read: (v) => (Number(v) || null), write: (v) => String(v ?? '') } })
+const duracoes = useDuracoesDaLista(() => props.itens, () => props.aberto && Boolean(tempo.value))
+const filtros = computed(() => ({ jaVisto: (k) => historico.jaAssistiu(k), soNaoVistos: soNaoVistos.value, maxMinutos: tempo.value }))
+const candidatos = computed(() => candidatosDaRoleta(props.itens, { ...filtros.value, jaSorteados: jaSorteados.value }))
+const totalNaRoleta = computed(() => candidatosDaRoleta(props.itens, filtros.value).length)
+const rotuloTempo = computed(() => TEMPOS_DA_ROLETA.find((t) => t.minutos === tempo.value)?.rotulo || '')
 
 /* a fita: largura de cada pôster + o espaço entre eles (iguais aos do CSS) */
 const LARGURA = 120
@@ -42,7 +49,10 @@ const girando = ref(false)
 const sorteado = ref(null)
 const movimentoReduzido = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
+let girarQuandoPronto = false
 async function girar() {
+  // com limite de tempo, espera as durações que faltam (senão sorteia entre poucos)
+  if (duracoes.carregando.value) { girarQuandoPronto = true; return }
   if (girando.value || !candidatos.value.length) return
   const escolhido = candidatos.value[sortear(candidatos.value.length)]
   girando.value = true
@@ -68,6 +78,12 @@ watch(() => props.aberto, (a) => {
   if (a) { jaSorteados.value = []; sorteado.value = null; fita.value = []; nextTick(girar) }
 }, { immediate: true })
 watch(soNaoVistos, () => { jaSorteados.value = [] })
+// trocou o tempo: rodada nova, já girando
+watch(tempo, () => { if (!props.aberto) return; jaSorteados.value = []; sorteado.value = null; nextTick(girar) })
+watch(() => duracoes.carregando.value, (carregando) => {
+  if (!carregando && girarQuandoPronto && props.aberto) { girarQuandoPronto = false; nextTick(girar) }
+})
+function escolherTempo(minutos) { if (!girando.value) tempo.value = minutos }
 
 const rotaDo = (item) => ({ name: 'detalhes', params: { tipo: item.tipo, id: item.id } })
 </script>
@@ -77,8 +93,24 @@ const rotaDo = (item) => ({ name: 'detalhes', params: { tipo: item.tipo, id: ite
     <h2 class="titulo">Roleta</h2>
     <p class="descricao">{{ nome }} · {{ plural(totalNaRoleta, 'título na roleta', 'títulos na roleta') }}</p>
 
-    <div v-if="!totalNaRoleta" class="vazio txt-align-center p-default">
-      <p>{{ soNaoVistos ? 'Você já viu todos os títulos desta lista.' : 'A lista está vazia.' }}</p>
+    <!-- quanto tempo você tem: só os que cabem (o filme inteiro; da série, um episódio) -->
+    <p id="roleta-tempo" class="pergunta-tempo txt-align-center m-0">Quanto tempo você tem?</p>
+    <div class="tempos d-flex flex-wrap justify-center gap-sx m-t-sx m-b-default" role="group" aria-labelledby="roleta-tempo">
+      <button
+        v-for="t in TEMPOS_DA_ROLETA"
+        :key="t.rotulo"
+        class="chip claro"
+        :class="{ ativo: tempo === t.minutos }"
+        type="button"
+        :aria-pressed="tempo === t.minutos"
+        :disabled="girando"
+        @click="escolherTempo(t.minutos)"
+      >{{ t.rotulo }}</button>
+    </div>
+
+    <p v-if="duracoes.carregando.value" class="vazio txt-align-center p-default" aria-live="polite">Vendo a duração dos títulos…</p>
+    <div v-else-if="!totalNaRoleta" class="vazio txt-align-center p-default">
+      <p>{{ tempo ? `Nada ${soNaoVistos ? 'que você ainda não viu ' : ''}nesta lista cabe em ${rotuloTempo}.` : soNaoVistos ? 'Você já viu todos os títulos desta lista.' : 'A lista está vazia.' }}</p>
     </div>
 
     <template v-else>
@@ -101,7 +133,7 @@ const rotaDo = (item) => ({ name: 'detalhes', params: { tipo: item.tipo, id: ite
         <template v-if="sorteado">
           <p class="hoje">Hoje é dia de</p>
           <h3 class="nome">{{ sorteado.titulo }}</h3>
-          <p v-if="sorteado.ano" class="ano">{{ sorteado.ano }}</p>
+          <p v-if="sorteado.ano || sorteado.duracao" class="ano">{{ [sorteado.ano, sorteado.duracao && `${formatarDuracao(sorteado.duracao)}${sorteado.tipo === 'serie' ? ' por ep.' : ''}`].filter(Boolean).join(' · ') }}</p>
         </template>
         <p v-else class="hoje">Girando…</p>
       </div>
@@ -144,6 +176,7 @@ const rotaDo = (item) => ({ name: 'detalhes', params: { tipo: item.tipo, id: ite
 .hoje { margin: 0; color: var(--muted); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
 .nome { margin: 8px 0 0; font-family: var(--display); font-size: 24px; line-height: 1.15; }
 .ano { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+.pergunta-tempo { color: var(--muted); font-size: 12px; }
 .filtro { margin-top: 8px; color: var(--muted); font-size: 13px; cursor: pointer; }
 .vazio { color: var(--muted); font-size: 13px; }
 .acoes { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 16px; }

@@ -9,12 +9,27 @@ export const TAMANHO_DA_FITA = 32
  * Quem entra no sorteio: os da lista (na ordem dela), sem os já vistos (se pedido) e sem os que
  * já saíram nesta rodada (girar de novo não repete — até acabarem os que sobram).
  */
-export function candidatosDaRoleta(itens = [], { jaVisto = () => false, soNaoVistos = true, jaSorteados = [] } = {}) {
-  const base = (itens || []).filter((i) => i?.chave && (!soNaoVistos || !jaVisto(i.chave)))
+/*
+ * "Quanto tempo você tem?": o limite em minutos (o filme inteiro; da série, um episódio). Quem não
+ * tem a duração guardada fica de fora com limite (não dá para saber se cabe).
+ */
+export const TEMPOS_DA_ROLETA = [
+  { minutos: null, rotulo: 'Tanto faz' },
+  { minutos: 60, rotulo: '1h' },
+  { minutos: 90, rotulo: '1h30' },
+  { minutos: 120, rotulo: '2h' },
+]
+export const cabeNoTempo = (item, maxMinutos) => !maxMinutos || (Number(item?.duracao) > 0 && Number(item.duracao) <= maxMinutos)
+
+export function candidatosDaRoleta(itens = [], { jaVisto = () => false, soNaoVistos = true, jaSorteados = [], maxMinutos = null } = {}) {
+  const base = (itens || []).filter((i) => i?.chave && (!soNaoVistos || !jaVisto(i.chave)) && cabeNoTempo(i, maxMinutos))
   const fora = new Set(jaSorteados)
   const restantes = base.filter((i) => !fora.has(i.chave))
-  // todos já saíram: recomeça com a lista inteira (melhor que travar)
-  return restantes.length ? restantes : base
+  // todos já saíram: recomeça com a lista inteira (melhor que travar), menos o último que saiu
+  // (girar de novo e cair no mesmo parece que não girou)
+  if (restantes.length) return restantes
+  const ultimo = jaSorteados[jaSorteados.length - 1]
+  return base.length > 1 ? base.filter((i) => i.chave !== ultimo) : base
 }
 
 /* um índice de 0 a n-1 (aleatorio: Math.random, ou um fixo nos testes) */
