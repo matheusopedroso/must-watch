@@ -31,10 +31,9 @@ test('link, botão e <article> não viram "item de lista" (perdem o papel deles 
   assert.deepEqual(errados, [])
 })
 
-test('cartão clicável não é role="button" com outros botões dentro (o nome do cartão é o botão)', () => {
-  const errados = VUE.filter(([, s]) => /<(article|div|li)\b[^>]*role="button"[^>]*>[\s\S]*?<button/.test(s) && /role="button"[\s\S]{0,4000}<button/.test(s)).map(([p]) => p)
-  // os que sobrarem aqui precisam de revisão; a lista começa vazia depois da correção do CartaoEpisodio
-  assert.deepEqual(errados.filter((p) => p.includes('CartaoEpisodio')), [])
+test('nada de role="button": um <button> de verdade (teclado, foco e leitor de tela de graça); cartão clicável põe o botão no nome', () => {
+  const falsos = VUE.filter(([, s]) => /role="button"/.test(s)).map(([p]) => p)
+  assert.deepEqual(falsos, [])
 })
 
 test('texto em rem (o "Tamanho do texto" de Aparência cresce o app inteiro): nada de font-size em px nos estilos', () => {

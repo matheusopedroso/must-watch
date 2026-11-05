@@ -249,33 +249,28 @@ function salvar() {
     <p v-if="buscando" class="aviso">Buscando…</p>
 
     <div v-if="resultados.length" class="resultados">
-      <button
-        v-for="p in resultados"
-        :key="p.local || `tmdb-${p.id}`"
-        class="resultado"
-        type="button"
-        :disabled="jaNaLista(p)"
-        @click="adicionar(p)"
-      >
-        <FotoPessoa :foto="fotoDe(p)" :tamanho="40" />
-        <span class="nome">
-          {{ p.nome }}
-          <small class="origem">{{ p.local ? 'pessoa do app · sem TMDB' : `TMDB #${p.id}` }}{{ p.obras ? ` · ${p.obras} ${p.obras === 1 ? 'título' : 'títulos'}` : '' }}</small>
-        </span>
-        <small v-if="jaNaLista(p)">na lista</small>
-        <span
-          v-else
+      <!-- o "Desativar" fica ao lado (por cima do canto do cartão), não dentro: botão dentro de botão
+           não é alcançável pelo teclado nem anunciado direito -->
+      <div v-for="p in resultados" :key="p.local || `tmdb-${p.id}`" class="resultado-linha">
+        <button class="resultado" :class="{ 'com-desativar': !jaNaLista(p) }" type="button" :disabled="jaNaLista(p)" @click="adicionar(p)">
+          <FotoPessoa :foto="fotoDe(p)" :tamanho="40" />
+          <span class="nome">
+            {{ p.nome }}
+            <small class="origem">{{ p.local ? 'pessoa do app · sem TMDB' : `TMDB #${p.id}` }}{{ p.obras ? ` · ${p.obras} ${p.obras === 1 ? 'título' : 'títulos'}` : '' }}</small>
+          </span>
+          <small v-if="jaNaLista(p)">na lista</small>
+        </button>
+        <button
+          v-if="!jaNaLista(p)"
           class="desativar"
-          role="button"
-          tabindex="0"
+          type="button"
           title="Desativar: some das buscas de dublador (homônimo, duplicado)"
           :aria-label="`Desativar ${p.nome}`"
-          @click.stop="desativar(p)"
-          @keydown.enter.stop.prevent="desativar(p)"
+          @click="desativar(p)"
         >
           <svg class="traco" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m5.6 5.6 12.8 12.8" /></svg>
-        </span>
-      </button>
+        </button>
+      </div>
     </div>
 
     <button v-if="texto.trim().length >= 2" class="manual" type="button" @click="adicionarManual">
@@ -301,12 +296,16 @@ function salvar() {
 .resultado:hover:not(:disabled) { border-color: rgba(var(--gold-rgb), 0.46); background: rgba(var(--gold-rgb), 0.07); }
 .resultado:disabled { opacity: 0.5; cursor: default; }
 .resultado small { color: var(--muted); font-size: 0.6875rem; }
+.resultado-linha { position: relative; }
+.resultado.com-desativar { padding-right: 48px; }
 .desativar {
-  display: grid; place-items: center; width: 28px; height: 28px; flex: 0 0 auto; margin-left: auto;
-  border-radius: 50%; opacity: 0.45; cursor: pointer;
+  position: absolute; top: 50%; right: 8px; transform: translateY(-50%);
+  display: grid; place-items: center; width: 32px; height: 32px; padding: 0;
+  border: 0; border-radius: 50%; background: none; opacity: 0.45; cursor: pointer;
 }
+.desativar:focus-visible { opacity: 1; }
 .desativar svg { width: 15px; height: 15px; stroke: var(--muted); stroke-width: 1.8; }
-.resultado:hover .desativar { opacity: 1; }
+.resultado-linha:hover .desativar { opacity: 1; }
 .desativar:hover svg, .desativar:focus-visible svg { stroke: var(--erro); }
 .nome { flex: 1; min-width: 0; font-family: var(--ui); font-size: 0.8125rem; font-weight: 700; }
 svg { width: 18px; height: 18px; stroke: var(--muted); stroke-width: 1.8; }

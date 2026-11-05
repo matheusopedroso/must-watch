@@ -115,4 +115,6 @@ function usarTitulo() {
 .chip.ativa { color: var(--cream); border-color: rgba(var(--gold-rgb), 0.5); background: rgba(var(--gold-rgb), 0.1); }
 .chip:disabled { cursor: default; }
 .inicio .campo { flex: 1; min-width: 0; }
+/* no celular, o campo com a largura toda e o "Usar" embaixo (lado a lado o campo ficava espremido) */
+@media (max-width: 560px) { .inicio { flex-direction: column; } }
 </style>

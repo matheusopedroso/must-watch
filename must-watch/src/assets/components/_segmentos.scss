@@ -9,6 +9,7 @@
 .segmentos {
   display: inline-flex;
   flex: 0 0 auto;
+  max-width: 100%; /* não passa da caixa: com o texto Maior, o rótulo longo quebra em duas linhas */
   align-items: center;
   gap: 4px;
   padding: 4px;
@@ -20,8 +21,8 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 32px;
-  padding: 0 16px;
+  min-height: 32px;
+  padding: 4px 16px;
   border: 0;
   border-radius: var(--raio-pilula);
   background: none;
@@ -29,7 +30,8 @@
   font-family: var(--ui);
   font-size: 0.75rem;
   font-weight: 700;
-  white-space: nowrap;
+  line-height: 1.2;
+  text-align: center;
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
