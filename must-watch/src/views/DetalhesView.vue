@@ -10,6 +10,8 @@ import BotaoAcompanhar from '@/components/BotaoAcompanhar.vue'
 import ModalAcoes from '@/components/ModalAcoes.vue'
 import HeroGaleria from '@/components/titulo/HeroGaleria.vue'
 import OndeParei from '@/components/serie/OndeParei.vue'
+import PlanoMaratona from '@/components/serie/PlanoMaratona.vue'
+import { useMaratona } from '@/composables/useMaratona'
 import FichaHero from '@/components/titulo/FichaHero.vue'
 import DadosTitulo from '@/components/titulo/DadosTitulo.vue'
 import AcaoLista from '@/components/titulo/AcaoLista.vue'
@@ -55,6 +57,7 @@ const ModalCanalPluto = defineAsyncComponent(() => import('@/components/titulo/M
 const ModalLegendaClassico = defineAsyncComponent(() => import('@/components/titulo/ModalLegendaClassico.vue'))
 const ModalEpisodiosPessoa = defineAsyncComponent(() => import('@/components/ModalEpisodiosPessoa.vue'))
 const ModalCartaoCompartilhar = defineAsyncComponent(() => import('@/components/ModalCartaoCompartilhar.vue'))
+const ModalMaratona = defineAsyncComponent(() => import('@/components/serie/ModalMaratona.vue'))
 const ModalBannerLista = defineAsyncComponent(() => import('@/components/ModalBannerLista.vue'))
 
 const router = useRouter()
@@ -143,6 +146,13 @@ const { cartaoAberto, dadosDoCartao, podeCompartilharCartao, dublagemDoCartao } 
   elenco: () => midia.value?.elenco,
   dubladoresDe: (pessoa) => dublagens.dubladoresDe(midia.value?.chave, pessoa?.id),
 })
+/* o plano de maratona (composables/useMaratona.js): o "⋮ Mais" cria, o cartão do plano edita */
+const maratonaAberta = ref(false)
+const maratonaDaSerie = useMaratona(() => midia.value)
+const estadoMaratona = computed(() => {
+  if (midia.value?.tipo !== 'serie' || !midia.value?.completo || !maratonaDaSerie.pode.value) return null
+  return maratonaDaSerie.plano.value ? 'tem' : 'nova'
+})
 const descricaoDoCartao = computed(() => (midia.value?.tipo === 'serie'
   ? 'Seu progresso na série, a sua média nos episódios e quem dubla — numa imagem para postar.'
   : 'A sua nota, o que você achou e quem dublou — numa imagem para postar.'))
@@ -202,10 +212,16 @@ const {
   pausada,
   vendoMaisAcoes, maisAcoes, maisAtivo, escolherMaisAcao, editandoPluto, versaoPluto, editandoLegenda,
   compartilhar,
-} = useAcoesTitulo(midia, { podeGerarImagem: podeCompartilharCartao, abrirImagem: () => { cartaoAberto.value = true } })
+} = useAcoesTitulo(midia, {
+  podeGerarImagem: podeCompartilharCartao,
+  abrirImagem: () => { cartaoAberto.value = true },
+  maratona: estadoMaratona,
+  abrirMaratona: () => { maratonaAberta.value = true },
+})
 // os modais preguiçosos (lá em cima) entram na página na primeira vez que abrem
 const montarEpisodios = useJaAbriu(pessoaEpisodios)
 const montarCartao = useJaAbriu(cartaoAberto)
+const montarMaratona = useJaAbriu(maratonaAberta)
 const montarPluto = useJaAbriu(editandoPluto)
 const montarLegenda = useJaAbriu(editandoLegenda)
 </script>
@@ -367,6 +383,8 @@ const montarLegenda = useJaAbriu(editandoLegenda)
         </div>
 
         <template v-else-if="midia.completo">
+          <!-- o plano de maratona desta série: o que ver hoje e até quando (só com plano) -->
+          <PlanoMaratona v-if="midia.tipo === 'serie'" class="m-b-md" :midia="midia" @editar="maratonaAberta = true" />
           <!-- voltando à série depois de um tempo: os últimos que você viu e quem é quem -->
           <OndeParei v-if="midia.tipo === 'serie'" class="m-b-md" :serie-id="midia.id" :serie-chave="chave" com-continuar />
           <div ref="abasTitulo" class="ancora-abas" aria-hidden="true"></div>
@@ -450,6 +468,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
 
   <ModaisDublagem ref="modais" :midia="midia" :elenco-completo="elencoCompleto" />
 
+  <ModalMaratona v-if="montarMaratona && midia" :aberto="maratonaAberta" :midia="midia" @fechar="maratonaAberta = false" />
   <ModalCartaoCompartilhar
     v-if="montarCartao"
     :aberto="cartaoAberto"

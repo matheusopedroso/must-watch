@@ -29,6 +29,7 @@ require('./pluto').registrar(exports, { db, REGION_OPTIONS })
 require('./notificacoes').registrar(exports, { db, REGION_OPTIONS })
 // "Me avise quando abrir" dos especiais agendados: a cada 15 min, avisa quem pediu (avisosEspeciais.js)
 require('./avisosEspeciais').registrar(exports, { db, REGION_OPTIONS })
+require('./maratona').registrar(exports, { db, REGION_OPTIONS }) // plano de maratona: o aviso do dia, na hora escolhida
 require('./juntos').registrar(exports) // "Vamos ver juntos?": avisa quem mandou o link quando a pessoa responde
 require('./avisosAdmin').registrar(exports, { db, REGION_OPTIONS })
 // Lista de espera: aprovar o pedido feito com a conta Google libera o acesso direto nela (listaEspera.js)

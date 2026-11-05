@@ -2992,6 +2992,107 @@ function lerCodigoGrupo(texto) {
 }
 var limparNomeGrupo = (nome) => String(nome || "").replace(/\s+/g, " ").trim().slice(0, 40);
 //#endregion
+//#region src/utils/maratona.js
+var BRASILIA = new Intl.DateTimeFormat("en-CA", {
+	timeZone: "America/Sao_Paulo",
+	year: "numeric",
+	month: "2-digit",
+	day: "2-digit",
+	hour: "2-digit",
+	hourCycle: "h23"
+});
+var partes = (ts) => Object.fromEntries(BRASILIA.formatToParts(new Date(ts)).map((p) => [p.type, p.value]));
+var diaEm = (ts = Date.now()) => {
+	const p = partes(ts);
+	return `${p.year}-${p.month}-${p.day}`;
+};
+var horaEm = (ts = Date.now()) => Number(partes(ts).hour);
+var diasAte = (hoje, ate) => Math.round((Date.parse(`${ate}T12:00:00Z`) - Date.parse(`${hoje}T12:00:00Z`)) / 864e5) + 1;
+var diaDaSemana = (dia) => (/* @__PURE__ */ new Date(`${dia}T12:00:00Z`)).getUTCDay();
+var minutosDe = (lista) => {
+	const conhecidos = lista.filter((e) => e.min > 0);
+	const media = conhecidos.length ? conhecidos.reduce((s, e) => s + e.min, 0) / conhecidos.length : 45;
+	return lista.reduce((s, e) => s + (e.min > 0 ? e.min : media), 0);
+};
+function contaDoPlano(faltam, hoje, ate, vistosHoje = 0) {
+	const dias = diasAte(hoje, ate);
+	const fim = !faltam.length;
+	if (dias < 1) return {
+		dias,
+		porDia: faltam.length,
+		hoje: [],
+		minutosHoje: 0,
+		minutosPorDia: 0,
+		atrasado: !fim,
+		fim
+	};
+	const porDia = Math.ceil((faltam.length + vistosHoje) / dias);
+	const deHoje = faltam.slice(0, Math.max(0, porDia - vistosHoje));
+	return {
+		dias,
+		porDia,
+		hoje: deHoje,
+		minutosHoje: Math.round(minutosDe(deHoje)),
+		minutosPorDia: Math.round(minutosDe(faltam) / dias),
+		atrasado: false,
+		fim
+	};
+}
+function duracaoTexto(min) {
+	const m = Math.max(0, Math.round(Number(min) || 0));
+	if (m < 60) return `${m} min`;
+	const h = Math.floor(m / 60);
+	const r = m % 60;
+	return r ? `${h}h${String(r).padStart(2, "0")}` : `${h}h`;
+}
+function rotuloEpisodios(lista) {
+	const partes = lista.map((ep, i) => i > 0 && lista[i - 1].t === ep.t ? `E${ep.e}` : `T${ep.t}E${ep.e}`);
+	if (partes.length <= 1) return partes[0] || "";
+	return `${partes.slice(0, -1).join(", ")} e ${partes[partes.length - 1]}`;
+}
+function diaTexto(dia, hoje) {
+	const n = diasAte(hoje, dia);
+	if (n === 1) return "hoje";
+	if (n === 2) return "amanhã";
+	return `${[
+		"domingo",
+		"segunda",
+		"terça",
+		"quarta",
+		"quinta",
+		"sexta",
+		"sábado"
+	][diaDaSemana(dia)]} (${Number(dia.slice(8, 10))}/${Number(dia.slice(5, 7))})`;
+}
+function avisoDoDia(plano, faltam, hoje, vistosHoje = 0) {
+	const base = { serieId: plano.serieId };
+	if (!faltam.length) return {
+		...base,
+		acao: "terminou",
+		titulo: `${plano.nome}: plano cumprido!`,
+		corpo: "Você terminou a maratona dentro do prazo. Bom demais.",
+		link: `/titulo/serie/${plano.serieId}`
+	};
+	const conta = contaDoPlano(faltam, hoje, plano.ate, vistosHoje);
+	if (conta.atrasado) return {
+		...base,
+		acao: "venceu",
+		titulo: `${plano.nome}: o prazo acabou`,
+		corpo: `Ficaram ${faltam.length} ${faltam.length === 1 ? "episódio" : "episódios"}. Quer fazer um plano novo?`,
+		link: `/titulo/serie/${plano.serieId}`
+	};
+	if (!conta.hoje.length) return null;
+	const primeiro = conta.hoje[0];
+	const resto = faltam.length - conta.hoje.length;
+	return {
+		...base,
+		acao: "avisar",
+		titulo: `${plano.nome} · hoje: ${rotuloEpisodios(conta.hoje)}`,
+		corpo: `${duracaoTexto(conta.minutosHoje)} hoje.${resto ? ` Depois, faltam ${resto} até ${diaTexto(plano.ate, hoje)}.` : " É o último dia do plano!"}`,
+		link: `/episodio/${plano.serieId}/${primeiro.t}/${primeiro.e}`
+	};
+}
+//#endregion
 exports.LEMBRETE_ANTES_MS = LEMBRETE_ANTES_MS;
 exports.MAXIMO_PARTE_CREDITOS = MAXIMO_PARTE_CREDITOS;
 exports.MAXIMO_POR_ARQUIVO = MAXIMO_POR_ARQUIVO;
@@ -3014,6 +3115,7 @@ exports.aplicarPlano = aplicarPlano;
 exports.arquivoDoCaminho = arquivoDoCaminho;
 exports.arquivosDoMapa = arquivosDoMapa;
 exports.audiosQueSairam = audiosQueSairam;
+exports.avisoDoDia = avisoDoDia;
 exports.caminhoDaObra = caminhoDaObra;
 exports.caminhoDaPessoa = caminhoDaPessoa;
 exports.caminhosDasColecoes = caminhosDasColecoes;
@@ -3031,6 +3133,7 @@ exports.descricaoDaTemporada = descricaoDaTemporada;
 exports.descricaoDaVoz = descricaoDaVoz;
 exports.descricaoDoEpisodio = descricaoDoEpisodio;
 exports.descricaoDoEstudio = descricaoDoEstudio;
+exports.diaEm = diaEm;
 exports.dividirIndiceBusca = dividirIndiceBusca;
 exports.dublagemParaHtml = dublagemParaHtml;
 exports.entradaParaGravar = entradaParaGravar;
@@ -3048,6 +3151,7 @@ exports.fotoDaPessoa = fotoDaPessoa;
 exports.fotoExibidaDaPessoa = fotoExibidaDaPessoa;
 exports.gerarCodigoGrupo = gerarCodigoGrupo;
 exports.grafo = grafo;
+exports.horaEm = horaEm;
 exports.htmlDaColecao = htmlDaColecao;
 exports.htmlDaObra = htmlDaObra;
 exports.htmlDaPessoa = htmlDaPessoa;

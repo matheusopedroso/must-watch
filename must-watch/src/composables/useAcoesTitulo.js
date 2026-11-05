@@ -23,7 +23,7 @@ import { mostrarTitulo, ocultarTitulo } from '@/utils/naoMostrar'
 import { atingiuLimite, limiteDe, nomeDoPlano } from '@/utils/planos'
 import { linksExternos, opcoesMaisAcoes } from '@/utils/titulo'
 
-export function useAcoesTitulo(midia, { podeGerarImagem = computed(() => false), abrirImagem = () => {} } = {}) {
+export function useAcoesTitulo(midia, { podeGerarImagem = computed(() => false), abrirImagem = () => {}, maratona = computed(() => null), abrirMaratona = () => {} } = {}) {
   const ui = useUiStore()
   const listas = useListasStore()
   const historico = useHistoricoStore()
@@ -108,12 +108,14 @@ export function useAcoesTitulo(midia, { podeGerarImagem = computed(() => false),
     pausada: pausada.value,
     escondido: escondido.value,
     ehAdmin: Boolean(conta.usuario?.admin),
+    maratona: maratona.value,
   }))
   // alguma opção ligada (ex.: série pausada): o botão "Mais" fica marcado, como as outras ações ligadas
   const maisAtivo = computed(() => maisAcoes.value.some((o) => o.ativa))
 
   const ACOES = {
     imagem: abrirImagem,
+    maratona: abrirMaratona,
     pluto: () => { editandoPluto.value = true },
     legenda: () => { editandoLegenda.value = true },
     pausar: alternarPausa,

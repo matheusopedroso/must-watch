@@ -19,6 +19,7 @@
     "deploy:functions": "npm run build:funcoes && firebase deploy --only functions",
     "emulador": "npm run build:funcoes && node scripts/emulador.mjs",
     "dev:emulador": "vite --mode emulador",
+    "teste:maratona": "npm run build:funcoes && firebase emulators:exec --only firestore --project demo-mw \"node scripts/testarMaratona.mjs\"",
     "teste:juntos": "firebase emulators:exec --only firestore --project demo-mw \"node scripts/testarJuntos.mjs\"",
     "teste:bolao": "npm run build:funcoes && firebase emulators:exec --only firestore --project demo-mw \"node --import ./tests/registrar.mjs scripts/testarBolao.mjs\""
   },

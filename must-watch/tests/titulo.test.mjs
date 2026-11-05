@@ -63,6 +63,10 @@ test('"⋮ Mais" de uma série: pausar (ou retomar, ligada), sem Letterboxd; adm
   const pausada = opcoesMaisAcoes({ midia: serie, pausada: true, escondido: true, ehAdmin: true })
   assert.deepEqual(pausada.map((o) => o.id), ['retomar', 'imdb', 'guia', 'mostrar', 'pluto'])
   assert.deepEqual(pausada.filter((o) => o.ativa).map((o) => o.id), ['retomar', 'mostrar']) // acendem o "Mais"
+  // o plano de maratona: só com conta; com plano, acende
+  assert.deepEqual(ids({ midia: serie, maratona: 'nova' }).slice(0, 2), ['maratona', 'pausar'])
+  assert.equal(opcoesMaisAcoes({ midia: serie, maratona: 'tem' })[0].ativa, true)
+  assert.ok(!ids({ midia: { tipo: 'filme', id: 7 }, maratona: 'nova' }).includes('maratona'))
 })
 
 test('a descrição da imagem muda entre série e filme; sem título, nada', () => {

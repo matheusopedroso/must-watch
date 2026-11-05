@@ -48,3 +48,5 @@ export {
   fechamentoDoBolao, situacaoDoBolao, limparPalpites, vencedoresDaEdicao, montarRanking, gerarCodigoGrupo, lerCodigoGrupo,
   limparNomeGrupo, MAX_MEMBROS, MAX_GRUPOS, RANKING_GERAL, precisaLembrete, mensagemLembrete, mensagemResultado, LEMBRETE_ANTES_MS,
 } from './bolao'
+// o plano de maratona: o aviso do dia (functions/maratona.js)
+export { avisoDoDia, diaEm, horaEm } from './maratona'

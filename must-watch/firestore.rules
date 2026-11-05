@@ -50,6 +50,20 @@ service cloud.firestore {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
 
+    // Planos de maratona (utils/maratona.js): id = {uid}_{serieId}. Cada um lê, grava e apaga
+    // só os seus; quem avisa é a função (functions/maratona.js), que não passa pelas regras.
+    match /maratonas/{planoId} {
+      allow read, delete: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow create, update: if temAcesso()
+        && request.resource.data.uid == request.auth.uid
+        && planoId == request.auth.uid + '_' + string(request.resource.data.serieId)
+        && request.resource.data.serieId is int
+        && request.resource.data.hora in [12, 18, 20, 22]
+        && request.resource.data.ate is string && request.resource.data.ate.size() == 10
+        && request.resource.data.episodios is list && request.resource.data.episodios.size() > 0
+        && request.resource.data.episodios.size() <= 200;
+    }
+
     // "Vamos ver juntos?" (utils/juntos.js): o link que você manda para ver algo com alguém.
     //   Quem tem acesso ao beta cria o seu (sem resposta, vence em até 8 dias, até 24 títulos).
     //   Abrir pelo id: qualquer um com o link (o id é sorteado); listar a coleção: ninguém (senão

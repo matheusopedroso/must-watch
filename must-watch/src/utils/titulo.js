@@ -46,7 +46,7 @@ export function linksExternos(m) {
  * acendem o próprio botão "Mais", como as outras ações ligadas.
  *   estado: { midia, podeGerarImagem, pausada, escondido, ehAdmin }
  */
-export function opcoesMaisAcoes({ midia: m, podeGerarImagem = false, pausada = false, escondido = false, ehAdmin = false } = {}) {
+export function opcoesMaisAcoes({ midia: m, podeGerarImagem = false, pausada = false, escondido = false, ehAdmin = false, maratona = null } = {}) {
   if (!m) return []
   const serie = m.tipo === 'serie'
   return [
@@ -55,6 +55,14 @@ export function opcoesMaisAcoes({ midia: m, podeGerarImagem = false, pausada = f
       icone: 'imagem',
       rotulo: 'Gerar imagem',
       descricao: serie ? 'Uma imagem do seu progresso nesta série para postar' : 'Uma imagem deste filme para postar',
+    },
+    // maratona: null = não dá (sem conta); 'nova' | 'tem' (o plano desta série já existe)
+    serie && maratona && {
+      id: 'maratona',
+      icone: 'calendario',
+      ativa: maratona === 'tem',
+      rotulo: maratona === 'tem' ? 'Plano de maratona' : 'Fazer um plano de maratona',
+      descricao: maratona === 'tem' ? 'Editar ou apagar o seu plano' : 'Terminar até uma data, com um aviso por dia do que ver',
     },
     serie && (pausada
       ? { id: 'retomar', icone: 'pausar', ativa: true, rotulo: 'Série pausada', descricao: 'Tocar retoma: volta para o Continuar Assistindo e "Suas estreias"' }
