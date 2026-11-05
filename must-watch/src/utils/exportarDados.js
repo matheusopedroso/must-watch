@@ -11,7 +11,7 @@
  */
 import { escreverCsv } from './csv.js'
 import { dadosDaReacao } from './reacoes.js'
-import { vezesQueViu } from './revisoes.js'
+import { sessoesDoItem, vezesQueViu } from './revisoes.js'
 
 const SITE = 'https://mustwatch.com.br'
 const TIPO = { filme: 'Filme', serie: 'Série' }
@@ -113,15 +113,25 @@ function csvAcompanhando(acompanhamento) {
 /*
  * Para o Letterboxd (só filmes, que é o que ele tem): o formato de importação dele, com o
  * tmdbID (o casamento certo) e a nota em 0,5–5 — a sua nota de 0 a 10 dividida por 2, senão as estrelas.
+ * Cada vez que você viu (utils/revisoes.js) é uma linha com a data — no Letterboxd, uma entrada
+ * do diário —, com Rewatch nas revisões; a nota e o texto vão na mais recente. Sem data, uma
+ * linha só (entra como visto, fora do diário).
  */
 function csvLetterboxd(historico, avaliacoes) {
-  const linhas = [['Title', 'Year', 'tmdbID', 'WatchedDate', 'Rating', 'Review']]
+  const linhas = [['Title', 'Year', 'tmdbID', 'WatchedDate', 'Rating', 'Review', 'Rewatch']]
   for (const i of historico) {
     const { tipo, id } = separarChave(i.chave)
     if (tipo !== 'filme') continue
     const a = avaliacoes?.[i.chave]
     const nota = Number.isFinite(a?.nota) && a.nota > 0 ? a.nota / 2 : Number(i.notaUsuario) || ''
-    linhas.push([i.titulo, i.ano ?? '', id, dataIso(i.quando), nota, a?.descricao || ''])
+    const dias = [...new Set(sessoesDoItem(i).map(dataIso).filter(Boolean))] // o mesmo dia, uma entrada (como o Letterboxd junta)
+    // "já tinha visto" e sem a data da primeira vez: todas as que têm data são revisões
+    const primeiraSemData = i.visto === 'antes' && !i.quando && !i.ultimaAssistidaEm && !(i.reproducoesTrakt || []).length
+    if (!dias.length) { linhas.push([i.titulo, i.ano ?? '', id, '', nota, a?.descricao || '', 'false']); continue }
+    dias.forEach((dia, n) => {
+      const ultima = n === dias.length - 1
+      linhas.push([i.titulo, i.ano ?? '', id, dia, ultima ? nota : '', ultima ? a?.descricao || '' : '', n > 0 || primeiraSemData ? 'true' : 'false'])
+    })
   }
   return escreverCsv(linhas, { bom: false }) // o Letterboxd não espera o BOM
 }
@@ -133,7 +143,7 @@ episodios.csv     episódios vistos, com a data e a reação
 avaliacoes.csv    suas avaliações: nota, nota da dublagem, tags e texto
 listas.csv        o Quero ver e as suas listas, na ordem de cada uma
 acompanhando.csv  o que você acompanha, as vozes que segue e as séries pausadas
-letterboxd.csv    seus filmes no formato do Letterboxd
+letterboxd.csv    seus filmes no formato do Letterboxd (cada vez que viu, no diário)
                   (letterboxd.com → Settings → Import & Export → Import Your Data)
 
 Os arquivos abrem no Excel, no Numbers e no Google Planilhas.

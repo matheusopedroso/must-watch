@@ -52,7 +52,23 @@ test('os arquivos: histórico, episódios em ordem, avaliações, listas, acompa
 test('Letterboxd: só filmes, com o tmdbID e a nota em 0,5–5 (sem BOM)', () => {
   const lb = porNome(arquivosDosDados(DADOS, QUANDO))['letterboxd.csv']
   assert.ok(!lb.startsWith('﻿'))
-  assert.deepEqual(lerCsv(lb), [{ Title: 'Interestelar', Year: '2014', tmdbID: '157336', WatchedDate: '2026-11-05', Rating: '4.5', Review: 'Lindo, "épico"' }])
+  assert.deepEqual(lerCsv(lb), [{ Title: 'Interestelar', Year: '2014', tmdbID: '157336', WatchedDate: '2026-11-05', Rating: '4.5', Review: 'Lindo, "épico"', Rewatch: 'false' }])
+})
+
+test('Letterboxd: cada vez que viu é uma entrada do diário; a nota e o texto na mais recente', () => {
+  const d = (m, dia) => new Date(2026, m, dia, 20).getTime()
+  const historico = [
+    { chave: 'filme:1', titulo: 'A', ano: 2014, visto: 'hoje', quando: d(0, 10), revisoes: [d(5, 1), d(5, 1) + 3600000], notaUsuario: 4 },
+    { chave: 'filme:2', titulo: 'B', ano: 2010, visto: 'antes', quando: null, revisoes: [d(3, 4)] }, // já tinha visto: a com data é revisão
+    { chave: 'filme:3', titulo: 'C', ano: 2001, visto: 'antes', quando: null },
+  ]
+  const linhas = lerCsv(porNome(arquivosDosDados({ historico }, QUANDO))['letterboxd.csv'])
+  assert.deepEqual(linhas.map((l) => [l.Title, l.WatchedDate, l.Rating, l.Rewatch]), [
+    ['A', '2026-01-10', '', 'false'],
+    ['A', '2026-06-01', '4', 'true'], // duas no mesmo dia: uma entrada
+    ['B', '2026-04-04', '', 'true'],
+    ['C', '', '', 'false'],
+  ])
 })
 
 test('ZIP: o que se escreve se lê de volta, com acento no nome e no texto', async () => {
