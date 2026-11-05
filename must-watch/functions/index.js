@@ -13,7 +13,7 @@ initializeApp()
 const db = getFirestore()
 
 const OMDB_KEY = defineSecret('OMDB_KEY') // notas do título (omdb.js) e de cada episódio (notasEpisodios.js)
-const TMDB_KEY = defineSecret('TMDB_KEY') // a mesma do app: o /find do Trakt e o addon
+const TMDB_KEY = defineSecret('TMDB_KEY') // a mesma do app: o /find do Trakt, o addon e o calendário
 
 // Trakt: conectar a conta, importar o histórico e o progresso, marcar como visto
 require('./trakt').registrar(exports, { db, REGION_OPTIONS, TMDB_KEY })
@@ -60,6 +60,8 @@ require('./pendencias').registrar(exports, { db, REGION_OPTIONS })
 require('./notasEpisodios').registrar(exports, { db, REGION_OPTIONS, OMDB_KEY })
 // o addon de catálogos para o Stremio e o Nuvio (Configurações → Conectar, plano pago)
 require('./addon').registrar(exports, { db, REGION_OPTIONS, TMDB_KEY })
+// as estreias do que a pessoa acompanha no calendário do celular (link .ics pessoal)
+require('./calendario').registrar(exports, { db, REGION_OPTIONS, TMDB_KEY })
 // "Onde assistir" com link direto, preço, dublagem e saída do catálogo (Streaming Availability)
 require('./streamingLinks').registrar(exports, { db, REGION_OPTIONS })
 // "Saindo do streaming" da Início: as saídas dos catálogos do Brasil, toda segunda

@@ -5,7 +5,8 @@
  * Abrir a aba marca os avisos como vistos (apaga a bolinha do Perfil/sininho); os que eram novos
  * continuam destacados enquanto a aba está aberta.
  * Dados do stores/avisos.js (TMDB em cache); as escolhas ficam em config.avisos (vão com a conta).
- * O cartão "Avisos no celular" liga a notificação com o app fechado (AvisosNoCelular.vue).
+ * O cartão "Avisos no celular" liga a notificação com o app fechado (AvisosNoCelular.vue); o "No seu
+ * calendário", o link .ics das estreias para o Google Agenda e o iPhone (ajustes/CalendarioAjuste.vue).
  */
 import IconeApp from '@/components/IconeApp.vue'
 import { computed } from 'vue'
@@ -14,6 +15,7 @@ import CartaoAjuste from '@/components/CartaoAjuste.vue'
 import Interruptor from '@/components/Interruptor.vue'
 import ItemAviso from '@/components/ItemAviso.vue'
 import AvisosNoCelular from '@/components/AvisosNoCelular.vue'
+import CalendarioAjuste from '@/components/ajustes/CalendarioAjuste.vue'
 import DubladoresSeguidos from '@/components/DubladoresSeguidos.vue'
 import { useAbrirAviso, useDestaqueAvisos } from '@/composables/useDestaqueAvisos'
 import { useAvisosStore } from '@/stores/avisos'
@@ -121,6 +123,7 @@ function alternarTipo(id, valor) {
       </div>
     </CartaoAjuste>
     <AvisosNoCelular />
+    <CalendarioAjuste />
   </section>
 </template>
 

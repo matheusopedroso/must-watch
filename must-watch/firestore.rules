@@ -406,6 +406,11 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // o link do calendário (functions/calendario.js): token → uid, só as funções leem e gravam
+    match /calendarioTokens/{token} {
+      allow read, write: if false;
+    }
+
     // Cache do "Onde assistir" com links (Streaming Availability): só a Cloud Function ondeAssistirLinks.
     match /streamingLinks/{titulo} {
       allow read, write: if false;

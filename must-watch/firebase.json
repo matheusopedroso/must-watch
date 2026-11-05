@@ -169,6 +169,14 @@
         }
       },
       {
+        "comment": "o calendário de estreias de cada pessoa: /calendario/{token}.ics (Configurações → Avisos). Ver functions/calendario.js",
+        "source": "/calendario/**",
+        "function": {
+          "functionId": "calendario",
+          "region": "southamerica-east1"
+        }
+      },
+      {
         "source": "**",
         "destination": "/app.html"
       }
