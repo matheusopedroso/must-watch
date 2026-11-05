@@ -9,6 +9,8 @@
  *   placeholder  o texto sem data ("Escolher data")
  *   classe-campo classes a mais no campo (ex.: "p-sx radius-sx", o campo quadrado de um formulário)
  *   comecar-pelos-anos  sem data, abre na lista de anos (data de nascimento)
+ *   discreto     sem a caixa: só o texto, que abre o calendário (o "Visto em…" do episódio);
+ *                o slot #gatilho="{ texto }" troca o que aparece no lugar do ícone e do texto
  *
  * O valor é o mesmo do input nativo: "AAAA-MM-DD" (ou '' sem data). No computador o calendário
  * abre embaixo do campo (ou em cima, se não couber); no celular, como uma folha na parte de baixo.
@@ -40,6 +42,7 @@ const props = defineProps({
   passoMinutos: { type: Number, default: 5 },
   classeCampo: { type: String, default: '' },
   comecarPelosAnos: { type: Boolean, default: false },
+  discreto: { type: Boolean, default: false },
 })
 
 const limites = computed(() => ({ min: (props.min || '').slice(0, 10), max: (props.max || '').slice(0, 10) }))
@@ -169,19 +172,21 @@ const minutoEscolhido = computed(() => {
 </script>
 
 <template>
-  <div class="campo-caixa" :class="{ compacto }">
+  <div class="campo-caixa" :class="{ compacto, discreto }">
     <button
       ref="campo"
       type="button"
       class="campo campo-gatilho campo-data d-flex align-center gap-sx"
-      :class="[classeCampo, { compacto, vazio: !texto, aberto }]"
+      :class="[classeCampo, { compacto, discreto, vazio: !texto, aberto }]"
       :aria-label="`${rotulo}: ${texto || 'sem data'}`"
       aria-haspopup="dialog"
       :aria-expanded="aberto"
       @click="aberto ? fechar() : abrir()"
     >
-      <IconeApp nome="calendario" class="campo-gatilho-icone" />
-      <span class="campo-gatilho-texto">{{ texto || placeholder }}</span>
+      <slot name="gatilho" :texto="texto">
+        <IconeApp nome="calendario" class="campo-gatilho-icone" />
+        <span class="campo-gatilho-texto">{{ texto || placeholder }}</span>
+      </slot>
     </button>
     <button v-if="limpavel && modelo" type="button" class="campo-limpar flex-center radius-full" :aria-label="`Tirar a data de ${rotulo}`" @click="limpar">
       <IconeApp nome="fechar" />

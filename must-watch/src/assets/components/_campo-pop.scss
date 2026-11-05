@@ -25,6 +25,21 @@
 .campo-gatilho-seta { width: 16px; height: 16px; flex: 0 0 auto; color: var(--muted); transition: transform 0.2s; }
 .campo-gatilho.aberto .campo-gatilho-seta { transform: rotate(180deg); }
 .campo-caixa:has(.campo-limpar) .campo-gatilho { padding-right: 48px; }
+/* discreto: sem a caixa, só o texto que abre o calendário (o "Visto em…" do episódio) */
+.campo-caixa.discreto { display: inline-flex; width: auto; }
+.campo.campo-gatilho.discreto {
+  width: auto;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--raio-sx);
+  background: none;
+  color: rgba(var(--cream-rgb), 0.55);
+  font-size: var(--texto-min);
+
+  &:hover, &.aberto { color: var(--cream); box-shadow: none; }
+  &:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+}
 .campo-limpar {
   position: absolute;
   right: 8px;
