@@ -64,7 +64,7 @@ watch(() => entradas.value.length, () => nextTick(trilho.atualizar))
       ref="trilhoRef"
       class="trilho d-grid gap-default"
       :class="{ arrastando: trilho.arrastando.value }"
-      role="list"
+      role="group"
       aria-label="Franquias e coleções do Must Watch"
       v-on="trilho.eventos"
     >

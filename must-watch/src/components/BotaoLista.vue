@@ -33,7 +33,7 @@ function clicar() {
     title="Salvar em uma lista"
     @click.stop="clicar"
   >
-    <svg class="traco" viewBox="0 0 24 24">
+    <svg aria-hidden="true" class="traco" viewBox="0 0 24 24">
       <path class="linhas" d="M4 6.5h12M4 12h12M4 17.5h7" />
       <path class="sinal" :d="ligado ? 'm14 17.5 2.2 2.2 4.3-4.4' : 'M17.5 14.5v6M14.5 17.5h6'" />
     </svg>

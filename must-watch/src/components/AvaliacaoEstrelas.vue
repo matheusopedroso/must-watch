@@ -28,29 +28,31 @@ watch(
     <Transition name="nota">
       <div v-if="aberto" class="fundo" @click.self="emit('fechar')">
         <div class="cartao">
-          <div v-if="escolherQuando" class="quando">
-            <button :class="{ ativo: quando === 'hoje' }" @click="quando = 'hoje'">
+          <div v-if="escolherQuando" class="quando" role="group" aria-label="Quando você assistiu">
+            <button type="button" :class="{ ativo: quando === 'hoje' }" :aria-pressed="quando === 'hoje'" @click="quando = 'hoje'">
               Assisti hoje
             </button>
-            <button :class="{ ativo: quando === 'antes' }" @click="quando = 'antes'">
+            <button type="button" :class="{ ativo: quando === 'antes' }" :aria-pressed="quando === 'antes'" @click="quando = 'antes'">
               Já tinha visto
             </button>
           </div>
           <p class="pergunta">Que nota você dá pra “{{ titulo }}”?</p>
-          <div class="estrelas" @mouseleave="destaque = 0">
+          <div class="estrelas" role="group" aria-label="Nota" @mouseleave="destaque = 0">
             <button
               v-for="n in 5"
               :key="n"
               class="estrela"
               :class="{ acesa: n <= (destaque || escolhida) }"
+              type="button"
               :aria-label="`${n} estrela${n > 1 ? 's' : ''}`"
+              :aria-pressed="n === escolhida"
               @mouseenter="destaque = n"
               @click="escolhida = n"
             >
-              ★
+              <span aria-hidden="true">★</span>
             </button>
           </div>
-          <p class="escolha">{{ escolhida ? `${escolhida} de 5 estrelas` : '\u00A0' }}</p>
+          <p class="escolha" aria-live="polite">{{ escolhida ? `${escolhida} de 5 estrelas` : '\u00A0' }}</p>
           <button
             class="btn-principal w-full m-b-default"
             :disabled="!escolhida"
@@ -136,7 +138,7 @@ margin-bottom: 16px;
 font-size: 32px;
   line-height: 1;
 padding: 4px;
-  color: rgba(var(--cream-rgb), 0.18);
+  color: rgba(var(--cream-rgb), 0.4); /* a estrela vazia com contraste 3:1 (WCAG 1.4.11) */
   transition: color 0.15s,
     transform 0.15s;
 }

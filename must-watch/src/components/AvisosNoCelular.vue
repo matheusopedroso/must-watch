@@ -161,7 +161,7 @@ async function testar() {
     :descricao="recado"
   >
     <template #icone>
-      <svg class="traco" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2" /><path d="M11 18h2" /></svg>
+      <svg aria-hidden="true" class="traco" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2" /><path d="M11 18h2" /></svg>
     </template>
     <template #acao>
       <button

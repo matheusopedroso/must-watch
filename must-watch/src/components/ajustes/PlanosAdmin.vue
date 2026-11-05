@@ -51,7 +51,7 @@ async function aplicar() {
     descricao="Define o plano de uma conta pelo e-mail. O plano é uma claim do Firebase Auth — não um campo que a pessoa possa escrever."
   >
     <template #icone>
-      <svg class="traco" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6l-8-3Z" /><path d="m9 12 2 2 4-4" /></svg>
+      <svg aria-hidden="true" class="traco" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6l-8-3Z" /><path d="m9 12 2 2 4-4" /></svg>
     </template>
 
     <form class="formulario d-grid gap-sx" @submit.prevent="aplicar">

@@ -56,7 +56,7 @@ onUpdated(() => nextTick(atualizar)) // itens chegaram/mudaram
     <button v-show="podeEsq" class="seta esquerda" type="button" aria-label="Anteriores" @click="rolar(-1)">
       <IconeApp nome="seta-esquerda" />
     </button>
-    <div ref="trilho" class="trilho" :aria-label="rotulo || undefined" @scroll.passive="atualizar">
+    <div ref="trilho" class="trilho" :role="rotulo ? 'group' : undefined" :aria-label="rotulo || undefined" @scroll.passive="atualizar">
       <slot />
     </div>
     <button v-show="podeDir" class="seta direita" type="button" aria-label="Próximos" @click="rolar(1)">

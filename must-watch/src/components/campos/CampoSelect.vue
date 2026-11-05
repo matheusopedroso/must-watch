@@ -128,7 +128,8 @@ function tecladoNaLista(e) {
 
     <Teleport to="body">
       <div v-if="aberto && celular" class="campo-pop-fundo" aria-hidden="true" @click="fechar()"></div>
-      <div v-if="aberto" ref="pop" class="campo-pop lista-pop" :class="{ celular }" :style="posicao">
+      <!-- fora da página (Teleport): a janelinha com o nome do campo, para o leitor de tela saber de onde é a lista -->
+      <div v-if="aberto" ref="pop" class="campo-pop lista-pop" :class="{ celular }" :style="posicao" role="dialog" :aria-label="rotulo">
         <p v-if="celular" class="lista-pop-titulo" aria-hidden="true">{{ rotulo }}</p>
         <ul
           ref="lista"

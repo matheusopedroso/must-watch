@@ -108,7 +108,7 @@ async function mandarDeNovo() {
 </script>
 
 <template>
-  <main class="juntos d-grid gap-lg p-default">
+  <div class="juntos d-grid gap-lg p-default">
     <div v-if="carregando" class="d-grid gap-default" aria-busy="true">
       <div class="esqueleto juntos-esqueleto-titulo radius-md"></div>
       <div class="esqueleto juntos-esqueleto-bloco radius-md"></div>
@@ -218,7 +218,7 @@ async function mandarDeNovo() {
         <RouterLink to="/" class="btn-secundario m-i-auto">Conhecer o Must Watch</RouterLink>
       </div>
     </section>
-  </main>
+  </div>
 </template>
 
 <style scoped>

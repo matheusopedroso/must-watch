@@ -74,14 +74,14 @@ function usarAvulso(m) {
       </span>
     </div>
 
-    <div v-if="outras.length" class="trilho-cenas d-flex gap-sx" role="list" aria-label="Outras cenas do título">
-      <button v-for="c in outras" :key="c" type="button" class="cena p-0 radius-sx" :class="{ ativa: c === atual }" role="listitem" @click="fundo = c">
+    <div v-if="outras.length" class="trilho-cenas d-flex gap-sx" role="group" aria-label="Outras cenas do título">
+      <button v-for="c in outras" :key="c" type="button" class="cena p-0 radius-sx" :class="{ ativa: c === atual }" @click="fundo = c">
         <img :src="imagem(c, 'c')" alt="" loading="lazy" />
       </button>
     </div>
 
-    <div v-if="candidatos.length" class="trilho-cenas d-flex gap-sx" role="list" aria-label="Cenas dos títulos da página">
-      <button v-for="c in candidatos" :key="c.chave" type="button" class="cena p-0 radius-sx" :class="{ ativa: c.fundo === atual }" :title="c.titulo" role="listitem" @click="fundo = c.fundo">
+    <div v-if="candidatos.length" class="trilho-cenas d-flex gap-sx" role="group" aria-label="Cenas dos títulos da página">
+      <button v-for="c in candidatos" :key="c.chave" type="button" class="cena p-0 radius-sx" :class="{ ativa: c.fundo === atual }" :title="c.titulo" @click="fundo = c.fundo">
         <img :src="imagem(c.fundo, 'c')" :alt="c.titulo" loading="lazy" />
       </button>
     </div>

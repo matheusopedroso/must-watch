@@ -53,9 +53,9 @@ defineProps({
       </div>
     </section>
 
-    <main class="conteudo">
+    <div class="conteudo">
       <FaixaTitulos id="esqueleto-pessoa-faixa" carregando />
-    </main>
+    </div>
   </div>
 </template>
 

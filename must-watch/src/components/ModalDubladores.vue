@@ -96,16 +96,14 @@ async function puxarDaWiki(d) {
         v-for="d in lista"
         :key="idDaPessoa(d) || d.nome"
         class="item clicavel"
-        role="button"
-        tabindex="0"
         @click="emit('abrir', d)"
-        @keydown.enter.prevent="emit('abrir', d)"
-        @keydown.space.prevent="emit('abrir', d)"
       >
         <FotoPessoa :foto="fotoDe(d)" :tamanho="44" />
         <div class="info">
+          <!-- o nome é o botão que abre o dublador (teclado e leitor de tela); a linha toda abre no clique.
+               A linha não é um "botão": tem os botões do estúdio e do "ouvir" dentro -->
           <span class="nome">
-            {{ d.nome }}
+            <button class="nome-abrir" type="button" @click.stop="emit('abrir', d)">{{ d.nome }}</button>
             <span v-if="pessoas.complementoDe(idDaPessoa(d))?.starTalent" class="star" title="Star talent: celebridade convidada para dublar">★ Star talent</span>
           </span>
           <span v-if="estudiosDe(d).length || d.temporadas?.length" class="estudio">
@@ -213,4 +211,7 @@ svg { width: 18px; height: 18px; stroke: var(--muted); stroke-width: 1.8; }
 .puxar.erro { border-color: rgba(var(--erro-rgb), 0.6); }
 .puxar.erro svg { stroke: var(--erro); }
 @keyframes pulsar { 50% { opacity: 0.4; } }
+/* o nome que abre o dublador: botão com o visual do texto */
+.nome-abrir { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.item.clicavel:focus-within { border-color: rgba(var(--gold-rgb), 0.46); }
 </style>

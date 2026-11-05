@@ -9,6 +9,20 @@
   outline-offset: 2px;
 }
 
+/* só para o leitor de tela: some da tela mas continua sendo lido (ex.: "883 títulos" depois do nome) */
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* o conteúdo recebe o foco ao trocar de página e pelo "Pular para o conteúdo" (tabindex -1):
+   é só o ponto de partida do próximo Tab, sem anel em volta da página inteira */
+#conteudo:focus { outline: none; }
+
 /* "Pular para o conteúdo": primeiro item do Tab, escondido até receber foco */
 .pular-conteudo {
   position: fixed;

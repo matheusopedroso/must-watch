@@ -254,7 +254,7 @@ function compartilhar() {
         </div>
       </section>
 
-      <main>
+      <div>
         <div class="conteudo">
           <!-- celular: a ficha vem aqui, antes dos títulos -->
           <CartaoFicha v-if="!telaLarga && linhas.length" class="m-b-md" :linhas="linhas" :rotulo="rotuloFicha" :com-mais="false" />
@@ -275,7 +275,7 @@ function compartilhar() {
           com-ocultos
           :min-colunas="4"
         />
-      </main>
+      </div>
     </template>
 
     <ModalCartaoCompartilhar

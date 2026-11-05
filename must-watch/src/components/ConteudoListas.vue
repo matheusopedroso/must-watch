@@ -54,10 +54,10 @@ const cartoes = computed(() => [
   <div class="grade">
     <RouterLink v-for="c in cartoes" :key="c.id" :to="`/listas/${c.id}`" class="cartao">
       <CapaLista :itens="c.itens" :capa="c.capa" :quero-ver="c.queroVer" />
-      <h3>
+      <h2>
         {{ c.nome }}
         <span v-if="c.queroVer" class="pino">❤</span>
-      </h3>
+      </h2>
       <p>{{ plural(c.itens.length, 'título', 'títulos') }}<span v-if="c.publica" class="publica"> · pública</span></p>
     </RouterLink>
 
@@ -122,7 +122,7 @@ padding: 8px 16px;
 .cartao:hover :deep(.capa) {
   transform: translateY(-3px);
 }
-h3 {
+h2 {
   font-family: var(--display);
   font-weight: 700;
 font-size: 16px;

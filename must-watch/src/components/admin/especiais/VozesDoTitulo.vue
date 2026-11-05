@@ -63,14 +63,13 @@ async function buscarTitulos(texto) {
 
 <template>
   <div class="d-grid gap-sx">
-    <div v-if="titulosDaPagina.length" class="d-flex flex-wrap gap-sx" role="list" aria-label="Títulos desta página">
+    <div v-if="titulosDaPagina.length" class="d-flex flex-wrap gap-sx" role="group" aria-label="Títulos desta página">
       <button
         v-for="t in titulosDaPagina"
         :key="t.chave"
         type="button"
         class="chip"
         :class="{ ativo: titulo?.chave === t.chave }"
-        role="listitem"
         @click="abrir(t)"
       >{{ t.titulo }}</button>
     </div>

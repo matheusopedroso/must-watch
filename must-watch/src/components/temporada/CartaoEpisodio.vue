@@ -26,14 +26,9 @@ const emit = defineEmits(['abrir', 'alternar', 'reagir', 'revelar'])
 </script>
 
 <template>
-  <article
-    class="episodio-item lista-longa-item"
-    role="button"
-    tabindex="0"
-    @click="emit('abrir')"
-    @keydown.enter.prevent="emit('abrir')"
-    @keydown.space.prevent="emit('abrir')"
-  >
+  <!-- o cartão inteiro abre o episódio no clique; no teclado e no leitor de tela, o botão do nome
+       (o cartão não é mais um "botão" com outros botões dentro: o Visto e o Mostrar sinopse) -->
+  <article class="episodio-item lista-longa-item" @click="emit('abrir')">
     <div class="episodio-capa" :class="{ 'spoiler-capa': protegido && episodio.imagem }">
       <!-- escondida: a de 92 px (~2 KB), borrada; a nítida só baixa se revelar -->
       <template v-if="protegido && episodio.imagem">
@@ -57,7 +52,7 @@ const emit = defineEmits(['abrir', 'alternar', 'reagir', 'revelar'])
     <div class="episodio-corpo">
       <span class="episodio-meta">EP. {{ episodio.numero }}</span>
       <div class="episodio-titulo">
-        <h3>{{ episodio.nome }}</h3>
+        <h3><button class="episodio-abrir" type="button" @click.stop="emit('abrir')">{{ episodio.nome }}</button></h3>
       </div>
       <!-- data, duração e nota numa linha só, alinhadas pelo centro (a ★ de texto descia) -->
       <div v-if="episodio.data || episodio.duracao || episodio.nota" class="episodio-info d-flex flex-wrap align-center txt-color-muted">
@@ -110,7 +105,7 @@ const emit = defineEmits(['abrir', 'alternar', 'reagir', 'revelar'])
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 }
-.episodio-item:hover, .episodio-item:focus-visible {
+.episodio-item:hover, .episodio-item:focus-within {
   background: rgba(var(--cream-rgb), 0.055);
   border-color: rgba(var(--cream-rgb), 0.16);
   transform: translateY(-1px);
@@ -184,6 +179,8 @@ const emit = defineEmits(['abrir', 'alternar', 'reagir', 'revelar'])
 }
 .episodio-titulo { margin: 8px 0; }
 .episodio-titulo h3 { margin: 0; min-width: 0; }
+/* o nome é o botão que abre o episódio (teclado e leitor de tela), com o visual do título */
+.episodio-abrir { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .episodio-item { position: relative; }
 .episodio-olho {
   position: absolute;

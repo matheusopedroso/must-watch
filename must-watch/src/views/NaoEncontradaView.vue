@@ -9,12 +9,12 @@ import EstadoVazio from '@/components/EstadoVazio.vue'
 </script>
 
 <template>
-  <main class="d-grid p-i-default">
+  <div class="d-grid p-i-default">
     <EstadoVazio emoji="🎬" titulo="Página não encontrada" texto="O link pode estar incompleto ou a página saiu do ar.">
       <div class="d-flex flex-wrap justify-center gap-sx">
         <RouterLink to="/" class="btn-principal pequeno">Ir para o início</RouterLink>
         <RouterLink to="/dubladores" class="btn-secundario pequeno">Ver os dubladores</RouterLink>
       </div>
     </EstadoVazio>
-  </main>
+  </div>
 </template>

@@ -54,7 +54,7 @@ const ICONES = {
       <h3 class="servico d-flex align-center gap-sx m-0">
         <img v-if="linha.logo" loading="lazy" :src="imagem(linha.logo, 'p')" alt="" class="servico-logo" />
         <span v-else class="servico-logo servico-icone" aria-hidden="true">
-          <svg class="traco" viewBox="0 0 24 24"><path v-for="d in ICONES[linha.icone || 'loja']" :key="d" :d="d" /></svg>
+          <svg aria-hidden="true" class="traco" viewBox="0 0 24 24"><path v-for="d in ICONES[linha.icone || 'loja']" :key="d" :d="d" /></svg>
         </span>
         {{ linha.nome }}
         <small>{{ linha.itens.length }}</small>

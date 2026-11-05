@@ -2,7 +2,7 @@
 /*
  * Ação discreta: ícone redondo + rótulo embaixo (topo das páginas de título,
  * temporada, episódio). Vira link (<a>) quando recebe `href`.
- *   <AcaoIcone rotulo="Assistido" :ativa="visto" @click="..."><svg .../></AcaoIcone>
+ *   <AcaoIcone rotulo="Assistido" :ativa="visto" @click="..."><svg aria-hidden="true" .../></AcaoIcone>
  */
 import { computed } from 'vue'
 import { usePulo, vibrar } from '@/composables/useFeedback'

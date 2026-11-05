@@ -320,7 +320,7 @@ const montarCartao = useJaAbriu(cartaoAberto)
         </div>
       </section>
 
-      <main class="conteudo">
+      <div class="conteudo">
         <!-- voltando à série depois de um tempo: os últimos que você viu e quem é quem -->
         <OndeParei class="m-b-md" :serie-id="serieId" :serie-chave="serieChave" :alvo="{ temporada, episodio: numero }" />
         <Abas v-model="aba" :abas="ABAS" variante="capsula" rotulo="Seções do episódio" />
@@ -380,7 +380,7 @@ const montarCartao = useJaAbriu(cartaoAberto)
           <BotaoCarregarMais v-if="podeCarregarMais" :restantes="quantidadeRestante" @carregar="carregarMais" />
         </section>
 
-      </main>
+      </div>
     </template>
 
     <div v-else class="carregando">

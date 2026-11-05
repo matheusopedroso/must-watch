@@ -369,7 +369,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
         </div>
       </section>
 
-      <main class="conteudo">
+      <div class="conteudo">
         <div v-if="carregando" class="carregando">
           <div class="esqueleto linha" style="width: 90%"></div>
           <div class="esqueleto linha" style="width: 75%"></div>
@@ -428,7 +428,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
           />
 
         </template>
-      </main>
+      </div>
     </template>
   </div>
 

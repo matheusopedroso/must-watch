@@ -122,7 +122,7 @@ watch(versao, () => { if (salva.value) rascunho.value = copiar(matrizAtual()) })
     descricao="Liga e desliga cada recurso por plano, e define os limites. Vale para todo mundo na próxima vez que o aparelho ler a matriz (1 leitura por dia)."
   >
     <template #icone>
-      <svg class="traco" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 10h18M9 10v10" /></svg>
+      <svg aria-hidden="true" class="traco" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 10h18M9 10v10" /></svg>
     </template>
 
     <div class="rolagem">

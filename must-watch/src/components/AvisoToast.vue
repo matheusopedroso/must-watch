@@ -1,5 +1,9 @@
 <script setup>
-/* Aviso (toast): ícone opcional, texto e "Desfazer" quando a ação permite (ver ui.avisar). */
+/*
+ * Aviso (toast): ícone opcional, texto e "Desfazer" quando a ação permite (ver ui.avisar).
+ * Leitor de tela: o texto vai para uma região "status" que fica sempre na página (uma região que
+ * nasce junto com o texto não é anunciada em vários leitores). Mouse em cima ou foco: não some.
+ */
 import { useUiStore } from '@/stores/ui'
 const ui = useUiStore()
 
@@ -13,12 +17,21 @@ const ICONES = {
 
 <template>
   <Teleport to="body">
+    <div class="so-leitor" role="status" aria-live="polite" aria-atomic="true">{{ ui.avisoVisivel ? ui.aviso : '' }}</div>
     <Transition name="aviso">
-      <div v-if="ui.avisoVisivel" class="aviso" :class="{ 'com-acao': ui.avisoDesfazer }" role="status">
+      <div
+        v-if="ui.avisoVisivel"
+        class="aviso"
+        :class="{ 'com-acao': ui.avisoDesfazer }"
+        @mouseenter="ui.segurarAviso()"
+        @mouseleave="ui.soltarAviso()"
+        @focusin="ui.segurarAviso()"
+        @focusout="ui.soltarAviso()"
+      >
         <svg v-if="ICONES[ui.avisoIcone]" class="aviso-icone traco" viewBox="0 0 24 24" aria-hidden="true">
           <path v-for="d in ICONES[ui.avisoIcone]" :key="d" :d="d" />
         </svg>
-        <span>{{ ui.aviso }}</span>
+        <span aria-hidden="true">{{ ui.aviso }}</span>
         <button v-if="ui.avisoDesfazer" class="aviso-desfazer" type="button" @click="ui.desfazerAviso()">Desfazer</button>
       </div>
     </Transition>

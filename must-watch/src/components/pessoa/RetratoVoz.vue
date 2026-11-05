@@ -38,21 +38,23 @@ const textoSelo = computed(() => props.selo ?? (props.total ? plural(props.total
     class="retrato-voz d-grid gap-sx p-0"
     type="button"
     :aria-busy="carregando || undefined"
-    :aria-label="[emMemoria ? `${nome} (em memória)` : nome, resumo, textoSelo].filter(Boolean).join(': ')"
+    :aria-label="soImagem ? [emMemoria ? `${nome} (em memória)` : nome, resumo, textoSelo].filter(Boolean).join(': ') : undefined"
   >
     <span class="foto radius-default" :class="[formato, { 'em-memoria': emMemoria }]">
       <img referrerpolicy="no-referrer" v-if="fotoOk(foto)" :class="{ borrado }" :src="imagem(foto, 'c')" alt="" loading="lazy" @error="marcarFotoQuebrada(foto)" />
       <IconeApp v-else-if="formato === 'poster'" nome="tela" />
       <!-- sem foto: as iniciais e a onda da voz (AvatarVoz.vue), no lugar da silhueta -->
       <AvatarVoz v-else :nome="nome" />
-      <span v-if="textoSelo" class="vezes radius-pilula">{{ textoSelo }}</span>
+      <!-- o selo fica em cima da foto, mas o leitor de tela o lê depois do nome (o .so-leitor lá embaixo) -->
+      <span v-if="textoSelo" class="vezes radius-pilula" aria-hidden="true">{{ textoSelo }}</span>
       <!-- algo a mais por cima da imagem (ex.: o "D" do admin, o olho do conteúdo adulto) -->
       <slot name="sobre" />
       <span v-if="carregando" class="carregando-foto position-absolute d-grid" aria-hidden="true"><span class="giro" /></span>
     </span>
     <template v-if="!soImagem">
-      <strong class="nome">{{ nome }}</strong>
+      <strong class="nome">{{ nome }}<span v-if="emMemoria" class="so-leitor"> (em memória)</span></strong>
       <small v-if="resumo" class="resumo">{{ resumo }}</small>
+      <span v-if="textoSelo" class="so-leitor">, {{ textoSelo }}</span>
     </template>
   </button>
 </template>

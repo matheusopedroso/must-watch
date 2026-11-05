@@ -114,11 +114,11 @@ const aparencia = (id) => ({ ...(APARENCIA_PLANO[id] || APARENCIA_PLANO.gratis),
             :class="{ fora: !r.incluso, novo: r.novo, focado: r.id === destacado }"
           >
             <span class="marca flex-center radius-full" aria-hidden="true">
-              <svg class="traco" v-if="r.incluso" viewBox="0 0 24 24"><path d="m5 13 4 4 10-10" /></svg>
+              <svg aria-hidden="true" class="traco" v-if="r.incluso" viewBox="0 0 24 24"><path d="m5 13 4 4 10-10" /></svg>
               <IconeApp v-else nome="fechar" />
             </span>
             <span class="rotulo">{{ r.nome }}</span>
-            <span class="sr-so">{{ r.incluso ? 'incluído' : 'não incluído' }}</span>
+            <span class="so-leitor">{{ r.incluso ? 'incluído' : 'não incluído' }}</span>
           </li>
         </ul>
 
@@ -217,14 +217,13 @@ const aparencia = (id) => ({ ...(APARENCIA_PLANO[id] || APARENCIA_PLANO.gratis),
 .cabeca + .recursos { padding-top: 16px; border-top: 1px solid rgba(var(--cream-rgb), 0.08); }
 .recursos { list-style: none; }
 .recurso { font-size: 14px; line-height: 1.4; }
-.recurso.fora { color: rgba(var(--cream-rgb), 0.38); }
+.recurso.fora { color: rgba(var(--cream-rgb), 0.55); }
 .recurso.novo .rotulo { color: rgb(var(--cor-plano)); font-weight: 700; }
 .recurso.focado .rotulo { text-decoration: underline; text-underline-offset: 4px; }
 .marca { flex: 0 0 auto; width: 24px; height: 24px; }
 .marca svg { width: 14px; height: 14px; stroke-width: 2.6; }
 .recurso:not(.fora) .marca { background: rgba(var(--cor-plano), 0.16); color: rgb(var(--cor-plano)); }
 .recurso.fora .marca { opacity: 0.5; }
-.sr-so { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .limites { padding: 16px; border-radius: var(--raio); background: rgba(var(--cream-rgb), 0.04); }
 .limite dt { color: var(--muted); font-size: 12px; min-width: 0; }

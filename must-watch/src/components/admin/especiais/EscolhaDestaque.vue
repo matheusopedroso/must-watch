@@ -65,8 +65,8 @@ async function buscarTitulos(texto) {
     </template>
 
     <template v-else>
-      <div v-if="candidatos.length" class="trilho d-flex gap-sx" role="list" aria-label="Títulos da página">
-        <button v-for="t in candidatos" :key="t.chave" type="button" class="candidato p-0 radius-sx" role="listitem" :title="`${t.titulo}${t.ano ? ` (${t.ano})` : ''}`" @click="escolher(t)">
+      <div v-if="candidatos.length" class="trilho d-flex gap-sx" role="group" aria-label="Títulos da página">
+        <button v-for="t in candidatos" :key="t.chave" type="button" class="candidato p-0 radius-sx" :title="`${t.titulo}${t.ano ? ` (${t.ano})` : ''}`" @click="escolher(t)">
           <img :src="imagem(t.poster, 'c')" :alt="t.titulo" loading="lazy" />
         </button>
       </div>

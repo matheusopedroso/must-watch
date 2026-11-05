@@ -21,7 +21,8 @@ const emit = defineEmits(['ir-para', 'abrir', 'alternar', 'reagir', 'revelar'])
 </script>
 
 <template>
-  <section>
+  <section aria-labelledby="titulo-episodios">
+    <h2 id="titulo-episodios" class="so-leitor">Episódios</h2>
     <!-- já começou a temporada: um toque leva ao próximo que não viu (a lista no celular é longa) -->
     <button v-if="!carregando && proximo" class="pilula destaque ir-proximo m-b-default" type="button" @click="emit('ir-para', proximo)">
       Ir para o E{{ proximo }}, o próximo que você não viu

@@ -8,7 +8,7 @@
 .estrelas { display: inline-flex; align-items: center; gap: 2px; line-height: 1; }
 .estrela { position: relative; display: inline-block; width: 1em; height: 1em; flex: 0 0 auto; }
 .estrela svg { display: block; width: 1em; height: 1em; fill: currentColor; stroke: none; }
-.estrela-fundo { color: rgba(var(--cream-rgb), 0.18); }
+.estrela-fundo { color: rgba(var(--cream-rgb), 0.4); } /* a estrela vazia com contraste 3:1 (WCAG 1.4.11) */
 .estrela-cheio { position: absolute; inset: 0; width: 0; overflow: hidden; color: var(--gold); }
 .estrela.meia .estrela-cheio { width: 50%; }
 .estrela.cheia .estrela-cheio { width: 100%; }

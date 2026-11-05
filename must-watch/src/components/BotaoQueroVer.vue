@@ -33,7 +33,7 @@ async function clicar() {
     :title="ligado ? 'Tirar de Quero ver' : 'Quero ver'"
     @click.stop="clicar"
   >
-    <svg class="marcador traco" viewBox="0 0 24 24">
+    <svg aria-hidden="true" class="marcador traco" viewBox="0 0 24 24">
       <path d="M6 3.5h12v17l-6-4-6 4z" />
     </svg>
     <!-- estouro ao marcar: 8 faíscas saindo do centro do marcador (só ao ligar) -->

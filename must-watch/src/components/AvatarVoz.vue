@@ -26,7 +26,7 @@ const onda = computed(() => (props.redondo ? [] : ondaDaVoz(props.nome, BARRAS))
 <template>
   <span class="avatar-voz" :class="{ redondo }" :style="estilo" aria-hidden="true">
     <span class="iniciais">{{ iniciais }}</span>
-    <svg v-if="onda.length" class="onda" :viewBox="`0 0 ${BARRAS * 4} 40`" preserveAspectRatio="none">
+    <svg aria-hidden="true" v-if="onda.length" class="onda" :viewBox="`0 0 ${BARRAS * 4} 40`" preserveAspectRatio="none">
       <rect v-for="(a, i) in onda" :key="i" :x="i * 4 + 1" :y="20 - a * 20" width="2" :height="a * 40" rx="1" />
     </svg>
   </span>

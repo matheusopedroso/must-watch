@@ -26,7 +26,7 @@
  */
 import IconeApp from '@/components/IconeApp.vue'
 import AmbienteCena from '@/components/AmbienteCena.vue'
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { imagem, imagemFundo, srcsetBanner, srcsetFundo, srcsetPosterBanner } from '@/services/tmdb/imagens'
 import { CATALOGO_GENEROS } from '@/stores/config'
 import { useHistoricoStore } from '@/stores/historico'
@@ -45,6 +45,7 @@ import { usePassarSozinho } from '@/composables/usePassarSozinho'
 import { useGestoSlides } from '@/composables/useGestoSlides'
 import { INTERVALO_SUGESTOES } from '@/utils/aparencia'
 import { useRotuloDublagem } from '@/composables/useRedublagens'
+import SeloClassificacao from '@/components/SeloClassificacao.vue'
 
 const props = defineProps({
   midias: { type: Array, default: () => [] },
@@ -153,6 +154,17 @@ watch(chavesDe, (agora, antes) => {
 function aoTeclar(e) {
   if (e.key === 'ArrowRight') { e.preventDefault(); proximo() }
   else if (e.key === 'ArrowLeft') { e.preventDefault(); anterior() }
+}
+
+/* setas, Home e End nas bolinhas: trocam o slide e o foco vai junto (a aba nova) */
+const bolinhasRef = ref(null)
+function teclaNasBolinhas(e) {
+  const destinos = { ArrowRight: posicao.value + 1, ArrowLeft: posicao.value - 1, Home: 0, End: n.value - 1 }
+  if (!(e.key in destinos)) return
+  e.preventDefault()
+  e.stopPropagation()
+  irPara(destinos[e.key])
+  nextTick(() => bolinhasRef.value?.querySelectorAll('[role="tab"]')?.[posicao.value]?.focus())
 }
 
 const gesto = useGestoSlides({
@@ -331,7 +343,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
             <template v-else>{{ m.titulo }}</template>
           </strong>
           <span class="info d-flex align-center gap-sx flex-wrap">
-            <span v-if="classificacaoDe(m)" class="classif" :class="`c-${classificacaoDe(m)}`">{{ classificacaoDe(m) }}</span>
+            <SeloClassificacao v-if="classificacaoDe(m)" :codigo="classificacaoDe(m)" />
             {{ infoDe(m) }}
             <!-- "Dublado" (foco na dublagem) ou "2 dublagens" (para todos): o mesmo selo dos cartões -->
             <span v-if="dublagemDe(m)" class="dublagem d-inline-flex align-center gap-sx radius-pilula"><IconeApp nome="microfone" />{{ dublagemDe(m) }}</span>
@@ -354,7 +366,8 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 
     <!-- embaixo do banner; na tela cheia, dentro da cena, embaixo à direita -->
     <div v-if="n > 1 || telaCheia" class="controles d-flex align-center gap-default" :class="{ 'justify-center m-t-sx': !telaCheia }">
-    <div v-if="n > 1" class="bolinhas d-flex align-center gap-sx" role="tablist" aria-label="Sugestões">
+    <!-- abas no padrão do teclado: só a atual entra no Tab; as setas andam entre elas (e trocam o slide) -->
+    <div v-if="n > 1" ref="bolinhasRef" class="bolinhas d-flex align-center gap-sx" role="tablist" aria-label="Sugestões" @keydown="teclaNasBolinhas">
       <button
         v-for="(m, i) in midias"
         :key="m.chave"
@@ -362,6 +375,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
         :class="{ ativa: i === posicao }"
         type="button"
         role="tab"
+        :tabindex="i === posicao ? 0 : -1"
         :aria-selected="i === posicao"
         :aria-label="m.titulo"
         @click="irPara(i)"
@@ -485,21 +499,6 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
   font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
 }
 .dublagem svg { width: 14px; height: 14px; }
-.classif {
-  display: inline-grid;
-  place-items: center;
-  min-width: 24px;
-  height: 24px;
-  padding: 0 4px;
-  border-radius: var(--raio-sx);
-  background: rgba(var(--cream-rgb), 0.16);
-  font-size: 12px;
-  font-weight: 800;
-}
-.classif.c-L { background: #2e7d4f; }
-.classif.c-10, .classif.c-12 { background: #2f6fb0; }
-.classif.c-14, .classif.c-16 { background: #c2731f; }
-.classif.c-18 { background: #a33636; }
 .sinopse {
   margin: 0;
   color: var(--muted);
@@ -512,17 +511,20 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 }
 .onde-logo { width: 32px; height: 32px; object-fit: cover; }
 
+/* a barrinha tem 4 px, mas o toque vale 24 px de altura (o padding sem fundo: background-clip) */
 .bolinha {
   width: 24px;
-  height: 4px;
+  height: 24px;
   border: 0;
-  padding: 0;
+  padding: 10px 0;
   background: rgba(var(--cream-rgb), 0.22);
+  background-clip: content-box;
   cursor: pointer;
   transition: background 0.18s, width 0.18s;
 }
-.bolinha:hover { background: rgba(var(--cream-rgb), 0.4); }
-.bolinha.ativa { width: 40px; background: var(--gold); }
+/* background-color (não o atalho background, que voltaria o clip para a caixa toda) */
+.bolinha:hover { background-color: rgba(var(--cream-rgb), 0.4); }
+.bolinha.ativa { width: 40px; background-color: var(--gold); }
 
 /* ─── tela cheia: o banner do topo da Início ─────────────────────────────── */
 /* de ponta a ponta da tela (o body corta o que passa: overflow-x: clip); texto e controles

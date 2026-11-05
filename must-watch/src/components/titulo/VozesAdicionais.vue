@@ -81,9 +81,9 @@ async function tirar(v) {
       @editar-dubladores="vinculando = v"
     >
       <template v-if="ehAdmin" #extra>
-        <span class="pessoa-extra" role="button" :aria-disabled="Boolean(tirando)" @click.stop="tirar(v)">
+        <button class="pessoa-extra" type="button" :disabled="Boolean(tirando)" @click.stop="tirar(v)">
           {{ tirando === v.pessoa ? 'Tirando…' : 'Tirar' }}
-        </span>
+        </button>
       </template>
     </CartaoPessoa>
     <ModalVincularVoz v-if="vinculando" :voz="vinculando" :midia="obra" @fechar="vinculando = null" />

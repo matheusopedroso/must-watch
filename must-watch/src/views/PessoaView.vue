@@ -325,7 +325,7 @@ function aoEnviarRemocao() {
         </div>
       </section>
 
-      <main class="conteudo">
+      <div class="conteudo">
         <div ref="ancoraSecoes" class="ancora-abas" aria-hidden="true"></div>
         <!-- tudo numa rolagem só: faixas com limite e "Ver tudo (N)" para a lista completa -->
         <ConteudoPessoa
@@ -351,7 +351,7 @@ function aoEnviarRemocao() {
           @acao="acaoDaFicha"
         />
         <CreditoDublagem v-if="ehDublador" />
-      </main>
+      </div>
       <ModalAcoes
         :aberto="menuAdmin"
         :titulo="pessoa.nome"

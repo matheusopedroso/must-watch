@@ -1,0 +1,27 @@
+/*
+ * O selo da classificação indicativa (components/SeloClassificacao.vue), nas cores oficiais do
+ * Brasil (L verde · 10 azul · 12 amarelo · 14 laranja · 16 vermelho · 18 preto), em tons que
+ * passam no contraste mínimo (WCAG AA, 4,5:1): o amarelo e o laranja com o texto escuro.
+ * Importado pelo componente. No topo das páginas (hero-banner) o selo é só o contorno.
+ */
+.classif {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: var(--raio-sx);
+  background: #555;
+  color: #fff;
+  font-family: var(--ui);
+  font-size: var(--texto-min);
+  font-weight: 800;
+  line-height: 1;
+}
+.classif.c-L { background: #08803a; }
+.classif.c-10 { background: #0b6aa6; }
+.classif.c-12 { background: #e8b900; color: #1a1300; }
+.classif.c-14 { background: #e66c19; color: #1a1300; }
+.classif.c-16 { background: #d3171d; }
+.classif.c-18 { background: #111; }

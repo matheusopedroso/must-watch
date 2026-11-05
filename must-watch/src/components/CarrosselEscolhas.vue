@@ -26,6 +26,7 @@ import { usePassarSozinho } from '@/composables/usePassarSozinho'
 import { useArrastarSlides } from '@/composables/useArrastarSlides'
 import { alvoDoArrasto } from '@/utils/arrasto'
 import { INTERVALO_SUGESTOES } from '@/utils/aparencia'
+import SeloClassificacao from '@/components/SeloClassificacao.vue'
 
 
 const props = defineProps({
@@ -323,9 +324,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
         :key="`espiao-${midias[j].chave}`"
         class="cartao espiao"
         :style="{ '--espioes': espioes.length }"
-        role="button"
-        tabindex="-1"
-        :aria-label="`Voltar para ${midias[j].titulo}`"
+        aria-hidden="true"
         @click="voltarPara(espioes.length - e)"
       >
         <img v-if="midias[j].poster" class="poster img-cobrir" :src="imagem(posterDe(midias[j]), 'g')" :srcset="srcsetPoster(posterDe(midias[j]))" sizes="(max-width: 560px) 72vw, 320px" alt="" />
@@ -336,7 +335,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
             <span v-if="novidade(midias[j])" class="selo">Novidade</span>
             <strong class="titulo">{{ midias[j].titulo }}</strong>
             <span class="info">
-              <span v-if="classificacaoDe(midias[j])" class="classif" :class="`c-${classificacaoDe(midias[j])}`">{{ classificacaoDe(midias[j]) }}</span>
+              <SeloClassificacao v-if="classificacaoDe(midias[j])" :codigo="classificacaoDe(midias[j])" />
               {{ infoDe(midias[j]) }}
               <span v-if="dublagemDe(midias[j])" class="dublagem d-inline-flex align-center gap-sx"><IconeApp nome="microfone" />{{ dublagemDe(midias[j]) }}</span>
             </span>
@@ -350,13 +349,17 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
         class="cartao"
         :class="{ ativo: k === posicao, trocando: m.chave === trocando }"
         :aria-busy="m.chave === trocando"
-        role="button"
-        tabindex="0"
-        :aria-label="`${m.titulo}${detalhe(m) ? `, ${detalhe(m)}` : ''}`"
-
         @click="aoClicarCartao($event, k, m)"
-        @keydown.enter.prevent="ui.abrirDetalhes(m)"
       >
+        <!-- teclado e leitor de tela: o botão que abre o título (o cartão não é um "botão" com os
+             botões Quero ver e Já vi dentro). Com o foco, o cartão vem para o centro -->
+        <button
+          class="cartao-abrir so-leitor"
+          type="button"
+          :aria-label="`${m.titulo}${detalhe(m) ? `, ${detalhe(m)}` : ''}`"
+          @click.stop="ui.abrirDetalhes(m)"
+          @focus="k !== posicao && irPara(k)"
+        />
         <img v-if="m.poster" class="poster img-cobrir" :src="imagem(posterDe(m), 'g')" :srcset="srcsetPoster(posterDe(m))" sizes="(max-width: 560px) 72vw, 320px" :alt="`Pôster de ${m.titulo}`" :loading="k < 2 ? 'eager' : 'lazy'" />
         <div v-else class="poster vazio img-cobrir">{{ m.titulo }}</div>
 
@@ -385,7 +388,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
           <span v-if="novidade(m)" class="selo">Novidade</span>
           <strong class="titulo">{{ m.titulo }}</strong>
           <span class="info">
-            <span v-if="classificacaoDe(m)" class="classif" :class="`c-${classificacaoDe(m)}`">{{ classificacaoDe(m) }}</span>
+            <SeloClassificacao v-if="classificacaoDe(m)" :codigo="classificacaoDe(m)" />
             {{ infoDe(m) }}
             <!-- "Dublado" (foco na dublagem) ou "2 dublagens" (para todos): o mesmo selo dos cartões -->
             <span v-if="dublagemDe(m)" class="dublagem d-inline-flex align-center gap-sx"><IconeApp nome="microfone" />{{ dublagemDe(m) }}</span>
@@ -471,7 +474,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 .onde small { color: rgba(var(--cream-rgb), 0.8); font-family: var(--ui); font-size: var(--texto-min); font-weight: 700; }
 .rodape-solto { position: absolute; left: 50%; bottom: 16px; z-index: 2; justify-items: center; transform: translateX(-50%); pointer-events: none; }
 .onde-solta { border-radius: var(--raio-pilula); background: rgba(var(--veu-rgb), 0.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-.cartao:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.cartao:has(.cartao-abrir:focus-visible) { outline: 2px solid var(--gold); outline-offset: 3px; }
 .poster { width: 100%; height: 100%; object-fit: cover; display: block; }
 .poster.vazio { display: grid; place-items: center; padding: 24px; color: var(--muted); text-align: center; }
 .canto-sup { position: absolute; top: 12px; left: 12px; z-index: 2; }
@@ -490,17 +493,6 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
   text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
 }
 .info { display: inline-flex; align-items: center; gap: 8px; color: rgba(var(--cream-rgb), 0.9); font-family: var(--ui); font-size: 13px; font-weight: 600; }
-/* selo da classificação indicativa nas cores oficiais (L verde … 18 preto) */
-.classif {
-  min-width: 22px; padding: 4px 4px; border-radius: var(--raio-sx); color: #fff; font-size: var(--texto-min); font-weight: 800; text-align: center;
-  background: #555; border: 1px solid rgba(255, 255, 255, 0.25);
-}
-.classif.c-L { background: #0a9e48; }
-.classif.c-10 { background: #0f7dc2; }
-.classif.c-12 { background: #e8b900; color: #1a1300; }
-.classif.c-14 { background: #e66c19; }
-.classif.c-16 { background: #d3171d; }
-.classif.c-18 { background: #111; }
 .dublagem {
   padding: 4px 8px; border-radius: var(--raio-pilula); border: 1px solid rgba(var(--gold-rgb), 0.55); background: rgba(var(--ink-rgb), 0.55);
   color: var(--gold); font-family: var(--ui); font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;

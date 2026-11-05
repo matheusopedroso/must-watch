@@ -86,7 +86,7 @@ watchEffect(() => {
         <Abas v-if="categorias.length > 1" v-model="aba" :abas="categorias" rotulo="Categorias de trabalho" esquerda />
       </header>
 
-      <main v-if="pessoa" class="conteudo">
+      <div v-if="pessoa" class="conteudo">
         <AbaVozes
           v-if="atual === 'dubladores'"
           :key="`vozes-${id}`"
@@ -140,7 +140,7 @@ watchEffect(() => {
         />
 
         <CreditoDublagem v-if="['dubladores', 'dublados', 'titulos'].includes(atual)" />
-      </main>
+      </div>
 
       <div v-else class="conteudo d-grid gap-sx" aria-busy="true">
         <div v-for="n in 6" :key="n" class="esqueleto linha-esq" />

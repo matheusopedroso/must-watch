@@ -6,6 +6,10 @@
  *     redondo com a quantidade no canto (as informações ficam juntas e ele já chama atenção)
  *   - microfone: editar os dubladores (admin) ou sugerir dublador/estúdio (usuário com acesso)
  * O slot "extra" fica ao lado do nome (ex.: "73 episódios" nas séries).
+ *
+ * Acessibilidade: o cartão inteiro abre a pessoa no clique, mas não é um <button> (os botões de
+ * dublagem ficariam dentro dele, fora do alcance do teclado). No teclado e no leitor de tela, quem
+ * abre é o botão do nome; os outros são botões de verdade, cada um com o seu nome.
  */
 import IconeApp from '@/components/IconeApp.vue'
 import FotoPessoa from '@/components/FotoPessoa.vue'
@@ -25,33 +29,33 @@ const tituloVer = () => (props.dubladores.length === 1
 </script>
 
 <template>
-  <button class="pessoa lista-longa-item" style="--altura-estimada: 76px" type="button" @click="emit('abrir', pessoa)">
+  <div class="pessoa lista-longa-item" style="--altura-estimada: 76px" @click="emit('abrir', pessoa)">
     <FotoPessoa :foto="pessoa.foto" :alt="pessoa.nome" />
 
     <div class="pessoa-info">
       <div class="pessoa-titulo">
-        <span class="nome">{{ pessoa.nomeLatino || pessoa.nome }}<small v-if="pessoa.nomeLatino" class="nome-original txt-color-muted">{{ pessoa.nome }}</small></span>
+        <button class="nome pessoa-abrir" type="button" @click.stop="emit('abrir', pessoa)">{{ pessoa.nomeLatino || pessoa.nome }}<small v-if="pessoa.nomeLatino" class="nome-original txt-color-muted">{{ pessoa.nome }}</small></button>
         <slot name="extra" />
       </div>
       <span v-if="pessoa.personagem" class="personagem">{{ pessoa.personagem }}</span>
     </div>
 
-    <span
+    <button
       v-if="dubladores.length"
       class="acao-ver"
-      role="button"
+      type="button"
       :title="tituloVer()"
       :aria-label="tituloVer()"
       @click.stop="emit('ver-dubladores', pessoa)"
     >
       <svg class="traco" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2" /></svg>
       <span class="rotulo">{{ dubladores.length === 1 ? 'Dublador' : 'Dubladores' }}</span>
-      <span v-if="dubladores.length > 1" class="acao-qtd">{{ dubladores.length }}</span>
-    </span>
-    <span
+      <span v-if="dubladores.length > 1" class="acao-qtd" aria-hidden="true">{{ dubladores.length }}</span>
+    </button>
+    <button
       v-if="!podeEditar && podeSugerir && pessoa.id"
       class="acao-dublagem"
-      role="button"
+      type="button"
       title="Sugerir dublador ou estúdio"
       aria-label="Sugerir dublador ou estúdio"
       @click.stop="emit('sugerir', pessoa)"
@@ -61,20 +65,20 @@ const tituloVer = () => (props.dubladores.length === 1
         <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
         <path d="M18 2v4M16 4h4" />
       </svg>
-    </span>
-    <span
+    </button>
+    <button
       v-if="podeEditar && pessoa.id"
       class="acao-dublagem"
-      role="button"
+      type="button"
       :title="rotuloEditar || (dubladores.length ? 'Editar dubladores' : 'Adicionar dublador')"
       :aria-label="rotuloEditar || (dubladores.length ? 'Editar dubladores' : 'Adicionar dublador')"
       @click.stop="emit('editar-dubladores', pessoa)"
     >
       <IconeApp nome="microfone" />
-    </span>
+    </button>
 
     <IconeApp nome="seta-direita" class="pessoa-seta" />
-  </button>
+  </div>
 </template>
 
 <style scoped>
@@ -84,16 +88,20 @@ const tituloVer = () => (props.dubladores.length === 1
   border-radius: var(--raio); background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.06);
   font: inherit; color: inherit; text-align: left; cursor: pointer;
 }
-.pessoa:hover, .pessoa:focus-visible { border-color: rgba(var(--gold-rgb), 0.46); background: rgba(var(--gold-rgb), 0.07); outline: none; }
+.pessoa:hover, .pessoa:focus-within { border-color: rgba(var(--gold-rgb), 0.46); background: rgba(var(--gold-rgb), 0.07); outline: none; }
 svg { stroke: var(--muted); stroke-width: 1.8; }
 .pessoa-info { min-width: 0; flex: 1; }
 .pessoa-titulo { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-width: 0; }
+/* o nome é o botão que abre a pessoa (teclado e leitor de tela), com o visual do texto */
+.pessoa-abrir { padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+/* alvo de toque de 24 px (WCAG 2.5.8): o nome e o "73 episódios" ficam um embaixo do outro no celular */
+.nome.pessoa-abrir { display: flex; flex-wrap: wrap; align-items: center; min-height: 24px; }
 .nome { display: block; min-width: 0; font-family: var(--ui); font-size: 13px; line-height: 1.2; font-weight: 700; }
 .nome-original { margin-left: 8px; font-size: var(--texto-min); font-weight: 600; }
 .personagem { display: block; margin-top: 4px; color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); line-height: 1.3; }
 .acao-dublagem {
   position: relative; flex: 0 0 auto; display: grid; place-items: center; width: 30px; height: 30px;
-  border-radius: 50%; border: 1px solid rgba(var(--cream-rgb), 0.12); cursor: pointer;
+  border-radius: 50%; border: 1px solid rgba(var(--cream-rgb), 0.12); background: none; padding: 0; cursor: pointer;
 }
 .acao-dublagem svg { width: 15px; height: 15px; }
 .acao-dublagem:hover { border-color: var(--gold); }
@@ -115,7 +123,7 @@ svg { stroke: var(--muted); stroke-width: 1.8; }
 
 /* Estilo do conteúdo do slot "extra" (ex.: botão de episódios) */
 .pessoa-titulo :slotted(.pessoa-extra) {
-  flex: 0 0 auto; border: 0; background: transparent; padding: 0; cursor: pointer;
+  flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 24px; border: 0; background: transparent; padding: 0; cursor: pointer;
   color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); line-height: 1; font-weight: 700;
   letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
 }

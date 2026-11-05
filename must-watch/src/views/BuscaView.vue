@@ -214,7 +214,7 @@ onMounted(carregarEmAlta)
     <nav class="atalhos" aria-label="Atalhos da dublagem">
       <RouterLink v-for="a in ATALHOS" :key="a.rota" class="atalho" :to="{ name: a.rota }" :aria-label="a.titulo">
         <span class="atalho-icone" aria-hidden="true">
-          <svg class="traco" viewBox="0 0 24 24"><path v-for="(d, i) in a.icone" :key="i" :d="d" /></svg>
+          <svg aria-hidden="true" class="traco" viewBox="0 0 24 24"><path v-for="(d, i) in a.icone" :key="i" :d="d" /></svg>
         </span>
         <span class="atalho-texto">
           <strong><span class="nome-longo">{{ a.titulo }}</span><span class="nome-curto">{{ a.curto }}</span></strong>
@@ -223,7 +223,7 @@ onMounted(carregarEmAlta)
         <IconeApp nome="seta-direita" class="atalho-seta" />
       </RouterLink>
     </nav>
-    <p class="busca-secao">Em alta esta semana</p>
+    <h2 class="busca-secao">Em alta esta semana</h2>
     <GradeMidias formato-fixo="poster" densidade-fixa="padrao" :midias="emAltaVisiveis" :esqueletos="carregandoEmAlta ? 6 : 0" />
   </template>
 
@@ -248,19 +248,19 @@ onMounted(carregarEmAlta)
     <GradeMidias v-if="mostraMidias(filtro) && dublagem.esperando" densidade-fixa="padrao" :esqueletos="6" />
 
     <section v-if="mostrar('filme') && filmesVisiveis.length" class="busca-grupo">
-      <p class="busca-secao">Filmes</p>
+      <h2 class="busca-secao">Filmes</h2>
       <GradeMidias formato-fixo="poster" densidade-fixa="padrao" :midias="filmesVisiveis" />
     </section>
 
     <section v-if="mostrar('serie') && seriesVisiveis.length" class="busca-grupo">
-      <p class="busca-secao">Séries</p>
+      <h2 class="busca-secao">Séries</h2>
       <GradeMidias formato-fixo="poster" densidade-fixa="padrao" :midias="seriesVisiveis" />
     </section>
 
     <PessoasDaBusca v-if="!pessoasAntes" v-bind="pessoasDaBusca" />
 
     <section v-if="mostrar('termo') && termos.length" class="busca-grupo">
-      <p class="busca-secao">Termos</p>
+      <h2 class="busca-secao">Termos</h2>
       <div class="termos-lista">
         <button
           v-for="termo in termos"
@@ -277,7 +277,7 @@ onMounted(carregarEmAlta)
     </section>
 
     <section v-if="mostrar('termo') && termoSelecionado" class="busca-grupo">
-      <p class="busca-secao">Títulos de {{ termoSelecionado.nome }}</p>
+      <h2 class="busca-secao">Títulos de {{ termoSelecionado.nome }}</h2>
       <GradeMidias v-if="!carregandoTermo && obrasTermoVisiveis.length" formato-fixo="poster" densidade-fixa="padrao" :midias="obrasTermoVisiveis" />
       <GradeMidias v-else-if="carregandoTermo" densidade-fixa="padrao" :esqueletos="6" />
       <p v-else class="aviso-filtro">Nenhum título desse tipo para este termo.</p>
@@ -336,7 +336,8 @@ onMounted(carregarEmAlta)
   appearance: none;
 }
 .campo::placeholder {
-  color: rgba(167, 154, 131, 0.65);
+  color: var(--muted); /* contraste 4,5:1 no fundo do campo (o tom antigo dava 3,4) */
+  opacity: 1;
 }
 .campo::-webkit-search-cancel-button {
   display: none;

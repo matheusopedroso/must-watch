@@ -47,13 +47,12 @@ const abrirDublador = (v) => irPara(router, rotaPessoa(v?.id))
             <span class="conta">esteve em <b>{{ contar(primeira.total, 'título', 'títulos') }}</b> que você viu</span>
           </span>
         </button>
-        <div class="posteres d-flex gap-sx" role="list" aria-label="Os títulos com essa voz">
+        <div class="posteres d-flex gap-sx" role="group" aria-label="Os títulos com essa voz">
           <button
             v-for="t in primeira.titulos"
             :key="t.chave"
             class="poster radius-sx overflow-hidden"
             type="button"
-            role="listitem"
             :aria-label="`Abrir ${t.titulo}`"
             :title="t.titulo"
             @click="ui.abrirDetalhes(t)"

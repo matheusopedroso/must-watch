@@ -38,6 +38,7 @@ import { useJaAbriu } from '@/composables/useJaAbriu'
 import EpisodiosTemporada from '@/components/temporada/EpisodiosTemporada.vue'
 import ElencoTemporada from '@/components/temporada/ElencoTemporada.vue'
 import { chaveDoDia } from '@/utils/datas'
+import SeloClassificacao from '@/components/SeloClassificacao.vue'
 
 /* modais que baixam no primeiro uso (useJaAbriu), não com a página */
 const ModalDubladores = defineAsyncComponent(() => import('@/components/ModalDubladores.vue'))
@@ -97,6 +98,8 @@ async function irParaEpisodio(alvo) {
     const el = document.getElementById(`episodio-${serieId.value}-${numero.value}-${alvo}`)
     if (!el) return
     el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    // o foco vai junto (teclado e leitor de tela continuam dali), sem pular a rolagem suave
+    el.querySelector('.episodio-abrir')?.focus({ preventScroll: true })
     el.classList.add('destacado')
     window.setTimeout(() => el.classList.remove('destacado'), 1800)
   })
@@ -206,7 +209,7 @@ function compartilhar() {
             </button>
 
             <div class="hero-meta">
-              <span v-if="serie.classificacao" class="classif">{{ serie.classificacao.codigo }}</span>
+              <SeloClassificacao v-if="serie.classificacao" :codigo="serie.classificacao.codigo" contorno />
               <span v-if="temporada?.estreia">{{ temporada.estreia.slice(0, 4) }}</span>
               <span>{{ plural(episodios.length || temporada?.episodios || 0, 'episódio', 'episódios') }}</span>
             </div>
@@ -258,7 +261,7 @@ function compartilhar() {
         </div>
       </section>
 
-      <main class="conteudo">
+      <div class="conteudo">
         <Abas v-model="aba" :abas="ABAS" variante="capsula" rotulo="Seções da temporada" />
 
         <EpisodiosTemporada
@@ -294,7 +297,7 @@ function compartilhar() {
           @ver-dubladores="atorVendo = $event"
           @mais="listaElenco.carregarMais()"
         />
-      </main>
+      </div>
     </template>
 
     <div v-else-if="carregando" class="carregando">

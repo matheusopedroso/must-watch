@@ -5,7 +5,7 @@
  * Já nasce no estilo de traço do app (sem preenchimento, cor do texto, traço 2, pontas redondas):
  * são atributos do SVG, então qualquer CSS de quem usa (cor, traço mais fino, preenchido) manda.
  * Tamanho: as classes icon-sx (14px), icon-default (16), icon-sm (18), icon-md (20), icon-lg (24),
- * icon-lgg (32) de assets/tokens/icon.scss — a classe passada cai no <svg>.
+ * icon-lgg (32) de assets/tokens/icon.scss — a classe passada cai no <svg aria-hidden="true">.
  */
 import { computed } from 'vue'
 import { elementosDoIcone } from '@/utils/icones'

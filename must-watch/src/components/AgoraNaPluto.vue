@@ -108,9 +108,9 @@ async function abrir(p) {
       aria-label="Filmes passando agora na Pluto TV, de graça"
       v-on="trilho.eventos"
     >
-      <article v-for="(p, i) in filmes" :key="`${p.canal.id}-${p.inicio}`" class="agora-item cartao-vivo d-grid gap-sx" role="listitem">
-        <button class="agora-capa capa-viva radius-default overflow-hidden" type="button" :aria-label="`Abrir ${p.titulo}`" :aria-busy="abrindo === p.titulo" @click="abrir(p)">
-          <img class="img-cobrir" v-if="p.poster" :src="trilho.pedeImagem(i) ? posterPluto(p.poster, imagem) : undefined" :alt="`Pôster de ${p.titulo}`" loading="lazy" />
+      <div v-for="(p, i) in filmes" :key="`${p.canal.id}-${p.inicio}`" class="agora-item cartao-vivo d-grid gap-sx" role="listitem">
+        <button class="agora-capa capa-viva radius-default overflow-hidden" type="button" :aria-busy="abrindo === p.titulo" @click="abrir(p)">
+          <img class="img-cobrir" v-if="p.poster" :src="trilho.pedeImagem(i) ? posterPluto(p.poster, imagem) : undefined" :alt="p.titulo" loading="lazy" />
           <span v-else class="agora-sem-capa p-sx">{{ p.titulo }}</span>
           <!-- só dá para saber com o título ligado ao TMDB pelo servidor (p.chave) -->
           <MarcaDublagem v-if="p.chave && temDublagemAdmin({ chave: p.chave })" class="agora-marca" />
@@ -122,7 +122,7 @@ async function abrir(p) {
         <a class="btn-secundario pequeno w-full agora-assistir m-t-sx" :href="linkCanalPluto(p.canal)" target="_blank" rel="noopener" :aria-label="`Assistir ${p.titulo} na Pluto TV`">
           <span class="ponto radius-full" aria-hidden="true" />Assistir
         </a>
-      </article>
+      </div>
     </div>
   </section>
 </template>

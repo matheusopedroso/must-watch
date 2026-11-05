@@ -180,7 +180,17 @@ export const useUiStore = defineStore('ui', () => {
     avisoDesfazer.value = typeof desfazer === 'function' ? desfazer : null
     avisoVisivel.value = true
     clearTimeout(timer)
-    timer = setTimeout(() => (avisoVisivel.value = false), avisoDesfazer.value ? 5000 : 2400)
+    timer = setTimeout(() => (avisoVisivel.value = false), avisoDesfazer.value ? 6000 : 2400)
+  }
+  /*
+   * Acessibilidade (WCAG 2.2.1): com o mouse em cima ou o foco no "Desfazer", o aviso não some;
+   * ao sair, ainda fica alguns segundos (dá tempo de ler e de chegar ao botão pelo teclado)
+   */
+  function segurarAviso() { clearTimeout(timer) }
+  function soltarAviso() {
+    if (!avisoVisivel.value) return
+    clearTimeout(timer)
+    timer = setTimeout(() => (avisoVisivel.value = false), avisoDesfazer.value ? 4000 : 2000)
   }
   function desfazerAviso() {
     const acao = avisoDesfazer.value
@@ -231,6 +241,8 @@ export const useUiStore = defineStore('ui', () => {
     avisoIcone,
     avisoDesfazer,
     desfazerAviso,
+    segurarAviso,
+    soltarAviso,
     avisoVisivel,
     avisar,
     confirmacao,

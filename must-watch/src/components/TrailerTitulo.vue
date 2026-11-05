@@ -80,12 +80,12 @@ watch(() => props.trailers, () => { indisponiveis.value = new Set() })
       <button
         class="video"
         type="button"
-        :aria-label="`Assistir: ${t.nome} (${t.rotulo})`"
         @click="abrir(t)"
       >
+        <span class="so-leitor">Assistir: </span>
         <span class="capa">
           <img :src="miniatura(t)" alt="" loading="lazy" @load="conferirMiniatura($event, t)" @error="marcarIndisponivel(t)" />
-          <span class="play" aria-hidden="true"><svg class="traco" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5Z" /></svg></span>
+          <span class="play" aria-hidden="true"><svg aria-hidden="true" class="traco" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5Z" /></svg></span>
         </span>
         <span class="nome">{{ t.nome }}</span>
         <span class="rotulo">Trailer · {{ t.rotulo }}<template v-if="t.youtube && !t.manual"> · achado no YouTube</template></span>

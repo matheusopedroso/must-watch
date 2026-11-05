@@ -34,6 +34,8 @@ const liberar = () => { liberadas.value = true }
   <div
     v-if="celular && cenas.length >= minimo"
     class="galeria"
+    role="group"
+    tabindex="0"
     :aria-label="`Cenas de ${titulo}`"
     @touchstart.passive.once="liberar"
     @pointerdown.once="liberar"

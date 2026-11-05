@@ -247,7 +247,7 @@ export function htmlDaVitrine() {
     `<p class="ssr-texto">${escaparHtml(SUBTITULO_VITRINE)}</p>`,
     '<div class="ssr-acoes"><a class="btn-principal" href="/entrar?lista=1">Pedir convite</a>',
     '<a class="btn-secundario" href="/entrar">Já tenho convite</a></div>',
-    `<nav class="ssr-acoes" aria-label="Explore sem conta">${atalhos}</nav>`,
+    `<nav class="ssr-acoes" aria-label="Atalhos para explorar">${atalhos}</nav>`,
     '</div></section>',
     '<section class="ssr-recursos"><h2>Filmes e séries com a dublagem brasileira no centro</h2>',
     `<ul>${recursos}</ul></section>`,

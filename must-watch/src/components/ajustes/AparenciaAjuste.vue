@@ -88,7 +88,7 @@ const seloTemas = computed(() => (!temas.value ? 'Desligado' : temaDoMomento.val
     descricao="A cor dos botões, dos selos e do que está selecionado, no app inteiro."
   >
     <template #icone>
-      <svg class="traco" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 0 0 16" /></svg>
+      <svg aria-hidden="true" class="traco" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 0 0 16" /></svg>
     </template>
     <template v-if="!podeCores" #acao>
       <SeloPlano recurso="cores" />
@@ -118,7 +118,7 @@ const seloTemas = computed(() => (!temas.value ? 'Desligado' : temaDoMomento.val
     descricao="Em datas especiais, o app se veste para a ocasião: Halloween, Natal e a temporada do Oscar."
   >
     <template #icone>
-      <svg class="traco" viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z" /><path d="M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z" /></svg>
+      <svg aria-hidden="true" class="traco" viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z" /><path d="M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z" /></svg>
     </template>
     <template #acao>
       <Interruptor :model-value="temas" rotulo="Temas do momento" @update:model-value="definir('temas', $event)" />
@@ -144,7 +144,7 @@ const seloTemas = computed(() => (!temas.value ? 'Desligado' : temaDoMomento.val
     descricao="Como os títulos aparecem nas grades e nas listas."
   >
     <template #icone>
-      <svg class="traco" viewBox="0 0 24 24"><rect x="4" y="3" width="7" height="18" rx="1.5" /><rect x="13" y="8" width="7" height="8" rx="1.5" /></svg>
+      <svg aria-hidden="true" class="traco" viewBox="0 0 24 24"><rect x="4" y="3" width="7" height="18" rx="1.5" /><rect x="13" y="8" width="7" height="8" rx="1.5" /></svg>
     </template>
     <div class="formatos d-grid gap-sx" role="radiogroup" aria-label="Formato do cartão">
       <button
@@ -173,7 +173,7 @@ const seloTemas = computed(() => (!temas.value ? 'Desligado' : temaDoMomento.val
     descricao="Some com o que você não usa. O nome do título fica sempre."
   >
     <template #icone>
-      <svg class="traco" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M8 17h8M8 14h5" /></svg>
+      <svg aria-hidden="true" class="traco" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M8 17h8M8 14h5" /></svg>
     </template>
     <ul class="campos-cartao d-grid gap-sx lista-limpa">
       <li v-for="c in CARTAO_CAMPOS" :key="c.id" class="linha-opcao d-flex align-center gap-default p-sx radius-sx">
@@ -198,7 +198,7 @@ const seloTemas = computed(() => (!temas.value ? 'Desligado' : temaDoMomento.val
     descricao="Quantos títulos por linha na Busca, na Descobrir e nas filmografias."
   >
     <template #icone>
-      <svg class="traco" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
+      <svg aria-hidden="true" class="traco" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
     </template>
     <div class="formatos d-grid gap-sx" role="radiogroup" aria-label="Tamanho da grade">
       <button
@@ -236,7 +236,7 @@ const seloTemas = computed(() => (!temas.value ? 'Desligado' : temaDoMomento.val
     descricao="A forma da seção de sugestões na tela inicial."
   >
     <template #icone>
-      <svg class="traco" viewBox="0 0 24 24"><path d="m12 4 2.2 4.8L19 11l-4.8 2.2L12 18l-2.2-4.8L5 11l4.8-2.2L12 4Z" /></svg>
+      <svg aria-hidden="true" class="traco" viewBox="0 0 24 24"><path d="m12 4 2.2 4.8L19 11l-4.8 2.2L12 18l-2.2-4.8L5 11l4.8-2.2L12 4Z" /></svg>
     </template>
     <div class="formatos d-grid gap-sx" role="radiogroup" aria-label="Sugestões para você">
       <button
@@ -315,7 +315,7 @@ const seloTemas = computed(() => (!temas.value ? 'Desligado' : temaDoMomento.val
     descricao="Como o nome aparece no topo da página de um filme ou série."
   >
     <template #icone>
-      <svg class="traco" viewBox="0 0 24 24"><path d="M4 7V5h16v2M9 19h6M12 5v14" /></svg>
+      <svg aria-hidden="true" class="traco" viewBox="0 0 24 24"><path d="M4 7V5h16v2M9 19h6M12 5v14" /></svg>
     </template>
     <div class="formatos d-grid gap-sx" role="radiogroup" aria-label="Nome do título">
       <button
@@ -344,7 +344,7 @@ const seloTemas = computed(() => (!temas.value ? 'Desligado' : temaDoMomento.val
     descricao="Por onde o app começa quando você abre."
   >
     <template #icone>
-      <svg class="traco" viewBox="0 0 24 24"><path d="M4 7h16v13H4z" /><path d="M4 7l8-4 8 4" /></svg>
+      <svg aria-hidden="true" class="traco" viewBox="0 0 24 24"><path d="M4 7h16v13H4z" /><path d="M4 7l8-4 8 4" /></svg>
     </template>
     <template v-if="!plano.pode('abertura')" #acao>
       <SeloPlano recurso="abertura" />
@@ -371,7 +371,7 @@ const seloTemas = computed(() => (!temas.value ? 'Desligado' : temaDoMomento.val
     descricao="Quais atalhos ficam na barra, e em que ordem. O Perfil fica sempre."
   >
     <template #icone>
-      <svg class="traco" viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="7" rx="3" /><circle cx="8" cy="12.5" r="1.2" /><circle cx="12" cy="12.5" r="1.2" /><circle cx="16" cy="12.5" r="1.2" /></svg>
+      <svg aria-hidden="true" class="traco" viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="7" rx="3" /><circle cx="8" cy="12.5" r="1.2" /><circle cx="12" cy="12.5" r="1.2" /><circle cx="16" cy="12.5" r="1.2" /></svg>
     </template>
     <template v-if="!plano.pode('abas')" #acao>
       <SeloPlano recurso="abas" />

@@ -154,8 +154,8 @@ $fim-do-banner: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55
 .banner-agenda .banner-data { color: var(--gold); }
 /* a classificação indicativa na linha de dados (título: titulo/DadosTitulo.vue; temporada) */
 .hero-banner .classif {
-  padding: 4px 8px; border: 1px solid rgba(var(--cream-rgb), 0.3); border-radius: var(--raio-sx);
-  color: var(--cream); font-weight: 800;
+  display: inline; min-width: 0; height: auto; line-height: inherit; padding: 4px 8px; border: 1px solid rgba(var(--cream-rgb), 0.3); border-radius: var(--raio-sx);
+  background: none; color: var(--cream); font-size: inherit; font-weight: 800;
 }
 
 /* celular: tudo centralizado, como o resto do topo */

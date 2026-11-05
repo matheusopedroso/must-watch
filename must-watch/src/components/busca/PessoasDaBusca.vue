@@ -19,23 +19,23 @@ defineProps({
 
 <template>
   <section v-if="mostrar('personagem') && personagens.length" class="busca-grupo">
-    <p class="busca-secao">Personagens</p>
+    <h2 class="busca-secao">Personagens</h2>
     <PersonagensEncontrados :itens="personagens" />
   </section>
 
   <!-- dubladores brasileiros: abre a página com todos os trabalhos de dublagem -->
   <section v-if="mostrar('dublador') && dubladores.length" class="busca-grupo">
-    <p class="busca-secao">Dubladores</p>
+    <h2 class="busca-secao">Dubladores</h2>
     <PessoasEncontradas :itens="dubladores" rotulo="Dubladores" />
   </section>
 
   <section v-if="mostrar('ator') && atores.length" class="busca-grupo">
-    <p class="busca-secao">Atores</p>
+    <h2 class="busca-secao">Atores</h2>
     <PessoasEncontradas :itens="atores" rotulo="Atores" />
   </section>
 
   <section v-if="mostrar('diretor') && diretores.length" class="busca-grupo">
-    <p class="busca-secao">Diretores</p>
+    <h2 class="busca-secao">Diretores</h2>
     <PessoasEncontradas :itens="diretores" rotulo="Diretores" />
   </section>
 </template>

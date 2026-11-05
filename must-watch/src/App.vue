@@ -14,6 +14,7 @@ import { depoisDaAbertura } from '@/utils/quandoParado'
 import { ehDominioAntigo } from '@/utils/dominio'
 import { useJaAbriu } from '@/composables/useJaAbriu'
 import { useAtualizarAoVoltar } from '@/composables/useAtualizarAoVoltar'
+import { useAnunciarPagina } from '@/composables/useAnunciarPagina'
 import { useUiStore } from '@/stores/ui'
 import { useTraktStore } from '@/stores/trakt'
 import { useContaStore } from '@/stores/conta'
@@ -27,6 +28,8 @@ import { carregarMenu } from '@/utils/carregarMenu'
 
 const route = useRoute()
 const router = useRouter()
+// troca de página: o foco vai para o conteúdo e o leitor de tela anuncia o título (acessibilidade)
+const { anuncio } = useAnunciarPagina()
 const ui = useUiStore()
 const trakt = useTraktStore()
 const conta = useContaStore()
@@ -212,6 +215,11 @@ const instalacao = useInstalacaoStore()
   <AvisoVersaoNova />
 
   <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+  <div class="so-leitor" role="status" aria-live="polite" aria-atomic="true">{{ anuncio }}</div>
+  <!-- o menu antes do conteúdo no documento (fica preso no topo e embaixo pelo CSS): no teclado e no
+       leitor de tela, vem logo depois do "Pular para o conteúdo", como no resto da web -->
+  <TabBar v-if="mostrarNavegacao" :navegacao-oculta="navegacaoOculta" :barra-baixo-oculta="barraBaixoOculta" />
+  <TopoVisitante v-if="mostrarConvite && telaLarga" :oculto="navegacaoOculta" />
   <main id="conteudo" class="wrap" :class="{ 'wrap-admin': route.meta.molduraAdmin }" tabindex="-1">
     <RouterView v-slot="{ Component }">
       <KeepAlive :include="['BuscaView', 'DescobrirView', 'DubladoresView', 'EstudiosView']">
@@ -223,17 +231,13 @@ const instalacao = useInstalacaoStore()
   </main>
 
   <template v-if="mostrarNavegacao">
-    <TabBar :navegacao-oculta="navegacaoOculta" :barra-baixo-oculta="barraBaixoOculta" />
     <!-- na prévia do admin (meta.previa: a moldura de celular do editor), sem o convite de instalar -->
     <BannerInstalar v-if="instalacao.modo && !noEnderecoAntigo && route.name !== 'instalar' && !route.meta.previa" />
     <PerguntaSatisfacao v-if="conta.acesso && conta.verificada && !conta.usuario?.admin && !noEnderecoAntigo" />
   </template>
   <!-- em toda tela: nas abertas, o visitante vê o convite no lugar do login (ui.exigirLogin) -->
   <ModalLoginObrigatorio />
-  <template v-if="mostrarConvite">
-    <TopoVisitante v-if="telaLarga" :oculto="navegacaoOculta" />
-    <ConviteVisitante v-else />
-  </template>
+  <ConviteVisitante v-if="mostrarConvite && !telaLarga" />
   <!-- em qualquer tela do endereço antigo, inclusive no /entrar -->
   <AvisoNovoEndereco v-if="noEnderecoAntigo" />
 

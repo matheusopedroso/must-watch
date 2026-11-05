@@ -175,7 +175,8 @@ const redes = REDES.filter((r) => r.url)
   font-size: 13px;
 }
 .creditos { text-align: right; line-height: 1.6; }
-.rodape-base a { color: var(--cream); text-decoration: none; }
+/* link no meio do texto: sublinhado, não só pela cor (WCAG 1.4.1) */
+.rodape-base a { color: var(--cream); text-decoration: underline; text-decoration-color: rgba(var(--cream-rgb), 0.35); text-underline-offset: 3px; }
 .rodape-base a:hover { color: var(--gold); }
 
 /* tablet: a marca em cima, as colunas embaixo */

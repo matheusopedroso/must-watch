@@ -9,7 +9,8 @@
  * Detalhes que fazem o hover não irritar: uma carência de 180 ms ao sair, para o mouse poder
  * atravessar o vão entre a foto e o painel; e o painel encosta na foto por um "degrau"
  * invisível (.ponte), senão o menu fecha no meio do caminho.
- * Teclado entra pelo foco (focusin/focusout) e sai com Esc.
+ * Teclado entra pelo foco (focusin/focusout) e sai com Esc. São links comuns numa <nav> (não um
+ * role="menu", que pediria as setas para andar): o Tab passa por eles como em qualquer lista de links.
  */
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
@@ -72,18 +73,17 @@ async function sairDaqui() {
       class="foto d-grid grid-center radius-full"
       :class="{ ativo: aberto }"
       aria-label="Abrir o perfil"
-      aria-haspopup="menu"
       :aria-expanded="aberto"
     >
       <AvatarConta />
     </RouterLink>
 
     <Transition name="menu">
-      <div v-if="aberto" class="painel radius-default" role="menu" aria-label="Perfil">
+      <nav v-if="aberto" class="painel radius-default" aria-label="Atalhos do perfil">
         <!-- o degrau invisível que liga a foto ao painel: sem ele o menu fecha no vão -->
         <span class="ponte" aria-hidden="true"></span>
 
-        <RouterLink to="/ajustes" class="cabeca d-flex align-center gap-sx p-default" role="menuitem" @click="fechar">
+        <RouterLink to="/ajustes" class="cabeca d-flex align-center gap-sx p-default" @click="fechar">
           <span class="cabeca-foto d-grid grid-center radius-full"><AvatarConta /></span>
           <span class="cabeca-textos">
             <strong>{{ nome }}</strong>
@@ -92,7 +92,7 @@ async function sairDaqui() {
         </RouterLink>
 
         <div class="itens p-sx">
-          <RouterLink to="/ajustes" class="item d-flex align-center gap-sx p-sx radius-md" role="menuitem" @click="fechar">
+          <RouterLink to="/ajustes" class="item d-flex align-center gap-sx p-sx radius-md" @click="fechar">
             <IconeSecao nome="conta" />
             <span>Perfil</span>
           </RouterLink>
@@ -101,7 +101,6 @@ async function sairDaqui() {
             :key="item.id"
             :to="item.para"
             class="item d-flex align-center gap-sx p-sx radius-md"
-            role="menuitem"
             @click="fechar"
           >
             <IconeSecao :nome="item.icone" />
@@ -109,12 +108,12 @@ async function sairDaqui() {
           </RouterLink>
 
           <span v-if="conta.conectadoGoogle" class="separador" aria-hidden="true"></span>
-          <button v-if="conta.conectadoGoogle" type="button" class="item perigo d-flex align-center gap-sx p-sx radius-md" role="menuitem" @click="sairDaqui">
+          <button v-if="conta.conectadoGoogle" type="button" class="item perigo d-flex align-center gap-sx p-sx radius-md" @click="sairDaqui">
             <IconeSecao nome="sair" />
             <span>Sair da conta</span>
           </button>
         </div>
-      </div>
+      </nav>
     </Transition>
   </div>
 </template>

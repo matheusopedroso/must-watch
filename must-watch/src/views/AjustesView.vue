@@ -122,6 +122,8 @@ async function solicitarConteudoAdulto() {
     </TopoPagina>
 
     <div class="config" :class="`config-${secao.layout}`">
+      <!-- a seção aberta como título (os cartões são h3): só para o leitor de tela, as abas já mostram -->
+      <h2 class="so-leitor">{{ secao.titulo }}</h2>
       <template v-if="secao.id === 'conta'">
         <PerfilAjuste v-if="conta.conectadoGoogle" @editar="editandoPerfil = true" />
         <ContaGoogle />
@@ -157,7 +159,7 @@ async function solicitarConteudoAdulto() {
           descricao="Títulos marcados como adultos na filmografia de atores. Ficam ocultos por padrão."
         >
           <template #icone>
-            <svg class="traco" viewBox="0 0 24 24"><path d="M12 3 4 6v5c0 5 3.4 8.8 8 10 4.6-1.2 8-5 8-10V6l-8-3Z" /><path d="m9 12 2 2 4-4" /></svg>
+            <svg aria-hidden="true" class="traco" viewBox="0 0 24 24"><path d="M12 3 4 6v5c0 5 3.4 8.8 8 10 4.6-1.2 8-5 8-10V6l-8-3Z" /><path d="m9 12 2 2 4-4" /></svg>
           </template>
           <template #acao>
             <Interruptor :model-value="config.mostrarConteudoAdulto" rotulo="Mostrar conteúdo adulto" @update:model-value="solicitarConteudoAdulto" />

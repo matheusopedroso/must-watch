@@ -96,14 +96,6 @@ const carregando = computed(() => sessao.estado === 'carregando')
 </template>
 
 <style scoped>
-.so-leitor {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
 /* banner no topo sem títulos: o aviso não fica atrás do menu */
 .vazio-no-topo { padding-top: var(--topo-pagina); }
 </style>

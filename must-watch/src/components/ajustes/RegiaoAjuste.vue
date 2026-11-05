@@ -71,7 +71,7 @@ const restaurar = () => trocar('pais', REGIAO_PADRAO).then(() => {
     descricao="A região decide onde assistir, a classificação e as datas de estreia. O idioma decide os títulos e as sinopses."
   >
     <template #icone>
-      <svg class="traco" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.8 2.5 15.2 0 18M12 3c-2.5 2.8-2.5 15.2 0 18" /></svg>
+      <svg aria-hidden="true" class="traco" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.8 2.5 15.2 0 18M12 3c-2.5 2.8-2.5 15.2 0 18" /></svg>
     </template>
 
     <div class="campos d-grid gap-default">

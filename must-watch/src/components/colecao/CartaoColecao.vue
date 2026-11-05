@@ -29,7 +29,7 @@ const tamanhoDaCena = computed(() => (pilha.value.length || props.entrada.tmdb ?
 </script>
 
 <template>
-  <RouterLink v-aquecer-topo="entrada.fundo" :to="rotaDaColecao(entrada)" class="cartao-colecao cartao-vivo d-grid gap-sx" role="listitem">
+  <RouterLink v-aquecer-topo="entrada.fundo" :to="rotaDaColecao(entrada)" class="cartao-colecao cartao-vivo d-grid gap-sx">
     <span class="palco capa-viva radius-default overflow-hidden" :class="{ 'com-pilha': pilha.length }">
       <img v-if="entrada.fundo" class="cena" :src="comImagem ? imagem(entrada.fundo, tamanhoDaCena) : undefined" alt="" loading="lazy" />
       <span v-if="pilha.length" class="pilha" aria-hidden="true">

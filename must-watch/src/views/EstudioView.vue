@@ -255,7 +255,7 @@ function compartilhar() {
         </div>
       </section>
 
-      <main class="conteudo">
+      <div class="conteudo">
         <Abas
           v-if="abasEstudio.length > 1"
           v-model="abaEstudio"
@@ -340,7 +340,7 @@ function compartilhar() {
         </section>
 
         <CreditoDublagem :url="estudo.fonte?.url || ''" />
-      </main>
+      </div>
 
       <ModalAcoes
         :aberto="menuAdmin"
