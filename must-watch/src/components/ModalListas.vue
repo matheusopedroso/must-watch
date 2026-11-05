@@ -143,8 +143,10 @@ function criar() {
           enterkeyhint="done"
           @input="erro = ''"
         />
-        <button class="btn-principal criar-btn" type="submit">
-          {{ midia ? 'Criar e salvar' : 'Criar lista' }}
+        <!-- no computador, só o + redondo ao lado do campo; no celular, o botão com o texto embaixo dele -->
+        <button class="btn-principal criar-btn" type="submit" :title="midia ? 'Criar e salvar' : 'Criar lista'">
+          <IconeApp nome="mais" class="criar-icone" />
+          <span class="criar-texto">{{ midia ? 'Criar e salvar' : 'Criar lista' }}</span>
         </button>
       </form>
       <p v-if="erro" class="msg-erro" role="alert">{{ erro }}</p>
@@ -273,8 +275,10 @@ margin: 0 0 8px;
   display: flex;
   gap: 8px;
 }
-/* no computador, o botão divide a linha com o campo */
-.criar-btn { flex: 0 0 auto; white-space: nowrap; }
+/* no computador, o + redondo divide a linha com o campo (o texto fica para o leitor de tela e a dica) */
+.criar-btn { flex: 0 0 auto; width: 48px; padding: 0; white-space: nowrap; }
+.criar-btn .criar-icone { width: 20px; height: 20px; }
+.criar-texto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 .descricao-modal { margin: 0; }
 /* o campo divide a linha com o botão de criar */
@@ -282,5 +286,8 @@ margin: 0 0 8px;
 /* no celular, um embaixo do outro: o campo com a largura toda (lado a lado ele ficava espremido) */
 @media (max-width: 560px) {
   .criar-linha { flex-direction: column; }
+  .criar-btn { width: auto; padding: 0 24px; }
+  .criar-btn .criar-icone { display: none; }
+  .criar-texto { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
 }
 </style>
