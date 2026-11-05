@@ -3,7 +3,7 @@
  * O que ver: para quem quer assistir algo e não tem um nome em mente nem indicação. A tela abre
  * com as perguntas (components/oQueVer/ModalPerguntas.vue); respondidas, monta as seções:
  * Indicações, Porque você viu…, Parecidos com… e Do seu Quero ver. As respostas ficam guardadas
- * no aparelho e voltam marcadas. Quem consulta: composables/useOQueVer.js; as regras:
+ * no aparelho e voltam marcadas. Pôster | Cena no topo (SeletorFormato), como as outras telas de títulos. Quem consulta: composables/useOQueVer.js; as regras:
  * utils/oQueVer.js.
  */
 import { computed, onMounted, ref } from 'vue'
@@ -12,6 +12,8 @@ import FaixaTitulos from '@/components/FaixaTitulos.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import IconeApp from '@/components/IconeApp.vue'
 import ModalPerguntas from '@/components/oQueVer/ModalPerguntas.vue'
+import SeletorFormato from '@/components/SeletorFormato.vue'
+import { useFormatoDaTela } from '@/composables/useFormatoDaTela'
 import { useOQueVer } from '@/composables/useOQueVer'
 import { useFaixaMidias } from '@/composables/useFaixaMidias'
 import { useConfigStore } from '@/stores/config'
@@ -40,11 +42,14 @@ function fechar() {
   if (!respondido.value) { respondido.value = true; carregar() }
 }
 
+// Pôster | Cena (SeletorFormato no topo): vale para todas as seções; a escolha fica na conta
+const formato = useFormatoDaTela('o-que-ver')
 const info = (m) => ({ info: infoDoTitulo(m, config.aparencia) })
-const indicacoes = useFaixaMidias(() => secoes.indicacoes, info)
-const porque = useFaixaMidias(() => secoes.porque, info)
-const parecido = useFaixaMidias(() => secoes.parecido, info)
-const queroVer = useFaixaMidias(() => secoes.queroVer, info)
+const faixa = (lista) => useFaixaMidias(lista, info, { formato: () => formato.value })
+const indicacoes = faixa(() => secoes.indicacoes)
+const porque = faixa(() => secoes.porque)
+const parecido = faixa(() => secoes.parecido)
+const queroVer = faixa(() => secoes.queroVer)
 
 const resumo = computed(() => resumoDasRespostas(respostas.value))
 </script>
@@ -52,9 +57,12 @@ const resumo = computed(() => resumoDasRespostas(respostas.value))
 <template>
   <TopoPagina titulo="O que ver" :resumo="resumo" descricao="Sem um nome em mente? Diga o que está a fim de ver e a gente sugere.">
     <template #direita>
-      <button type="button" class="btn-secundario medio d-inline-flex align-center gap-sx" @click="perguntando = true">
-        <IconeApp nome="filtro" />Mudar respostas
-      </button>
+      <div class="d-flex align-center flex-wrap gap-sx">
+        <button type="button" class="btn-secundario medio d-inline-flex align-center gap-sx" @click="perguntando = true">
+          <IconeApp nome="filtro" />Mudar respostas
+        </button>
+        <SeletorFormato v-model="formato" />
+      </div>
     </template>
   </TopoPagina>
 
