@@ -1,7 +1,7 @@
 <script setup>
 /*
  * O progresso no banner (série ou temporada), numa linha: a barra fina e "29/218 episódios · 13%"
- * ao lado; quanto falta e o ritmo vão na dica (`dica`). Embaixo, o que vier no slot (ex.: as suas
+ * ao lado; quanto falta e o ritmo vão na dica (`dica`) e, se vier `falta`, numa linha discreta embaixo. Embaixo, o que vier no slot (ex.: as suas
  * reações na temporada) e o próximo episódio, se já tiver data. Sem nada visto e sem próximo, some.
  * Estilo global (assets/components/_hero-banner.scss): é o mesmo nas páginas de título e temporada.
  */
@@ -14,6 +14,7 @@ const props = defineProps({
   pct: { type: Number, default: 0 }, // o real (barra e leitor de tela)
   pctAnimado: { type: Number, default: 0 },
   dica: { type: String, default: '' },
+  falta: { type: String, default: '' }, // "Faltam 14 episódios · ~10h · no seu ritmo, ~5 semanas"
   proximo: { type: Object, default: null }, // { temporada, episodio, data }
   rotulo: { type: String, default: 'Progresso na série' },
   unidade: { type: String, default: 'episódios' }, // "29/218 episódios"; a franquia: "3/8 filmes"
@@ -33,6 +34,7 @@ const temVistos = computed(() => props.vistos > 0 || props.pct > 0)
         <strong>{{ pct === 100 ? completo : `${pctAnimado}%` }}</strong>
       </span>
     </div>
+    <p v-if="temVistos && falta" class="banner-falta">{{ falta }}</p>
     <slot />
     <p v-if="proximo?.data" class="banner-agenda">
       Próximo: <b>{{ codigoEpisodio(proximo) }}</b> · <b class="banner-data">{{ rotuloEstreia(proximo.data) }}</b>

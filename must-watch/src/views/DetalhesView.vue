@@ -73,7 +73,7 @@ const { chave, midia, erro, carregando, carregandoNotas, tentarDeNovo } = useTit
 const recentes = useRecentesStore()
 watch(() => (midia.value?.titulo ? midia.value.chave : null), (c) => { if (c) recentes.lembrarTitulo(midia.value) })
 // o progresso na série e, começada, quanto falta (a dica da linha de progresso do banner)
-const { temporadas, progressoPorTemporada, progressoSerie, vistosAnimado, pctAnimado, dicaProgresso } = useProgressoDaSerie(midia, chave)
+const { temporadas, progressoPorTemporada, progressoSerie, vistosAnimado, pctAnimado, dicaProgresso, faltaProgresso } = useProgressoDaSerie(midia, chave)
 // SEO: título de busca, description com as vozes e dados estruturados (composables/useSeoDoTitulo.js)
 useSeoDoTitulo(midia, chave)
 // a logo oficial no lugar do nome, quando há uma com o nome do Brasil que aparece no fundo escuro
@@ -317,7 +317,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
 
           <!-- progresso e ações: fora do bloco do título para ocupar a largura toda no celular -->
           <div class="hero-extra">
-            <!-- progresso na série, numa linha (quanto falta e o ritmo ficam na dica), e o próximo episódio -->
+            <!-- progresso na série, numa linha; embaixo, discreto, quanto falta (e o ritmo); e o próximo episódio -->
             <ProgressoBanner
               v-if="midia.tipo === 'serie' && midia.completo"
               :vistos="progressoSerie.vistos ? vistosAnimado : 0"
@@ -325,6 +325,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
               :pct="progressoSerie.pct"
               :pct-animado="pctAnimado"
               :dica="dicaProgresso"
+              :falta="faltaProgresso"
               :proximo="midia.proximoEpisodio"
             />
 

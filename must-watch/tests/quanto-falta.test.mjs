@@ -1,7 +1,7 @@
 /* Quanto falta para terminar a série */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { duracaoCurta, quantoFalta, textoQuantoFalta } from '@/utils/quantoFalta'
+import { duracaoCurta, quantoFalta, textoFaltaCurto, textoQuantoFalta } from '@/utils/quantoFalta'
 
 const DIA = 86_400_000
 const AGORA = Date.UTC(2026, 9, 19, 15)
@@ -32,4 +32,12 @@ test('duração curta: minutos, horas e meia hora', () => {
   assert.equal(duracaoCurta(600), '10h')
   assert.equal(duracaoCurta(95), '1h30')
   assert.equal(duracaoCurta(119), '2h')
+})
+
+test('a linha curta, visível embaixo do progresso', () => {
+  const vistosEm = [1, 2, 5, 8, 9, 12, 15, 20, 26, 27, 40].map((d) => AGORA - d * DIA)
+  assert.equal(textoFaltaCurto(quantoFalta({ lancados: 20, vistos: 6, duracao: 43, agora: AGORA })), 'Faltam 14 episódios · 10h')
+  assert.equal(textoFaltaCurto(quantoFalta({ lancados: 30, vistos: 11, duracao: 50, vistosEm, agora: AGORA })), 'Faltam 19 episódios · 16h · no seu ritmo, ~8 semanas')
+  assert.equal(textoFaltaCurto(quantoFalta({ lancados: 12, vistos: 10, duracao: 50, vistosEm, agora: AGORA })), 'Faltam 2 episódios · 1h30 · no seu ritmo, ainda esta semana')
+  assert.equal(textoFaltaCurto(quantoFalta({ lancados: 8, vistos: 8 })), '') // em dia: nada
 })

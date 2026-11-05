@@ -150,6 +150,8 @@ $fim-do-banner: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55
 .banner-progresso-texto { color: var(--muted); font-size: 0.75rem; white-space: nowrap; }
 .banner-progresso-texto strong { color: var(--teal); font-weight: 800; }
 .banner-agenda { margin: 8px 0 0; color: var(--muted); font-size: 0.75rem; }
+/* quanto falta para terminar a série: discreto, abaixo da barra */
+.banner-falta { margin: 8px 0 0; color: rgba(var(--cream-rgb), 0.55); font-size: var(--texto-min); }
 .banner-agenda b { color: var(--cream); font-weight: 700; }
 .banner-agenda .banner-data { color: var(--gold); }
 /* a classificação indicativa na linha de dados (título: titulo/DadosTitulo.vue; temporada) */
@@ -164,5 +166,5 @@ $fim-do-banner: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55
   .banner-ler-mais { display: block; margin-inline: auto; }
   .banner-progresso-linha { justify-content: center; }
   .banner-barra { flex: 1 1 auto; max-width: 200px; }
-  .banner-agenda { text-align: center; }
+  .banner-agenda, .banner-falta { text-align: center; }
 }

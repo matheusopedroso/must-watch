@@ -35,6 +35,17 @@ export function duracaoCurta(minutos) {
   return meias % 2 ? `${horas}h30` : `${horas}h`
 }
 
+/*
+ * A linha visível, discreta, embaixo do progresso da série (ProgressoBanner):
+ * "Faltam 14 episódios · ~10h · no seu ritmo, ~5 semanas" (sem ritmo, só o começo).
+ */
+export function textoFaltaCurto(r) {
+  const t = textoQuantoFalta(r)
+  if (!t) return ''
+  if (!r.semanas) return t.linha
+  return `${t.linha} · no seu ritmo, ${r.semanas <= 1 ? 'ainda esta semana' : `~${r.semanas} semanas`}`
+}
+
 /* → { linha: "Faltam 14 episódios · ~10h", ritmo: "No seu ritmo (3 por semana), termina em ~5 semanas" | '' } */
 export function textoQuantoFalta(r) {
   if (!r) return null
