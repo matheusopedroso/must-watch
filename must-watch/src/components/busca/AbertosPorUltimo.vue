@@ -24,7 +24,7 @@ const temAlgo = computed(() => titulos.value.length > 0 || pessoas.value.length 
 <template>
   <section v-if="temAlgo" class="abertos largura-conteudo" aria-label="Abertos por último">
     <!-- com títulos, a faixa traz o cabeçalho (com o "Limpar"); só com pessoas, o cabeçalho é este -->
-    <FaixaTitulos v-if="titulos.length" id="abertos-titulos" titulo="Abertos por último" icone="🕘" :itens="titulos" :minimo="1" semAcoes @abrir="ui.abrirDetalhes">
+    <FaixaTitulos v-if="titulos.length" id="abertos-titulos" titulo="Abertos por último" icone="🕘" :itens="titulos" :minimo="1" sem-acoes @abrir="ui.abrirDetalhes">
       <template #acao><button type="button" class="abertos-limpar" @click="recentes.limpar()">Limpar</button></template>
     </FaixaTitulos>
     <div v-else class="abertos-topo d-flex align-center justify-between m-b-default">

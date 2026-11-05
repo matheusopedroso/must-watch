@@ -46,6 +46,7 @@ import ModalAcoes from '@/components/ModalAcoes.vue'
 import SecaoAvaliacoes from '@/components/titulo/SecaoAvaliacoes.vue'
 import HeroGaleria from '@/components/titulo/HeroGaleria.vue'
 import OndeParei from '@/components/serie/OndeParei.vue'
+import NavegacaoEpisodios from '@/components/serie/NavegacaoEpisodios.vue'
 import SinopseBanner from '@/components/banner/SinopseBanner.vue'
 import { useJaAbriu } from '@/composables/useJaAbriu'
 import { pedirAvaliacao } from '@/composables/useMinhaAvaliacao'
@@ -380,6 +381,8 @@ const montarCartao = useJaAbriu(cartaoAberto)
           <BotaoCarregarMais v-if="podeCarregarMais" :restantes="quantidadeRestante" @carregar="carregarMais" />
         </section>
 
+        <!-- o anterior e o próximo, atravessando a temporada (o último da 1 leva ao primeiro da 2) -->
+        <NavegacaoEpisodios :serie-id="serieId" :temporada="temporada" :episodio="numero" :temporadas="serie?.seasons || []" />
       </div>
     </template>
 
