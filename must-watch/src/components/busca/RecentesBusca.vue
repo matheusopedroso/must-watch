@@ -48,7 +48,7 @@ const ui = useUiStore()
 .recente:hover, .recente:focus-within { background: rgba(var(--cream-rgb), 0.06); }
 .recente-acao {
   flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 8px; border: 0; border-radius: var(--raio-sx);
-  background: none; color: var(--cream); cursor: pointer; font-family: var(--ui); font-size: 14px; text-align: left;
+  background: none; color: var(--cream); cursor: pointer; font-family: var(--ui); font-size: 0.875rem; text-align: left;
 }
 /* títulos recentes são o próprio botão (não ficam dentro de .recente): largura inteira */
 .recentes > .recente-acao { width: 100%; }
@@ -56,6 +56,6 @@ const ui = useUiStore()
 .recente-poster { width: 24px; height: 36px; flex: 0 0 auto; border-radius: var(--raio-sx); object-fit: cover; background: var(--ink-2); }
 .recente-texto { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .recente-texto small { color: var(--muted); }
-.recente-tirar { width: 36px; height: 36px; border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 18px; }
+.recente-tirar { width: 36px; height: 36px; border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 1.125rem; }
 .recente-tirar:hover { color: var(--cream); }
 </style>

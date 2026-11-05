@@ -180,13 +180,13 @@ const { estilo: colunas } = useColunasGrade({ densidadeFixa: () => 'padrao' })
 .premios { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); margin-inline: auto; }
 /* o ano, no mesmo formato do "Ordenar" das outras barras */
 .escolha-ano { width: auto; flex: 0 0 auto; }
-.progresso { margin-bottom: 24px; background: rgba(var(--cream-rgb), 0.04); border: 1px solid rgba(var(--cream-rgb), 0.1); font-size: 14px; }
+.progresso { margin-bottom: 24px; background: rgba(var(--cream-rgb), 0.04); border: 1px solid rgba(var(--cream-rgb), 0.1); font-size: 0.875rem; }
 .indicados-barra { --barra-transicao: width 0.4s; }
 .categoria + .categoria { margin-top: 40px; }
-.categoria h3 { font-family: var(--display); font-size: 20px; font-weight: 600; }
-.contagem { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+.categoria h3 { font-family: var(--display); font-size: 1.25rem; font-weight: 600; }
+.contagem { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
 .esq-capa { aspect-ratio: 2 / 3; }
-.fonte { font-size: 12px; }
+.fonte { font-size: 0.75rem; }
 .fonte a { color: inherit; }
-.vazio { font-size: 14px; }
+.vazio { font-size: 0.875rem; }
 </style>

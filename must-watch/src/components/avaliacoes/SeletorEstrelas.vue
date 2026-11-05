@@ -75,7 +75,7 @@ function aoTeclar(evento) {
 /* a estrela sob o mouse cresce um pouco: dá para ver qual metade vai */
 .alvo .estrela { transition: transform 0.12s ease; }
 .alvo .estrela:hover { transform: scale(1.12); }
-.valor { min-width: 2.2em; color: var(--gold); font-family: var(--ui); font-size: 14px; font-weight: 800; }
+.valor { min-width: 2.2em; color: var(--gold); font-family: var(--ui); font-size: 0.875rem; font-weight: 800; }
 .limpar {
   display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--raio-pilula);
   background: rgba(var(--cream-rgb), 0.08); color: var(--muted); cursor: pointer;

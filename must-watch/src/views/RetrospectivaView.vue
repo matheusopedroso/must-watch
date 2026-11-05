@@ -122,10 +122,10 @@ const frase = computed(() => {
   padding-bottom: 32px;
 }
 .abertura { text-align: center; }
-.sobre { margin: 0; color: var(--gold); font-family: var(--ui); font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
-.abertura h2 { margin: 0; font-family: var(--display); font-size: clamp(32px, 6vw, 48px); line-height: 1.05; }
+.sobre { margin: 0; color: var(--gold); font-family: var(--ui); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+.abertura h2 { margin: 0; font-family: var(--display); font-size: clamp(2rem, 6vw, 3rem); line-height: 1.05; }
 .dourado { color: var(--gold); }
-.frase { margin: 0; color: var(--muted); font-size: 16px; }
+.frase { margin: 0; color: var(--muted); font-size: 1rem; }
 .compartilhar { justify-self: center; margin-top: 8px; }
 .compartilhar svg { width: 16px; height: 16px; }
 </style>

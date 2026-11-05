@@ -482,18 +482,18 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
   padding: 4px 8px;
   background: var(--gold);
   color: var(--sobre-destaque);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 .titulo {
   font-family: var(--display);
-  font-size: clamp(24px, 3.4vw, 40px);
+  font-size: clamp(1.5rem, 3.4vw, 2.5rem);
   line-height: 1.05;
   text-shadow: 0 2px 16px rgba(0, 0, 0, 0.6);
 }
-.info { color: var(--cream); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; }
+.info { color: var(--cream); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; }
 .dublagem {
   padding: 4px 8px; border: 1px solid rgba(var(--gold-rgb), 0.55); background: rgba(var(--ink-rgb), 0.55); color: var(--gold);
   font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
@@ -502,7 +502,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 .sinopse {
   margin: 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.45;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -574,8 +574,8 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 }
 .tela-cheia .texto { max-width: none; padding: 0 var(--banner-margem) 64px; }
 .tela-cheia .texto > * { max-width: 640px; }
-.rotulo-banner { color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
-.tela-cheia .titulo { font-size: clamp(32px, 5.2vw, 64px); }
+.rotulo-banner { color: var(--gold); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
+.tela-cheia .titulo { font-size: clamp(2rem, 5.2vw, 4rem); }
 /* logo no lugar do nome: alinhada à esquerda e embaixo, do tamanho de um título de duas linhas */
 .titulo.com-logo { line-height: 0; }
 .logo-banner {
@@ -589,7 +589,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 }
 @keyframes surgir-logo { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .logo-banner { animation: none; } }
-.tela-cheia .sinopse { -webkit-line-clamp: 3; font-size: 16px; color: rgba(var(--cream-rgb), 0.82); }
+.tela-cheia .sinopse { -webkit-line-clamp: 3; font-size: 1rem; color: rgba(var(--cream-rgb), 0.82); }
 /* bolinhas: embaixo à direita, na altura do fim do texto (o padding de baixo do .texto) */
 .tela-cheia .controles {
   position: absolute;
@@ -637,7 +637,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
   /* tela estreita: o texto vai quase até a borda — as bolinhas ficam abaixo dele, não ao lado */
   .tela-cheia .texto { padding-bottom: 80px; }
   .tela-cheia .controles { bottom: 40px; }
-  .tela-cheia .sinopse { display: -webkit-box; -webkit-line-clamp: 2; font-size: 14px; }
+  .tela-cheia .sinopse { display: -webkit-box; -webkit-line-clamp: 2; font-size: 0.875rem; }
 }
 @media (max-width: 560px) {
   .banner { aspect-ratio: 4 / 3; }

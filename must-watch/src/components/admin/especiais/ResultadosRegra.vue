@@ -94,13 +94,13 @@ const valendo = computed(() => resultados.value.filter((m) => !excluidos.value.h
 </template>
 
 <style scoped>
-.vazio { color: var(--muted); font-size: 12px; }
+.vazio { color: var(--muted); font-size: 0.75rem; }
 .grade-resultados { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
 .capa { display: block; aspect-ratio: 2 / 3; background: rgba(var(--cream-rgb), 0.06); }
 .capa img { width: 100%; height: 100%; object-fit: cover; }
-.selo { position: absolute; top: 8px; left: 8px; padding: 0 8px; background: rgba(var(--ink-rgb), 0.85); color: var(--cream); font-size: 12px; font-weight: 700; }
+.selo { position: absolute; top: 8px; left: 8px; padding: 0 8px; background: rgba(var(--ink-rgb), 0.85); color: var(--cream); font-size: 0.75rem; font-weight: 700; }
 .selo.cena { top: auto; bottom: 8px; background: var(--gold); color: var(--sobre-destaque); }
-.nome { overflow: hidden; color: var(--cream); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.nome { overflow: hidden; color: var(--cream); font-size: 0.75rem; text-overflow: ellipsis; white-space: nowrap; }
 .resultado.fora .capa { opacity: 0.35; filter: grayscale(1); }
 .resultado.a-mao .capa { outline: 2px solid var(--gold); outline-offset: -2px; }
 </style>

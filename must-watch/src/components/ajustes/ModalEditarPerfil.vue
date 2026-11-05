@@ -158,8 +158,8 @@ function salvar() {
 </template>
 
 <style scoped>
-.titulo { margin: 0 0 8px; font-family: var(--display); font-size: 24px; line-height: 1.1; }
-.desc { margin: 0 0 24px; color: var(--muted); font-size: 14px; }
+.titulo { margin: 0 0 8px; font-family: var(--display); font-size: 1.5rem; line-height: 1.1; }
+.desc { margin: 0 0 24px; color: var(--muted); font-size: 0.875rem; }
 
 .foto {
   flex: 0 0 auto;
@@ -169,7 +169,7 @@ function salvar() {
   background: rgba(var(--gold-rgb), 0.12);
   color: var(--gold);
   font-family: var(--display);
-  font-size: 32px;
+  font-size: 2rem;
   font-weight: 800;
 }
 .foto-acoes { min-width: 0; justify-items: start; }
@@ -188,7 +188,7 @@ function salvar() {
 .campo-titulo {
   margin: 0 0 8px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -201,7 +201,7 @@ function salvar() {
   background: rgba(var(--cream-rgb), 0.03);
   color: var(--cream);
   font-family: var(--ui);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .campo:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
 .genero {
@@ -209,14 +209,14 @@ function salvar() {
   background: rgba(var(--cream-rgb), 0.035);
   color: var(--muted);
   font-family: var(--ui);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
 }
 .genero:hover { color: var(--cream); background: rgba(var(--cream-rgb), 0.07); }
 .genero.ativo { border-color: var(--gold); background: var(--gold); color: var(--sobre-destaque); font-weight: 700; }
-.dica { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+.dica { margin: 0; color: var(--muted); font-size: 0.75rem; line-height: 1.45; }
 /* o .aj-erro do CartaoAjuste é :slotted e não alcança o modal */
-.erro { margin: 0; color: var(--erro); font-size: 12px; line-height: 1.45; }
+.erro { margin: 0; color: var(--erro); font-size: 0.75rem; line-height: 1.45; }
 .acoes { margin-top: 8px; }
 </style>

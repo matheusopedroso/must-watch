@@ -110,7 +110,7 @@ function usarTitulo() {
 <style scoped>
 .chip {
   padding: 8px 16px; border-radius: var(--raio-pilula); border: 1px solid rgba(var(--cream-rgb), 0.12);
-  background: rgba(var(--cream-rgb), 0.03); color: var(--muted); font-family: var(--ui); font-size: 12px; font-weight: 700; cursor: pointer;
+  background: rgba(var(--cream-rgb), 0.03); color: var(--muted); font-family: var(--ui); font-size: 0.75rem; font-weight: 700; cursor: pointer;
 }
 .chip.ativa { color: var(--cream); border-color: rgba(var(--gold-rgb), 0.5); background: rgba(var(--gold-rgb), 0.1); }
 .chip:disabled { cursor: default; }

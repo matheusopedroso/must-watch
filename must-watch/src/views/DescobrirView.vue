@@ -254,9 +254,9 @@ function tentarDeNovo(chave) {
 .link-premios svg { width: 16px; height: 16px; }
 .chip-servico { flex: 0 0 auto; white-space: nowrap; }
 .chip-logo { width: 16px; height: 16px; object-fit: cover; }
-.chip-servico small { color: var(--muted); font-size: 11px; font-weight: 700; }
+.chip-servico small { color: var(--muted); font-size: 0.6875rem; font-weight: 700; }
 .chip-servico.ativo small { color: inherit; opacity: 0.75; }
 
-.vazio { margin: 32px 0; color: var(--muted); text-align: center; font-size: 13px; }
+.vazio { margin: 32px 0; color: var(--muted); text-align: center; font-size: 0.8125rem; }
 .mais { display: flex; justify-content: center; margin-top: 32px; }
 </style>

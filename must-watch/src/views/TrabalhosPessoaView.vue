@@ -160,7 +160,7 @@ watchEffect(() => {
   margin: 0 auto;
 }
 .topo { padding: 24px 0; }
-.titulo { font-family: var(--display); font-size: clamp(32px, 5vw, 56px); font-weight: 600; line-height: 1.05; }
-.resumo { color: var(--muted); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
+.titulo { font-family: var(--display); font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 600; line-height: 1.05; }
+.resumo { color: var(--muted); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; }
 .linha-esq { height: 72px; border-radius: var(--raio); }
 </style>

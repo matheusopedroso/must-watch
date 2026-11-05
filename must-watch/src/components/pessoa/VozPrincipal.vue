@@ -32,7 +32,7 @@ const principal = computed(() => vozPrincipal(props.vozes, props.totalObras))
 </template>
 
 <style scoped>
-.voz-principal { margin: 0 0 16px; font-family: var(--ui); font-size: 14px; }
+.voz-principal { margin: 0 0 16px; font-family: var(--ui); font-size: 0.875rem; }
 .icone { width: 16px; height: 16px; stroke: var(--gold); stroke-width: 1.8; }
 .rotulo { color: rgba(var(--cream-rgb), 0.72); }
 .nome { color: var(--gold); font-weight: 700; text-decoration: none; }

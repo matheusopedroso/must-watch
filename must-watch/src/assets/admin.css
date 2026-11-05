@@ -9,11 +9,11 @@
 .admin .cartao { padding: 16px; border-radius: 16px; background: rgba(var(--cream-rgb), 0.035); border: 1px solid rgba(var(--cream-rgb), 0.08); }
 /* rótulo de grupo (Visão geral, Sistema) */
 .admin .grupo-titulo {
-  margin: 0; color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700;
+  margin: 0; color: var(--muted); font-family: var(--ui); font-size: 0.6875rem; font-weight: 700;
   letter-spacing: 0.14em; text-transform: uppercase;
 }
 .admin .cartao h2 { margin: 0 0 8px; font-family: var(--display); font-size: 1.3rem; }
-.admin .texto { margin: 0 0 16px; color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+.admin .texto { margin: 0 0 16px; color: var(--muted); font-size: 0.7812rem; line-height: 1.6; }
 
 /* Botões */
 .admin .acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
@@ -21,33 +21,33 @@
 .admin button:disabled { opacity: 0.5; }
 
 /* Progresso (tarefas em lote) */
-.admin .atual { display: flex; align-items: center; gap: 8px; margin: 16px 0 0; color: var(--gold); font-size: 12.5px; overflow-wrap: anywhere; }
+.admin .atual { display: flex; align-items: center; gap: 8px; margin: 16px 0 0; color: var(--gold); font-size: 0.7812rem; overflow-wrap: anywhere; }
 /* Formulários das telas (Convites, Contatos): rótulo em cima, campo embaixo; o grid de cada tela fica nela.
    O mesmo desenho do campo comum (assets/components/_campo.scss): pílula na linha, 16 px no texto longo */
 .admin .campos label { display: grid; gap: 8px; min-width: 0; }
-.admin .campos label > span { color: var(--muted); font-family: var(--ui); font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.admin .campos label > span { color: var(--muted); font-family: var(--ui); font-size: 0.6562rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .admin .campos input, .admin .campos select, .admin .campos textarea {
   width: 100%; min-width: 0; min-height: 40px; padding: 0 16px; border-radius: var(--raio-pilula); border: 1px solid rgba(var(--cream-rgb), 0.14);
-  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font-family: var(--ui); font-size: 13px; outline: none;
+  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font-family: var(--ui); font-size: 0.8125rem; outline: none;
   transition: border-color 0.15s;
 }
 .admin .campos textarea { padding: 8px 16px; border-radius: var(--raio); line-height: 1.5; resize: vertical; }
 .admin .campos select option { background: var(--ink-2); }
 /* a lista do app (components/campos/CampoSelect.vue) com a mesma altura e letra dos campos daqui */
-.admin .campos .campo-gatilho { min-height: 40px; padding: 0 16px; background: rgba(var(--cream-rgb), 0.04); font-size: 13px; }
+.admin .campos .campo-gatilho { min-height: 40px; padding: 0 16px; background: rgba(var(--cream-rgb), 0.04); font-size: 0.8125rem; }
 .admin .campos input:focus, .admin .campos select:focus, .admin .campos textarea:focus { border-color: var(--gold); }
-.admin .dica { margin: 8px 0 0; color: var(--muted); font-size: 11.5px; }
+.admin .dica { margin: 8px 0 0; color: var(--muted); font-size: 0.7188rem; }
 /* "nada para conferir" das listas da Auditoria (vínculos, páginas da wiki, versões trocadas) */
-.admin .tudo-certo { margin: 0; color: var(--teal); font-size: 13px; }
+.admin .tudo-certo { margin: 0; color: var(--teal); font-size: 0.8125rem; }
 /* um item a consertar nessas listas (fundo de alerta) e o nome dele (link para a obra ou a página) */
 .admin .item-alerta { background: rgba(var(--erro-rgb), 0.08); border: 1px solid rgba(var(--erro-rgb), 0.3); }
-.admin .item-nome { color: var(--cream); font-weight: 700; font-size: 13px; }
+.admin .item-nome { color: var(--cream); font-weight: 700; font-size: 0.8125rem; }
 .admin .giro {
   width: 12px; height: 12px; flex: 0 0 auto; border-radius: 50%;
   border: 2px solid rgba(var(--gold-rgb), 0.3); border-top-color: var(--gold); animation: admin-girar 0.8s linear infinite;
 }
 @keyframes admin-girar { to { transform: rotate(360deg); } }
-.admin .memoria { margin: 16px 0 0; color: var(--muted); font-size: 11.5px; }
+.admin .memoria { margin: 16px 0 0; color: var(--muted); font-size: 0.7188rem; }
 .admin .memoria .link {
   margin-left: 6px; padding: 0; border: 0; background: none; color: var(--gold);
   font: inherit; text-decoration: underline; cursor: pointer;
@@ -57,7 +57,7 @@
 .admin .numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
 .admin .numeros div { padding: 16px; border-radius: var(--raio); background: rgba(var(--cream-rgb), 0.035); border: 1px solid rgba(var(--cream-rgb), 0.08); }
 .admin .numeros strong { display: block; font-family: var(--display); font-size: 1.6rem; }
-.admin .numeros span { color: var(--muted); font-size: 11px; }
+.admin .numeros span { color: var(--muted); font-size: 0.6875rem; }
 .admin .numeros .ok strong { color: var(--teal); }
 .admin .numeros .erro strong { color: var(--erro); }
 
@@ -65,25 +65,25 @@
 .admin .registro { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 420px; overflow-y: auto; }
 .admin .registro li {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px;
-  padding: 8px 16px; border-radius: var(--raio-sx); background: rgba(var(--cream-rgb), 0.03); font-size: 12.5px;
+  padding: 8px 16px; border-radius: var(--raio-sx); background: rgba(var(--cream-rgb), 0.03); font-size: 0.7812rem;
 }
 .admin .selo {
   padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(var(--cream-rgb), 0.14);
-  color: var(--muted); font-size: 10px; font-weight: 700; white-space: nowrap;
+  color: var(--muted); font-size: 0.625rem; font-weight: 700; white-space: nowrap;
 }
 .admin .erro .selo { border-color: rgba(var(--erro-rgb), 0.5); color: var(--erro); }
 .admin .pagina { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .admin .pagina a { color: var(--cream); }
 .admin .pagina small { color: var(--muted); }
-.admin .wiki { color: var(--muted); font-size: 11px; }
+.admin .wiki { color: var(--muted); font-size: 0.6875rem; }
 .admin .wiki:hover { color: var(--gold); }
 
 /*
  * Telas de lista (Testadores, Relatos, Editores): explicação recolhida, barra de filtros e
  * a lista densa — linhas separadas por um fio num bloco só, em vez de um cartão por item.
  */
-.admin .ajuda-tela { color: var(--muted); font-size: 12.5px; line-height: 1.6; }
-.admin .ajuda-tela summary { width: fit-content; cursor: pointer; font-family: var(--ui); font-size: 12px; font-weight: 700; }
+.admin .ajuda-tela { color: var(--muted); font-size: 0.7812rem; line-height: 1.6; }
+.admin .ajuda-tela summary { width: fit-content; cursor: pointer; font-family: var(--ui); font-size: 0.75rem; font-weight: 700; }
 .admin .ajuda-tela summary:hover { color: var(--gold); }
 .admin .ajuda-tela p { max-width: 72ch; margin: 8px 0 0; }
 .admin .barra-filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -96,7 +96,7 @@
 .admin .lista-densa > li:hover { background: rgba(var(--cream-rgb), 0.03); }
 .admin .vazio-lista {
   margin: 0; padding: 24px 16px; border: 1px dashed rgba(var(--cream-rgb), 0.12); border-radius: 16px;
-  color: var(--muted); font-size: 13px; text-align: center;
+  color: var(--muted); font-size: 0.8125rem; text-align: center;
 }
 /* título de seção com a contagem ao lado ("Pedidos 3") */
 .admin .grupo-titulo .contagem { margin-left: 8px; color: var(--gold); letter-spacing: 0; }
@@ -105,7 +105,7 @@
 /* a caixa em si é a do app (assets/components/_controles.scss) */
 .admin .lista-densa > li.marcado { background: rgba(var(--gold-rgb), 0.06); }
 .admin .lista-densa > li[data-triagem-foco="true"] { box-shadow: inset 3px 0 0 var(--gold); }
-.admin .atalhos-teclado { color: var(--muted); font-size: 11px; }
+.admin .atalhos-teclado { color: var(--muted); font-size: 0.6875rem; }
 /* toque (celular): sem teclado, sem a dica */
 @media (hover: none) { .admin .atalhos-teclado { display: none; } }
 /* linha de fila: a caixa de marcar, o conteúdo e os botões */

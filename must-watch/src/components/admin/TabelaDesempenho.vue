@@ -42,7 +42,7 @@ const COLUNAS = ['lcp', 'inp', 'cls']
 
 <style scoped>
 .rolagem { overflow-x: auto; }
-.tabela { border-collapse: collapse; font-size: 12.5px; }
+.tabela { border-collapse: collapse; font-size: 0.7812rem; }
 .tabela th, .tabela td { padding: 8px; border-bottom: 1px solid rgba(var(--cream-rgb), 0.07); white-space: nowrap; }
 .tabela thead th { color: var(--muted); font-size: var(--texto-min); font-weight: 700; letter-spacing: 0.06em; text-align: left; }
 .tabela thead th.txt-align-right { text-align: right; }

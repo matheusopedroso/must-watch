@@ -49,12 +49,12 @@ const linhas = computed(() => linhasDeStreaming(props.opcoes))
 .opcao:hover, .opcao:focus-visible { border-color: rgba(var(--gold-rgb), 0.5); background: rgba(var(--cream-rgb), 0.06); outline: none; }
 .marca { flex: 0 0 88px; height: 24px; }
 .marca img { max-width: 88px; max-height: 24px; object-fit: contain; }
-.marca strong { font-size: 12px; }
-.info { flex: 1 1 auto; min-width: 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
+.marca strong { font-size: 0.75rem; }
+.info { flex: 1 1 auto; min-width: 0; font-size: 0.75rem; line-height: 1.4; color: var(--muted); }
 .sai { color: var(--gold); font-weight: 700; }
 .dublado {
   flex: 0 0 auto; padding: 2px 8px; border: 1px solid rgba(var(--teal-rgb), 0.5);
-  color: var(--teal); font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em;
+  color: var(--teal); font-size: 0.6562rem; font-weight: 800; letter-spacing: 0.04em;
 }
 .seta { flex: 0 0 16px; width: 16px; height: 16px; stroke: var(--muted); }
 </style>

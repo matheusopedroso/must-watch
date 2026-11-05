@@ -11,7 +11,7 @@
   background: none;
   color: var(--muted);
   font-family: var(--ui);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -23,7 +23,7 @@
 
 .banner-pagina-rotulo {
   color: var(--gold);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -32,7 +32,7 @@
 .banner-pagina-nome {
   color: var(--cream); // a cor do texto do app (na prévia do Admin, o h1 de lá não vale)
   font-family: var(--display);
-  font-size: clamp(32px, 5vw, 64px);
+  font-size: clamp(2rem, 5vw, 4rem);
   line-height: 1.05;
   overflow-wrap: anywhere;
   text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);

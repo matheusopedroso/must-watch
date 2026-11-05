@@ -15,7 +15,7 @@
   border-radius: 8px;
   background: none;
   color: var(--cream);
-  font: 700 16px var(--ui);
+  font: 700 1rem var(--ui);
   cursor: pointer;
 
   &:hover { background: rgba(var(--cream-rgb), 0.06); }
@@ -32,7 +32,7 @@
 .calendario-dia-semana {
   padding: 8px 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   text-align: center;
 }
@@ -41,7 +41,7 @@
   border: 1px solid transparent;
   background: none;
   color: var(--cream);
-  font: 600 14px var(--ui);
+  font: 600 0.875rem var(--ui);
   cursor: pointer;
   transition: background 0.12s, color 0.12s;
 
@@ -57,7 +57,7 @@
 
   &.fora { color: rgba(var(--cream-rgb), 0.5); } /* do mês vizinho: mais apagado, mas legível (4,5:1) */
   &.hoje:not(.escolhido) { border-color: rgba(var(--gold-rgb), 0.7); color: var(--gold); }
-  .celular & { font-size: 16px; }
+  .celular & { font-size: 1rem; }
 }
 .calendario-lista {
   display: grid;

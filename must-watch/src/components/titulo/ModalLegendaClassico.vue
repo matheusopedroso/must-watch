@@ -180,14 +180,14 @@ async function remover() {
 
 <style scoped>
 .legenda-classico h2 { font-family: var(--display); font-size: 1.3rem; }
-.texto-ajuda { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.texto-ajuda { margin: 0; color: var(--muted); font-size: 0.8125rem; line-height: 1.5; }
 .rotulo { color: var(--muted); font-size: var(--texto-min); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
 .arquivo {
   text-align: left; cursor: pointer; color: var(--cream);
   border: 1px dashed rgba(var(--gold-rgb), 0.5); background: rgba(var(--gold-rgb), 0.05);
 }
-.arquivo small { color: var(--muted); font-size: 12px; }
-.aviso { color: var(--erro-vivo); font-size: 12px; }
+.arquivo small { color: var(--muted); font-size: 0.75rem; }
+.aviso { color: var(--erro-vivo); font-size: 0.75rem; }
 .tela { aspect-ratio: 16 / 9; background: #000; }
 .tela video { position: absolute; inset: 0; width: 100%; height: 100%; }
 .valor { min-width: 64px; color: var(--cream); font-variant-numeric: tabular-nums; }

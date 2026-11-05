@@ -79,7 +79,7 @@ defineEmits(['acionar'])
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   line-height: 1.3;
 }
@@ -87,7 +87,7 @@ defineEmits(['acionar'])
   display: block;
   margin-top: 4px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.45;
 }
 .selo {

@@ -78,7 +78,7 @@ const sugestoes = computed(() => vozesParaSeguir({ doHistorico: doHistorico.valu
 <style scoped>
 .aviso {
   margin: 0 0 16px;
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.5;
   background: rgba(var(--gold-rgb), 0.08);
   border: 1px solid rgba(var(--gold-rgb), 0.24);
@@ -92,7 +92,7 @@ const sugestoes = computed(() => vozesParaSeguir({ doHistorico: doHistorico.valu
 .item.esqueleto { border: 0; }
 .quem { flex: 1; min-width: 0; }
 .nome { overflow: hidden; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.motivo { font-size: 12px; line-height: 1.35; }
+.motivo { font-size: 0.75rem; line-height: 1.35; }
 :is(.btn-principal, .btn-secundario) { flex: 0 0 auto; }
-.vazio { margin: 0; font-size: 12px; line-height: 1.5; }
+.vazio { margin: 0; font-size: 0.75rem; line-height: 1.5; }
 </style>

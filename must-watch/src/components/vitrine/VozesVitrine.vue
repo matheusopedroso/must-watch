@@ -54,8 +54,8 @@ defineProps({ vozes: { type: Array, default: () => [] } })
 .voz:hover, .voz:focus-visible { border-color: rgba(var(--gold-rgb), 0.45); transform: translateY(-6px); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5); }
 .voz:hover img, .voz:focus-visible img { transform: scale(1.06); filter: saturate(1.1); }
 .legenda { position: relative; gap: 4px; background: linear-gradient(180deg, transparent, rgba(var(--ink-rgb), 0.92) 55%); padding-top: 48px; }
-strong { font-family: var(--ui); font-size: 15px; line-height: 1.25; }
-small { color: rgba(var(--cream-rgb), 0.72); font-size: 12px; }
+strong { font-family: var(--ui); font-size: 0.9375rem; line-height: 1.25; }
+small { color: rgba(var(--cream-rgb), 0.72); font-size: 0.75rem; }
 
 /* a onda de voz: aparece e "toca" no hover */
 .onda { gap: 2px; height: 14px; opacity: 0; transition: opacity 0.2s; }

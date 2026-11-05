@@ -181,7 +181,7 @@ const ROTULOS = { ativo: 'ativo', esgotado: 'esgotado', expirado: 'expirado', de
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
   margin-top: 16px; padding: 16px; border-radius: var(--raio); border: 1px dashed rgba(var(--gold-rgb), 0.5); background: rgba(var(--gold-rgb), 0.06);
 }
-.recem strong { font-family: var(--ui); font-size: 20px; letter-spacing: 0.12em; color: var(--gold); }
+.recem strong { font-family: var(--ui); font-size: 1.25rem; letter-spacing: 0.12em; color: var(--gold); }
 .recem-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
 .ativo .selo { border-color: rgba(var(--teal-rgb), 0.5); color: var(--teal); }
 .desativado, .expirado, .esgotado { opacity: 0.7; }

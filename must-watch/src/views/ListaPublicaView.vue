@@ -157,7 +157,7 @@ const voltar = () => voltarPara(router, { name: 'listas', query: { aba: salva.va
 .topo-publica { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); margin: 0 auto; padding-top: 16px; }
 .voltar-publica {
   padding: 8px 4px; border: 0; background: none; color: var(--muted); cursor: pointer;
-  font-family: var(--ui); font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+  font-family: var(--ui); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
 }
 .voltar-publica:hover { color: var(--cream); }
 .voltar-publica svg { width: 18px; height: 18px; }

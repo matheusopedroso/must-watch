@@ -161,7 +161,7 @@ function escolherBanner(nova) {
   box-shadow: 0 0 0 3px rgba(var(--gold-rgb), 0.6), 0 16px 40px rgba(0, 0, 0, 0.5);
   color: var(--gold);
   font-family: var(--display);
-  font-size: clamp(32px, 4vw, 48px);
+  font-size: clamp(2rem, 4vw, 3rem);
   font-weight: 800;
 }
 /* de quem assina: a borda na cor do plano, mais forte, e o hexágono no canto de baixo */
@@ -180,8 +180,8 @@ function escolherBanner(nova) {
 @keyframes surgir-perfil { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .quem-pronto { animation: none; } }
 /* o rótulo e o nome são de _banner-pagina.scss; o nome do Perfil, um pouco menor */
-.nome { font-size: clamp(32px, 4.4vw, 56px); }
+.nome { font-size: clamp(2rem, 4.4vw, 3.5rem); }
 .banner { display: inline-flex; align-items: center; gap: 8px; }
 .banner svg { width: 16px; height: 16px; }
-.recado { color: var(--cream); font-size: 14px; opacity: 0.8; overflow-wrap: anywhere; }
+.recado { color: var(--cream); font-size: 0.875rem; opacity: 0.8; overflow-wrap: anywhere; }
 </style>

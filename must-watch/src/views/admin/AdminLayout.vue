@@ -145,7 +145,7 @@ useEventListener(document, 'keydown', (e) => {
   padding-top: max(16px, env(safe-area-inset-top));
   background: var(--ink-2); border-right: 1px solid rgba(var(--cream-rgb), 0.08);
 }
-.marca { font-family: var(--display); font-size: 15px; white-space: nowrap; }
+.marca { font-family: var(--display); font-size: 0.9375rem; white-space: nowrap; }
 .selo-admin {
   padding: 2px 8px; background: rgba(var(--gold-rgb), 0.16); color: var(--gold);
   font-family: var(--ui); font-size: var(--texto-min); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
@@ -155,7 +155,7 @@ useEventListener(document, 'keydown', (e) => {
   letter-spacing: 0.12em; text-transform: uppercase; padding-inline: 8px;
 }
 .item {
-  min-height: 40px; padding: 0 8px; color: rgba(var(--cream-rgb), 0.78); font-family: var(--ui); font-size: 13.5px;
+  min-height: 40px; padding: 0 8px; color: rgba(var(--cream-rgb), 0.78); font-family: var(--ui); font-size: 0.8438rem;
   text-decoration: none; transition: background 0.15s, color 0.15s;
 }
 .item:hover { background: rgba(var(--cream-rgb), 0.05); color: var(--cream); }
@@ -180,7 +180,7 @@ useEventListener(document, 'keydown', (e) => {
 .corpo { margin-left: 256px; min-height: 100vh; padding: 0 32px 40px; }
 .topo { padding: 32px 0 24px; }
 h1 { margin: 0; font-family: var(--display); font-size: 1.6rem; line-height: 1.2; }
-.subtitulo { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+.subtitulo { margin: 4px 0 0; color: var(--muted); font-size: 0.8125rem; }
 .abrir, .fechar, .veu, .lupa { display: none; }
 
 /* celular e tablet: o menu vira gaveta e o topo gruda em cima */

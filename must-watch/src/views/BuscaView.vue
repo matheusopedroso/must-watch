@@ -367,7 +367,7 @@ onMounted(carregarEmAlta)
   border: 0;
   background: rgba(var(--cream-rgb), 0.1);
   color: var(--cream);
-  font-size: 18px;
+  font-size: 1.125rem;
   line-height: 1;
   cursor: pointer;
 }
@@ -417,8 +417,8 @@ onMounted(carregarEmAlta)
 .atalho-icone { width: 40px; height: 40px; flex: 0 0 auto; display: grid; place-items: center; border-radius: var(--raio-sx); background: rgba(var(--gold-rgb), 0.14); }
 .atalho-icone svg, .atalho-seta { width: 18px; height: 18px; stroke: var(--gold); stroke-width: 1.8; }
 .atalho-texto { flex: 1; min-width: 0; display: grid; gap: 4px; }
-.atalho-texto strong { font-family: var(--ui); font-size: 14px; }
-.atalho-texto small { color: var(--muted); font-size: 12px; }
+.atalho-texto strong { font-family: var(--ui); font-size: 0.875rem; }
+.atalho-texto small { color: var(--muted); font-size: 0.75rem; }
 .nome-curto { display: none; }
 /* celular: 4 ícones lado a lado, com o nome curto embaixo (os cartões ocupavam a tela inteira) */
 @media (max-width: 599px) {
@@ -472,7 +472,7 @@ onMounted(carregarEmAlta)
 }
 .aviso-filtro {
   text-align: center;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--muted);
   margin: 0 24px;
 }

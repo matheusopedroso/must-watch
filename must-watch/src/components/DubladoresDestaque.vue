@@ -329,8 +329,8 @@ function abrir(d) {
 <style scoped>
 .destaque { margin-bottom: 32px; }
 .cabecalho { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
-.titulo { margin: 0; font-family: var(--display); font-size: 18px; font-weight: 700; }
-.resumo { color: var(--muted); font-family: var(--ui); font-size: 12px; }
+.titulo { margin: 0; font-family: var(--display); font-size: 1.125rem; font-weight: 700; }
+.resumo { color: var(--muted); font-family: var(--ui); font-size: 0.75rem; }
 /* cartão: o retrato em pé (3:4) e, embaixo, cada texto numa linha só (com …) */
 .voz { display: grid; justify-items: center; align-content: start; gap: 4px; text-align: center; font-family: var(--ui); }
 .foto { width: 100%; aspect-ratio: 3 / 4; margin-bottom: 8px; padding: 0; border: 0; background: none; cursor: pointer; }
@@ -346,7 +346,7 @@ function abrir(d) {
 .foto:focus-visible { outline: none; }
 
 .nome, .estudio { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.nome { font-size: 13px; line-height: 1.3; }
+.nome { font-size: 0.8125rem; line-height: 1.3; }
 .papel { max-width: 100%; color: var(--muted); font-size: var(--texto-min); line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .estudio { color: var(--gold); font-size: var(--texto-min); font-weight: 700; line-height: 1.5; }
 .ficha-dublagem {
@@ -354,10 +354,10 @@ function abrir(d) {
   padding: 16px 16px; border-radius: var(--raio); background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.06);
 }
 .ficha-dublagem dt { color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
-.ficha-dublagem dd { margin: 4px 0 0; color: var(--cream); font-size: 13px; line-height: 1.4; }
+.ficha-dublagem dd { margin: 4px 0 0; color: var(--cream); font-size: 0.8125rem; line-height: 1.4; }
 .acoes-cabecalho { display: flex; flex-wrap: wrap; gap: 8px; }
-.modal-titulo { margin: 8px 0 4px; font-family: var(--display); font-size: 22px; text-align: center; }
-.modal-desc { margin: 0 0 16px; color: var(--muted); font-size: 12px; text-align: center; }
+.modal-titulo { margin: 8px 0 4px; font-family: var(--display); font-size: 1.375rem; text-align: center; }
+.modal-desc { margin: 0 0 16px; color: var(--muted); font-size: 0.75rem; text-align: center; }
 .rotulo-campo { display: block; margin: 16px 0 8px; color: var(--muted); font-size: var(--texto-min); letter-spacing: 0.1em; text-transform: uppercase; }
 .modal-acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 .abas-ficha {
@@ -378,7 +378,7 @@ function abrir(d) {
 .aba-ficha {
   flex: 0 0 auto; padding: 8px 16px; border-radius: var(--raio-pilula); cursor: pointer; white-space: nowrap;
   border: 1px solid rgba(var(--cream-rgb), 0.14); background: none; color: var(--muted);
-  font-family: var(--ui); font-size: 12px; font-weight: 700;
+  font-family: var(--ui); font-size: 0.75rem; font-weight: 700;
 }
 .aba-ficha.ativa { border-color: var(--gold); background: var(--gold); color: var(--sobre-destaque); }
 .aba-ficha.nova { border-style: dashed; color: var(--gold); }
@@ -394,7 +394,7 @@ function abrir(d) {
 .ficha-linha { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 4px 16px; padding: 16px 16px; }
 .ficha-linha + .ficha-linha { border-top: 1px solid rgba(var(--cream-rgb), 0.06); }
 .ficha-linha dt { color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; padding-top: 4px; }
-.ficha-linha dd { margin: 0; display: grid; gap: 4px; color: var(--cream); font-size: 13.5px; line-height: 1.45; }
+.ficha-linha dd { margin: 0; display: grid; gap: 4px; color: var(--cream); font-size: 0.8438rem; line-height: 1.45; }
 @media (max-width: 560px) { .ficha-linha { grid-template-columns: minmax(0, 1fr); } }
 /* pílulas (TagPessoa, estilo global .tag-credito): quebram linha quando não cabem */
 .ficha-linha dd.pilulas { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
@@ -402,14 +402,14 @@ function abrir(d) {
 @media (max-width: 560px) {
   .cabecalho { flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
   .cabecalho > div { flex: 1 1 100%; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-  .titulo { font-size: 16px; }
+  .titulo { font-size: 1rem; }
   .acoes-cabecalho { flex: 1 1 100%; }
   .recorte { border-radius: var(--raio); }
-  .nome { font-size: 12px; }
+  .nome { font-size: 0.75rem; }
   .papel { font-size: var(--texto-min); }
   .estudio { font-size: var(--texto-min); }
 }
 /* elenco da versão: lista simples, no tamanho dos campos da ficha */
-.elenco-versao ul { margin: 0; padding: 0 16px; list-style: none; font-size: 13.5px; line-height: 1.45; }
+.elenco-versao ul { margin: 0; padding: 0 16px; list-style: none; font-size: 0.8438rem; line-height: 1.45; }
 .elenco-versao .section-kicker { margin: 0; padding: 0 16px; }
 </style>

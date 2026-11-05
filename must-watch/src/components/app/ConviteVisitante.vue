@@ -45,8 +45,8 @@ const volta = computed(() => route.fullPath)
   background: rgba(var(--ink-rgb), 0.92); border: 1px solid rgba(var(--gold-rgb), 0.32); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(12px);
 }
-.texto { flex: 1 1 280px; font-family: var(--ui); font-size: 13px; line-height: 1.4; color: rgba(var(--cream-rgb), 0.86); }
-.inicio { color: var(--gold); font-size: 12px; font-weight: 700; text-decoration: none; }
+.texto { flex: 1 1 280px; font-family: var(--ui); font-size: 0.8125rem; line-height: 1.4; color: rgba(var(--cream-rgb), 0.86); }
+.inicio { color: var(--gold); font-size: 0.75rem; font-weight: 700; text-decoration: none; }
 .logo { display: block; height: 24px; width: auto; }
 .conhecer :deep(svg) { width: 16px; height: 16px; }
 .rotulo-curto { display: none; }

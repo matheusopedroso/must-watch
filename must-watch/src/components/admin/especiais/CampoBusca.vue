@@ -108,17 +108,17 @@ function tocar(r) {
 </template>
 
 <style scoped>
-.vazio { color: var(--muted); font-size: 12px; }
+.vazio { color: var(--muted); font-size: 0.75rem; }
 .linha-campo .campo { flex: 1; padding-right: 48px; }
 .linha-campo .campo::-webkit-search-cancel-button { display: none; } /* o ✕ é o nosso */
-.limpar { position: absolute; right: 8px; width: 24px; height: 24px; font-size: 12px; }
+.limpar { position: absolute; right: 8px; width: 24px; height: 24px; font-size: 0.75rem; }
 ul { overflow: hidden; border: 1px solid rgba(var(--cream-rgb), 0.08); }
-.resultado { width: 100%; border: 0; background: none; color: var(--cream); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.resultado { width: 100%; border: 0; background: none; color: var(--cream); font: inherit; font-size: 0.8125rem; text-align: left; cursor: pointer; }
 .resultado:hover:not(:disabled), .resultado:focus-visible { background: rgba(var(--cream-rgb), 0.06); }
 .resultado:disabled { cursor: default; }
 .resultado.escolhido { background: rgba(var(--gold-rgb), 0.08); }
 li + li { border-top: 1px solid rgba(var(--cream-rgb), 0.06); }
-small { color: var(--muted); font-size: 12px; }
+small { color: var(--muted); font-size: 0.75rem; }
 .marca { color: var(--gold); font-weight: 700; }
 .acao { opacity: 0; }
 .resultado:hover .acao, .resultado:focus-visible .acao { opacity: 1; }

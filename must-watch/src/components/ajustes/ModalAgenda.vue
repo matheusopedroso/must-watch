@@ -76,8 +76,8 @@ const trocar = (indice, valor) => config.definirGeneroDoDia(indice, Number(valor
 </template>
 
 <style scoped>
-.titulo { margin: 0 0 8px; font-family: var(--display); font-size: 24px; line-height: 1.1; }
-.desc { margin: 0 0 24px; color: var(--muted); font-size: 14px; }
+.titulo { margin: 0 0 8px; font-family: var(--display); font-size: 1.5rem; line-height: 1.1; }
+.desc { margin: 0 0 24px; color: var(--muted); font-size: 0.875rem; }
 .dia {
   border: 1px solid rgba(var(--cream-rgb), 0.1);
   background: rgba(var(--cream-rgb), 0.025);
@@ -85,7 +85,7 @@ const trocar = (indice, valor) => config.definirGeneroDoDia(indice, Number(valor
 .dia.hoje { border-color: rgba(var(--gold-rgb), 0.45); background: rgba(var(--gold-rgb), 0.07); }
 .nome {
   min-width: 0;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 /* só a primeira letra: `capitalize` trata o hífen como palavra e escreve "Segunda-Feira" */
@@ -93,7 +93,7 @@ const trocar = (indice, valor) => config.definirGeneroDoDia(indice, Number(valor
 .nome small {
   margin-left: 8px;
   color: var(--gold);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -106,10 +106,10 @@ const trocar = (indice, valor) => config.definirGeneroDoDia(indice, Number(valor
   background: var(--ink-2);
   color: var(--cream);
   font-family: var(--ui);
-  font-size: 14px;
+  font-size: 0.875rem;
   cursor: pointer;
 }
 .escolha:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
-.aviso { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+.aviso { margin: 0; color: var(--muted); font-size: 0.75rem; line-height: 1.45; }
 .rodape { flex-wrap: wrap; }
 </style>

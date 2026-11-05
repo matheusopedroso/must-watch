@@ -40,5 +40,5 @@ defineExpose({ concluir })
 </template>
 
 <style scoped>
-.contagem { margin: 0 0 8px; font-size: 12px; }
+.contagem { margin: 0 0 8px; font-size: 0.75rem; }
 </style>

@@ -148,7 +148,7 @@ function soltar(e) {
 }
 .visor-barra { width: min(1200px, 100%); margin: 0 auto; }
 .visor-textos { display: grid; min-width: 0; }
-.visor-textos strong { overflow: hidden; color: var(--cream); font-family: var(--ui); font-size: 14px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.visor-textos strong { overflow: hidden; color: var(--cream); font-family: var(--ui); font-size: 0.875rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .visor-textos small { color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); font-weight: 700; letter-spacing: 0.08em; }
 .visor-palco {
   position: relative;

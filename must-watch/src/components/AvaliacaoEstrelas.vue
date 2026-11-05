@@ -106,7 +106,7 @@ margin-bottom: 16px;
   border: 0;
   color: var(--muted);
   font-family: var(--ui);
-font-size: 12px;
+font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -121,7 +121,7 @@ padding: 8px 8px;
 .pergunta {
   font-family: var(--display);
   font-weight: 700;
-font-size: 16px;
+font-size: 1rem;
   line-height: 1.35;
 margin: 0 0 24px;
 }
@@ -135,7 +135,7 @@ margin-bottom: 16px;
   background: none;
   border: 0;
   cursor: pointer;
-font-size: 32px;
+font-size: 2rem;
   line-height: 1;
 padding: 4px;
   color: rgba(var(--cream-rgb), 0.4); /* a estrela vazia com contraste 3:1 (WCAG 1.4.11) */
@@ -149,7 +149,7 @@ padding: 4px;
   color: var(--gold);
 }
 .escolha {
-font-size: 12px;
+font-size: 0.75rem;
   color: var(--gold);
   font-weight: 600;
 margin: 0 0 16px;
@@ -159,7 +159,7 @@ margin: 0 0 16px;
   border: 0;
   color: var(--muted);
   font-family: var(--ui);
-font-size: 12px;
+font-size: 0.75rem;
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;

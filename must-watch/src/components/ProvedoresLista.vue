@@ -60,7 +60,7 @@ gap: 8px;
 margin-bottom: 8px;
 }
 .rotulo {
-font-size: 12px;
+font-size: 0.75rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
@@ -92,7 +92,7 @@ right: -4px;
   border-radius: 50%;
   background: var(--gold);
   color: var(--sobre-destaque);
-font-size: 12px;
+font-size: 0.75rem;
   font-weight: 900;
   display: grid;
   place-items: center;
@@ -101,7 +101,7 @@ font-size: 12px;
 }
 .nota,
 .vazio {
-font-size: 12px;
+font-size: 0.75rem;
   color: var(--muted);
   text-align: left;
 margin: 4px 0 0;

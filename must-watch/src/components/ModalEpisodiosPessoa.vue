@@ -185,7 +185,7 @@ function abrirEpisodio(ep) {
 </template>
 
 <style scoped>
-.section-kicker { margin-bottom: 0; font-size: 12px; } /* base global em _secao-titulo.scss */
+.section-kicker { margin-bottom: 0; font-size: 0.75rem; } /* base global em _secao-titulo.scss */
 .barra-btn {
   width: 42px;
   height: 42px;
@@ -239,10 +239,10 @@ gap: 16px;
 padding: 24px 24px 16px;
   border-bottom: 1px solid rgba(var(--cream-rgb), 0.08);
 }
-.modal-episodios-cabecalho h2 { margin: 4px 0 4px; font-family: var(--display); font-size: 24px; line-height: 1; }
-.modal-episodios-cabecalho p { margin: 0; color: var(--muted); font-size: 12px; }
+.modal-episodios-cabecalho h2 { margin: 4px 0 4px; font-family: var(--display); font-size: 1.5rem; line-height: 1; }
+.modal-episodios-cabecalho p { margin: 0; color: var(--muted); font-size: 0.75rem; }
 .modal-fechar { flex: 0 0 auto; }
-.modal-fechar span { font-size: 24px; line-height: 1; }
+.modal-fechar span { font-size: 1.5rem; line-height: 1; }
 .modal-episodios-corpo { min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 16px 24px 24px; }
 .modal-temporadas {
   display: flex;
@@ -264,7 +264,7 @@ padding: 8px 16px;
   background: rgba(var(--cream-rgb), 0.03);
   color: var(--muted);
   font: inherit;
-font-size: 12px;
+font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: .05em;
   cursor: pointer;
@@ -276,7 +276,7 @@ padding: 4px 8px;
   border-radius: var(--raio-pilula);
   background: rgba(var(--cream-rgb), 0.07);
   color: var(--text);
-font-size: 12px;
+font-size: 0.75rem;
   letter-spacing: 0;
 }
 .modal-temporada-btn:hover {
@@ -294,12 +294,12 @@ font-size: 12px;
 }
 .modal-episodios-lista { display: grid; gap: 8px; }
 .modal-episodio-item { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 16px 16px; border: 1px solid rgba(var(--cream-rgb), 0.07); border-radius: var(--raio-sx); background: rgba(var(--cream-rgb), 0.03); }
-.modal-episodio-numero { color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: .08em; }
+.modal-episodio-numero { color: var(--gold); font-size: 0.75rem; font-weight: 800; letter-spacing: .08em; }
 .modal-episodio-info { min-width: 0; }
-.modal-episodio-info strong { display: block; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.modal-episodio-info span { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
-.modal-episodio-personagem { max-width: 220px; color: var(--muted); font-size: 12px; text-align: right; }
-.modal-episodios-carregando, .modal-episodios-vazio { color: var(--muted); font-size: 12px; padding: 16px 4px; }
+.modal-episodio-info strong { display: block; font-size: 0.75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.modal-episodio-info span { display: block; margin-top: 4px; color: var(--muted); font-size: 0.75rem; }
+.modal-episodio-personagem { max-width: 220px; color: var(--muted); font-size: 0.75rem; text-align: right; }
+.modal-episodios-carregando, .modal-episodios-vazio { color: var(--muted); font-size: 0.75rem; padding: 16px 4px; }
 /* no modal da tela do ator, cada episódio abre a página dele */
 button.modal-episodio-item {
   width: 100%;
@@ -324,7 +324,7 @@ button.modal-episodio-item:hover {
 .modal-total {
 margin-top: 4px !important;
   color: var(--gold) !important;
-  font-size: 12px !important;
+  font-size: 0.75rem !important;
   font-weight: 700;
 }
 /* o brilho é o do .esqueleto global (_esqueleto.scss); aqui só a altura de um episódio */

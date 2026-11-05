@@ -151,26 +151,26 @@ defineExpose({ abrir })
 .campo-texto {
   flex: 1 1 auto; min-width: 0; min-height: 48px; max-height: 320px; padding: 8px 0; resize: none;
   border: 0; outline: none; background: none; color: var(--cream);
-  font-family: var(--ui); font-size: 14px; line-height: 1.6;
+  font-family: var(--ui); font-size: 0.875rem; line-height: 1.6;
   field-sizing: content; /* cresce com o texto (onde o navegador sabe) */
 }
 .campo-texto::placeholder { color: var(--muted); }
 
-.rotulo { color: var(--muted); font-family: var(--ui); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.rotulo { color: var(--muted); font-family: var(--ui); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
 .rotulo svg, .dublagem svg { width: 14px; height: 14px; stroke: var(--gold); stroke-width: 1.8; }
-.estrelas-nota { font-size: 24px; }
-.estrelas-dublagem { font-size: 20px; }
-.dica { color: var(--muted); font-size: 12px; }
+.estrelas-nota { font-size: 1.5rem; }
+.estrelas-dublagem { font-size: 1.25rem; }
+.dica { color: var(--muted); font-size: 0.75rem; }
 .notas { padding-left: 56px; } /* alinha com o texto, depois da foto */
 .rodape { padding-left: 56px; }
-.apagar { padding: 0 8px; border: 0; background: none; color: var(--erro); cursor: pointer; font-family: var(--ui); font-size: 12px; font-weight: 700; }
+.apagar { padding: 0 8px; border: 0; background: none; color: var(--erro); cursor: pointer; font-family: var(--ui); font-size: 0.75rem; font-weight: 700; }
 .apagar:disabled { opacity: 0.6; cursor: default; }
 
 .resumo { min-width: 0; }
-.estrelas-resumo { font-size: 16px; }
-.valor { color: var(--gold); font-family: var(--ui); font-size: 13px; font-weight: 800; }
-.dublagem { color: var(--muted); font-family: var(--ui); font-size: 12px; font-weight: 700; }
-.trecho { overflow: hidden; color: rgba(var(--cream-rgb), 0.78); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.estrelas-resumo { font-size: 1rem; }
+.valor { color: var(--gold); font-family: var(--ui); font-size: 0.8125rem; font-weight: 800; }
+.dublagem { color: var(--muted); font-family: var(--ui); font-size: 0.75rem; font-weight: 700; }
+.trecho { overflow: hidden; color: rgba(var(--cream-rgb), 0.78); font-size: 0.8125rem; text-overflow: ellipsis; white-space: nowrap; }
 
 @media (max-width: 560px) {
   .notas, .rodape { padding-left: 0; }

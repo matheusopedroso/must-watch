@@ -119,7 +119,7 @@ watch(() => ui.inicioPronto, (pronto) => { if (pronto) encerrar() })
   display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px 8px 8px; border-radius: 999px;
   background: rgba(var(--ink-2-rgb), 0.92); border: 1px solid rgba(var(--cream-rgb), 0.14); color: var(--cream);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5); backdrop-filter: blur(10px);
-  font-family: var(--ui); font-size: 14px; white-space: nowrap;
+  font-family: var(--ui); font-size: 0.875rem; white-space: nowrap;
 }
 .saudacao b { font-weight: 800; }
 .saudacao-foto { display: grid; place-items: center; width: 32px; height: 32px; overflow: hidden; border-radius: 50%; background: rgba(var(--cream-rgb), 0.08); }

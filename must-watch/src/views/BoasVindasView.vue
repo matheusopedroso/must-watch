@@ -111,18 +111,18 @@ function terminar(completo) {
 .bv { width: min(600px, calc(100% - 32px)); margin: 0 auto; }
 /* sem o menu do topo: devolve o espaço que o layout reserva para ele (--topo-pagina) */
 .topo { margin-top: calc(24px - var(--topo-pagina)); padding-top: env(safe-area-inset-top); }
-.marca { font-family: var(--ui); font-size: 12px; font-weight: 700; }
+.marca { font-family: var(--ui); font-size: 0.75rem; font-weight: 700; }
 .link {
   padding: 8px 0; border: 0; background: none; cursor: pointer;
-  font-family: var(--ui); font-size: 12px; font-weight: 600;
+  font-family: var(--ui); font-size: 0.75rem; font-weight: 600;
   text-decoration: underline; text-underline-offset: 3px;
 }
 .link:hover { color: var(--cream); }
 .parte { flex: 1; height: 4px; background: rgba(var(--cream-rgb), 0.12); transition: background 0.3s; }
 .parte.feita { background: var(--gold); }
-.contador { margin: 0 0 8px; font-family: var(--ui); font-size: 11px; letter-spacing: 0.12em; }
-.titulo { margin: 0; font-family: var(--display); font-size: 32px; line-height: 1.1; outline: none; }
-.texto { margin-top: 8px; font-size: 13px; line-height: 1.6; max-width: 52ch; }
+.contador { margin: 0 0 8px; font-family: var(--ui); font-size: 0.6875rem; letter-spacing: 0.12em; }
+.titulo { margin: 0; font-family: var(--display); font-size: 2rem; line-height: 1.1; outline: none; }
+.texto { margin-top: 8px; font-size: 0.8125rem; line-height: 1.6; max-width: 52ch; }
 /* a ação fica sempre à mão no fim da tela */
 .rodape {
   position: sticky; bottom: 0; z-index: 2;
@@ -137,6 +137,6 @@ function terminar(completo) {
   .bv-passo-enter-active, .bv-passo-leave-active { transition: none; }
 }
 @media (max-width: 560px) {
-  .titulo { font-size: 26px; }
+  .titulo { font-size: 1.625rem; }
 }
 </style>

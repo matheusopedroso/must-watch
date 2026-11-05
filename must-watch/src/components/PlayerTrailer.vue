@@ -144,8 +144,8 @@ onBeforeUnmount(() => { document.body.style.overflow = '' })
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.textos strong { color: var(--cream); font-family: var(--ui); font-size: 14px; font-weight: 700; }
-.textos small { color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 600; }
+.textos strong { color: var(--cream); font-family: var(--ui); font-size: 0.875rem; font-weight: 700; }
+.textos small { color: var(--muted); font-family: var(--ui); font-size: 0.6875rem; font-weight: 600; }
 .botao-barra {
   flex: 0 0 auto;
   width: 32px;
@@ -180,7 +180,7 @@ video::cue { background: rgba(var(--veu-rgb), 0.72); color: var(--cream); font-f
   animation: subir-mini 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .mini .barra { padding-left: 8px; }
-.mini .textos strong { font-size: 12px; }
+.mini .textos strong { font-size: 0.75rem; }
 .mini .tela { border-radius: 8px; }
 /* celular: acima da barra de baixo */
 @media (max-width: 760px) {

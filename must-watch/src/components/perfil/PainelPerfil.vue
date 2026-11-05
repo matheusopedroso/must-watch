@@ -212,11 +212,11 @@ function seloDe(id) {
 .lista:hover :deep(.capa) { transform: translateY(-3px); }
 .lista-nome {
   font-family: var(--display);
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
-.lista-total { color: var(--muted); font-size: 12px; }
+.lista-total { color: var(--muted); font-size: 0.75rem; }
 
 .vazio { border: 1px dashed rgba(var(--cream-rgb), 0.12); color: var(--muted); justify-items: start; }
 .vazio .titulo-secao { color: var(--cream); }

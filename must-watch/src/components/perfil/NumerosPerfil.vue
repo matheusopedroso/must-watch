@@ -53,8 +53,8 @@ const cartoes = computed(() => {
 }
 a.numero:hover { border-color: rgba(var(--gold-rgb), 0.35); background: rgba(var(--cream-rgb), 0.06); }
 .rotulo { color: var(--muted); font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
-.valor { font-family: var(--display); font-size: clamp(24px, 2.4vw, 32px); line-height: 1.1; }
-.nota { color: var(--muted); font-size: 12px; }
+.valor { font-family: var(--display); font-size: clamp(1.5rem, 2.4vw, 2rem); line-height: 1.1; }
+.nota { color: var(--muted); font-size: 0.75rem; }
 
 /* tablet: 3 em cima, 2 embaixo; celular: 2 por linha, o último ocupa a linha toda */
 @media (max-width: 1100px) { .numeros { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

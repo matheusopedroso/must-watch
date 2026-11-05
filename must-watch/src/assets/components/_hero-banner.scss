@@ -103,7 +103,7 @@ $fim-do-banner: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55
   background: none;
   color: var(--muted);
   font-family: var(--ui);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -117,7 +117,7 @@ $fim-do-banner: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55
   max-width: 600px;
   margin-top: 16px;
   color: rgba(var(--cream-rgb), 0.86);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.6;
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -125,7 +125,7 @@ $fim-do-banner: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55
   overflow: hidden;
 }
 .banner-sinopse.aberta { display: block; }
-.banner-sinopse-idioma { margin-top: 16px; color: var(--muted); font-size: 12px; font-style: italic; }
+.banner-sinopse-idioma { margin-top: 16px; color: var(--muted); font-size: 0.75rem; font-style: italic; }
 .banner-ler-mais {
   margin-top: 8px;
   padding: 0;
@@ -133,7 +133,7 @@ $fim-do-banner: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55
   background: none;
   color: var(--cream);
   font-family: var(--ui);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 800;
   cursor: pointer;
 }
@@ -147,9 +147,9 @@ $fim-do-banner: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55
   --barra-cor: var(--teal);
   --barra-transicao: width 0.45s cubic-bezier(0.22, 1, 0.36, 1); /* mesmo ritmo do número animado */
 }
-.banner-progresso-texto { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.banner-progresso-texto { color: var(--muted); font-size: 0.75rem; white-space: nowrap; }
 .banner-progresso-texto strong { color: var(--teal); font-weight: 800; }
-.banner-agenda { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+.banner-agenda { margin: 8px 0 0; color: var(--muted); font-size: 0.75rem; }
 .banner-agenda b { color: var(--cream); font-weight: 700; }
 .banner-agenda .banner-data { color: var(--gold); }
 /* a classificação indicativa na linha de dados (título: titulo/DadosTitulo.vue; temporada) */
@@ -160,7 +160,7 @@ $fim-do-banner: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55
 
 /* celular: tudo centralizado, como o resto do topo */
 @media (max-width: 560px) {
-  .banner-sinopse, .banner-sinopse-idioma { margin-inline: auto; text-align: center; font-size: 13px; }
+  .banner-sinopse, .banner-sinopse-idioma { margin-inline: auto; text-align: center; font-size: 0.8125rem; }
   .banner-ler-mais { display: block; margin-inline: auto; }
   .banner-progresso-linha { justify-content: center; }
   .banner-barra { flex: 1 1 auto; max-width: 200px; }

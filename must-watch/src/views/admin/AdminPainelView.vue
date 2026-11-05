@@ -120,14 +120,14 @@ const ATALHOS = [
 .grade-filas { grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); }
 .grade-dupla { grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); align-items: start; }
 .grade-atalhos { grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
-.em-dia { color: var(--teal); font-size: 12px; font-weight: 700; }
+.em-dia { color: var(--teal); font-size: 0.75rem; font-weight: 700; }
 
 .fila, .atalho { color: var(--cream); text-decoration: none; transition: border-color 0.15s, background 0.15s; }
 .fila:hover, .atalho:hover, .fila:focus-visible, .atalho:focus-visible {
   border-color: rgba(var(--gold-rgb), 0.46); background: rgba(var(--gold-rgb), 0.07); outline: none;
 }
 .fila.pendente { border-color: rgba(var(--gold-rgb), 0.4); background: rgba(var(--gold-rgb), 0.06); }
-.nome { color: var(--muted); font-family: var(--ui); font-size: 12px; font-weight: 700; }
+.nome { color: var(--muted); font-family: var(--ui); font-size: 0.75rem; font-weight: 700; }
 .numero { font-family: var(--display); font-size: 2rem; line-height: 1; color: var(--muted); }
 .fila.pendente .numero { color: var(--gold); }
 .legenda { color: var(--muted); font-size: var(--texto-min); }
@@ -136,8 +136,8 @@ const ATALHOS = [
 .fila .icone { width: 16px; height: 16px; stroke: var(--muted); }
 .caixa-icone { width: 40px; height: 40px; flex: 0 0 auto; background: rgba(var(--gold-rgb), 0.1); }
 .textos { gap: 4px; min-width: 0; flex: 1; }
-.textos strong { font-family: var(--ui); font-size: 14px; }
-.descricao { color: var(--muted); font-size: 12px; line-height: 1.4; }
-.status { color: var(--gold); font-size: 12px; }
+.textos strong { font-family: var(--ui); font-size: 0.875rem; }
+.descricao { color: var(--muted); font-size: 0.75rem; line-height: 1.4; }
+.status { color: var(--gold); font-size: 0.75rem; }
 .seta { width: 16px; height: 16px; flex: 0 0 auto; stroke: var(--muted); }
 </style>

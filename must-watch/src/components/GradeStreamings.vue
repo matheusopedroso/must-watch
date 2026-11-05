@@ -90,7 +90,7 @@ const emit = defineEmits(['alternar'])
 }
 .item.esqueleto { border: 0; cursor: default; }
 .nome {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.25;
   text-align: center;
@@ -99,7 +99,7 @@ const emit = defineEmits(['alternar'])
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
-.extra { font-size: 12px; line-height: 1.2; }
+.extra { font-size: 0.75rem; line-height: 1.2; }
 .check {
   position: absolute;
   top: 8px;
@@ -111,12 +111,12 @@ const emit = defineEmits(['alternar'])
   place-items: center;
   background: var(--gold);
   color: var(--sobre-destaque);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 900;
   opacity: 0;
   transform: scale(0.6);
   transition: opacity 0.15s, transform 0.15s;
 }
 .item.marcado .check { opacity: 1; transform: none; }
-.vazio { margin: 0; font-size: 12px; }
+.vazio { margin: 0; font-size: 0.75rem; }
 </style>

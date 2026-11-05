@@ -36,7 +36,7 @@ defineEmits(['sortear'])
   color: var(--sobre-destaque);
   box-shadow: 0 10px 24px rgba(var(--gold-rgb), 0.2);
   font-family: var(--ui);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;

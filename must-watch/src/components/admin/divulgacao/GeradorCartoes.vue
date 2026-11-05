@@ -255,6 +255,6 @@ textarea.campo { min-height: 88px; }
 .previa.refazendo { opacity: 0.6; }
 .aviso-previa {
   position: absolute; inset: auto 16px 16px; margin: 0;
-  background: rgba(var(--veu-rgb), 0.8); color: var(--cream); font-size: 12px; line-height: 1.5;
+  background: rgba(var(--veu-rgb), 0.8); color: var(--cream); font-size: 0.75rem; line-height: 1.5;
 }
 </style>

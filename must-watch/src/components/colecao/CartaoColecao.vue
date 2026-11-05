@@ -66,6 +66,6 @@ const tamanhoDaCena = computed(() => (pilha.value.length || props.entrada.tmdb ?
 }
 .cartao-colecao:focus-visible .poster { transform: translateX(calc(var(--lado) * 62%)) rotate(calc(var(--lado) * 12deg)); }
 @media (prefers-reduced-motion: reduce) { .poster { transition: none; } }
-.nome { overflow: hidden; font-family: var(--ui); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
-.info { overflow: hidden; color: var(--muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.nome { overflow: hidden; font-family: var(--ui); font-size: 0.8125rem; text-overflow: ellipsis; white-space: nowrap; }
+.info { overflow: hidden; color: var(--muted); font-size: 0.75rem; text-overflow: ellipsis; white-space: nowrap; }
 </style>

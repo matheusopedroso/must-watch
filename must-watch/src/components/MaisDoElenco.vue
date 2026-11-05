@@ -67,7 +67,7 @@ watch(() => props.midia?.chave, () => {
 </template>
 
 <style scoped>
-.sub { margin: 4px 0 16px; color: var(--muted); font-size: 12px; }
+.sub { margin: 4px 0 16px; color: var(--muted); font-size: 0.75rem; }
 .esq-cartao { aspect-ratio: 2 / 3; border-radius: var(--raio-sx); }
 .esq-cartao.cena { aspect-ratio: 16 / 9; }
 </style>

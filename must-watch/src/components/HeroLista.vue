@@ -81,10 +81,10 @@ const porcento = computed(() => (total.value ? Math.round((vistos.value / total.
 <style scoped>
 /* o banner em si (cena, véu, largura, colunas) é do HeroPagina.vue e o voltar, o rótulo e o nome,
    de _banner-pagina.scss; aqui só o resto do texto da lista */
-.dono { color: var(--cream); font-size: 14px; }
+.dono { color: var(--cream); font-size: 0.875rem; }
 .dono strong { font-weight: 700; }
-.dono-foto { width: 32px; height: 32px; object-fit: cover; background: var(--ink-2); font-size: 14px; font-weight: 800; }
+.dono-foto { width: 32px; height: 32px; object-fit: cover; background: var(--ink-2); font-size: 0.875rem; font-weight: 800; }
 .progresso { max-width: 480px; margin-top: 8px; }
-.progresso-texto { color: var(--cream); font-size: 12px; font-weight: 700; }
+.progresso-texto { color: var(--cream); font-size: 0.75rem; font-weight: 700; }
 .lista-barra { --barra-fundo: 0.16; --barra-transicao: width 0.4s ease; }
 </style>

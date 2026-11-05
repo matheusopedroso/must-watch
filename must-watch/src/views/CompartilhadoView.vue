@@ -42,5 +42,5 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.abrindo { min-height: 50vh; font-size: 13px; }
+.abrindo { min-height: 50vh; font-size: 0.8125rem; }
 </style>

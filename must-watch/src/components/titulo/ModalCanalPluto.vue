@@ -79,8 +79,8 @@ async function salvar(canal) {
 
 <style scoped>
 .canal-pluto h2 { font-family: var(--display); font-size: 1.3rem; }
-.texto-ajuda { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.texto-ajuda { margin: 0; color: var(--muted); font-size: 0.8125rem; line-height: 1.5; }
 .rotulo { color: var(--muted); font-size: var(--texto-min); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
 .campo { width: 100%; border: 1px solid rgba(var(--cream-rgb), 0.15); background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font: inherit; }
-.erro { color: var(--erro-vivo); font-size: 12px; }
+.erro { color: var(--erro-vivo); font-size: 0.75rem; }
 </style>

@@ -112,7 +112,7 @@ const restaurar = () => { config.home = JSON.parse(JSON.stringify(HOME_PADRAO)) 
 </template>
 
 <style scoped>
-.desc { margin: 0 auto 16px; max-width: 38ch; color: var(--muted); font-size: 12px; line-height: 1.55; text-align: center; }
+.desc { margin: 0 auto 16px; max-width: 38ch; color: var(--muted); font-size: 0.75rem; line-height: 1.55; text-align: center; }
 .secao {
   border: 1px solid rgba(var(--cream-rgb), 0.08);
   background: rgba(var(--cream-rgb), 0.035);
@@ -120,7 +120,7 @@ const restaurar = () => { config.home = JSON.parse(JSON.stringify(HOME_PADRAO)) 
 }
 .secao.desligada .textos { opacity: 0.5; }
 .textos { flex: 1; min-width: 0; gap: 4px; }
-.textos strong { color: var(--cream); font-family: var(--ui); font-size: 13px; font-weight: 700; }
+.textos strong { color: var(--cream); font-family: var(--ui); font-size: 0.8125rem; font-weight: 700; }
 .textos small { color: var(--muted); font-size: var(--texto-min); line-height: 1.4; }
 .fixa {
   flex: 0 0 auto;
@@ -137,18 +137,18 @@ const restaurar = () => { config.home = JSON.parse(JSON.stringify(HOME_PADRAO)) 
 .rotulo-bloco {
   margin: 0 0 8px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-.desc-bloco { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+.desc-bloco { margin: 8px 0 0; color: var(--muted); font-size: 0.75rem; }
 .chip-lista {
   border: 1px dashed rgba(var(--gold-rgb), 0.5);
   background: rgba(var(--gold-rgb), 0.06);
   color: var(--gold);
   font-family: var(--ui);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
   max-width: 100%;
@@ -165,7 +165,7 @@ const restaurar = () => { config.home = JSON.parse(JSON.stringify(HOME_PADRAO)) 
   background: none;
   color: var(--muted);
   font-family: var(--ui);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;

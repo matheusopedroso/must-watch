@@ -422,21 +422,21 @@ const tirarVoz = (id) => atualizar({ vozes: vozes.value.filter((v) => v.id !== i
 
 <style scoped>
 .secao-editor { border: 1px solid rgba(var(--cream-rgb), 0.1); background: rgba(var(--cream-rgb), 0.02); }
-.rotulo { color: var(--muted); font-size: 12px; font-weight: 700; }
-.tipo { color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
-.info-aba { margin-left: 8px; opacity: 0.7; font-size: 12px; }
+.rotulo { color: var(--muted); font-size: 0.75rem; font-weight: 700; }
+.tipo { color: var(--gold); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+.info-aba { margin-left: 8px; opacity: 0.7; font-size: 0.75rem; }
 .recolher svg { transition: transform 0.2s ease; }
 .recolher.fechada svg { transform: rotate(-90deg); }
-.resumo { flex: 1; min-width: 0; border: 0; background: none; color: var(--cream); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
-.resumo small { color: var(--muted); font-size: 12px; }
+.resumo { flex: 1; min-width: 0; border: 0; background: none; color: var(--cream); font: inherit; font-size: 0.875rem; text-align: left; cursor: pointer; }
+.resumo small { color: var(--muted); font-size: 0.75rem; }
 @media (prefers-reduced-motion: reduce) { .recolher svg { transition: none; } }
 .ano { width: 112px; }
-.aviso, .vazio { color: var(--muted); font-size: 12px; }
+.aviso, .vazio { color: var(--muted); font-size: 0.75rem; }
 .item + .item { border-top: 1px solid rgba(var(--cream-rgb), 0.06); }
 .poster { width: 40px; aspect-ratio: 2 / 3; flex: 0 0 auto; object-fit: cover; background: rgba(var(--cream-rgb), 0.06); }
 .foto { width: 40px; height: 40px; flex: 0 0 auto; object-fit: cover; background: rgba(var(--cream-rgb), 0.06); }
-.dados { flex: 1; min-width: 0; font-size: 13px; }
-.dados small { color: var(--muted); font-size: 12px; }
-.sugestao { border: 1px solid rgba(var(--gold-rgb), 0.4); background: rgba(var(--gold-rgb), 0.08); font-size: 13px; }
-.sugestao small { color: var(--muted); font-size: 12px; }
+.dados { flex: 1; min-width: 0; font-size: 0.8125rem; }
+.dados small { color: var(--muted); font-size: 0.75rem; }
+.sugestao { border: 1px solid rgba(var(--gold-rgb), 0.4); background: rgba(var(--gold-rgb), 0.08); font-size: 0.8125rem; }
+.sugestao small { color: var(--muted); font-size: 0.75rem; }
 </style>

@@ -86,7 +86,7 @@ async function salvar() {
 </template>
 
 <style scoped>
-.agora { color: var(--cream); font-size: 13px; }
+.agora { color: var(--cream); font-size: 0.8125rem; }
 .rotulo { color: var(--muted); font-size: var(--texto-min); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
 .campo { min-width: 180px; padding: 8px 16px; }
 </style>

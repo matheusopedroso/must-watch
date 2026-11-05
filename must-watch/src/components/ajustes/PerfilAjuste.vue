@@ -73,7 +73,7 @@ const paraTitulo = (item) => ({ name: 'detalhes', params: { tipo: item.tipo, id:
   border: 1px solid rgba(var(--gold-rgb), 0.4);
   background: rgba(var(--gold-rgb), 0.1);
   color: var(--gold);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 .favorito {
@@ -86,6 +86,6 @@ const paraTitulo = (item) => ({ name: 'detalhes', params: { tipo: item.tipo, id:
 .capa { width: 36px; height: 54px; object-fit: cover; flex: 0 0 auto; }
 .capa-vazia { background: var(--ink-3); }
 .dados { display: grid; gap: 4px; min-width: 0; }
-.dados small { color: var(--muted); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
-.dados strong { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dados small { color: var(--muted); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.dados strong { font-size: 0.875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>

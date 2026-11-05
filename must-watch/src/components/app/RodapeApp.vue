@@ -122,14 +122,14 @@ const redes = REDES.filter((r) => r.url)
 }
 .logo-rodape { justify-self: start; line-height: 0; }
 .logo-rodape img { width: 128px; height: auto; }
-.frase { max-width: 360px; color: var(--cream); font-size: 15px; line-height: 1.6; opacity: 0.85; }
+.frase { max-width: 360px; color: var(--cream); font-size: 0.9375rem; line-height: 1.6; opacity: 0.85; }
 .instalar {
   min-height: 40px;
   padding: 0 16px;
   border: 1px solid rgba(var(--cream-rgb), 0.18);
   background: rgba(var(--cream-rgb), 0.04);
   color: var(--cream);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   text-decoration: none;
   transition: border-color 0.18s, color 0.18s;
@@ -143,7 +143,7 @@ const redes = REDES.filter((r) => r.url)
   border: 1px solid rgba(var(--cream-rgb), 0.14);
   background: rgba(var(--cream-rgb), 0.04);
   color: var(--cream);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 800;
   text-decoration: none;
 }
@@ -151,14 +151,14 @@ const redes = REDES.filter((r) => r.url)
 .rede svg { width: 18px; height: 18px; }
 
 .colunas { grid-template-columns: repeat(3, minmax(144px, auto)); gap: 48px; }
-.coluna-titulo { color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
+.coluna-titulo { color: var(--muted); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
 .link-rodape {
   justify-self: start;
   border: 0;
   background: none;
   color: var(--cream);
   font: inherit;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
   text-align: left;
   text-decoration: none;
@@ -172,7 +172,7 @@ const redes = REDES.filter((r) => r.url)
   margin-top: 48px;
   padding: 24px 0;
   border-top: 1px solid rgba(var(--cream-rgb), 0.1);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 .creditos { text-align: right; line-height: 1.6; }
 /* link no meio do texto: sublinhado, não só pela cor (WCAG 1.4.1) */
@@ -189,7 +189,7 @@ const redes = REDES.filter((r) => r.url)
 @media (max-width: 560px) {
   .rodape-app { margin-top: 48px; padding-top: 40px; }
   .colunas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 16px; }
-  .link-rodape { font-size: 14px; }
+  .link-rodape { font-size: 0.875rem; }
   .rodape-base { margin-top: 40px; }
 }
 </style>

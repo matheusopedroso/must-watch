@@ -79,8 +79,8 @@ const abrirDublador = (v) => irPara(router, rotaPessoa(v?.id))
 
 <style scoped>
 .vozes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.sobre { margin: 0; color: var(--gold); font-family: var(--ui); font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
-.vazio { margin: 0; color: var(--muted); font-size: 14px; }
+.sobre { margin: 0; color: var(--gold); font-family: var(--ui); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+.vazio { margin: 0; color: var(--muted); font-size: 0.875rem; }
 .voz-principal {
   grid-template-columns: minmax(0, 1fr); /* a fileira de pôsteres rola por dentro, não alarga o cartão */
   border: 1px solid rgba(var(--gold-rgb), 0.3);
@@ -88,9 +88,9 @@ const abrirDublador = (v) => irPara(router, rotaPessoa(v?.id))
 }
 .quem { padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
 .quem > span { min-width: 0; }
-.nome { overflow-wrap: anywhere; font-family: var(--display); font-size: clamp(24px, 4vw, 32px); line-height: 1.1; }
+.nome { overflow-wrap: anywhere; font-family: var(--display); font-size: clamp(1.5rem, 4vw, 2rem); line-height: 1.1; }
 .quem:hover .nome { color: var(--gold); }
-.conta { color: var(--muted); font-size: 14px; }
+.conta { color: var(--muted); font-size: 0.875rem; }
 .conta b { color: var(--cream); }
 .posteres { overflow-x: auto; scrollbar-width: none; }
 .posteres::-webkit-scrollbar { display: none; }
@@ -107,7 +107,7 @@ const abrirDublador = (v) => irPara(router, rotaPessoa(v?.id))
   .poster:hover { border-color: rgba(var(--gold-rgb), 0.6); }
   .poster:hover img { scale: 1.05; }
 }
-.sem-poster { display: grid; place-items: center; height: 100%; color: var(--muted); font-size: 11px; text-align: center; }
+.sem-poster { display: grid; place-items: center; height: 100%; color: var(--muted); font-size: 0.6875rem; text-align: center; }
 .outra {
   width: 100%;
   padding: 8px 16px 8px 8px;
@@ -120,7 +120,7 @@ const abrirDublador = (v) => irPara(router, rotaPessoa(v?.id))
 .outra:hover { border-color: rgba(var(--gold-rgb), 0.4); }
 .posicao { width: 24px; color: var(--muted); font-family: var(--display); text-align: center; }
 .nome-outra { flex: 1; min-width: 0; overflow: hidden; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.conta-outra { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.conta-outra { color: var(--muted); font-size: 0.75rem; white-space: nowrap; }
 .foto-esqueleto { flex: 0 0 96px; width: 96px; height: 96px; }
 .linha { height: 16px; width: 60%; border-radius: 999px; }
 .linha.curta { width: 40%; }

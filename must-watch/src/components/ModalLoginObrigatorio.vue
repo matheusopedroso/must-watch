@@ -87,14 +87,14 @@ watch(() => route.path, () => { if (ui.loginObrigatorio) fechar() })
 .login-conteudo h2 {
   margin: 0;
   font-family: var(--display);
-  font-size: 24px;
+  font-size: 1.5rem;
   line-height: 1.2;
 }
 .login-conteudo p {
   max-width: 480px;
   margin: 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.6;
 }
 .login-conteudo .trakt {
@@ -116,7 +116,7 @@ watch(() => route.path, () => { if (ui.loginObrigatorio) fechar() })
   background: var(--gold);
   color: var(--sobre-destaque);
   font-family: var(--ui);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -131,7 +131,7 @@ watch(() => route.path, () => { if (ui.loginObrigatorio) fechar() })
   background: transparent;
   color: var(--muted);
   font-family: var(--ui);
-  font-size: 14px;
+  font-size: 0.875rem;
   cursor: pointer;
 }
 

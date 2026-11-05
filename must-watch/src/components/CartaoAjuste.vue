@@ -104,14 +104,14 @@ function temConteudo(nos) {
 .titulo {
   margin: 0;
   font-family: var(--ui);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   line-height: 1.3;
 }
 .descricao {
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.5;
 }
 /* selo de status, discreto (como o status dos atalhos do admin) */
@@ -180,7 +180,7 @@ function temConteudo(nos) {
   padding: 16px;
   border-radius: var(--raio-sx);
   background: rgba(var(--cream-rgb), 0.04);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 :slotted(.aj-info span) {
   color: var(--muted);
@@ -188,7 +188,7 @@ function temConteudo(nos) {
 :slotted(.aj-nota) {
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.55;
 }
 /* link no meio do texto: na cor do app (antes saía o azul/roxo padrão do navegador) */
@@ -208,7 +208,7 @@ function temConteudo(nos) {
   border-radius: var(--raio-sx);
   background: rgba(var(--perigo-rgb), 0.08);
   color: #eaa594;
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.5;
 }
 /* ação discreta (Sair, Desconectar) */
@@ -219,7 +219,7 @@ function temConteudo(nos) {
   background: none;
   color: var(--muted);
   font-family: var(--ui);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;

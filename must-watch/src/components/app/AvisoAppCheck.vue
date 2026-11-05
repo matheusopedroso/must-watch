@@ -39,11 +39,11 @@ const visivel = computed(() => !fechado.value && deveAvisarAppCheck(motivo.value
   width: min(640px, calc(100vw - 32px));
   background: rgba(var(--ink-2-rgb), 0.96); border: 1px solid rgba(var(--erro-rgb), 0.45); color: #f0c2b7;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
-  font-family: var(--ui); font-size: 12px; font-weight: 700; line-height: 1.5;
+  font-family: var(--ui); font-size: 0.75rem; font-weight: 700; line-height: 1.5;
 }
 .aviso-app-check svg { width: 16px; height: 16px; flex: 0 0 auto; }
 .texto { flex: 1; min-width: 0; }
-.fechar { flex: 0 0 32px; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; font-size: 20px; cursor: pointer; }
+.fechar { flex: 0 0 32px; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; font-size: 1.25rem; cursor: pointer; }
 .faixa-enter-active, .faixa-leave-active { transition: opacity 0.25s ease, transform 0.25s ease; }
 .faixa-enter-from, .faixa-leave-to { opacity: 0; transform: translate(-50%, -10px); }
 @media (prefers-reduced-motion: reduce) { .faixa-enter-active, .faixa-leave-active { transition: opacity 0.2s; } }

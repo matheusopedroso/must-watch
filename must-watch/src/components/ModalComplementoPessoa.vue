@@ -378,7 +378,7 @@ function salvar() {
 .wiki-botao {
   display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto; padding: 0 16px; border-radius: var(--raio-pilula);
   border: 1px solid rgba(var(--gold-rgb), 0.5); background: none; color: var(--gold);
-  font-family: var(--ui); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  font-family: var(--ui); font-size: 0.75rem; font-weight: 700; cursor: pointer; white-space: nowrap;
 }
 .wiki-botao:disabled { opacity: 0.55; cursor: default; }
 .wiki-aviso { margin: 8px 4px 0; font-size: var(--texto-min); line-height: 1.5; }
@@ -426,7 +426,7 @@ function salvar() {
 .star-talent.ativa .star-talent-chave { background: var(--gold); }
 .star-talent.ativa .star-talent-chave::after { transform: translateX(14px); background: var(--sobre-destaque); }
 .star-talent-textos { display: grid; gap: 4px; }
-.star-talent-textos strong { font-family: var(--ui); font-size: 13px; }
+.star-talent-textos strong { font-family: var(--ui); font-size: 0.8125rem; }
 .star-talent.ativa .star-talent-textos strong { color: var(--gold); }
 .star-talent-textos small { color: var(--muted); font-size: var(--texto-min); line-height: 1.4; }
 .gerar-texto { margin-left: auto; }
@@ -434,7 +434,7 @@ function salvar() {
 .enviar-foto {
   flex: 0 0 auto; min-height: 42px; padding: 0 16px; border-radius: var(--raio-pilula); cursor: pointer;
   border: 1px solid rgba(var(--gold-rgb), 0.5); background: none; color: var(--gold);
-  font-family: var(--ui); font-size: 12px; font-weight: 700;
+  font-family: var(--ui); font-size: 0.75rem; font-weight: 700;
 }
 .enviar-foto:disabled { opacity: 0.55; cursor: default; }
 </style>

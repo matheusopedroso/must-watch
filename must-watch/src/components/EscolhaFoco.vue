@@ -53,6 +53,6 @@ defineProps({ rotulo: { type: String, default: 'O que mais te interessa no app' 
   height: 20px;
   stroke-width: 1.8;
 }
-.nome { font-family: var(--ui); font-size: 14px; line-height: 1.3; }
-.descricao { font-size: 12px; line-height: 1.5; }
+.nome { font-family: var(--ui); font-size: 0.875rem; line-height: 1.3; }
+.descricao { font-size: 0.75rem; line-height: 1.5; }
 </style>

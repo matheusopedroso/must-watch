@@ -64,6 +64,6 @@ const linkJustWatch = computed(() => `https://www.justwatch.com/br/busca?q=${enc
 }
 .kicker { margin-bottom: 16px; color: var(--muted); font-size: var(--texto-min); letter-spacing: 0.18em; text-transform: uppercase; }
 
-.nota-classico { color: var(--muted); font-size: 12px; text-align: center; }
+.nota-classico { color: var(--muted); font-size: 0.75rem; text-align: center; }
 .largura-total { width: 100%; justify-content: center; margin-top: 4px; }
 </style>

@@ -36,22 +36,22 @@ const emit = defineEmits(['escolher'])
 .pergunta { font-size: var(--texto-min); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
 .reacao {
   min-height: 40px; padding: 0 16px; border: 1px solid rgba(var(--cream-rgb), 0.14);
-  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font: inherit; font-size: 13px; cursor: pointer;
+  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font: inherit; font-size: 0.8125rem; cursor: pointer;
   transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
 }
 .reacao:hover { border-color: rgba(var(--gold-rgb), 0.5); }
 .reacao:active { transform: scale(0.94); }
 .reacao.ativa { border-color: var(--gold); background: rgba(var(--gold-rgb), 0.14); }
 .reacao.ativa .emoji { animation: pulo 0.3s ease-out; }
-.emoji { font-size: 18px; line-height: 1; }
+.emoji { font-size: 1.125rem; line-height: 1; }
 .compacta .pergunta { width: 100%; }
-.compacta .reacao { min-height: 32px; padding: 0 8px; font-size: 12px; }
-.compacta .emoji { font-size: 16px; }
+.compacta .reacao { min-height: 32px; padding: 0 8px; font-size: 0.75rem; }
+.compacta .emoji { font-size: 1rem; }
 @media (max-width: 520px) {
   /* celular: os quatro lado a lado, o emoji em cima do nome */
   .reacoes:not(.compacta) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .reacoes:not(.compacta) .pergunta { grid-column: 1 / -1; }
-  .reacoes:not(.compacta) .reacao { flex-direction: column; justify-content: center; min-height: 64px; padding: 8px; font-size: 12px; }
+  .reacoes:not(.compacta) .reacao { flex-direction: column; justify-content: center; min-height: 64px; padding: 8px; font-size: 0.75rem; }
   .compacta .rotulo { display: none; }
 }
 @keyframes pulo { 50% { transform: scale(1.35); } }

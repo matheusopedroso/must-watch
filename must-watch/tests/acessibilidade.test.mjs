@@ -36,3 +36,29 @@ test('cartão clicável não é role="button" com outros botões dentro (o nome 
   // os que sobrarem aqui precisam de revisão; a lista começa vazia depois da correção do CartaoEpisodio
   assert.deepEqual(errados.filter((p) => p.includes('CartaoEpisodio')), [])
 })
+
+test('texto em rem (o "Tamanho do texto" de Aparência cresce o app inteiro): nada de font-size em px nos estilos', () => {
+  const lerEstilo = (p, s) => (p.endsWith('.vue') ? (s.match(/<style\b[^>]*>[\s\S]*?<\/style>/g) || []).join('\n') : s)
+  const estilos = [
+    ...VUE.map(([p, s]) => [p, lerEstilo(p, s)]),
+    ...(() => {
+      const scss = (pasta) => readdirSync(pasta).flatMap((n) => {
+        const c = join(pasta, n)
+        return statSync(c).isDirectory() ? scss(c) : /\.(s?css)$/.test(n) ? [c] : []
+      })
+      return scss('src/assets').map((p) => [p, readFileSync(p, 'utf8')])
+    })(),
+  ]
+  // o campo de texto fica em max(16px, 1rem): abaixo de 16 px o iPhone dá zoom sozinho
+  const emPx = estilos.flatMap(([p, s]) => (s.match(/font-size:\s*[^;{}]*\dpx[^;{}]*/g) || [])
+    .filter((d) => !/max\(16px, 1rem\)/.test(d)).map((d) => `${p}: ${d}`))
+  assert.deepEqual(emPx, [])
+})
+
+test('tamanho do texto: normal, grande e maior; o index.html usa o mesmo mapa', async () => {
+  const { TAMANHOS_TEXTO, tamanhoDoTexto, APARENCIA_PADRAO } = await import('../src/utils/aparencia.js')
+  assert.equal(APARENCIA_PADRAO.tamanhoTexto, 'normal')
+  assert.equal(tamanhoDoTexto({ tamanhoTexto: 'qualquer' }).id, 'normal')
+  const html = readFileSync('index.html', 'utf8')
+  for (const t of TAMANHOS_TEXTO.filter((x) => x.escala !== 1)) assert.ok(html.includes(`${t.id}:'${t.escala * 100}%'`), t.id)
+})

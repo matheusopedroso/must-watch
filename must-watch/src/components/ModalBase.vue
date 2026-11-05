@@ -185,7 +185,7 @@ right: 16px;
   border: 0;
   background: rgba(var(--cream-rgb), 0.08);
   color: var(--cream);
-font-size: 16px;
+font-size: 1rem;
   line-height: 1;
   cursor: pointer;
   z-index: 3;

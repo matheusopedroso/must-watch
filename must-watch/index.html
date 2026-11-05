@@ -100,6 +100,8 @@
       endereço, então nem o navegador nem o CDN devolvem o HTML velho); main.js tira o ?v= da
       barra. Mesma chave e janela de 1 minuto de utils/recarregarAposDeploy.js.
     -->
+    <!-- o tamanho do texto escolhido em Aparência, antes do app abrir (utils/aparencia.js → TAMANHOS_TEXTO) -->
+    <script>try{var t={grande:'112.5%',maior:'125%'}[JSON.parse(localStorage.getItem('mustwatch:aparencia')||'{}').tamanhoTexto];if(t)document.documentElement.style.fontSize=t}catch(x){}</script>
     <script>addEventListener('error',function(e){var s=e.target;if(!s||s.tagName!=='SCRIPT'||s.src.indexOf('/assets/')<0)return;try{var k='mustwatch:recarregou-deploy',u=+sessionStorage.getItem(k)||0;if(Date.now()-u<6e4)return;sessionStorage.setItem(k,Date.now())}catch(x){return}var l=new URL(location.href);l.searchParams.set('v',Date.now());location.replace(l.href)},true)</script>
   </head>
   <body>

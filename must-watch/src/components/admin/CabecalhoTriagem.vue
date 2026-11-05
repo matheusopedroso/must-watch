@@ -39,7 +39,7 @@ const dica = computed(() => ['J/K anda', 'X marca', ...props.acoes.map((a) => `$
 </template>
 
 <style scoped>
-.cabecalho-triagem { min-height: 40px; padding-inline: 16px; color: var(--muted); font-size: 12px; }
+.cabecalho-triagem { min-height: 40px; padding-inline: 16px; color: var(--muted); font-size: 0.75rem; }
 label { cursor: pointer; }
 .desmarcar { padding: 0; border: 0; background: none; color: var(--muted); font: inherit; text-decoration: underline; cursor: pointer; }
 .desmarcar:hover { color: var(--gold); }

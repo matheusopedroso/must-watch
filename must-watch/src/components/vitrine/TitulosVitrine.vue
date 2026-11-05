@@ -48,14 +48,14 @@ defineProps({ titulos: { type: Array, default: () => [] } })
 .ver {
   position: absolute; left: 50%; bottom: 16px; padding: 8px 16px; white-space: nowrap;
   background: rgba(var(--ink-rgb), 0.85); border: 1px solid rgba(var(--gold-rgb), 0.45); color: var(--gold);
-  font-family: var(--ui); font-size: 12px; font-weight: 700; backdrop-filter: blur(8px);
+  font-family: var(--ui); font-size: 0.75rem; font-weight: 700; backdrop-filter: blur(8px);
   opacity: 0; transform: translate(-50%, 12px); transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .ver svg { width: 14px; height: 14px; }
 .titulo:hover .capa, .titulo:focus-visible .capa { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(var(--gold-rgb), 0.45); }
 .titulo:hover .capa::after, .titulo:focus-visible .capa::after { transform: translateX(120%); transition: transform 0.8s ease; }
 .titulo:hover .ver, .titulo:focus-visible .ver { opacity: 1; transform: translate(-50%, 0); }
-.nome { font-family: var(--ui); font-size: 13px; line-height: 1.35; transition: color 0.2s; }
+.nome { font-family: var(--ui); font-size: 0.8125rem; line-height: 1.35; transition: color 0.2s; }
 .titulo:hover .nome { color: var(--gold); }
 @media (prefers-reduced-motion: reduce) {
   .titulo:hover .capa { transform: none; }

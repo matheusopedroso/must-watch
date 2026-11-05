@@ -49,7 +49,7 @@ onBeforeUnmount(() => {
   padding: 8px 16px; border-radius: 999px; white-space: nowrap;
   background: rgba(var(--ink-2-rgb), 0.94); border: 1px solid rgba(var(--erro-rgb), 0.45); color: #f0c2b7;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45); backdrop-filter: blur(10px);
-  font-family: var(--ui); font-size: 12px; font-weight: 700;
+  font-family: var(--ui); font-size: 0.75rem; font-weight: 700;
 }
 .sem-conexao svg { width: 16px; height: 16px; flex: 0 0 auto; }
 .faixa-enter-active, .faixa-leave-active { transition: opacity 0.25s ease, transform 0.25s ease; }

@@ -8,7 +8,7 @@
   background: rgba(var(--cream-rgb), 0.05);
   color: var(--cream);
   font-family: var(--ui);
-  font-size: 16px; /* abaixo de 16px o iPhone dá zoom ao focar */
+  font-size: 1rem; /* abaixo de 16px o iPhone dá zoom ao focar */
   outline: none;
   /* o que o navegador desenha dentro do campo (setinhas de número, relógio, a lista do select)
      no tema escuro, em vez do claro do :root */
@@ -64,12 +64,12 @@ textarea.campo,
 .msg-erro {
   margin: 16px 4px 0;
   color: var(--erro);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.5;
 }
 
 /* rótulo em cima de um campo (formulários de admin) */
 .rotulo-campo { color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 /* campo mais baixo, para listas com várias linhas (components/ListaEditavel.vue) */
-.campo.compacto { padding: 8px 16px; font-size: 16px; }
+.campo.compacto { padding: 8px 16px; font-size: 1rem; }
 select.campo.compacto { padding-right: 40px; background-position: right 12px center; }

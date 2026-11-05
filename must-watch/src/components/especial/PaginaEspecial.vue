@@ -186,8 +186,8 @@ const rotulo = computed(() => ({
 .rotulo-figura { width: 24px; height: 24px; }
 .progresso-especial { max-width: 480px; }
 .sem-resultado { display: grid; justify-items: center; gap: 16px; }
-.subtitulo { max-width: 640px; color: var(--cream); font-size: 18px; line-height: 1.5; }
-.abertura { max-width: 760px; color: var(--cream); font-size: 16px; line-height: 1.7; }
+.subtitulo { max-width: 640px; color: var(--cream); font-size: 1.125rem; line-height: 1.5; }
+.abertura { max-width: 760px; color: var(--cream); font-size: 1rem; line-height: 1.7; }
 /* a prévia do Admin: o banner não sobe por baixo do menu (no admin não há menu flutuante) */
 .pagina-especial.em-previa { --topo-pagina: 0px; overflow: hidden; padding-bottom: 8px; }
 </style>

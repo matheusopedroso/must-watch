@@ -42,7 +42,7 @@ function voltar() {
   background: rgba(var(--cream-rgb), 0.04);
   color: var(--muted);
   font-family: var(--ui);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
 }

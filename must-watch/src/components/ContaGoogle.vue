@@ -83,7 +83,7 @@ border-radius: var(--raio);
   color: var(--gold);
   font-family: var(--display);
   font-weight: 700;
-font-size: 16px;
+font-size: 1rem;
 }
 .aj-perfil-textos {
   flex: 1;
@@ -97,11 +97,11 @@ font-size: 16px;
   white-space: nowrap;
 }
 .aj-perfil-textos strong {
-font-size: 12px;
+font-size: 0.75rem;
 }
 .aj-perfil-textos span {
 margin-top: 4px;
-font-size: 12px;
+font-size: 0.75rem;
   color: var(--muted);
 }
 </style>

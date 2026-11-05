@@ -33,9 +33,9 @@ defineProps({
 svg { width: 16px; height: 16px; flex: 0 0 auto; stroke: var(--muted); stroke-width: 1.8; }
 input {
   flex: 1; min-width: 0; border: 0; outline: none; background: none; color: var(--cream);
-  font-family: var(--ui); font-size: 13px;
+  font-family: var(--ui); font-size: 0.8125rem;
 }
 input::-webkit-search-cancel-button { display: none; }
-.parecidos { font-size: 12px; } /* não há classe utilitária de tamanho de texto */
-.limpar { border: 0; background: none; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; padding: 0 4px; }
+.parecidos { font-size: 0.75rem; } /* não há classe utilitária de tamanho de texto */
+.limpar { border: 0; background: none; color: var(--muted); font-size: 1.125rem; line-height: 1; cursor: pointer; padding: 0 4px; }
 </style>

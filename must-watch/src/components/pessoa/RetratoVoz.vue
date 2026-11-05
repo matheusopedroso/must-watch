@@ -119,6 +119,6 @@ const textoSelo = computed(() => props.selo ?? (props.total ? plural(props.total
 .carregando-foto { inset: 0; place-items: center; background: rgba(var(--veu-rgb), 0.6); }
 .carregando-foto .giro { width: 32px; height: 32px; border-width: 3px; color: var(--cream); } /* o giro global (_carregando.scss), maior */
 .nome, .resumo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.nome { font-size: 13px; line-height: 1.3; }
-.resumo { margin-top: -4px; color: var(--muted); font-size: 12px; }
+.nome { font-size: 0.8125rem; line-height: 1.3; }
+.resumo { margin-top: -4px; color: var(--muted); font-size: 0.75rem; }
 </style>

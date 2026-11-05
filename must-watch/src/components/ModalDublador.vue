@@ -300,7 +300,7 @@ function salvar() {
 .resultado { cursor: pointer; }
 .resultado:hover:not(:disabled) { border-color: rgba(var(--gold-rgb), 0.46); background: rgba(var(--gold-rgb), 0.07); }
 .resultado:disabled { opacity: 0.5; cursor: default; }
-.resultado small { color: var(--muted); font-size: 11px; }
+.resultado small { color: var(--muted); font-size: 0.6875rem; }
 .desativar {
   display: grid; place-items: center; width: 28px; height: 28px; flex: 0 0 auto; margin-left: auto;
   border-radius: 50%; opacity: 0.45; cursor: pointer;
@@ -308,7 +308,7 @@ function salvar() {
 .desativar svg { width: 15px; height: 15px; stroke: var(--muted); stroke-width: 1.8; }
 .resultado:hover .desativar { opacity: 1; }
 .desativar:hover svg, .desativar:focus-visible svg { stroke: var(--erro); }
-.nome { flex: 1; min-width: 0; font-family: var(--ui); font-size: 13px; font-weight: 700; }
+.nome { flex: 1; min-width: 0; font-family: var(--ui); font-size: 0.8125rem; font-weight: 700; }
 svg { width: 18px; height: 18px; stroke: var(--muted); stroke-width: 1.8; }
 .remover {
   display: grid; place-items: center; width: 30px; height: 30px; flex: 0 0 auto;
@@ -318,29 +318,29 @@ svg { width: 18px; height: 18px; stroke: var(--muted); stroke-width: 1.8; }
 .remover:hover { border-color: var(--erro); }
 .remover:hover svg { stroke: var(--erro); }
 .temporadas { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
-.temporadas-rotulo { color: var(--muted); font-family: var(--ui); font-size: 11px; margin-right: 4px; }
+.temporadas-rotulo { color: var(--muted); font-family: var(--ui); font-size: 0.6875rem; margin-right: 4px; }
 .chip-temporada {
   padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(var(--cream-rgb), 0.14);
-  background: none; color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700; cursor: pointer;
+  background: none; color: var(--muted); font-family: var(--ui); font-size: 0.6875rem; font-weight: 700; cursor: pointer;
 }
 .chip-temporada.ativa { border-color: var(--gold); background: rgba(var(--gold-rgb), 0.14); color: var(--gold); }
-.estudios-temporada { margin: 8px 4px 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
-.campo-estudio { margin-top: 8px; padding: 8px 16px; font-size: 12px; }
+.estudios-temporada { margin: 8px 4px 0; color: var(--muted); font-size: 0.6875rem; line-height: 1.5; }
+.campo-estudio { margin-top: 8px; padding: 8px 16px; font-size: 0.75rem; }
 .campo-observacao {
   width: 100%; box-sizing: border-box; margin-top: 8px; padding: 8px 16px; border-radius: 999px;
   background: rgba(var(--cream-rgb), 0.05); border: 1px solid rgba(var(--cream-rgb), 0.14);
-  color: var(--cream); font-family: var(--ui); font-size: 12px; outline: none;
+  color: var(--cream); font-family: var(--ui); font-size: 0.75rem; outline: none;
 }
 .campo-observacao:focus { border-color: var(--gold); }
 .campo-observacao::placeholder { color: var(--muted); }
-.aviso { font-size: 12px; color: var(--muted); margin: 0 8px 16px; }
+.aviso { font-size: 0.75rem; color: var(--muted); margin: 0 8px 16px; }
 .manual {
   display: block; width: 100%; margin-top: 16px; padding: 16px; border-radius: 999px;
   border: 1px dashed rgba(var(--gold-rgb), 0.5); background: none; color: var(--gold);
-  font-family: var(--ui); font-size: 12px; cursor: pointer;
+  font-family: var(--ui); font-size: 0.75rem; cursor: pointer;
 }
 .item.trocando { border-color: var(--gold); background: rgba(var(--gold-rgb), 0.08); }
-.origem { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; font-weight: 400; }
+.origem { display: block; margin-top: 4px; color: var(--muted); font-size: 0.6875rem; font-weight: 400; }
 .trocar { margin-right: 8px; }
 .trocar:hover { border-color: var(--gold); }
 .trocar:hover svg { stroke: var(--gold); }
@@ -349,11 +349,11 @@ svg { width: 18px; height: 18px; stroke: var(--muted); stroke-width: 1.8; }
 .aviso-troca {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;
   padding: 8px 16px; border-radius: 12px; border: 1px solid rgba(var(--gold-rgb), 0.4);
-  background: rgba(var(--gold-rgb), 0.06); color: var(--gold); font-size: 12px;
+  background: rgba(var(--gold-rgb), 0.06); color: var(--gold); font-size: 0.75rem;
 }
 .aviso-troca b { color: var(--cream); }
 .aviso-troca button {
-  flex: 0 0 auto; border: 0; background: none; color: var(--muted); font: inherit; font-size: 11.5px;
+  flex: 0 0 auto; border: 0; background: none; color: var(--muted); font: inherit; font-size: 0.7188rem;
   text-decoration: underline; cursor: pointer;
 }
 </style>

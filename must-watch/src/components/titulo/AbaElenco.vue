@@ -272,7 +272,7 @@ watchDebounced(elencoAtual, (lista) => {
 
 <style scoped>
 .vazio { margin: 16px 0 0; }
-.direcao { color: var(--muted); font-size: 13px; }
+.direcao { color: var(--muted); font-size: 0.8125rem; }
 .elenco-secao { margin-top: 8px; }
 .elenco-cabecalho { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 16px; margin-bottom: 16px; }
 .elenco-cabecalho > div:first-child { margin-right: auto; }

@@ -126,5 +126,5 @@ defineExpose({ faltando })
 
 <style scoped>
 .escolha { max-width: 520px; }
-.aviso { color: var(--erro); font-size: 12px; line-height: 1.4; }
+.aviso { color: var(--erro); font-size: 0.75rem; line-height: 1.4; }
 </style>

@@ -62,8 +62,8 @@ const itens = computed(() => [
 .chamada > * { position: relative; }
 @keyframes gira { to { transform: rotate(1turn); } }
 .numeros { list-style: none; }
-strong { font-family: var(--display); font-size: 32px; line-height: 1.1; color: var(--gold); font-variant-numeric: tabular-nums; }
-span { font-size: 13px; }
+strong { font-family: var(--display); font-size: 2rem; line-height: 1.1; color: var(--gold); font-variant-numeric: tabular-nums; }
+span { font-size: 0.8125rem; }
 p { max-width: 560px; margin-inline: auto; line-height: 1.6; }
 @media (prefers-reduced-motion: reduce) { .chamada::before { animation: none; } }
 </style>

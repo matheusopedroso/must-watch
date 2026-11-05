@@ -101,8 +101,8 @@ async function enviar() {
 </template>
 
 <style scoped>
-.titulo { margin: 8px 0 4px; font-family: var(--display); font-size: 22px; line-height: 1.15; text-align: center; }
-.descricao { margin: 0 0 16px; color: var(--muted); font-size: 12px; text-align: center; line-height: 1.55; }
+.titulo { margin: 8px 0 4px; font-family: var(--display); font-size: 1.375rem; line-height: 1.15; text-align: center; }
+.descricao { margin: 0 0 16px; color: var(--muted); font-size: 0.75rem; text-align: center; line-height: 1.55; }
 .descricao b { color: var(--cream); }
 .tipos { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 8px; }
 .rotulo { display: block; margin: 16px 0 8px; color: var(--muted); font-size: var(--texto-min); letter-spacing: 0.1em; text-transform: uppercase; }

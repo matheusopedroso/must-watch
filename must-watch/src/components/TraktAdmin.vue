@@ -111,26 +111,26 @@ async function rodar() {
 </template>
 
 <style scoped>
-.explica { margin: 0 0 16px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.explica { margin: 0 0 16px; color: var(--muted); font-size: 0.75rem; line-height: 1.55; }
 .versao {
   margin: 16px 0 0;
   padding: 8px 16px;
   border-radius: var(--raio-sx);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.55;
 }
 .versao.ok { border: 1px solid rgba(var(--teal-rgb), 0.3); background: rgba(var(--teal-rgb), 0.08); color: var(--teal); }
 .versao.erro { border: 1px solid rgba(var(--perigo-rgb), 0.3); background: rgba(var(--perigo-rgb), 0.08); color: #eaa594; }
 .versao code { font-size: var(--texto-min); }
-.resumo { margin: 16px 0 8px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.resumo { margin: 16px 0 8px; color: var(--muted); font-size: 0.75rem; line-height: 1.6; }
 .rotulo-lista { margin: 16px 0 8px; color: var(--muted); font-size: var(--texto-min); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
 .lista { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .item { border: 1px solid rgba(var(--cream-rgb), 0.08); background: rgba(var(--cream-rgb), 0.03); }
-.item strong { font-family: var(--ui); font-size: 13px; }
+.item strong { font-family: var(--ui); font-size: 0.8125rem; }
 .item small { color: var(--muted); font-size: var(--texto-min); }
 .estado { flex: 0 0 auto; color: var(--muted); font-size: var(--texto-min); font-weight: 700; text-align: right; }
 .estado.ok { color: var(--teal); }
 .estado.erro { color: var(--erro); }
 .estado.faltando { color: var(--gold); }
-.vazio { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.vazio { margin: 0; color: var(--muted); font-size: 0.75rem; line-height: 1.55; }
 </style>

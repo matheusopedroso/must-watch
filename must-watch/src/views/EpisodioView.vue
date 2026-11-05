@@ -443,7 +443,7 @@ const montarCartao = useJaAbriu(cartaoAberto)
 /* (o episódio não é .ator-page: as etiquetas do topo de paginas/_pessoa.scss não valem aqui) */
 .hero-info { max-width: 720px; padding-bottom: 4px; }
 .tipo-label { display: inline-flex; padding: 8px; border-radius: var(--raio-pilula); color: var(--teal); border: 1px solid rgba(var(--teal-rgb), 0.36); background: rgba(var(--ink-rgb), 0.34); font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; }
-h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 64px); line-height: 0.98; margin: 16px 0 8px; }
+h1 { font-family: var(--display); font-size: clamp(2rem, 5vw, 4rem); line-height: 0.98; margin: 16px 0 8px; }
 .serie-link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: var(--texto-min); font-weight: 700; cursor: pointer; }
 .serie-link:hover { text-decoration: underline; }
 .nota-episodio { color: var(--gold); font-weight: 700; }
@@ -466,7 +466,7 @@ h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 64px); line-height
 .credito-label { color: var(--muted); font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; padding-top: 8px; }
 .credito-pessoas { padding: 4px 4px; }
 .elenco-cabecalho { margin-bottom: 16px; }
-.elenco-cabecalho h2 { margin: 0; font-family: var(--display); font-size: 24px; line-height: 1.05; }
+.elenco-cabecalho h2 { margin: 0; font-family: var(--display); font-size: 1.5rem; line-height: 1.05; }
 .section-kicker { margin-bottom: 16px; font-size: var(--texto-min); } /* base global em _secao-titulo.scss */
 .lista-pessoas { display: grid; gap: 8px; }
 .vazio { color: var(--muted); font-size: var(--texto-min); margin: 16px 0 0; }

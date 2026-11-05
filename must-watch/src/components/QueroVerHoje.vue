@@ -72,7 +72,7 @@ watch(() => route.query.abrir, (pedido) => {
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 .convite:hover, .convite:focus-visible { border-color: rgba(var(--gold-rgb), 0.5); outline: none; }
-.convite-texto { flex: 1 1 auto; min-width: 0; color: var(--muted); font-family: var(--ui); font-size: 12.5px; line-height: 1.55; }
+.convite-texto { flex: 1 1 auto; min-width: 0; color: var(--muted); font-family: var(--ui); font-size: 0.7812rem; line-height: 1.55; }
 .convite-texto b { color: var(--cream); font-weight: 800; }
 .convite-botao { flex: 0 0 auto; pointer-events: none; }
 @media (max-width: 560px) {

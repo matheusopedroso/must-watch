@@ -22,7 +22,7 @@ body {
 select,
 input,
 textarea {
-  font-size: 16px; /* evita o zoom automático no iPhone */
+  font-size: max(16px, 1rem); /* evita o zoom automático no iPhone (e cresce com o "Tamanho do texto") */
 }
 
 /*
@@ -35,7 +35,7 @@ textarea {
   input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color']),
   select,
   textarea {
-    font-size: 16px !important;
+    font-size: max(16px, 1rem) !important;
   }
 }
 

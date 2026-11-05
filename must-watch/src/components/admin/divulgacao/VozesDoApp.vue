@@ -35,7 +35,7 @@ const emit = defineEmits(['adicionar', 'dispensar'])
 <style scoped>
 .voz-app { border-radius: var(--raio); border: 1px solid rgba(var(--cream-rgb), 0.07); background: rgba(var(--cream-rgb), 0.03); }
 .info { min-width: 0; flex: 1 1 240px; gap: 4px; }
-.info strong { font-size: 14px; }
+.info strong { font-size: 0.875rem; }
 .info small { color: var(--muted); font-size: var(--texto-min); overflow-wrap: anywhere; }
 .link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: var(--texto-min); text-decoration: underline; cursor: pointer; }
 </style>

@@ -173,15 +173,15 @@ async function enviar() {
 </template>
 
 <style scoped>
-.titulo { margin: 8px 0 4px; font-family: var(--display); font-size: 24px; line-height: 1.1; text-align: center; }
+.titulo { margin: 8px 0 4px; font-family: var(--display); font-size: 1.5rem; line-height: 1.1; text-align: center; }
 .tipos { display: flex; justify-content: center; gap: 8px; margin-bottom: 16px; }
-.rotulo { display: block; margin: 16px 0 8px; color: var(--muted); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+.rotulo { display: block; margin: 16px 0 8px; color: var(--muted); font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; }
 .rotulo small { text-transform: none; letter-spacing: 0; }
 .resultados { display: grid; gap: 4px; margin-top: 8px; max-height: 240px; overflow-y: auto; overscroll-behavior: contain; }
 .resultado, .escolhido {
   display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 8px; border-radius: 12px;
   border: 1px solid transparent; background: rgba(var(--cream-rgb), 0.03); color: var(--cream);
-  font: inherit; font-size: 13px; text-align: left; cursor: pointer;
+  font: inherit; font-size: 0.8125rem; text-align: left; cursor: pointer;
 }
 .resultado:hover:not(:disabled), .resultado.marcado { border-color: rgba(var(--gold-rgb), 0.46); background: rgba(var(--gold-rgb), 0.06); }
 .resultado:disabled { opacity: 0.5; cursor: default; }
@@ -189,7 +189,7 @@ async function enviar() {
 .resultado.manual { justify-content: center; color: var(--gold); font-weight: 700; }
 .escolhido { cursor: default; border-color: rgba(var(--gold-rgb), 0.46); }
 .escolhido strong { flex: 1; }
-.trocar { border: none; background: none; color: var(--gold); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
-.dica { margin: 4px; color: var(--muted); font-size: 12px; }
+.trocar { border: none; background: none; color: var(--gold); font: inherit; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
+.dica { margin: 4px; color: var(--muted); font-size: 0.75rem; }
 .acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 </style>

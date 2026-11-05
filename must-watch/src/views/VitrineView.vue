@@ -55,14 +55,14 @@ onMounted(() => { ui.inicioPronto = true })
 .vitrine { position: relative; margin-top: calc(-1 * var(--topo-pagina)); --largura-topo: 1120px; }
 .miolo { width: min(1120px, 100%); margin: 0 auto; }
 .rodape-vitrine { width: min(1120px, 100%); margin-inline: auto; }
-.rodape-vitrine a { color: var(--muted); font-family: var(--ui); font-size: 13px; text-decoration: none; }
+.rodape-vitrine a { color: var(--muted); font-family: var(--ui); font-size: 0.8125rem; text-decoration: none; }
 .rodape-vitrine a:hover { color: var(--gold); }
-.rodape-vitrine small { font-size: 12px; }
+.rodape-vitrine small { font-size: 0.75rem; }
 </style>
 
 <style>
 /* o título das seções, nos componentes da vitrine (components/vitrine/*) */
-.vitrine .titulo-vitrine { font-family: var(--display); font-size: clamp(22px, 3.2vw, 32px); line-height: 1.15; letter-spacing: -0.01em; }
+.vitrine .titulo-vitrine { font-family: var(--display); font-size: clamp(1.375rem, 3.2vw, 2rem); line-height: 1.15; letter-spacing: -0.01em; }
 /* a grade dos títulos e das vozes: 8 itens, 4 por linha (2 no celular) */
 .vitrine .grade-vitrine { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 @media (max-width: 640px) { .vitrine .grade-vitrine { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

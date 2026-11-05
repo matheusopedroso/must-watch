@@ -145,7 +145,7 @@ const tirar = () => emit('update:modelValue', null)
 .rotulo {
   margin: 0 0 8px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -161,19 +161,19 @@ const tirar = () => emit('update:modelValue', null)
   font-family: var(--ui);
 }
 .vazio,
-.resultado { cursor: pointer; text-align: left; font-size: 14px; }
+.resultado { cursor: pointer; text-align: left; font-size: 0.875rem; }
 .vazio { color: var(--muted); min-height: 48px; }
 .vazio:hover:not(:disabled) { color: var(--cream); border-color: rgba(var(--cream-rgb), 0.28); }
 .vazio:disabled { cursor: default; opacity: 0.6; }
 .resultado:hover { border-color: var(--gold); background: rgba(var(--gold-rgb), 0.08); }
-.campo { font-size: 14px; min-height: 48px; }
+.campo { font-size: 0.875rem; min-height: 48px; }
 .campo:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
 .capa { width: 40px; height: 60px; object-fit: cover; flex: 0 0 auto; }
 .capa-pequena { width: 32px; height: 48px; object-fit: cover; flex: 0 0 auto; }
 .capa-vazia { background: var(--ink-3); }
 .dados { display: grid; min-width: 0; }
-.dados strong { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dados small { color: var(--muted); font-size: 12px; }
-.dica { margin: 0; color: var(--muted); font-size: 12px; }
+.dados strong { font-size: 0.875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dados small { color: var(--muted); font-size: 0.75rem; }
+.dica { margin: 0; color: var(--muted); font-size: 0.75rem; }
 .botoes { flex: 0 0 auto; }
 </style>

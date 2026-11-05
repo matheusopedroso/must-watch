@@ -3,7 +3,7 @@
 .titulo-modal {
   margin: 8px 0;
   font-family: var(--display);
-  font-size: 24px;
+  font-size: 1.5rem;
   font-weight: 700;
   text-align: center;
 }
@@ -12,7 +12,7 @@
 .descricao-modal {
   margin: 0 0 16px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.6;
   text-align: center;
 }
@@ -29,7 +29,7 @@
   gap: 8px;
   margin: 16px 4px 8px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 .previa {
   display: grid;
@@ -59,7 +59,7 @@
   min-width: 0;
 }
 .previa-info strong {
-  font-size: 13px;
+  font-size: 0.8125rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

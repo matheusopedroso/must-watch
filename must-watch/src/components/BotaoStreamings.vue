@@ -149,7 +149,7 @@ padding: 0 8px;
   background: var(--gold);
   color: var(--sobre-destaque);
   font-family: var(--ui);
-font-size: 12px;
+font-size: 0.75rem;
   font-weight: 800;
   line-height: 1;
   box-shadow: 0 0 0 2px var(--ink);

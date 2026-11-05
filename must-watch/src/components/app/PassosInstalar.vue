@@ -65,7 +65,7 @@ async function copiar() {
   list-style: none;
   background: rgba(var(--cream-rgb), 0.04);
   color: var(--muted);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.5;
 }
 .passos b { color: var(--cream); }
@@ -77,5 +77,5 @@ async function copiar() {
 }
 .desenho svg, .icone-copiar { width: 16px; height: 16px; stroke: var(--gold); }
 .desenho :deep(circle) { fill: var(--gold); stroke: none; }
-.nota { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.nota { margin: 0; color: var(--muted); font-size: 0.75rem; line-height: 1.5; }
 </style>

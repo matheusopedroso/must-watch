@@ -190,7 +190,7 @@ onMounted(() => trazerAtivaParaAVista(false))
   background: none;
   color: var(--muted);
   font-family: var(--ui);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-decoration: none;

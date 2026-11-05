@@ -88,7 +88,7 @@ const creditos = computed(() => rotuloCreditos(props.midia?.cenasCreditos))
 .dados .notas-linha:not(:first-child)::before { content: '·'; color: var(--muted); }
 .nota-item {
   display: inline-flex; align-items: center; gap: 8px;
-  color: var(--cream); font-family: var(--ui); font-size: 14px; font-weight: 800;
+  color: var(--cream); font-family: var(--ui); font-size: 0.875rem; font-weight: 800;
   animation: nota-entra 0.25s ease-out both;
 }
 .logo-nota { width: 30px; height: 15px; flex: 0 0 auto; }
@@ -111,7 +111,7 @@ const creditos = computed(() => rotuloCreditos(props.midia?.cenasCreditos))
 /* celular: centralizado (o resto do topo vem do _hero-celular.scss) */
 @media (max-width: 560px) {
   .dados { justify-content: center; }
-  .nota-item { font-size: 12.5px; }
+  .nota-item { font-size: 0.7812rem; }
   .logo-nota { width: 26px; height: 13px; }
 }
 </style>

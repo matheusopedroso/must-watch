@@ -87,7 +87,7 @@ gap: 8px;
   border: 0;
   color: var(--sobre-destaque);
   font-family: var(--ui);
-font-size: 12px;
+font-size: 0.75rem;
   font-weight: 700;
 padding: 8px 16px;
   border-radius: 999px;
@@ -125,7 +125,7 @@ padding: 8px 16px;
 h2 {
   font-family: var(--display);
   font-weight: 700;
-font-size: 16px;
+font-size: 1rem;
   line-height: 1.2;
 margin: 8px 4px 4px;
   overflow-wrap: anywhere;
@@ -133,10 +133,10 @@ margin: 8px 4px 4px;
 .publica { color: var(--gold); }
 .pino {
   color: var(--gold);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 p {
-font-size: 12px;
+font-size: 0.75rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
@@ -150,7 +150,7 @@ border-radius: 16px;
 padding: 16px 16px;
 }
 .dica p {
-font-size: 12px;
+font-size: 0.75rem;
   letter-spacing: 0;
   text-transform: none;
   line-height: 1.65;

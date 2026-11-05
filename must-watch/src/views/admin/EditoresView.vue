@@ -257,11 +257,11 @@ async function desfazer(e) {
 .item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 16px; }
 .item.desfeita { opacity: 0.6; }
 .info { min-width: 0; }
-.obra { padding: 0; border: 0; background: none; color: var(--cream); font: inherit; font-weight: 700; font-size: 14px; text-align: left; cursor: pointer; }
+.obra { padding: 0; border: 0; background: none; color: var(--cream); font: inherit; font-weight: 700; font-size: 0.875rem; text-align: left; cursor: pointer; }
 .obra:hover { color: var(--gold); }
 .data, .quem { color: var(--muted); font-size: var(--texto-min); }
-.linhas { margin: 0; padding-left: 16px; font-size: 12.5px; line-height: 1.55; color: rgba(var(--cream-rgb), 0.86); }
-.resumo { justify-self: start; padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 12px; cursor: pointer; }
+.linhas { margin: 0; padding-left: 16px; font-size: 0.7812rem; line-height: 1.55; color: rgba(var(--cream-rgb), 0.86); }
+.resumo { justify-self: start; padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 0.75rem; cursor: pointer; }
 .filtro { width: auto; flex: 0 1 240px; }
 @media (max-width: 560px) {
   .item { grid-template-columns: minmax(0, 1fr); }

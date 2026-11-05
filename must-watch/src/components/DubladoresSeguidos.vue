@@ -63,20 +63,20 @@ const resumo = computed(() => resumoDoTeto(seguidos.value.length, plano.limite('
 .rostos > * + * { margin-left: -8px; }
 .texto { flex: 1; min-width: 0; }
 .texto strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.texto small { overflow: hidden; color: var(--muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.texto small { overflow: hidden; color: var(--muted); font-size: 0.75rem; text-overflow: ellipsis; white-space: nowrap; }
 /* no celular, 3 rostos: com 5 o texto ficava espremido */
 @media (max-width: 560px) {
   .rostos > :nth-child(n + 4) { display: none; }
 }
 .ver {
-  flex: 0 0 auto; color: var(--gold); font-family: var(--ui); font-size: 12px; font-weight: 800;
+  flex: 0 0 auto; color: var(--gold); font-family: var(--ui); font-size: 0.75rem; font-weight: 800;
   letter-spacing: 0.08em; text-transform: uppercase;
 }
 .vazio {
   margin: 0;
   border: 1px dashed rgba(var(--cream-rgb), 0.12);
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.55;
 }
 </style>

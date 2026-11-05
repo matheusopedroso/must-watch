@@ -374,7 +374,7 @@ const ROTULO_BOTAO = { preparando: 'Preparando o áudio…', enviando: 'Enviando
 .amostra-play :deep(svg) { width: 18px; height: 18px; fill: currentColor; }
 .amostra-capa { flex: 0 0 auto; width: 96px; aspect-ratio: 16 / 9; object-fit: cover; background: var(--ink-2); }
 .amostra-textos { flex: 1; min-width: 0; }
-.amostra-legenda { font-size: 13px; }
+.amostra-legenda { font-size: 0.8125rem; }
 /* o áudio avisa o tempo de tempos em tempos: o preenchimento anda reto até o próximo aviso */
 .amostra-barra { --barra-transicao: width 0.25s linear; }
 .btn-secundario.marcado { border-color: var(--gold); color: var(--gold); }

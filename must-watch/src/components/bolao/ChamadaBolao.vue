@@ -31,8 +31,8 @@ const textos = computed(() => ({
 
 <style scoped>
 .chamada-bolao { border: 1px solid rgba(var(--gold-rgb), 0.45); background: rgba(var(--gold-rgb), 0.08); color: inherit; text-decoration: none; }
-.emoji { font-size: 24px; }
-small { font-size: 13px; }
+.emoji { font-size: 1.5rem; }
+small { font-size: 0.8125rem; }
 @media (max-width: 560px) {
   .chamada-bolao { flex-wrap: wrap; }
   .chamada-bolao :is(.btn-principal, .btn-secundario) { margin-left: 0; width: 100%; justify-content: center; }

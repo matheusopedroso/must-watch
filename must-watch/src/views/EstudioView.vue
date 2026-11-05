@@ -429,7 +429,7 @@ function compartilhar() {
 
 /* só do Estúdio */
 
-.estudio-page .desativada-label { padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(var(--erro-rgb), .5); color: var(--erro); font-family: var(--ui); font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.estudio-page .desativada-label { padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(var(--erro-rgb), .5); color: var(--erro); font-family: var(--ui); font-size: 0.6875rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
 .estudio-page .poster-estudio {
   display: grid;
   place-items: center;
@@ -445,7 +445,7 @@ function compartilhar() {
 .estudio-page .poster-estudio.is-encerrado img { filter: grayscale(100%); }
 /* o logo num quadro quadrado (a foto da pessoa é 2:3; logo em pé sobrava fundo) */
 .estudio-page .hero-pessoa .poster-estudio { aspect-ratio: 1; }
-.fundadores { font-size: 13px; }
+.fundadores { font-size: 0.8125rem; }
 /* "Compartilhar" na linha só no computador: no celular ele está na barra do topo */
 @media (max-width: 560px) {
   .hero-actions .so-computador { display: none; }
@@ -463,7 +463,7 @@ function compartilhar() {
 .decada-col { flex: 1 0 34px; display: grid; justify-items: center; gap: 4px; height: 100%; grid-template-rows: 1fr auto; }
 .decada-barra { display: flex; align-items: flex-end; width: 100%; max-width: 28px; height: 100%; }
 .decada-barra span { width: 100%; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, var(--gold), rgba(var(--gold-rgb), 0.45)); }
-.decada-col small { color: var(--muted); font-size: 11px; font-weight: 700; }
-.decada-titulo { font-family: var(--display); font-size: 15px; font-weight: 700; }
-.decada-titulo span { color: var(--muted); font-family: var(--ui); font-size: 12px; }
+.decada-col small { color: var(--muted); font-size: 0.6875rem; font-weight: 700; }
+.decada-titulo { font-family: var(--display); font-size: 0.9375rem; font-weight: 700; }
+.decada-titulo span { color: var(--muted); font-family: var(--ui); font-size: 0.75rem; }
 </style>

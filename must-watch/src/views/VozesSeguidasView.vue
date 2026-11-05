@@ -115,5 +115,5 @@ function deixar(d) {
 .deixar svg { width: 16px; height: 16px; }
 .busca { width: min(320px, 100%); }
 .busca :deep(.busca-lista) { margin: 0; }
-.vazio-busca { padding-top: 32px; font-size: 13px; text-align: center; }
+.vazio-busca { padding-top: 32px; font-size: 0.8125rem; text-align: center; }
 </style>

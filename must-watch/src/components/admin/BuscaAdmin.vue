@@ -135,7 +135,7 @@ const novoGrupo = (i) => i === 0 || resultados.value[i - 1].grupo !== resultados
 .campo-linha { border-bottom: 1px solid rgba(var(--cream-rgb), 0.08); }
 .campo {
   flex: 1; min-width: 0; min-height: 56px; border: 0; outline: none; background: none;
-  color: var(--cream); font-family: var(--ui); font-size: 16px;
+  color: var(--cream); font-family: var(--ui); font-size: 1rem;
 }
 .campo::-webkit-search-cancel-button { display: none; }
 .tecla { padding: 2px 8px; border-radius: var(--raio-sx); border: 1px solid rgba(var(--cream-rgb), 0.16); color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); }
@@ -148,7 +148,7 @@ const novoGrupo = (i) => i === 0 || resultados.value[i - 1].grupo !== resultados
 .poster { width: 32px; height: 48px; flex: 0 0 32px; object-fit: cover; background: var(--ink); }
 .caixa { width: 32px; height: 32px; flex: 0 0 32px; background: rgba(var(--cream-rgb), 0.05); }
 .textos { min-width: 0; gap: 2px; }
-.textos strong { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.textos strong { font-size: 0.8438rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .textos small { color: var(--muted); font-size: var(--texto-min); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dica { margin: 0; padding: 24px 16px; color: var(--muted); font-size: 13px; text-align: center; }
+.dica { margin: 0; padding: 24px 16px; color: var(--muted); font-size: 0.8125rem; text-align: center; }
 </style>

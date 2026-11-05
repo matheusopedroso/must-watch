@@ -13,6 +13,7 @@
   .linha-acoes {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: start; /* rótulo em duas linhas (texto maior) não desalinha os ícones do lado */
     gap: 4px;
     margin-top: 16px;
   }

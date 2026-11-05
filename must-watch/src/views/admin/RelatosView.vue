@@ -159,14 +159,14 @@ const abrirTela = (r) => { if (r.contexto?.rota) router.push(r.contexto.rota) }
 
 <style scoped>
 .info { min-width: 0; }
-.autor { font-size: 13px; }
+.autor { font-size: 0.8125rem; }
 .detalhe { margin: 0; color: var(--muted); font-size: var(--texto-min); overflow-wrap: anywhere; }
 .detalhe a { color: inherit; }
-.relato { margin: 0; max-width: 80ch; font-size: 13px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.relato { margin: 0; max-width: 80ch; font-size: 0.8125rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 .tela {
   padding: 0; border: none; background: none; cursor: pointer;
   color: var(--cream); font: inherit; font-weight: 700; text-align: left; text-decoration: underline;
 }
 .tela:hover { color: var(--gold); }
-.linhas-caso { margin: 0; padding-left: 16px; color: rgba(var(--cream-rgb), 0.86); font-family: ui-monospace, monospace; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.linhas-caso { margin: 0; padding-left: 16px; color: rgba(var(--cream-rgb), 0.86); font-family: ui-monospace, monospace; font-size: 0.75rem; line-height: 1.6; overflow-wrap: anywhere; }
 </style>

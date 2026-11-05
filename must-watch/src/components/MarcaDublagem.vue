@@ -16,7 +16,7 @@
   color: var(--gold);
   box-shadow: inset 0 0 0 1px rgba(var(--gold-rgb), 0.55);
   font-family: var(--ui);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 800;
   line-height: 1;
 }

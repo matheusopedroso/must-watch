@@ -229,7 +229,7 @@ border-radius: var(--raio-sx);
   display: grid;
   place-items: center;
   color: var(--muted);
-font-size: 12px;
+font-size: 0.75rem;
 }
 /* passar o mouse: assets/components/_cartao-vivo.scss */
 /* "Decide por mim": o escolhido pulsa antes de abrir */
@@ -270,7 +270,7 @@ gap: 8px;
   background: rgba(var(--ink-rgb), 0.7);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
-font-size: 12px;
+font-size: 0.75rem;
   font-weight: 700;
 padding: 4px 8px;
 border-radius: var(--raio-sx);
@@ -295,7 +295,7 @@ border-radius: var(--raio-sx);
 .titulo {
   font-family: var(--display);
   font-weight: 700;
-font-size: 16px;
+font-size: 1rem;
   line-height: 1.25;
 margin: 8px 4px 0;
   display: -webkit-box;
@@ -307,12 +307,12 @@ margin: 8px 4px 0;
    da Início (FaixaTitulos.vue) — o display de 16px é grande demais num cartão de 228px */
 .titulo-faixa {
   font-family: var(--ui);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.35;
 }
 .ano {
-font-size: 12px;
+font-size: 0.75rem;
   letter-spacing: 0.06em;
   color: var(--muted);
 margin: 4px 4px 0;

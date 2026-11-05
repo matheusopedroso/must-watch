@@ -134,10 +134,10 @@ async function moderar(item) {
 
 <style scoped>
 .secao-avaliacoes { border-top: 1px solid rgba(var(--cream-rgb), 0.09); }
-.contagem { color: var(--muted); font-family: var(--ui); font-size: 14px; font-weight: 600; }
-.resumo { margin: 0; color: var(--muted); font-family: var(--ui); font-size: 13px; }
+.contagem { color: var(--muted); font-family: var(--ui); font-size: 0.875rem; font-weight: 600; }
+.resumo { margin: 0; color: var(--muted); font-family: var(--ui); font-size: 0.8125rem; }
 .media { color: var(--gold); font-weight: 800; }
 .icone-dublagem { width: 16px; height: 16px; flex: 0 0 auto; stroke: var(--gold); stroke-width: 1.8; }
 
-.vazio { color: var(--muted); font-size: 13px; }
+.vazio { color: var(--muted); font-size: 0.8125rem; }
 </style>

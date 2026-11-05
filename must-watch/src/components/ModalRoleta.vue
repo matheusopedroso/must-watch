@@ -152,8 +152,8 @@ const rotaDo = (item) => ({ name: 'detalhes', params: { tipo: item.tipo, id: ite
 </template>
 
 <style scoped>
-.titulo { margin: 8px 0 4px; font-family: var(--display); font-size: 22px; line-height: 1.15; text-align: center; }
-.descricao { margin: 0 0 16px; color: var(--muted); font-size: 12px; text-align: center; }
+.titulo { margin: 8px 0 4px; font-family: var(--display); font-size: 1.375rem; line-height: 1.15; text-align: center; }
+.descricao { margin: 0 0 16px; color: var(--muted); font-size: 0.75rem; text-align: center; }
 .janela {
   overflow: hidden; padding: 16px 0; background: rgba(var(--cream-rgb), 0.03);
   /* as pontas somem: o olho fica no meio */
@@ -173,12 +173,12 @@ const rotaDo = (item) => ({ name: 'detalhes', params: { tipo: item.tipo, id: ite
   border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 14px solid var(--gold);
 }
 .resultado { min-height: 88px; margin-top: 16px; }
-.hoje { margin: 0; color: var(--muted); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
-.nome { margin: 8px 0 0; font-family: var(--display); font-size: 24px; line-height: 1.15; }
-.ano { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
-.pergunta-tempo { color: var(--muted); font-size: 12px; }
-.filtro { margin-top: 8px; color: var(--muted); font-size: 13px; cursor: pointer; }
-.vazio { color: var(--muted); font-size: 13px; }
+.hoje { margin: 0; color: var(--muted); font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.nome { margin: 8px 0 0; font-family: var(--display); font-size: 1.5rem; line-height: 1.15; }
+.ano { margin: 4px 0 0; color: var(--muted); font-size: 0.8125rem; }
+.pergunta-tempo { color: var(--muted); font-size: 0.75rem; }
+.filtro { margin-top: 8px; color: var(--muted); font-size: 0.8125rem; cursor: pointer; }
+.vazio { color: var(--muted); font-size: 0.8125rem; }
 .acoes { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 @media (prefers-reduced-motion: reduce) { .fita.animando { transition: none; } }
 </style>

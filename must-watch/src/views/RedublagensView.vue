@@ -83,8 +83,8 @@ onMounted(async () => {
 .versoes {
   display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
   padding-inline: 4px; /* alinha com o nome e o ano do cartão */
-  color: var(--muted); font-family: var(--ui); font-size: 12px; line-height: 1.4;
+  color: var(--muted); font-family: var(--ui); font-size: 0.75rem; line-height: 1.4;
 }
 .mais { margin: 24px 0 48px; }
-.vazio { padding-top: 32px; text-align: center; font-size: 13px; }
+.vazio { padding-top: 32px; text-align: center; font-size: 0.8125rem; }
 </style>

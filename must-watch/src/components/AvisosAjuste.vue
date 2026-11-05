@@ -144,8 +144,8 @@ function alternarTipo(id, valor) {
   margin: 0;
   border: 1px dashed rgba(var(--cream-rgb), 0.12);
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.55;
 }
-.av-tipo { color: var(--cream); font-size: 12px; }
+.av-tipo { color: var(--cream); font-size: 0.75rem; }
 </style>

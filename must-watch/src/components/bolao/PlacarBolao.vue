@@ -51,12 +51,12 @@ const nomeDoIndicado = (categorias, chave, id) => {
 .linha.minha { border-color: rgba(var(--gold-rgb), 0.55); background: rgba(var(--gold-rgb), 0.08); }
 .cabeca { border: 0; background: none; color: inherit; font: inherit; text-align: left; }
 button.cabeca { cursor: pointer; }
-.posicao { flex: 0 0 32px; color: var(--gold); font-family: var(--display); font-size: 16px; text-align: center; }
-.foto { flex: 0 0 32px; width: 32px; height: 32px; object-fit: cover; background: var(--ink-2); font-size: 14px; font-weight: 800; }
-.nome { flex: 1 1 auto; min-width: 0; overflow: hidden; font-size: 14px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.posicao { flex: 0 0 32px; color: var(--gold); font-family: var(--display); font-size: 1rem; text-align: center; }
+.foto { flex: 0 0 32px; width: 32px; height: 32px; object-fit: cover; background: var(--ink-2); font-size: 0.875rem; font-weight: 800; }
+.nome { flex: 1 1 auto; min-width: 0; overflow: hidden; font-size: 0.875rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .acertos { font-size: var(--texto-min); white-space: nowrap; }
-.pontos { flex: 0 0 auto; min-width: 56px; font-size: 14px; text-align: right; }
-.palpites { font-size: 13px; border-top: 1px solid rgba(var(--cream-rgb), 0.08); }
+.pontos { flex: 0 0 auto; min-width: 56px; font-size: 0.875rem; text-align: right; }
+.palpites { font-size: 0.8125rem; border-top: 1px solid rgba(var(--cream-rgb), 0.08); }
 @media (max-width: 560px) {
   .acertos { display: none; }
 }

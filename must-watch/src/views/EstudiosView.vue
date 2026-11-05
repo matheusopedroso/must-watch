@@ -190,26 +190,26 @@ const COLUNAS_CENA = { '--colunas-xl': 4, '--colunas-largo': 4, '--colunas': 3, 
 .cartao:focus-visible { outline: none; }
 .logo { max-width: 56%; max-height: 52%; object-fit: contain; filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.45)); }
 .encerrado .logo { filter: grayscale(100%) drop-shadow(0 8px 24px rgba(0, 0, 0, 0.45)); }
-.inicial { color: var(--gold); font-family: var(--display); font-size: 48px; font-weight: 700; }
+.inicial { color: var(--gold); font-family: var(--display); font-size: 3rem; font-weight: 700; }
 .selo {
   position: absolute; left: 8px; padding: 4px 8px;
   background: rgba(var(--veu-rgb), 0.82); backdrop-filter: blur(6px);
-  font-family: var(--ui); font-size: 11px; font-weight: 800;
+  font-family: var(--ui); font-size: 0.6875rem; font-weight: 800;
 }
 /* o mesmo selo do canto dos retratos (pessoa/RetratoVoz.vue) */
 .selo-total { top: 8px; color: var(--gold); }
 .selo-encerrado {
   bottom: 8px; border: 1px solid rgba(var(--erro-rgb), 0.5); color: var(--erro);
-  font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase;
+  font-size: 0.6562rem; letter-spacing: 0.1em; text-transform: uppercase;
 }
-.nome { font-family: var(--ui); font-size: 15px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nome { font-family: var(--ui); font-size: 0.9375rem; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cartao:hover .nome { color: var(--gold); }
-.detalhe { color: var(--muted); font-family: var(--ui); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.detalhe { color: var(--muted); font-family: var(--ui); font-size: 0.75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .esq-linha { height: 14px; width: 60%; border-radius: 8px; }
 @media (max-width: 560px) {
-  .inicial { font-size: 32px; }
-  .nome { font-size: 13px; }
+  .inicial { font-size: 2rem; }
+  .nome { font-size: 0.8125rem; }
 }
-.vazio { margin: 32px 0; color: var(--muted); text-align: center; font-size: 13px; }
+.vazio { margin: 32px 0; color: var(--muted); text-align: center; font-size: 0.8125rem; }
 .mais { margin-top: 24px; }
 </style>

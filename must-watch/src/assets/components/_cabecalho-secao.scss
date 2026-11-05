@@ -19,7 +19,7 @@ margin: 0 0 16px;
 gap: 8px;
   min-width: 0;
   font-family: var(--display);
-  font-size: clamp(16px, 3.8vw, 24px);
+  font-size: clamp(1rem, 3.8vw, 1.5rem);
   font-weight: inherit;
   line-height: 1;
   /* o das Sugestões é <h1> (o título da Início): sem a margem e o negrito do navegador,
@@ -35,7 +35,7 @@ gap: 8px;
   border: 1px solid rgba(var(--cream-rgb), 0.26);
   border-radius: 50%;
   color: var(--cream);
-font-size: 12px;
+font-size: 0.75rem;
 }
 /* ícone do app no lugar do símbolo (slot "icone"): <span class="cabecalho-secao-icone"><IconeApp …/></span> */
 .cabecalho-secao-icone svg {
@@ -72,7 +72,7 @@ padding: 0;
   border: 0;
   background: transparent;
   color: var(--cream);
-font-size: 24px;
+font-size: 1.5rem;
   line-height: 1;
   opacity: .9;
   cursor: pointer;
@@ -82,7 +82,7 @@ font-size: 24px;
   cursor: default;
 }
 @media (max-width: 560px) {
-  .cabecalho-secao-titulo { font-size: 16px; }
+  .cabecalho-secao-titulo { font-size: 1rem; }
   .cabecalho-secao-icone { width: 26px; height: 26px; flex-basis: 26px; }
 }
 

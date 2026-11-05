@@ -30,7 +30,7 @@ const depois = ref(false)
   width: min(480px, calc(100vw - 32px));
   background: var(--ink-2); border: 1px solid rgba(var(--gold-rgb), 0.4); color: var(--cream);
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
-  font-family: var(--ui); font-size: 13px; font-weight: 700;
+  font-family: var(--ui); font-size: 0.8125rem; font-weight: 700;
 }
 .icone { width: 16px; height: 16px; flex: 0 0 auto; stroke: var(--gold); stroke-width: 1.8; }
 .texto { flex: 1; min-width: 0; }

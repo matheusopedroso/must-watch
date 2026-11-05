@@ -214,7 +214,7 @@ function abrir(item) {
   border-radius: 50%;
   background: transparent;
   color: #fff;
-  font-size: 24px;
+  font-size: 1.5rem;
   line-height: 1;
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
   cursor: pointer;
@@ -243,7 +243,7 @@ function abrir(item) {
 /* título sem cena numa faixa de cena: o pôster aparece inteiro dentro do quadro, em vez de
    virar uma tira do meio dele (ver composables/useFaixaMidias.js) */
 .faixa-capa.sem-cena img { object-fit: contain; background: var(--ink-2); }
-.faixa-sem-capa { display: grid; place-items: center; height: 100%; color: var(--muted); font-size: 12px; text-align: center; }
+.faixa-sem-capa { display: grid; place-items: center; height: 100%; color: var(--muted); font-size: 0.75rem; text-align: center; }
 /* selo no padrão dos cards do app (CartaoNovidade / Continuar Assistindo) */
 .faixa-selo {
   position: absolute; left: 8px; bottom: 8px; z-index: 1; padding: 4px 8px; border-radius: var(--raio-pilula);
@@ -258,8 +258,8 @@ function abrir(item) {
 .faixa-selo.gratis { background: var(--teal); color: var(--sobre-teal); }
 /* prazo acabando ("Saindo do streaming": último dia, até sexta…) */
 .faixa-selo.alerta { background: rgba(var(--perigo-rgb), 0.92); color: var(--cream); }
-.faixa-titulo { overflow: hidden; color: var(--cream); font-family: var(--ui); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
-.faixa-info { overflow: hidden; color: var(--muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.faixa-titulo { overflow: hidden; color: var(--cream); font-family: var(--ui); font-size: 0.8125rem; text-overflow: ellipsis; white-space: nowrap; }
+.faixa-info { overflow: hidden; color: var(--muted); font-size: 0.75rem; text-overflow: ellipsis; white-space: nowrap; }
 .faixa-linha { height: 10px; width: 70%; border-radius: var(--raio-pilula); }
 .faixa-capa.esqueleto { border: 0; }
 </style>

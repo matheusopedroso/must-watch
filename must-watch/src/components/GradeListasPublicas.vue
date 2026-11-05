@@ -40,8 +40,8 @@ const capaDe = (l) => (l.capas || []).map((poster) => ({ poster }))
 @media (min-width: 720px) { .grade-publicas { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); } }
 .cartao-publica { color: var(--cream); text-decoration: none; animation: subir 0.35s ease both; }
 .cartao-publica:hover :deep(.capa) { transform: translateY(-3px); }
-h3 { margin: 8px 4px 4px; font-family: var(--display); font-size: 16px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
-p { margin: 0 4px; color: var(--muted); font-size: 12px; }
+h3 { margin: 8px 4px 4px; font-family: var(--display); font-size: 1rem; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+p { margin: 0 4px; color: var(--muted); font-size: 0.75rem; }
 .salvos { margin-top: 4px; color: var(--gold); }
 .capa-esqueleto { aspect-ratio: 2 / 3; }
 .linha { height: 10px; width: 70%; border-radius: 999px; }

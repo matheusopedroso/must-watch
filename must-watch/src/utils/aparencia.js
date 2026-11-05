@@ -11,6 +11,8 @@
  *   temas    os temas do momento (Natal, Halloween, Oscar) trocam a cor e o clima (utils/temas.js)
  *   abertura a tela que o app abre
  *   abas     quais abas aparecem na barra, e em que ordem
+ *   tamanhoTexto  'normal', 'grande' ou 'maior': o texto do app inteiro (o tamanho da raiz do
+ *            documento; todo texto do app é em rem). Aplicado também antes do app abrir (index.html)
  *
  * Tudo isso viaja no mesmo documento de configurações que já era gravado (stores/config.js):
  * nenhuma leitura ou gravação a mais no Firestore.
@@ -210,6 +212,24 @@ export const APARENCIA_PADRAO = {
   abertura: 'inicio',
   abas: ABAS_BARRA.map((a) => a.id),
   semSpoiler: true, // o escudo de spoiler nos episódios que você não viu (utils/spoiler.js)
+  tamanhoTexto: 'normal',
+}
+
+/*
+ * Tamanho do texto (acessibilidade): a raiz do documento em %, e todo texto do app em rem cresce
+ * junto; o espaço e as imagens ficam como estão. Em %, soma com o tamanho de letra do navegador.
+ * O mesmo mapa está no script do index.html (aplica antes do app abrir, sem o texto "pular").
+ */
+export const TAMANHOS_TEXTO = [
+  { id: 'normal', nome: 'Normal', descricao: 'O tamanho de sempre.', escala: 1 },
+  { id: 'grande', nome: 'Grande', descricao: 'Um pouco maior, para ler sem esforço.', escala: 1.125 },
+  { id: 'maior', nome: 'Maior', descricao: 'O maior: para quem prefere letra grande.', escala: 1.25 },
+]
+export const tamanhoDoTexto = (aparencia) => TAMANHOS_TEXTO.find((t) => t.id === aparencia?.tamanhoTexto) || TAMANHOS_TEXTO[0]
+export function aplicarTamanhoTexto(id, raiz = typeof document !== 'undefined' ? document.documentElement : null) {
+  if (!raiz) return
+  const t = tamanhoDoTexto({ tamanhoTexto: id })
+  raiz.style.fontSize = t.escala === 1 ? '' : `${t.escala * 100}%`
 }
 
 const destaquePorId = (id) => DESTAQUES.find((d) => d.id === id) || DESTAQUES[0]

@@ -119,7 +119,7 @@ dd {
   min-width: 0;
   margin: 0 0 0 auto;
   color: var(--cream);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   text-align: right;
   overflow-wrap: anywhere;
@@ -162,7 +162,7 @@ dd.longo {
   background: none;
   color: var(--cream);
   font-family: var(--ui);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
 }

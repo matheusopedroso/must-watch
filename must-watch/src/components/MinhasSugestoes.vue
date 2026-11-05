@@ -66,14 +66,14 @@ const proposta = (s) => (s.tipo === 'estudio'
 </template>
 
 <style scoped>
-.vazio { margin: 0; color: var(--muted); font-size: 12px; }
+.vazio { margin: 0; color: var(--muted); font-size: 0.75rem; }
 .lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 320px; overflow-y: auto; }
 .item {
   display: flex; align-items: center; gap: 8px; padding: 8px 8px; border-radius: var(--raio-sx);
   background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.06);
 }
 .info { flex: 1; min-width: 0; display: grid; gap: 4px; }
-.info strong { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.info strong { font-size: 0.8125rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .info span { color: var(--muted); font-size: var(--texto-min); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .status {
   flex: 0 0 auto; padding: 4px 8px; border-radius: var(--raio-pilula); font-size: var(--texto-min); font-weight: 800;

@@ -58,7 +58,7 @@ defineProps({
 }
 .nome {
   overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-  font-family: var(--ui); font-size: 13px; font-weight: 700; line-height: 1.3;
+  font-family: var(--ui); font-size: 0.8125rem; font-weight: 700; line-height: 1.3;
 }
 .detalhe {
   overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
@@ -66,6 +66,6 @@ defineProps({
 }
 @media (max-width: 560px) {
   .pessoas { padding: 0 8px; }
-  .nome { font-size: 12.5px; }
+  .nome { font-size: 0.7812rem; }
 }
 </style>

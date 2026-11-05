@@ -23,7 +23,7 @@
 .titulo-secao {
   margin: 0;
   font-family: var(--display);
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 700;
 }
 
@@ -34,7 +34,7 @@
   width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral)));
   margin: 8px auto 16px;
   font-family: var(--display);
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 600;
   color: var(--cream);
 }

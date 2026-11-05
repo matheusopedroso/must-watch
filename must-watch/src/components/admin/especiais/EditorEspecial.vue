@@ -299,16 +299,16 @@ const copiar = () => compartilhar({ titulo: especial.value.titulo, url: linkDoEs
 </template>
 
 <style scoped>
-.rotulo { color: var(--muted); font-size: 12px; font-weight: 700; }
+.rotulo { color: var(--muted); font-size: 0.75rem; font-weight: 700; }
 .campo-data-curto { width: auto; flex: 0 1 280px; }
-.aviso { color: var(--muted); font-size: 12px; }
+.aviso { color: var(--muted); font-size: 0.75rem; }
 .endereco .campo { flex: 1; }
-.prefixo { color: var(--muted); font-size: 14px; }
+.prefixo { color: var(--muted); font-size: 0.875rem; }
 textarea.campo { font: inherit; }
 .moldura-previa { overflow: hidden; border: 1px solid rgba(var(--cream-rgb), 0.1); background: var(--ink); }
 .link { overflow-wrap: anywhere; }
 .alerta { color: var(--erro-vivo); }
-.erros { padding-left: 16px; color: var(--erro-vivo); font-size: 13px; }
+.erros { padding-left: 16px; color: var(--erro-vivo); font-size: 0.8125rem; }
 .rodape { position: sticky; bottom: 0; z-index: 2; background: rgba(var(--ink-rgb), 0.94); backdrop-filter: blur(12px); }
 .perigo { color: var(--erro-vivo); }
 </style>

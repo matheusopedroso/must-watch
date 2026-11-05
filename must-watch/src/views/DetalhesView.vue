@@ -512,7 +512,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
 .hero-titulo .hero-info,
 .hero-titulo .hero-extra { grid-column: 1; }
 .hero-ficha { grid-column: 2; grid-row: 1 / span 2; align-self: end; }
-.generos { margin: 0 0 8px; color: var(--cream); font-size: 13px; font-weight: 600; }
+.generos { margin: 0 0 8px; color: var(--cream); font-size: 0.8125rem; font-weight: 600; }
 /* "Banner": no canto de cima, à direita, logo abaixo do menu (computador) ou da barra (celular) */
 .trocar-banner {
   position: absolute; z-index: 3;
@@ -570,7 +570,7 @@ h1.com-logo { line-height: 0; }
 }
 .original {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-style: italic;
   margin: 0 0 16px;
 }
@@ -592,6 +592,6 @@ h1.com-logo { line-height: 0; }
 /* celular: o topo compartilhado (_hero-celular.scss) cuida do resto; aqui só a sinopse e o espaço */
 @media (max-width: 560px) {
   .hero.hero-titulo { min-height: 0; display: block; padding: max(96px, 34vw) 16px 8px; }
-  .generos { font-size: 12px; }
+  .generos { font-size: 0.75rem; }
 }
 </style>

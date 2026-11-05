@@ -53,7 +53,7 @@ const ICONES = {
   text-align: center;
   background: var(--degrade-destaque);
   color: var(--sobre-destaque);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   padding: 16px 16px;
   border-radius: 999px;
@@ -70,7 +70,7 @@ const ICONES = {
 .aviso-desfazer {
   margin-left: 4px; padding: 8px 16px; border: 0; border-radius: 999px; cursor: pointer;
   background: color-mix(in srgb, var(--sobre-destaque) 85%, transparent); color: var(--gold);
-  font-family: var(--ui); font-size: 12px; font-weight: 800;
+  font-family: var(--ui); font-size: 0.75rem; font-weight: 800;
 }
 .aviso-enter-active,
 .aviso-leave-active {

@@ -70,14 +70,14 @@ const generoDeHoje = computed(() => agenda.value[hoje]?.nome || '')
 .dia.hoje { border-color: rgba(var(--gold-rgb), 0.45); background: rgba(var(--gold-rgb), 0.07); }
 .dia small {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 .dia.hoje small { color: var(--gold); }
 .dia strong {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   overflow: hidden;
   text-overflow: ellipsis;

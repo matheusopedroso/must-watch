@@ -77,14 +77,14 @@ useEventListener(window, 'keydown', (e) => {
   display: block;
   margin-bottom: 8px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
 h2 {
   margin: 0;
   font-family: var(--display);
-  font-size: clamp(24px, 3vw, 32px);
+  font-size: clamp(1.5rem, 3vw, 2rem);
   line-height: 1;
 }
 .fechar {
@@ -94,7 +94,7 @@ h2 {
   border-radius: 50%;
   background: rgba(var(--cream-rgb), 0.05);
   color: var(--cream);
-  font-size: 24px;
+  font-size: 1.5rem;
   line-height: 1;
   cursor: pointer;
 }
@@ -112,7 +112,7 @@ h2 {
 .conteudo p {
   margin: 0;
   color: rgba(var(--cream-rgb), 0.84);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.8;
   white-space: pre-line;
 }

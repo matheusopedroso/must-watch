@@ -8,5 +8,5 @@
  */
 .linha-opcao { border: 1px solid rgba(var(--cream-rgb), 0.1); background: rgba(var(--cream-rgb), 0.025); }
 .linha-opcao-textos { flex: 1; min-width: 0; gap: 4px; }
-.linha-opcao-textos strong { font-size: 14px; }
-.linha-opcao-textos small { color: var(--muted); font-size: 12px; }
+.linha-opcao-textos strong { font-size: 0.875rem; }
+.linha-opcao-textos small { color: var(--muted); font-size: 0.75rem; }

@@ -311,12 +311,12 @@ function compartilhar() {
 .tipo-label {
   display: inline-flex; padding: 4px 8px; border-radius: 999px;
   color: var(--teal); border: 1px solid rgba(var(--teal-rgb), 0.36); background: rgba(var(--ink-rgb), 0.34);
-  font-size: 11px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase;
+  font-size: 0.6875rem; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase;
 }
 h1 { font-family: var(--display); font-size: clamp(2rem, 5vw, 4.2rem); line-height: 0.98; margin: 16px 0 8px; }
 .hero-meta {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
-  color: rgba(var(--cream-rgb), 0.78); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: rgba(var(--cream-rgb), 0.78); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase;
 }
 .media { color: var(--gold); font-weight: 800; letter-spacing: 0; text-transform: none; }
 .banner-agenda b { color: var(--cream); }
@@ -324,5 +324,5 @@ h1 { font-family: var(--display); font-size: clamp(2rem, 5vw, 4.2rem); line-heig
   .linha-acoes .so-computador { display: none; } /* no celular o Compartilhar está na barra do topo */
 }
 
-.sub { color: var(--muted); font-size: 12px; }
+.sub { color: var(--muted); font-size: 0.75rem; }
 </style>

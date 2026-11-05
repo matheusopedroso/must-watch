@@ -149,31 +149,31 @@ function abrirEpisodio(temporada, episodio) {
 .topo { margin-bottom: 16px; padding-right: 48px; }
 .poster { width: 40px; aspect-ratio: 2 / 3; object-fit: cover; }
 .kicker { color: var(--muted); font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
-.nome { font-family: var(--display); font-size: 20px; line-height: 1.2; }
+.nome { font-family: var(--display); font-size: 1.25rem; line-height: 1.2; }
 .ano { color: var(--muted); font-weight: 600; }
 
 .barra { margin-bottom: 24px; }
 .fontes { padding: 4px; border: 1px solid rgba(var(--cream-rgb), 0.12); }
 .fonte {
   padding: 8px 16px; border: 0; background: none; color: var(--muted);
-  font-family: var(--ui); font-size: 12px; font-weight: 800; cursor: pointer;
+  font-family: var(--ui); font-size: 0.75rem; font-weight: 800; cursor: pointer;
 }
 .fonte.ativa { background: var(--cream); color: var(--ink); }
-.legenda { list-style: none; color: var(--cream); font-size: 12px; font-weight: 700; }
+.legenda { list-style: none; color: var(--cream); font-size: 0.75rem; font-weight: 700; }
 .bolinha { display: block; width: 8px; height: 8px; }
-.aviso { margin: 0; padding: 32px 0; color: var(--muted); font-size: 13px; text-align: center; }
+.aviso { margin: 0; padding: 32px 0; color: var(--muted); font-size: 0.8125rem; text-align: center; }
 .esqueletos { padding: 8px 0 16px 40px; }
 .celula-esq { width: 56px; height: 40px; border-radius: var(--raio-sx); }
 
 .grade-rolagem { overflow-x: auto; padding-bottom: 8px; }
 .grade { border-collapse: separate; border-spacing: 8px; margin: -8px; }
 .grade th {
-  color: var(--muted); font-family: var(--ui); font-size: 12px; font-weight: 800; text-align: center; white-space: nowrap;
+  color: var(--muted); font-family: var(--ui); font-size: 0.75rem; font-weight: 800; text-align: center; white-space: nowrap;
 }
 .grade th[scope='row'] { padding-right: 8px; text-align: right; }
 .celula {
   display: block; width: 56px; height: 40px; padding: 0; border: 0; border-radius: var(--raio-sx);
-  color: #fff; font-family: var(--ui); font-size: 14px; font-weight: 800; cursor: pointer;
+  color: #fff; font-family: var(--ui); font-size: 0.875rem; font-weight: 800; cursor: pointer;
   transition: transform 0.15s ease, filter 0.15s ease;
 }
 .celula:hover, .celula:focus-visible { transform: translateY(-2px); filter: brightness(1.12); outline: none; }
@@ -187,10 +187,10 @@ function abrirEpisodio(temporada, episodio) {
 /* a média: o número com um traço da cor da faixa embaixo */
 .media {
   display: block; width: 56px; padding-bottom: 8px; border-bottom: 3px solid var(--cor, rgba(var(--cream-rgb), 0.2));
-  color: var(--cream); font-family: var(--display); font-size: 18px; font-weight: 800; text-align: center;
+  color: var(--cream); font-family: var(--display); font-size: 1.125rem; font-weight: 800; text-align: center;
 }
 @media (max-width: 560px) {
   .celula, .media, .celula-esq { width: 48px; }
-  .celula { height: 36px; font-size: 13px; }
+  .celula { height: 36px; font-size: 0.8125rem; }
 }
 </style>

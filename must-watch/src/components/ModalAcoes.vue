@@ -68,13 +68,13 @@ function escolher(opcao) {
 .acoes-titulo {
   margin: 4px 40px 4px 0;
   font-family: var(--display);
-  font-size: 24px;
+  font-size: 1.5rem;
   font-weight: 700;
 }
 .acoes-sub {
   margin: 0 0 16px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 .acoes-lista {
   display: flex;
@@ -93,7 +93,7 @@ function escolher(opcao) {
   background: rgba(var(--cream-rgb), 0.03);
   color: var(--cream);
   font-family: var(--ui);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   text-align: left;
   text-decoration: none;
@@ -110,7 +110,7 @@ function escolher(opcao) {
   display: block;
   margin-top: 4px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 400;
 }
 .acao-icone {
@@ -121,7 +121,7 @@ function escolher(opcao) {
   height: 32px;
   border-radius: 50%;
   background: rgba(var(--cream-rgb), 0.07);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 .acao-icone svg {
   width: 15px;
@@ -135,7 +135,7 @@ function escolher(opcao) {
 }
 .acao-ativa .acao-icone { background: var(--teal); color: var(--sobre-teal); }
 .acao-textos { flex: 1; min-width: 0; }
-.acao-marca { flex: 0 0 auto; color: var(--teal); font-size: 16px; font-weight: 800; }
+.acao-marca { flex: 0 0 auto; color: var(--teal); font-size: 1rem; font-weight: 800; }
 /* ação destrutiva: cor de perigo do design system ($straw, a mesma do .btn-principal.perigo) */
 .acao-perigo {
   border-color: color-mix(in srgb, var(--color-straw) 45%, transparent);

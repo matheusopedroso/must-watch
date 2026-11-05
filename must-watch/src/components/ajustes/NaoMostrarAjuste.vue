@@ -86,7 +86,7 @@ const desfazer = (chave) => { config.naoMostrar = mostrarTitulo(config.naoMostra
 .rotulo-bloco {
   margin: 0 0 8px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -96,7 +96,7 @@ const desfazer = (chave) => { config.naoMostrar = mostrarTitulo(config.naoMostra
   background: rgba(var(--cream-rgb), 0.035);
   color: var(--muted);
   font-family: var(--ui);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.18s, color 0.18s, border-color 0.18s;
@@ -110,5 +110,5 @@ const desfazer = (chave) => { config.naoMostrar = mostrarTitulo(config.naoMostra
   text-decoration: line-through;
 }
 .titulo-linha { border: 1px solid rgba(var(--cream-rgb), 0.1); background: rgba(var(--cream-rgb), 0.025); }
-.nome { min-width: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nome { min-width: 0; font-size: 0.875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>

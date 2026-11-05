@@ -52,6 +52,6 @@ const grupos = computed(() => GRUPOS.map((g) => ({ ...g, itens: agenda.value[g.i
   color: var(--cream); font: inherit; text-align: left; cursor: pointer;
 }
 .pessoa:hover, .pessoa:focus-visible { border-color: var(--gold); outline: none; }
-.pessoa strong { font-size: 13px; }
+.pessoa strong { font-size: 0.8125rem; }
 .pessoa small { color: var(--muted); font-size: var(--texto-min); }
 </style>

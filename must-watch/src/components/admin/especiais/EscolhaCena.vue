@@ -92,7 +92,7 @@ function usarAvulso(m) {
 </template>
 
 <style scoped>
-.aviso { color: var(--muted); font-size: 12px; }
+.aviso { color: var(--muted); font-size: 0.75rem; }
 .cena-atual { width: 160px; aspect-ratio: 16 / 9; flex: 0 0 auto; object-fit: cover; background: rgba(var(--cream-rgb), 0.06); }
 .trilho-cenas { overflow-x: auto; padding-bottom: 8px; }
 .cena { flex: 0 0 auto; width: 136px; aspect-ratio: 16 / 9; overflow: hidden; border: 2px solid transparent; background: rgba(var(--cream-rgb), 0.06); cursor: pointer; }

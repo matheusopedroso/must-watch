@@ -124,7 +124,7 @@ function aoEnter() {
 .campo {
   width: 100%; box-sizing: border-box; background: rgba(var(--cream-rgb), 0.05);
   border: 1px solid rgba(var(--cream-rgb), 0.14); border-radius: 999px;
-  padding: 8px 40px 8px 16px; color: var(--cream); font-family: var(--ui); font-size: 12px; outline: none;
+  padding: 8px 40px 8px 16px; color: var(--cream); font-family: var(--ui); font-size: 0.75rem; outline: none;
 }
 .campo:focus { border-color: var(--gold); }
 .limpar {
@@ -142,7 +142,7 @@ svg { width: 14px; height: 14px; stroke: var(--muted); stroke-width: 1.8; }
 }
 .opcao {
   display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 8px; border: 0; border-radius: 10px;
-  background: none; color: var(--cream); font-family: var(--ui); font-size: 12px; text-align: left; cursor: pointer;
+  background: none; color: var(--cream); font-family: var(--ui); font-size: 0.75rem; text-align: left; cursor: pointer;
 }
 .opcao:hover { background: rgba(var(--gold-rgb), 0.1); }
 .opcao.ativa { color: var(--gold); font-weight: 700; }

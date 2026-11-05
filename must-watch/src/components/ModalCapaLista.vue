@@ -115,8 +115,8 @@ async function escolher(item = null) {
 </template>
 
 <style scoped>
-.desc { margin: 0 auto 16px; max-width: 40ch; color: var(--muted); font-size: 12px; line-height: 1.55; text-align: center; }
-.vazio p { margin: 0; padding: 16px; border: 1px dashed rgba(var(--cream-rgb), 0.14); border-radius: 16px; color: var(--muted); font-size: 12px; line-height: 1.6; text-align: center; }
+.desc { margin: 0 auto 16px; max-width: 40ch; color: var(--muted); font-size: 0.75rem; line-height: 1.55; text-align: center; }
+.vazio p { margin: 0; padding: 16px; border: 1px dashed rgba(var(--cream-rgb), 0.14); border-radius: 16px; color: var(--muted); font-size: 0.75rem; line-height: 1.6; text-align: center; }
 
 .opcao {
   border: 1px solid rgba(var(--cream-rgb), 0.1);
@@ -130,8 +130,8 @@ async function escolher(item = null) {
 .opcao.ativa { border-color: var(--gold); background: rgba(var(--gold-rgb), 0.1); }
 .opcao:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .amostra-auto { flex: 0 0 auto; width: 64px; }
-.textos strong { font-size: 14px; }
-.textos small { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.textos strong { font-size: 0.875rem; }
+.textos small { color: var(--muted); font-size: 0.75rem; line-height: 1.5; }
 
 .titulos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (min-width: 560px) { .titulos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -145,7 +145,7 @@ async function escolher(item = null) {
   background: var(--ink-2);
 }
 .nome {
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.3;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -153,5 +153,5 @@ async function escolher(item = null) {
   overflow: hidden;
 }
 .rodape { margin-top: 16px; }
-.conta { color: var(--muted); font-size: 12px; }
+.conta { color: var(--muted); font-size: 0.75rem; }
 </style>

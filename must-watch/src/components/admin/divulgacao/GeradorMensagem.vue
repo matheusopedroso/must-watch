@@ -216,20 +216,20 @@ async function obrasDoDublador(id) {
 .gerador { padding-top: 16px; border-top: 1px solid rgba(var(--cream-rgb), 0.08); }
 .busca-obra {
   width: 100%; min-width: 0; min-height: 40px; padding: 0 16px; border-radius: var(--raio-pilula); border: 1px solid rgba(var(--cream-rgb), 0.14);
-  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font-family: var(--ui); font-size: 13px; outline: none;
+  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font-family: var(--ui); font-size: 0.8125rem; outline: none;
 }
 .busca-obra:focus { border-color: rgba(var(--gold-rgb), 0.5); }
 .chip .obra { opacity: 0.7; font-weight: 600; }
 .rotulo { color: var(--muted); font-size: var(--texto-min); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .detalhe { color: var(--muted); font-size: var(--texto-min); }
 .detalhe a { color: var(--gold); }
-.aviso { margin: 0; padding: 8px 16px; border-radius: var(--raio-sx); border: 1px dashed rgba(var(--gold-rgb), 0.45); color: rgba(var(--cream-rgb), 0.86); font-size: 12px; }
+.aviso { margin: 0; padding: 8px 16px; border-radius: var(--raio-sx); border: 1px dashed rgba(var(--gold-rgb), 0.45); color: rgba(var(--cream-rgb), 0.86); font-size: 0.75rem; }
 .texto-mensagem {
   width: 100%; min-width: 0; padding: 16px; border-radius: var(--raio-sx); border: 1px solid rgba(var(--cream-rgb), 0.14);
-  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font-family: var(--ui); font-size: 14px; line-height: 1.55; outline: none; resize: vertical;
+  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font-family: var(--ui); font-size: 0.875rem; line-height: 1.55; outline: none; resize: vertical;
 }
 .texto-mensagem:focus { border-color: rgba(var(--gold-rgb), 0.5); }
 .link-aparte { border-radius: var(--raio-sx); border: 1px solid rgba(var(--cream-rgb), 0.1); background: rgba(var(--cream-rgb), 0.03); }
-.link-aparte .url { min-width: 0; overflow-wrap: anywhere; color: var(--cream); font-size: 12px; }
+.link-aparte .url { min-width: 0; overflow-wrap: anywhere; color: var(--cream); font-size: 0.75rem; }
 .link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: var(--texto-min); text-decoration: underline; cursor: pointer; }
 </style>

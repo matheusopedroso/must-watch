@@ -113,17 +113,17 @@ function mudarDuracao(chave, valor) {
 .trechos, .lista, .trecho { min-width: 0; grid-template-columns: minmax(0, 1fr); }
 .trecho { background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.08); }
 /* o nome ocupa o que sobrar (cortado com reticências) e o botão fica sempre na mesma linha */
-.rotulo { flex: 1 1 auto; min-width: 0; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rotulo { flex: 1 1 auto; min-width: 0; font-size: 0.8125rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .escolher { flex: 0 0 auto; }
 .nome { color: var(--muted); font-size: var(--texto-min); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .escolher { position: relative; cursor: pointer; }
 .escolher.desativado { opacity: 0.5; pointer-events: none; }
 .arquivo { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-.numero { color: var(--muted); font-size: 12px; }
+.numero { color: var(--muted); font-size: 0.75rem; }
 .numero input {
   width: 72px; min-height: 40px; padding: 0 8px; border-radius: var(--raio-sx); border: 1px solid rgba(var(--cream-rgb), 0.14);
-  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font: inherit; font-size: 13px; text-align: center;
+  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font: inherit; font-size: 0.8125rem; text-align: center;
 }
-.aviso-audio { margin: 0; border: 1px dashed rgba(var(--erro-rgb), 0.6); color: var(--erro); font-size: 12px; }
-.btn-link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
+.aviso-audio { margin: 0; border: 1px dashed rgba(var(--erro-rgb), 0.6); color: var(--erro); font-size: 0.75rem; }
+.btn-link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 0.75rem; text-decoration: underline; cursor: pointer; }
 </style>

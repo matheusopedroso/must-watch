@@ -29,7 +29,7 @@ const inicial = computed(() => (config.perfil?.nome || conta.usuario?.nome || co
 <style scoped>
 .avatar {
   display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; border-radius: 50%;
-  color: var(--gold); font-family: var(--display); font-size: 13px; font-weight: 800;
+  color: var(--gold); font-family: var(--display); font-size: 0.8125rem; font-weight: 800;
 }
 .sem-conta { width: 18px; height: 18px; stroke-width: 1.8; }
 </style>

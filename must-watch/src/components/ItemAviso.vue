@@ -93,7 +93,7 @@ defineEmits(['dispensar'])
 .av-linha { min-width: 0; }
 .av-nome {
   overflow: hidden;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -101,7 +101,7 @@ defineEmits(['dispensar'])
 .av-info {
   overflow: hidden;
   color: var(--cream);
-  font-size: 12px;
+  font-size: 0.75rem;
   opacity: 0.85;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -133,7 +133,7 @@ defineEmits(['dispensar'])
 .av-item.compacto:hover { background: rgba(var(--cream-rgb), 0.05); }
 .av-item.compacto.novo { background: rgba(var(--gold-rgb), 0.06); }
 .compacto .av-capa { width: 72px; }
-.compacto .av-nome { font-size: 13px; }
+.compacto .av-nome { font-size: 0.8125rem; }
 @media (max-width: 560px) {
   .av-capa { width: 88px; }
 }

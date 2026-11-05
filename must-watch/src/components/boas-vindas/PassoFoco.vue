@@ -18,5 +18,5 @@ const { foco } = useFoco()
 </template>
 
 <style scoped>
-.nota { margin: 0; font-size: 12px; line-height: 1.5; }
+.nota { margin: 0; font-size: 0.75rem; line-height: 1.5; }
 </style>

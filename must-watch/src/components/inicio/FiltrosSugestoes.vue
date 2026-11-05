@@ -138,7 +138,7 @@ const alternarMomento = (id) => { sessao.momento = momentoAlternado(sessao.momen
   border-radius: var(--raio-sx);
   background: transparent;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -170,7 +170,7 @@ const alternarMomento = (id) => { sessao.momento = momentoAlternado(sessao.momen
   border-radius: var(--raio-sx);
   background: transparent;
   color: var(--muted);
-  font: 700 12px/1 var(--ui);
+  font: 700 0.75rem/1 var(--ui);
   cursor: pointer;
   white-space: nowrap;
 }
@@ -196,7 +196,7 @@ const alternarMomento = (id) => { sessao.momento = momentoAlternado(sessao.momen
   border-radius: var(--raio-pilula);
   background: rgba(var(--cream-rgb), 0.025);
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 .filtros:hover,
@@ -218,7 +218,7 @@ const alternarMomento = (id) => { sessao.momento = momentoAlternado(sessao.momen
   border-radius: var(--raio-pilula);
   background: var(--gold);
   color: var(--sobre-destaque);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 @media (max-width: 600px) {
   /* celular: tipos e botões sempre na mesma linha, compactos (8 px, no padrão de 8) */

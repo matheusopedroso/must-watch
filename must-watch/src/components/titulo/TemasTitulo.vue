@@ -111,6 +111,6 @@ watch(() => props.midia.chave, () => {
 .titulo-secao { margin-bottom: 0; }
 .esq-cartao { aspect-ratio: 2 / 3; border-radius: var(--raio-sx); }
 .esq-cartao.cena { aspect-ratio: 16 / 9; }
-.vazio { margin: 0; font-size: 13px; }
+.vazio { margin: 0; font-size: 0.8125rem; }
 .cadeado { width: 12px; height: 12px; opacity: 0.7; }
 </style>

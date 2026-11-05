@@ -123,7 +123,7 @@ const baixar = arquivo.baixar
 </template>
 
 <style scoped>
-.desc { margin: 0 auto 16px; max-width: 36ch; color: var(--muted); font-size: 12px; line-height: 1.55; text-align: center; }
+.desc { margin: 0 auto 16px; max-width: 36ch; color: var(--muted); font-size: 0.75rem; line-height: 1.55; text-align: center; }
 .palco { min-height: 320px; background: rgba(var(--cream-rgb), 0.04); padding: 16px; }
 .previa, .previa-esq { width: min(300px, 100%); aspect-ratio: 4 / 5; }
 /* o aviso fica POR CIMA do esqueleto: assim o modal não muda de altura ao ficar pronto */
@@ -138,10 +138,10 @@ const baixar = arquivo.baixar
   padding: 8px 16px;
   background: rgba(var(--veu-rgb), 0.72);
   color: var(--cream);
-  font-size: 12px;
+  font-size: 0.75rem;
   --giro-tamanho: 14px;
 }
 .previa { height: auto; aspect-ratio: auto; display: block; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5); }
-.erro { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; text-align: center; }
+.erro { margin: 0; color: var(--muted); font-size: 0.8125rem; line-height: 1.6; text-align: center; }
 .rodape { margin-top: 16px; }
 </style>

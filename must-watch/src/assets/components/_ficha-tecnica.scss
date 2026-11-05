@@ -8,7 +8,7 @@
 }
 .ficha-tecnica > div { min-width: 0; }
 .ficha-tecnica dt { color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
-.ficha-tecnica dd { margin: 4px 0 0; color: var(--cream); font-size: 13.5px; line-height: 1.45; }
+.ficha-tecnica dd { margin: 4px 0 0; color: var(--cream); font-size: 0.8438rem; line-height: 1.45; }
 @media (max-width: 560px) {
   .ficha-tecnica { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 }
@@ -19,4 +19,4 @@
 }
 .ficha-acao:hover { color: var(--gold); text-decoration-color: currentColor; }
 /* complemento apagado ao lado do valor ("1989 · 37 anos", "Rio de Janeiro, RJ · 1989-2016") */
-.nota-ficha { color: var(--muted); font-family: var(--ui); font-size: 12px; }
+.nota-ficha { color: var(--muted); font-family: var(--ui); font-size: 0.75rem; }

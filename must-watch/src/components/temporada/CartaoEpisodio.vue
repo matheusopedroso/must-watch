@@ -170,7 +170,7 @@ const emit = defineEmits(['abrir', 'alternar', 'reagir', 'revelar'])
   margin: 0;
   padding: 0 16px 16px 0;
   color: rgba(var(--cream-rgb), 0.66);
-  font-size: 12.5px;
+  font-size: 0.7812rem;
   line-height: 1.62;
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -195,7 +195,7 @@ const emit = defineEmits(['abrir', 'alternar', 'reagir', 'revelar'])
   stroke: var(--sobre-teal);
   stroke-width: 2.6;
 }
-.episodio-info { gap: 0 16px; overflow: hidden; font-size: 12px; line-height: 16px; }
+.episodio-info { gap: 0 16px; overflow: hidden; font-size: 0.75rem; line-height: 16px; }
 /* separador "·" no meio do espaço antes de cada item; o do primeiro de cada linha fica fora da
    caixa e é cortado (overflow) — se a linha quebrar, ela não começa com um "·" solto */
 .episodio-info > span { position: relative; }
@@ -235,6 +235,6 @@ const emit = defineEmits(['abrir', 'alternar', 'reagir', 'revelar'])
     font-size: 0.95rem; line-height: 1.25;
     overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
   }
-  .episodio-sinopse { padding: 0 8px; font-size: 12px; line-height: 1.5; -webkit-line-clamp: 2; }
+  .episodio-sinopse { padding: 0 8px; font-size: 0.75rem; line-height: 1.5; -webkit-line-clamp: 2; }
 }
 </style>

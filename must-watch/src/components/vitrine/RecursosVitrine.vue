@@ -52,8 +52,8 @@ function luz(evento) {
 .icone { position: relative; place-items: center; width: 40px; height: 40px; background: rgba(var(--gold-rgb), 0.12); transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s; }
 .icone svg { width: 22px; height: 22px; stroke: var(--gold); stroke-width: 1.8; }
 .recurso:hover .icone { transform: scale(1.12) rotate(-6deg); background: rgba(var(--gold-rgb), 0.2); }
-h3 { position: relative; font-family: var(--display); font-size: 17px; }
-p { position: relative; font-size: 14px; line-height: 1.55; }
+h3 { position: relative; font-family: var(--display); font-size: 1.0625rem; }
+p { position: relative; font-size: 0.875rem; line-height: 1.55; }
 @media (prefers-reduced-motion: reduce) {
   .recurso:hover, .recurso:hover .icone { transform: none; }
 }

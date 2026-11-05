@@ -37,14 +37,14 @@ const titulo = computed(() => `${props.total} ${props.total === 1 ? props.singul
 .rotulo {
   margin-bottom: 8px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
 h2 {
   margin: 0;
   font-family: var(--display);
-  font-size: 24px;
+  font-size: 1.5rem;
   line-height: 1.05;
 }
 @media (max-width: 760px) {

@@ -231,7 +231,7 @@ watch(
 <style scoped>
 .titulo {
   font-family: var(--display);
-font-size: 24px;
+font-size: 1.5rem;
 margin: 8px 0 16px;
   text-align: center;
 }
@@ -264,11 +264,11 @@ padding: 16px 16px;
 }
 .fs-titulo {
   flex: 1;
-font-size: 12px;
+font-size: 0.75rem;
   font-weight: 700;
 }
 .fs-resumo {
-font-size: 12px;
+font-size: 0.75rem;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -293,13 +293,13 @@ padding: 0 16px 16px;
   display: flex;
   justify-content: space-between;
 margin-bottom: 4px;
-font-size: 12px;
+font-size: 0.75rem;
   font-weight: 700;
   color: var(--cream);
 }
 .ajuda {
 margin: 8px 0 0;
-font-size: 12px;
+font-size: 0.75rem;
   line-height: 1.5;
   color: var(--muted);
 }
@@ -315,7 +315,7 @@ padding: 8px 16px;
   background: none;
   color: var(--muted);
   font-family: var(--ui);
-font-size: 12px;
+font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s, color 0.15s, border-color 0.15s;
@@ -336,11 +336,11 @@ padding: 8px 8px;
 border-radius: var(--raio-sx);
 }
 .opcao.classificacao strong {
-font-size: 12px;
+font-size: 0.75rem;
   font-weight: 800;
 }
 .opcao.classificacao small {
-font-size: 12px;
+font-size: 0.75rem;
   font-weight: 600;
   opacity: 0.75;
 }
@@ -364,7 +364,7 @@ padding: 16px 8px;
   background: none;
   color: var(--cream);
   font-family: var(--ui);
-font-size: 12px;
+font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;

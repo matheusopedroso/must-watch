@@ -120,7 +120,7 @@ async function enviar() {
 .rotulo { color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 input, select {
   min-height: 48px; padding: 0 16px; border-radius: var(--raio); border: 1px solid rgba(var(--cream-rgb), 0.16);
-  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); outline: none; font-family: var(--ui); font-size: 15px;
+  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); outline: none; font-family: var(--ui); font-size: 0.9375rem;
 }
 select option { background: var(--ink-2); }
 input:focus, select:focus { border-color: rgba(var(--gold-rgb), 0.6); }
@@ -129,13 +129,13 @@ input:focus, select:focus { border-color: rgba(var(--gold-rgb), 0.6); }
 .foto { width: 32px; height: 32px; flex: 0 0 auto; object-fit: cover; }
 .pronto { background: rgba(var(--gold-rgb), 0.08); border: 1px solid rgba(var(--gold-rgb), 0.3); }
 .pronto strong { color: var(--gold); font-family: var(--ui); }
-.texto-menor { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.texto-menor { margin: 0; color: var(--muted); font-size: 0.75rem; line-height: 1.5; }
 .btn-google { gap: 8px; }
 .btn-google svg { width: 18px; height: 18px; flex: 0 0 auto; }
 button:disabled { opacity: 0.5; cursor: default; }
 .voltar {
   display: block; width: 100%; padding: 8px; border: 0; background: none; cursor: pointer;
-  color: var(--muted); font-family: var(--ui); font-size: 12px; text-decoration: underline; text-underline-offset: 3px;
+  color: var(--muted); font-family: var(--ui); font-size: 0.75rem; text-decoration: underline; text-underline-offset: 3px;
 }
 .voltar:hover { color: var(--cream); }
 </style>

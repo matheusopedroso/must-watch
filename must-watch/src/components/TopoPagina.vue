@@ -49,9 +49,9 @@ defineProps({
 }
 /* cada linha do tamanho do próprio conteúdo: sem isto o "‹ Perfil" esticava até a largura do título */
 .textos { justify-items: start; }
-.titulo { font-family: var(--display); font-size: clamp(32px, 5vw, 56px); font-weight: 600; line-height: 1.05; }
-.resumo { color: var(--muted); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
-.descricao { max-width: 640px; font-size: 13px; line-height: 1.5; }
+.titulo { font-family: var(--display); font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 600; line-height: 1.05; }
+.resumo { color: var(--muted); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; }
+.descricao { max-width: 640px; font-size: 0.8125rem; line-height: 1.5; }
 .direita { min-width: 0; }
 /* com arte: o topo vira banner (mais alto, com respiro embaixo); a arte vai atrás (ArteTopo) */
 .topo-pagina.com-arte { position: relative; isolation: isolate; padding: 56px 0 40px; margin-bottom: 32px; }

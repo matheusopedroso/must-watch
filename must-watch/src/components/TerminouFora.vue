@@ -86,8 +86,8 @@ function responder(item, terminou) {
 }
 .terminou-poster { flex: 0 0 40px; width: 40px; height: 60px; object-fit: cover; background: var(--ink-2); }
 .terminou-textos { flex: 1 1 160px; min-width: 0; }
-.terminou-textos strong { overflow: hidden; color: var(--cream); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
-.terminou-detalhe { font-size: 12px; }
+.terminou-textos strong { overflow: hidden; color: var(--cream); font-size: 0.875rem; text-overflow: ellipsis; white-space: nowrap; }
+.terminou-detalhe { font-size: 0.75rem; }
 /* celular: os botões descem e dividem a largura */
 @media (max-width: 560px) {
   .terminou-acoes { flex: 1 1 100%; }

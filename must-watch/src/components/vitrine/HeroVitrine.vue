@@ -69,14 +69,14 @@ onBeforeUnmount(() => clearInterval(relogio))
 
 .selo {
   padding: 4px 16px; border: 1px solid rgba(var(--gold-rgb), 0.45); color: var(--gold); background: rgba(var(--ink-rgb), 0.4);
-  font-family: var(--ui); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  font-family: var(--ui); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
 }
 /* o pontinho "ao vivo" do selo: um anel que cresce e some (transform e opacity: roda na GPU) */
 .ponto { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
 .ponto::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--gold); animation: pulsa 2s ease-out infinite; }
 @keyframes pulsa { from { transform: scale(1); opacity: 0.6; } to { transform: scale(2.6); opacity: 0; } }
 
-h1 { font-family: var(--display); font-size: clamp(32px, 6vw, 56px); line-height: 1.08; letter-spacing: -0.02em; }
+h1 { font-family: var(--display); font-size: clamp(2rem, 6vw, 3.5rem); line-height: 1.08; letter-spacing: -0.02em; }
 /* o fim do título que troca: em dourado, entrando de baixo e saindo por cima */
 .troca { display: inline-block; }
 .palavra {
@@ -89,7 +89,7 @@ h1 { font-family: var(--display); font-size: clamp(32px, 6vw, 56px); line-height
 
 /* sombra leve: o fundo é claro e colorido */
 h1, .texto { text-shadow: 0 2px 24px rgba(0, 0, 0, 0.6); }
-.texto { color: rgba(var(--cream-rgb), 0.88); font-size: clamp(15px, 2vw, 18px); line-height: 1.6; }
+.texto { color: rgba(var(--cream-rgb), 0.88); font-size: clamp(0.9375rem, 2vw, 1.125rem); line-height: 1.6; }
 
 /* a seta do pé: quica devagar, convidando a rolar */
 .rolar {

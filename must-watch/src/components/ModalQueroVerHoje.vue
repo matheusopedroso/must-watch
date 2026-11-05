@@ -211,13 +211,13 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 </template>
 
 <style scoped>
-.desc { margin: 0 auto 24px; max-width: 40ch; color: var(--muted); font-size: 12px; line-height: 1.55; text-align: center; }
+.desc { margin: 0 auto 24px; max-width: 40ch; color: var(--muted); font-size: 0.75rem; line-height: 1.55; text-align: center; }
 
 /* ── a frase ── */
 .frase-campo { border: 1px solid rgba(var(--cream-rgb), 0.14); background: rgba(var(--cream-rgb), 0.04); cursor: text; }
 .frase-campo:focus-within { border-color: rgba(var(--gold-rgb), 0.55); }
 .frase-lupa { flex: 0 0 auto; width: 18px; height: 18px; stroke: var(--muted); }
-.frase-input { flex: 1 1 auto; min-width: 0; border: 0; background: none; color: var(--cream); font: 400 13px/1.4 var(--ui); outline: none; }
+.frase-input { flex: 1 1 auto; min-width: 0; border: 0; background: none; color: var(--cream); font: 400 0.8125rem/1.4 var(--ui); outline: none; }
 .frase-input::placeholder { color: var(--muted); }
 .frase-leitura { margin: 8px 0 0; flex-wrap: wrap; min-height: 24px; }
 .ficha { padding: 4px 8px; background: rgba(var(--gold-rgb), 0.14); color: var(--gold); font-size: var(--texto-min); font-weight: 800; }
@@ -244,7 +244,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
-.opcao b { color: var(--cream); font-size: 12.5px; font-weight: 700; }
+.opcao b { color: var(--cream); font-size: 0.7812rem; font-weight: 700; }
 .opcao small { font-size: var(--texto-min); line-height: 1.3; }
 .opcao:hover { border-color: rgba(var(--cream-rgb), 0.24); background: rgba(var(--cream-rgb), 0.06); }
 .opcao.ativo { border-color: rgba(var(--gold-rgb), 0.55); background: rgba(var(--gold-rgb), 0.12); }
@@ -253,7 +253,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 /* ── a linha-resumo que substitui as perguntas quando há resposta ── */
 .resumo { width: 100%; border: 1px dashed rgba(var(--cream-rgb), 0.14); background: none; cursor: pointer; font-family: var(--ui); }
 .resumo:hover { border-color: rgba(var(--gold-rgb), 0.5); }
-.resumo-texto { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; color: var(--cream); font-size: 12px; font-weight: 700; text-align: left; }
+.resumo-texto { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; color: var(--cream); font-size: 0.75rem; font-weight: 700; text-align: left; }
 .resumo-item + .resumo-item::before { content: '·'; margin-right: 8px; color: var(--muted); }
 .resumo-trocar { flex: 0 0 auto; color: var(--gold); font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
 
@@ -279,13 +279,13 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 .escolha-capa img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .escolha-selo { position: absolute; top: 0; left: 0; padding: 4px 8px; border-radius: 0 0 var(--raio-sx) 0; background: var(--gold); color: var(--sobre-destaque); font-size: var(--texto-min); font-weight: 900; }
 .escolha-corpo { flex: 1 1 auto; display: grid; gap: 4px; min-width: 0; text-align: left; }
-.escolha-titulo { color: var(--cream); font-family: var(--display); font-size: 15px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.escolha-titulo { color: var(--cream); font-family: var(--display); font-size: 0.9375rem; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .escolha-meta { color: var(--muted); font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
 .escolha-motivo { color: var(--gold); font-size: var(--texto-min); line-height: 1.4; }
 .escolha-linha { min-width: 0; }
 .escolha-logo { width: 16px; height: 16px; object-fit: cover; }
 
-.nada { margin: 16px 0 0; border: 1px dashed rgba(var(--cream-rgb), 0.12); color: var(--muted); font-size: 12.5px; line-height: 1.6; text-align: center; }
+.nada { margin: 16px 0 0; border: 1px dashed rgba(var(--cream-rgb), 0.12); color: var(--muted); font-size: 0.7812rem; line-height: 1.6; text-align: center; }
 .rodape { margin-top: 24px; }
 
 @media (max-width: 460px) {

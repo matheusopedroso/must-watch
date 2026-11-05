@@ -32,5 +32,5 @@ defineProps({
 </template>
 
 <style scoped>
-.total { color: var(--muted); font-family: var(--ui); font-size: 14px; font-weight: 700; }
+.total { color: var(--muted); font-family: var(--ui); font-size: 0.875rem; font-weight: 700; }
 </style>

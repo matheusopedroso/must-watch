@@ -154,8 +154,8 @@ async function abrir(p) {
   border-width: 3px; border-color: var(--gold); border-top-color: transparent; color: var(--gold);
 }
 .agora-marca { position: absolute; right: 8px; bottom: 8px; z-index: 1; }
-.agora-sem-capa { display: grid; place-items: center; height: 100%; color: var(--muted); font-size: 12px; text-align: center; }
-.agora-titulo { overflow: hidden; color: var(--cream); font-family: var(--ui); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.agora-sem-capa { display: grid; place-items: center; height: 100%; color: var(--muted); font-size: 0.75rem; text-align: center; }
+.agora-titulo { overflow: hidden; color: var(--cream); font-family: var(--ui); font-size: 0.8125rem; text-overflow: ellipsis; white-space: nowrap; }
 .agora-info { overflow: hidden; color: var(--muted); font-size: var(--texto-min); text-overflow: ellipsis; white-space: nowrap; }
 /* botão "contorno" do design system (button/_special-variants.scss), largura do cartão;
    aqui só o ponto vermelho ao lado do texto (sem o flex do botão o ponto ficaria em cima) */

@@ -128,14 +128,14 @@ const build = __APP_BUILD__
   padding: 24px; border-radius: 16px;
   background: rgba(var(--cream-rgb), 0.035); border: 1px solid rgba(var(--cream-rgb), 0.08);
 }
-h2 { margin: 0 0 8px; font-family: var(--display); font-size: 20px; }
-p { margin: 0 0 8px; color: rgba(var(--cream-rgb), 0.86); font-size: 14px; line-height: 1.65; }
+h2 { margin: 0 0 8px; font-family: var(--display); font-size: 1.25rem; }
+p { margin: 0 0 8px; color: rgba(var(--cream-rgb), 0.86); font-size: 0.875rem; line-height: 1.65; }
 p:last-child { margin-bottom: 0; }
 b { color: var(--cream); }
 a { color: var(--gold); }
-.passos, .fontes { margin: 0; padding-left: 24px; display: grid; gap: 8px; color: rgba(var(--cream-rgb), 0.86); font-size: 14px; line-height: 1.6; }
-.fontes small { display: block; color: var(--muted); font-size: 12px; }
-.dica { margin-top: 16px; color: var(--muted); font-size: 12.5px; }
+.passos, .fontes { margin: 0; padding-left: 24px; display: grid; gap: 8px; color: rgba(var(--cream-rgb), 0.86); font-size: 0.875rem; line-height: 1.6; }
+.fontes small { display: block; color: var(--muted); font-size: 0.75rem; }
+.dica { margin-top: 16px; color: var(--muted); font-size: 0.7812rem; }
 .acoes { margin-top: 8px; }
-.versao { margin: 16px 0 0; color: var(--muted); font-size: 11px; letter-spacing: 0.08em; }
+.versao { margin: 16px 0 0; color: var(--muted); font-size: 0.6875rem; letter-spacing: 0.08em; }
 </style>

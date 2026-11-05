@@ -208,10 +208,10 @@ async function lote(qual) {
 .textos { min-width: 0; }
 .poster { width: 40px; flex: 0 0 40px; aspect-ratio: 2 / 3; object-fit: cover; background: var(--ink-2); }
 .data { color: var(--muted); font-size: var(--texto-min); }
-.obra { padding: 0; border: none; background: none; color: var(--cream); font: inherit; font-weight: 700; font-size: 14px; text-align: left; cursor: pointer; }
+.obra { padding: 0; border: none; background: none; color: var(--cream); font: inherit; font-weight: 700; font-size: 0.875rem; text-align: left; cursor: pointer; }
 .obra:hover { color: var(--gold); }
 .obra small { color: var(--muted); font-weight: 400; }
-.linha, .proposta, .obs { margin: 0; font-size: 12.5px; line-height: 1.5; }
+.linha, .proposta, .obs { margin: 0; font-size: 0.7812rem; line-height: 1.5; }
 .linha { color: var(--muted); }
 .proposta b { color: var(--gold); }
 .proposta small { margin-left: 8px; color: var(--muted); font-size: var(--texto-min); }

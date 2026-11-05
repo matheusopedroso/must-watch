@@ -115,8 +115,8 @@ watch(() => props.midia?.colecao?.id, () => {
 </template>
 
 <style scoped>
-.sub { margin: 4px 0 16px; color: var(--muted); font-size: 12px; }
-.ver-franquia { flex: 0 0 auto; color: var(--teal); font-family: var(--ui); font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-decoration: none; text-transform: uppercase; }
+.sub { margin: 4px 0 16px; color: var(--muted); font-size: 0.75rem; }
+.ver-franquia { flex: 0 0 auto; color: var(--teal); font-family: var(--ui); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; text-decoration: none; text-transform: uppercase; }
 .ver-franquia:hover { color: var(--cream); }
 .ver-franquia svg { width: 16px; height: 16px; }
 .parte { display: grid; gap: 8px; }
@@ -144,6 +144,6 @@ watch(() => props.midia?.colecao?.id, () => {
 .passo img { width: 30px; aspect-ratio: 2 / 3; flex: 0 0 auto; border-radius: var(--raio-sx); object-fit: cover; }
 .passo span { display: grid; min-width: 0; }
 .passo small { color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
-.passo strong { font-family: var(--ui); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.passo strong { font-family: var(--ui); font-size: 0.8125rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .passo .seta { width: 16px; height: 16px; flex: 0 0 auto; stroke: var(--gold); }
 </style>

@@ -85,7 +85,7 @@ async function aplicar() {
   background: rgba(var(--cream-rgb), 0.03);
   color: var(--cream);
   font-family: var(--ui);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .campo:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
 .escolha { width: auto; min-width: 140px; background: var(--ink-2); cursor: pointer; }

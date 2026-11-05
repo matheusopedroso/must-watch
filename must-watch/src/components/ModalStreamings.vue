@@ -90,7 +90,7 @@ function alternarFiltro(ligado) {
 <style scoped>
 .titulo {
   font-family: var(--display);
-font-size: 24px;
+font-size: 1.5rem;
 margin: 8px 0 8px;
   text-align: center;
 }
@@ -98,7 +98,7 @@ margin: 8px 0 8px;
 margin: 0 auto 16px;
   max-width: 38ch;
   text-align: center;
-font-size: 12px;
+font-size: 0.75rem;
   line-height: 1.55;
   color: var(--muted);
 }
@@ -107,7 +107,7 @@ font-size: 12px;
   background: rgba(var(--cream-rgb), 0.05);
   color: var(--cream);
   font-family: var(--ui);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 /* barra de ação sempre visível no fim da folha */
@@ -134,7 +134,7 @@ padding: 16px 24px calc(16px + env(safe-area-inset-bottom));
   border: 0;
   color: var(--muted);
   font-family: var(--ui);
-font-size: 12px;
+font-size: 0.75rem;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;

@@ -165,22 +165,22 @@ watch(() => props.aberto, (a) => { if (a && etapa.value !== 'parado' && !ocupado
 </template>
 
 <style scoped>
-.titulo { margin: 8px 0 4px; font-family: var(--display); font-size: 22px; line-height: 1.15; text-align: center; }
-.descricao { margin: 0 0 16px; color: var(--muted); font-size: 12px; text-align: center; line-height: 1.55; }
+.titulo { margin: 8px 0 4px; font-family: var(--display); font-size: 1.375rem; line-height: 1.15; text-align: center; }
+.descricao { margin: 0 0 16px; color: var(--muted); font-size: 0.75rem; text-align: center; line-height: 1.55; }
 .descricao b { color: var(--cream); }
 .tipos { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 8px; }
-.rotulo { display: block; margin: 16px 0 8px; color: var(--muted); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+.rotulo { display: block; margin: 16px 0 8px; color: var(--muted); font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; }
 .rotulo small { text-transform: none; letter-spacing: 0; }
-.campo.area { min-height: 160px; font-size: 14px; }
+.campo.area { min-height: 160px; font-size: 0.875rem; }
 .arquivo {
   margin-top: 16px; text-align: left; cursor: pointer; color: var(--cream);
   border: 1px dashed rgba(var(--gold-rgb), 0.5); background: rgba(var(--gold-rgb), 0.05);
 }
-.arquivo small { color: var(--muted); font-size: 11.5px; line-height: 1.4; }
-.lidos { min-height: 18px; margin: 8px 4px 0; color: var(--muted); font-size: 12px; }
+.arquivo small { color: var(--muted); font-size: 0.7188rem; line-height: 1.4; }
+.lidos { min-height: 18px; margin: 8px 4px 0; color: var(--muted); font-size: 0.75rem; }
 .lidos b { color: var(--cream); }
-.dica { margin: 8px 4px 0; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
-.nao-achados { max-height: 200px; overflow-y: auto; margin: 0; padding-left: 24px; color: var(--muted); font-size: 12px; line-height: 1.6; }
-.btn-link { display: block; margin: 0 auto; padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
+.dica { margin: 8px 4px 0; color: var(--muted); font-size: 0.7188rem; line-height: 1.5; }
+.nao-achados { max-height: 200px; overflow-y: auto; margin: 0; padding-left: 24px; color: var(--muted); font-size: 0.75rem; line-height: 1.6; }
+.btn-link { display: block; margin: 0 auto; padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 0.75rem; text-decoration: underline; cursor: pointer; }
 .acoes { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
 </style>

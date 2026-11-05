@@ -149,18 +149,18 @@ async function testarMeusAparelhos() {
 </template>
 
 <style scoped>
-.repetir { margin-top: 16px; color: var(--muted); font-size: 12px; line-height: 1.5; cursor: pointer; }
-.explica { margin: 0 0 16px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.repetir { margin-top: 16px; color: var(--muted); font-size: 0.75rem; line-height: 1.5; cursor: pointer; }
+.explica { margin: 0 0 16px; color: var(--muted); font-size: 0.75rem; line-height: 1.55; }
 .rotulo-lista { margin: 16px 0 8px; color: var(--muted); font-size: var(--texto-min); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
-.resumo { margin: 16px 0 8px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.resumo { margin: 16px 0 8px; color: var(--muted); font-size: 0.75rem; line-height: 1.6; }
 .lista { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .item { border: 1px solid rgba(var(--cream-rgb), 0.08); background: rgba(var(--cream-rgb), 0.03); }
-.item strong { font-family: var(--ui); font-size: 13px; }
+.item strong { font-family: var(--ui); font-size: 0.8125rem; }
 .item small { color: var(--muted); font-size: var(--texto-min); }
 .destino { opacity: 0.7; }
 .estado { flex: 0 0 auto; color: var(--muted); font-size: var(--texto-min); font-weight: 700; text-align: right; }
 .estado.recebeu { color: var(--teal); }
 .estado.falhou { color: var(--erro); }
 .pessoas { flex: 0 0 auto; color: var(--gold); font-size: var(--texto-min); font-weight: 700; white-space: nowrap; }
-.vazio { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.vazio { margin: 0; color: var(--muted); font-size: 0.75rem; line-height: 1.55; }
 </style>

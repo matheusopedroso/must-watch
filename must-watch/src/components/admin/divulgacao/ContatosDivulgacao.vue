@@ -424,7 +424,7 @@ const ultimoContato = (c) => {
 .etapa span { color: var(--muted); font-size: var(--texto-min); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
 .busca {
   flex: 1 1 240px; min-width: 0; min-height: 40px; padding: 0 16px; border-radius: var(--raio-pilula); border: 1px solid rgba(var(--cream-rgb), 0.14);
-  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font-family: var(--ui); font-size: 13px; outline: none;
+  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font-family: var(--ui); font-size: 0.8125rem; outline: none;
 }
 .busca:focus { border-color: rgba(var(--gold-rgb), 0.5); }
 .selo.hora { border-color: var(--gold); color: var(--gold); }
@@ -434,16 +434,16 @@ const ultimoContato = (c) => {
 .item.descartado { opacity: 0.55; }
 .ficha { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 16px; }
 .info { min-width: 0; align-content: start; }
-.nome { font-size: 15px; }
+.nome { font-size: 0.9375rem; }
 .prioridade { font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .prioridade.p1 { color: var(--gold); }
-.seguidores { color: var(--teal); font-size: 12px; font-weight: 700; }
-.papeis { color: rgba(var(--cream-rgb), 0.82); font-size: 13px; }
+.seguidores { color: var(--teal); font-size: 0.75rem; font-weight: 700; }
+.papeis { color: rgba(var(--cream-rgb), 0.82); font-size: 0.8125rem; }
 .detalhe { color: var(--muted); font-size: var(--texto-min); overflow-wrap: anywhere; }
 .detalhe a { color: var(--gold); }
 .rede {
   display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: var(--raio-pilula); border: 1px solid rgba(var(--cream-rgb), 0.12);
-  color: var(--cream); font-size: 12px; font-weight: 600; text-decoration: none;
+  color: var(--cream); font-size: 0.75rem; font-weight: 600; text-decoration: none;
 }
 .rede small { color: var(--muted); font-weight: 500; }
 .rede:hover { border-color: var(--gold); color: var(--gold); }
@@ -451,13 +451,13 @@ const ultimoContato = (c) => {
 .rotulo { color: var(--muted); font-size: var(--texto-min); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .campo-lista {
   width: 100%; min-width: 0; min-height: 40px; padding: 8px 16px; border-radius: var(--raio-sx); border: 1px solid rgba(var(--cream-rgb), 0.14);
-  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font-family: var(--ui); font-size: 13px; outline: none;
+  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font-family: var(--ui); font-size: 0.8125rem; outline: none;
 }
 .campo-lista:focus { border-color: rgba(var(--gold-rgb), 0.5); }
 .campo-lista option { background: var(--ink-2); }
 textarea.campo-lista { resize: vertical; line-height: 1.5; }
-.ligar { border-radius: var(--raio); border: 1px dashed rgba(var(--gold-rgb), 0.45); font-size: 12.5px; color: rgba(var(--cream-rgb), 0.86); }
-.resposta-nome { flex: 0 0 180px; font-size: 13px; font-weight: 700; }
+.ligar { border-radius: var(--raio); border: 1px dashed rgba(var(--gold-rgb), 0.45); font-size: 0.7812rem; color: rgba(var(--cream-rgb), 0.86); }
+.resposta-nome { flex: 0 0 180px; font-size: 0.8125rem; font-weight: 700; }
 .resposta-barra { flex: 1 1 120px; }
 .historico summary { cursor: pointer; color: var(--gold); width: fit-content; }
 .historico ol { margin: 0; padding-left: 16px; }

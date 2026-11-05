@@ -94,7 +94,7 @@ async function desfazer(r) {
 </template>
 
 <style scoped>
-.info { min-width: 0; gap: 2px; font-size: 13px; }
+.info { min-width: 0; gap: 2px; font-size: 0.8125rem; }
 .detalhe { color: var(--muted); font-size: var(--texto-min); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .item.desfeito { opacity: 0.6; }
 </style>

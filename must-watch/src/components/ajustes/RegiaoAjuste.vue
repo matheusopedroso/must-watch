@@ -108,7 +108,7 @@ const restaurar = () => trocar('pais', REGIAO_PADRAO).then(() => {
 .campo-rotulo { display: grid; gap: 8px; min-width: 0; }
 .campo-rotulo > span {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -120,7 +120,7 @@ const restaurar = () => trocar('pais', REGIAO_PADRAO).then(() => {
   background: var(--ink-2);
   color: var(--cream);
   font-family: var(--ui);
-  font-size: 14px;
+  font-size: 0.875rem;
   cursor: pointer;
 }
 .campo:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }

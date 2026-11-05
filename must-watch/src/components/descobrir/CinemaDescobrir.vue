@@ -50,5 +50,5 @@ const vazio = computed(() => !props.esperando && blocos.value.every((b) => b.est
 </template>
 
 <style scoped>
-.vazio { margin: 32px 0; color: var(--muted); text-align: center; font-size: 13px; }
+.vazio { margin: 32px 0; color: var(--muted); text-align: center; font-size: 0.8125rem; }
 </style>

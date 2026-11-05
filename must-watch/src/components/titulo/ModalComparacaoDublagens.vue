@@ -67,9 +67,9 @@ function abrir(d) {
 </template>
 
 <style scoped>
-.modal-titulo { margin: 8px 0 4px; font-family: var(--display); font-size: 22px; text-align: center; }
-.modal-desc { margin: 0 0 16px; color: var(--muted); font-size: 12px; text-align: center; }
-.comparacao { display: grid; gap: 0; font-size: 13px; }
+.modal-titulo { margin: 8px 0 4px; font-family: var(--display); font-size: 1.375rem; text-align: center; }
+.modal-desc { margin: 0 0 16px; color: var(--muted); font-size: 0.75rem; text-align: center; }
+.comparacao { display: grid; gap: 0; font-size: 0.8125rem; }
 .linha {
   display: grid; grid-template-columns: minmax(140px, 1.1fr) repeat(var(--colunas), minmax(0, 1fr)); gap: 16px;
   align-items: start; padding: 8px 0; border-bottom: 1px solid rgba(var(--cream-rgb), 0.07);

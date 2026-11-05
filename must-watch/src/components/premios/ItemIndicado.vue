@@ -50,13 +50,13 @@ const rotulo = computed(() => [props.venceu ? 'Vencedor' : 'Indicado', props.pes
 .capa img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.25s; }
 .indicado:hover .capa img { transform: scale(1.03); }
 .venceu .capa { box-shadow: 0 0 0 2px var(--gold); }
-.sem-poster { height: 100%; font-family: var(--display); font-size: 14px; color: var(--muted); }
+.sem-poster { height: 100%; font-family: var(--display); font-size: 0.875rem; color: var(--muted); }
 .selo {
   position: absolute;
   background: rgba(var(--ink-rgb), 0.72);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 700;
   padding: 4px 8px;
   border-radius: 8px;
@@ -66,7 +66,7 @@ const rotulo = computed(() => [props.venceu ? 'Vencedor' : 'Indicado', props.pes
 .vencedor { top: 8px; left: 8px; color: var(--sobre-destaque); background: var(--gold); }
 .visto { top: 8px; right: 8px; color: var(--teal); }
 .dublado { bottom: 8px; right: 8px; color: var(--gold); border: 1px solid rgba(var(--gold-rgb), 0.45); }
-.texto p { margin: 0; font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
+.texto p { margin: 0; font-size: 0.8125rem; line-height: 1.35; overflow-wrap: anywhere; }
 .obra { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .logo { width: 24px; height: 24px; object-fit: cover; }
 </style>

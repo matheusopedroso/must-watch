@@ -269,7 +269,7 @@ border-radius: 4px 4px 0 0;
 }
 .dia {
   display: block;
-font-size: 12px;
+font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -277,7 +277,7 @@ margin-bottom: 8px;
 }
 .genero {
   display: block;
-font-size: 12px;
+font-size: 0.75rem;
   white-space: nowrap;
   opacity: 0.8;
 }
@@ -287,7 +287,7 @@ padding: 0 16px;
 margin-bottom: 24px;
 }
 .data {
-font-size: 12px;
+font-size: 0.75rem;
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--muted);
@@ -296,7 +296,7 @@ margin: 0 0 16px;
 h1 {
   font-family: var(--display);
   font-weight: 600;
-  font-size: clamp(32px, 10vw, 64px);
+  font-size: clamp(2rem, 10vw, 4rem);
   line-height: 1.05;
 margin: 0;
 }
@@ -310,7 +310,7 @@ h1 em {
   border: 1px solid rgba(var(--cream-rgb), 0.22);
   color: var(--cream);
   font-family: var(--ui);
-font-size: 12px;
+font-size: 0.75rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 padding: 8px 16px;
@@ -345,7 +345,7 @@ padding: 4px;
   color: var(--muted);
 padding: 8px 16px;
   font-family: var(--ui);
-font-size: 12px;
+font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -390,7 +390,7 @@ padding: 0 8px;
   place-items: center;
   background: var(--sobre-destaque);
   color: var(--gold);
-font-size: 12px;
+font-size: 0.75rem;
   font-weight: 800;
 }
 .chips-trilho {
@@ -414,7 +414,7 @@ padding: 0 16px;
 padding: 4px 8px;
 border-radius: 4px;
   color: var(--gold);
-font-size: 12px;
+font-size: 0.75rem;
 }
 .rodape {
   text-align: center;
@@ -446,7 +446,7 @@ margin: 0 auto;
   border: 1px solid rgba(var(--cream-rgb), 0.2);
   color: var(--muted);
   font-family: var(--ui);
-font-size: 12px;
+font-size: 0.75rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
 padding: 8px 24px;
@@ -463,7 +463,7 @@ padding: 8px 24px;
 }
 .credito {
 margin-top: 16px;
-font-size: 12px;
+font-size: 0.75rem;
   letter-spacing: 0.1em;
   color: rgba(155, 141, 164, 0.6);
 }

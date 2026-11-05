@@ -224,14 +224,14 @@ border-radius: 8px;
 .nome {
   flex: 1;
   min-width: 0;
-font-size: 12px;
+font-size: 0.75rem;
   font-weight: 600;
   display: flex;
   flex-direction: column;
 gap: 4px;
 }
 .nome small {
-font-size: 12px;
+font-size: 0.75rem;
   font-weight: 400;
   color: var(--muted);
 }
@@ -243,7 +243,7 @@ font-size: 12px;
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-font-size: 12px;
+font-size: 0.75rem;
   font-weight: 900;
   color: var(--sobre-destaque);
 }
@@ -263,7 +263,7 @@ padding-top: 16px;
 padding-top: 16px;
 }
 .criar-titulo {
-font-size: 12px;
+font-size: 0.75rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted);

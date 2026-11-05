@@ -70,8 +70,8 @@ const futura = (n) => n.dias > 0
 .icone { flex: 0 0 40px; place-items: center; width: 40px; height: 40px; background: rgba(var(--gold-rgb), 0.1); color: var(--gold); }
 .icone svg { width: 20px; height: 20px; stroke-width: 1.8; }
 .textos { flex: 1; min-width: 0; }
-.titulo { font-family: var(--ui); font-size: 14px; line-height: 1.3; }
-.detalhe { font-size: 12px; line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.quando { flex: 0 0 auto; font-family: var(--ui); font-size: 12px; font-weight: 700; }
+.titulo { font-family: var(--ui); font-size: 0.875rem; line-height: 1.3; }
+.detalhe { font-size: 0.75rem; line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quando { flex: 0 0 auto; font-family: var(--ui); font-size: 0.75rem; font-weight: 700; }
 .nota { margin: 8px 0 0; font-size: var(--texto-min); }
 </style>

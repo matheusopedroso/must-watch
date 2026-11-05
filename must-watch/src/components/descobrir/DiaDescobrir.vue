@@ -86,10 +86,10 @@ const ICONES = {
 /* o dia: "HOJE 12", no mesmo tom do resumo das telas (TopoPagina) */
 .dia-titulo {
   color: var(--gold);
-  font-family: var(--ui); font-size: 13px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
+  font-family: var(--ui); font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
 }
 .dia-titulo small,
-.servico small { color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; }
+.servico small { color: var(--muted); font-family: var(--ui); font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.08em; }
 .linha + .linha { margin-top: 16px; }
 .servico { font-family: var(--display); font-size: 1.15rem; }
 .servico-logo { width: 28px; height: 28px; flex: 0 0 auto; border-radius: 8px; object-fit: cover; }
@@ -98,7 +98,7 @@ const ICONES = {
 
 .esq-poster { aspect-ratio: 2 / 3; border-radius: 12px; }
 .esq-texto { height: 14px; width: 80%; border-radius: 8px; }
-.vazio { margin: 16px 0; color: var(--muted); font-size: 13px; }
+.vazio { margin: 16px 0; color: var(--muted); font-size: 0.8125rem; }
 
 @media (max-width: 560px) {
   .dia + .dia { margin-top: 32px; }

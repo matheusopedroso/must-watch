@@ -107,9 +107,9 @@ async function enviar() {
 </template>
 
 <style scoped>
-.titulo { margin: 8px 0 4px; font-family: var(--display); font-size: 22px; line-height: 1.15; }
-.descricao { margin: 0 0 16px; font-size: 12px; line-height: 1.55; }
-.rotulo { display: block; margin: 16px 0 8px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+.titulo { margin: 8px 0 4px; font-family: var(--display); font-size: 1.375rem; line-height: 1.15; }
+.descricao { margin: 0 0 16px; font-size: 0.75rem; line-height: 1.55; }
+.rotulo { display: block; margin: 16px 0 8px; font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; }
 .campo.area { min-height: 112px; }
-.junto { margin: 8px 0 0; font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+.junto { margin: 8px 0 0; font-size: 0.6875rem; line-height: 1.5; overflow-wrap: anywhere; }
 </style>

@@ -3,7 +3,7 @@ import { defineStore } from 'pinia'
 import { computed, watch } from 'vue'
 import { AVISOS_PADRAO } from '@/utils/avisos'
 import { HOME_PADRAO } from '@/utils/secoesInicio'
-import { APARENCIA_PADRAO, aplicarDestaque, destaqueAplicado } from '@/utils/aparencia'
+import { APARENCIA_PADRAO, aplicarDestaque, aplicarTamanhoTexto, destaqueAplicado } from '@/utils/aparencia'
 import { NAO_MOSTRAR_PADRAO } from '@/utils/naoMostrar'
 import { AGENDA_PADRAO } from '@/utils/agenda'
 import { useContaStore } from './conta'
@@ -92,6 +92,9 @@ export const useConfigStore = defineStore('config', () => {
    * Com um tema do momento valendo (e ligado em Aparência), a cor e a luz do fundo são as dele
    * (utils/temas.js); a escolha da pessoa volta quando o tema acaba.
    */
+  // o tamanho do texto (Aparência): agora e a cada troca, inclusive vindo de outro aparelho
+  watch(() => aparencia.value?.tamanhoTexto, (id) => aplicarTamanhoTexto(id), { immediate: true })
+
   const planoAtual = () => useContaStore().plano
   const tema = useTemaStore()
   const temaAplicado = computed(() => (temasLigados(aparencia.value) ? tema.doMomento : null))

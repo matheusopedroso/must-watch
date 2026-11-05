@@ -100,10 +100,10 @@ async function compartilhar() {
 
 <style scoped>
 .cartao-jogo.esqueleto { min-height: 320px; }
-.legenda { font-family: var(--ui); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+.legenda { font-family: var(--ui); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; }
 .quadrado { width: 40px; height: 40px; }
 .quadrado.certa { background: var(--teal); }
 .quadrado.errada { background: var(--erro); }
-.placar-final { font-family: var(--display); font-size: 48px; line-height: 1; color: var(--gold); }
-.detalhe { margin: 0; font-size: 14px; line-height: 1.6; }
+.placar-final { font-family: var(--display); font-size: 3rem; line-height: 1; color: var(--gold); }
+.detalhe { margin: 0; font-size: 0.875rem; line-height: 1.6; }
 </style>

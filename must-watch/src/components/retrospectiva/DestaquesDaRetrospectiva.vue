@@ -55,10 +55,10 @@ const estrelas = (n) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.roun
 .favorito { cursor: pointer; }
 .favorito:hover { border-color: rgba(var(--gold-rgb), 0.4); }
 .favorito img { flex: 0 0 64px; width: 64px; aspect-ratio: 2 / 3; object-fit: cover; }
-.sobre { color: var(--muted); font-size: 12px; }
-.valor { font-family: var(--display); font-size: 20px; line-height: 1.2; text-transform: capitalize; overflow-wrap: anywhere; }
+.sobre { color: var(--muted); font-size: 0.75rem; }
+.valor { font-family: var(--display); font-size: 1.25rem; line-height: 1.2; text-transform: capitalize; overflow-wrap: anywhere; }
 .favorito > span { min-width: 0; }
 .favorito .valor { text-transform: none; }
 .estrelas { color: var(--gold); letter-spacing: 0.1em; }
-.detalhe { color: var(--muted); font-size: 12px; }
+.detalhe { color: var(--muted); font-size: 0.75rem; }
 </style>

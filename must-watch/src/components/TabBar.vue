@@ -109,7 +109,7 @@ function tocarAba(para) {
   background: var(--gold);
   box-shadow: 0 0 0 2px var(--ink);
   color: var(--sobre-destaque);
-  font-size: 10px;
+  font-size: 0.625rem;
   font-style: normal;
   font-weight: 800;
   line-height: 1;
@@ -151,7 +151,7 @@ function tocarAba(para) {
   gap: 0;
   color: var(--muted);
   text-decoration: none;
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -192,7 +192,7 @@ function tocarAba(para) {
   border-radius: 999px;
   background: rgba(var(--cream-rgb), 0.14);
   color: var(--cream);
-  font-size: 8px;
+  font-size: 0.5rem;
 }
 .mobile-tabbar a.active b {
   background: rgba(var(--ink-2-rgb), 0.2);
@@ -211,7 +211,7 @@ function tocarAba(para) {
 
   .mobile-tabbar a {
     padding: 8px;
-    font-size: 10.5px;
+    font-size: 0.6562rem;
   }
 
   .mobile-tabbar svg {

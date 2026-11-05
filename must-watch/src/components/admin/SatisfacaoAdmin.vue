@@ -65,7 +65,7 @@ async function ver() {
 </template>
 
 <style scoped>
-.grande { font-family: var(--display); font-size: 32px; line-height: 1; }
+.grande { font-family: var(--display); font-size: 2rem; line-height: 1; }
 .rotulo { color: var(--muted); font-size: var(--texto-min); }
 .barras { grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 4px; align-items: end; }
 .coluna { gap: 4px; align-items: end; }
@@ -74,5 +74,5 @@ async function ver() {
 .barra.neutro, strong.neutro { background: rgba(var(--cream-rgb), 0.35); color: var(--cream); }
 .barra.detrator, strong.detrator { background: var(--erro); color: var(--erro); }
 strong.promotor, strong.neutro, strong.detrator { background: none; }
-.comentario { background: rgba(var(--cream-rgb), 0.04); font-size: 13px; line-height: 1.5; }
+.comentario { background: rgba(var(--cream-rgb), 0.04); font-size: 0.8125rem; line-height: 1.5; }
 </style>

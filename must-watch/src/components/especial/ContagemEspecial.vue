@@ -65,16 +65,16 @@ const quando = computed(() => formatarData(props.ate, { day: '2-digit', month: '
 
 <style scoped>
 .contagem { border: 1px solid rgba(var(--gold-rgb), 0.35); background: rgba(var(--gold-rgb), 0.06); }
-.rotulo { font-size: 18px; }
-small { font-size: 13px; }
+.rotulo { font-size: 1.125rem; }
+small { font-size: 0.8125rem; }
 .parte { min-width: 72px; text-align: center; background: rgba(var(--gold-rgb), 0.12); }
-.parte strong { font-size: 30px; line-height: 1.1; color: var(--gold); font-variant-numeric: tabular-nums; }
+.parte strong { font-size: 1.875rem; line-height: 1.1; color: var(--gold); font-variant-numeric: tabular-nums; }
 /* o evento: a borda acesa e um brilho que pulsa devagar */
 .evento { border-color: rgba(var(--gold-rgb), 0.7); background: rgba(var(--gold-rgb), 0.12); animation: brilho-evento 2.4s ease-in-out infinite; }
-.chamada { color: var(--gold); font-family: var(--display); font-size: clamp(24px, 3vw, 32px); line-height: 1.1; }
+.chamada { color: var(--gold); font-family: var(--display); font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.1; }
 .comece { border: 1px solid rgba(var(--gold-rgb), 0.4); background: rgba(var(--ink-rgb), 0.4); color: var(--cream); font: inherit; text-align: left; cursor: pointer; }
 .comece:hover, .comece:focus-visible { border-color: var(--gold); }
-.comece strong { font-size: 15px; }
+.comece strong { font-size: 0.9375rem; }
 .poster { width: 40px; aspect-ratio: 2 / 3; object-fit: cover; }
 @keyframes brilho-evento {
   0%, 100% { box-shadow: 0 0 0 0 rgba(var(--gold-rgb), 0); }

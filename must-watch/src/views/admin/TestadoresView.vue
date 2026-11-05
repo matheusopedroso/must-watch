@@ -181,7 +181,7 @@ async function definirEditor(p, mudanca) {
 <style scoped>
 .busca {
   flex: 1 1 240px; min-width: 0; min-height: 40px; padding: 0 16px; border-radius: var(--raio-pilula); border: 1px solid rgba(var(--cream-rgb), 0.14);
-  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font-family: var(--ui); font-size: 13px; outline: none;
+  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font-family: var(--ui); font-size: 0.8125rem; outline: none;
 }
 .busca:focus { border-color: rgba(var(--gold-rgb), 0.5); }
 
@@ -206,7 +206,7 @@ async function definirEditor(p, mudanca) {
 .c-vistos { grid-area: vistos; }
 .c-listas { grid-area: listas; }
 .c-editor { grid-area: editor; }
-.celula { display: grid; gap: 2px; min-width: 0; font-size: 12.5px; color: rgba(var(--cream-rgb), 0.9); }
+.celula { display: grid; gap: 2px; min-width: 0; font-size: 0.7812rem; color: rgba(var(--cream-rgb), 0.9); }
 .rot { color: var(--muted); font-size: var(--texto-min); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .sub { color: var(--muted); font-size: var(--texto-min); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -226,9 +226,9 @@ async function definirEditor(p, mudanca) {
   .c-vistos, .c-listas { text-align: right; }
 }
 
-.avatar { width: 32px; height: 32px; flex: 0 0 32px; object-fit: cover; background: rgba(var(--gold-rgb), 0.16); color: var(--gold); font-weight: 800; font-size: 13px; }
+.avatar { width: 32px; height: 32px; flex: 0 0 32px; object-fit: cover; background: rgba(var(--gold-rgb), 0.16); color: var(--gold); font-weight: 800; font-size: 0.8125rem; }
 .nome { min-width: 0; gap: 2px; }
-.nome strong { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nome strong { font-size: 0.8438rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nome small { color: var(--muted); font-size: var(--texto-min); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .situacao {
   display: inline-block; padding: 2px 8px; border-radius: var(--raio-pilula); border: 1px solid rgba(var(--cream-rgb), 0.2);

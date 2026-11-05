@@ -59,6 +59,6 @@ const colecoes = computed(() => (catalogo.value ? colecoesDoTitulo(catalogo.valu
 .colecao:hover, .colecao:focus-visible { border-color: rgba(var(--gold-rgb), 0.5); outline: none; }
 .cena { width: 96px; aspect-ratio: 16 / 9; flex: 0 0 auto; object-fit: cover; }
 .colecao span { min-width: 0; gap: 4px; }
-.colecao strong { overflow: hidden; font-family: var(--ui); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
-.colecao small { color: var(--muted); font-size: 12px; }
+.colecao strong { overflow: hidden; font-family: var(--ui); font-size: 0.875rem; text-overflow: ellipsis; white-space: nowrap; }
+.colecao small { color: var(--muted); font-size: 0.75rem; }
 </style>

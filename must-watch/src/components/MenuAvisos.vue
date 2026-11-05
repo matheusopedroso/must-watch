@@ -144,7 +144,7 @@ function dispensar(chave = null) {
   background: var(--gold);
   box-shadow: 0 0 0 2px var(--ink);
   color: var(--sobre-destaque);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-style: normal;
   font-weight: 800;
   line-height: 1;
@@ -162,10 +162,10 @@ function dispensar(chave = null) {
   -webkit-backdrop-filter: blur(22px) saturate(150%);
   box-shadow: 0 24px 56px rgba(0, 0, 0, 0.5);
 }
-.painel-titulo { font-family: var(--ui); font-size: 14px; font-weight: 700; }
+.painel-titulo { font-family: var(--ui); font-size: 0.875rem; font-weight: 700; }
 .painel-sub {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -175,14 +175,14 @@ function dispensar(chave = null) {
   background: none;
   color: var(--gold);
   font-family: var(--ui);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   cursor: pointer;
 }
 .limpar:hover { text-decoration: underline; text-underline-offset: 3px; }
-.painel-vazio { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.painel-vazio { margin: 0; color: var(--muted); font-size: 0.75rem; line-height: 1.55; }
 .painel-esqueleto { height: 56px; background: rgba(var(--cream-rgb), 0.05); }
 .menu-enter-active, .menu-leave-active { transition: opacity 0.15s ease, transform 0.15s ease; }
 .menu-enter-from, .menu-leave-to { opacity: 0; transform: translateY(-8px); }

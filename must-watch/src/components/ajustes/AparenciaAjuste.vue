@@ -15,7 +15,7 @@ import { useConfigStore } from '@/stores/config'
 import { useUiStore } from '@/stores/ui'
 import { usePlano } from '@/composables/usePlano'
 import SeloPlano from '@/components/SeloPlano.vue'
-import { ABAS_BARRA, abasEscolhidas, aberturaAplicada, alternarAbaBarra, CARTAO_CAMPOS, corDoDestaque, densidadeAplicada, DENSIDADES, destaqueAplicado, DESTAQUES, escondeSpoilers, FORMATOS_CARTAO, FORMATOS_SUGESTOES, INTERVALO_SUGESTOES, MINIMO_DE_ABAS, mostraNoCartao, moverAbaBarra, NOMES_DO_TITULO, passaSozinho, sugestoesAplicadas, usaLogoNoTitulo } from '@/utils/aparencia'
+import { ABAS_BARRA, abasEscolhidas, aberturaAplicada, alternarAbaBarra, CARTAO_CAMPOS, corDoDestaque, densidadeAplicada, DENSIDADES, destaqueAplicado, DESTAQUES, escondeSpoilers, FORMATOS_CARTAO, FORMATOS_SUGESTOES, INTERVALO_SUGESTOES, MINIMO_DE_ABAS, mostraNoCartao, moverAbaBarra, NOMES_DO_TITULO, passaSozinho, sugestoesAplicadas, TAMANHOS_TEXTO, tamanhoDoTexto, usaLogoNoTitulo } from '@/utils/aparencia'
 import { useMenosMovimento } from '@/composables/usePassarSozinho'
 import { useTemaStore } from '@/stores/tema'
 import { temasAnimados, temasLigados } from '@/utils/temas'
@@ -49,6 +49,8 @@ const nomeDoDestaque = computed(() => DESTAQUES.find((d) => d.id === destaque.va
 const nomeDoCartao = computed(() => FORMATOS_CARTAO.find((f) => f.id === cartao.value)?.nome || '')
 const sugestoes = computed(() => sugestoesAplicadas(config.aparencia))
 const nomeDasSugestoes = computed(() => FORMATOS_SUGESTOES.find((f) => f.id === sugestoes.value)?.nome || '')
+/* o tamanho do texto do app inteiro (acessibilidade) */
+const tamanhoTexto = computed(() => tamanhoDoTexto(config.aparencia))
 /* o nome no topo da página do título: logo oficial ou texto */
 const nomeTitulo = computed(() => (usaLogoNoTitulo(config.aparencia) ? 'logo' : 'texto'))
 const rotuloNomeTitulo = computed(() => NOMES_DO_TITULO.find((n) => n.id === nomeTitulo.value)?.nome || '')
@@ -309,6 +311,36 @@ const seloTemas = computed(() => (!temas.value ? 'Desligado' : temaDoMomento.val
   </CartaoAjuste>
 
   <CartaoAjuste
+    titulo="Tamanho do texto"
+    :selo="tamanhoTexto.nome"
+    ligado
+    descricao="O texto do app inteiro: títulos, sinopses, botões e menus."
+  >
+    <template #icone>
+      <svg aria-hidden="true" class="traco" viewBox="0 0 24 24"><path d="M3 19 8 6l5 13M4.8 14.5h6.4M14 19l3.5-9 3.5 9M15.2 16h4.6" /></svg>
+    </template>
+    <div class="formatos d-grid gap-sx" role="radiogroup" aria-label="Tamanho do texto">
+      <button
+        v-for="t in TAMANHOS_TEXTO"
+        :key="t.id"
+        type="button"
+        class="formato d-flex align-center gap-default p-sx radius-sx"
+        :class="{ ativa: tamanhoTexto.id === t.id }"
+        role="radio"
+        :aria-checked="tamanhoTexto.id === t.id"
+        @click="definir('tamanhoTexto', t.id)"
+      >
+        <!-- a amostra em px (não cresce com a escolha): mostra a diferença entre os três -->
+        <span class="amostra-texto flex-center radius-sx" :style="{ fontSize: `${Math.round(16 * t.escala)}px` }" aria-hidden="true">Aa</span>
+        <span class="formato-textos">
+          <strong>{{ t.nome }}</strong>
+          <small>{{ t.descricao }}</small>
+        </span>
+      </button>
+    </div>
+  </CartaoAjuste>
+
+  <CartaoAjuste
     titulo="Nome do título"
     :selo="rotuloNomeTitulo"
     ligado
@@ -434,8 +466,8 @@ const seloTemas = computed(() => (!temas.value ? 'Desligado' : temaDoMomento.val
 .formato:hover { border-color: rgba(var(--cream-rgb), 0.28); }
 .formato.ativa { border-color: var(--gold); background: rgba(var(--gold-rgb), 0.08); }
 .formato-textos { display: grid; gap: 4px; min-width: 0; }
-.formato-textos strong { font-size: 14px; }
-.formato-textos small { color: var(--muted); font-size: 12px; }
+.formato-textos strong { font-size: 0.875rem; }
+.formato-textos small { color: var(--muted); font-size: 0.75rem; }
 /* as duas amostras têm a MESMA altura: é a largura que muda, como nas grades de verdade */
 .amostra { flex: 0 0 auto; height: 40px; background: linear-gradient(135deg, var(--ink-3), var(--ink-2)); border: 1px solid rgba(var(--cream-rgb), 0.14); }
 .amostra.poster { width: 27px; }
@@ -486,17 +518,22 @@ const seloTemas = computed(() => (!temas.value ? 'Desligado' : temaDoMomento.val
   color: var(--cream); line-height: 1;
 }
 .amostra-nome.logo {
-  font-family: var(--display); font-size: 15px; font-weight: 900; letter-spacing: 0.06em;
+  font-family: var(--display); font-size: 0.9375rem; font-weight: 900; letter-spacing: 0.06em;
   background-clip: padding-box; text-shadow: 0 0 8px rgba(var(--gold-rgb), 0.55);
 }
-.amostra-nome.texto { font-family: var(--display); font-size: 14px; font-weight: 700; }
+.amostra-texto {
+  flex: 0 0 auto; width: 48px; height: 40px;
+  border: 1px solid rgba(var(--cream-rgb), 0.14); background: linear-gradient(135deg, var(--ink-3), var(--ink-2));
+  color: var(--cream); font-family: var(--display); font-weight: 700; line-height: 1;
+}
+.amostra-nome.texto { font-family: var(--display); font-size: 0.875rem; font-weight: 700; }
 
 .escolha {
   border: 1px solid rgba(var(--cream-rgb), 0.12);
   background: rgba(var(--cream-rgb), 0.035);
   color: var(--muted);
   font-family: var(--ui);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -504,7 +541,7 @@ const seloTemas = computed(() => (!temas.value ? 'Desligado' : temaDoMomento.val
 .escolha.ativa { border-color: var(--gold); background: var(--gold); color: var(--sobre-destaque); }
 
 .linha-aba { border: 1px solid rgba(var(--cream-rgb), 0.1); background: rgba(var(--cream-rgb), 0.025); }
-.nome-aba { font-size: 14px; font-weight: 700; }
+.nome-aba { font-size: 0.875rem; font-weight: 700; }
 .setas button,
 .tirar {
   min-height: 32px;
@@ -514,12 +551,12 @@ const seloTemas = computed(() => (!temas.value ? 'Desligado' : temaDoMomento.val
   background: none;
   color: var(--muted);
   font-family: var(--ui);
-  font-size: 12px;
+  font-size: 0.75rem;
   cursor: pointer;
 }
 .setas button:hover:not(:disabled),
 .tirar:hover:not(:disabled) { color: var(--cream); border-color: rgba(var(--cream-rgb), 0.3); }
 .setas button:disabled,
 .tirar:disabled { opacity: 0.35; cursor: default; }
-.fora-rotulo { color: var(--muted); font-size: 12px; }
+.fora-rotulo { color: var(--muted); font-size: 0.75rem; }
 </style>

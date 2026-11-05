@@ -200,12 +200,12 @@ async function copiarLegenda() {
 <style scoped>
 .amostra { width: 12px; height: 12px; flex: 0 0 12px; }
 .canal { max-width: 320px; }
-.avisos { margin: 0; padding: 0; list-style: none; color: var(--erro); font-size: 12px; line-height: 1.5; }
+.avisos { margin: 0; padding: 0; list-style: none; color: var(--erro); font-size: 0.75rem; line-height: 1.5; }
 /* os slides lado a lado, como no Instagram: rola de lado e para em cada um */
 .trilho { overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; transition: opacity 0.2s; }
 .trilho.refazendo { opacity: 0.6; }
 .titulo-slides { margin: 0; }
 .slide { flex: 0 0 min(280px, 72%); margin: 0; scroll-snap-align: start; }
 .previa { display: block; width: 100%; height: 100%; object-fit: contain; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5); }
-textarea.campo { font-size: 13px; }
+textarea.campo { font-size: 0.8125rem; }
 </style>

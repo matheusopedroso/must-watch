@@ -85,8 +85,8 @@ const textoAno = (a) => `${a.ano}: ${a.total ? plural(a.total, 'título', 'títu
 <style scoped>
 .resumo { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 0 0 24px; }
 .resumo dt { color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
-.resumo dd { color: var(--cream); font-family: var(--ui); font-size: 14px; font-weight: 700; }
-.leitura { min-height: 20px; margin: 0 0 8px; color: rgba(var(--cream-rgb), 0.72); font-family: var(--ui); font-size: 13px; font-weight: 600; }
+.resumo dd { color: var(--cream); font-family: var(--ui); font-size: 0.875rem; font-weight: 700; }
+.leitura { min-height: 20px; margin: 0 0 8px; color: rgba(var(--cream-rgb), 0.72); font-family: var(--ui); font-size: 0.8125rem; font-weight: 600; }
 .leitura b { color: var(--gold); font-weight: 800; }
 .grafico { position: relative; padding-bottom: 24px; }
 /* o fio da base e as barras finas, com 2px de folga entre elas */

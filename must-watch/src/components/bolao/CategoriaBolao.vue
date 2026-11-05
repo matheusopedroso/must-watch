@@ -50,7 +50,7 @@ const indicados = computed(() => props.categoria.indicados.map((i) => ({ ...i, v
 </template>
 
 <style scoped>
-.categoria-bolao h3 { font-family: var(--display); font-size: 20px; }
+.categoria-bolao h3 { font-family: var(--display); font-size: 1.25rem; }
 .peso { padding: 4px 8px; border: 1px solid rgba(var(--gold-rgb), 0.45); color: var(--gold); font-size: var(--texto-min); font-weight: 800; }
 .situacao { color: var(--muted); font-size: var(--texto-min); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
 .situacao.acertou { color: var(--teal); }

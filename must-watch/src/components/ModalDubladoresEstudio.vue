@@ -70,18 +70,18 @@ watch(() => [props.aberto, props.lista], ([aberto, lista]) => {
 <style scoped>
 .topo { display: flex; align-items: center; gap: 16px; margin: 4px 40px 16px 0; }
 .poster { width: 56px; aspect-ratio: 2 / 3; border-radius: 6px; object-fit: cover; background: var(--ink-2); flex: 0 0 auto; }
-.sem-poster { display: grid; place-items: center; color: var(--muted); font-size: 8px; }
-.titulo { margin: 0; font-family: var(--display); font-size: 24px; line-height: 1.1; }
-.descricao { margin: 4px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.sem-poster { display: grid; place-items: center; color: var(--muted); font-size: 0.5rem; }
+.titulo { margin: 0; font-family: var(--display); font-size: 1.5rem; line-height: 1.1; }
+.descricao { margin: 4px 0 0; color: var(--muted); font-size: 0.75rem; line-height: 1.5; }
 .lista { display: grid; gap: 8px; max-height: min(55vh, 520px); overflow-y: auto; overscroll-behavior: contain; }
 .item { display: grid; grid-template-columns: 46px minmax(0,1fr) auto; align-items: center; gap: 16px; width: 100%; padding: 8px; border: 1px solid rgba(var(--cream-rgb), 0.08); border-radius: 12px; background: rgba(var(--cream-rgb), 0.03); color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .item:hover:not(:disabled) { border-color: rgba(var(--gold-rgb),0.46); background: rgba(var(--gold-rgb),0.07); }
 .item:disabled { cursor: default; }
 .info { min-width: 0; display: grid; gap: 4px; }
-.info strong { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.extra, .obs { color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.info strong { font-size: 0.8125rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.extra, .obs { color: var(--muted); font-size: 0.6875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .extra.gold { color: var(--gold); }
 .obs { font-style: italic; }
 .seta { width: 16px; height: 16px; stroke: var(--muted); stroke-width: 1.8; }
-.carregando, .vazio { color: var(--muted); font-size: 12px; text-align: center; padding: 24px 0; }
+.carregando, .vazio { color: var(--muted); font-size: 0.75rem; text-align: center; padding: 24px 0; }
 </style>

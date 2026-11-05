@@ -48,11 +48,11 @@ const legenda = computed(() => contar(props.resumo.titulos, 'título assistido',
   overflow: hidden;
   color: var(--gold);
   font-family: var(--display);
-  font-size: 24px;
+  font-size: 1.5rem;
   line-height: 1.15;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.numero span { color: var(--muted); font-size: 12px; }
+.numero span { color: var(--muted); font-size: 0.75rem; }
 .numero.destaque { border-color: rgba(var(--gold-rgb), 0.35); background: rgba(var(--gold-rgb), 0.08); }
 </style>

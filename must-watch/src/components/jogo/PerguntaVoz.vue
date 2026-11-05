@@ -86,15 +86,15 @@ const estadoDaOpcao = (o) => {
 .opcoes { grid-area: opcoes; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .resultado { grid-area: resultado; align-self: start; }
 
-.contador { font-family: var(--ui); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
-.placar { font-size: 12px; }
+.contador { font-family: var(--ui); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.placar { font-size: 0.75rem; }
 .parte { flex: 1; height: 4px; background: rgba(var(--cream-rgb), 0.12); }
 .parte.certa { background: var(--teal); }
 .parte.errada { background: var(--erro); }
-.personagem { font-family: var(--display); font-size: 32px; line-height: 1.1; }
+.personagem { font-family: var(--display); font-size: 2rem; line-height: 1.1; }
 .opcao {
   min-height: 56px; border: 1px solid rgba(var(--cream-rgb), 0.14); background: rgba(var(--cream-rgb), 0.04);
-  color: var(--cream); font-family: var(--ui); font-size: 14px; font-weight: 700; line-height: 1.3; cursor: pointer;
+  color: var(--cream); font-family: var(--ui); font-size: 0.875rem; font-weight: 700; line-height: 1.3; cursor: pointer;
   transition: border-color 0.2s, background 0.2s, opacity 0.2s;
 }
 .opcao:not(:disabled):hover { border-color: rgba(var(--gold-rgb), 0.5); }
@@ -102,7 +102,7 @@ const estadoDaOpcao = (o) => {
 .opcao.certa { border-color: var(--teal); background: rgba(var(--teal-rgb), 0.18); }
 .opcao.errada { border-color: var(--erro); background: rgba(var(--erro-rgb), 0.16); }
 .opcao.apagada { opacity: 0.45; }
-.link-voz { color: var(--gold); font-size: 13px; font-weight: 700; }
+.link-voz { color: var(--gold); font-size: 0.8125rem; font-weight: 700; }
 
 /* tablet e celular: o contador em cima, o pôster pequeno ao lado do personagem, as opções embaixo */
 @media (max-width: 760px) {
@@ -113,7 +113,7 @@ const estadoDaOpcao = (o) => {
     gap: 16px;
   }
   .poster { align-self: center; }
-  .personagem { font-size: 24px; }
+  .personagem { font-size: 1.5rem; }
 }
 @media (max-width: 560px) {
   .opcoes { grid-template-columns: minmax(0, 1fr); }

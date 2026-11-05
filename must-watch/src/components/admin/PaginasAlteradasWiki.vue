@@ -129,6 +129,6 @@ const resumo = computed(() => {
 </template>
 
 <style scoped>
-.item { border: 1px solid rgba(var(--cream-rgb), 0.07); background: rgba(var(--cream-rgb), 0.03); font-size: 13px; }
+.item { border: 1px solid rgba(var(--cream-rgb), 0.07); background: rgba(var(--cream-rgb), 0.03); font-size: 0.8125rem; }
 .comentario { font-style: italic; overflow-wrap: anywhere; }
 </style>

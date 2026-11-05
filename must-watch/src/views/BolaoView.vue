@@ -226,8 +226,8 @@ async function apurarAgora() {
 
 <style scoped>
 .bolao { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); margin-inline: auto; }
-.aviso { border: 1px solid rgba(var(--gold-rgb), 0.45); background: rgba(var(--gold-rgb), 0.08); font-size: 14px; }
-.contagem { font-size: 14px; }
+.aviso { border: 1px solid rgba(var(--gold-rgb), 0.45); background: rgba(var(--gold-rgb), 0.08); font-size: 0.875rem; }
+.contagem { font-size: 0.875rem; }
 .esq-categoria { height: 320px; }
 .mais summary { border: 1px solid rgba(var(--cream-rgb), 0.1); background: rgba(var(--cream-rgb), 0.03); cursor: pointer; font-weight: 700; list-style: none; }
 .mais summary::-webkit-details-marker { display: none; }
@@ -237,7 +237,7 @@ async function apurarAgora() {
 .salvar {
   left: 50%; bottom: 24px; z-index: 60; transform: translateX(-50%);
   border: 1px solid rgba(var(--gold-rgb), 0.5); background: rgba(var(--vidro-rgb), 0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45); font-size: 14px; white-space: nowrap;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45); font-size: 0.875rem; white-space: nowrap;
 }
 .salvar > span { padding-left: 16px; }
 .link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: var(--texto-min); text-decoration: underline; cursor: pointer; }

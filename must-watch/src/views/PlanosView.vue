@@ -161,20 +161,20 @@ const aparencia = (id) => ({ ...(APARENCIA_PLANO[id] || APARENCIA_PLANO.gratis),
   font-family: var(--ui); font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
 }
 .chamada svg { width: 14px; height: 14px; fill: currentColor; stroke: none; }
-.titulo { font-family: var(--display); font-size: clamp(36px, 6vw, 64px); line-height: 1.05; letter-spacing: -0.02em; }
+.titulo { font-family: var(--display); font-size: clamp(2.25rem, 6vw, 4rem); line-height: 1.05; letter-spacing: -0.02em; }
 .titulo .destaque {
   background: linear-gradient(100deg, var(--gold) 10%, rgb(170, 128, 232) 90%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
-.texto { max-width: 560px; margin: 0 auto; color: rgba(var(--cream-rgb), 0.78); font-size: 15px; line-height: 1.6; }
+.texto { max-width: 560px; margin: 0 auto; color: rgba(var(--cream-rgb), 0.78); font-size: 0.9375rem; line-height: 1.6; }
 .atual-chip {
   padding: 8px 16px; border: 1px solid rgba(var(--cream-rgb), 0.14); background: rgba(var(--cream-rgb), 0.05);
-  font-family: var(--ui); font-size: 12px; font-weight: 700;
+  font-family: var(--ui); font-size: 0.75rem; font-weight: 700;
 }
 
 .veio-de {
   margin: 0 0 24px; border: 1px solid rgba(var(--gold-rgb), 0.35); background: rgba(var(--gold-rgb), 0.08);
-  color: var(--cream); font-size: 13px; line-height: 1.6; text-align: center;
+  color: var(--cream); font-size: 0.8125rem; line-height: 1.6; text-align: center;
 }
 .veio-de strong { color: var(--gold); }
 
@@ -202,21 +202,21 @@ const aparencia = (id) => ({ ...(APARENCIA_PLANO[id] || APARENCIA_PLANO.gratis),
 }
 
 .cabeca { justify-items: start; }
-.nome { font-family: var(--display); font-size: 28px; color: rgb(var(--cor-plano)); }
-.frase { color: var(--muted); font-size: 13px; line-height: 1.5; }
-.preco { margin-top: 8px; font-family: var(--display); font-size: 32px; line-height: 1.1; }
+.nome { font-family: var(--display); font-size: 1.75rem; color: rgb(var(--cor-plano)); }
+.frase { color: var(--muted); font-size: 0.8125rem; line-height: 1.5; }
+.preco { margin-top: 8px; font-family: var(--display); font-size: 2rem; line-height: 1.1; }
 .acao {
   justify-self: stretch; min-height: 48px; margin-top: 8px; padding: 0 24px;
   border: 1px solid rgba(var(--cor-plano), 0.5); background: rgba(var(--cor-plano), 0.12); color: rgb(var(--cor-plano));
-  font-family: var(--ui); font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; cursor: default;
+  font-family: var(--ui); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; cursor: default;
 }
 .recomendado .acao { background: rgb(var(--cor-plano)); color: var(--sobre-destaque); border-color: transparent; }
 .atual .acao { border-color: var(--teal); background: rgba(var(--teal-rgb), 0.14); color: var(--teal); }
 
-.herda { padding-top: 16px; border-top: 1px solid rgba(var(--cream-rgb), 0.08); color: var(--muted); font-size: 12px; }
+.herda { padding-top: 16px; border-top: 1px solid rgba(var(--cream-rgb), 0.08); color: var(--muted); font-size: 0.75rem; }
 .cabeca + .recursos { padding-top: 16px; border-top: 1px solid rgba(var(--cream-rgb), 0.08); }
 .recursos { list-style: none; }
-.recurso { font-size: 14px; line-height: 1.4; }
+.recurso { font-size: 0.875rem; line-height: 1.4; }
 .recurso.fora { color: rgba(var(--cream-rgb), 0.55); }
 .recurso.novo .rotulo { color: rgb(var(--cor-plano)); font-weight: 700; }
 .recurso.focado .rotulo { text-decoration: underline; text-underline-offset: 4px; }
@@ -226,13 +226,13 @@ const aparencia = (id) => ({ ...(APARENCIA_PLANO[id] || APARENCIA_PLANO.gratis),
 .recurso.fora .marca { opacity: 0.5; }
 
 .limites { padding: 16px; border-radius: var(--raio); background: rgba(var(--cream-rgb), 0.04); }
-.limite dt { color: var(--muted); font-size: 12px; min-width: 0; }
-.limite dd { font-size: 13px; font-weight: 700; white-space: nowrap; }
+.limite dt { color: var(--muted); font-size: 0.75rem; min-width: 0; }
+.limite dd { font-size: 0.8125rem; font-weight: 700; white-space: nowrap; }
 .limite .valor.melhor { color: rgb(var(--cor-plano)); }
 
 .rodape {
   margin: 40px 0 0; border: 1px solid rgba(var(--cream-rgb), 0.08); background: rgba(var(--cream-rgb), 0.03);
-  color: var(--muted); font-size: 12px; line-height: 1.7;
+  color: var(--muted); font-size: 0.75rem; line-height: 1.7;
 }
 .rodape-icone { flex: 0 0 auto; width: 24px; height: 24px; stroke: var(--muted); stroke-width: 1.8; }
 

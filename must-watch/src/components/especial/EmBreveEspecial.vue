@@ -77,5 +77,5 @@ onBeforeUnmount(() => window.clearTimeout(espera))
 
 <style scoped>
 .rotulo-figura { width: 24px; height: 24px; }
-.subtitulo { max-width: 640px; color: var(--cream); font-size: 18px; line-height: 1.5; }
+.subtitulo { max-width: 640px; color: var(--cream); font-size: 1.125rem; line-height: 1.5; }
 </style>

@@ -423,11 +423,11 @@ async function excluir() {
 /* separa os chips de status do "Com dublagem" */
 /* lista que não existe: o "‹ Listas" e o aviso, sem banner */
 .sem-lista { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); margin: 0 auto; padding-top: 16px; }
-.sem-dublagem { margin: 0 auto; padding: 16px; max-width: 620px; font-size: 13px; }
+.sem-dublagem { margin: 0 auto; padding: 16px; max-width: 620px; font-size: 0.8125rem; }
 .voltar {
   justify-self: start;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -449,7 +449,7 @@ async function excluir() {
   background: rgba(var(--ink-rgb), 0.6);
   color: var(--cream);
   font-family: var(--display);
-  font-size: clamp(24px, 4vw, 40px);
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
   font-weight: 600;
   outline: none;
 }

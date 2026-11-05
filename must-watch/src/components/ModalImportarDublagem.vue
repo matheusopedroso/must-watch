@@ -535,39 +535,39 @@ const avisoPendentes = (n) => `${n} ${n === 1 ? 'fica pendente' : 'ficam pendent
 <style scoped>
 .previa-voz .corrigido { color: var(--gold); } /* o nome da wiki era outro (dublador parecido do app) */
 .linha-busca { display: flex; gap: 8px; }
-.area { border-radius: 14px; resize: vertical; font-family: ui-monospace, monospace; font-size: 11.5px; }
+.area { border-radius: 14px; resize: vertical; font-family: ui-monospace, monospace; font-size: 0.7188rem; }
 .linha-busca .btn-principal { flex: 0 0 auto; }
 button:disabled { opacity: 0.55; cursor: default; }
-.link-caso { padding: 0; border: 0; background: none; color: var(--gold); font-family: var(--ui); font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.nota-caso { font-size: 13px; padding: 8px 16px; }
+.link-caso { padding: 0; border: 0; background: none; color: var(--gold); font-family: var(--ui); font-size: 0.7812rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.nota-caso { font-size: 0.8125rem; padding: 8px 16px; }
 .paginas { display: grid; gap: 8px; margin-top: 16px; max-height: 280px; overflow-y: auto; }
 .pagina {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
-  padding: 8px 16px; border-radius: 12px; font: inherit; font-size: 13px; color: var(--cream); text-align: left; cursor: pointer;
+  padding: 8px 16px; border-radius: 12px; font: inherit; font-size: 0.8125rem; color: var(--cream); text-align: left; cursor: pointer;
   background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.08);
 }
 .pagina:hover:not(:disabled) { border-color: rgba(var(--gold-rgb), 0.46); background: rgba(var(--gold-rgb), 0.07); }
 svg { width: 16px; height: 16px; flex: 0 0 auto; stroke: var(--muted); stroke-width: 1.8; }
-.aviso { font-size: 12px; color: var(--muted); margin: 16px 4px 0; }
+.aviso { font-size: 0.75rem; color: var(--muted); margin: 16px 4px 0; }
 .alternar {
   display: block; width: 100%; margin-top: 16px; padding: 8px; border-radius: 999px;
   border: 1px dashed rgba(var(--gold-rgb), 0.5); background: none; color: var(--gold);
-  font-family: var(--ui); font-size: 12px; cursor: pointer;
+  font-family: var(--ui); font-size: 0.75rem; cursor: pointer;
 }
-.fonte { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 16px; color: var(--gold); font-size: 12px; text-decoration: none; }
+.fonte { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 16px; color: var(--gold); font-size: 0.75rem; text-decoration: none; }
 .fonte svg { stroke: var(--gold); width: 14px; height: 14px; }
 .aviso-estudio { margin: 8px 4px 0; line-height: 1.5; }
-.rotulo { display: block; color: var(--muted); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+.rotulo { display: block; color: var(--muted); font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; }
 .previa-item.sem-ator, .previa-item.igual { opacity: 0.55; cursor: default; }
 /* com o bloco de escolha: legível (não apagada) e tracejada, porque ainda falta decidir */
 .previa-item.sem-ator:has(.previa-escolha) { opacity: 1; border-style: dashed; cursor: default; }
 /* embaixo da linha, da foto até o fim (no celular, a linha toda) */
 .previa-escolha { grid-column: 2 / -1; min-width: 0; }
-.previa-pendente { font-size: 11.5px; line-height: 1.5; }
+.previa-pendente { font-size: 0.7188rem; line-height: 1.5; }
 .previa-pendente a { color: var(--gold); white-space: nowrap; text-underline-offset: 3px; }
 .escolher-ator {
   width: 100%; min-width: 0; min-height: 40px; padding: 0 8px; border: 1px solid rgba(var(--gold-rgb), 0.4);
-  background: rgba(var(--ink-rgb), 0.9); color: var(--cream); font: inherit; font-size: 13px; text-overflow: ellipsis; cursor: pointer;
+  background: rgba(var(--ink-rgb), 0.9); color: var(--cream); font: inherit; font-size: 0.8125rem; text-overflow: ellipsis; cursor: pointer;
 }
 .escolher-ator:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 /* casou por um personagem parecido: a borda chama a atenção mesmo desmarcada */
@@ -578,7 +578,7 @@ svg { width: 16px; height: 16px; flex: 0 0 auto; stroke: var(--muted); stroke-wi
 .previa-atual { color: var(--gold-escuro) !important; }
 .selo {
   padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(var(--cream-rgb), 0.14);
-  color: var(--muted); font-size: 11px; font-weight: 700; white-space: nowrap;
+  color: var(--muted); font-size: 0.6875rem; font-weight: 700; white-space: nowrap;
 }
 .novo .selo { border-color: rgba(var(--teal-rgb), 0.5); color: var(--teal); }
 .soma .selo { border-color: rgba(var(--gold-rgb), 0.5); color: var(--gold); }

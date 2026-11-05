@@ -492,7 +492,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
 }
-.info { display: inline-flex; align-items: center; gap: 8px; color: rgba(var(--cream-rgb), 0.9); font-family: var(--ui); font-size: 13px; font-weight: 600; }
+.info { display: inline-flex; align-items: center; gap: 8px; color: rgba(var(--cream-rgb), 0.9); font-family: var(--ui); font-size: 0.8125rem; font-weight: 600; }
 .dublagem {
   padding: 4px 8px; border-radius: var(--raio-pilula); border: 1px solid rgba(var(--gold-rgb), 0.55); background: rgba(var(--ink-rgb), 0.55);
   color: var(--gold); font-family: var(--ui); font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;

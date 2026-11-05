@@ -28,7 +28,7 @@ defineEmits(['click'])
   background: rgba(var(--cream-rgb), 0.04);
   color: var(--cream);
   font-family: var(--ui);
-  font-size: 12px;
+  font-size: 0.75rem;
   white-space: nowrap;
   cursor: pointer;
   transition: border-color 0.18s;

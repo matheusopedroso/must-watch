@@ -73,7 +73,7 @@
 :where(input[type='range']):disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* ── escolher arquivo (o input que fica à vista; os escondidos usam um botão do app) ── */
-:where(input[type='file']) { color: var(--muted); font-family: var(--ui); font-size: 12px; }
+:where(input[type='file']) { color: var(--muted); font-family: var(--ui); font-size: 0.75rem; }
 :where(input[type='file'])::file-selector-button {
   margin-right: 16px;
   padding: 8px 16px;
@@ -81,7 +81,7 @@
   border-radius: 999px;
   background: none;
   color: var(--cream);
-  font: 700 12px var(--ui);
+  font: 700 0.75rem var(--ui);
   cursor: pointer;
   transition: border-color 0.15s, color 0.15s;
 }

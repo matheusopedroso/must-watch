@@ -213,7 +213,7 @@ watch(versao, () => { if (salva.value) rascunho.value = copiar(matrizAtual()) })
   width: 100%;
   border-collapse: collapse;
   font-family: var(--ui);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .matriz th,
 .matriz td {
@@ -224,7 +224,7 @@ watch(versao, () => { if (salva.value) rascunho.value = copiar(matrizAtual()) })
 }
 .matriz thead th {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -238,7 +238,7 @@ watch(versao, () => { if (salva.value) rascunho.value = copiar(matrizAtual()) })
   display: block;
   margin-top: 4px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
@@ -250,14 +250,14 @@ watch(versao, () => { if (salva.value) rascunho.value = copiar(matrizAtual()) })
   background: rgba(var(--cream-rgb), 0.03);
   color: var(--cream);
   font-family: var(--ui);
-  font-size: 14px;
+  font-size: 0.875rem;
   text-align: center;
 }
 .numero:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
 .rotulo-bloco {
   margin: 0 0 8px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -269,7 +269,7 @@ watch(versao, () => { if (salva.value) rascunho.value = copiar(matrizAtual()) })
   border-radius: var(--raio-sx);
   background: rgba(var(--erro-rgb), 0.08);
   color: var(--erro);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.5;
 }
 </style>

@@ -74,15 +74,15 @@ const linkImdb = () => (props.midia?.imdb ? `https://www.imdb.com/title/${props.
 </template>
 
 <style scoped>
-.modal-titulo { margin: 8px 0 4px; font-family: var(--display); font-size: 22px; text-align: center; }
-.modal-desc { margin: 0 0 16px; color: var(--muted); font-size: 12px; text-align: center; }
+.modal-titulo { margin: 8px 0 4px; font-family: var(--display); font-size: 1.375rem; text-align: center; }
+.modal-desc { margin: 0 0 16px; color: var(--muted); font-size: 0.75rem; text-align: center; }
 .grupo + .grupo { margin-top: 24px; }
 .lista { margin: 8px 0 0; padding: 0; list-style: none; }
-.item { padding: 8px 0; border-bottom: 1px solid rgba(var(--cream-rgb), 0.07); color: var(--cream); font-size: 13px; line-height: 1.4; }
-.quando { flex: 0 0 auto; font-size: 12px; text-align: right; }
+.item { padding: 8px 0; border-bottom: 1px solid rgba(var(--cream-rgb), 0.07); color: var(--cream); font-size: 0.8125rem; line-height: 1.4; }
+.quando { flex: 0 0 auto; font-size: 0.75rem; text-align: right; }
 .linha-esqueleto { height: 32px; }
-.vazio { margin: 16px 0; font-size: 13px; text-align: center; }
-.nota { margin: 16px 0 0; font-size: 12px; text-align: center; }
+.vazio { margin: 16px 0; font-size: 0.8125rem; text-align: center; }
+.nota { margin: 16px 0 0; font-size: 0.75rem; text-align: center; }
 .link-texto { padding: 0; border: 0; background: none; color: var(--cream); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .link-texto:hover { color: var(--gold); }
 </style>

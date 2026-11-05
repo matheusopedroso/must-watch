@@ -54,7 +54,7 @@ async function contar() {
 </template>
 
 <style scoped>
-.linha { grid-template-columns: 88px minmax(0, 1fr) 88px; font-size: 12px; }
+.linha { grid-template-columns: 88px minmax(0, 1fr) 88px; font-size: 0.75rem; }
 .rotulo { font-weight: 700; }
 .numero { color: var(--muted); font-variant-numeric: tabular-nums; }
 </style>

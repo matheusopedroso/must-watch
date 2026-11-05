@@ -4,7 +4,7 @@
    (o estilo vai junto com a tela que precisa — fora do CSS da primeira abertura). */
 .voz-modal-topo { display: flex; align-items: center; gap: 16px; margin: 4px 40px 16px 0; }
 .voz-modal-nome { margin: 0; font-family: var(--display); font-size: 1.5rem; line-height: 1.1; }
-.voz-modal-sub { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+.voz-modal-sub { margin: 4px 0 0; color: var(--muted); font-size: 0.75rem; }
 .voz-modal-lista { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; max-height: min(55vh, 520px); overflow-y: auto; overscroll-behavior: contain; }
 .voz-modal-item {
   display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 16px;
@@ -14,7 +14,7 @@
 .voz-modal-item:hover { border-color: rgba(var(--gold-rgb), 0.46); background: rgba(var(--gold-rgb), 0.07); }
 .voz-modal-item img, .voz-modal-sem-poster { width: 46px; aspect-ratio: 2 / 3; border-radius: 6px; object-fit: cover; background: var(--ink-2); }
 .voz-modal-info { min-width: 0; display: grid; gap: 4px; }
-.voz-modal-info strong { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.voz-modal-info strong { font-size: 0.8125rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* o nome original (Фёдор Бондарчук) pequeno, depois do latino (Fedor Bondarchuk) */
 .voz-modal-info strong .nome-original { margin-left: 8px; font-size: var(--texto-min); font-weight: 600; }
 .voz-modal-info span { color: var(--muted); font-size: var(--texto-min); }

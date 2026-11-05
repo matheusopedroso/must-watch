@@ -96,7 +96,7 @@ svg { stroke: var(--muted); stroke-width: 1.8; }
 .pessoa-abrir { padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
 /* alvo de toque de 24 px (WCAG 2.5.8): o nome e o "73 episódios" ficam um embaixo do outro no celular */
 .nome.pessoa-abrir { display: flex; flex-wrap: wrap; align-items: center; min-height: 24px; }
-.nome { display: block; min-width: 0; font-family: var(--ui); font-size: 13px; line-height: 1.2; font-weight: 700; }
+.nome { display: block; min-width: 0; font-family: var(--ui); font-size: 0.8125rem; line-height: 1.2; font-weight: 700; }
 .nome-original { margin-left: 8px; font-size: var(--texto-min); font-weight: 600; }
 .personagem { display: block; margin-top: 4px; color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); line-height: 1.3; }
 .acao-dublagem {
@@ -133,7 +133,7 @@ svg { stroke: var(--muted); stroke-width: 1.8; }
   .pessoa { gap: 8px; padding: 8px 8px 8px 8px; }
   .pessoa { --foto-tamanho: 44px; }
   .pessoa-titulo { flex-direction: column; align-items: flex-start; gap: 4px; }
-  .nome { font-size: 13.5px; }
+  .nome { font-size: 0.8438rem; }
   .pessoa-titulo :slotted(.pessoa-extra) { font-size: var(--texto-min); letter-spacing: 0.06em; }
   .acao-dublagem { width: 28px; height: 28px; }
   /* celular: volta ao ícone redondo, quantidade em bolinha no canto */

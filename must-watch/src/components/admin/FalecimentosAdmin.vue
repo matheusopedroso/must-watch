@@ -53,6 +53,6 @@ async function rodar(gravar) {
 </template>
 
 <style scoped>
-.resultado { color: var(--muted); font-size: 12.5px; }
+.resultado { color: var(--muted); font-size: 0.7812rem; }
 .resultado a { color: var(--gold); }
 </style>

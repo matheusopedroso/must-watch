@@ -119,9 +119,9 @@ const arquivo = useArquivoImagem(cartao, () => `must-watch-jogo-da-voz-${resulta
 
 <style scoped>
 .cartao-jogo.esqueleto { min-height: 320px; }
-.explica, .detalhe { margin: 0; font-size: 14px; line-height: 1.6; }
-.recorde { margin: 0; font-family: var(--ui); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
-.placar-final { font-family: var(--display); font-size: 64px; line-height: 1; color: var(--gold); }
-.frase { margin: 0; font-family: var(--display); font-size: 20px; }
+.explica, .detalhe { margin: 0; font-size: 0.875rem; line-height: 1.6; }
+.recorde { margin: 0; font-family: var(--ui); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.placar-final { font-family: var(--display); font-size: 4rem; line-height: 1; color: var(--gold); }
+.frase { margin: 0; font-family: var(--display); font-size: 1.25rem; }
 .previa { display: block; width: min(320px, 100%); aspect-ratio: 4 / 5; object-fit: contain; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5); }
 </style>
