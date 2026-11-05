@@ -1,5 +1,8 @@
 <script setup>
-/* Os destaques do período: o título com a sua maior nota, o gênero, o mês e o dia da semana */
+/*
+ * Os destaques do período: o título com a sua maior nota, o filme que você mais reviu (só com 2
+ * vezes ou mais no período: utils/retrospectiva.js), o gênero, o mês e o dia da semana
+ */
 import { computed } from 'vue'
 import { imagem } from '@/services/tmdb/imagens'
 import { useUiStore } from '@/stores/ui'
@@ -23,13 +26,21 @@ const estrelas = (n) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.roun
 </script>
 
 <template>
-  <section class="destaques d-grid gap-sx" aria-label="Destaques do período">
+  <section class="destaques d-grid gap-sx" :class="{ 'com-revisto': resumo.maisRevisto }" aria-label="Destaques do período">
     <button v-if="resumo.favorito" class="favorito radius-default d-flex align-center gap-default p-default" type="button" @click="ui.abrirDetalhes(resumo.favorito)">
       <img v-if="resumo.favorito.poster" class="radius-sx" :src="imagem(resumo.favorito.poster, 's')" alt="" />
       <span class="d-grid gap-sx">
         <span class="sobre">Sua nota mais alta</span>
         <strong class="valor">{{ resumo.favorito.titulo }}</strong>
         <span class="estrelas" :aria-label="`${resumo.favorito.notaUsuario} de 5 estrelas`">{{ estrelas(resumo.favorito.notaUsuario) }}</span>
+      </span>
+    </button>
+    <button v-if="resumo.maisRevisto" class="favorito radius-default d-flex align-center gap-default p-default" type="button" @click="ui.abrirDetalhes(resumo.maisRevisto)">
+      <img v-if="resumo.maisRevisto.poster" class="radius-sx" :src="imagem(resumo.maisRevisto.poster, 's')" alt="" />
+      <span class="d-grid gap-sx">
+        <span class="sobre">O que você mais reviu</span>
+        <strong class="valor">{{ resumo.maisRevisto.titulo }}</strong>
+        <span class="detalhe">{{ contar(resumo.maisRevisto.vezesNoPeriodo, 'vez', 'vezes') }} {{ ehAno ? 'no ano' : 'no mês' }}</span>
       </span>
     </button>
     <div v-for="c in cartoes" :key="c.id" class="destaque-cartao radius-default d-grid gap-sx p-default">
@@ -43,7 +54,14 @@ const estrelas = (n) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.roun
 <style scoped>
 .destaques { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 720px) { .destaques { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1000px) { .destaques { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); } }
+/* computador: numa linha, o pôster com o dobro dos outros; com o mais revisto, os dois pôsteres
+   numa linha e os três cartões na de baixo */
+@media (min-width: 1000px) {
+  .destaques { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); }
+  .destaques.com-revisto { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .com-revisto .favorito { grid-column: span 3; }
+  .com-revisto .destaque-cartao { grid-column: span 2; }
+}
 .favorito,
 .destaque-cartao {
   border: 1px solid rgba(var(--cream-rgb), 0.08);

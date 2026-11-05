@@ -82,7 +82,7 @@ function maisFrequente(valores) {
 
 /*
  * { itens, episodios } do histórico + { inicio, fim } →
- * { filmes, series, episodios, revisoes, titulos, chaves, horas, genero, favorito, notaMedia, sequencia, mes, diaDaSemana }
+ * { filmes, series, episodios, revisoes, maisRevisto, titulos, chaves, horas, genero, favorito, notaMedia, sequencia, mes, diaDaSemana }
  *   filmes / series: [{ ...item, episodiosNoPeriodo }] do mais visto (séries) / mais recente (filmes)
  */
 export function resumoDoPeriodo({ itens = [], episodios = {} } = {}, { inicio, fim }) {
@@ -101,6 +101,11 @@ export function resumoDoPeriodo({ itens = [], episodios = {} } = {}, { inicio, f
     .filter((i) => vezesNoPeriodo.has(i?.chave))
     .sort((a, b) => ultimaNoPeriodo(b) - ultimaNoPeriodo(a))
   const sessoesDeFilme = [...vezesNoPeriodo.values()].reduce((n, v) => n + v.length, 0)
+  // o mais revisto: o filme com mais vezes no período (2 ou mais); empate, o visto por último
+  const [maisRevisto] = filmes
+    .map((f) => ({ item: f, vezes: vezesNoPeriodo.get(f.chave).length, ultima: ultimaNoPeriodo(f) }))
+    .filter((f) => f.vezes >= 2)
+    .sort((a, b) => b.vezes - a.vezes || b.ultima - a.ultima)
   const revisoes = (itens || []).reduce((n, i) => n + (vezesNoPeriodo.has(i?.chave) ? (i.revisoes || []).filter((d) => dentro(Number(d))).length : 0), 0)
 
   const episodiosPorSerie = new Map()
@@ -136,6 +141,7 @@ export function resumoDoPeriodo({ itens = [], episodios = {} } = {}, { inicio, f
     series,
     episodios: totalEpisodios,
     revisoes,
+    maisRevisto: maisRevisto ? { ...maisRevisto.item, vezesNoPeriodo: maisRevisto.vezes } : null,
     titulos: titulos.length,
     chaves: titulos.map((t) => t.chave),
     horas: Math.round((sessoesDeFilme * MINUTOS_POR_FILME + totalEpisodios * MINUTOS_POR_EPISODIO) / 60),

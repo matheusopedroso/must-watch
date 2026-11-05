@@ -75,3 +75,18 @@ test('dia corrigido de um filme do Trakt: a data antiga some de vez', () => {
   assert.equal(ultimaVez(item), 870 * H)
   assert.equal(vezesQueViu(item), 1)
 })
+
+test('retrospectiva: o mais revisto do período (2 vezes ou mais)', async () => {
+  const { resumoDoPeriodo } = await import('@/utils/retrospectiva')
+  const d = (m, dia) => new Date(2026, m, dia, 20).getTime()
+  const ano = { inicio: d(0, 1) - 86400000, fim: d(11, 31) }
+  const itens = [
+    { chave: 'filme:1', tipo: 'filme', titulo: 'A', quando: d(0, 10), revisoes: [d(5, 1)] },
+    { chave: 'filme:2', tipo: 'filme', titulo: 'B', quando: d(1, 3), revisoes: [d(2, 1), d(3, 1)] },
+    { chave: 'filme:3', tipo: 'filme', titulo: 'C', quando: d(2, 3) },
+  ]
+  const r = resumoDoPeriodo({ itens }, ano)
+  assert.equal(r.maisRevisto.chave, 'filme:2')
+  assert.equal(r.maisRevisto.vezesNoPeriodo, 3)
+  assert.equal(resumoDoPeriodo({ itens: [itens[2]] }, ano).maisRevisto, null) // ninguém reviu
+})
