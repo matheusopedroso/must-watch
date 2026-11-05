@@ -4,8 +4,11 @@
  *   - o app: a primeira vez em `quando` e cada revisão em `revisoes` ([ms]);
  *   - o Trakt: todas as reproduções em `reproducoesTrakt` ([ms], gravadas pela função
  *     traktSync — functions/traktHistorico.js).
- * Quem marca no app com o Trakt ligado manda a vez para lá também; por isso as duas listas se
- * juntam sem repetir: uma reprodução do Trakt a menos de 3 h de uma vez do app é a mesma. E um
+ *   - o Letterboxd: os dias do diário de quem importou (`reproducoesLetterboxd`, ao meio-dia:
+ *     o diário só tem o dia — utils/letterboxd.js).
+ * Quem marca no app com o Trakt ligado manda a vez para lá também; por isso as listas se
+ * juntam sem repetir: uma reprodução do Trakt a menos de 3 h de uma vez do app é a mesma; um
+ * dia do Letterboxd em que já há outra vez (de qualquer fonte) também. E um
  * dia corrigido no lápis ("Visto em…") guarda o antigo em `substituidas`, para a reprodução do
  * Trakt daquele dia não voltar como uma vez a mais.
  * Só regra; testes em tests/revisoes.test.mjs.
@@ -22,6 +25,8 @@ const MESMA_VEZ_MS = 3 * 60 * 60 * 1000
 const datas = (lista) => (Array.isArray(lista) ? lista.map(Number).filter((n) => n > 0) : [])
 const ordenar = (lista) => [...lista].sort((a, b) => a - b)
 const perto = (lista, ms) => lista.some((d) => Math.abs(d - ms) <= MESMA_VEZ_MS)
+const diaDe = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}` }
+const mesmoDia = (lista, ms) => lista.some((d) => diaDe(d) === diaDe(ms))
 
 const doApp = (item) => {
   const primeira = Number(item?.quando || 0) || Number(item?.ultimaAssistidaEm || 0)
@@ -32,7 +37,9 @@ export function sessoesDoItem(item) {
   const app = doApp(item)
   const ignorar = [...app, ...datas(item?.substituidas)]
   const doTrakt = datas(item?.reproducoesTrakt).filter((ms) => !perto(ignorar, ms))
-  return ordenar([...app, ...doTrakt])
+  const jaTem = [...ignorar, ...doTrakt]
+  const doLetterboxd = datas(item?.reproducoesLetterboxd).filter((ms) => !mesmoDia(jaTem, ms))
+  return ordenar([...app, ...doTrakt, ...doLetterboxd])
 }
 
 /* as vezes + a última do Trakt (ultimaAssistidaEm; pode ser a de um "terminado no meio"), menos a de um dia corrigido */

@@ -56,9 +56,9 @@ test('filmesDoLetterboxd: junta por nome + ano; data do diário; nota de ratings
   })
   const por = Object.fromEntries(filmes.map((f) => [f.nome, f]))
   assert.equal(filmes.length, 3)
-  assert.deepEqual(por.Alien, { nome: 'Alien', ano: 1979, nota: 5, quando: dia('2022-01-01') })
-  assert.deepEqual(por.Heat, { nome: 'Heat', ano: 1995, nota: 3, quando: dia('2023-02-09') })
-  assert.deepEqual(por['Paris, Texas'], { nome: 'Paris, Texas', ano: 1984, nota: null, quando: dia('2024-04-30') })
+  assert.deepEqual(por.Alien, { nome: 'Alien', ano: 1979, nota: 5, quando: dia('2022-01-01'), vezes: [] })
+  assert.deepEqual(por.Heat, { nome: 'Heat', ano: 1995, nota: 3, quando: dia('2023-02-09'), vezes: [dia('2018-12-31'), dia('2023-02-09')] })
+  assert.deepEqual(por['Paris, Texas'], { nome: 'Paris, Texas', ano: 1984, nota: null, quando: dia('2024-04-30'), vezes: [dia('2024-04-30')] })
 })
 
 test('filmesDosCsvs: pelo nome do arquivo do ZIP ou, solto, pelo cabeçalho', () => {
@@ -71,7 +71,7 @@ test('filmesDosCsvs: pelo nome do arquivo do ZIP ou, solto, pelo cabeçalho', ()
     ['minhas-notas.csv', 'Date,Name,Year,Letterboxd URI,Rating\n2020-01-01,Alien,1979,https://boxd.it/a,2'],
     ['outra-coisa.csv', 'Username\nfulano'],
   ]))
-  assert.deepEqual(filmes, [{ nome: 'Alien', ano: 1979, nota: 2, quando: dia('2020-01-01') }])
+  assert.deepEqual(filmes, [{ nome: 'Alien', ano: 1979, nota: 2, quando: dia('2020-01-01'), vezes: [] }])
 })
 
 test('escolherFilme: com ano, o mesmo nome ou o primeiro; sem ano, só nome igual e ano perto', () => {
@@ -145,4 +145,23 @@ test('entradaQueroVer: entrada da lista com a data da watchlist', () => {
   assert.equal(entradaQueroVer({ adicionado: null }, midia, 999).adicionado, 999)
   assert.equal(entradaQueroVer({}, midia).chave, 'filme:1')
   assert.ok(MAX_QUERO_VER >= 1000)
+})
+
+test('revisto no diário: as vezes vão para o histórico (a partir de 2), sem contar duas vezes', async () => {
+  const { vezesQueViu, ultimaVez } = await import('@/utils/revisoes')
+  const midia = { chave: 'filme:348', tipo: 'filme', id: 348, titulo: 'Alien', ano: '1979' }
+  const vezes = [dia('2018-12-31'), dia('2021-05-02'), dia('2023-02-09')]
+  const item = itemImportado({ nome: 'Alien', nota: 4, quando: vezes[2], vezes }, midia, 9)
+  assert.deepEqual(item.reproducoesLetterboxd, vezes)
+  assert.equal(vezesQueViu(item), 3)
+  assert.equal(ultimaVez(item), vezes[2])
+  // uma vez só no diário: nada a mais (a data já está em ultimaAssistidaEm)
+  assert.equal(itemImportado({ nome: 'Alien', nota: 4, quando: vezes[2], vezes: [vezes[2]] }, midia, 9).reproducoesLetterboxd, undefined)
+  // já no histórico (marcado no app no mesmo dia da última do diário, outra hora): 3, não 4
+  const app = { chave: 'filme:348', visto: 'hoje', quando: vezes[2] + 7 * 3600000, notaUsuario: 5 }
+  const completo = completarExistente(app, { nota: 4, quando: vezes[2], vezes }, 9)
+  assert.equal(vezesQueViu(completo), 3)
+  assert.equal(completo.notaUsuario, 5)
+  // importar de novo o mesmo arquivo: nada a completar
+  assert.equal(completarExistente(completo, { nota: 4, quando: vezes[2], vezes }, 10), null)
 })

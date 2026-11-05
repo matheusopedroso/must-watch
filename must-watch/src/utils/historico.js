@@ -83,6 +83,7 @@ export function mesclarHistorico(local, remoto) {
       ...(item.substituidas || r.substituidas ? { substituidas: (Number(item.atualizadoEm || 0) > Number(r.atualizadoEm || 0) ? item.substituidas : r.substituidas) || [] } : {}),
       // as reproduções do Trakt: só a função grava; junta as duas (uma cópia antiga daqui não apaga as novas)
       ...(item.reproducoesTrakt || r.reproducoesTrakt ? { reproducoesTrakt: [...new Set([...(item.reproducoesTrakt || []), ...(r.reproducoesTrakt || [])])].sort((x, y) => x - y) } : {}),
+      ...(item.reproducoesLetterboxd || r.reproducoesLetterboxd ? { reproducoesLetterboxd: [...new Set([...(item.reproducoesLetterboxd || []), ...(r.reproducoesLetterboxd || [])])].sort((x, y) => x - y) } : {}),
       ultimaAssistidaEm: maior(item.ultimaAssistidaEm, r.ultimaAssistidaEm),
       atualizadoEm: maior(item.atualizadoEm, r.atualizadoEm),
     })

@@ -63,8 +63,10 @@ export const normalizarTitulo = (t) => semAcentoMinusculo(t)
 const chaveDoFilme = (linha) => `${normalizarTitulo(linha.Name)}|${String(linha.Year || '').trim()}`
 
 /*
- * Um filme por título + ano: { nome, ano, nota, quando }.
+ * Um filme por título + ano: { nome, ano, nota, quando, vezes }.
  *   quando: o dia mais recente em que assistiu (diary), senão o dia em que marcou como visto
+ *   vezes:  todos os dias do diário, sem repetir, do mais velho ao mais novo (as revisões:
+ *           utils/revisoes.js; só vão para o histórico a partir de 2)
  *   nota:   a de ratings (a atual); senão a do diário mais recente que tiver nota
  */
 export function filmesDoLetterboxd({ watched = [], ratings = [], diary = [] } = {}) {
@@ -72,7 +74,7 @@ export function filmesDoLetterboxd({ watched = [], ratings = [], diary = [] } = 
   const filme = (linha) => {
     const chave = chaveDoFilme(linha)
     if (!filmes.has(chave)) {
-      filmes.set(chave, { nome: String(linha.Name).trim(), ano: Number(linha.Year) || null, nota: null, quando: null, notaDoDiario: null, viuEm: null })
+      filmes.set(chave, { nome: String(linha.Name).trim(), ano: Number(linha.Year) || null, nota: null, quando: null, notaDoDiario: null, viuEm: null, dias: new Set() })
     }
     return filmes.get(chave)
   }
@@ -85,6 +87,7 @@ export function filmesDoLetterboxd({ watched = [], ratings = [], diary = [] } = 
   for (const linha of diary.filter(valida)) {
     const f = filme(linha)
     const dia = dataDoLetterboxd(linha['Watched Date']) || dataDoLetterboxd(linha.Date)
+    if (dia) f.dias.add(dia)
     if (dia && dia >= (f.viuEm || 0)) {
       f.viuEm = dia
       if (notaParaEstrelas(linha.Rating)) f.notaDoDiario = notaParaEstrelas(linha.Rating)
@@ -92,10 +95,11 @@ export function filmesDoLetterboxd({ watched = [], ratings = [], diary = [] } = 
   }
   for (const linha of ratings.filter(valida)) filme(linha).nota = notaParaEstrelas(linha.Rating)
 
-  return [...filmes.values()].map(({ notaDoDiario, viuEm, ...f }) => ({
+  return [...filmes.values()].map(({ notaDoDiario, viuEm, dias, ...f }) => ({
     ...f,
     nota: f.nota ?? notaDoDiario,
     quando: viuEm || f.quando,
+    vezes: [...dias].sort((a, b) => a - b),
   }))
 }
 
@@ -153,9 +157,13 @@ export function escolherFilme(comAno, semAno, nome, ano) {
  * O item do histórico de um filme novo — no mesmo formato do Trakt: "já tinha visto", com a
  * data em ultimaAssistidaEm (nunca a de hoje: subiria para o topo sem motivo).
  */
+const revistoNoDiario = (filme) => (filme?.vezes?.length >= 2 ? filme.vezes : null)
+
 export function itemImportado(filme, midia, agora = Date.now()) {
+  const vezes = revistoNoDiario(filme)
   return {
     ...entradaDe(midia),
+    ...(vezes && { reproducoesLetterboxd: vezes }),
     visto: 'antes',
     quando: null,
     notaUsuario: filme.nota,
@@ -168,16 +176,20 @@ export function itemImportado(filme, midia, agora = Date.now()) {
 
 /*
  * Filme que já está no histórico: só completa o que falta (a nota; a data de quem não tem
- * nenhuma). Nada a completar → null. A nota dada no app nunca é trocada.
+ * nenhuma; as vezes do diário, se ele foi revisto lá). Nada a completar → null. A nota dada no
+ * app nunca é trocada.
  */
 export function completarExistente(existente, filme, agora = Date.now()) {
   const nota = existente.notaUsuario == null && filme.nota ? filme.nota : null
   const data = !existente.ultimaAssistidaEm && !existente.quando && filme.quando ? filme.quando : null
-  if (!nota && !data) return null
+  const antes = existente.reproducoesLetterboxd || []
+  const vezes = revistoNoDiario(filme)?.some((d) => !antes.includes(d)) ? [...new Set([...antes, ...filme.vezes])].sort((a, b) => a - b) : null
+  if (!nota && !data && !vezes) return null
   return {
     ...existente,
     ...(nota && { notaUsuario: nota }),
     ...(data && { ultimaAssistidaEm: data }),
+    ...(vezes && { reproducoesLetterboxd: vezes }),
     atualizadoEm: agora,
   }
 }
