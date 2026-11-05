@@ -4,6 +4,8 @@
  * (utils/vizinhosEpisodio.js). O nome de cada um vem da lista da temporada (em cache: a mesma
  * da página da temporada); sem ela, só "T1 · E4". Um toque abre o episódio.
  *
+ * No PC, ← e → fazem o mesmo (EpisodioView, utils/atalhosEpisodio.js).
+ *
  * Maratonando: "Vi este · ir para o próximo" (quando `podeMarcar`: já saiu e não está marcado)
  * avisa a página, que marca este como visto e abre o próximo (EpisodioView, viESeguir).
  */
@@ -47,7 +49,11 @@ const itens = computed(() => [
 
 <template>
   <nav v-if="itens.length" class="navegacao-episodios d-grid gap-default" aria-label="Outros episódios">
-    <RouterLink v-for="v in itens" :key="v.lado" :to="v.rota" class="vizinho d-flex align-center gap-default p-default radius-default" :class="v.lado">
+    <RouterLink
+      v-for="v in itens" :key="v.lado" :to="v.rota"
+      :title="`${v.rotulo} episódio (${v.lado === 'anterior' ? '←' : '→'})`"
+      :aria-keyshortcuts="v.lado === 'anterior' ? 'ArrowLeft' : 'ArrowRight'"
+      class="vizinho d-flex align-center gap-default p-default radius-default" :class="v.lado">
       <IconeApp :nome="v.lado === 'anterior' ? 'seta-esquerda' : 'seta-direita'" class="vizinho-seta" />
       <span class="vizinho-textos d-grid">
         <small>{{ v.rotulo }} · T{{ v.temporada }} · E{{ v.episodio }}</small>

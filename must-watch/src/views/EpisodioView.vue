@@ -10,7 +10,7 @@ import { computed, defineAsyncComponent, ref, watchEffect } from 'vue'
 import { seoEpisodio } from '@/utils/seo'
 import { useRoute, useRouter } from 'vue-router'
 import { imagem, imagemFundo, SIZES_CENA, srcsetBanner, srcsetCena } from '@/services/tmdb/imagens'
-import { useMediaQuery } from '@vueuse/core'
+import { useEventListener, useMediaQuery } from '@vueuse/core'
 import { useSpoiler } from '@/composables/useSpoiler'
 import { useHistoricoStore } from '@/stores/historico'
 import { useAvaliacoesStore } from '@/stores/avaliacoes'
@@ -30,6 +30,8 @@ import {
 } from '@/utils/episodio'
 import { dataEnxuta } from '@/utils/midia'
 import { hojeIso } from '@/utils/anteriores'
+import { atalhoDoEpisodio } from '@/utils/atalhosEpisodio'
+import { vizinhosDoEpisodio } from '@/utils/vizinhosEpisodio'
 import { idDaPessoa } from '@/utils/pessoaLocal'
 import { voltarPara } from '@/utils/navegacao'
 import { dadosDoEpisodio, nomeDeArquivo } from '@/utils/cartaoCompartilhar'
@@ -160,10 +162,12 @@ async function reagir(id) {
   historico.reagirEpisodio(serieChave.value, temporada.value, numero.value, id, midiaSerie.value)
 }
 
-async function alternarVisto() {
-  if (!(await ui.exigirLogin('visto', () => alternarVisto()))) return
+// `avisar`: pelo atalho V o botão não está à vista (nem no foco): o aviso diz o que aconteceu
+async function alternarVisto({ avisar = false } = {}) {
+  if (!(await ui.exigirLogin('visto', () => alternarVisto({ avisar })))) return
   if (!chaveEpisodio.value || !episodio.value) return
   const marcado = historico.alternarEpisodio(serieChave.value, temporada.value, numero.value, midiaSerie.value)
+  if (avisar) ui.avisar(marcado ? 'Episódio marcado como visto ✓' : 'Episódio desmarcado')
   // marcou o 5 com o 1 ao 4 em aberto: pergunta se marca os anteriores também
   if (marcado) await oferecerAnteriores({ serieChave: serieChave.value, serieId: serieId.value, temporada: temporada.value, numero: numero.value, serie: midiaSerie.value, dadosSerie: serie.value })
 }
@@ -187,6 +191,25 @@ async function viESeguir(proximo) {
     })
   }
 }
+
+/*
+ * Atalhos no PC (utils/atalhosEpisodio.js): ← o anterior, → o próximo (atravessando a temporada,
+ * como os cartões do fim da página), V marca/desmarca como visto.
+ */
+const vizinhos = computed(() => vizinhosDoEpisodio({ temporada: temporada.value, episodio: numero.value, temporadas: serie.value?.seasons || [] }))
+useEventListener(document, 'keydown', (e) => {
+  if (!episodio.value) return
+  const acao = atalhoDoEpisodio(e, { haModal: Boolean(document.querySelector('[aria-modal="true"]')) })
+  if (acao === 'visto') {
+    e.preventDefault()
+    alternarVisto({ avisar: true })
+    return
+  }
+  const alvo = acao && vizinhos.value[acao]
+  if (!alvo) return
+  e.preventDefault()
+  router.push({ name: 'episodio', params: { serieId: serieId.value, temporada: alvo.temporada, episodio: alvo.episodio } })
+})
 
 /*
  * Chegou por "Marcar como visto" na notificação (?visto=1). O service worker não tem a sessão
@@ -305,7 +328,7 @@ const montarCartao = useJaAbriu(cartaoAberto)
 
             <!-- ações discretas: ícone redondo + rótulo (mesmo padrão do título e da temporada) -->
             <div class="hero-actions linha-acoes">
-              <AcaoIcone rotulo="Visto" :titulo="visto ? 'Desmarcar episódio como visto' : 'Marcar episódio como visto'" :ativa="visto" @click="alternarVisto">
+              <AcaoIcone rotulo="Visto" :titulo="visto ? 'Desmarcar episódio como visto (V)' : 'Marcar episódio como visto (V)'" :ativa="visto" aria-keyshortcuts="V" @click="alternarVisto()">
                 <IconeApp nome="visto-circulo" />
               </AcaoIcone>
               <AcaoIcone
