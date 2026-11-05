@@ -80,6 +80,9 @@ export function mesclarHistorico(local, remoto) {
       ...(corrigida ? { visto: corrigida.visto ?? item.visto ?? r.visto ?? null, dataCorrigidaEm: corrigida.dataCorrigidaEm } : {}),
       // as revisões ("Vi de novo"): as do lado mudado por último (uma desfeita não volta)
       ...(item.revisoes || r.revisoes ? { revisoes: (Number(item.atualizadoEm || 0) > Number(r.atualizadoEm || 0) ? item.revisoes : r.revisoes) || [] } : {}),
+      ...(item.substituidas || r.substituidas ? { substituidas: (Number(item.atualizadoEm || 0) > Number(r.atualizadoEm || 0) ? item.substituidas : r.substituidas) || [] } : {}),
+      // as reproduções do Trakt: só a função grava; junta as duas (uma cópia antiga daqui não apaga as novas)
+      ...(item.reproducoesTrakt || r.reproducoesTrakt ? { reproducoesTrakt: [...new Set([...(item.reproducoesTrakt || []), ...(r.reproducoesTrakt || [])])].sort((x, y) => x - y) } : {}),
       ultimaAssistidaEm: maior(item.ultimaAssistidaEm, r.ultimaAssistidaEm),
       atualizadoEm: maior(item.atualizadoEm, r.atualizadoEm),
     })

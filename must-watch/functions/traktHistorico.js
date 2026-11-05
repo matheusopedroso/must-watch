@@ -34,14 +34,23 @@ function timestampMs(valor) {
 
 const chaveEpisodio = (serieId, temporada, episodio) => `serie:${serieId}:s${temporada}e${episodio}`
 
+/* as reproduções de um filme: sem repetir, da mais velha para a mais nova (a gravada + as novas) */
+function juntarReproducoes(...listas) {
+  const todas = new Set()
+  for (const lista of listas) for (const ms of lista || []) if (Number(ms) > 0) todas.add(Number(ms))
+  return [...todas].sort((a, b) => a - b)
+}
+
 /*
  * Junta as reproduções do /sync/history no que o app guarda.
  *
  * Uma entrada do histórico é uma REPRODUÇÃO, não um título: quem viu o mesmo filme três
- * vezes tem três entradas. Por isso tudo aqui é `Math.max` — vale a mais recente.
+ * vezes tem três entradas. Por isso tudo aqui é `Math.max` — vale a mais recente. Do filme,
+ * guardamos também TODAS as reproduções (`reproducoes`, da mais velha para a mais nova): o app
+ * mostra "Visto 3 vezes" e a retrospectiva conta cada uma (src/utils/revisoes.js).
  *
  * → {
- *     filmes:    Map<tmdbId, { titulo, ano, imdb, quando }>,
+ *     filmes:    Map<tmdbId, { titulo, ano, imdb, quando, reproducoes: [ms] }>,
  *     series:    Map<serieId, { titulo, ano, imdb, quando }>,
  *     episodios: Map<chave, quando>,
  *     maisRecente: ms da reprodução mais nova (para a próxima sincronização)
@@ -62,12 +71,14 @@ function agruparHistorico(entradas) {
       const id = Number(entrada?.movie?.ids?.tmdb || 0)
       if (!id) continue
       const antes = filmes.get(id)
-      if (antes && antes.quando >= quando) continue
+      const reproducoes = juntarReproducoes(antes?.reproducoes, [quando])
+      if (antes && antes.quando >= quando) { antes.reproducoes = reproducoes; continue }
       filmes.set(id, {
         titulo: entrada?.movie?.title || `Filme ${id}`,
         ano: Number(entrada?.movie?.year || 0) || null,
         imdb: entrada?.movie?.ids?.imdb || null,
         quando,
+        reproducoes,
       })
       continue
     }
@@ -248,7 +259,8 @@ function aplicarTerminados(agrupado, terminados) {
     if (t.tipo === 'filme') {
       const antes = agrupado.filmes.get(t.id)
       if (antes && antes.quando >= t.quando) continue
-      agrupado.filmes.set(t.id, dados)
+      // terminado no meio não é uma reprodução registrada: as do histórico ficam
+      agrupado.filmes.set(t.id, { ...dados, reproducoes: antes?.reproducoes || [] })
       aplicados += 1
       continue
     }
@@ -303,6 +315,7 @@ module.exports = {
   VERSAO,
   assinaturaProgresso,
   agruparHistorico,
+  juntarReproducoes,
   agruparProgresso,
   aplicarTerminados,
   QUASE_FIM,

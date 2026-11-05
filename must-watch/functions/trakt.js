@@ -13,6 +13,7 @@ const { USER_AGENT, adminRequired, authRequired, acessoRequired } = require('./c
 const {
   VERSAO: VERSAO_TRAKT,
   agruparHistorico,
+  juntarReproducoes,
   agruparProgresso,
   assinaturaProgresso,
   aplicarTerminados,
@@ -354,12 +355,20 @@ async function lerExistentes(colecao, ids, completo) {
  * É o que o site do Trakt mostra em History, e é a ordem que a pessoa reconhece como certa.
  * O porquê de não ser mais o /sync/watched está em functions/traktHistorico.js.
  */
-async function sincronizarHistorico(uid, { forcar = false, chaveTmdb = '' } = {}) {
+/*
+ * VERSAO_HISTORICO: sobe quando a leitura passa a guardar algo novo do que já foi visto (2: todas
+ * as reproduções de cada filme, nov/2026). Quem está numa versão anterior relê o histórico inteiro
+ * uma vez, na próxima sincronização — só os filmes vistos mais de uma vez ganham gravação.
+ */
+const VERSAO_HISTORICO = 2
+
+async function sincronizarHistorico(uid, { forcar: forcarPedido = false, chaveTmdb = '' } = {}) {
   const vazio = { filmesImportados: 0, seriesImportadas: 0, episodiosImportados: 0 }
   const atividade = await atividadeTrakt(uid)
   if (atividade === null) return { conectado: false, ...vazio }
 
   const integracao = await obterIntegracao(uid)
+  const forcar = forcarPedido || Number(integracao?.versaoHistorico || 1) < VERSAO_HISTORICO
   if (!forcar && integracao?.ultimaAtividade && integracao.ultimaAtividade === atividade) {
     const ultimaSincronizacao = Date.now()
     await integracaoRef(uid).set({ ultimaSincronizacao }, { merge: true })
@@ -444,9 +453,15 @@ async function sincronizarHistorico(uid, { forcar = false, chaveTmdb = '' } = {}
       if (quando <= Number(existente.atualizadoEm || 0)) return false
       existente = null // assistiu de novo depois de tirar: recria o item completo
     }
+    // filme: todas as reproduções (as já gravadas + as desta busca, que pode ser só das novas)
+    const reproducoes = tipo === 'filme' ? juntarReproducoes(existente?.reproducoesTrakt, dados.reproducoes) : null
     if (existente) {
-      if (Number(existente.ultimaAssistidaEm || 0) === quando) return false
-      escritas.push({ ref: historicoRef.doc(docId), data: { ultimaAssistidaEm: quando, atualizadoEm: agora } })
+      const novasReproducoes = reproducoes && reproducoes.length !== (existente.reproducoesTrakt || []).length
+      if (Number(existente.ultimaAssistidaEm || 0) === quando && !novasReproducoes) return false
+      escritas.push({
+        ref: historicoRef.doc(docId),
+        data: { ultimaAssistidaEm: quando, ...(novasReproducoes ? { reproducoesTrakt: reproducoes } : {}), atualizadoEm: agora },
+      })
       return false
     }
     escritas.push({
@@ -467,6 +482,7 @@ async function sincronizarHistorico(uid, { forcar = false, chaveTmdb = '' } = {}
         origem: 'trakt',
         // nunca Date.now() aqui: item sem data de verdade subia para o topo da lista
         ultimaAssistidaEm: quando,
+        ...(reproducoes?.length ? { reproducoesTrakt: reproducoes } : {}),
         adicionado: quando,
         atualizadoEm: agora,
       },
@@ -528,6 +544,7 @@ async function sincronizarHistorico(uid, { forcar = false, chaveTmdb = '' } = {}
     ultimaSincronizacao,
     ultimaAtividade: atividade,
     ultimaReproducao,
+    versaoHistorico: VERSAO_HISTORICO,
     ...(progresso !== null ? { assinaturaPlayback: assinatura } : {}),
     atualizadoEm: ultimaSincronizacao,
   }, { merge: true })

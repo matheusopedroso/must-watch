@@ -48,3 +48,30 @@ test('retrospectiva: cada vez no período conta, o filme entra uma vez', async (
   assert.deepEqual(junho.filmes.map((f) => f.chave), ['filme:1'])
   assert.equal(junho.revisoes, 1)
 })
+
+test('Trakt: as reproduções contam, sem repetir a vez que o app mandou para lá', async () => {
+  const H = 3600000
+  // importado do Trakt, visto 3 vezes
+  const trakt = { visto: 'antes', quando: null, ultimaAssistidaEm: 900 * H, reproducoesTrakt: [100 * H, 500 * H, 900 * H] }
+  assert.equal(vezesQueViu(trakt), 3)
+  assert.equal(ultimaVez(trakt), 900 * H)
+  assert.deepEqual(sessoesDoItem(trakt), [100 * H, 500 * H, 900 * H])
+  // marcado no app e mandado ao Trakt (segundos depois): uma vez só
+  const app = { visto: 'hoje', quando: 100 * H, reproducoesTrakt: [100 * H + 8000] }
+  assert.equal(vezesQueViu(app), 1)
+  // "Vi de novo" no app enquanto o Trakt ainda não sincronizou: soma na hora
+  assert.equal(vezesQueViu(comRevisao(trakt, 1000 * H)), 4)
+  // e depois que o Trakt recebe: continua 4
+  assert.equal(vezesQueViu({ ...comRevisao(trakt, 1000 * H), reproducoesTrakt: [...trakt.reproducoesTrakt, 1000 * H + 8000] }), 4)
+  // o dia corrigido no lápis: a reprodução antiga do Trakt não volta como vez a mais
+  const corrigido = trocarUltimaVez({ visto: 'hoje', quando: 900 * H, reproducoesTrakt: [900 * H] }, 870 * H)
+  assert.equal(vezesQueViu(corrigido), 1)
+  assert.equal(ultimaVez(corrigido), 870 * H)
+})
+
+test('dia corrigido de um filme do Trakt: a data antiga some de vez', () => {
+  const H = 3600000
+  const item = trocarUltimaVez({ visto: 'antes', quando: null, ultimaAssistidaEm: 900 * H, reproducoesTrakt: [900 * H] }, 870 * H)
+  assert.equal(ultimaVez(item), 870 * H)
+  assert.equal(vezesQueViu(item), 1)
+})

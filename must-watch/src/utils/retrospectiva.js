@@ -11,7 +11,7 @@
  *     o filme entra uma vez só; `revisoes` diz quantas foram revisões.
  */
 import { generoFavoritoDe } from '@/utils/historico'
-import { sessoesDoItem } from '@/utils/revisoes'
+import { datasDoItem, ultimaVez } from '@/utils/revisoes'
 import { chaveDoDia, formatarData, semPonto } from '@/utils/datas'
 
 export const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
@@ -22,7 +22,7 @@ export const MINUTOS_POR_FILME = 110
 export const MINUTOS_POR_EPISODIO = 42
 
 /* quando foi assistido de verdade (ms, a vez mais recente), ou null */
-export const dataAssistido = (item) => Math.max(Number(item?.ultimaAssistidaEm || 0), Number(item?.quando || 0), ...sessoesDoItem(item)) || null
+export const dataAssistido = (item) => ultimaVez(item)
 const quandoEpisodio = (valor) => Number(valor?.quando || valor || 0) || null
 const serieDoEpisodio = (chave) => String(chave).split(':s')[0]
 
@@ -93,7 +93,7 @@ export function resumoDoPeriodo({ itens = [], episodios = {} } = {}, { inicio, f
   const vezesNoPeriodo = new Map()
   for (const i of itens || []) {
     if (i?.tipo !== 'filme') continue
-    const vezes = [...new Set([...sessoesDoItem(i), Number(i.ultimaAssistidaEm || 0)])].filter((d) => d && dentro(d))
+    const vezes = datasDoItem(i).filter((d) => dentro(d))
     if (vezes.length) vezesNoPeriodo.set(i.chave, vezes)
   }
   const ultimaNoPeriodo = (i) => Math.max(...vezesNoPeriodo.get(i.chave))

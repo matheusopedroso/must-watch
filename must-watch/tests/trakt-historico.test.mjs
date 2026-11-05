@@ -110,3 +110,17 @@ test('incremental: a próxima busca começa um segundo antes da última reprodu�
   assert.equal(inicioDaBusca(0), null, 'sem marca é carga completa')
   assert.equal(inicioDaBusca(undefined), null)
 })
+
+test('filme visto mais de uma vez: guarda todas as reproduções, sem repetir', () => {
+  const filme = (watched_at) => ({ type: 'movie', watched_at, movie: { title: 'Interestelar', year: 2014, ids: { tmdb: 157336 } } })
+  const { filmes } = agruparHistorico([filme('2026-03-01T22:00:00.000Z'), filme('2024-07-04T01:00:00.000Z'), filme('2026-03-01T22:00:00.000Z'), filme('2025-01-10T20:00:00.000Z')])
+  const f = filmes.get(157336)
+  assert.equal(f.quando, Date.parse('2026-03-01T22:00:00.000Z'))
+  assert.deepEqual(f.reproducoes, ['2024-07-04T01:00:00.000Z', '2025-01-10T20:00:00.000Z', '2026-03-01T22:00:00.000Z'].map(Date.parse))
+})
+
+test('juntar reproduções: as gravadas + as da busca nova', () => {
+  const { juntarReproducoes } = require('../functions/traktHistorico.js')
+  assert.deepEqual(juntarReproducoes([5, 1], [9, 5], null), [1, 5, 9])
+  assert.deepEqual(juntarReproducoes(undefined, []), [])
+})
