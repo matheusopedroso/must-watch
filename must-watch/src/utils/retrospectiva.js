@@ -6,9 +6,12 @@
  * O que conta como "assistido no período":
  *   - título com data de quando foi assistido (pelo app ou pelo Trakt). O "já tinha visto" sem
  *     data não entra: não dá para saber quando foi;
- *   - episódio marcado no período (a série entra pelos episódios, mesmo sem data própria).
+ *   - episódio marcado no período (a série entra pelos episódios, mesmo sem data própria);
+ *   - filme visto de novo (utils/revisoes.js): cada vez no período conta (horas, dias, meses) e
+ *     o filme entra uma vez só; `revisoes` diz quantas foram revisões.
  */
 import { generoFavoritoDe } from '@/utils/historico'
+import { sessoesDoItem } from '@/utils/revisoes'
 import { chaveDoDia, formatarData, semPonto } from '@/utils/datas'
 
 export const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
@@ -18,8 +21,8 @@ export const DIAS_DA_SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta
 export const MINUTOS_POR_FILME = 110
 export const MINUTOS_POR_EPISODIO = 42
 
-/* quando foi assistido de verdade (ms), ou null */
-export const dataAssistido = (item) => Math.max(Number(item?.ultimaAssistidaEm || 0), Number(item?.quando || 0)) || null
+/* quando foi assistido de verdade (ms, a vez mais recente), ou null */
+export const dataAssistido = (item) => Math.max(Number(item?.ultimaAssistidaEm || 0), Number(item?.quando || 0), ...sessoesDoItem(item)) || null
 const quandoEpisodio = (valor) => Number(valor?.quando || valor || 0) || null
 const serieDoEpisodio = (chave) => String(chave).split(':s')[0]
 
@@ -79,19 +82,29 @@ function maisFrequente(valores) {
 
 /*
  * { itens, episodios } do histórico + { inicio, fim } →
- * { filmes, series, episodios, titulos, chaves, horas, genero, favorito, notaMedia, sequencia, mes, diaDaSemana }
+ * { filmes, series, episodios, revisoes, titulos, chaves, horas, genero, favorito, notaMedia, sequencia, mes, diaDaSemana }
  *   filmes / series: [{ ...item, episodiosNoPeriodo }] do mais visto (séries) / mais recente (filmes)
  */
 export function resumoDoPeriodo({ itens = [], episodios = {} } = {}, { inicio, fim }) {
   const dentro = (d) => d !== null && d >= inicio && d <= fim
   const porChave = new Map((itens || []).filter((i) => i?.chave).map((i) => [i.chave, i]))
 
+  // filmes: as vezes de cada um que caem no período (visto de novo conta cada vez)
+  const vezesNoPeriodo = new Map()
+  for (const i of itens || []) {
+    if (i?.tipo !== 'filme') continue
+    const vezes = [...new Set([...sessoesDoItem(i), Number(i.ultimaAssistidaEm || 0)])].filter((d) => d && dentro(d))
+    if (vezes.length) vezesNoPeriodo.set(i.chave, vezes)
+  }
+  const ultimaNoPeriodo = (i) => Math.max(...vezesNoPeriodo.get(i.chave))
   const filmes = (itens || [])
-    .filter((i) => i?.tipo === 'filme' && dentro(dataAssistido(i)))
-    .sort((a, b) => dataAssistido(b) - dataAssistido(a))
+    .filter((i) => vezesNoPeriodo.has(i?.chave))
+    .sort((a, b) => ultimaNoPeriodo(b) - ultimaNoPeriodo(a))
+  const sessoesDeFilme = [...vezesNoPeriodo.values()].reduce((n, v) => n + v.length, 0)
+  const revisoes = (itens || []).reduce((n, i) => n + (vezesNoPeriodo.has(i?.chave) ? (i.revisoes || []).filter((d) => dentro(Number(d))).length : 0), 0)
 
   const episodiosPorSerie = new Map()
-  const datas = filmes.map(dataAssistido)
+  const datas = [...vezesNoPeriodo.values()].flat()
   let totalEpisodios = 0
   for (const [chave, valor] of Object.entries(episodios || {})) {
     const d = quandoEpisodio(valor)
@@ -122,9 +135,10 @@ export function resumoDoPeriodo({ itens = [], episodios = {} } = {}, { inicio, f
     filmes,
     series,
     episodios: totalEpisodios,
+    revisoes,
     titulos: titulos.length,
     chaves: titulos.map((t) => t.chave),
-    horas: Math.round((filmes.length * MINUTOS_POR_FILME + totalEpisodios * MINUTOS_POR_EPISODIO) / 60),
+    horas: Math.round((sessoesDeFilme * MINUTOS_POR_FILME + totalEpisodios * MINUTOS_POR_EPISODIO) / 60),
     genero: generoFavoritoDe(titulos.filter((t) => t.genero)),
     favorito,
     notaMedia: avaliados.length ? Math.round((avaliados.reduce((s, t) => s + Number(t.notaUsuario), 0) / avaliados.length) * 10) / 10 : null,

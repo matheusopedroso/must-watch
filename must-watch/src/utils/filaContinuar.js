@@ -21,10 +21,12 @@
 /*
  * A data que vale para um item do histórico. Maior entre o Trakt (`ultimaAssistidaEm`) e o
  * app (`quando`): com "||", um título marcado hoje pelo app ficava com a data antiga do Trakt.
+ * Um filme visto de novo (`revisoes`, utils/revisoes.js) vale pela vez mais recente.
  */
 export function carimboDeItem(item) {
+  const revisoes = Array.isArray(item?.revisoes) ? item.revisoes.map(Number).filter((n) => n > 0) : []
   return (
-    Math.max(Number(item?.ultimaAssistidaEm || 0), Number(item?.quando || 0))
+    Math.max(Number(item?.ultimaAssistidaEm || 0), Number(item?.quando || 0), ...revisoes)
     || Number(item?.adicionado || 0)
     || Number(item?.atualizadoEm || 0)
   )

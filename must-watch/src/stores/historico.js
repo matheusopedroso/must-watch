@@ -13,6 +13,7 @@ import {
   numerosDosEpisodios, sequenciaDeDias,
 } from '@/utils/historico'
 import { reacaoValida } from '@/utils/reacoes'
+import { comRevisao, semRevisao, trocarUltimaVez } from '@/utils/revisoes'
 import { definirFilmeTrakt, definirEpisodioTrakt, definirEpisodiosTrakt } from '@/services/trakt'
 import { criarSincroniaHistorico } from '@/stores/sincroniaHistorico'
 import { useListasStore } from '@/stores/listas'
@@ -186,10 +187,32 @@ export const useHistoricoStore = defineStore('historico', () => {
     const item = porChave.value.get(chave)
     if (!item || !(Number(quando) > 0)) return false
     const agora = Date.now()
-    const novo = { ...item, visto: 'hoje', quando: Number(quando), dataCorrigidaEm: agora, atualizadoEm: agora }
-    itens.value = itens.value.map((i) => (i.chave === chave ? novo : i)).sort((a, b) => carimboHistorico(b) - carimboHistorico(a))
-    void sinc.salvarItem(novo)
+    trocarItem({ ...trocarUltimaVez(item, quando), dataCorrigidaEm: agora, atualizadoEm: agora })
     return true
+  }
+
+  function trocarItem(novo) {
+    itens.value = itens.value.map((i) => (i.chave === novo.chave ? novo : i)).sort((a, b) => carimboHistorico(b) - carimboHistorico(a))
+    void sinc.salvarItem(novo)
+  }
+
+  /*
+   * "Vi de novo" (filme): mais uma vez, com a data de agora (utils/revisoes.js) → a função que
+   * desfaz. O Trakt recebe a vez nova só depois do tempo do Desfazer: lá, desfazer apagaria todas.
+   */
+  const traktPendente = new Map()
+  function viDeNovo(chave) {
+    const item = porChave.value.get(chave)
+    if (!item) return null
+    const agora = Date.now()
+    trocarItem(comRevisao(item, agora))
+    if (item.tipo === 'filme') traktPendente.set(chave, setTimeout(() => { traktPendente.delete(chave); void definirFilmeTrakt(Number(item.id), true).catch(() => {}) }, 8000))
+    return () => {
+      clearTimeout(traktPendente.get(chave))
+      traktPendente.delete(chave)
+      const atual = porChave.value.get(chave)
+      if (atual) trocarItem(semRevisao(atual, agora))
+    }
   }
 
   function desmarcarEpisodio(serieChave, temporada, episodio) {
@@ -275,6 +298,7 @@ export const useHistoricoStore = defineStore('historico', () => {
     desmarcarEpisodio,
     definirDataEpisodio,
     definirDataTitulo,
+    viDeNovo,
     alternarEpisodio,
     alternarTemporada,
     completarPoster,

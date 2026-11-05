@@ -22,6 +22,7 @@ import { useCompartilhar } from '@/composables/useCompartilhar'
 import { mostrarTitulo, ocultarTitulo } from '@/utils/naoMostrar'
 import { atingiuLimite, limiteDe, nomeDoPlano } from '@/utils/planos'
 import { linksExternos, opcoesMaisAcoes } from '@/utils/titulo'
+import { ultimaVez, vezesQueViu } from '@/utils/revisoes'
 
 export function useAcoesTitulo(midia, { podeGerarImagem = computed(() => false), abrirImagem = () => {}, maratona = computed(() => null), abrirMaratona = () => {} } = {}) {
   const ui = useUiStore()
@@ -44,7 +45,13 @@ export function useAcoesTitulo(midia, { podeGerarImagem = computed(() => false),
   const itemVisto = computed(() => (chave() ? historico.itens.find((i) => i.chave === chave()) : null))
   const notaPessoal = computed(() => itemVisto.value?.notaUsuario ?? null)
   // "Visto em…" (components/DataVisto.vue): o dia marcado (ou o do Trakt); tocar troca o dia
-  const quandoVisto = computed(() => itemVisto.value?.quando ?? itemVisto.value?.ultimaAssistidaEm ?? null)
+  const quandoVisto = computed(() => ultimaVez(itemVisto.value))
+  const vezesVisto = computed(() => vezesQueViu(itemVisto.value))
+  // "Vi de novo" (⋮ Mais): mais uma vez hoje, com Desfazer
+  function viDeNovo() {
+    const desfazer = historico.viDeNovo(chave())
+    if (desfazer) ui.avisar(`Visto de novo · ${vezesVisto.value}ª vez ✓`, { desfazer })
+  }
   function mudarDataVisto(quando) {
     if (historico.definirDataTitulo(chave(), quando)) ui.avisar('Data atualizada ✓')
   }
@@ -115,6 +122,7 @@ export function useAcoesTitulo(midia, { podeGerarImagem = computed(() => false),
     escondido: escondido.value,
     ehAdmin: Boolean(conta.usuario?.admin),
     maratona: maratona.value,
+    visto: visto.value,
   }))
   // alguma opção ligada (ex.: série pausada): o botão "Mais" fica marcado, como as outras ações ligadas
   const maisAtivo = computed(() => maisAcoes.value.some((o) => o.ativa))
@@ -126,6 +134,7 @@ export function useAcoesTitulo(midia, { podeGerarImagem = computed(() => false),
     legenda: () => { editandoLegenda.value = true },
     pausar: alternarPausa,
     retomar: alternarPausa,
+    'vi-de-novo': viDeNovo,
     esconder: alternarEscondido,
     mostrar: alternarEscondido,
   }
@@ -146,7 +155,7 @@ export function useAcoesTitulo(midia, { podeGerarImagem = computed(() => false),
 
   return {
     naLista,
-    visto, notaPessoal, avaliacaoAtual, marcandoComo, clicarAssistido, confirmarNota, quandoVisto, mudarDataVisto,
+    visto, notaPessoal, avaliacaoAtual, marcandoComo, clicarAssistido, confirmarNota, quandoVisto, vezesVisto, mudarDataVisto,
     pausada,
     vendoMaisAcoes, maisAcoes, maisAtivo, escolherMaisAcao, editandoPluto, versaoPluto, editandoLegenda,
     compartilhar,

@@ -213,7 +213,7 @@ const temporadasAcompanhaveis = computed(() => temporadasParaAcompanhar(midia.va
  */
 const {
   naLista,
-  visto, notaPessoal, avaliacaoAtual, marcandoComo, clicarAssistido, confirmarNota, quandoVisto, mudarDataVisto,
+  visto, notaPessoal, avaliacaoAtual, marcandoComo, clicarAssistido, confirmarNota, quandoVisto, vezesVisto, mudarDataVisto,
   pausada,
   vendoMaisAcoes, maisAcoes, maisAtivo, escolherMaisAcao, editandoPluto, versaoPluto, editandoLegenda,
   compartilhar,
@@ -367,7 +367,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
               </AcaoIcone>
             </div>
             <!-- filme visto: quando (um toque muda o dia) -->
-            <DataVisto v-if="midia.tipo === 'filme' && visto" class="m-t-sx" :quando="quandoVisto" :antes="visto === 'antes'" @mudar="mudarDataVisto" />
+            <DataVisto v-if="midia.tipo === 'filme' && visto" class="m-t-sx" :quando="quandoVisto" :vezes="vezesVisto" :antes="visto === 'antes'" @mudar="mudarDataVisto" />
 
             <!-- a sinopse: três linhas e "Mostrar mais" -->
             <SinopseBanner :texto="midia.sinopse || ''" :idioma="midia.sinopseIdioma || ''" :lingua="midia.sinopseLingua || null" />

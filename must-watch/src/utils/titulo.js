@@ -46,7 +46,7 @@ export function linksExternos(m) {
  * acendem o próprio botão "Mais", como as outras ações ligadas.
  *   estado: { midia, podeGerarImagem, pausada, escondido, ehAdmin }
  */
-export function opcoesMaisAcoes({ midia: m, podeGerarImagem = false, pausada = false, escondido = false, ehAdmin = false, maratona = null } = {}) {
+export function opcoesMaisAcoes({ midia: m, podeGerarImagem = false, pausada = false, escondido = false, ehAdmin = false, maratona = null, visto = null } = {}) {
   if (!m) return []
   const serie = m.tipo === 'serie'
   return [
@@ -67,6 +67,8 @@ export function opcoesMaisAcoes({ midia: m, podeGerarImagem = false, pausada = f
     serie && (pausada
       ? { id: 'retomar', icone: 'pausar', ativa: true, rotulo: 'Série pausada', descricao: 'Tocar retoma: volta para o Continuar Assistindo e "Suas estreias"' }
       : { id: 'pausar', icone: 'pausar', rotulo: 'Pausar série', descricao: 'Sai do Continuar Assistindo e de "Suas estreias" até você retomar' }),
+    // filme já visto: mais uma vez (utils/revisoes.js) — o Assistido, tocado de novo, tira
+    m.tipo === 'filme' && visto && { id: 'vi-de-novo', icone: 'visto-circulo', rotulo: 'Vi de novo', descricao: 'Conta mais uma vez, com a data de hoje' },
     m.imdb && { id: 'imdb', icone: 'externo', rotulo: 'Ver no IMDb', descricao: 'Notas, elenco completo e curiosidades' },
     m.imdb && { id: 'guia', icone: 'externo', rotulo: 'Guia de pais (IMDb)', descricao: 'Violência, linguagem e outros conteúdos, em detalhe' },
     m.tipo === 'filme' && { id: 'letterboxd', icone: 'externo', rotulo: 'Avaliar no Letterboxd', descricao: 'Abrir o filme no Letterboxd' },

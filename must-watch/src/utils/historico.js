@@ -3,7 +3,7 @@
  * episódios, juntar o que está no aparelho com o que veio do banco, o que precisa subir e as
  * estatísticas. Nada aqui grava nem consulta. Testes em tests/historico.test.mjs.
  *
- * Item:      entrada da mídia (utils/midia.js entradaDe) + { visto, quando, notaUsuario, origem, atualizadoEm, dataCorrigidaEm? }
+ * Item:      entrada da mídia (utils/midia.js entradaDe) + { visto, quando, notaUsuario, origem, atualizadoEm, dataCorrigidaEm?, revisoes? }
  *              visto: 'hoje' (assistiu pelo app) | 'antes' (já tinha visto)
  * Episódios: { 'serie:1399:s1e3': quando }
  *
@@ -78,6 +78,8 @@ export function mesclarHistorico(local, remoto) {
       fundo: r.fundo || item.fundo || null,
       quando: corrigida ? corrigida.quando ?? null : maior(item.quando, r.quando),
       ...(corrigida ? { visto: corrigida.visto ?? item.visto ?? r.visto ?? null, dataCorrigidaEm: corrigida.dataCorrigidaEm } : {}),
+      // as revisões ("Vi de novo"): as do lado mudado por último (uma desfeita não volta)
+      ...(item.revisoes || r.revisoes ? { revisoes: (Number(item.atualizadoEm || 0) > Number(r.atualizadoEm || 0) ? item.revisoes : r.revisoes) || [] } : {}),
       ultimaAssistidaEm: maior(item.ultimaAssistidaEm, r.ultimaAssistidaEm),
       atualizadoEm: maior(item.atualizadoEm, r.atualizadoEm),
     })

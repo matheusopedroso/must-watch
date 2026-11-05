@@ -14,10 +14,11 @@ import { chaveDoDia } from '@/utils/datas'
 const props = defineProps({
   quando: { type: [Number, String, Boolean], default: null }, // o instante gravado
   antes: { type: Boolean, default: false }, // viu antes de usar o app (sem data)
+  vezes: { type: Number, default: 1 }, // filme visto de novo: "Visto 3 vezes · última em…"
 })
 const emit = defineEmits(['mudar'])
 
-const rotulo = computed(() => rotuloDoVisto(props.quando) || (props.antes ? 'Visto antes do app' : ''))
+const rotulo = computed(() => rotuloDoVisto(props.quando, Date.now(), props.vezes) || (props.antes ? 'Visto antes do app' : ''))
 const dia = computed(() => diaDoVisto(props.quando))
 
 function escolher(iso) {

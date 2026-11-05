@@ -11,6 +11,7 @@
  */
 import { escreverCsv } from './csv.js'
 import { dadosDaReacao } from './reacoes.js'
+import { vezesQueViu } from './revisoes.js'
 
 const SITE = 'https://mustwatch.com.br'
 const TIPO = { filme: 'Filme', serie: 'Série' }
@@ -42,13 +43,13 @@ function nomesDasChaves({ historico = [], queroVer = [], listas = [], acompanham
 }
 
 function csvHistorico(historico) {
-  const linhas = [['Tipo', 'Título', 'Ano', 'TMDB', 'IMDb', 'Quando viu', 'Data', 'Sua nota (estrelas)', 'Link']]
+  const linhas = [['Tipo', 'Título', 'Ano', 'TMDB', 'IMDb', 'Quando viu', 'Data', 'Vezes', 'Revisões', 'Sua nota (estrelas)', 'Link']]
   for (const i of historico) {
     const { tipo, id } = separarChave(i.chave)
     linhas.push([
       TIPO[tipo] || tipo, i.titulo, i.ano ?? '', id, i.imdb || '',
       i.visto === 'hoje' ? 'Na data' : i.visto === 'antes' ? 'Antes de usar o app' : '',
-      dataIso(i.quando), i.notaUsuario ?? '', linkDo(tipo, id),
+      dataIso(i.quando), vezesQueViu(i), (i.revisoes || []).map(dataIso).filter(Boolean).join('; '), i.notaUsuario ?? '', linkDo(tipo, id),
     ])
   }
   return escreverCsv(linhas)
@@ -127,7 +128,7 @@ function csvLetterboxd(historico, avaliacoes) {
 
 const LEIAME = (agora) => `Seus dados do Must Watch — ${dataIso(agora)}
 
-historico.csv     filmes e séries que você viu (com a sua nota em estrelas)
+historico.csv     filmes e séries que você viu (com a sua nota e as vezes que viu de novo)
 episodios.csv     episódios vistos, com a data e a reação
 avaliacoes.csv    suas avaliações: nota, nota da dublagem, tags e texto
 listas.csv        o Quero ver e as suas listas, na ordem de cada uma

@@ -3,6 +3,7 @@
  * guarda o instante de cada marcação; aqui, o texto e a troca da data.
  *
  *   rotuloDoVisto(quando)        → "Visto hoje" | "Visto ontem" | "Visto em 12 mar. 2025" | ''
+ *   rotuloDoVisto(quando, agora, 3) → "Visto 3 vezes · última em 12 mar. 2025" (filme visto de novo)
  *   diaDoVisto(quando)           → "2025-03-12" (o valor do <input type="date">) | ''
  *   quandoDoDia("2025-03-12")    → o instante a gravar: meio-dia daquele dia (longe da virada do
  *                                  fuso); hoje → agora; dia no futuro ou inválido → null
@@ -17,12 +18,13 @@ const valido = (quando) => Number(quando) > DIA_MS // marcações antigas sem da
 
 export const diaDoVisto = (quando) => (valido(quando) ? chaveDoDia(Number(quando)) : '')
 
-export function rotuloDoVisto(quando, agora = Date.now()) {
+export function rotuloDoVisto(quando, agora = Date.now(), vezes = 1) {
   const dia = diaDoVisto(quando)
   if (!dia) return ''
-  if (dia === chaveDoDia(agora)) return 'Visto hoje'
-  if (dia === chaveDoDia(new Date(agora).setDate(new Date(agora).getDate() - 1))) return 'Visto ontem'
-  return `Visto em ${dataEnxuta(dia)}`
+  const quandoFoi = dia === chaveDoDia(agora) ? 'hoje'
+    : dia === chaveDoDia(new Date(agora).setDate(new Date(agora).getDate() - 1)) ? 'ontem'
+      : `em ${dataEnxuta(dia)}`
+  return vezes > 1 ? `Visto ${vezes} vezes · última ${quandoFoi}` : `Visto ${quandoFoi}`
 }
 
 export function quandoDoDia(iso, agora = Date.now()) {

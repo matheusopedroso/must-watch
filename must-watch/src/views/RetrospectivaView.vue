@@ -49,10 +49,11 @@ const ehAno = computed(() => periodo.value.id !== 'mes')
 const series = computed(() => faixaDeSeries(resumo.value.series))
 const filmes = computed(() => faixaDeFilmes(resumo.value.filmes))
 
-/* "12 filmes e 22 séries, com 310 episódios" */
+/* "12 filmes (2 revisões) e 22 séries, com 310 episódios" */
 const frase = computed(() => {
   const r = resumo.value
-  const partes = [r.filmes.length && contar(r.filmes.length, 'filme', 'filmes'), r.series.length && contar(r.series.length, 'série', 'séries')].filter(Boolean)
+  const revistos = r.revisoes ? ` (${contar(r.revisoes, 'revisão', 'revisões')})` : ''
+  const partes = [r.filmes.length && `${contar(r.filmes.length, 'filme', 'filmes')}${revistos}`, r.series.length && contar(r.series.length, 'série', 'séries')].filter(Boolean)
   const episodios = r.episodios ? `, com ${contar(r.episodios, 'episódio', 'episódios')}` : ''
   return `${partes.join(' e ')}${episodios}.`
 })
