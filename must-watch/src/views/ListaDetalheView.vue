@@ -222,6 +222,30 @@ function escolherBanner(cena) {
 }
 const temPoster = computed(() => !ehQueroVer.value && itens.value.some((i) => i.poster))
 
+/*
+ * "Vamos ver juntos?" (só no Quero ver): cria o link com os títulos dele e os seus streamings e
+ * abre a página do link, onde você o manda (views/JuntosView.vue; regras: utils/juntos.js)
+ */
+const podeChamar = computed(() => ehQueroVer.value && conta.acesso && itens.value.filter((i) => i.poster).length >= 2)
+const chamando = ref(false)
+async function chamarJuntos() {
+  if (chamando.value) return
+  chamando.value = true
+  try {
+    const [{ criarJuntos }, { montarOpcoes }] = await Promise.all([import('@/repositorios/juntos'), import('@/utils/juntos')])
+    const id = await criarJuntos({
+      nomeDono: conta.usuario?.nome || '',
+      streamingsDono: config.filtros?.streamingSelecionados || [],
+      opcoes: montarOpcoes(listas.queroVer),
+    })
+    router.push({ name: 'juntos', params: { id } })
+  } catch (erro) {
+    ui.avisar(erro?.message || 'Não deu para criar o link agora.')
+  } finally {
+    chamando.value = false
+  }
+}
+
 /* a imagem para postar (utils/cartaoLista.js): a cena do topo, o nome e os primeiros pôsteres */
 const cartao = useCartaoLista(() => ({ nome: nome.value, itens: itens.value, capaChave: lista.value?.capa || null, banner: banner.value }))
 
@@ -311,6 +335,10 @@ async function excluir() {
         <!-- sorteia entre os visíveis (com o filtro de dublagem ligado, só entre os dublados) -->
         <button v-if="visiveis.length > 1" class="chip roleta d-flex align-center gap-sx" type="button" @click="abrirRoleta">
           <IconeApp nome="roleta" /> Roleta
+        </button>
+        <!-- manda um link: a outra pessoa marca o que topa e vocês veem o que combina -->
+        <button v-if="podeChamar" class="chip roleta d-flex align-center gap-sx" type="button" :aria-busy="chamando" :disabled="chamando" @click="chamarJuntos">
+          <IconeApp nome="pessoa" /> Ver juntos
         </button>
         <!-- as ações da lista (compartilhar, pública, renomear, capa, excluir) na folha de ações -->
         <BotaoMaisAcoes v-if="(lista || ehQueroVer) && !editando" rotulo="Ações da lista" @click="acoesAbertas = true" />

@@ -20,7 +20,7 @@ cada parte só quando precisa (os `import()` sob demanda não juntam tudo num ar
 | Estúdios | `estudios.js` | migrada |
 | Índices e resumos | `indices.js` | migrada |
 | Conta da pessoa | `usuario.js` | migrada |
-| Social | `avaliacoes.js`, `listasPublicas.js` | migrada |
+| Social | `avaliacoes.js`, `listasPublicas.js`, `juntos.js` | migrada |
 | Admin | `convites`, `listaEspera`, `sugestoes`, `relatos`, `remocoes`, `registroAdmin`, `auditoria`, `editores`, `contatosDivulgacao`, `testadores`, `resumoAdmin`, `copiaSeguranca` | migrada |
 | O resto | `notificacoes`, `pluto`, `imagens`, `legendas`, `trailerDublado`, `desempenho`, `satisfacao`, `uso`, `previasLink`, `addon`, `streamingLinks`, `colecoes` | migrada |
 

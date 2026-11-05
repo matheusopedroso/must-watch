@@ -50,6 +50,35 @@ service cloud.firestore {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
 
+    // "Vamos ver juntos?" (utils/juntos.js): o link que você manda para ver algo com alguém.
+    //   Quem tem acesso ao beta cria o seu (sem resposta, vence em até 8 dias, até 24 títulos).
+    //   Abrir pelo id: qualquer um com o link (o id é sorteado); listar a coleção: ninguém (senão
+    //   dava para ver os convites de todo mundo). A resposta: qualquer visitante (a
+    //   conta anônima do app), UMA vez, antes de vencer, só o campo resposta e nos limites.
+    //   O dono apaga.
+    match /juntos/{juntosId} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if temAcesso()
+        && request.resource.data.dono == request.auth.uid
+        && request.resource.data.resposta == null
+        && request.resource.data.keys().hasOnly(['dono', 'nomeDono', 'criadoEm', 'expiraEm', 'streamingsDono', 'opcoes', 'resposta'])
+        && request.resource.data.nomeDono is string && request.resource.data.nomeDono.size() <= 40
+        && request.resource.data.opcoes is list && request.resource.data.opcoes.size() > 0 && request.resource.data.opcoes.size() <= 24
+        && request.resource.data.streamingsDono is list && request.resource.data.streamingsDono.size() <= 30
+        && request.resource.data.expiraEm is int
+        && request.resource.data.expiraEm <= request.time.toMillis() + 8 * 86400000;
+      allow update: if request.auth != null
+        && resource.data.resposta == null
+        && request.time.toMillis() < resource.data.expiraEm
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resposta'])
+        && request.resource.data.resposta.keys().hasOnly(['nome', 'streamings', 'topa', 'em'])
+        && request.resource.data.resposta.nome is string && request.resource.data.resposta.nome.size() <= 40
+        && request.resource.data.resposta.streamings is list && request.resource.data.resposta.streamings.size() <= 30
+        && request.resource.data.resposta.topa is list && request.resource.data.resposta.topa.size() <= 24;
+      allow delete: if request.auth != null && resource.data.dono == request.auth.uid;
+    }
+
     // Listas públicas: cópia de uma lista que o dono tornou pública (link, Populares, Salvas).
     //   id = {uid}_{listaId}. Leitura de quem tem acesso ao beta.
     //   Dono: cria (com salvos 0), atualiza (sem mexer em salvos) e apaga.

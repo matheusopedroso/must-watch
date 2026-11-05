@@ -99,6 +99,14 @@ const router = createRouter({
       component: () => import('@/views/ListaDetalheView.vue'),
       props: true,
     },
+    // "Vamos ver juntos?": o link que alguém mandou do Quero ver; abre sem conta (utils/juntos.js)
+    {
+      path: '/juntos/:id',
+      name: 'juntos',
+      meta: { publica: true, title: 'Vamos ver juntos? — Must Watch', robots: 'noindex,nofollow' },
+      component: () => import('@/views/JuntosView.vue'),
+      props: true,
+    },
     // lista que alguém tornou pública: abre pelo link mesmo sem conta (publica)
     {
       path: '/lista/:id',
