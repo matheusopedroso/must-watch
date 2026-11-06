@@ -14,4 +14,6 @@ export {
   salvarFonteDublagemFirebase as salvarFonteDublagem,
   removerFonteDublagemFirebase as removerFonteDublagem,
   listarParaConferirFirebase as listarParaConferir,
+  lerDublagensEmPaginasFirebase as lerDublagensEmPaginas,
+  gravarPersonagensDaObraFirebase as gravarPersonagensDaObra,
 } from '@/services/firebase/dublagens/obra.js'

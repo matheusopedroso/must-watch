@@ -5,7 +5,8 @@
  * progresso fica salvo neste navegador e no banco: dá para pausar, fechar a aba e continuar
  * depois de onde parou. A lógica toda está em composables/useImportacaoLote.js (motor em
  * composables/motorImportacaoLote.js, regras em utils/importacaoLote.js). Embaixo, o "Completar
- * versões pela wiki" das obras já importadas (components/admin/CompletarVersoes.vue).
+ * versões pela wiki" das obras já importadas (components/admin/CompletarVersoes.vue) e os "Nomes dos
+ * personagens" da dublagem brasileira (components/admin/NomesPersonagens.vue).
  * Gravações do dia: perto do limite grátis do Firestore, pausa e continua quando a franquia renova
  * (4h em Brasília); "Começar de madrugada" já começa esperando (utils/franquiaDiaria.js).
  */
@@ -13,6 +14,7 @@ import { computed, ref } from 'vue'
 import NumerosDoLote from '@/components/admin/NumerosDoLote.vue'
 import RegistroDoLote from '@/components/admin/RegistroDoLote.vue'
 import CompletarVersoes from '@/components/admin/CompletarVersoes.vue'
+import NomesPersonagens from '@/components/admin/NomesPersonagens.vue'
 import { useImportacaoLote } from '@/composables/useImportacaoLote'
 import { CATEGORIAS, LIMITE_VISTAS } from '@/utils/importacaoLote'
 import { proximaRenovacao } from '@/utils/franquiaDiaria'
@@ -104,6 +106,9 @@ function usarTitulo() {
 
     <!-- as obras já importadas: em qual dublagem cada voz está (components/admin/CompletarVersoes.vue) -->
     <CompletarVersoes />
+
+    <!-- o nome brasileiro dos personagens das obras já importadas (components/admin/NomesPersonagens.vue) -->
+    <NomesPersonagens />
   </div>
 </template>
 

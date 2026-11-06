@@ -8,6 +8,8 @@
  *   nomeDaFicha(linha, ator)            → o nome da ficha para gravar, ou null (vazio, só
  *                                         figuração, ou o mesmo do TMDB)
  *   comPersonagemDublado(pessoa, nome)  → a pessoa com `personagem` brasileiro e `personagemOriginal`
+ *   nomesParaGravar(casadas, atores)    → { atorId: nome } que faltam numa obra já importada
+ *                                         (Admin → "Nomes dos personagens")
  *
  * Só regra; testes em tests/personagem-dublado.test.mjs.
  */
@@ -34,4 +36,22 @@ export function comPersonagemDublado(pessoa, nome) {
   // papel de voz: o "(voz)" continua, como nos outros do elenco
   const voz = /\(voz\)/i.test(pessoa.personagem || '') && !/\(voz\)/i.test(nome) ? ' (voz)' : ''
   return { ...pessoa, personagem: `${nome}${voz}`, personagemOriginal: pessoa.personagem || null }
+}
+
+/*
+ * Os nomes que uma obra já importada ganha ao reler a ficha: só para quem já tem dublador gravado
+ * (o ator casou com a linha certa quando foi importado) e só o que é novo.
+ *   casadas: [{ linha, ator }] (as linhas da ficha com o ator do elenco que casou)
+ *   atores:  dublagens/{obra}.atores
+ */
+export function nomesParaGravar(casadas = [], atores = {}) {
+  const nomes = {}
+  for (const { linha, ator } of casadas) {
+    const id = String(ator?.id || '')
+    const gravado = atores?.[id]
+    if (!id || nomes[id] || !Array.isArray(gravado?.lista) || !gravado.lista.length) continue
+    const nome = nomeDaFicha(linha, ator)
+    if (nome && nome !== gravado.personagem) nomes[id] = nome
+  }
+  return nomes
 }

@@ -246,3 +246,34 @@ export async function marcarAutoImportFirebase(chave, status, pagina = null) {
   )
   return true
 }
+
+/*
+ * "Nomes dos personagens" (Admin → Importar dublagens): as dublagens de 50 em 50, pela ordem do
+ * documento, só com o que a ferramenta usa. depoisDe: o id do último documento da página anterior.
+ * → { obras: [{ chave, fonte, atores }], ultimo: id | null (null = acabou) }
+ */
+export async function lerDublagensEmPaginasFirebase(depoisDe = '', tamanho = 50) {
+  if (!firebaseConfigurado) return { obras: [], ultimo: null }
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return { obras: [], ultimo: null }
+  const { collection, documentId, getDocs, limit, orderBy, query, startAfter } = contexto.firestore
+  const partes = [orderBy(documentId()), ...(depoisDe ? [startAfter(depoisDe)] : []), limit(tamanho)]
+  const snap = await getDocs(query(collection(contexto.db, 'dublagens'), ...partes))
+  const obras = snap.docs.map((d) => {
+    const dados = d.data() || {}
+    return { chave: String(dados.chave || d.id), fonte: dados.fonte || null, atores: dados.atores && typeof dados.atores === 'object' ? dados.atores : {} }
+  })
+  return { obras, ultimo: snap.docs.length === tamanho ? snap.docs[snap.docs.length - 1].id : null }
+}
+
+/* grava só o nome brasileiro de cada personagem (atores.{id}.personagem): 1 gravação, nada mais muda */
+export async function gravarPersonagensDaObraFirebase(chave, nomes = {}) {
+  const pares = Object.entries(nomes).filter(([id, nome]) => /^\d+$/.test(id) && nome)
+  if (!firebaseConfigurado || !chave || !pares.length) return false
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return false
+  const { doc, updateDoc } = contexto.firestore
+  await updateDoc(doc(contexto.db, 'dublagens', String(chave)), Object.fromEntries(pares.map(([id, nome]) => [`atores.${id}.personagem`, String(nome).slice(0, 200)])))
+  anotarGravacoes(1)
+  return true
+}

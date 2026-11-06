@@ -44,3 +44,19 @@ test('a gravação: o nome brasileiro na obra e nos índices', () => {
   assert.equal('personagem' in sem['dublagens/serie:60572'].atores['7'], false)
   assert.equal(Object.values(sem['dubladores/99'].obras)[0].personagem, 'Satoshi (voice)')
 })
+
+test('nomesParaGravar: só quem já tem dublador e só o nome novo', async () => {
+  const { nomesParaGravar } = await import('../src/utils/personagemDublado.js')
+  const atores = {
+    7: { lista: [{ nome: 'Fábio Lucindo' }] },
+    8: { lista: [{ nome: 'Márcia Regina' }], personagem: 'Jessie' },
+    9: { lista: [] },
+  }
+  const casadas = [
+    { linha: { personagem: 'Ash Ketchum' }, ator: { id: 7, personagem: 'Satoshi (voice)' } },
+    { linha: { personagem: 'Jessie' }, ator: { id: 8, personagem: 'Musashi (voice)' } },
+    { linha: { personagem: 'Brock' }, ator: { id: 9, personagem: 'Takeshi (voice)' } },
+    { linha: { personagem: 'Professor Carvalho' }, ator: { id: 10, personagem: 'Professor Oak' } },
+  ]
+  assert.deepEqual(nomesParaGravar(casadas, atores), { 7: 'Ash Ketchum' })
+})
