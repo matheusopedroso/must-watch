@@ -577,7 +577,8 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
     linear-gradient(to bottom, rgba(var(--ink-rgb), 0.6) 0%, rgba(var(--ink-rgb), 0) 24%),
     linear-gradient(to right, rgba(var(--ink-rgb), 0.8) 0%, rgba(var(--ink-rgb), 0) 60%);
 }
-.tela-cheia .texto { max-width: none; padding: 0 var(--banner-margem) 64px; }
+/* embaixo, o espaço do banner + o pedaço em que a primeira faixa da Início entra (--subida-banner, HomeView.vue) */
+.tela-cheia .texto { max-width: none; padding: 0 var(--banner-margem) calc(64px + var(--subida-banner, 0px)); }
 .tela-cheia .texto > * { max-width: 640px; }
 .rotulo-banner { color: var(--gold); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
 .tela-cheia .titulo { font-size: clamp(2rem, 5.2vw, 4rem); }
@@ -598,7 +599,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 /* bolinhas: embaixo à direita, na altura do fim do texto (o padding de baixo do .texto) */
 .tela-cheia .controles {
   position: absolute;
-  inset: auto var(--banner-margem) 64px auto;
+  inset: auto var(--banner-margem) calc(64px + var(--subida-banner, 0px)) auto;
   z-index: 2;
 }
 
@@ -610,8 +611,8 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 @media (max-width: 900px) {
   .tela-cheia .banner { height: 72vh; min-height: 440px; }
   /* tela estreita: o texto vai quase até a borda — as bolinhas ficam abaixo dele, não ao lado */
-  .tela-cheia .texto { padding-bottom: 80px; }
-  .tela-cheia .controles { bottom: 40px; }
+  .tela-cheia .texto { padding-bottom: calc(80px + var(--subida-banner, 0px)); }
+  .tela-cheia .controles { bottom: calc(40px + var(--subida-banner, 0px)); }
   .tela-cheia .sinopse { display: -webkit-box; -webkit-line-clamp: 2; font-size: 0.875rem; }
 }
 @media (max-width: 560px) {

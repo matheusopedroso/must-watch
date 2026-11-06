@@ -82,6 +82,9 @@ const { jaAbriu: jaAbriuStreamings, aberto: streamingsAberto } = usePerguntaStre
          e o grátis). Desligada nem é montada. -->
     <QueroVerHoje v-if="hojeSoModal" so-modal />
     <SugestoesDaInicio v-if="comBanner" tela-cheia />
+    <!-- com o banner, as seções sobem para dentro do esmaecido da cena (--subida-banner): a primeira
+         faixa começa ainda no banner, e a Início vira uma coisa só -->
+    <div class="secoes">
     <template v-for="secao in secoesNaOrdem" :key="secao">
       <!-- o decide-por-mim: nada é consultado enquanto ninguém abrir, então não vai no preguiçoso -->
       <QueroVerHoje v-if="secao === 'hoje'" />
@@ -113,6 +116,7 @@ const { jaAbriu: jaAbriuStreamings, aberto: streamingsAberto } = usePerguntaStre
         <FaixaDeLista :lista-id="idDaLista(secao)" />
       </SecaoPreguicosa>
     </template>
+    </div>
   </div>
 
   <ModalStreamings v-if="jaAbriuStreamings" :aberto="streamingsAberto" boas-vindas @fechar="streamingsAberto = false" />
@@ -143,6 +147,15 @@ const { jaAbriu: jaAbriuStreamings, aberto: streamingsAberto } = usePerguntaStre
 }
 /* banner no topo: a página começa no alto da tela (o banner passa por baixo do menu e do relógio) */
 .home.com-banner { margin-top: calc(-1 * var(--topo-pagina)); padding-top: 0; }
+/*
+ * As seções sobem para dentro do esmaecido do banner (a referência: a primeira faixa começa
+ * ainda na cena). --subida-banner é o quanto entram nele; o banner sobe o texto e os tracinhos na
+ * mesma medida (BannerEscolhas.vue), então nada fica por cima de nada. Os 32px a mais desfazem o
+ * respiro que as Sugestões deixam embaixo (m-b-md). Banner com erro (sem .banner-palco): não sobe.
+ */
+.home.com-banner { --subida-banner: 64px; }
+.home.com-banner:has(.banner-palco) > .secoes { position: relative; z-index: 1; margin-top: calc(-32px - var(--subida-banner)); }
+@media (max-width: 900px) { .home.com-banner { --subida-banner: 32px; } }
 /* Continuar assistindo: espaço em cima, não embaixo */
 .continuar { margin: 40px auto 0; }
 </style>

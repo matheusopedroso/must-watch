@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { secoesOrdenadas, secoesVisiveis, moverSecao, alternarSecao, ehPadrao } from '@/utils/secoesInicio'
 
-const PADRAO = ['hoje', 'continuar', 'estreias', 'saindo', 'sugestoes', 'porque', 'colecoes', 'dublagem', 'emAlta', 'pluto', 'gratis', 'classicos']
+const PADRAO = ['continuar', 'estreias', 'saindo', 'sugestoes', 'porque', 'hoje', 'colecoes', 'dublagem', 'emAlta', 'pluto', 'gratis', 'classicos']
 
 test('sem nada salvo: a ordem padrão, tudo ligado', () => {
   assert.deepEqual(secoesVisiveis(), PADRAO)
@@ -12,8 +12,8 @@ test('sem nada salvo: a ordem padrão, tudo ligado', () => {
 test('ordem salva vale; id desconhecido some; seção nova entra na posição padrão', () => {
   // salvo antes de existir "hoje", "saindo", "dublagem" e "gratis", com "pluto" no começo
   const home = { ordem: ['pluto', 'continuar', 'estreias', 'sugestoes', 'velha', 'porque'], ocultas: [] }
-  // "hoje" é a primeira do padrão: não tem ninguém antes dela para se encaixar depois, então abre a lista
-  assert.deepEqual(secoesVisiveis(home), ['hoje', 'pluto', 'continuar', 'estreias', 'saindo', 'sugestoes', 'porque', 'colecoes', 'dublagem', 'emAlta', 'gratis', 'classicos'])
+  // as novas entram depois da vizinha de antes no padrão ("hoje" depois de "porque")
+  assert.deepEqual(secoesVisiveis(home), ['pluto', 'continuar', 'estreias', 'saindo', 'sugestoes', 'porque', 'hoje', 'colecoes', 'dublagem', 'emAlta', 'gratis', 'classicos'])
 })
 
 test('desligar esconde; a fixa (sugestões) não desliga', () => {
@@ -26,10 +26,10 @@ test('desligar esconde; a fixa (sugestões) não desliga', () => {
 
 test('mover de um lugar para outro, não passa das pontas e volta ao padrão sem guardar ordem', () => {
   const desceu = moverSecao({ ordem: [], ocultas: [] }, 1, 2)
-  assert.deepEqual(desceu.ordem.slice(0, 3), ['hoje', 'estreias', 'continuar'])
+  assert.deepEqual(desceu.ordem.slice(0, 3), ['continuar', 'saindo', 'estreias'])
   assert.deepEqual(moverSecao(desceu, 2, 1).ordem, [])
   const arrastada = moverSecao({ ordem: [], ocultas: [] }, 0, 3) // a primeira, arrastada 3 lugares
-  assert.deepEqual(arrastada.ordem.slice(0, 4), ['continuar', 'estreias', 'saindo', 'hoje'])
+  assert.deepEqual(arrastada.ordem.slice(0, 4), ['estreias', 'saindo', 'sugestoes', 'continuar'])
   const topo = { ordem: [], ocultas: [] }
   assert.equal(moverSecao(topo, 0, -1), topo, 'a primeira não sobe mais')
 })

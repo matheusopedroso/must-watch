@@ -1,6 +1,8 @@
 <script setup>
 /*
- * "O que eu quero ver hoje?" na Início: só o convite.
+ * "O que eu quero ver hoje?" na Início: só o convite, numa linha discreta (sem caixa nem
+ * cabeçalho: a Início fica com as faixas, e o convite não corta a passagem do banner para elas).
+ * Ligar, desligar e mudar de lugar: Ajustes → Seções da Início.
  *
  * As perguntas moravam aqui, abertas, e empurravam o resto da página para baixo — três linhas
  * antes de qualquer conteúdo, todo dia, inclusive para quem não ia usar. Agora é uma faixa de
@@ -9,7 +11,7 @@
  */
 import { defineAsyncComponent, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import CabecalhoSecao from './CabecalhoSecao.vue'
+import IconeApp from './IconeApp.vue'
 
 /*
  * `soModal`: só o modal, sem a faixa — é como a Início atende o atalho "/?abrir=hoje" quando a
@@ -44,16 +46,12 @@ watch(() => route.query.abrir, (pedido) => {
 
 <template>
   <ModalQueroVerHoje v-if="props.soModal" :aberto="aberto" @fechar="aberto = false" />
-  <section v-else class="hoje" aria-labelledby="hoje-titulo">
-    <CabecalhoSecao id="hoje" titulo="O que eu quero ver hoje?" icone="✨" secao-inicio="hoje" :setas="false" />
-
-    <button type="button" class="convite d-flex align-center gap-default p-default radius-md" @click="abrir">
-      <span class="convite-texto">
-        <b>Deixa que eu escolho.</b>
-        Responda três coisas e eu separo três títulos — do seu Quero ver, das suas listas e do
-        que combina com você.
-      </span>
-      <span class="btn-principal pequeno convite-botao" aria-hidden="true">Decidir por mim</span>
+  <section v-else class="hoje m-b-md" aria-label="O que eu quero ver hoje?">
+    <!-- uma linha: o texto e o "Deixa que eu escolho", que abre as três perguntas -->
+    <!-- a seta vai dentro do texto: quebrando a linha (celular), ela acompanha o "escolho" -->
+    <button type="button" class="convite d-flex align-center gap-sx radius-pilula" @click="abrir">
+      <span class="convite-icone" aria-hidden="true">✨</span>
+      <span class="convite-texto">Não sabe o que ver? <b>Deixa que eu escolho<IconeApp nome="seta-direita" class="convite-seta" /></b></span>
     </button>
 
     <ModalQueroVerHoje v-if="jaAbriu" :aberto="aberto" @fechar="aberto = false" />
@@ -61,22 +59,24 @@ watch(() => route.query.abrir, (pedido) => {
 </template>
 
 <style scoped>
-.hoje { margin-bottom: 32px; }
-/* a faixa inteira é o botão: no celular, acertar só o rótulo pequeno é desnecessariamente difícil */
+/* uma linha de texto que é botão (a área de toque tem 40px de altura, mas sem caixa à vista) */
 .convite {
-  width: 100%;
-  border: 1px solid rgba(var(--gold-rgb), 0.22);
-  background: linear-gradient(100deg, rgba(var(--gold-rgb), 0.08), rgba(var(--cream-rgb), 0.03) 60%);
-  cursor: pointer;
+  min-height: 40px;
+  max-width: 100%;
+  padding: 8px 16px 8px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-family: var(--ui);
+  font-size: 0.875rem;
   text-align: left;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  cursor: pointer;
 }
-.convite:hover, .convite:focus-visible { border-color: rgba(var(--gold-rgb), 0.5); outline: none; }
-.convite-texto { flex: 1 1 auto; min-width: 0; color: var(--muted); font-family: var(--ui); font-size: 0.7812rem; line-height: 1.55; }
-.convite-texto b { color: var(--cream); font-weight: 800; }
-.convite-botao { flex: 0 0 auto; pointer-events: none; }
-@media (max-width: 560px) {
-  .convite { flex-wrap: wrap; }
-  .convite-botao { width: 100%; justify-content: center; text-align: center; }
-}
+.convite-texto { min-width: 0; }
+.convite-texto b { color: var(--gold); font-weight: 700; }
+.convite-seta { width: 16px; height: 16px; margin-left: 4px; vertical-align: -3px; color: var(--gold); transition: transform 0.15s ease; }
+.convite:hover .convite-texto b, .convite:focus-visible .convite-texto b { text-decoration: underline; text-underline-offset: 4px; }
+.convite:hover .convite-seta { transform: translateX(4px); }
+.convite:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .convite-seta { transition: none; } }
 </style>

@@ -10,12 +10,13 @@
 import { moverPara } from './reordenar.js'
 
 export const SECOES_INICIO = [
-  { id: 'hoje', rotulo: 'O que eu quero ver hoje?', descricao: 'Três perguntas e o app escolhe por você.' },
   { id: 'continuar', rotulo: 'Continuar assistindo', descricao: 'O que você começou a ver (com conta).' },
   { id: 'estreias', rotulo: 'Suas estreias', descricao: 'Episódios novos e estreias do que você acompanha.' },
   { id: 'saindo', rotulo: 'Saindo do streaming', descricao: 'Do seu Quero ver e das suas listas, o que sai do catálogo nos próximos 30 dias.' },
   { id: 'sugestoes', rotulo: 'Sugestões para você', descricao: 'Os títulos sorteados do dia.', fixa: true },
   { id: 'porque', rotulo: 'Porque você viu…', descricao: 'Parecidos com algo que você assistiu.' },
+  // o convite (uma linha): depois das faixas do que é seu, que abrem a página logo embaixo do banner
+  { id: 'hoje', rotulo: 'O que eu quero ver hoje?', descricao: 'Três perguntas e o app escolhe por você.' },
   { id: 'colecoes', rotulo: 'Coleções', descricao: 'Franquias e coleções temáticas escolhidas pelo Must Watch.' },
   { id: 'dublagem', rotulo: 'Com a voz de…', descricao: 'Títulos de um dublador em destaque na semana.' },
   { id: 'emAlta', rotulo: 'Em alta, com a voz de…', descricao: 'Os atores em alta na semana e quem dá voz a eles no Brasil.' },
