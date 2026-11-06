@@ -29,4 +29,6 @@
 .esqueleto-rotulo { display: block; width: 88px; height: 8px; }
 .esqueleto-valor { display: block; width: 120px; max-width: 100%; height: 16px; }
 /* o título de uma faixa ainda sem nome (FaixaTitulos.vue carregando, sem título) */
-.esqueleto-titulo-secao { display: block; width: 160px; height: 24px; }
+/* a altura do nome pronto (1.125rem, linha 1; 1rem no celular): ao chegar, o cabeçalho não muda de altura */
+.esqueleto-titulo-secao { display: block; width: 160px; height: 1.125rem; }
+@media (max-width: 560px) { .esqueleto-titulo-secao { height: 1rem; } }

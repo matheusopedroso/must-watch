@@ -10,7 +10,8 @@
  *
  * O <h1> da Início é o das Sugestões (nivel="h1"); as outras seções são <span>, porque o
  * título da página já está no banner.
- * Slots: "icone" troca o ícone (ex.: foto do dublador); "acao" entra antes das setas.
+ * Slots: "icone" troca o ícone (ex.: foto do dublador); "acao" ("Ver tudo") entra por último, rente ao
+ * canto: no PC as setas e o "⋮" só aparecem com o mouse, e o espaço deles fica à esquerda do link.
  * `total`: a quantidade, em cinza ao lado do nome ("Continuar assistindo 4"); sem ele, nada.
  * O estilo fica no CSS global (assets/components/_cabecalho-secao.scss).
  */
@@ -41,7 +42,6 @@ defineEmits(['voltar', 'avancar'])
       <span v-if="total" class="cabecalho-secao-total" :aria-label="`${total} ${total === 1 ? 'título' : 'títulos'}`">{{ total }}</span>
     </component>
     <span class="cabecalho-secao-nav">
-      <slot name="acao" />
       <template v-if="setas">
         <button
           class="cabecalho-secao-seta"
@@ -59,6 +59,7 @@ defineEmits(['voltar', 'avancar'])
         >›</button>
       </template>
       <MenuSecaoInicio v-if="secaoInicio" :secao="secaoInicio" />
+      <slot name="acao" />
     </span>
   </div>
 </template>

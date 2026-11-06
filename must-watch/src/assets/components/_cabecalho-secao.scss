@@ -1,5 +1,5 @@
-/* Cabeçalho de seção da Início: ícone redondo + título à esquerda, setas à direita
-   ("Continuar Assistindo", "Sugestões para Você"). */
+/* Cabeçalho de seção (Início, pessoa, O que ver, especiais, retrospectiva): o nome à esquerda
+   (com a quantidade em cinza, quando há), setas e "⋮" à direita. O visual leve está no fim. */
 .cabecalho-secao {
   width: 100%;
   display: flex;
@@ -56,6 +56,8 @@ font-size: 0.75rem;
 }
 .cabecalho-secao-link:hover { color: var(--cream); }
 .cabecalho-secao-nav > .cabecalho-secao-link:not(:last-child) { margin-right: 8px; }
+/* depois das setas (o link vem por último): um respiro entre eles */
+.cabecalho-secao-nav > * + .cabecalho-secao-link { margin-left: 8px; }
 /* ▶ fica visualmente centrado com um empurrão para a direita */
 .cabecalho-secao-icone.play { padding-left: 4px; }
 .cabecalho-secao-nav {
@@ -105,24 +107,25 @@ font-size: 1.5rem;
 .cabecalho-secao-total { color: var(--muted); font-family: var(--ui); font-size: 0.875rem; font-weight: 500; }
 
 /*
- * Na Início, os cabeçalhos são leves (a referência: só o nome e a quantidade em cinza): sem o
+ * Cabeçalhos leves, em todas as telas (a referência: só o nome e a quantidade em cinza): sem o
  * círculo do ícone, o nome na fonte do app e menor. Fica o que diz algo — a foto do dublador
  * ("Com a voz de…"), a figura do tema do momento e o ponto "ao vivo" da Pluto (sem o círculo).
- * No computador, as setas e o "⋮" só aparecem com o mouse na seção (ou o foco do teclado nelas);
- * os links ("Ver tudo", "Ver o especial") ficam sempre à vista.
+ * No computador, as setas e o "⋮" só aparecem com o mouse na seção (o pai do cabeçalho) ou o foco
+ * do teclado nelas; os links ("Ver tudo", "Ver o especial") ficam sempre à vista.
+ * Estas regras vêm depois das de cima de propósito: valem por cima delas.
  */
-.home .cabecalho-secao-titulo { font-family: var(--ui); font-size: 1.125rem; font-weight: 700; }
-.home .cabecalho-secao-icone:not(.com-figura):not(:has(.ponto)) { display: none; }
-.home .cabecalho-secao-icone:has(.ponto) { width: auto; flex-basis: auto; border: 0; }
+.cabecalho-secao-titulo { font-family: var(--ui); font-size: 1.125rem; font-weight: 700; }
+.cabecalho-secao-icone:not(.com-figura):not(:has(.ponto)) { display: none; }
+.cabecalho-secao-icone:has(.ponto) { width: auto; flex-basis: auto; border: 0; }
 @media (max-width: 560px) {
-  .home .cabecalho-secao-titulo { font-size: 1rem; }
+  .cabecalho-secao-titulo { font-size: 1rem; }
 }
 @media (hover: hover) and (pointer: fine) {
-  .home .cabecalho-secao-nav > :is(.cabecalho-secao-seta, .menu-secao) { opacity: 0; transition: opacity 0.2s ease; }
-  .home .secoes > :hover .cabecalho-secao-nav > :is(.cabecalho-secao-seta, .menu-secao),
-  .home .cabecalho-secao-nav > :is(.cabecalho-secao-seta, .menu-secao):focus-within,
-  .home .cabecalho-secao-nav > .cabecalho-secao-seta:focus-visible { opacity: 1; }
+  .cabecalho-secao-nav > :is(.cabecalho-secao-seta, .menu-secao) { opacity: 0; transition: opacity 0.2s ease; }
+  :hover > .cabecalho-secao .cabecalho-secao-nav > :is(.cabecalho-secao-seta, .menu-secao),
+  .cabecalho-secao-nav > :is(.cabecalho-secao-seta, .menu-secao):focus-within,
+  .cabecalho-secao-nav > .cabecalho-secao-seta:focus-visible { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .home .cabecalho-secao-nav > * { transition: none; }
+  .cabecalho-secao-nav > * { transition: none; }
 }
