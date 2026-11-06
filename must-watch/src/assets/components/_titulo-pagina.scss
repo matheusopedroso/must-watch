@@ -1,11 +1,12 @@
 /*
  * O nome grande no topo das páginas (título, pessoa, temporada, episódio, estúdio).
- *   .titulo-pagina   palavra comprida quebra em vez de vazar pela borda
+ *   .titulo-pagina   palavra comprida quebra em vez de vazar pela borda (sem hífen: com `hyphens: auto`
+ *                    o navegador partia palavras comuns no fim da linha só para encher)
  *   .titulo-longo    nome com mais de 40 caracteres: encolhe (no computador ocupava 4 linhas,
  *                    ~260px de altura). Quem decide é a página: :class="{ 'titulo-longo': nome.length > 40 }"
  * Duas classes de propósito: vencem o h1 de cada página e o `section.hero-celular h1`.
  */
-.titulo-pagina { overflow-wrap: anywhere; hyphens: auto; }
+.titulo-pagina { overflow-wrap: anywhere; }
 .titulo-pagina.titulo-longo { font-size: clamp(1.6rem, 3.2vw, 2.8rem); line-height: 1.08; }
 @media (max-width: 560px) {
   .titulo-pagina.titulo-longo { font-size: clamp(1.25rem, 5.6vw, 1.6rem); }

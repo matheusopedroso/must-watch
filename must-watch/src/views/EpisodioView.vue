@@ -355,7 +355,7 @@ const montarCartao = useJaAbriu(cartaoAberto)
               >
                 <IconeApp nome="imagem" />
               </AcaoIcone>
-              <AcaoIcone rotulo="Compartilhar" @click="compartilhar">
+              <AcaoIcone rotulo="Compartilhar" curto="Enviar" @click="compartilhar">
                 <IconeApp nome="compartilhar" />
               </AcaoIcone>
               <AcaoIcone v-if="maisAcoes.length" rotulo="Mais" titulo="Ver no IMDb…" @click="vendoMaisAcoes = true">

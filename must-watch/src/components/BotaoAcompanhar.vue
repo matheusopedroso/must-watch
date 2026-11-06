@@ -33,6 +33,7 @@ const ligado = computed(() => {
 })
 const pulou = usePulo(ligado, 500)
 const rotulo = computed(() => (ligado.value ? 'Acompanhando' : 'Acompanhar'))
+const curto = computed(() => (ligado.value ? 'Seguindo' : 'Seguir')) // no celular (a coluna não cabe "Acompanhar")
 
 /* escolha série inteira × temporada */
 const escolhendo = ref(false)
@@ -81,7 +82,7 @@ const dica = computed(() => (ligado.value ? 'Acompanhando — tocar para mudar' 
 <template>
   <!-- uma peça só (o modal vai para o <body>): assim a classe e o estilo de quem usa chegam aqui -->
   <span class="botao-acompanhar" :class="`estilo-${estilo}`">
-  <AcaoIcone v-if="estilo === 'acao'" :rotulo="rotulo" :ativa="ligado" :titulo="dica" @click="clicar">
+  <AcaoIcone v-if="estilo === 'acao'" :rotulo="rotulo" :curto="curto" :ativa="ligado" :titulo="dica" @click="clicar">
     <IconeApp nome="sino" />
   </AcaoIcone>
   <button

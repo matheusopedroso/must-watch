@@ -3,6 +3,8 @@
  * Ação discreta: ícone redondo + rótulo embaixo (topo das páginas de título,
  * temporada, episódio). Vira link (<a>) quando recebe `href`.
  *   <AcaoIcone rotulo="Assistido" :ativa="visto" @click="..."><svg aria-hidden="true" .../></AcaoIcone>
+ * `curto`: o rótulo no celular, quando o normal não cabe na coluna (~60px) numa palavra só —
+ * "Compartilhar" virava "Compar-tilhar". O nome inteiro continua na dica (title).
  */
 import { computed } from 'vue'
 import { usePulo, vibrar } from '@/composables/useFeedback'
@@ -14,6 +16,7 @@ const props = defineProps({
   disabled: { type: Boolean, default: false },
   carregando: { type: Boolean, default: false }, // ação no servidor: giro no lugar do ícone
   titulo: { type: String, default: '' },        // dica ao passar o mouse
+  curto: { type: String, default: '' },         // rótulo do celular (ex.: "Enviar" no lugar de "Compartilhar")
 })
 const emit = defineEmits(['click'])
 
@@ -35,7 +38,7 @@ function clicar(evento) {
     :title="titulo || rotulo"
   >
     <span class="acao-icone" aria-hidden="true"><slot /></span>
-    <span class="acao-rotulo">{{ rotulo }}</span>
+    <span class="acao-rotulo" :class="{ 'tem-curto': curto }"><span class="rotulo-longo">{{ rotulo }}</span><span v-if="curto" class="rotulo-curto">{{ curto }}</span></span>
   </a>
   <button
     v-else
@@ -49,7 +52,7 @@ function clicar(evento) {
     @click="clicar"
   >
     <span class="acao-icone" aria-hidden="true"><span v-if="carregando" class="giro" /><slot v-else /></span>
-    <span class="acao-rotulo">{{ rotulo }}</span>
+    <span class="acao-rotulo" :class="{ 'tem-curto': curto }"><span class="rotulo-longo">{{ rotulo }}</span><span v-if="curto" class="rotulo-curto">{{ curto }}</span></span>
   </button>
 </template>
 
@@ -63,9 +66,15 @@ function clicar(evento) {
   background: rgba(var(--cream-rgb), 0.1); color: var(--cream); transition: background 0.2s, color 0.2s;
 }
 .acao-icone :deep(svg) { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-/* com o texto maior (Aparência → Tamanho do texto) a palavra longa quebra com hífen ("Acompa-nhar")
-   em vez de invadir o vizinho */
-.acao-rotulo { max-width: 100%; font-size: var(--texto-min); font-weight: 600; line-height: 1.25; text-align: center; overflow-wrap: anywhere; hyphens: auto; }
+/* o rótulo quebra só entre palavras (sem hífen: "Compar-tilhar" parecia erro); a palavra longa
+   tem o `curto` no celular. Quebrar no meio da palavra fica só como último recurso, com o texto
+   bem maior (Aparência → Tamanho do texto), para não invadir o vizinho */
+.acao-rotulo { max-width: 100%; font-size: var(--texto-min); font-weight: 600; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
+.rotulo-curto { display: none; }
+@media (max-width: 560px) {
+  .tem-curto .rotulo-longo { display: none; }
+  .tem-curto .rotulo-curto { display: inline; }
+}
 .acao:hover .acao-icone, .acao:focus-visible .acao-icone { background: rgba(var(--cream-rgb), 0.18); }
 .acao:focus-visible { outline: none; }
 .acao.ativa .acao-icone { background: var(--teal); color: var(--sobre-teal); }

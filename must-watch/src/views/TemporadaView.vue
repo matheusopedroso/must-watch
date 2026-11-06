@@ -252,7 +252,7 @@ function compartilhar() {
               >
                 <IconeApp nome="imagem" />
               </AcaoIcone>
-              <AcaoIcone rotulo="Compartilhar" @click="compartilhar">
+              <AcaoIcone rotulo="Compartilhar" curto="Enviar" @click="compartilhar">
                 <IconeApp nome="compartilhar" />
               </AcaoIcone>
             </div>
