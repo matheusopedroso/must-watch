@@ -68,6 +68,10 @@ onUpdated(() => nextTick(atualizar)) // itens chegaram/mudaram
 <style scoped>
 .trilho-setas { position: relative; min-width: 0; }
 .trilho {
+  /* position: o trilho é o bloco de quem está nele com position: absolute (o texto só para leitor
+     de tela, .so-leitor). Sem isto eles se posicionavam pela moldura de fora, escapavam da rolagem
+     e alargavam a página no celular (a de pessoa chegava a 1600px numa tela de 390). */
+  position: relative;
   display: grid; grid-auto-flow: column; grid-auto-columns: var(--trilho-largura); gap: var(--trilho-espaco);
   /* folga em cima: cartões que sobem no hover ou têm borda não são cortados pela rolagem */
   overflow-x: auto; padding: 8px 0 8px; margin-top: -8px; scroll-snap-type: x proximity; scrollbar-width: none;
