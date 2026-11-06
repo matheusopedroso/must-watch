@@ -87,6 +87,8 @@ const router = createRouter({
       component: () => import('@/views/EpisodioView.vue'),
     },
     // a Tier List de uma franquia ou coleção (utils/tierList.js): /rankear/franquia-1241, /rankear/colecao-terror-80
+    // a escolha (Mais → Tier List): as suas e as franquias e coleções do Must Watch
+    { path: '/rankear', name: 'tier-lists', meta: { title: 'Tier List — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/TierListsView.vue') },
     { path: '/rankear/:origem', name: 'tier-list', meta: { title: 'Tier List — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/TierListView.vue') },
     { path: '/o-que-ver', name: 'o-que-ver', meta: { title: 'O que ver — Must Watch', description: 'Sem um nome em mente? Responda umas perguntas e receba sugestões de filmes e séries.' }, component: () => import('@/views/OQueVerView.vue') },
     // a antiga Descobrir (links compartilhados e salvos continuam abrindo, com os filtros)

@@ -77,7 +77,7 @@ async function salvar() {
   if (!salvo || mesmasFaixas(agora, salvo) || !conta.usuario?.uid) return
   estado.value = 'salvando'
   try {
-    await salvarTierList(conta.usuario.uid, origem.value, { nome: nome.value, faixas: faixas.value })
+    await salvarTierList(conta.usuario.uid, origem.value, { nome: nome.value, faixas: faixas.value, fundo: fundo.value })
     salvo = agora
     estado.value = 'salvo'
   } catch (e) {

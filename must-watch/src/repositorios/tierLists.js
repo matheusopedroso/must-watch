@@ -6,4 +6,5 @@
 export {
   lerTierListFirebase as lerTierList,
   salvarTierListFirebase as salvarTierList,
+  listarMinhasTierListsFirebase as listarMinhasTierLists,
 } from '@/services/firebase/tierLists.js'

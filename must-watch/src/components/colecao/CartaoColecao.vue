@@ -16,6 +16,7 @@ const props = defineProps({
   posteres: { type: Array, default: () => [] },
   info: { type: String, default: '' },
   comImagem: { type: Boolean, default: true }, // false: ainda sem pedir as imagens (o trilho decide: useTrilho → pedeImagem)
+  para: { type: [String, Object], default: null }, // outro destino (a Tier List dela); sem ele, a página da coleção
 })
 // o do meio é o 1º (fica por cima); os outros dois abrem para os lados
 const pilha = computed(() => {
@@ -29,7 +30,7 @@ const tamanhoDaCena = computed(() => (pilha.value.length || props.entrada.tmdb ?
 </script>
 
 <template>
-  <RouterLink v-aquecer-topo="entrada.fundo" :to="rotaDaColecao(entrada)" class="cartao-colecao cartao-vivo d-grid gap-sx">
+  <RouterLink v-aquecer-topo="entrada.fundo" :to="para || rotaDaColecao(entrada)" class="cartao-colecao cartao-vivo d-grid gap-sx">
     <span class="palco capa-viva radius-default overflow-hidden" :class="{ 'com-pilha': pilha.length }">
       <img v-if="entrada.fundo" class="cena" :src="comImagem ? imagem(entrada.fundo, tamanhoDaCena) : undefined" alt="" loading="lazy" />
       <span v-if="pilha.length" class="pilha" aria-hidden="true">

@@ -58,8 +58,9 @@ service cloud.firestore {
       allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
       allow create, update: if temAcesso()
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['uid', 'origem', 'nome', 'faixas', 'publica', 'atualizadoEm'])
+        && request.resource.data.keys().hasOnly(['uid', 'origem', 'nome', 'faixas', 'capas', 'fundo', 'publica', 'atualizadoEm'])
         && request.resource.data.origem.tipo in ['franquia', 'colecao']
+        && request.resource.data.get('capas', []) is list && request.resource.data.get('capas', []).size() <= 3
         && tierId == request.auth.uid + '_' + request.resource.data.origem.tipo + '-' + string(request.resource.data.origem.id)
         && request.resource.data.nome is string && request.resource.data.nome.size() <= 120
         && request.resource.data.publica == false

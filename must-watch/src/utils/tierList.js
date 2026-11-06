@@ -44,6 +44,13 @@ export function origemDoParam(param) {
   return origemValida({ tipo: texto.slice(0, traco), id: texto.slice(traco + 1) })
 }
 
+/* a origem de uma linha do catálogo de coleções (utils/colecoes.js): a do TMDB ou a montada */
+export const origemDaEntrada = (e) => origemValida(e?.tmdb ? { tipo: 'franquia', id: e.tmdb } : { tipo: 'colecao', id: e?.slug })
+
+/* os pôsteres da capa da Tier List salva (a lista "Suas Tier Lists"): os primeiros rankeados, de S para D */
+export const MAX_CAPAS = 3
+export const capasDe = (faixas = {}) => FAIXAS.flatMap((f) => faixas[f] || []).map((m) => m?.poster).filter(Boolean).slice(0, MAX_CAPAS)
+
 export const idDoDocumento = (uid, origem) => (uid && paramDaOrigem(origem) ? `${uid}_${paramDaOrigem(origem)}` : '')
 
 export const faixasVazias = () => Object.fromEntries([...FAIXAS, SEM_NOTA].map((f) => [f, []]))

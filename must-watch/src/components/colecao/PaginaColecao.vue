@@ -236,7 +236,7 @@ function compartilhar() {
                 @click="abrirProximo"
               ><IconeApp nome="assistir" /></AcaoIcone>
               <AcaoIcone v-if="paramTierList && itens.length > 1" rotulo="Rankear" titulo="Monte a sua Tier List" @click="rankear">
-                <IconeApp nome="trofeu" />
+                <IconeApp nome="podio" />
               </AcaoIcone>
               <AcaoIcone v-if="cartao.pode.value" rotulo="Imagem" titulo="Imagem para postar" @click="cartao.abrir()">
                 <IconeApp nome="imagem" />

@@ -34,6 +34,7 @@ const PAGINAS = [
       { id: 'premios', para: '/premios', rotulo: 'Prêmios', icone: 'trofeu', descricao: 'Indicados e vencedores: Oscar, Globo de Ouro, BAFTA, Emmy e festivais' },
       { id: 'bolao', para: '/bolao', rotulo: 'Bolão do Oscar', icone: 'estrela', descricao: 'Seus palpites para a noite do Oscar' },
       { id: 'retrospectiva', para: '/retrospectiva', rotulo: 'Sua retrospectiva', icone: 'grafico', descricao: 'O que você assistiu no mês e no ano, e a voz que mais te acompanhou' },
+      { id: 'tier-list', para: '/rankear', rotulo: 'Tier List', icone: 'podio', descricao: 'Rankeie uma franquia inteira, de S a D' },
       { id: 'sessao', para: '/sessao', rotulo: 'Sessão do dia', icone: 'calendario', descricao: 'Um gênero para cada dia da semana, com sugestões' },
     ],
   },
