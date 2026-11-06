@@ -4,20 +4,22 @@
  *   <img v-surgir :src="…" />
  * Segurança: se a imagem já veio do cache (complete) ou deu erro, aparece na hora —
  * nunca fica escondida. Visual no CSS global (assets/components/_surgir.scss).
+ * `chegou`: a imagem veio da rede agora (não do cache) — para quem quer uma entrada própria só
+ * nesse caso (FotoPessoa.vue: o círculo brilha enquanto carrega e a foto entra por cima).
  */
 function revelar(el) {
   el.classList.add('surgiu')
 }
 
 function preparar(el) {
-  el.classList.remove('surgiu')
+  el.classList.remove('surgiu', 'chegou')
   if (el.complete && el.naturalWidth) revelar(el) // cache: sem fade, já pronta
 }
 
 export default {
   mounted(el) {
     el.classList.add('surge')
-    const aoTerminar = () => revelar(el)
+    const aoTerminar = () => { el.classList.add('chegou'); revelar(el) }
     el.addEventListener('load', aoTerminar)
     el.addEventListener('error', aoTerminar)
     el._surgir = aoTerminar

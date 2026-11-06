@@ -34,6 +34,23 @@ const estilo = computed(() => (props.tamanho ? { '--foto-tamanho': `${props.tama
   object-fit: cover;
   background: var(--ink-2);
 }
+/*
+ * Carregando: o próprio círculo brilha (o esqueleto do app, _esqueleto.scss) no lugar do buraco
+ * vazio — o v-surgir deixava a foto invisível até chegar, e ela aparecia de repente. Chegou da
+ * rede: entra com um clarão curto; do cache, aparece direto. O tamanho nunca muda.
+ */
+.foto-pessoa.surge:not(.surgiu) {
+  opacity: 1;
+  background: linear-gradient(100deg, var(--ink-2) 30%, var(--ink-3) 50%, var(--ink-2) 70%);
+  background-size: 240% 100%;
+  animation: brilho 1.3s linear infinite;
+}
+.foto-pessoa.chegou { animation: foto-chega 0.3s ease-out; }
+@keyframes foto-chega { from { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) {
+  .foto-pessoa.surge:not(.surgiu) { animation: none; }
+  .foto-pessoa.chegou { animation: none; }
+}
 .vazia { position: relative; display: inline-flex; }
 .vazia > svg {
   width: 42%;
