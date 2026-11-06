@@ -6,7 +6,7 @@
  */
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { useIntersectionObserver } from '@vueuse/core'
+import { useIntersectionObserver, useMediaQuery } from '@vueuse/core'
 import { emAlta } from '@/services/tmdb/descoberta'
 import { usePessoasStore } from '@/stores/pessoas'
 import { useRecentesStore } from '@/stores/recentes'
@@ -160,6 +160,13 @@ async function carregarEmAlta() {
 // o campo não ganha foco ao abrir (no celular o teclado cobria a tela): só no 2º toque na aba
 // Buscar (TabBar.vue) ou no atalho "/" (App.vue) — utils/focarBusca.js
 onMounted(carregarEmAlta)
+
+// o texto de exemplo do campo: no celular, o curto (o longo era cortado no meio do "Goku")
+const celular = useMediaQuery('(max-width: 560px)')
+const exemplo = computed(() => {
+  if (ouvindo.value) return 'Ouvindo… pode falar'
+  return celular.value ? 'Filme, série ou dublador' : 'Filme, dublador ou “quem dubla o Goku?”'
+})
 </script>
 
 <template>
@@ -176,7 +183,7 @@ onMounted(carregarEmAlta)
         v-model="texto"
         class="campo"
         type="search"
-        :placeholder="ouvindo ? 'Ouvindo… pode falar' : 'Filme, dublador ou “quem dubla o Goku?”'"
+        :placeholder="exemplo"
         autocomplete="off"
         autocorrect="off"
         spellcheck="false"
@@ -398,12 +405,22 @@ onMounted(carregarEmAlta)
 @media (prefers-reduced-motion: reduce) {
   .voz.ouvindo { animation: none; }
 }
+/* os chips numa linha só em qualquer largura (entre o celular e o PC, o "Com dublagem" e o
+   "Termos" caíam para a 2ª linha): o que não cabe rola de lado, até a borda da tela */
 .filtros {
   display: flex;
+  flex-wrap: nowrap;
   gap: 8px;
-  margin-top: 16px;
-  flex-wrap: wrap;
+  margin: 16px calc(-1 * var(--margem-lateral)) 0;
+  padding: 0 var(--margem-lateral) 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-padding-inline: var(--margem-lateral);
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
+.filtros::-webkit-scrollbar { display: none; }
+.filtros > * { flex: 0 0 auto; }
 .atalhos {
   /* os 4 numa linha no computador (2 × 2 no tablet), na largura do conteúdo */
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px;
@@ -485,24 +502,6 @@ onMounted(carregarEmAlta)
   margin: 8px auto 0;
 }
 @media (max-width: 560px) {
-  .filtros {
-    justify-content: flex-start;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    padding: 0 4px 4px;
-  }
-
-  .filtros::-webkit-scrollbar {
-    display: none;
-  }
-
-  .filtros .chip {
-    flex: 0 0 auto;
-  }
-
   .termos-lista {
     grid-template-columns: 1fr;
   }
