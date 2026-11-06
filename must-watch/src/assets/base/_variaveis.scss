@@ -76,14 +76,14 @@
   --sobre-nota-bom: #2a2005;
   --sobre-nota-mediano: #2a1405;
   /* o status de cada título (utils/statusTitulo.js): a bolinha do chip e a moldura do pôster.
-     A convenção de "andamento" (semáforo, apps de tarefa): areia (na fila, ainda não começou),
-     laranja (em andamento), ciano (ativo, sem pendência), dourado (concluído — o ✓ do app) e
+     A convenção de "andamento" (semáforo, apps de tarefa), em tons vivos: areia (na fila, ainda
+     não começou), laranja (em andamento), ciano (ativo, sem pendência), verde (concluído) e
      cinza azulado (em espera). Vermelho fica de fora: lê-se como erro. Fixos: não mudam com a
-     cor de destaque. O selo na capa: components/MarcaStatus.vue. */
+     cor de destaque. */
   --status-para-assistir: #f2d98d;
   --status-assistindo: #ff8a1f;
   --status-em-dia: #22c7f0;
-  --status-assistidos: #e9b649;
+  --status-assistidos: #36d97a;
   --status-pausadas: #9fb3c8;
   /* de onde veio cada vínculo de dublagem (Admin → Base de dados → cobertura; utils/origemDublagem.js) */
   --origem-ficha: #e2a62a;
