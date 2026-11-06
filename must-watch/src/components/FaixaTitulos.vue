@@ -50,6 +50,7 @@ const props = defineProps({
   carregando: { type: Boolean, default: false },
   minimo: { type: Number, default: 3 },
   rotulo: { type: String, default: '' },
+  total: { type: Number, default: null }, // a quantidade ao lado do nome (CabecalhoSecao)
   secaoInicio: { type: String, default: '' }, // id em utils/secoesInicio.js: mostra o "⋮" (ocultar/organizar)
   comMenu: { type: Boolean, default: false }, // "⋮" em cada card (ver o comentário no topo)
   semAcoes: { type: Boolean, default: false }, // sem a moldura do status e as ações (ver o topo)
@@ -108,6 +109,7 @@ function abrir(item) {
       :id="id"
       :titulo="titulo"
       :icone="icone"
+      :total="total"
       :secao-inicio="secaoInicio"
       :pode-voltar="trilho.podeVoltar.value"
       :pode-avancar="trilho.podeAvancar.value"

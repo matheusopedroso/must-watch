@@ -11,6 +11,7 @@
  * O <h1> da Início é o das Sugestões (nivel="h1"); as outras seções são <span>, porque o
  * título da página já está no banner.
  * Slots: "icone" troca o ícone (ex.: foto do dublador); "acao" entra antes das setas.
+ * `total`: a quantidade, em cinza ao lado do nome ("Continuar assistindo 4"); sem ele, nada.
  * O estilo fica no CSS global (assets/components/_cabecalho-secao.scss).
  */
 import MenuSecaoInicio from './MenuSecaoInicio.vue'
@@ -21,6 +22,7 @@ defineProps({
   icone: { type: String, default: '✦' },
   nivel: { type: String, default: 'span' }, // 'h1' só no título principal da Início
   secaoInicio: { type: String, default: '' }, // id em utils/secoesInicio.js: mostra o "⋮"
+  total: { type: Number, default: null }, // quantos há na seção (em cinza, ao lado do nome)
   setas: { type: Boolean, default: true },
   podeVoltar: { type: Boolean, default: false },
   podeAvancar: { type: Boolean, default: false },
@@ -36,6 +38,7 @@ defineEmits(['voltar', 'avancar'])
     <component :is="nivel" class="cabecalho-secao-titulo">
       <slot name="icone"><span class="cabecalho-secao-icone" aria-hidden="true">{{ icone }}</span></slot>
       <span :id="`${id}-titulo`">{{ titulo }}</span>
+      <span v-if="total" class="cabecalho-secao-total" :aria-label="`${total} ${total === 1 ? 'título' : 'títulos'}`">{{ total }}</span>
     </component>
     <span class="cabecalho-secao-nav">
       <slot name="acao" />

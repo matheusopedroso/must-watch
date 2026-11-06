@@ -46,6 +46,7 @@ const { formato, itens } = useFaixaMidias(
     :id="secaoDaLista(listaId)"
     :secao-inicio="secaoDaLista(listaId)"
     :titulo="lista.nome"
+    :total="lista.itens?.length || null"
     icone="☰"
     :itens="itens"
     :formato="formato"

@@ -43,6 +43,7 @@ watch(() => itens.value.length, () => nextTick(trilho.atualizar))
       id="continuar"
       titulo="Continuar Assistindo"
       secao-inicio="continuar"
+      :total="carregando ? null : itens.length"
       rotulo-voltar="Voltar títulos de continuar assistindo"
       rotulo-avancar="Avançar títulos de continuar assistindo"
       :pode-voltar="trilho.podeVoltar.value"

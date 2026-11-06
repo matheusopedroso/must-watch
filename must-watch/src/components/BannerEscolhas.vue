@@ -5,8 +5,8 @@
  * da tela e sobe por baixo do menu; o texto alinha com o container do conteúdo (--largura-conteudo).
  * Limpo, de cima para baixo: o rótulo, o nome (ou a logo), UMA linha de dados (classificação, ano,
  * tipo, gênero, a nota ★ e os logos de onde assistir), a sinopse e, por último, as ações. Os
- * controles são só os tracinhos finos embaixo à direita (sem setas: o dedo, o mouse arrastando,
- * as setas do teclado e o clique no tracinho passam os títulos).
+ * controles são os tracinhos finos embaixo à direita e, no computador, as setas dos lados deles,
+ * que só aparecem com o mouse no banner (o dedo, o arrasto, o teclado e o tracinho também passam).
  * Os títulos ficam empilhados e trocam por fade; o dedo, o mouse e o touchpad passam um por gesto
  * (composables/useGestoSlides.js). A outra forma é o CarrosselEscolhas (cartões de pôster);
  * quem escolhe é a pessoa, em Perfil → Aparência → "Sugestões para você".
@@ -368,9 +368,10 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
       </div>
     </div>
 
-    <!-- embaixo do banner; na tela cheia, dentro da cena, embaixo à direita. Só os tracinhos: as
-         setas saíram (o gesto, o teclado e o clique no tracinho passam os títulos) -->
-    <div v-if="n > 1" class="controles d-flex align-center" :class="{ 'justify-center m-t-sx': !telaCheia }">
+    <!-- embaixo do banner; na tela cheia, dentro da cena, embaixo à direita: os tracinhos e, no
+         computador, as setas dos lados deles, que só aparecem com o mouse no banner (no toque, não existem) -->
+    <div v-if="n > 1" class="controles d-flex align-center gap-default" :class="{ 'justify-center m-t-sx': !telaCheia }">
+    <button v-if="telaCheia" class="botao-redondo seta-lado" type="button" aria-label="Sugestão anterior" @click="anterior"><IconeApp nome="seta-esquerda" /></button>
     <!-- abas no padrão do teclado: só a atual entra no Tab; as setas andam entre elas (e trocam o slide) -->
     <div v-if="n > 1" ref="bolinhasRef" class="bolinhas d-flex align-center gap-sx" role="tablist" aria-label="Sugestões" @keydown="teclaNasBolinhas">
       <button
@@ -386,6 +387,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
         @click="irPara(i)"
       />
     </div>
+    <button v-if="telaCheia" class="botao-redondo seta-lado" type="button" aria-label="Próxima sugestão" @click="proximo"><IconeApp nome="seta-direita" /></button>
     </div>
   </div>
 </template>
@@ -602,6 +604,25 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
   inset: auto var(--banner-margem) calc(64px + var(--subida-banner, 0px)) auto;
   z-index: 2;
 }
+
+/* setas: dos lados dos tracinhos (.controles); com mouse, só com ele no banner ou o foco do teclado nelas */
+.seta-lado {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(var(--cream-rgb), 0.14);
+}
+.seta-lado :deep(svg), .seta-lado > svg { width: 18px; height: 18px; }
+@media (hover: hover) and (pointer: fine) {
+  .tela-cheia .seta-lado { opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
+  .tela-cheia:hover .seta-lado,
+  .tela-cheia .seta-lado:focus-visible { opacity: 1; pointer-events: auto; }
+}
+/* no toque não há "em cima": as setas não existem (o dedo passa os títulos) */
+@media (hover: none), (pointer: coarse) {
+  .seta-lado { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .tela-cheia .seta-lado { transition: none; } }
 
 @media (max-width: 900px) {
   .banner { aspect-ratio: 16 / 9; }

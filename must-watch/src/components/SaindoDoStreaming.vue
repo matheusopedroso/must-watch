@@ -50,6 +50,7 @@ const { formato, itens } = useFaixaMidias(
     id="saindo-streaming"
     secao-inicio="saindo"
     titulo="Saindo do streaming"
+    :total="itens.length || null"
     icone="◷"
     :itens="itens"
     :formato="formato"

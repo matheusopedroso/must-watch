@@ -134,6 +134,7 @@ function escolherMenu(acao) {
     id="suas-estreias"
     secao-inicio="estreias"
     titulo="Suas estreias"
+    :total="itens.length || null"
     icone="◷"
     formato="cena"
     :itens="itens"
