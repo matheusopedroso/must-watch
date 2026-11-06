@@ -18,12 +18,15 @@ import { useHistoricoStore } from '@/stores/historico'
 import { useUiStore } from '@/stores/ui'
 import { analisarProvedor } from '@/utils/provedores'
 import { useFaixaMidias } from '@/composables/useFaixaMidias'
+import { useConfigStore } from '@/stores/config'
+import { infoDoTitulo } from '@/utils/aparencia'
 
 const LOJAS = new Set([2, 3, 10]) // Apple TV (loja), Google Play Filmes, Amazon Video
 const MAXIMO = 15
 
 const historico = useHistoricoStore()
 const ui = useUiStore()
+const config = useConfigStore()
 const filmes = ref([]) // [{ ...midia, servico }] só os que têm serviço grátis de verdade
 
 const PARAMS = {
@@ -55,7 +58,7 @@ onMounted(async () => {
       onda.forEach((m, j) => {
         const livres = [...(provedores[j]?.gratis || []), ...(provedores[j]?.anuncios || [])]
         const gratis = livres.find((p) => !LOJAS.has(p.id))
-        if (gratis) escolhidos.push({ ...m, servico: analisarProvedor(gratis.nome).nome })
+        if (gratis) escolhidos.push({ ...m, servico: { nome: analisarProvedor(gratis.nome).nome, logo: gratis.logo || null } })
       })
     }
     filmes.value = escolhidos
@@ -64,7 +67,8 @@ onMounted(async () => {
 
 const { formato, itens } = useFaixaMidias(
   () => filmes.value.filter((m) => !historico.jaAssistiu(m.chave)).slice(0, MAXIMO),
-  (m) => ({ selo: 'Grátis', seloClasse: 'gratis', info: m.servico }),
+  // o serviço vai no canto do pôster (o logo); embaixo do nome, a mesma linha das outras faixas
+  (m) => ({ selo: 'Grátis', seloClasse: 'gratis', servico: m.servico, info: infoDoTitulo(m, config.aparencia) || (m.servico?.logo ? '' : m.servico?.nome) }),
 )
 </script>
 

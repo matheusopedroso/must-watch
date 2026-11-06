@@ -152,6 +152,8 @@ function abrir(item) {
             <img v-if="item.imagem" v-surgir draggable="false" :src="pedeCapa(i) ? imagem(item.imagem, formato === 'cena' ? 'g' : 'c') : undefined" :alt="item.titulo" loading="lazy" />
             <span v-else class="faixa-sem-capa p-sx">{{ item.titulo }}</span>
             <span v-if="item.selo" class="faixa-selo" :class="item.seloClasse">{{ item.selo }}</span>
+            <!-- onde assistir (item.servico: { nome, logo }): o logo pequeno no canto, em vez de uma linha de texto -->
+            <img v-if="item.servico?.logo" class="logo-servico pequeno faixa-servico" :src="imagem(item.servico.logo, 'p')" :alt="item.servico.nome" :title="item.servico.nome" loading="lazy" draggable="false" />
             <MarcaDublagem v-if="temDublagemAdmin(item)" class="faixa-marca" />
           </button>
           <span
@@ -260,8 +262,18 @@ function abrir(item) {
 /* no pôster, o selo fica em cima: embaixo ele tapava o nome que vem na arte (ex.: "SILO") */
 .faixa-poster .faixa-selo { top: 8px; bottom: auto; }
 .faixa-marca { position: absolute; right: 8px; bottom: 8px; z-index: 1; }
+/* o logo do serviço no canto de cima à esquerda (o da direita é do "Quero ver"); no pôster com selo,
+   logo abaixo dele. O tamanho é o do .logo-servico.pequeno (a regra da capa, logo acima, é para a arte) */
+.faixa-capa .faixa-servico { position: absolute; top: 8px; left: 8px; z-index: 1; width: 24px; height: 24px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); }
+.faixa-poster .faixa-selo ~ .faixa-servico { top: 36px; }
+:global(.home .faixa-poster .faixa-capa .faixa-selo ~ .faixa-servico) { top: 32px; }
 .faixa-selo.novo { background: var(--gold); color: var(--sobre-destaque); }
 .faixa-selo.gratis { background: var(--teal); color: var(--sobre-teal); }
+/* na Início, o selo é discreto (a referência: o pôster fala sozinho): menor, sem o fundo colorido.
+   O :global() envolve o seletor inteiro (o Vue descarta o que vem depois dele) e sai sem o atributo
+   do scoped: o .faixa-capa a mais garante que vence as regras acima */
+:global(.home .faixa-capa .faixa-selo) { padding: 2px 8px; letter-spacing: 0.04em; font-weight: 700; }
+:global(.home .faixa-capa .faixa-selo.gratis) { background: rgba(var(--veu-rgb), 0.82); color: var(--teal); }
 /* prazo acabando ("Saindo do streaming": último dia, até sexta…) */
 .faixa-selo.alerta { background: rgba(var(--perigo-rgb), 0.92); color: var(--cream); }
 /* o nome: o mesmo das grades (CartaoMidia .titulo) — duas linhas no máximo, com o lugar reservado */
