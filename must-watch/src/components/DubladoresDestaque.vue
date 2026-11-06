@@ -69,11 +69,16 @@ const resumo = computed(() => {
 })
 const visiveis = computed(() => cartoes.value.slice(0, MAX))
 
-// esqueleto: o índice diz que tem voz, e a dublagem (ou o elenco completo) ainda não chegou
+/*
+ * Esqueleto: já se sabe que a obra tem voz e falta algo para montar os cartões (a dublagem ou o
+ * elenco completo). Quem sabe: o índice das obras dubladas OU a própria dublagem da obra — na
+ * primeira abertura do dia, a dublagem às vezes chega antes do índice, e a seção aparecia de
+ * repente quando o elenco completava, sem esqueleto antes.
+ */
 const obrasDubladas = useObrasDubladas()
 obrasDubladas.carregar()
 const esperando = computed(() => !vozes.value.length
-  && obrasDubladas.tem(props.midia)
+  && (obrasDubladas.tem(props.midia) || dublagens.temDublagem(props.chave))
   && (!(props.chave in (dublagens.dados || {})) || !props.midia?.completo))
 /*
  * Ficha da dublagem: uma versão por estúdio/dublagem, cada uma com ano, direção,
