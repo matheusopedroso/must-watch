@@ -159,7 +159,9 @@ function tocarAba(para) {
   display: grid; place-items: center; width: 22px; height: 22px; overflow: hidden; border-radius: 50%;
   background: rgba(var(--cream-rgb), 0.08);
 }
-.perfil-movel.active .perfil-movel-foto { box-shadow: 0 0 0 2px var(--gold); }
+/* aba ativa (fundo dourado): a foto ganha fundo e aro escuros — dourado sobre dourado, a inicial
+   dourada e o aro sumiam */
+.perfil-movel.active .perfil-movel-foto { background: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
 /* a foto é um <span> filho do link, como o rótulo: sem isto, a regra que esconde o
    rótulo das abas inativas (max-width: 0) escondia a foto também */
 .mobile-tabbar a > .perfil-movel-foto { flex: 0 0 auto; max-width: none; opacity: 1; }
