@@ -1,7 +1,7 @@
 <script setup>
 /*
- * Editar perfil: nome, sobrenome, data de nascimento, foto, gênero favorito, filme e série
- * da vida. Abre do cartão do topo do Perfil e do cartão em Perfil → Conta.
+ * Editar perfil: nome, sobrenome, data de nascimento, foto, gêneros favoritos (até 3), filmes e
+ * séries da vida (até 5 cada; utils/perfil.js). Abre do cartão do topo do Perfil e do cartão em Perfil → Conta.
  *
  * O formulário trabalha numa CÓPIA e só grava no "Salvar": mexer e desistir não deixa rastro,
  * e o app não fica gravando no Firestore a cada tecla (o store persiste com atraso, mas uma
@@ -13,7 +13,7 @@
 import { computed, ref, watch } from 'vue'
 import ModalBase from '@/components/ModalBase.vue'
 import CampoData from '@/components/campos/CampoData.vue'
-import EscolherTitulo from '@/components/ajustes/EscolherTitulo.vue'
+import EscolherTitulos from '@/components/ajustes/EscolherTitulos.vue'
 import { CATALOGO_GENEROS, useConfigStore } from '@/stores/config'
 import { useContaStore } from '@/stores/conta'
 import { useUiStore } from '@/stores/ui'
@@ -21,6 +21,9 @@ import {
   IDADE_MAXIMA,
   LIMITE_NOME,
   LIMITE_SOBRENOME,
+  MAX_FILMES_DA_VIDA,
+  MAX_GENEROS,
+  MAX_SERIES_DA_VIDA,
   PERFIL_PADRAO,
   fotoDeExibicao,
   idadeEm,
@@ -69,6 +72,14 @@ async function escolherFoto(evento) {
   } finally {
     carregandoFoto.value = false
   }
+}
+/* gêneros: marca e desmarca, até MAX_GENEROS (cheio, os outros esperam alguém sair) */
+const generos = computed(() => rascunho.value.generos || [])
+const generosCheios = computed(() => generos.value.length >= MAX_GENEROS)
+function alternarGenero(id) {
+  const lista = generos.value
+  if (lista.includes(id)) rascunho.value = { ...rascunho.value, generos: lista.filter((g) => g !== id) }
+  else if (!generosCheios.value) rascunho.value = { ...rascunho.value, generos: [...lista, id] }
 }
 const tirarFoto = () => { rascunho.value = { ...rascunho.value, foto: '' }; erroFoto.value = '' }
 
@@ -129,25 +140,25 @@ function salvar() {
         Isso dá <strong>{{ idade }} anos</strong>. Guardamos a data, não a idade — assim ela continua certa no ano que vem.
       </p>
 
-      <!-- gênero favorito -->
+      <!-- gêneros favoritos: até MAX_GENEROS -->
       <div>
-        <p class="campo-titulo">Gênero favorito</p>
-        <div class="generos d-flex flex-wrap gap-sx" role="radiogroup" aria-label="Gênero favorito">
+        <p class="campo-titulo">Gêneros favoritos <span class="quantos">{{ generos.length }} de {{ MAX_GENEROS }}</span></p>
+        <div class="generos d-flex flex-wrap gap-sx" role="group" aria-label="Gêneros favoritos">
           <button
             v-for="g in CATALOGO_GENEROS"
             :key="g.id"
             type="button"
             class="genero radius-pilula p-bl-sx p-i-default"
-            :class="{ ativo: rascunho.generoFavorito === g.id }"
-            role="radio"
-            :aria-checked="rascunho.generoFavorito === g.id"
-            @click="rascunho.generoFavorito = rascunho.generoFavorito === g.id ? null : g.id"
+            :class="{ ativo: generos.includes(g.id) }"
+            :aria-pressed="generos.includes(g.id)"
+            :disabled="generosCheios && !generos.includes(g.id)"
+            @click="alternarGenero(g.id)"
           >{{ g.nome }}</button>
         </div>
       </div>
 
-      <EscolherTitulo v-model="rascunho.filmeDaVida" tipo="filme" rotulo="Filme da vida" />
-      <EscolherTitulo v-model="rascunho.serieDaVida" tipo="serie" rotulo="Série da vida" />
+      <EscolherTitulos v-model="rascunho.filmes" tipo="filme" rotulo="Filmes da vida" :max="MAX_FILMES_DA_VIDA" />
+      <EscolherTitulos v-model="rascunho.series" tipo="serie" rotulo="Séries da vida" :max="MAX_SERIES_DA_VIDA" />
 
       <div class="acoes d-flex align-center justify-between gap-default">
         <button type="button" class="btn-link" @click="emit('fechar')">Cancelar</button>
@@ -215,6 +226,9 @@ function salvar() {
 }
 .genero:hover { color: var(--cream); background: rgba(var(--cream-rgb), 0.07); }
 .genero.ativo { border-color: var(--selecao); background: var(--selecao); color: var(--sobre-selecao); font-weight: 700; }
+.genero:disabled { opacity: 0.4; cursor: default; }
+.genero:disabled:hover { color: var(--muted); background: rgba(var(--cream-rgb), 0.035); }
+.quantos { margin-left: 8px; font-weight: 500; letter-spacing: 0; text-transform: none; }
 .dica { margin: 0; color: var(--muted); font-size: 0.75rem; line-height: 1.45; }
 /* o .aj-erro do CartaoAjuste é :slotted e não alcança o modal */
 .erro { margin: 0; color: var(--erro); font-size: 0.75rem; line-height: 1.45; }

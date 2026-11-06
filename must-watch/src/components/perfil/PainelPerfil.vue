@@ -38,6 +38,9 @@ import { assistidosRecentes, numerosDoPerfil } from '@/utils/numerosPerfil'
 import { itensDaBiblioteca } from '@/utils/biblioteca'
 import { ORDENS_BIBLIOTECA, ordenarItens } from '@/utils/ordenarLista'
 import { useStatusDosTitulos } from '@/composables/useStatusDosTitulos'
+import { useConfigStore } from '@/stores/config'
+import { CATALOGO_GENEROS } from '@/utils/generos'
+import { listasDoPerfil } from '@/utils/perfil'
 
 const emit = defineEmits(['entrar', 'editar'])
 
@@ -72,6 +75,11 @@ const bibliotecas = computed(() => [
 ].filter((b) => b.total))
 const queroVer = computed(() => listas.queroVer.slice(0, LIMITE).map(comCena))
 const minhasListas = computed(() => listas.listas.map((l) => ({ id: l.id, nome: l.nome, itens: l.itens, capa: posterDaCapa(l) })))
+/* "Da sua vida": os gêneros favoritos e os filmes e séries da vida (Editar perfil; utils/perfil.js) */
+const config = useConfigStore()
+const daVida = computed(() => listasDoPerfil(config.perfil || {}))
+const generosDaVida = computed(() => daVida.value.generos.map((id) => CATALOGO_GENEROS.find((g) => g.id === id)?.nome).filter(Boolean))
+const titulosDaVida = computed(() => [...daVida.value.filmes, ...daVida.value.series])
 const vozes = computed(() => [...acompanhamento.listaDubladoresSeguidos()].sort((a, b) => (b.em || 0) - (a.em || 0)))
 const router = useRouter()
 function abrirVoz(d) {
@@ -99,6 +107,25 @@ function seloDe(id) {
   <div class="painel d-grid">
     <div class="principal d-grid gap-lgg">
       <NumerosPerfil :numeros="numeros" />
+
+      <!-- da sua vida: os gêneros favoritos e os filmes e séries da vida (Editar perfil) -->
+      <FaixaPerfil v-if="titulosDaVida.length" id="pf-da-vida" titulo="Da sua vida" :total="titulosDaVida.length">
+        <template #acao><button type="button" class="cabecalho-secao-link" @click="emit('editar')">Editar</button></template>
+        <template v-if="generosDaVida.length" #sub>
+          <ul class="generos-vida d-flex flex-wrap gap-sx lista-limpa" aria-label="Gêneros favoritos">
+            <li v-for="g in generosDaVida" :key="g" class="genero-vida radius-pilula">{{ g }}</li>
+          </ul>
+        </template>
+        <CartaoMidia v-for="t in titulosDaVida" :key="t.chave" :midia="t" :status="statusDe(t)" formato="poster" :sizes="TAMANHO_CARTAO" so-poster sem-quero-ver />
+      </FaixaPerfil>
+      <!-- ainda sem: o convite (só os gêneros, sem títulos, também chama) -->
+      <button v-else-if="conta.conectadoGoogle" type="button" class="convite-vida d-flex align-center gap-default p-default radius-default" @click="emit('editar')">
+        <span class="d-grid gap-sx">
+          <strong>Da sua vida</strong>
+          <span class="txt-color-muted">{{ generosDaVida.length ? `Você curte ${generosDaVida.join(', ')}. Agora` : 'Escolha até 3 gêneros e' }} conte os filmes e as séries da sua vida — eles aparecem aqui.</span>
+        </span>
+        <span class="btn-secundario pequeno" aria-hidden="true">Escolher</span>
+      </button>
 
       <FaixaPerfil
         v-for="b in bibliotecas"
@@ -218,6 +245,26 @@ function seloDe(id) {
 }
 .lista-total { color: var(--muted); font-size: 0.75rem; }
 
+/* os gêneros favoritos, embaixo do título de "Da sua vida" */
+.genero-vida {
+  padding: 4px 16px;
+  border: 1px solid rgba(var(--cream-rgb), 0.16);
+  color: var(--cream);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.convite-vida {
+  width: 100%;
+  border: 1px dashed rgba(var(--cream-rgb), 0.16);
+  background: rgba(var(--cream-rgb), 0.025);
+  color: var(--cream);
+  font-family: var(--ui);
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+}
+.convite-vida > .d-grid { flex: 1 1 auto; min-width: 0; }
+.convite-vida:hover { border-color: rgba(var(--cream-rgb), 0.32); }
 .vazio { border: 1px dashed rgba(var(--cream-rgb), 0.12); color: var(--muted); justify-items: start; }
 .vazio .titulo-secao { color: var(--cream); }
 </style>

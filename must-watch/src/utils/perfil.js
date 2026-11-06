@@ -1,7 +1,13 @@
 /*
  * O perfil que a pessoa preenche (Perfil → Conta → Editar perfil).
  *
- *   { nome, sobrenome, nascimento, foto, generoFavorito, filmeDaVida, serieDaVida }
+ *   { nome, sobrenome, nascimento, foto, generos: [ids], filmes: [títulos], series: [títulos],
+ *     generoFavorito, filmeDaVida, serieDaVida }
+ *
+ * Gêneros (até 3), filmes e séries da vida (até 5 cada) são LISTAS. Os campos de um só
+ * (generoFavorito, filmeDaVida, serieDaVida) continuam gravados com o 1º de cada lista: o que já
+ * lia o perfil (o banner do Perfil, o "Decide por mim", uma versão antiga do app aberta em outro
+ * aparelho) segue funcionando, e perfil antigo (só os de um) vira lista de um ao ser lido.
  *
  * Mora no MESMO documento de configurações que já era lido e gravado (configuracoes/
  * preferencias): nenhuma leitura a mais no Firestore, e a foto chega junto com o resto na
@@ -25,10 +31,17 @@ export const PERFIL_PADRAO = {
   sobrenome: '',
   nascimento: '', // 'AAAA-MM-DD'
   foto: '',
+  generos: [],
+  filmes: [],
+  series: [],
   generoFavorito: null,
   filmeDaVida: null,
   serieDaVida: null,
 }
+
+export const MAX_GENEROS = 3
+export const MAX_FILMES_DA_VIDA = 5
+export const MAX_SERIES_DA_VIDA = 5
 
 export const LIMITE_NOME = 40
 export const LIMITE_SOBRENOME = 60
@@ -72,17 +85,43 @@ export function tituloEscolhido(midia) {
   }
 }
 
+/* uma lista de títulos escolhidos: só os válidos, sem repetir, até `max` */
+function titulosEscolhidos(lista, max) {
+  const vistos = new Set()
+  return (Array.isArray(lista) ? lista : []).map(tituloEscolhido)
+    .filter((t) => t && !vistos.has(t.chave) && vistos.add(t.chave))
+    .slice(0, max)
+}
+
+/*
+ * As listas do perfil (gêneros, filmes e séries da vida), do formato novo ou do antigo (um de
+ * cada): perfil gravado antes das listas aparece com uma lista de um.
+ */
+export function listasDoPerfil(bruto = {}) {
+  const generos = Array.isArray(bruto?.generos) ? bruto.generos : (bruto?.generoFavorito ?? null) !== null ? [bruto.generoFavorito] : []
+  return {
+    generos: [...new Set(generos.filter((g) => Number.isInteger(g)))].slice(0, MAX_GENEROS),
+    filmes: titulosEscolhidos(Array.isArray(bruto?.filmes) ? bruto.filmes : [bruto?.filmeDaVida], MAX_FILMES_DA_VIDA),
+    series: titulosEscolhidos(Array.isArray(bruto?.series) ? bruto.series : [bruto?.serieDaVida], MAX_SERIES_DA_VIDA),
+  }
+}
+
 /* tudo que entra no perfil passa por aqui: corta, descarta lixo e nunca deixa undefined */
 export function limparPerfil(bruto = {}, agora = Date.now()) {
   const nascimento = String(bruto.nascimento || '')
+  const { generos, filmes, series } = listasDoPerfil(bruto)
   return {
     nome: texto(bruto.nome, LIMITE_NOME),
     sobrenome: texto(bruto.sobrenome, LIMITE_SOBRENOME),
     nascimento: nascimentoValido(nascimento, agora) ? nascimento : '',
     foto: typeof bruto.foto === 'string' && bruto.foto.startsWith('data:image/') ? bruto.foto : '',
-    generoFavorito: Number.isInteger(bruto.generoFavorito) ? bruto.generoFavorito : null,
-    filmeDaVida: tituloEscolhido(bruto.filmeDaVida),
-    serieDaVida: tituloEscolhido(bruto.serieDaVida),
+    generos,
+    filmes,
+    series,
+    // os de um só: o 1º de cada lista (quem ainda lê o formato antigo)
+    generoFavorito: generos[0] ?? null,
+    filmeDaVida: filmes[0] || null,
+    serieDaVida: series[0] || null,
   }
 }
 
@@ -97,9 +136,12 @@ export function nomeDeExibicao(perfil, usuario, conectado = true) {
 /* a foto que o app mostra: a escolhida vence a do Google */
 export const fotoDeExibicao = (perfil, usuario) => perfil?.foto || usuario?.foto || ''
 
-/* quanto do perfil está preenchido — vira o "3 de 6" do cartão de ajuste */
-export const CAMPOS_DO_PERFIL = ['nome', 'nascimento', 'foto', 'generoFavorito', 'filmeDaVida', 'serieDaVida']
-export const preenchidos = (perfil) => CAMPOS_DO_PERFIL.filter((c) => {
-  const v = perfil?.[c]
-  return v !== null && v !== undefined && v !== ''
-}).length
+/* quanto do perfil está preenchido — vira o "3 de 6" do cartão de ajuste (as listas contam se têm algum) */
+export const CAMPOS_DO_PERFIL = ['nome', 'nascimento', 'foto', 'generos', 'filmes', 'series']
+export const preenchidos = (perfil) => {
+  const completo = { ...(perfil || {}), ...listasDoPerfil(perfil || {}) }
+  return CAMPOS_DO_PERFIL.filter((c) => {
+    const v = completo[c]
+    return Array.isArray(v) ? v.length > 0 : v !== null && v !== undefined && v !== ''
+  }).length
+}

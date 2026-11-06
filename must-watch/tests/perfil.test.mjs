@@ -134,3 +134,30 @@ test('corte: 1 px de diferença não quebra a conta', () => {
   assert.deepEqual(recorteQuadrado(401, 400), { x: 1, y: 0, lado: 400 })
   assert.equal(recorteQuadrado(400, 401).lado, 400)
 })
+
+/* ── as listas: gêneros, filmes e séries da vida ───────────────────────── */
+const { MAX_FILMES_DA_VIDA, MAX_GENEROS, listasDoPerfil } = await import('../src/utils/perfil.js')
+
+test('listas: perfil antigo (um de cada) vira lista de um', () => {
+  const l = listasDoPerfil({ generoFavorito: 28, filmeDaVida: { chave: 'filme:1', tipo: 'filme', id: 1 }, serieDaVida: null })
+  assert.deepEqual(l.generos, [28])
+  assert.deepEqual(l.filmes.map((t) => t.chave), ['filme:1'])
+  assert.deepEqual(l.series, [])
+})
+
+test('listas: sem repetir, só o que vale e no limite', () => {
+  const filmes = Array.from({ length: 8 }, (_, i) => ({ chave: `filme:${i % 6}`, tipo: 'filme', id: i % 6 }))
+  const l = listasDoPerfil({ generos: [28, 28, '12', 35, 18, 99], filmes })
+  assert.deepEqual(l.generos, [28, 35, 18].slice(0, MAX_GENEROS))
+  assert.equal(l.filmes.length, MAX_FILMES_DA_VIDA)
+  assert.equal(new Set(l.filmes.map((t) => t.chave)).size, l.filmes.length)
+})
+
+test('limpar: grava as listas e o 1º de cada no campo antigo', () => {
+  const p = limparPerfil({ generos: [35, 28], filmes: [{ chave: 'filme:2', tipo: 'filme', id: 2 }, { chave: 'filme:3', tipo: 'filme', id: 3 }] }, HOJE)
+  assert.deepEqual(p.generos, [35, 28])
+  assert.equal(p.generoFavorito, 35)
+  assert.equal(p.filmeDaVida.chave, 'filme:2')
+  assert.equal(p.serieDaVida, null)
+  assert.equal(preenchidos(p), 2)
+})

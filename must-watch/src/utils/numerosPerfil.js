@@ -7,6 +7,7 @@
  * Retrospectiva — 110 min por filme, 42 min por episódio. Série sem episódio marcado (ex.: veio
  * do Trakt só como "vista") não soma tempo.
  */
+import { listasDoPerfil } from '@/utils/perfil'
 import { MINUTOS_POR_EPISODIO, MINUTOS_POR_FILME, dataAssistido } from '@/utils/retrospectiva'
 import { chaveDoDia } from '@/utils/datas'
 import { numero } from '@/utils/numeros'
@@ -70,7 +71,8 @@ export function assistidosRecentes(itens, limite = 20) {
  */
 export function tituloDoBanner(perfil, recentes) {
   const comCodigo = (t) => t?.id && (t.tipo === 'filme' || t.tipo === 'serie')
-  const escolhido = [perfil?.filmeDaVida, perfil?.serieDaVida].find(comCodigo)
+  const { filmes, series } = listasDoPerfil(perfil || {})
+  const escolhido = [...filmes, ...series].find(comCodigo)
   if (escolhido) return { tipo: escolhido.tipo, id: escolhido.id, fundo: null }
   const ultimo = (recentes || []).find(comCodigo)
   return ultimo ? { tipo: ultimo.tipo, id: ultimo.id, fundo: ultimo.fundo || null } : null

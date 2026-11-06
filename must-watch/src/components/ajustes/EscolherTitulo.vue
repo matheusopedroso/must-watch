@@ -20,6 +20,8 @@ const props = defineProps({
   modelValue: { type: Object, default: null },
   tipo: { type: String, default: 'filme' }, // 'filme' | 'serie': filtra o resultado
   rotulo: { type: String, required: true },
+  semRotulo: { type: Boolean, default: false }, // dentro da lista (EscolherTitulos.vue): o rótulo é dela
+  textoVazio: { type: String, default: '' }, // o botão de escolher ("Adicionar um filme")
 })
 const emit = defineEmits(['update:modelValue'])
 
@@ -86,7 +88,7 @@ const tirar = () => emit('update:modelValue', null)
 
 <template>
   <div class="escolher">
-    <p class="rotulo">{{ rotulo }}</p>
+    <p v-if="!semRotulo" class="rotulo">{{ rotulo }}</p>
 
     <!-- já escolhido: o cartão com pôster, e a opção de trocar -->
     <div v-if="escolhido && !procurando" class="escolhido d-flex align-center gap-default p-sx radius-sx">
@@ -103,7 +105,7 @@ const tirar = () => emit('update:modelValue', null)
     </div>
 
     <button v-else-if="!procurando" type="button" class="vazio p-sx radius-sx" :disabled="semChave" @click="abrir">
-      {{ semChave ? 'Busca indisponível (falta a chave do TMDB)' : `Escolher ${tipo === 'serie' ? 'uma série' : 'um filme'}` }}
+      {{ semChave ? 'Busca indisponível (falta a chave do TMDB)' : textoVazio || `Escolher ${tipo === 'serie' ? 'uma série' : 'um filme'}` }}
     </button>
 
     <!-- procurando -->

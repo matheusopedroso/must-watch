@@ -12,6 +12,7 @@
  * último assistido (utils/numerosPerfil.js → tituloDoBanner). O último assistido já guarda a cena na entrada; só
  * o filme/série da vida custam uma consulta leve e em cache (cenaDoTitulo).
  */
+import { listasDoPerfil } from '@/utils/perfil'
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import HeroPagina from '@/components/HeroPagina.vue'
 import IconeApp from '@/components/IconeApp.vue'
@@ -63,7 +64,7 @@ watch(chave, async (atual) => {
 const cenaDoFundo = computed(() => escolhido.value || cena.value)
 
 /*
- * Trocar o banner. As opções: o filme e a série da vida e os últimos assistidos. O modal só é
+ * Trocar o banner. As opções: os filmes e as séries da vida e os últimos assistidos. O modal só é
  * baixado quando abre pela primeira vez.
  */
 const ModalBannerLista = defineAsyncComponent(() => import('@/components/ModalBannerLista.vue'))
@@ -71,7 +72,8 @@ const bannerMontado = ref(false)
 const bannerAberto = ref(false)
 const opcoesDoBanner = computed(() => {
   const vistas = new Set()
-  return [config.perfil?.filmeDaVida, config.perfil?.serieDaVida, ...props.recentes]
+  const { filmes, series } = listasDoPerfil(config.perfil || {})
+  return [...filmes, ...series, ...props.recentes]
     .filter((t) => t?.chave && t.tipo && t.id && !vistas.has(t.chave) && vistas.add(t.chave))
 })
 const podeTrocar = computed(() => plano.pode('bannerPerfil'))

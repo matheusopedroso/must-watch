@@ -47,8 +47,10 @@ test('recentes: com data primeiro (mais nova antes), depois os sem data pelo mar
 
 test('banner: filme da vida, série da vida, senão o último assistido com código', () => {
   const recentes = [{ chave: 'x' }, { tipo: 'serie', id: 7, fundo: '/c.jpg' }]
-  assert.deepEqual(tituloDoBanner({ filmeDaVida: { tipo: 'filme', id: 1 } }, recentes), { tipo: 'filme', id: 1, fundo: null })
-  assert.deepEqual(tituloDoBanner({ serieDaVida: { tipo: 'serie', id: 2 } }, recentes), { tipo: 'serie', id: 2, fundo: null })
+  assert.deepEqual(tituloDoBanner({ filmeDaVida: { chave: 'filme:1', tipo: 'filme', id: 1 } }, recentes), { tipo: 'filme', id: 1, fundo: null })
+  assert.deepEqual(tituloDoBanner({ serieDaVida: { chave: 'serie:2', tipo: 'serie', id: 2 } }, recentes), { tipo: 'serie', id: 2, fundo: null })
   assert.deepEqual(tituloDoBanner({}, recentes), { tipo: 'serie', id: 7, fundo: '/c.jpg' })
+  // com as listas (Editar perfil): o 1º filme da vida
+  assert.deepEqual(tituloDoBanner({ filmes: [{ chave: 'filme:3', tipo: 'filme', id: 3 }, { chave: 'filme:4', tipo: 'filme', id: 4 }] }, recentes), { tipo: 'filme', id: 3, fundo: null })
   assert.equal(tituloDoBanner(null, []), null)
 })

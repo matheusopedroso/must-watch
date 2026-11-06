@@ -12,7 +12,7 @@ import { RouterLink } from 'vue-router'
 import CartaoAjuste from '@/components/CartaoAjuste.vue'
 import { CATALOGO_GENEROS, useConfigStore } from '@/stores/config'
 import { imagem } from '@/services/tmdb/imagens'
-import { CAMPOS_DO_PERFIL, idadeEm, preenchidos } from '@/utils/perfil'
+import { CAMPOS_DO_PERFIL, idadeEm, listasDoPerfil, preenchidos } from '@/utils/perfil'
 import { usePlano } from '@/composables/usePlano'
 import { nomeDoPlano } from '@/utils/planos'
 
@@ -23,12 +23,15 @@ const plano = usePlano()
 const perfil = computed(() => config.perfil || {})
 const quantos = computed(() => preenchidos(perfil.value))
 const idade = computed(() => idadeEm(perfil.value.nascimento))
-const genero = computed(() => CATALOGO_GENEROS.find((g) => g.id === perfil.value.generoFavorito)?.nome || '')
+// as listas do perfil (gêneros, filmes e séries da vida; o formato antigo vira lista de um)
+const listas = computed(() => listasDoPerfil(perfil.value))
+const generos = computed(() => listas.value.generos.map((id) => CATALOGO_GENEROS.find((g) => g.id === id)?.nome).filter(Boolean))
+const genero = computed(() => (generos.value.length > 1 ? `${generos.value.slice(0, -1).join(', ')} e ${generos.value.at(-1)}` : generos.value[0] || ''))
 
 const favoritos = computed(() => [
-  { chave: 'filme', rotulo: 'Filme da vida', item: perfil.value.filmeDaVida },
-  { chave: 'serie', rotulo: 'Série da vida', item: perfil.value.serieDaVida },
-].filter((f) => f.item))
+  ...listas.value.filmes.map((item) => ({ chave: item.chave, rotulo: 'Filme da vida', item })),
+  ...listas.value.series.map((item) => ({ chave: item.chave, rotulo: 'Série da vida', item })),
+])
 
 const paraTitulo = (item) => ({ name: 'detalhes', params: { tipo: item.tipo, id: item.id } })
 </script>
@@ -38,7 +41,7 @@ const paraTitulo = (item) => ({ name: 'detalhes', params: { tipo: item.tipo, id:
     titulo="Seu perfil"
     :selo="quantos ? `${quantos} de ${CAMPOS_DO_PERFIL.length}` : 'Em branco'"
     :ligado="quantos > 0"
-    descricao="Nome, foto, data de nascimento, gênero favorito e os títulos da sua vida."
+    descricao="Nome, foto, data de nascimento, gêneros favoritos e os filmes e séries da sua vida."
   >
     <template #icone>
       <IconeApp nome="perfil" />
