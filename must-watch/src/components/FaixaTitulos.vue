@@ -129,7 +129,11 @@ function abrir(item) {
       <template v-if="carregando && !itens.length">
         <div v-for="n in 8" :key="n" class="faixa-item d-grid gap-sx" aria-hidden="true">
           <div class="faixa-capa esqueleto radius-default" />
-          <div class="esqueleto faixa-linha" />
+          <!-- o lugar do nome (duas linhas) e da linha de baixo, do tamanho do item pronto -->
+          <div class="faixa-esq-texto d-grid gap-sx">
+            <div class="esqueleto faixa-linha" />
+            <div class="esqueleto faixa-linha curta" />
+          </div>
         </div>
       </template>
       <div
@@ -258,8 +262,16 @@ function abrir(item) {
 .faixa-selo.gratis { background: var(--teal); color: var(--sobre-teal); }
 /* prazo acabando ("Saindo do streaming": último dia, até sexta…) */
 .faixa-selo.alerta { background: rgba(var(--perigo-rgb), 0.92); color: var(--cream); }
-.faixa-titulo { overflow: hidden; color: var(--cream); font-family: var(--ui); font-size: 0.8125rem; text-overflow: ellipsis; white-space: nowrap; }
-.faixa-info { overflow: hidden; color: var(--muted); font-size: 0.75rem; text-overflow: ellipsis; white-space: nowrap; }
-.faixa-linha { height: 10px; width: 70%; border-radius: var(--raio-pilula); }
+/* o nome: o mesmo das grades (CartaoMidia .titulo) — duas linhas no máximo, com o lugar reservado */
+.faixa-titulo {
+  display: -webkit-box; min-height: calc(2 * 1.3em); overflow: hidden; color: var(--cream);
+  font-family: var(--ui); font-size: 0.875rem; font-weight: 700; line-height: 1.3;
+  -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+.faixa-info { overflow: hidden; color: var(--muted); font-size: 0.75rem; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+/* nome em duas linhas (1.3 × 0.875rem) + 8px + a linha de baixo (1.25 × 0.75rem): a altura do item pronto */
+.faixa-esq-texto { align-content: start; min-height: calc(2.6 * 0.875rem + 8px + 1.25 * 0.75rem); }
+.faixa-linha { height: 12px; width: 70%; border-radius: var(--raio-pilula); }
+.faixa-linha.curta { width: 40%; height: 10px; }
 .faixa-capa.esqueleto { border: 0; }
 </style>

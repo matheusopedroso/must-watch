@@ -179,7 +179,7 @@ const mostraNome = computed(() => !props.soPoster || emCena.value)
       </div>
     </div>
     <template v-if="mostraNome">
-      <h3 class="titulo nome-vivo" :class="{ 'titulo-faixa': soPoster }"><span v-if="posicao" class="posicao">#{{ posicao }}</span>{{ midia.titulo }}</h3>
+      <h3 class="titulo nome-vivo"><span v-if="posicao" class="posicao">#{{ posicao }}</span>{{ midia.titulo }}</h3>
       <!-- legenda: um dado da tela junto do ano (ex.: a duração na ordem "Mais curtos" das listas) -->
       <p v-if="(midia.ano || midia.legenda) && mostra('ano') && !soPoster" class="ano">{{ [midia.ano, midia.legenda].filter(Boolean).join(' · ') }}</p>
     </template>
@@ -292,29 +292,28 @@ border-radius: var(--raio-sx);
   color: var(--teal);
   border: 1px solid rgba(var(--teal-rgb), 0.45);
 }
+/*
+ * o nome embaixo da capa: o MESMO das faixas da Início (FaixaTitulos.vue) — rente à borda, no
+ * máximo duas linhas e com o lugar das duas reservado (a fileira termina na mesma altura, com nome
+ * curto ou comprido). Antes era recuado 4px e em 16px, e cada linha da grade acabava num lugar.
+ */
 .titulo {
-  font-family: var(--display);
-  font-weight: 700;
-font-size: 1rem;
-  line-height: 1.25;
-margin: 8px 4px 0;
   display: -webkit-box;
+  min-height: calc(2 * 1.3em);
+  margin: 8px 0 0;
+  overflow: hidden;
+  font-family: var(--ui);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.3;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-/* nas faixas compactas (soPoster) o nome só aparece em cena, e aí vem no tamanho das faixas
-   da Início (FaixaTitulos.vue) — o display de 16px é grande demais num cartão de 228px */
-.titulo-faixa {
-  font-family: var(--ui);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  line-height: 1.35;
 }
 .ano {
-font-size: 0.75rem;
-  letter-spacing: 0.06em;
+  margin: 4px 0 0;
   color: var(--muted);
-margin: 4px 4px 0;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  letter-spacing: 0.06em;
 }
 </style>

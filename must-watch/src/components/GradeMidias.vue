@@ -76,7 +76,11 @@ const { estilo: colunas, sizes } = useColunasGrade({
     <template v-if="esqueletos">
       <div v-for="n in esqueletos" :key="n">
         <div class="esqueleto poster-esq"></div>
-        <div class="esqueleto linha-esq"></div>
+        <!-- o lugar do nome (duas linhas) e do ano, do tamanho do cartão pronto (CartaoMidia) -->
+        <div class="nome-esq d-grid">
+          <span class="esqueleto linha-esq"></span>
+          <span class="esqueleto linha-esq curta"></span>
+        </div>
       </div>
     </template>
     <CartaoMidia
@@ -112,10 +116,8 @@ const { estilo: colunas, sizes } = useColunasGrade({
   aspect-ratio: 2 / 3;
 border-radius: var(--raio-sx);
 }
-.linha-esq {
-  height: 14px;
-  width: 80%;
-border-radius: var(--raio-sx);
-margin-top: 8px;
-}
+/* nome em duas linhas (1.3 × 0.875rem cada) + 4px + o ano (1.25 × 0.75rem): a altura do cartão pronto */
+.nome-esq { align-content: start; gap: 4px; min-height: calc(2.6 * 0.875rem + 4px + 1.25 * 0.75rem); margin-top: 8px; }
+.linha-esq { width: 80%; height: 14px; border-radius: var(--raio-sx); }
+.linha-esq.curta { width: 40%; height: 12px; }
 </style>
