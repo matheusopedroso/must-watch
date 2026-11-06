@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, defineAsyncComponent, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useContaStore } from '@/stores/conta'
 import AvatarConta from '@/components/AvatarConta.vue'
@@ -7,8 +7,9 @@ import IconeApp from '@/components/IconeApp.vue'
 import TopoApp from '@/components/app/TopoApp.vue'
 import MenuAvisos from '@/components/MenuAvisos.vue'
 import MenuPerfil from '@/components/perfil/MenuPerfil.vue'
-import MenuMais from '@/components/app/MenuMais.vue'
-import { abasDoCelular } from '@/utils/menuMais'
+import BotaoMais from '@/components/app/BotaoMais.vue'
+import { useMediaQuery } from '@vueuse/core'
+import { ABAS_DO_CELULAR, abasDoCelular, ativoNoMenu, secoesDoMenu } from '@/utils/menuMais'
 import { useAvisosStore } from '@/stores/avisos'
 import { useConfigStore } from '@/stores/config'
 import { abasEscolhidas } from '@/utils/aparencia'
@@ -44,6 +45,22 @@ const abas = computed(() => (plano.versao.value, abasEscolhidas(config.aparencia
 // no celular a barra fica com Início, Busca e Listas (+ Perfil); o resto vai para o "Mais" (MenuMais)
 const abasCelular = computed(() => abasDoCelular(abas.value))
 
+/*
+ * O "Mais" (components/app/MenuMais.vue): no celular, pelo botão flutuante (BotaoMais); no PC, pelo
+ * "Ver mais" no fim das abas do topo. O menu traz o que NÃO está na barra de cada um. Só baixa
+ * quando abre.
+ */
+const MenuMais = defineAsyncComponent(() => import('@/components/app/MenuMais.vue'))
+const celular = useMediaQuery('(max-width: 760px)')
+const maisAberto = ref(false)
+const maisJaAbriu = ref(false)
+const naBarra = computed(() => (celular.value ? ABAS_DO_CELULAR : abas.value.map((a) => a.id)))
+const maisAceso = computed(() => ativoNoMenu(route.path, secoesDoMenu(naBarra.value)))
+function abrirMais() {
+  maisJaAbriu.value = true
+  maisAberto.value = !maisAberto.value
+}
+
 // Atalho do painel de administração: só para admin e só na barra do PC
 // (a barra do celular fica com as abas principais; lá o painel continua em Ajustes)
 const abasPc = computed(() => (conta.usuario?.admin
@@ -67,6 +84,19 @@ function tocarAba(para) {
 <template>
   <!-- computador: o topo (logo, abas no vidro, avisos e perfil) — o mesmo desenho do visitante -->
   <TopoApp :abas="abasPc" :oculto="props.navegacaoOculta" @tocar="tocarAba">
+    <!-- PC: o "Ver mais" no fim das abas abre o mesmo menu do botão flutuante do celular -->
+    <template #fim-abas>
+      <button
+        type="button"
+        :class="['link-topo', 'd-flex', 'align-center', 'gap-sx', 'p-bl-sx', 'p-i-default', 'radius-pilula', { active: maisAceso }]"
+        aria-haspopup="dialog"
+        :aria-expanded="maisAberto"
+        @click="abrirMais"
+      >
+        <IconeApp nome="mais" class="icon icon-default" />
+        <span>Ver mais</span>
+      </button>
+    </template>
     <template #lado>
       <MenuAvisos :oculto="props.navegacaoOculta" />
       <!-- a foto continua sendo link para o Perfil; passar o mouse abre o menu (MenuPerfil) -->
@@ -97,7 +127,8 @@ function tocarAba(para) {
     </RouterLink>
   </nav>
   <!-- celular: o botão flutuante do "Mais" (as outras abas e páginas), que some junto com a barra -->
-  <MenuMais :oculto="props.barraBaixoOculta" />
+  <BotaoMais :oculto="props.barraBaixoOculta" :aceso="maisAceso" :aberto="maisAberto" @abrir="abrirMais" />
+  <MenuMais v-if="maisJaAbriu" :aberto="maisAberto" :na-barra="naBarra" @fechar="maisAberto = false" />
 </template>
 
 <style scoped>

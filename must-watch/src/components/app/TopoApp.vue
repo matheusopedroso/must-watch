@@ -55,6 +55,8 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
         <IconeApp :nome="aba.icone" class="icon icon-default" />
         <span>{{ aba.rotulo }}</span>
       </RouterLink>
+      <!-- o que vem depois das abas (o "Ver mais" da TabBar), com o mesmo desenho delas: .link-topo -->
+      <slot name="fim-abas" />
     </nav>
     <span v-else aria-hidden="true" />
 
@@ -139,7 +141,12 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
   filter: drop-shadow(0 2px 12px rgba(0, 0, 0, 0.45)); /* lê sobre cena clara */
 }
 .links { justify-self: center; }
-.links a {
+.links a,
+.links :slotted(.link-topo) {
+  border: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
   color: var(--muted);
   text-decoration: none;
   font-size: 0.6875rem;
@@ -148,8 +155,10 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
   text-transform: uppercase;
   white-space: nowrap;
 }
-.links a:hover { color: var(--cream); }
-.links a.active {
+.links a:hover,
+.links :slotted(.link-topo:hover) { color: var(--cream); }
+.links a.active,
+.links :slotted(.link-topo.active) {
   color: var(--ink);
   background: var(--gold);
 }
@@ -160,8 +169,10 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
 
 @media (max-width: 1280px) {
   /* só o ícone nas abas inativas; o nome continua para o leitor de tela (e no tooltip) */
-  .compacto .links a:not(.active) { padding-inline: 8px; }
-  .compacto .links a:not(.active) span {
+  .compacto .links a:not(.active),
+  .compacto .links :slotted(.link-topo:not(.active)) { padding-inline: 8px; }
+  .compacto .links a:not(.active) span,
+  .compacto .links :slotted(.link-topo:not(.active) span) {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }
 }

@@ -25,3 +25,10 @@ test('o botão fica aceso quando a tela aberta é do menu', () => {
   assert.ok(!ativoNoMenu('/listas', secoes))
   assert.ok(!ativoNoMenu('/estudio/12', secoes)) // /estudio/… não é /estudios
 })
+
+test('no PC (Ver mais): só o que não está no topo', () => {
+  const todas = ABAS_BARRA.map((a) => a.id)
+  assert.notEqual(secoesDoMenu(todas)[0].titulo, 'Para ver') // tudo no topo: sem "Para ver"
+  const semNovidades = todas.filter((id) => id !== 'descobrir')
+  assert.deepEqual(secoesDoMenu(semNovidades)[0].itens.map((i) => i.id), ['descobrir'])
+})
