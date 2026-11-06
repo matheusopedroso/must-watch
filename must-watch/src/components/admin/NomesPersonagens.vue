@@ -89,7 +89,7 @@ async function iniciar() {
     atual.value = `Não foi possível ler as obras (${erro?.message || erro}).`
   } finally {
     rodando.value = false
-    if (estado.value.acabou && !estado.value.fila.length) atual.value = 'Concluído ✓ Os elencos já mostram os nomes brasileiros.'
+    if (estado.value.acabou && !estado.value.fila.length) atual.value = 'Concluído ✓ Os elencos já mostram os nomes brasileiros; a página dos dubladores e a busca, depois da rotina de domingo.'
     else if (parar && !atual.value.startsWith('Pausado')) atual.value = 'Pausado.'
   }
 }
@@ -116,7 +116,8 @@ onBeforeUnmount(() => { parar = true })
     <p class="texto">
       O TMDB traz o personagem como no crédito original ("Satoshi", "Musashi"); a ficha da wiki traz o nome da
       dublagem brasileira ("Ash Ketchum", "Jessie"). O app relê a ficha de cada obra já importada e grava só o
-      nome do personagem de quem já tem dublador. Ninguém entra nem sai.
+      nome do personagem de quem já tem dublador. Ninguém entra nem sai. O elenco do título muda na hora; a página
+      do dublador ("voz de Ash Ketchum") e a busca por personagem, na rotina de domingo.
     </p>
     <div class="acoes">
       <button v-if="!rodando" class="btn-principal" type="button" :disabled="estado.acabou && !estado.fila.length" @click="iniciar">
