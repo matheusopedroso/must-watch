@@ -408,9 +408,12 @@ function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras = {}, {
 		if (!atorId) continue;
 		const limpa = limparListaDublagem(lista, tipo);
 		if (!limpa.length && !anteriores.length) continue;
+		const personagemBr = textoDublagem(ator.personagemBr, 200);
+		const personagem = personagemBr || textoDublagem(ator.personagem, 200);
 		const chaveIndice = chaveIndiceDublagem(chave, atorId);
 		atores[String(atorId)] = limpa.length ? {
 			lista: limpa,
+			...personagemBr ? { personagem: personagemBr } : {},
 			atualizadoEm: agora
 		} : deleteField();
 		const chaveDublador = (d) => idValidoDublagem(d?.id) ? String(idValidoDublagem(d.id)) : d?.local || (d?.nome ? idLocalDe(d.nome) : null);
@@ -431,7 +434,7 @@ function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras = {}, {
 				atorId,
 				atorNome: String(nomeDoAtor(ator)).slice(0, 120),
 				atorFoto: textoDublagem(ator.foto, 300),
-				personagem: textoDublagem(ator.personagem, 200),
+				personagem,
 				...estudiosNoIndice(d),
 				temporadas: d.temporadas,
 				observacao: d.observacao,
@@ -444,7 +447,7 @@ function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras = {}, {
 			nome: String(ator.nome || "").slice(0, 120),
 			obras: { [String(chave)]: limpa.length ? {
 				...dadosObra,
-				personagem: textoDublagem(ator.personagem, 200),
+				personagem,
 				lista: limpa,
 				atualizadoEm: agora
 			} : deleteField() }
@@ -1595,7 +1598,7 @@ function htmlDoEpisodio({ serieId, serie, temporada, episodio, nome = "", sinops
 }
 var vozesDaDublagem = (elenco = [], atores = {}) => elenco.map((a) => ({
 	dublador: dubladoresDe(atores?.[String(a.id)])[0]?.nome,
-	personagem: a.personagem
+	personagem: atores?.[String(a.id)]?.personagem || a.personagem
 })).filter((v) => v.dublador).slice(0, 8);
 function preloadDaFoto(foto) {
 	const atributos = "rel=\"preload\" as=\"image\" fetchpriority=\"high\" referrerpolicy=\"no-referrer\"";

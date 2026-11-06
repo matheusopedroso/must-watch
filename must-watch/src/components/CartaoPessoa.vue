@@ -37,7 +37,8 @@ const tituloVer = () => (props.dubladores.length === 1
         <button class="nome pessoa-abrir" type="button" @click.stop="emit('abrir', pessoa)">{{ pessoa.nomeLatino || pessoa.nome }}<small v-if="pessoa.nomeLatino" class="nome-original txt-color-muted">{{ pessoa.nome }}</small></button>
         <slot name="extra" />
       </div>
-      <span v-if="pessoa.personagem" class="personagem">{{ pessoa.personagem }}</span>
+      <!-- o nome da dublagem brasileira, quando a ficha tem; o do crédito original fica na dica -->
+      <span v-if="pessoa.personagem" class="personagem" :title="pessoa.personagemOriginal ? `No original: ${pessoa.personagemOriginal}` : null">{{ pessoa.personagem }}</span>
     </div>
 
     <button

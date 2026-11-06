@@ -218,9 +218,10 @@ export function htmlDoEpisodio({ serieId, serie, temporada, episodio, nome = '',
   return moldura(corpo, [[`/titulo/serie/${serieId}`, limpo(serie)], [`/serie/${serieId}/temporada/${temporada}`, `${temporada}ª temporada`]])
 }
 
-/* as primeiras vozes do elenco ([{ dublador, personagem }]) para a description (utils/textosSeo.js) */
+/* as primeiras vozes do elenco ([{ dublador, personagem }]) para a description (utils/textosSeo.js);
+   o personagem com o nome da dublagem brasileira quando a ficha tem (utils/personagemDublado.js) */
 export const vozesDaDublagem = (elenco = [], atores = {}) => elenco
-  .map((a) => ({ dublador: dubladoresDe(atores?.[String(a.id)])[0]?.nome, personagem: a.personagem }))
+  .map((a) => ({ dublador: dubladoresDe(atores?.[String(a.id)])[0]?.nome, personagem: atores?.[String(a.id)]?.personagem || a.personagem }))
   .filter((v) => v.dublador)
   .slice(0, 8)
 

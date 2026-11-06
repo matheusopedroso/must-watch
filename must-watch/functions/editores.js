@@ -129,8 +129,12 @@ function conferirPedido({ chave, entradas, ficha, fonte }, atual, elenco) {
     const jaTinha = new Set(anteriores.flatMap(nomesDosEstudiosDe).map((n) => limparNomeEstudio(n)))
     for (const d of lista) for (const n of nomesDosEstudiosDe(d)) if (!jaTinha.has(limparNomeEstudio(n))) estudios.push(n)
     prontas.push({
-      // nome e foto do TMDB; o personagem e o nome de exibição (latino) vêm do app, só para esta obra
-      ator: { id: atorId, nome: doTmdb.nome, foto: doTmdb.foto, personagem: texto(e.ator.personagem, 200), exibicao: texto(e.ator.nome, 120) },
+      // nome e foto do TMDB; o personagem e o nome de exibição (latino) vêm do app, só para esta obra.
+      // O nome brasileiro do personagem (da ficha) vem do app ou, sem ele, fica o já gravado
+      ator: {
+        id: atorId, nome: doTmdb.nome, foto: doTmdb.foto, personagem: texto(e.ator.personagem, 200), exibicao: texto(e.ator.nome, 120),
+        personagemBr: texto(e.ator.personagemBr, 200) || texto(atual?.atores?.[String(atorId)]?.personagem, 200),
+      },
       lista,
       anteriores,
     })

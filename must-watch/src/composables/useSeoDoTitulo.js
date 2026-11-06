@@ -13,7 +13,7 @@ import { seoMidia } from '@/utils/seo'
 export function useSeoDoTitulo(midia, chave) {
   const dublagens = useDublagensStore()
   const vozes = computed(() => (midia.value?.elenco || []).slice(0, 8)
-    .map((a) => ({ dublador: dublagens.dubladoresDe(chave.value, a.id)[0]?.nome, personagem: a.personagem }))
+    .map((a) => ({ dublador: dublagens.dubladoresDe(chave.value, a.id)[0]?.nome, personagem: dublagens.personagemDe(chave.value, a.id) || a.personagem }))
     .filter((v) => v.dublador))
   watchEffect(() => {
     if (midia.value) seoMidia(midia.value, vozes.value)

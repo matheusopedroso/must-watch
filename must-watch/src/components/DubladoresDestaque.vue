@@ -52,8 +52,9 @@ const ui = useUiStore()
 const podeEditar = computed(() => Boolean(conta.usuario?.admin || conta.usuario?.editor))
 
 // os personagens com quem os dubla (ordem do elenco): a comparação e a ficha usam por personagem
+// o personagem com o nome da dublagem brasileira, quando a ficha tem (utils/personagemDublado.js)
 const grupos = computed(() => props.elenco
-  .map((ator) => ({ ator, dubladores: dublagens.dubladoresDe(props.chave, ator?.id) }))
+  .map((ator) => ({ ator: dublagens.comPersonagemDublado(props.chave, ator), dubladores: dublagens.dubladoresDe(props.chave, ator?.id) }))
   .filter((g) => g.dubladores.length))
 // o trilho: um cartão por PESSOA, com todos os personagens dela (utils/vozesDaObra.js)
 const cartoes = computed(() => cartoesPorDublador(grupos.value, idDaPessoa))

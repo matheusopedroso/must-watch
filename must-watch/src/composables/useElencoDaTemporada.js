@@ -43,9 +43,11 @@ export function useElencoDaTemporada({ serieId, numero, chave, ativa }) {
   })
   watch([ativa, serieId, numero], () => { if (ativa.value) carregarElenco() }, { immediate: true })
 
-  // busca por ator ou personagem, 24 por vez
-  const listaElenco = useListaPesquisavel(computed(() => elenco.value || []), {
-    textoDe: (p) => [p.nome, p.personagem],
+  // busca por ator ou personagem, 24 por vez; o personagem com o nome da dublagem brasileira
+  // quando a ficha da série tem (o original continua na busca): utils/personagemDublado.js
+  const comNome = computed(() => (elenco.value || []).map((p) => dublagens.comPersonagemDublado(chave.value, p)))
+  const listaElenco = useListaPesquisavel(comNome, {
+    textoDe: (p) => [p.nome, p.personagem, p.personagemOriginal],
     porPagina: 24,
   })
 

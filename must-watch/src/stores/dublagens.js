@@ -12,10 +12,12 @@ import * as dadosObra from '@/repositorios/dublagens/obra'
 import * as dadosDubladores from '@/repositorios/dublagens/dubladores'
 import * as dadosExclusoes from '@/repositorios/dublagens/exclusoes'
 import { limparNomeEstudio } from '@/utils/nomeEstudio'
+import { comPersonagemDublado as comPersonagem } from '@/utils/personagemDublado'
 import { useContaStore } from '@/stores/conta'
 
 /*
- * Dubladores por obra: dados.value[chaveDaObra][atorId] = { lista: [{ id, nome, foto, estudio, temporadas, observacao, origem }] }
+ * Dubladores por obra: dados.value[chaveDaObra][atorId] = { lista: [{ id, nome, foto, estudio, temporadas, observacao, origem }], personagem? }
+ *   personagem: o nome do personagem na dublagem brasileira (da ficha), quando difere do TMDB
  * Cache local com TTL para não ler o Firestore a cada abertura do título.
  */
 
@@ -215,6 +217,15 @@ export const useDublagensStore = defineStore('dublagens', () => {
     return listaDe(dados.value?.[chave]?.[String(atorId)])
   }
 
+  /* o nome do personagem na dublagem brasileira (da ficha), ou null: utils/personagemDublado.js */
+  function personagemDe(chave, atorId) {
+    if (!chave || !atorId) return null
+    const nome = dados.value?.[chave]?.[String(atorId)]?.personagem
+    return typeof nome === 'string' && nome.trim() ? nome.trim() : null
+  }
+  /* a pessoa do elenco com o nome brasileiro do personagem (o original fica em personagemOriginal) */
+  const comPersonagemDublado = (chave, pessoa) => comPersonagem(pessoa, personagemDe(chave, pessoa?.id))
+
   const temDublagem = (chave) =>
     Object.values(dados.value?.[chave] || {}).some((v) => listaDe(v).length)
   // a marca "D" do admin nos cartões vê na hora o que esta sessão leu ou gravou (o índice é semanal)
@@ -310,9 +321,14 @@ export const useDublagensStore = defineStore('dublagens', () => {
   async function definirLote(chave, entradas, obra = {}, extras = {}) {
     if (!chave || !entradas?.length) return false
     const serie = obra.tipo === 'serie'
+    // sem o nome brasileiro do personagem na entrada (edição à mão, estúdios em lote…), vai o já
+    // gravado: os índices (página da pessoa, busca) não voltam para o nome do TMDB
     let completas = entradas
       .filter((e) => e.ator?.id)
-      .map((e) => ({ ...e, anteriores: dubladoresDe(chave, e.ator.id) }))
+      .map((e) => {
+        const personagemBr = e.ator.personagemBr || personagemDe(chave, e.ator.id)
+        return { ...e, ator: personagemBr ? { ...e.ator, personagemBr } : e.ator, anteriores: dubladoresDe(chave, e.ator.id) }
+      })
     let aviso = null
     try {
       if (viaEditor()) {
@@ -369,7 +385,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
           versoes: limparVersoesDoDublador(d.versoes),
           origem: origemValida(d.origem),
         }))
-        if (limpa.length) atores[atorId] = { lista: limpa }
+        if (limpa.length) atores[atorId] = { lista: limpa, ...(ator.personagemBr ? { personagem: ator.personagemBr } : {}) }
         else delete atores[atorId]
         // as páginas das pessoas envolvidas precisam recarregar
         for (const d of [...anteriores, ...limpa]) {
@@ -538,7 +554,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
     desligarDoTmdb,
     sincronizarPessoa,
     dados, carregar, esquecer, apagarObra, excluirDublador, fonteDe, revisaoDe, marcarConferida, fichaDe, salvarFicha, consertarVersoes,
-    vozesDe, salvarVozesAdicionais, tirarVozAdicional, vincularVozAoAtor, dubladoresDe, temDublagem,
+    vozesDe, salvarVozesAdicionais, tirarVozAdicional, vincularVozAoAtor, dubladoresDe, personagemDe, comPersonagemDublado, temDublagem,
     precisaAutoImportar, marcarTentativa, tentativaDe,
     definir, definirLote, obrasDublada, carregarDadosDublador, carregarPerfilDublador, salvarPerfilDublador, dubladoresDoAtor,
   }

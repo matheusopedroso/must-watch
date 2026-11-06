@@ -65,6 +65,8 @@ const elencoNoTmdb = computed(() => linkElencoNoTmdb(props.midia?.chave))
 const elencoEscolhivel = computed(() => elencoParaEscolher(props.midia))
 const escolhendo = ref(null)      // id da linha buscando os dubladores
 const existentesDe = (atorId) => dublagens.dubladoresDe(props.midia?.chave, atorId)
+// o nome brasileiro do personagem já gravado: a linha com um nome novo da ficha conta como "completa"
+const personagemDe = (atorId) => dublagens.personagemDe(props.midia?.chave, atorId)
 // "Vita Kornienko (Виталия Корниенко) — Buratino": o nome latino primeiro, que é o que a wiki escreve
 const rotuloDoAtor = (p) => {
   const latino = nomeLatinoDe(p)
@@ -82,7 +84,7 @@ async function escolher(l, valor) {
   const ator = elencoEscolhivel.value.find((p) => String(p.id) === String(valor)) || null
   escolhendo.value = l.id
   try {
-    const nova = await escolherAtor(l, ator, props.midia, existentesDe)
+    const nova = await escolherAtor(l, ator, props.midia, existentesDe, personagemDe)
     const i = linhas.value.findIndex((x) => x.id === l.id)
     if (i >= 0) linhas.value.splice(i, 1, nova)
   } catch (e) {
@@ -258,7 +260,7 @@ async function montarPrevia(wikitexto, fonteEscolhida, origem = 'ficha') {
   const escolhas = guardaPendencias.value
     ? await import('@/repositorios/dublagens/pendencias').then((m) => m.lerEscolhas(props.midia?.chave)).catch(() => ({}))
     : {}
-  const resultado = await montarLinhas(wikitexto, props.midia, existentesDe, { escolhas, origem })
+  const resultado = await montarLinhas(wikitexto, props.midia, existentesDe, { escolhas, origem, personagemDe })
   if (!resultado.linhas.length && !resultado.adicionais?.length) {
     erro.value = 'Não encontrei dubladores no texto. Na ficha, use uma linha por ator: "Ator: Dublador".'
     return

@@ -73,11 +73,15 @@ const comFotoLocal = (p) => {
 /* principais × demais (os demais só são renderizados ao clicar) */
 const abaElenco = ref('principais')
 const qtdSecundario = ref(20)
-const elencoSecundario = computed(() => props.midia.elencoSecundario || [])
+// o personagem com o nome da dublagem brasileira quando a ficha tem ("Ash Ketchum" no lugar do
+// "Satoshi" do TMDB; o original fica na dica e na busca): utils/personagemDublado.js
+const comNome = (p) => dublagens.comPersonagemDublado(props.midia.chave, p)
+const elencoPrincipal = computed(() => (props.midia.elenco || []).map(comNome))
+const elencoSecundario = computed(() => (props.midia.elencoSecundario || []).map(comNome))
 // "Outras vozes" da ficha: dubladores sem personagem (vêm no documento da dublagem já lido)
 const totalVozes = computed(() => dublagens.vozesDe(props.midia.chave).length)
 // quem dublou quem: cada dublador uma vez, com os personagens dele (a aba só aparece com 2 ou mais)
-const porDublador = computed(() => elencoPorDublador([...(props.midia.elenco || []), ...elencoSecundario.value], dubladoresDe))
+const porDublador = computed(() => elencoPorDublador([...elencoPrincipal.value, ...elencoSecundario.value], dubladoresDe))
 const ABAS_ELENCO = computed(() => [
   { id: 'principais', rotulo: 'Principais', total: props.midia.elenco?.length || 0 },
   elencoSecundario.value.length && { id: 'demais', rotulo: 'Demais atores', total: elencoSecundario.value.length },
@@ -90,7 +94,7 @@ const restanteSecundario = computed(() => Math.max(0, elencoSecundario.value.len
 
 // quantos já têm dublador (sem consulta: usa a dublagem já carregada)
 const coberturaElenco = computed(() => {
-  const lista = [...(props.midia.elenco || []), ...elencoSecundario.value]
+  const lista = [...elencoPrincipal.value, ...elencoSecundario.value]
   return { com: lista.filter((p) => dubladoresDe(p).length).length, total: lista.length }
 })
 
@@ -98,15 +102,15 @@ const coberturaElenco = computed(() => {
 const buscaElenco = ref('')
 const termoElenco = computed(() => normalizarBusca(buscaElenco.value))
 const buscandoElenco = computed(() => termoElenco.value.length >= 2)
-const resultadosElenco = computed(() => (!buscandoElenco.value ? [] : [...(props.midia.elenco || []), ...elencoSecundario.value]
-  .filter((p) => [p.nome, nomeLatinoDe(p), p.personagem, ...dubladoresDe(p).map((d) => d.nome)].some((t) => normalizarBusca(t).includes(termoElenco.value)))))
+const resultadosElenco = computed(() => (!buscandoElenco.value ? [] : [...elencoPrincipal.value, ...elencoSecundario.value]
+  .filter((p) => [p.nome, nomeLatinoDe(p), p.personagem, p.personagemOriginal, ...dubladoresDe(p).map((d) => d.nome)].some((t) => normalizarBusca(t).includes(termoElenco.value)))))
 const vozesEncontradas = computed(() => (!buscandoElenco.value ? 0
   : dublagens.vozesDe(props.midia.chave).filter((v) => normalizarBusca(v.nome).includes(termoElenco.value)).length))
 
 const elencoAtual = computed(() => {
   if (buscandoElenco.value) return resultadosElenco.value
   if (abaElenco.value === 'vozes' || abaElenco.value === 'dubladores') return []
-  return abaElenco.value === 'demais' ? elencoSecundario.value.slice(0, qtdSecundario.value) : props.midia.elenco || []
+  return abaElenco.value === 'demais' ? elencoSecundario.value.slice(0, qtdSecundario.value) : elencoPrincipal.value
 })
 const totalAbaElenco = computed(() => {
   if (buscandoElenco.value) return resultadosElenco.value.length + vozesEncontradas.value

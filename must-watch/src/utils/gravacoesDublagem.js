@@ -45,7 +45,10 @@ export function limparFonte(fonte, agora) {
 const anoValido = (v) => (String(v || '').match(/\b(18|19|20)\d{2}\b/) || [])[0] || null
 
 /*
- * Formato por ator: atores[atorId] = { lista: [{ id, nome, foto, estudio, temporadas, versoes }], atualizadoEm }
+ * Formato por ator: atores[atorId] = { lista: [{ id, nome, foto, estudio, temporadas, versoes }], personagem?, atualizadoEm }
+ *   personagem: o nome do personagem na dublagem brasileira (da ficha: "Ash Ketchum" para o
+ *   "Satoshi" do TMDB; utils/personagemDublado.js). Vem em ator.personagemBr; sem ele, o campo
+ *   gravado continua (a gravação é com merge) e os índices usam o do TMDB.
  * O formato antigo ({ id, nome, foto }) continua sendo lido pela store.
  *
  * Toda gravação de dublagem mexe em três lugares, sempre no mesmo lote:
@@ -131,9 +134,12 @@ export function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras 
     const limpa = limparListaDublagem(lista, tipo)
     // ator sem dublador antes e sem dublador agora: nada a gravar (nem "apagar" o que não existe)
     if (!limpa.length && !anteriores.length) continue
+    // o nome brasileiro do personagem (da ficha) vale também nos índices: página da pessoa e busca
+    const personagemBr = textoDublagem(ator.personagemBr, 200)
+    const personagem = personagemBr || textoDublagem(ator.personagem, 200)
     const chaveIndice = chaveIndiceDublagem(chave, atorId)
 
-    atores[String(atorId)] = limpa.length ? { lista: limpa, atualizadoEm: agora } : deleteField()
+    atores[String(atorId)] = limpa.length ? { lista: limpa, ...(personagemBr ? { personagem: personagemBr } : {}), atualizadoEm: agora } : deleteField()
 
     // sai do índice de quem deixou a lista (TMDB ou id local)
     const chaveDublador = (d) => (idValidoDublagem(d?.id) ? String(idValidoDublagem(d.id)) : (d?.local || (d?.nome ? idLocalDe(d.nome) : null)))
@@ -156,7 +162,7 @@ export function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras 
         atorId,
         atorNome: String(nomeDoAtor(ator)).slice(0, 120), // 朝倉あき → "Aki Asakura" quando o TMDB tem
         atorFoto: textoDublagem(ator.foto, 300),
-        personagem: textoDublagem(ator.personagem, 200),
+        personagem,
         // nomes, para a página de cada estúdio: os por temporada e os das versões em que ele
         // está (Double Sound E Delart, para quem dubla na 2ª e na 3ª dublagem)
         ...estudiosNoIndice(d),
@@ -174,7 +180,7 @@ export function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras 
       nome: String(ator.nome || '').slice(0, 120),
       obras: {
         [String(chave)]: limpa.length
-          ? { ...dadosObra, personagem: textoDublagem(ator.personagem, 200), lista: limpa, atualizadoEm: agora }
+          ? { ...dadosObra, personagem, lista: limpa, atualizadoEm: agora }
           : deleteField(),
       },
     })

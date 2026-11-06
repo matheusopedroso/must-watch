@@ -75,7 +75,7 @@ export async function importarPaginaDaWiki(tituloPagina, tipo, { dublagens, estu
   // já cadastrada (manual ou importada antes): não mexe
   await dublagens.carregar(midia.chave)
   if (dublagens.temDublagem(midia.chave)) return { status: 'ja-tem', ...base }
-  melhor.resultado = await montarLinhas(pagina.wikitexto, midia, (atorId) => dublagens.dubladoresDe(midia.chave, atorId))
+  melhor.resultado = await montarLinhas(pagina.wikitexto, midia, (atorId) => dublagens.dubladoresDe(midia.chave, atorId), { personagemDe: (atorId) => dublagens.personagemDe(midia.chave, atorId) })
 
   const seguras = linhasSeguras(melhor.resultado, melhor.anoBate)
   if (!seguras.length) return { status: 'nada-novo', ...base }

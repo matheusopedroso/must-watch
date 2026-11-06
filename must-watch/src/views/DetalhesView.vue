@@ -194,7 +194,9 @@ watch(() => [route.query.reimportar, midia.value?.completo, ehAdmin.value, modai
 /* admin: apagar a dublagem do título (importação errada, dubladores inventados) */
 const { apagandoDublagem, apagarDublagem } = useApagarDublagem(midia)
 
-const elencoCompleto = computed(() => [...(midia.value?.elenco || []), ...(midia.value?.elencoSecundario || [])])
+// com o nome do personagem na dublagem brasileira (os modais de dublagem dizem "como Ash Ketchum")
+const elencoCompleto = computed(() => [...(midia.value?.elenco || []), ...(midia.value?.elencoSecundario || [])]
+  .map((p) => dublagens.comPersonagemDublado(midia.value?.chave, p)))
 // episódios de um ator na série (o modal busca e organiza por temporada)
 function abrirEpisodiosPessoa(pessoa) {
   if (midia.value?.tipo !== 'serie' || !pessoa?.id || !pessoa?.episodios) return

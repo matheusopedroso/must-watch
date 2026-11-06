@@ -2,6 +2,7 @@
  * Importação de dublagem da Dublagem Wiki — lógica compartilhada entre o
  * modal (manual, com prévia) e a importação automática ao abrir um título.
  */
+import { nomeDaFicha } from '@/utils/personagemDublado'
 import { buscarAtores } from '@/services/tmdb/busca'
 import { origemDaPessoa } from '@/services/tmdb/pessoas'
 import { carregarApelidosDublagem, carregarPessoasDesativadas } from '@/repositorios/pessoas'
@@ -136,7 +137,7 @@ export async function casadosNaPagina(wikitexto, midia) {
  * Cada linha: { id, linha, ator, dubladores, existentes, novos, situacao, marcada }
  *   situacao: novo | soma (completa o atual) | igual | sem-ator
  */
-export async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = {}, origem: origemDaFicha = 'ficha' } = {}) {
+export async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = {}, origem: origemDaFicha = 'ficha', personagemDe = () => null } = {}) {
   const validas = midia?.tipo === 'serie' ? numerosTemporadas(midia) : []
   const ehWiki = pareceWikitexto(wikitexto)
   const lido = ehWiki
@@ -157,7 +158,7 @@ export async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = 
       const escolhido = elenco.find((p) => String(p.id) === String(escolhas[idDaPendencia(linha)] ?? ''))
       if (escolhido) casou = { ator: escolhido, como: 'escolha', jeito: 'lembrada', noTmdb: null }
     }
-    return linhaDaPrevia({ id: i, linha, origem, ...casou }, { validas, existentesDe })
+    return linhaDaPrevia({ id: i, linha, origem, ...casou }, { validas, existentesDe, personagemDe })
   }))
 
   const infobox = ehWiki ? lerInfoboxObra(wikitexto) : null
@@ -173,7 +174,7 @@ export async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = 
  * Uma linha da prévia com o ator já decidido (ou sem ator): os dubladores no TMDB, o que já está
  * cadastrado e a situação. Usada pela montagem acima e pela escolha à mão (escolherAtor).
  */
-async function linhaDaPrevia({ id, linha, origem, ator = null, como = null, jeito = null, noTmdb = null }, { validas, existentesDe }) {
+async function linhaDaPrevia({ id, linha, origem, ator = null, como = null, jeito = null, noTmdb = null }, { validas, existentesDe, personagemDe = () => null }) {
   // sem ator no elenco a prévia não busca os dubladores no TMDB (só ao guardar a pendência)
   const dubladores = ator
     ? await dubladoresNoTmdb(linha, validas)
@@ -192,6 +193,10 @@ async function linhaDaPrevia({ id, linha, origem, ator = null, como = null, jeit
   if (!ator) situacao = 'sem-ator'
   else if (existentes.length && !novos.length && !completa) situacao = 'igual'
   else if (existentes.length) situacao = 'soma'
+  // os mesmos dubladores, mas a ficha traz o nome brasileiro do personagem que ainda não está
+  // gravado ("Ash Ketchum" para o "Satoshi" do TMDB): a linha completa a atual
+  const nomeNovo = ator ? nomeDaFicha(linha, ator) : null
+  if (situacao === 'igual' && nomeNovo && nomeNovo !== personagemDe(ator.id)) situacao = 'soma'
 
   return { id, linha, ator, como, jeito, noTmdb, dubladores, existentes, novos, situacao, origem, marcada: situacao === 'novo' || situacao === 'soma' }
 }
@@ -201,10 +206,10 @@ async function linhaDaPrevia({ id, linha, origem, ator = null, como = null, jeit
  * elenco da obra, ou null para desfazer. → a linha nova (a gravação da escolha, para a próxima
  * importação lembrar, é do modal: dublagens/{obra}.escolhas).
  */
-export function escolherAtor(linhaPrevia, ator, midia, existentesDe) {
+export function escolherAtor(linhaPrevia, ator, midia, existentesDe, personagemDe) {
   const validas = midia?.tipo === 'serie' ? numerosTemporadas(midia) : []
   const casou = ator ? { ator, como: 'escolha', jeito: 'manual', noTmdb: null } : {}
-  return linhaDaPrevia({ id: linhaPrevia.id, linha: linhaPrevia.linha, origem: linhaPrevia.origem, ...casou }, { validas, existentesDe })
+  return linhaDaPrevia({ id: linhaPrevia.id, linha: linhaPrevia.linha, origem: linhaPrevia.origem, ...casou }, { validas, existentesDe, personagemDe })
 }
 
 /* o elenco da obra para escolher à mão (o principal e o resto, uma vez cada) */
@@ -267,7 +272,7 @@ export async function buscarFichaNaWiki(midia, fonte, existentesDe) {
  * tabela e, de preferência, título/ano conferindo — e nunca uma página que contradiz os dois
  * (a continuação ou o remake, com elenco em comum). Devolve { pagina, resultado } ou null.
  */
-export async function encontrarPaginaAutomatica(midia, existentesDe) {
+export async function encontrarPaginaAutomatica(midia, existentesDe, personagemDe) {
   const titulos = [...new Set([midia?.titulo, midia?.tituloOriginal, ...(midia?.titulosAlternativos || [])].filter(Boolean))]
   const ano = midia?.ano ? String(midia.ano).slice(0, 4) : null
   const candidatas = []
@@ -308,7 +313,7 @@ export async function encontrarPaginaAutomatica(midia, existentesDe) {
     if (avaliacao.certeza) break // título e ano conferem: as outras não têm como ganhar
   }
   if (!melhor) return null
-  const resultado = await montarLinhas(melhor.pagina.wikitexto, midia, existentesDe)
+  const resultado = await montarLinhas(melhor.pagina.wikitexto, midia, existentesDe, { personagemDe })
   return { pontos: melhor.pontos, anoBate: melhor.anoBate, pagina: fonteDaPagina(melhor.pagina), resultado }
 }
 
