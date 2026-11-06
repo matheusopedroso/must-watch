@@ -86,5 +86,8 @@ const itens = computed(() => [
   .vi-e-proximo { grid-column: 1 / -1; justify-self: stretch; justify-content: center; }
   .vizinho { padding: 16px 8px; gap: 8px; }
   .vizinho-textos strong { display: -webkit-box; white-space: normal; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  /* o texto do próximo à esquerda, como o do anterior: alinhado à direita, o corte de duas linhas
+     perdia as reticências ("Aleijados, Bastardos, e") e os dois cartões ficavam desencontrados */
+  .vizinho.proximo { text-align: left; }
 }
 </style>
