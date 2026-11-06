@@ -5,7 +5,8 @@
  *   .tem-acoes      no cartão: o que esconde e mostra as ações
  *   .acao-cartao    cada ação (Quero ver, visto, lista); `.extra` = as que somem no celular
  *   .acoes-abertas  no cartão: o "segurar" do celular abriu as ações (composables/useSegurarParaAcoes.js)
- *   .moldura-status a moldura do status em volta da capa (--cor-status e --fracao)
+ *   .marca-status   o selo do status no canto da capa, e .progresso-status a barra de progresso
+ *                   (components/MarcaStatus.vue)
  *
  * No computador as ações aparecem ao passar o mouse (ou com o teclado); no celular, só as que não
  * são `.extra` ficam à vista, e o resto aparece ao segurar o cartão.
@@ -30,19 +31,39 @@
 }
 
 /*
- * a moldura do status, em volta da capa inteira: a cor do status até onde chegou (a partir do
- * meio de cima, no sentido do relógio) e o resto apagado. Inteira quando não há progresso.
- * A máscara deixa só a borda: o gradiente cônico pinta o quadro todo e o miolo é recortado.
+ * o status em cima da capa (components/MarcaStatus.vue): o selo redondo no canto de cima à
+ * esquerda (o ícone na cor do status) e, com progresso de episódios, a barra fina no pé da capa —
+ * com um mínimo visível (3% de progresso não vira um risco que parece defeito).
  */
-.moldura-status {
+.marca-status {
   position: absolute;
-  inset: 0;
+  top: 8px;
+  left: 8px;
   z-index: 1;
-  padding: 3px;
-  border-radius: 8px;
-  background: conic-gradient(var(--cor-status) calc(var(--fracao, 1) * 360deg), rgba(var(--ink-rgb), 0.55) 0);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(var(--ink-rgb), 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 0 0 1px rgba(var(--cream-rgb), 0.12);
+  color: var(--cor-status);
   pointer-events: none;
+}
+.marca-status svg { width: 14px; height: 14px; stroke-width: 2.4; }
+.progresso-status {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  height: 4px;
+  background: rgba(var(--ink-rgb), 0.6);
+  pointer-events: none;
+}
+.progresso-status > i {
+  display: block;
+  width: max(12%, calc(var(--fracao, 0) * 100%));
+  height: 100%;
+  background: var(--cor-status);
 }

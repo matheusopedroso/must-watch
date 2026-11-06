@@ -30,6 +30,7 @@ import { useTrilho } from '@/composables/useTrilho'
 import { usePerto } from '@/composables/usePerto'
 import CabecalhoSecao from './CabecalhoSecao.vue'
 import MarcaDublagem from './MarcaDublagem.vue'
+import MarcaStatus from './MarcaStatus.vue'
 import BotaoQueroVer from './BotaoQueroVer.vue'
 import BotaoLista from './BotaoLista.vue'
 import BotaoVisto from './BotaoVisto.vue'
@@ -148,12 +149,7 @@ function abrir(item) {
             <span v-if="item.selo" class="faixa-selo" :class="item.seloClasse">{{ item.selo }}</span>
             <MarcaDublagem v-if="temDublagemAdmin(item)" class="faixa-marca" />
           </button>
-          <span
-            v-if="statusDoItem(item)"
-            class="moldura-status"
-            :style="{ '--cor-status': `var(--status-${statusDoItem(item).id})`, '--fracao': statusDoItem(item).fracao ?? 1 }"
-            aria-hidden="true"
-          />
+          <MarcaStatus v-if="statusDoItem(item)" :status="statusDoItem(item)" />
           <!-- as ações, fora do botão da capa (botão dentro de botão não vale) -->
           <template v-if="comAcoes && ehTitulo(item)">
             <BotaoQueroVer v-if="mostraQueroVer(item)" :midia="item" class="acao-cartao faixa-acao canto-sup-dir" />

@@ -8,6 +8,7 @@ import NotaEstrela from './NotaEstrela.vue'
 import BotaoLista from './BotaoLista.vue'
 import BotaoVisto from './BotaoVisto.vue'
 import MarcaDublagem from './MarcaDublagem.vue'
+import MarcaStatus from './MarcaStatus.vue'
 import { imagem, imagemFundo, srcsetCena, srcsetPoster } from '@/services/tmdb/imagens'
 import { useUiStore } from '@/stores/ui'
 import { useConfigStore } from '@/stores/config'
@@ -158,12 +159,7 @@ const mostraNome = computed(() => !props.soPoster || emCena.value)
         <BotaoVisto v-if="mostra('acoes')" :midia="midia" />
         <MarcaDublagem v-if="marcaAdmin" />
       </div>
-      <span
-        v-if="status"
-        class="moldura-status"
-        :style="{ '--cor-status': `var(--status-${status.id})`, '--fracao': status.fracao ?? 1 }"
-        aria-hidden="true"
-      />
+      <MarcaStatus v-if="status" :status="status" />
       <div v-if="temSelo" class="selos">
         <span v-if="saida" class="selo saindo" :title="`Sai do catálogo: ${saida.info}`">{{ saida.texto }}</span>
         <span v-if="mostra('tipo') && midia.tipo === 'serie'" class="selo serie">Série</span>
@@ -205,7 +201,7 @@ const mostraNome = computed(() => !props.soPoster || emCena.value)
   .selo.saindo { background: rgba(var(--perigo-rgb), 0.92); color: var(--cream); }
 .selo.serie { display: none; }
 }
-/* a moldura do status (.moldura-status) e as ações que somem (.acao-cartao): assets/components/_acoes-cartao.scss */
+/* o status (MarcaStatus) e as ações que somem (.acao-cartao): assets/components/_acoes-cartao.scss */
 .poster-wrap {
   position: relative;
     overflow: hidden;
