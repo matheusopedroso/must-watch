@@ -24,7 +24,7 @@
  *            ativa é o v-model que o pai calcula da rota; o clique é da navegação.
  *
  * `variante`:
- *   pilula  (padrão) — pílulas soltas, a ativa dourada. Listas, Pessoa, Estúdio, Elenco, Admin.
+ *   pilula  (padrão) — pílulas soltas, a ativa branca (como os chips claros). Listas, Pessoa, Estúdio, Elenco, Admin.
  *   capsula          — cápsula de vidro com o fundo dourado deslizante (v-indicador), alinhada
  *                      à esquerda com o conteúdo. Páginas de título, temporada, episódio e pessoa.
  *
@@ -222,10 +222,12 @@ onMounted(() => trazerAtivaParaAVista(false))
   background: rgba(var(--cream-rgb), 0.07);
   color: var(--cream);
 }
+/* a ativa no mesmo branco dos chips claros (os streamings da Novidades, os filtros da Busca:
+   .chip.claro.ativo), não na cor de destaque do tema */
 .v-pilula .aba-item.ativa {
-  border-color: var(--gold);
-  background: var(--gold);
-  color: var(--sobre-destaque);
+  border-color: var(--cream);
+  background: var(--cream);
+  color: var(--ink);
 }
 .v-pilula .aba-item.ativa .aba-total {
   opacity: 0.75;
