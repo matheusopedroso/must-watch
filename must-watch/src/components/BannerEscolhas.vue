@@ -2,9 +2,11 @@
 /*
  * Sugestões da Início no formato BANNER: um título por vez, numa cena larga com o texto por cima.
  * Com `tela-cheia` (o padrão da Início: as Sugestões fixas no topo), a cena vai de ponta a ponta
- * da tela e sobe por baixo do menu; o texto alinha com o container do conteúdo (--largura-conteudo). Os controles
- * são as bolinhas, sempre à vista embaixo à direita (na altura do fim do texto), e as setas nas
- * laterais, que só aparecem com o mouse em cima ou o foco do teclado (no toque, não existem).
+ * da tela e sobe por baixo do menu; o texto alinha com o container do conteúdo (--largura-conteudo).
+ * Limpo, de cima para baixo: o rótulo, o nome (ou a logo), UMA linha de dados (classificação, ano,
+ * tipo, gênero, a nota ★ e os logos de onde assistir), a sinopse e, por último, as ações. Os
+ * controles são só os tracinhos finos embaixo à direita (sem setas: o dedo, o mouse arrastando,
+ * as setas do teclado e o clique no tracinho passam os títulos).
  * Os títulos ficam empilhados e trocam por fade; o dedo, o mouse e o touchpad passam um por gesto
  * (composables/useGestoSlides.js). A outra forma é o CarrosselEscolhas (cartões de pôster);
  * quem escolhe é a pessoa, em Perfil → Aparência → "Sugestões para você".
@@ -66,6 +68,9 @@ const chavesDe = () => props.midias.map((m) => m.chave).join()
 
 // textos do cartão, iguais aos do carrossel (utils/escolhas.js)
 const { infoDe, ehNovidade: novidade } = criarTextos(CATALOGO_GENEROS)
+// a linha de dados do banner: "2019 · Filme · Animação" e a nota do TMDB (com votos o bastante, como nos cartões)
+const dadosDe = (m) => infoDe(m).replaceAll(' • ', ' · ')
+const notaDe = (m) => (m?.nota && m.votos >= 20 ? m.nota.toFixed(1) : null)
 
 /* cena sem texto + classificação: a mesma consulta (em cache) que o carrossel já usa */
 /*
@@ -318,8 +323,32 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
         <button class="abrir" type="button" :aria-label="`Abrir ${m.titulo}`" @click="abrir(m)" />
 
         <div class="texto d-grid gap-sx p-md">
-          <!-- as ações ficam junto do texto, acima do rótulo (o texto não recebe clique; elas sim) -->
-          <div class="acoes d-flex align-center gap-sx m-b-sx">
+          <!-- o h1 da Início fica na SugestoesDaInicio (só para leitor de tela); aqui é o rótulo à vista -->
+          <span v-if="telaCheia" class="rotulo-banner" aria-hidden="true">Sugestões para você</span>
+          <span v-if="novidade(m)" class="selo radius-pilula">Novidade</span>
+          <strong class="titulo" :class="{ 'com-logo': logoDe(m) }">
+            <img v-if="logoDe(m)" class="logo-banner" :src="imagem(logoDe(m), 'g')" :alt="m.titulo" @error="logoFalhou(m)" />
+            <template v-else>{{ m.titulo }}</template>
+          </strong>
+          <!-- uma linha só de dados: classificação, ano · tipo · gênero, a nota, a dublagem e onde assistir -->
+          <span class="info d-flex align-center gap-sx flex-wrap">
+            <SeloClassificacao v-if="classificacaoDe(m)" :codigo="classificacaoDe(m)" />
+            <span>{{ dadosDe(m) }}<template v-if="notaDe(m)"> · <span class="nota">★ {{ notaDe(m) }}</span></template></span>
+            <!-- "Dublado" (foco na dublagem) ou "2 dublagens" (para todos): o mesmo selo dos cartões -->
+            <span v-if="dublagemDe(m)" class="dublagem d-inline-flex align-center"><IconeApp nome="microfone" />{{ dublagemDe(m) }}</span>
+            <img
+              v-for="p in ondeDe(m)?.lista || []"
+              :key="p.id"
+              class="logo-servico pequeno"
+              :src="imagem(p.logo, 'p')"
+              :alt="nomeProvedor(p)"
+              :title="nomeProvedor(p)"
+              loading="lazy"
+            />
+          </span>
+          <p v-if="m.sinopse" class="sinopse">{{ m.sinopse }}</p>
+          <!-- as ações por último, numa linha (o texto não recebe clique; elas sim) -->
+          <div class="acoes d-flex align-center gap-sx m-t-sx">
             <BotaoQueroVer :midia="m" />
             <button
               class="botao-redondo ja-vi"
@@ -335,40 +364,13 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
             <BotaoLista :midia="m" />
             <MarcaDublagem v-if="temDublagemAdmin(m)" />
           </div>
-          <!-- o h1 da Início fica na SugestoesDaInicio (só para leitor de tela); aqui é o rótulo à vista -->
-          <span v-if="telaCheia" class="rotulo-banner" aria-hidden="true">Sugestões para você</span>
-          <span v-if="novidade(m)" class="selo radius-pilula">Novidade</span>
-          <strong class="titulo" :class="{ 'com-logo': logoDe(m) }">
-            <img v-if="logoDe(m)" class="logo-banner" :src="imagem(logoDe(m), 'g')" :alt="m.titulo" @error="logoFalhou(m)" />
-            <template v-else>{{ m.titulo }}</template>
-          </strong>
-          <span class="info d-flex align-center gap-sx flex-wrap">
-            <SeloClassificacao v-if="classificacaoDe(m)" :codigo="classificacaoDe(m)" />
-            {{ infoDe(m) }}
-            <!-- "Dublado" (foco na dublagem) ou "2 dublagens" (para todos): o mesmo selo dos cartões -->
-            <span v-if="dublagemDe(m)" class="dublagem d-inline-flex align-center gap-sx radius-pilula"><IconeApp nome="microfone" />{{ dublagemDe(m) }}</span>
-          </span>
-          <p v-if="m.sinopse" class="sinopse">{{ m.sinopse }}</p>
-          <span v-if="ondeDe(m)?.lista.length" class="onde d-flex align-center gap-sx">
-            <img
-              v-for="p in ondeDe(m).lista"
-              :key="p.id"
-              class="onde-logo radius-sx"
-              :src="imagem(p.logo, 'p')"
-              :alt="nomeProvedor(p)"
-              :title="nomeProvedor(p)"
-              loading="lazy"
-            />
-          </span>
         </div>
       </div>
     </div>
 
-    <!-- embaixo do banner; na tela cheia, dentro da cena, embaixo à direita -->
-    <div v-if="n > 1 || telaCheia" class="controles d-flex align-center gap-default" :class="{ 'justify-center m-t-sx': !telaCheia }">
-    <!-- tela cheia (PC): as setas ao lado das bolinhas. Nas laterais, no meio da altura, a da esquerda
-         caía em cima do título e encostava nos botões de ação -->
-    <button v-if="telaCheia && n > 1" class="botao-redondo seta-lado" type="button" aria-label="Sugestão anterior" @click="anterior"><IconeApp nome="seta-esquerda" /></button>
+    <!-- embaixo do banner; na tela cheia, dentro da cena, embaixo à direita. Só os tracinhos: as
+         setas saíram (o gesto, o teclado e o clique no tracinho passam os títulos) -->
+    <div v-if="n > 1" class="controles d-flex align-center" :class="{ 'justify-center m-t-sx': !telaCheia }">
     <!-- abas no padrão do teclado: só a atual entra no Tab; as setas andam entre elas (e trocam o slide) -->
     <div v-if="n > 1" ref="bolinhasRef" class="bolinhas d-flex align-center gap-sx" role="tablist" aria-label="Sugestões" @keydown="teclaNasBolinhas">
       <button
@@ -384,7 +386,6 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
         @click="irPara(i)"
       />
     </div>
-    <button v-if="telaCheia && n > 1" class="botao-redondo seta-lado" type="button" aria-label="Próxima sugestão" @click="proximo"><IconeApp nome="seta-direita" /></button>
     </div>
   </div>
 </template>
@@ -499,11 +500,10 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
   line-height: 1.05;
   text-shadow: 0 2px 16px rgba(0, 0, 0, 0.6);
 }
-.info { color: var(--cream); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; }
-.dublagem {
-  padding: 4px 8px; border: 1px solid rgba(var(--gold-rgb), 0.55); background: rgba(var(--ink-rgb), 0.55); color: var(--gold);
-  font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
-}
+.info { color: rgba(var(--cream-rgb), 0.86); font-size: 0.875rem; font-weight: 500; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5); }
+.info .nota { color: var(--cream); font-weight: 700; }
+/* a dublagem é mais um dado da linha (dourado, sem a pílula em caixa alta, que gritava no meio dela) */
+.dublagem { gap: 4px; color: var(--gold); font-weight: 700; }
 .dublagem svg { width: 14px; height: 14px; }
 .sinopse {
   margin: 0;
@@ -515,15 +515,14 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.onde-logo { width: 32px; height: 32px; object-fit: cover; }
 
 /*
- * O botão é transparente e tem 24 px de altura (o alvo de toque); a barrinha de 4 px é o ::before,
- * no meio. O anel do teclado contorna a barrinha, não a caixa de toque (que ficava um "ovo" em volta).
+ * Os tracinhos: o botão é transparente e tem 24 px de altura (o alvo de toque); o traço fino de 2 px
+ * é o ::before, no meio. O atual é mais comprido e claro. O anel do teclado contorna o traço.
  */
 .bolinha {
   position: relative;
-  width: 24px;
+  width: 16px;
   height: 24px;
   border: 0;
   padding: 0;
@@ -534,14 +533,14 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 .bolinha::before {
   content: '';
   position: absolute;
-  inset: 10px 0;
-  border-radius: 2px; /* numa barra de 4 px já é redonda; o anel do foco acompanha com cantos discretos */
-  background: rgba(var(--cream-rgb), 0.22);
+  inset: 11px 0;
+  border-radius: var(--raio-pilula);
+  background: rgba(var(--cream-rgb), 0.28);
   transition: background 0.18s;
 }
 .bolinha:hover::before { background: rgba(var(--cream-rgb), 0.4); }
-.bolinha.ativa { width: 40px; }
-.bolinha.ativa::before { background: var(--gold); }
+.bolinha.ativa { width: 32px; }
+.bolinha.ativa::before { background: var(--cream); }
 .bolinha:focus-visible { outline: none !important; }
 .bolinha:focus-visible::before { outline: 2px solid var(--gold); outline-offset: 2px; }
 
@@ -602,31 +601,6 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
   inset: auto var(--banner-margem) 64px auto;
   z-index: 2;
 }
-/* setas: ao lado das bolinhas, embaixo à direita (.controles) */
-.seta-lado {
-  flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
-  border: 1px solid rgba(var(--cream-rgb), 0.14);
-}
-.seta-lado :deep(svg), .seta-lado > svg { width: 18px; height: 18px; }
-/* com mouse: as setas só aparecem com ele em cima (ou com o foco do teclado nelas) */
-@media (hover: hover) and (pointer: fine) {
-  .tela-cheia .seta-lado {
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.25s ease;
-  }
-  .tela-cheia:hover .seta-lado,
-  .tela-cheia .seta-lado:focus-visible {
-    opacity: 1;
-    pointer-events: auto;
-  }
-}
-/* no toque não há "em cima": as setas somem (o dedo passa os títulos) */
-@media (hover: none), (pointer: coarse) {
-  .seta-lado { display: none; }
-}
 
 @media (max-width: 900px) {
   .banner { aspect-ratio: 16 / 9; }
@@ -651,7 +625,6 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
   .acoes .botao-redondo { width: 36px; height: 36px; }
   .acoes .botao-redondo :deep(svg),
   .acoes .botao-redondo > svg { width: 17px; height: 17px; }
-  .onde-logo { width: 24px; height: 24px; }
   /* as bolinhas no meio, embaixo do texto (no canto direito ficavam soltas na tela estreita) */
   .tela-cheia .controles { left: 0; right: 0; display: flex; justify-content: center; }
 }
