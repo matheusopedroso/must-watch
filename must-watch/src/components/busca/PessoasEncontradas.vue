@@ -65,7 +65,6 @@ defineProps({
   margin-top: 4px; font-size: var(--texto-min); line-height: 1.35;
 }
 @media (max-width: 560px) {
-  .pessoas { padding: 0 8px; }
   .nome { font-size: 0.7812rem; }
 }
 </style>
