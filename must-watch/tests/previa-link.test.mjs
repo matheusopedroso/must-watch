@@ -315,3 +315,22 @@ test('episódio e temporada: nome em português só "Episódio N" usa o inglês 
     globalThis.fetch = fetchOriginal
   }
 })
+
+test('especial: a rota, a cena e o texto; rascunho e agendada ficam com a prévia padrão', async () => {
+  assert.deepEqual(rotaDoCaminho('/especial/natal-dublado'), { tipo: 'especial', id: 'natal-dublado' })
+  assert.equal(rotaDoCaminho('/especial/Natal!'), null)
+  const banco = (doc) => ({ collection: () => ({ doc: () => ({ get: async () => ({ exists: Boolean(doc), data: () => doc }) }) }) })
+  const especial = {
+    titulo: 'Natal dublado', subtitulo: 'Os clássicos de fim de ano com as vozes de sempre', publicada: true, publicarEm: null,
+    fundo: null, secoes: [{ tipo: 'titulos', titulos: [{ chave: 'filme:1', poster: '/p.jpg' }, { chave: 'filme:2', fundo: '/cena.jpg' }] }],
+  }
+  const d = await dadosDaRota({ tipo: 'especial', id: 'natal-dublado' }, { chaveTmdb: 'x', db: banco(especial) })
+  assert.equal(d.titulo, 'Natal dublado')
+  assert.ok(d.imagem.endsWith('/w1280/cena.jpg'), 'sem cena escolhida: a do 1º título com cena')
+  assert.match(d.descricao, /clássicos de fim de ano/)
+  const comCena = await dadosDaRota({ tipo: 'especial', id: 'x' }, { chaveTmdb: 'x', db: banco({ ...especial, fundo: '/escolhida.jpg' }) })
+  assert.ok(comCena.imagem.endsWith('/w1280/escolhida.jpg'), 'a cena escolhida no Admin vence')
+  assert.equal(await dadosDaRota({ tipo: 'especial', id: 'x' }, { chaveTmdb: 'x', db: banco({ ...especial, publicada: false }) }), null)
+  assert.equal(await dadosDaRota({ tipo: 'especial', id: 'x' }, { chaveTmdb: 'x', db: banco({ ...especial, publicarEm: Date.now() + 86400000 }) }), null)
+  assert.equal(await dadosDaRota({ tipo: 'especial', id: 'x' }, { chaveTmdb: 'x', db: banco(null) }), null)
+})

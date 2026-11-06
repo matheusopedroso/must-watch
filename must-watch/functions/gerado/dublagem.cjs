@@ -615,6 +615,127 @@ function idDoVideoYoutube(texto) {
 	return id && CODIGO.test(id) ? id : null;
 }
 //#endregion
+//#region src/utils/datas.js
+function chaveDoDia(valor = Date.now()) {
+	const d = valor instanceof Date ? valor : new Date(valor);
+	return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+//#endregion
+//#region src/utils/temas.js
+var OSCAR = { 2027: {
+	edicao: 99,
+	indicados: "2027-01-21",
+	cerimonia: "2027-03-14T21:00:00-03:00"
+} };
+var diaSeguinte = (dia) => {
+	const [a, m, d] = dia.split("-").map(Number);
+	return chaveDoDia(new Date(a, m - 1, d + 1));
+};
+var TEMAS = [
+	{
+		id: "halloween",
+		nome: "Halloween",
+		descricao: "Fundo roxo, abóboras flutuando, teias nos cantos e morcegos, do fim de outubro ao Dia de Finados.",
+		destaque: {
+			h: 28,
+			s: 92,
+			l: 59,
+			rgb: "247, 145, 54",
+			sobre: "#2a1402"
+		},
+		tom: {
+			ink: "19, 12, 24",
+			ink2: "32, 21, 40",
+			ink3: "#3d2a4a",
+			vidro: "28, 17, 36",
+			veu: "10, 5, 13",
+			muted: "#b3a3c2"
+		},
+		luz: "150, 90, 220",
+		enfeite: "abobora",
+		faixa: {
+			titulo: "Terror para o Halloween",
+			rotulo: "Filmes de Halloween e de terror"
+		},
+		arte: "hue-rotate(-12deg) saturate(1.15) brightness(0.6)",
+		periodo: (ano) => [`${ano}-10-20`, `${ano}-11-02`]
+	},
+	{
+		id: "natal",
+		nome: "Natal",
+		descricao: "Fundo verde-pinheiro, neve caindo e pisca-pisca no topo, do começo de dezembro ao Natal.",
+		destaque: {
+			h: 0,
+			s: 78,
+			l: 67,
+			rgb: "236, 104, 104",
+			sobre: "#2a0606"
+		},
+		tom: {
+			ink: "9, 19, 15",
+			ink2: "17, 32, 26",
+			ink3: "#27402f",
+			vidro: "13, 26, 21",
+			veu: "4, 9, 7",
+			muted: "#a3b8aa"
+		},
+		luz: "72, 170, 110",
+		enfeite: "gorro",
+		faixa: {
+			titulo: "Especiais de Natal",
+			rotulo: "Filmes e séries de Natal"
+		},
+		arte: "hue-rotate(-32deg) saturate(1.05) brightness(0.58)",
+		periodo: (ano) => [`${ano}-12-01`, `${ano}-12-25`]
+	},
+	{
+		id: "oscar",
+		nome: "Oscar",
+		descricao: "Preto e dourado, holofotes e brilho caindo, dos indicados até a noite da cerimônia.",
+		destaque: {
+			h: 42,
+			s: 83,
+			l: 65,
+			rgb: "240, 196, 92",
+			sobre: "#241900"
+		},
+		tom: {
+			ink: "10, 9, 7",
+			ink2: "24, 20, 13",
+			ink3: "#362d1b",
+			vidro: "19, 16, 10",
+			veu: "4, 3, 2",
+			muted: "#b8ac8e"
+		},
+		luz: "255, 225, 160",
+		enfeite: "estrela",
+		faixa: {
+			titulo: "Oscar",
+			rotulo: "Os indicados ao Oscar"
+		},
+		arte: "sepia(0.7) saturate(1.2) hue-rotate(-6deg) brightness(0.62)",
+		periodo: (ano) => OSCAR[ano] ? [OSCAR[ano].indicados, diaSeguinte(OSCAR[ano].cerimonia.slice(0, 10))] : null
+	}
+];
+function variaveisDoTema(tema) {
+	if (!tema) return {};
+	const { tom } = tema;
+	return {
+		"--luz-2-rgb": tema.luz,
+		"--arte-filtro": tema.arte,
+		"--ink-rgb": tom.ink,
+		"--ink-2-rgb": tom.ink2,
+		"--ink-3": tom.ink3,
+		"--vidro-rgb": tom.vidro,
+		"--veu-rgb": tom.veu,
+		"--muted": tom.muted
+	};
+}
+Object.keys(variaveisDoTema(TEMAS[0]));
+//#endregion
+//#region src/utils/especiais.js
+var fundoDoEspecial = (e) => e?.fundo || (e?.secoes || []).flatMap((s) => s?.titulos || []).find((t) => t?.fundo)?.fundo || null;
+//#endregion
 //#region src/utils/nomeEpisodio.js
 var GENERICO$1 = /^(?:epis[oó]dio|episode|[ée]pisode|ep\.?|cap[ií]tulo|chapter|folge|aflevering|odcinek)\s*#?\s*\d+$|^第\s*\d+\s*[話话集回]$|^\d+$/i;
 var nomeGenerico = (nome) => {
@@ -2773,124 +2894,6 @@ function fotoDaPessoa(d, pessoa) {
 	return null;
 }
 //#endregion
-//#region src/utils/datas.js
-function chaveDoDia(valor = Date.now()) {
-	const d = valor instanceof Date ? valor : new Date(valor);
-	return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-//#endregion
-//#region src/utils/temas.js
-var OSCAR = { 2027: {
-	edicao: 99,
-	indicados: "2027-01-21",
-	cerimonia: "2027-03-14T21:00:00-03:00"
-} };
-var diaSeguinte = (dia) => {
-	const [a, m, d] = dia.split("-").map(Number);
-	return chaveDoDia(new Date(a, m - 1, d + 1));
-};
-var TEMAS = [
-	{
-		id: "halloween",
-		nome: "Halloween",
-		descricao: "Fundo roxo, abóboras flutuando, teias nos cantos e morcegos, do fim de outubro ao Dia de Finados.",
-		destaque: {
-			h: 28,
-			s: 92,
-			l: 59,
-			rgb: "247, 145, 54",
-			sobre: "#2a1402"
-		},
-		tom: {
-			ink: "19, 12, 24",
-			ink2: "32, 21, 40",
-			ink3: "#3d2a4a",
-			vidro: "28, 17, 36",
-			veu: "10, 5, 13",
-			muted: "#b3a3c2"
-		},
-		luz: "150, 90, 220",
-		enfeite: "abobora",
-		faixa: {
-			titulo: "Terror para o Halloween",
-			rotulo: "Filmes de Halloween e de terror"
-		},
-		arte: "hue-rotate(-12deg) saturate(1.15) brightness(0.6)",
-		periodo: (ano) => [`${ano}-10-20`, `${ano}-11-02`]
-	},
-	{
-		id: "natal",
-		nome: "Natal",
-		descricao: "Fundo verde-pinheiro, neve caindo e pisca-pisca no topo, do começo de dezembro ao Natal.",
-		destaque: {
-			h: 0,
-			s: 78,
-			l: 67,
-			rgb: "236, 104, 104",
-			sobre: "#2a0606"
-		},
-		tom: {
-			ink: "9, 19, 15",
-			ink2: "17, 32, 26",
-			ink3: "#27402f",
-			vidro: "13, 26, 21",
-			veu: "4, 9, 7",
-			muted: "#a3b8aa"
-		},
-		luz: "72, 170, 110",
-		enfeite: "gorro",
-		faixa: {
-			titulo: "Especiais de Natal",
-			rotulo: "Filmes e séries de Natal"
-		},
-		arte: "hue-rotate(-32deg) saturate(1.05) brightness(0.58)",
-		periodo: (ano) => [`${ano}-12-01`, `${ano}-12-25`]
-	},
-	{
-		id: "oscar",
-		nome: "Oscar",
-		descricao: "Preto e dourado, holofotes e brilho caindo, dos indicados até a noite da cerimônia.",
-		destaque: {
-			h: 42,
-			s: 83,
-			l: 65,
-			rgb: "240, 196, 92",
-			sobre: "#241900"
-		},
-		tom: {
-			ink: "10, 9, 7",
-			ink2: "24, 20, 13",
-			ink3: "#362d1b",
-			vidro: "19, 16, 10",
-			veu: "4, 3, 2",
-			muted: "#b8ac8e"
-		},
-		luz: "255, 225, 160",
-		enfeite: "estrela",
-		faixa: {
-			titulo: "Oscar",
-			rotulo: "Os indicados ao Oscar"
-		},
-		arte: "sepia(0.7) saturate(1.2) hue-rotate(-6deg) brightness(0.62)",
-		periodo: (ano) => OSCAR[ano] ? [OSCAR[ano].indicados, diaSeguinte(OSCAR[ano].cerimonia.slice(0, 10))] : null
-	}
-];
-function variaveisDoTema(tema) {
-	if (!tema) return {};
-	const { tom } = tema;
-	return {
-		"--luz-2-rgb": tema.luz,
-		"--arte-filtro": tema.arte,
-		"--ink-rgb": tom.ink,
-		"--ink-2-rgb": tom.ink2,
-		"--ink-3": tom.ink3,
-		"--vidro-rgb": tom.vidro,
-		"--veu-rgb": tom.veu,
-		"--muted": tom.muted
-	};
-}
-Object.keys(variaveisDoTema(TEMAS[0]));
-//#endregion
 //#region src/utils/bolao.js
 var PESOS = {
 	filme: 5,
@@ -3166,6 +3169,7 @@ exports.fechamentoDoBolao = fechamentoDoBolao;
 exports.fichaDoArquivoDublanet = fichaDoArquivoDublanet;
 exports.fotoDaPessoa = fotoDaPessoa;
 exports.fotoExibidaDaPessoa = fotoExibidaDaPessoa;
+exports.fundoDoEspecial = fundoDoEspecial;
 exports.gerarCodigoGrupo = gerarCodigoGrupo;
 exports.grafo = grafo;
 exports.horaEm = horaEm;

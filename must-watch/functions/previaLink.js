@@ -79,6 +79,8 @@ function rotaDoCaminho(caminho) {
   // a franquia (coleção do TMDB) e a coleção montada pelo admin (src/utils/colecoes.js)
   if ((m = /^\/franquia\/(\d+)$/.exec(limpo))) return { tipo: 'franquia', id: Number(m[1]) }
   if ((m = /^\/colecao\/([a-z0-9-]{1,80})$/.exec(limpo)) && m[1] !== 'catalogo') return { tipo: 'colecao', id: m[1] }
+  // a página especial montada no Admin → Especiais (src/utils/especiais.js)
+  if ((m = /^\/especial\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(limpo)) && m[1].length <= 80) return { tipo: 'especial', id: m[1] }
   return null
 }
 
@@ -367,6 +369,8 @@ async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => nu
 
   if (rota.tipo === 'franquia' || rota.tipo === 'colecao') return dadosDaColecao(rota, { chaveTmdb, db })
 
+  if (rota.tipo === 'especial') return dadosDoEspecial(rota, { db })
+
   if (rota.tipo === 'lista') {
     const doc = await db.collection('listasPublicas').doc(rota.id).get()
     if (!doc.exists) return null
@@ -382,6 +386,29 @@ async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => nu
   }
 
   return null
+}
+
+/*
+ * A página especial (especiais/{slug}: 1 leitura): o título, o subtítulo (ou o começo do texto) e
+ * a cena do topo da página (a escolhida no Admin; sem ela, a do primeiro título que tem cena —
+ * src/utils/especiais.js → fundoDoEspecial), e o pôster do destaque como último recurso.
+ * Rascunho ou agendada para mais tarde: a prévia padrão do app (o link não adianta o que ainda não saiu).
+ */
+async function dadosDoEspecial(rota, { db, agora = Date.now() }) {
+  const e = await lerDoc(db, 'especiais', rota.id)
+  if (!e?.titulo || !e.publicada || (Number(e.publicarEm) > agora)) return null
+  const fundo = seo.fundoDoEspecial(e) || e.emDestaque?.fundo || null
+  const poster = e.emDestaque?.poster || (e.secoes || []).flatMap((s) => s?.titulos || []).find((t) => t?.poster)?.poster || null
+  const descricao = resumir(e.subtitulo || e.texto || '')
+  return {
+    titulo: e.titulo,
+    descricao: descricao || 'Uma seleção especial do Must Watch, com a dublagem brasileira.',
+    imagem: bannerDe(fundo) || posterDe(poster),
+    tipo: 'website',
+    tituloPagina: `${e.titulo} | Must Watch`,
+    descricaoPagina: resumir([e.subtitulo, e.texto].filter(Boolean).join(' — '), 160),
+    preload: fundo ? seo.preloadDoTopo(fundo) : '',
+  }
 }
 
 /*
