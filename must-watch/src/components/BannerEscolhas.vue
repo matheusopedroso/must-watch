@@ -366,6 +366,9 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 
     <!-- embaixo do banner; na tela cheia, dentro da cena, embaixo à direita -->
     <div v-if="n > 1 || telaCheia" class="controles d-flex align-center gap-default" :class="{ 'justify-center m-t-sx': !telaCheia }">
+    <!-- tela cheia (PC): as setas ao lado das bolinhas. Nas laterais, no meio da altura, a da esquerda
+         caía em cima do título e encostava nos botões de ação -->
+    <button v-if="telaCheia && n > 1" class="botao-redondo seta-lado" type="button" aria-label="Sugestão anterior" @click="anterior"><IconeApp nome="seta-esquerda" /></button>
     <!-- abas no padrão do teclado: só a atual entra no Tab; as setas andam entre elas (e trocam o slide) -->
     <div v-if="n > 1" ref="bolinhasRef" class="bolinhas d-flex align-center gap-sx" role="tablist" aria-label="Sugestões" @keydown="teclaNasBolinhas">
       <button
@@ -381,12 +384,8 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
         @click="irPara(i)"
       />
     </div>
+    <button v-if="telaCheia && n > 1" class="botao-redondo seta-lado" type="button" aria-label="Próxima sugestão" @click="proximo"><IconeApp nome="seta-direita" /></button>
     </div>
-    <!-- tela cheia: setas nas laterais, no meio da altura -->
-    <template v-if="telaCheia && n > 1">
-      <button class="botao-redondo seta-lado esquerda" type="button" aria-label="Sugestão anterior" @click="anterior"><IconeApp nome="seta-esquerda" /></button>
-      <button class="botao-redondo seta-lado direita" type="button" aria-label="Próxima sugestão" @click="proximo"><IconeApp nome="seta-direita" /></button>
-    </template>
   </div>
 </template>
 
@@ -465,7 +464,14 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 
 .acoes { justify-self: start; pointer-events: auto; }
 /* no banner, os botões redondos crescem: 44px no computador, 36px no celular */
-.acoes .botao-redondo { width: 44px; height: 44px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); }
+.acoes .botao-redondo {
+  width: 44px;
+  height: 44px;
+  /* borda fina e fundo mais escuro: sobre arte clara, o círculo sumia e sobrava só o ícone */
+  border: 1px solid rgba(var(--cream-rgb), 0.16);
+  background: rgba(var(--ink-rgb), 0.72);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
 .acoes .botao-redondo :deep(svg),
 .acoes .botao-redondo > svg { width: 20px; height: 20px; }
 .ja-vi.on svg { stroke: var(--gold); }
@@ -596,19 +602,14 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
   inset: auto var(--banner-margem) 64px auto;
   z-index: 2;
 }
-/* setas: nas laterais da tela, no meio da altura */
+/* setas: ao lado das bolinhas, embaixo à direita (.controles) */
 .seta-lado {
-  position: absolute;
-  top: 50%;
-  z-index: 2;
-  width: 48px;
-  height: 48px;
-  translate: 0 -50%;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
   border: 1px solid rgba(var(--cream-rgb), 0.14);
 }
-.seta-lado.esquerda { left: 16px; }
-.seta-lado.direita { right: 16px; }
-.seta-lado :deep(svg), .seta-lado > svg { width: 20px; height: 20px; }
+.seta-lado :deep(svg), .seta-lado > svg { width: 18px; height: 18px; }
 /* com mouse: as setas só aparecem com ele em cima (ou com o foco do teclado nelas) */
 @media (hover: hover) and (pointer: fine) {
   .tela-cheia .seta-lado {
