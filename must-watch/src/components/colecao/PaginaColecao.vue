@@ -47,6 +47,7 @@ import { plural } from '@/utils/midia'
 import { nomeDeArquivo } from '@/utils/cartaoCompartilhar'
 import { voltarOu } from '@/utils/navegacao'
 import { seoColecao } from '@/utils/seo'
+import { paramDaOrigem } from '@/utils/tierList'
 
 const props = defineProps({
   tipo: { type: String, default: 'franquia' }, // 'franquia' | 'tema' (utils/colecoes.js)
@@ -59,6 +60,7 @@ const props = defineProps({
   numerada: { type: Boolean, default: false }, // a ordem importa: numera os cartões
   textoOrdem: { type: String, default: '' }, // "Em ordem de lançamento"
   rotuloMedia: { type: String, default: 'Média TMDB' },
+  origem: { type: Object, default: null }, // { tipo: 'franquia' | 'colecao', id }: o "Rankear" (Tier List, utils/tierList.js)
 })
 const emit = defineEmits(['tentar'])
 
@@ -141,6 +143,9 @@ const cartao = useCartaoColecao(() => ({
 const descricaoCartao = computed(() => `A ${rotulo.value.toLowerCase()}, quanto você já viu e os primeiros pôsteres — numa imagem para postar.`)
 
 const voltar = () => voltarOu(router, '/')
+// "Rankear": a Tier List desta franquia ou coleção (views/TierListView.vue)
+const paramTierList = computed(() => paramDaOrigem(props.origem))
+const rankear = () => router.push({ name: 'tier-list', params: { origem: paramTierList.value } })
 // "Ver os títulos" da ficha: desce até a lista
 const cabecalhoTitulos = ref(null)
 const irParaOsTitulos = () => cabecalhoTitulos.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -230,6 +235,9 @@ function compartilhar() {
                 :titulo="`${resumo.vistos ? 'Próximo a ver' : 'Comece por'}: ${proximoTexto}`"
                 @click="abrirProximo"
               ><IconeApp nome="assistir" /></AcaoIcone>
+              <AcaoIcone v-if="paramTierList && itens.length > 1" rotulo="Rankear" titulo="Monte a sua Tier List" @click="rankear">
+                <IconeApp nome="trofeu" />
+              </AcaoIcone>
               <AcaoIcone v-if="cartao.pode.value" rotulo="Imagem" titulo="Imagem para postar" @click="cartao.abrir()">
                 <IconeApp nome="imagem" />
               </AcaoIcone>

@@ -50,6 +50,28 @@ service cloud.firestore {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
 
+    // Tier Lists (utils/tierList.js): id = {uid}_{franquia-1241 | colecao-slug}. Cada um lê, grava e
+    // apaga só as suas; por enquanto `publica` é sempre false (o link público vem depois).
+    match /tierLists/{tierId} {
+      // ler a que ainda não existe (a primeira abertura) devolve "não existe", não erro
+      allow read: if request.auth != null && (resource == null || resource.data.uid == request.auth.uid);
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow create, update: if temAcesso()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'origem', 'nome', 'faixas', 'publica', 'atualizadoEm'])
+        && request.resource.data.origem.tipo in ['franquia', 'colecao']
+        && tierId == request.auth.uid + '_' + request.resource.data.origem.tipo + '-' + string(request.resource.data.origem.id)
+        && request.resource.data.nome is string && request.resource.data.nome.size() <= 120
+        && request.resource.data.publica == false
+        && request.resource.data.atualizadoEm is int
+        && request.resource.data.faixas.keys().hasOnly(['S', 'A', 'B', 'C', 'D'])
+        && request.resource.data.faixas.S is list && request.resource.data.faixas.A is list && request.resource.data.faixas.B is list
+        && request.resource.data.faixas.C is list && request.resource.data.faixas.D is list
+        && request.resource.data.faixas.S.size() <= 120 && request.resource.data.faixas.A.size() <= 120
+        && request.resource.data.faixas.B.size() <= 120 && request.resource.data.faixas.C.size() <= 120
+        && request.resource.data.faixas.D.size() <= 120;
+    }
+
     // Planos de maratona (utils/maratona.js): id = {uid}_{serieId}. Cada um lê, grava e apaga
     // só os seus; quem avisa é a função (functions/maratona.js), que não passa pelas regras.
     match /maratonas/{planoId} {

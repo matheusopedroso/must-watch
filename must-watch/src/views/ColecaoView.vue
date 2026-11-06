@@ -43,5 +43,6 @@ watch(() => route.params.slug, abrir, { immediate: true })
     @tentar="abrir(route.params.slug)"
     :numerada="Boolean(colecao?.numerada)"
     :texto-ordem="colecao?.numerada ? 'Na ordem para assistir' : ''"
+    :origem="{ tipo: 'colecao', id: route.params.slug }"
   />
 </template>

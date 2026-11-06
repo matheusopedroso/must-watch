@@ -44,5 +44,6 @@ const nome = computed(() => nomeDaFranquia(franquia.value?.nome))
     @tentar="abrir(route.params.id)"
     numerada
     texto-ordem="Em ordem de lançamento"
+    :origem="{ tipo: 'franquia', id: route.params.id }"
   />
 </template>

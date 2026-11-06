@@ -320,8 +320,9 @@ export default defineConfig(async ({ command }) => {
                 priority: 40,
               },
               // e a busca tolerante a erro (minisearch): só baixa na primeira busca (utils/buscaNomes.js);
-              // e o codificador de mp3 das amostras de voz (lamejs): só ao enviar uma (services/audioAmostra.js)
-              ...[['mediabunny', 'mediabunny'], ['aac-encoder', '@mediabunny[\\\\/]aac-encoder'], ['uqr', 'uqr'], ['minisearch', 'minisearch'], ['lamejs', '@breezystack[\\\\/]lamejs']].map(([nome, pacote]) => ({
+              // e o codificador de mp3 das amostras de voz (lamejs): só ao enviar uma (services/audioAmostra.js);
+              // e o arrasto da Tier List (sortablejs, sem dependências): só na tela /rankear
+              ...[['mediabunny', 'mediabunny'], ['aac-encoder', '@mediabunny[\\\\/]aac-encoder'], ['uqr', 'uqr'], ['minisearch', 'minisearch'], ['lamejs', '@breezystack[\\\\/]lamejs'], ['arrastar', 'sortablejs']].map(([nome, pacote]) => ({
                 name: nome,
                 test: new RegExp(`node_modules[\\\\/]${pacote}[\\\\/]`),
                 minSize: 0,
