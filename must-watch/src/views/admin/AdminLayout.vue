@@ -159,8 +159,8 @@ useEventListener(document, 'keydown', (e) => {
   text-decoration: none; transition: background 0.15s, color 0.15s;
 }
 .item:hover { background: rgba(var(--cream-rgb), 0.05); color: var(--cream); }
-.item.ativo { background: rgba(var(--gold-rgb), 0.14); color: var(--cream); font-weight: 700; }
-.item.ativo .icone { stroke: var(--gold); }
+.item.ativo { background: rgba(var(--selecao-rgb), 0.14); color: var(--cream); font-weight: 700; }
+.item.ativo .icone { stroke: var(--selecao); }
 .rotulo { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .icone { width: 18px; height: 18px; flex: 0 0 auto; stroke-width: 1.8; }
 .contador {

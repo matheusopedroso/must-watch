@@ -25,7 +25,7 @@
  *
  * `variante`:
  *   pilula  (padrão) — pílulas soltas, a ativa branca (como os chips claros). Listas, Pessoa, Estúdio, Elenco, Admin.
- *   capsula          — cápsula de vidro com o fundo dourado deslizante (v-indicador), alinhada
+ *   capsula          — cápsula de vidro com o fundo branco deslizante (v-indicador), alinhada
  *                      à esquerda com o conteúdo. Páginas de título, temporada, episódio e pessoa.
  *
  * `esquerda`: as pílulas começam à esquerda em vez de centralizar (ex.: as categorias da
@@ -258,7 +258,7 @@ onMounted(() => trazerAtivaParaAVista(false))
   color: var(--cream);
 }
 .v-capsula .aba-item.ativa {
-  color: var(--sobre-destaque);
+  color: var(--sobre-selecao);
 }
 @media (max-width: 500px) {
   .v-capsula .aba-item {

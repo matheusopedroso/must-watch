@@ -280,7 +280,7 @@ const voltarPara = computed(() => (origem.value?.tipo === 'colecao'
 .poster.nao-visto { opacity: 0.45; filter: grayscale(0.6); }
 .poster.nao-visto:hover, .poster.nao-visto.escolhido { opacity: 0.85; filter: none; }
 .so-vistos .poster.nao-visto { display: none; }
-.poster.escolhido { box-shadow: 0 0 0 2px var(--gold); transform: translateY(-2px); }
+.poster.escolhido { box-shadow: 0 0 0 2px var(--selecao); transform: translateY(-2px); }
 .poster:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 /* o arrasto (composables/useArrastoEntreListas.js): o lugar vago, o segurado e a cópia que segue o ponteiro */
 .arrasto-fantasma { opacity: 0.35; }

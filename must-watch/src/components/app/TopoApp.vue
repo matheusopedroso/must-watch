@@ -157,10 +157,11 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
 }
 .links a:hover,
 .links :slotted(.link-topo:hover) { color: var(--cream); }
+/* a tela aberta: a seleção (branca), não a cor do tema — essa é dos destaques */
 .links a.active,
 .links :slotted(.link-topo.active) {
-  color: var(--ink);
-  background: var(--gold);
+  color: var(--sobre-selecao);
+  background: var(--selecao);
 }
 .links svg {
   stroke-width: 1.8;

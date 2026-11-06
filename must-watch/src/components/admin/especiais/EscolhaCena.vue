@@ -97,6 +97,6 @@ function usarAvulso(m) {
 .trilho-cenas { overflow-x: auto; padding-bottom: 8px; }
 .cena { flex: 0 0 auto; width: 136px; aspect-ratio: 16 / 9; overflow: hidden; border: 2px solid transparent; background: rgba(var(--cream-rgb), 0.06); cursor: pointer; }
 .cena img { width: 100%; height: 100%; object-fit: cover; }
-.cena.ativa { border-color: var(--gold); }
+.cena.ativa { border-color: var(--selecao); }
 .cena:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 </style>

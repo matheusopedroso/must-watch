@@ -273,7 +273,7 @@ font-size: 0.75rem;
   white-space: nowrap;
 }
 .fs-resumo.ativo {
-  color: var(--gold);
+  color: var(--selecao);
   font-weight: 700;
 }
 .seta {
@@ -321,9 +321,9 @@ font-size: 0.75rem;
   transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
 .opcao.marcada {
-  background: var(--gold);
-  border-color: var(--gold);
-  color: var(--sobre-destaque);
+  background: var(--selecao);
+  border-color: var(--selecao);
+  color: var(--sobre-selecao);
 }
 /* classificação: código americano em cima, idade embaixo */
 .opcao.classificacao {

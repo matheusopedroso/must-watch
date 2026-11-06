@@ -225,7 +225,7 @@ small { color: var(--muted); font-weight: 400; font-size: var(--texto-min); }
   background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.08);
 }
 .pessoa:hover { border-color: rgba(var(--gold-rgb), 0.46); }
-.pessoa.escolhida { cursor: default; border-color: rgba(var(--gold-rgb), 0.5); background: rgba(var(--gold-rgb), 0.07); }
+.pessoa.escolhida { cursor: default; border-color: rgba(var(--selecao-rgb), 0.5); background: rgba(var(--selecao-rgb), 0.07); }
 svg { width: 18px; height: 18px; stroke: var(--muted); stroke-width: 1.8; }
 .nome { flex: 1; min-width: 0; font-family: var(--ui); font-size: 0.8125rem; font-weight: 700; }
 .link { border: 0; background: none; padding: 0; color: var(--gold); font: inherit; font-size: 0.75rem; cursor: pointer; text-decoration: underline; }
@@ -236,7 +236,7 @@ svg { width: 18px; height: 18px; stroke: var(--muted); stroke-width: 1.8; }
   padding: 8px 8px; border-radius: var(--raio-sx); cursor: pointer;
   background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.08);
 }
-.obra.marcada { border-color: rgba(var(--gold-rgb), 0.4); background: rgba(var(--gold-rgb), 0.05); }
+.obra.marcada { border-color: rgba(var(--selecao-rgb), 0.4); background: rgba(var(--selecao-rgb), 0.05); }
 .obra img, .sem-poster { width: 34px; aspect-ratio: 2 / 3; border-radius: var(--raio-sx); object-fit: cover; background: var(--ink-2); }
 .obra-info { min-width: 0; display: grid; gap: 4px; }
 .obra-info strong { font-size: 0.7812rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -48,7 +48,7 @@ defineEmits(['abrir'])
 }
 .botao-mais svg { width: 24px; height: 24px; transition: transform 0.2s; }
 .botao-mais.aberto svg { transform: rotate(45deg); }
-.botao-mais.aceso { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+.botao-mais.aceso { background: var(--selecao); border-color: var(--selecao); color: var(--ink); }
 .botao-mais:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .botao-mais.oculto { transform: translateY(calc(100% + 96px)); opacity: 0; pointer-events: none; }
 @media (max-width: 760px) { .botao-mais { display: grid; } }

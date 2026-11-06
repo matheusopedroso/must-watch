@@ -203,8 +203,8 @@ function tocarAba(para) {
   flex: 0 0 auto;
   gap: 8px;
   padding-inline: 16px;
-  color: var(--ink);
-  background: var(--gold);
+  color: var(--sobre-selecao);
+  background: var(--selecao); /* a seleção (branca): a cor do tema fica para os destaques */
 }
 .mobile-tabbar a:not(.active):hover { color: var(--cream); }
 .mobile-tabbar svg {

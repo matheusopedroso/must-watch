@@ -40,7 +40,7 @@
   text-transform: uppercase;
   cursor: pointer;
 }
-.abas-pagina > button.ativa { background: var(--gold); color: var(--sobre-destaque); }
+.abas-pagina > button.ativa { background: var(--selecao); color: var(--sobre-selecao); }
 @media (max-width: 500px) {
   .abas-pagina { top: calc(var(--nav-stack-offset) + 64px); } /* barra do título mais baixa no celular */
   .abas-pagina > button { padding: 8px 4px; font-size: var(--texto-min); letter-spacing: 0.04em; }

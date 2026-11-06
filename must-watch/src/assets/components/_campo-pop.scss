@@ -129,7 +129,7 @@
 
   .celular & { padding: 16px; font-size: 1rem; }
   &.ativa { background: rgba(var(--cream-rgb), 0.08); }
-  &.escolhida { color: var(--gold); font-weight: 700; }
+  &.escolhida { color: var(--selecao); font-weight: 700; }
   &[aria-disabled='true'] { color: rgba(var(--cream-rgb), 0.3); cursor: default; }
   small { display: block; color: var(--muted); font-size: 0.75rem; font-weight: 400; }
 }

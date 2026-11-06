@@ -34,7 +34,7 @@ defineEmits(['click'])
   transition: border-color 0.18s;
 }
 .ordenar:hover { border-color: rgba(var(--cream-rgb), 0.28); }
-.ordenar.ativo { border-color: rgba(var(--gold-rgb), 0.5); }
+.ordenar.ativo { border-color: rgba(var(--selecao-rgb), 0.5); }
 .rotulo { color: var(--muted); }
 .atual { font-weight: 700; }
 .ordenar svg { width: 16px; height: 16px; margin-left: auto; } /* esticado (BarraFiltros no celular): a seta vai para a ponta */

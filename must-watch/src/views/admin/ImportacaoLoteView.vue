@@ -117,7 +117,7 @@ function usarTitulo() {
   padding: 8px 16px; border-radius: var(--raio-pilula); border: 1px solid rgba(var(--cream-rgb), 0.12);
   background: rgba(var(--cream-rgb), 0.03); color: var(--muted); font-family: var(--ui); font-size: 0.75rem; font-weight: 700; cursor: pointer;
 }
-.chip.ativa { color: var(--cream); border-color: rgba(var(--gold-rgb), 0.5); background: rgba(var(--gold-rgb), 0.1); }
+.chip.ativa { color: var(--cream); border-color: rgba(var(--selecao-rgb), 0.5); background: rgba(var(--selecao-rgb), 0.1); }
 .chip:disabled { cursor: default; }
 .inicio .campo { flex: 1; min-width: 0; }
 /* no celular, o campo com a largura toda e o "Usar" embaixo (lado a lado o campo ficava espremido) */

@@ -41,7 +41,7 @@ const emit = defineEmits(['escolher'])
 }
 .reacao:hover { border-color: rgba(var(--gold-rgb), 0.5); }
 .reacao:active { transform: scale(0.94); }
-.reacao.ativa { border-color: var(--gold); background: rgba(var(--gold-rgb), 0.14); }
+.reacao.ativa { border-color: var(--selecao); background: rgba(var(--selecao-rgb), 0.14); }
 .reacao.ativa .emoji { animation: pulo 0.3s ease-out; }
 .emoji { font-size: 1.125rem; line-height: 1; }
 .compacta .pergunta { width: 100%; }

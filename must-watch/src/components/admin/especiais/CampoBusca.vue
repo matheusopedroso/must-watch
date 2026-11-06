@@ -116,7 +116,7 @@ ul { overflow: hidden; border: 1px solid rgba(var(--cream-rgb), 0.08); }
 .resultado { width: 100%; border: 0; background: none; color: var(--cream); font: inherit; font-size: 0.8125rem; text-align: left; cursor: pointer; }
 .resultado:hover:not(:disabled), .resultado:focus-visible { background: rgba(var(--cream-rgb), 0.06); }
 .resultado:disabled { cursor: default; }
-.resultado.escolhido { background: rgba(var(--gold-rgb), 0.08); }
+.resultado.escolhido { background: rgba(var(--selecao-rgb), 0.08); }
 li + li { border-top: 1px solid rgba(var(--cream-rgb), 0.06); }
 small { color: var(--muted); font-size: 0.75rem; }
 .marca { color: var(--gold); font-weight: 700; }

@@ -29,6 +29,12 @@
   /* o fim do degradê dos botões de destaque: um tom abaixo da cor escolhida (acompanha a Aparência) */
   --gold-escuro: hsl(var(--gold-h) calc(var(--gold-s) - 10%) calc(var(--gold-l) - 6%));
   --degrade-destaque: linear-gradient(180deg, var(--gold), var(--gold-escuro)); /* botão de destaque, aviso */
+  /* a SELEÇÃO (aba ativa, chip ligado, opção escolhida, a tela aberta no menu): branca, igual em
+     qualquer tema. A cor do tema (--gold) fica só para os destaques: botão principal, rótulos, o
+     que pede atenção (um aviso, o "hoje", o seu status num título). */
+  --selecao-rgb: var(--cream-rgb);
+  --selecao: rgb(var(--selecao-rgb));
+  --sobre-selecao: var(--ink);
   --teal-rgb: 111, 168, 160;
   --teal: rgb(var(--teal-rgb));
   --sobre-teal: #0e1a18; /* texto/ícone em cima do verde (marcado, completo) */

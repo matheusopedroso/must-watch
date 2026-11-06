@@ -49,7 +49,7 @@
   &:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
   &:disabled { color: rgba(var(--cream-rgb), 0.22); cursor: default; }
   &.escolhido,
-  &.escolhido:hover { background: var(--gold); color: var(--sobre-destaque); }
+  &.escolhido:hover { background: var(--selecao); color: var(--sobre-selecao); }
 }
 .calendario-dia {
   aspect-ratio: 1;

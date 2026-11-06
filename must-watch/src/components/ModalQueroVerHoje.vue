@@ -247,8 +247,8 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 .opcao b { color: var(--cream); font-size: 0.7812rem; font-weight: 700; }
 .opcao small { font-size: var(--texto-min); line-height: 1.3; }
 .opcao:hover { border-color: rgba(var(--cream-rgb), 0.24); background: rgba(var(--cream-rgb), 0.06); }
-.opcao.ativo { border-color: rgba(var(--gold-rgb), 0.55); background: rgba(var(--gold-rgb), 0.12); }
-.opcao.ativo b { color: var(--gold); }
+.opcao.ativo { border-color: rgba(var(--selecao-rgb), 0.55); background: rgba(var(--selecao-rgb), 0.12); }
+.opcao.ativo b { color: var(--selecao); }
 
 /* ── a linha-resumo que substitui as perguntas quando há resposta ── */
 .resumo { width: 100%; border: 1px dashed rgba(var(--cream-rgb), 0.14); background: none; cursor: pointer; font-family: var(--ui); }

@@ -158,8 +158,8 @@ function escolherBanner(nova) {
   height: clamp(80px, 10vw, 120px);
   overflow: hidden;
   background: var(--ink-2);
-  box-shadow: 0 0 0 3px rgba(var(--gold-rgb), 0.6), 0 16px 40px rgba(0, 0, 0, 0.5);
-  color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(var(--selecao-rgb), 0.6), 0 16px 40px rgba(0, 0, 0, 0.5);
+  color: var(--selecao);
   font-family: var(--display);
   font-size: clamp(2rem, 4vw, 3rem);
   font-weight: 800;

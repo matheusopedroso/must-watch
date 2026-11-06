@@ -510,7 +510,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 }
 .bolinhas { display: flex; justify-content: center; gap: 8px; margin-top: 4px; }
 .bolinha { width: 7px; height: 7px; padding: 0; border: 0; border-radius: var(--raio-pilula); background: rgba(var(--cream-rgb), 0.25); cursor: pointer; transition: width 0.25s, background 0.25s; }
-.bolinha.ativa { width: 20px; background: var(--gold); }
+.bolinha.ativa { width: 20px; background: var(--selecao); }
 .esqueleto.cartao { cursor: default; }
 @media (prefers-reduced-motion: reduce) { .cartao, .poster { transition: none; } .cartao .poster { scale: none !important; } }
 </style>

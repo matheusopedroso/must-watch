@@ -214,7 +214,7 @@ function salvar() {
   cursor: pointer;
 }
 .genero:hover { color: var(--cream); background: rgba(var(--cream-rgb), 0.07); }
-.genero.ativo { border-color: var(--gold); background: var(--gold); color: var(--sobre-destaque); font-weight: 700; }
+.genero.ativo { border-color: var(--selecao); background: var(--selecao); color: var(--sobre-selecao); font-weight: 700; }
 .dica { margin: 0; color: var(--muted); font-size: 0.75rem; line-height: 1.45; }
 /* o .aj-erro do CartaoAjuste é :slotted e não alcança o modal */
 .erro { margin: 0; color: var(--erro); font-size: 0.75rem; line-height: 1.45; }

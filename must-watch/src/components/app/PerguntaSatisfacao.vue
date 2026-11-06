@@ -104,7 +104,7 @@ async function enviar() {
   font-family: var(--ui); font-size: 0.8125rem; font-weight: 700; cursor: pointer;
 }
 .nota:hover { border-color: rgba(var(--gold-rgb), 0.5); }
-.nota.ativa { border-color: var(--gold); background: var(--gold); color: var(--sobre-destaque); }
+.nota.ativa { border-color: var(--selecao); background: var(--selecao); color: var(--sobre-selecao); }
 .extremos { font-size: 0.6875rem; }
 .porque { font-size: 0.75rem; }
 textarea.campo { resize: none; font-size: 0.8125rem; }

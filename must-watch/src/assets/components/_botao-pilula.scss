@@ -64,7 +64,7 @@
 .btn-secundario.pequeno { min-height: 32px; padding: 0 16px; font-size: var(--texto-min); }
 
 /* variações */
-.btn-secundario.ativo { border-color: var(--gold); color: var(--gold); }
+.btn-secundario.ativo { border-color: var(--selecao); color: var(--selecao); }
 .btn-secundario.perigo { border-color: rgba(var(--perigo-rgb), 0.45); color: var(--erro); }
 .btn-secundario.perigo:hover:not(:disabled) { border-color: var(--erro); background: rgba(var(--perigo-rgb), 0.08); color: #f0a995; }
 .btn-principal.perigo { background: var(--erro); color: var(--ink); }

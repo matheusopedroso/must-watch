@@ -144,8 +144,8 @@ const alternarMomento = (id) => { sessao.momento = momentoAlternado(sessao.momen
   letter-spacing: 0.08em;
 }
 .tipo.ativo {
-  background: var(--gold);
-  color: var(--sobre-destaque);
+  background: var(--selecao);
+  color: var(--sobre-selecao);
 }
 .subtipos-tv,
 .subtipos-filmes {
@@ -175,8 +175,8 @@ const alternarMomento = (id) => { sessao.momento = momentoAlternado(sessao.momen
   white-space: nowrap;
 }
 .subtipo.ativo {
-  background: rgba(var(--gold-rgb), 0.12);
-  color: var(--gold);
+  background: rgba(var(--selecao-rgb), 0.12);
+  color: var(--selecao);
 }
 .subtipo-mais {
   border: 1px solid rgba(var(--cream-rgb), 0.12);
@@ -202,7 +202,7 @@ const alternarMomento = (id) => { sessao.momento = momentoAlternado(sessao.momen
 .filtros:hover,
 .filtros.ativo {
   color: var(--cream);
-  border-color: rgba(var(--gold-rgb), 0.5);
+  border-color: rgba(var(--selecao-rgb), 0.5);
 }
 .filtros svg {
   width: 18px;

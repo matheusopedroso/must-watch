@@ -145,7 +145,7 @@ svg { width: 14px; height: 14px; stroke: var(--muted); stroke-width: 1.8; }
   background: none; color: var(--cream); font-family: var(--ui); font-size: 0.75rem; text-align: left; cursor: pointer;
 }
 .opcao:hover { background: rgba(var(--gold-rgb), 0.1); }
-.opcao.ativa { color: var(--gold); font-weight: 700; }
+.opcao.ativa { color: var(--selecao); font-weight: 700; }
 .adicionar { color: var(--gold); border-top: 1px solid rgba(var(--cream-rgb), 0.08); border-radius: 0 0 10px 10px; }
 .adicionar svg { stroke: var(--gold); }
 .atualizar { color: var(--muted); border-top: 1px solid rgba(var(--cream-rgb), 0.08); }

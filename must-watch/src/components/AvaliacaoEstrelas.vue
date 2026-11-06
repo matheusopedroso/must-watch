@@ -115,8 +115,8 @@ padding: 8px 8px;
   cursor: pointer;
 }
 .quando button.ativo {
-  background: var(--gold);
-  color: var(--sobre-destaque);
+  background: var(--selecao);
+  color: var(--sobre-selecao);
 }
 .pergunta {
   font-family: var(--display);

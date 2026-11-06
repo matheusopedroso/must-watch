@@ -57,7 +57,7 @@ const rotulo = computed(() => [props.indicado.pessoa, obra.value.titulo].filter(
 .opcao:focus-visible { outline: none; }
 .opcao:focus-visible .capa { box-shadow: 0 0 0 2px var(--cream); }
 /* o seu palpite: contorno no destaque; depois da cerimônia, teal no acerto e apagado no erro */
-.escolhido .capa { box-shadow: 0 0 0 3px var(--gold); }
+.escolhido .capa { box-shadow: 0 0 0 3px var(--selecao); }
 .acertou .capa { box-shadow: 0 0 0 3px var(--teal); }
 .errou .capa { box-shadow: 0 0 0 3px rgba(var(--cream-rgb), 0.3); }
 .errou .capa img { filter: grayscale(0.7) brightness(0.7); }

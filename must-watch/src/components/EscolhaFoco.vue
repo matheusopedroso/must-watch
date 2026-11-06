@@ -43,7 +43,7 @@ defineProps({ rotulo: { type: String, default: 'O que mais te interessa no app' 
   transition: border-color 0.2s, background 0.2s;
 }
 .opcao:hover { border-color: rgba(var(--gold-rgb), 0.4); }
-.opcao.ativa { border-color: var(--gold); background: rgba(var(--gold-rgb), 0.08); }
+.opcao.ativa { border-color: var(--selecao); background: rgba(var(--selecao-rgb), 0.08); }
 .icone {
   flex: 0 0 auto; place-items: center; width: 40px; height: 40px;
   background: rgba(var(--gold-rgb), 0.1); color: var(--gold);

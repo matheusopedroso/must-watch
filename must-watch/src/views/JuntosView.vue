@@ -232,13 +232,13 @@ async function mandarDeNovo() {
 
 .juntos-servicos { list-style: none; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
 .juntos-servico { background: rgba(var(--cream-rgb), 0.04); border: 1px solid rgba(var(--cream-rgb), 0.1); color: inherit; cursor: pointer; text-align: left; }
-.juntos-servico[aria-pressed='true'] { border-color: rgba(var(--gold-rgb), 0.6); background: rgba(var(--gold-rgb), 0.08); }
+.juntos-servico[aria-pressed='true'] { border-color: rgba(var(--selecao-rgb), 0.6); background: rgba(var(--selecao-rgb), 0.08); }
 
 .juntos-opcoes { list-style: none; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
 .juntos-opcao { background: none; border: 0; color: inherit; cursor: pointer; text-align: left; }
 .juntos-poster { position: relative; display: block; aspect-ratio: 2 / 3; overflow: hidden; background: var(--ink-2); outline: 2px solid transparent; outline-offset: 2px; transition: outline-color 0.15s; }
 .juntos-poster img { width: 100%; height: 100%; object-fit: cover; transition: opacity 0.15s; }
-.juntos-opcao[aria-pressed='true'] .juntos-poster { outline-color: var(--gold); }
+.juntos-opcao[aria-pressed='true'] .juntos-poster { outline-color: var(--selecao); }
 .juntos-marca { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; color: var(--ink); background: var(--gold); }
 .juntos-marca :deep(svg) { width: 16px; height: 16px; }
 .juntos-nome { font-size: var(--texto-min); line-height: 1.3; color: inherit; }

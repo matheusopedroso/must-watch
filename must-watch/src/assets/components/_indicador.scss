@@ -13,13 +13,13 @@
   height: var(--ind-h, 0);
   transform: translate(var(--ind-x, 0), var(--ind-y, 0));
   border-radius: var(--ind-raio, 999px); /* contêiner pode ajustar (ex.: 8px) */
-  background: var(--ind-cor, var(--gold));
+  background: var(--ind-cor, var(--selecao)); /* a seleção (branca); a cor do tema fica para os destaques */
   pointer-events: none;
 }
 .com-indicador.indicador-pronto::before {
   transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
-/* o fundo da aba ativa passa a ser o indicador (o texto continua escuro sobre o dourado) */
+/* o fundo da aba ativa passa a ser o indicador (o texto continua escuro sobre ele) */
 .com-indicador > .ativa,
 .com-indicador > .ativo {
   background: transparent !important;

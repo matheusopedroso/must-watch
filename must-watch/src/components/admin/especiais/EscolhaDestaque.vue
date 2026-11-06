@@ -79,7 +79,7 @@ async function buscarTitulos(texto) {
 <style scoped>
 .aviso { color: var(--muted); font-size: 0.75rem; font-weight: 400; }
 .rotulo { color: var(--muted); font-size: 0.75rem; font-weight: 700; }
-.escolhido { border: 1px solid rgba(var(--gold-rgb), 0.4); background: rgba(var(--gold-rgb), 0.06); }
+.escolhido { border: 1px solid rgba(var(--selecao-rgb), 0.4); background: rgba(var(--selecao-rgb), 0.06); }
 .poster { width: 40px; aspect-ratio: 2 / 3; object-fit: cover; }
 textarea.campo { font: inherit; }
 .trilho { overflow-x: auto; padding-bottom: 8px; }

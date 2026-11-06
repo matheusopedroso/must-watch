@@ -143,8 +143,8 @@ const novoGrupo = (i) => i === 0 || resultados.value[i - 1].grupo !== resultados
 .resultados { list-style: none; margin: 0; padding: 8px; overflow-y: auto; }
 .grupo { padding: 8px 8px 4px; color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
 .resultado { min-height: 48px; padding: 4px 8px; cursor: pointer; }
-.resultado[aria-selected="true"] { background: rgba(var(--gold-rgb), 0.14); }
-.resultado[aria-selected="true"] .icone { stroke: var(--gold); }
+.resultado[aria-selected="true"] { background: rgba(var(--selecao-rgb), 0.14); }
+.resultado[aria-selected="true"] .icone { stroke: var(--selecao); }
 .poster { width: 32px; height: 48px; flex: 0 0 32px; object-fit: cover; background: var(--ink); }
 .caixa { width: 32px; height: 32px; flex: 0 0 32px; background: rgba(var(--cream-rgb), 0.05); }
 .textos { min-width: 0; gap: 2px; }

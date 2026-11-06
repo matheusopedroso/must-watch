@@ -50,8 +50,8 @@
   cursor: pointer;
 }
 .previa-item.marcada {
-  border-color: rgba(var(--gold-rgb), 0.46);
-  background: rgba(var(--gold-rgb), 0.06);
+  border-color: rgba(var(--selecao-rgb), 0.46);
+  background: rgba(var(--selecao-rgb), 0.06);
 }
 .previa-info {
   display: grid;

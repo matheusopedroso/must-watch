@@ -125,7 +125,7 @@ function escolher(cena = null) {
   transition: border-color 0.15s, background 0.15s;
 }
 .opcao:hover { border-color: rgba(var(--cream-rgb), 0.26); }
-.opcao.ativa { border-color: var(--gold); background: rgba(var(--gold-rgb), 0.1); }
+.opcao.ativa { border-color: var(--selecao); background: rgba(var(--selecao-rgb), 0.1); }
 .opcao:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .auto { aspect-ratio: 16 / 9; text-align: center; }
 .auto strong { font-size: 0.875rem; }

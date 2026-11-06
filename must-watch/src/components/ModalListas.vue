@@ -196,8 +196,8 @@ border-radius: 8px;
     background 0.15s;
 }
 .opcao.on {
-  border-color: var(--gold);
-  background: rgba(var(--gold-rgb), 0.08);
+  border-color: var(--selecao);
+  background: rgba(var(--selecao-rgb), 0.08);
 }
 .icone {
   width: 40px;
@@ -250,8 +250,8 @@ font-size: 0.75rem;
   color: var(--sobre-destaque);
 }
 .opcao.on .check {
-  background: var(--gold);
-  border-color: var(--gold);
+  background: var(--selecao);
+  border-color: var(--selecao);
 }
 .opcao.on .check::after {
   content: '✓';

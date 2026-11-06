@@ -322,7 +322,7 @@ svg { width: 18px; height: 18px; stroke: var(--muted); stroke-width: 1.8; }
   padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(var(--cream-rgb), 0.14);
   background: none; color: var(--muted); font-family: var(--ui); font-size: 0.6875rem; font-weight: 700; cursor: pointer;
 }
-.chip-temporada.ativa { border-color: var(--gold); background: rgba(var(--gold-rgb), 0.14); color: var(--gold); }
+.chip-temporada.ativa { border-color: var(--selecao); background: rgba(var(--selecao-rgb), 0.14); color: var(--selecao); }
 .estudios-temporada { margin: 8px 4px 0; color: var(--muted); font-size: 0.6875rem; line-height: 1.5; }
 .campo-estudio { margin-top: 8px; padding: 8px 16px; font-size: 0.75rem; }
 .campo-observacao {

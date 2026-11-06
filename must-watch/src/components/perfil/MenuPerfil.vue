@@ -131,7 +131,7 @@ async function sairDaqui() {
   text-decoration: none;
 }
 .foto:hover,
-.foto.ativo { color: var(--gold); border-color: rgba(var(--gold-rgb), 0.45); }
+.foto.ativo { color: var(--selecao); border-color: rgba(var(--selecao-rgb), 0.45); }
 
 .painel {
   position: absolute;

@@ -79,8 +79,8 @@ img {
 .marcador {
   width: 32px;
   height: 32px;
-  fill: var(--gold);
-  stroke: var(--gold);
+  fill: var(--selecao);
+  stroke: var(--selecao);
   opacity: 0.8;
 }
 </style>

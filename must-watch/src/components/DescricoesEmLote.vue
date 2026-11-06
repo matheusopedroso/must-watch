@@ -143,7 +143,7 @@ const rotuloAtual = (d) => (!d.biografia ? 'sem biografia' : d.origemBiografia =
 .atalhos { display: flex; gap: 8px; }
 .lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 60vh; overflow-y: auto; }
 .item { padding: 8px 16px; border-radius: var(--raio-sx); background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.07); }
-.item.marcado { border-color: rgba(var(--gold-rgb), 0.4); }
+.item.marcado { border-color: rgba(var(--selecao-rgb), 0.4); }
 .linha { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 .linha strong { font-size: 0.8125rem; }
 .selo-atual { margin-left: auto; color: var(--muted); font-size: var(--texto-min); text-transform: uppercase; letter-spacing: 0.08em; }

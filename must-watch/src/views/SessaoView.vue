@@ -259,7 +259,7 @@ border-radius: 4px 4px 0 0;
   transition: transform 0.22s ease;
 }
 .semana button[aria-current='true'] {
-  color: var(--gold);
+  color: var(--selecao);
 }
 .semana button[aria-current='true']::after {
   transform: scaleX(1);
@@ -366,9 +366,9 @@ padding: 8px 16px;
   }
 }
 .tipo-conteudo.ativo {
-  color: var(--sobre-destaque);
-  background: var(--gold);
-  box-shadow: 0 6px 18px rgba(var(--gold-rgb), 0.2);
+  color: var(--sobre-selecao);
+  background: var(--selecao);
+  box-shadow: 0 6px 18px rgba(var(--selecao-rgb), 0.2);
 }
 .botao-filtros {
   display: inline-flex;

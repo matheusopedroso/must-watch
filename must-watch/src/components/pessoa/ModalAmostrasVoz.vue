@@ -369,7 +369,7 @@ const ROTULO_BOTAO = { preparando: 'Preparando o áudio…', enviando: 'Enviando
   text-align: left;
   cursor: pointer;
 }
-.amostra.ativa { border-color: rgba(var(--gold-rgb), 0.45); background: rgba(var(--gold-rgb), 0.06); }
+.amostra.ativa { border-color: rgba(var(--selecao-rgb), 0.45); background: rgba(var(--selecao-rgb), 0.06); }
 .amostra-play { flex: 0 0 auto; width: 40px; height: 40px; background: var(--degrade-destaque); color: var(--sobre-destaque); }
 .amostra-play :deep(svg) { width: 18px; height: 18px; fill: currentColor; }
 .amostra-capa { flex: 0 0 auto; width: 96px; aspect-ratio: 16 / 9; object-fit: cover; background: var(--ink-2); }
@@ -377,7 +377,7 @@ const ROTULO_BOTAO = { preparando: 'Preparando o áudio…', enviando: 'Enviando
 .amostra-legenda { font-size: 0.8125rem; }
 /* o áudio avisa o tempo de tempos em tempos: o preenchimento anda reto até o próximo aviso */
 .amostra-barra { --barra-transicao: width 0.25s linear; }
-.btn-secundario.marcado { border-color: var(--gold); color: var(--gold); }
+.btn-secundario.marcado { border-color: var(--selecao); color: var(--selecao); }
 label.btn-secundario { cursor: pointer; }
 summary { cursor: pointer; }
 </style>

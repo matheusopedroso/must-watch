@@ -284,13 +284,13 @@ font-size: 0.75rem;
   color: var(--text);
 }
 .modal-temporada-btn.ativa {
-  border-color: rgba(var(--gold-rgb),0.55);
-  background: rgba(var(--gold-rgb),0.14);
-  color: var(--gold);
+  border-color: rgba(var(--selecao-rgb),0.55);
+  background: rgba(var(--selecao-rgb),0.14);
+  color: var(--selecao);
 }
 .modal-temporada-btn.ativa span {
-  background: rgba(var(--gold-rgb),0.18);
-  color: var(--gold);
+  background: rgba(var(--selecao-rgb),0.18);
+  color: var(--selecao);
 }
 .modal-episodios-lista { display: grid; gap: 8px; }
 .modal-episodio-item { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 16px 16px; border: 1px solid rgba(var(--cream-rgb), 0.07); border-radius: var(--raio-sx); background: rgba(var(--cream-rgb), 0.03); }

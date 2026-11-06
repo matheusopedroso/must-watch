@@ -38,8 +38,8 @@
 :where(input[type='checkbox']):hover:not(:disabled) { border-color: rgba(var(--cream-rgb), 0.6); }
 :where(input[type='checkbox']):checked,
 :where(input[type='checkbox']):indeterminate {
-  border-color: var(--gold);
-  background: var(--gold);
+  border-color: var(--selecao);
+  background: var(--selecao);
 }
 :where(input[type='checkbox']):checked::before { transform: scale(1); }
 // "alguns marcados" (marcar todos da triagem): um traço no lugar do ✓

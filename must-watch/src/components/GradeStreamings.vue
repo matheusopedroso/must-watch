@@ -79,8 +79,8 @@ const emit = defineEmits(['alternar'])
 }
 .item:active { transform: scale(0.96); }
 .item.marcado {
-  border-color: var(--gold);
-  background: rgba(var(--gold-rgb), 0.1);
+  border-color: var(--selecao);
+  background: rgba(var(--selecao-rgb), 0.1);
 }
 .item img {
   width: 44px;

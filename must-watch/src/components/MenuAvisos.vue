@@ -130,7 +130,7 @@ function dispensar(chave = null) {
   cursor: pointer;
 }
 .sino svg { stroke-width: 1.8; }
-.sino:hover, .sino.ativo { color: var(--gold); border-color: rgba(var(--gold-rgb), 0.45); }
+.sino:hover, .sino.ativo { color: var(--selecao); border-color: rgba(var(--selecao-rgb), 0.45); }
 .contador-avisos {
   position: absolute;
   top: -4px;

@@ -397,7 +397,7 @@ function salvar() {
   padding: 4px 8px; border: 0; border-radius: var(--raio-pilula); background: none; color: var(--muted);
   font-family: var(--ui); font-size: var(--texto-min); font-weight: 700; cursor: pointer;
 }
-.fonte button.ativa { background: rgba(var(--gold-rgb), 0.9); color: var(--sobre-destaque); }
+.fonte button.ativa { background: rgba(var(--selecao-rgb), 0.9); color: var(--sobre-selecao); }
 .fonte button:disabled { opacity: 0.4; cursor: default; }
 .valor-tmdb {
   margin: 0 4px 8px; color: var(--teal); font-size: var(--texto-min);
@@ -416,18 +416,18 @@ function salvar() {
   display: flex; align-items: center; gap: 16px; width: 100%; padding: 16px 16px; border-radius: var(--raio); cursor: pointer;
   border: 1px solid rgba(var(--cream-rgb), 0.12); background: rgba(var(--cream-rgb), 0.03); color: var(--cream); text-align: left; font: inherit;
 }
-.star-talent.ativa { border-color: rgba(var(--gold-rgb), 0.5); background: rgba(var(--gold-rgb), 0.08); }
+.star-talent.ativa { border-color: rgba(var(--selecao-rgb), 0.5); background: rgba(var(--selecao-rgb), 0.08); }
 .star-talent-chave {
   position: relative; width: 34px; height: 20px; flex: 0 0 auto; border-radius: var(--raio-pilula); background: rgba(var(--cream-rgb), 0.16); transition: background 0.15s;
 }
 .star-talent-chave::after {
   content: ''; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--cream); transition: transform 0.15s;
 }
-.star-talent.ativa .star-talent-chave { background: var(--gold); }
+.star-talent.ativa .star-talent-chave { background: var(--selecao); }
 .star-talent.ativa .star-talent-chave::after { transform: translateX(14px); background: var(--sobre-destaque); }
 .star-talent-textos { display: grid; gap: 4px; }
 .star-talent-textos strong { font-family: var(--ui); font-size: 0.8125rem; }
-.star-talent.ativa .star-talent-textos strong { color: var(--gold); }
+.star-talent.ativa .star-talent-textos strong { color: var(--selecao); }
 .star-talent-textos small { color: var(--muted); font-size: var(--texto-min); line-height: 1.4; }
 .gerar-texto { margin-left: auto; }
 .oculto { display: none; }

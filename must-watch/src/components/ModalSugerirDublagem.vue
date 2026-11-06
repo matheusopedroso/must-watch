@@ -183,11 +183,11 @@ async function enviar() {
   border: 1px solid transparent; background: rgba(var(--cream-rgb), 0.03); color: var(--cream);
   font: inherit; font-size: 0.8125rem; text-align: left; cursor: pointer;
 }
-.resultado:hover:not(:disabled), .resultado.marcado { border-color: rgba(var(--gold-rgb), 0.46); background: rgba(var(--gold-rgb), 0.06); }
+.resultado:hover:not(:disabled), .resultado.marcado { border-color: rgba(var(--selecao-rgb), 0.46); background: rgba(var(--selecao-rgb), 0.06); }
 .resultado:disabled { opacity: 0.5; cursor: default; }
 .resultado small { color: var(--muted); }
 .resultado.manual { justify-content: center; color: var(--gold); font-weight: 700; }
-.escolhido { cursor: default; border-color: rgba(var(--gold-rgb), 0.46); }
+.escolhido { cursor: default; border-color: rgba(var(--selecao-rgb), 0.46); }
 .escolhido strong { flex: 1; }
 .trocar { border: none; background: none; color: var(--gold); font: inherit; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
 .dica { margin: 4px; color: var(--muted); font-size: 0.75rem; }

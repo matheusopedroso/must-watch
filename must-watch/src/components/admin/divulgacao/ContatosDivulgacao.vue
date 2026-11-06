@@ -419,7 +419,7 @@ const ultimoContato = (c) => {
   color: inherit; font: inherit; text-align: center; cursor: pointer;
 }
 .etapa:hover, .etapa:focus-visible { border-color: rgba(var(--gold-rgb), 0.5); outline: none; }
-.etapa.ativa { border-color: var(--gold); background: rgba(var(--gold-rgb), 0.1); }
+.etapa.ativa { border-color: var(--selecao); background: rgba(var(--selecao-rgb), 0.1); }
 .etapa strong { font-family: var(--display); font-size: 1.5rem; font-variant-numeric: tabular-nums; }
 .etapa span { color: var(--muted); font-size: var(--texto-min); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
 .busca {

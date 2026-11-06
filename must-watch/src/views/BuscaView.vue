@@ -461,8 +461,8 @@ const exemplo = computed(() => {
 }
 .termo-chip:hover,
 .termo-chip.selecionada {
-  border-color: rgba(var(--gold-rgb), 0.55);
-  background: rgba(var(--gold-rgb), 0.08);
+  border-color: rgba(var(--selecao-rgb), 0.55);
+  background: rgba(var(--selecao-rgb), 0.08);
 }
 .termo-chip small {
   font-size: var(--texto-min);

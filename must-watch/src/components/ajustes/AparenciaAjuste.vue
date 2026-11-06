@@ -464,7 +464,7 @@ const seloTemas = computed(() => (!temas.value ? 'Desligado' : temaDoMomento.val
 
 .formato { width: 100%; border: 1px solid rgba(var(--cream-rgb), 0.12); background: none; color: inherit; cursor: pointer; text-align: left; }
 .formato:hover { border-color: rgba(var(--cream-rgb), 0.28); }
-.formato.ativa { border-color: var(--gold); background: rgba(var(--gold-rgb), 0.08); }
+.formato.ativa { border-color: var(--selecao); background: rgba(var(--selecao-rgb), 0.08); }
 .formato-textos { display: grid; gap: 4px; min-width: 0; }
 .formato-textos strong { font-size: 0.875rem; }
 .formato-textos small { color: var(--muted); font-size: 0.75rem; }
@@ -538,7 +538,7 @@ const seloTemas = computed(() => (!temas.value ? 'Desligado' : temaDoMomento.val
   cursor: pointer;
 }
 .escolha:hover { color: var(--cream); background: rgba(var(--cream-rgb), 0.07); }
-.escolha.ativa { border-color: var(--gold); background: var(--gold); color: var(--sobre-destaque); }
+.escolha.ativa { border-color: var(--selecao); background: var(--selecao); color: var(--sobre-selecao); }
 
 .linha-aba { border: 1px solid rgba(var(--cream-rgb), 0.1); background: rgba(var(--cream-rgb), 0.025); }
 .nome-aba { font-size: 0.875rem; font-weight: 700; }
