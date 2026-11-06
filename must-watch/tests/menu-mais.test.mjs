@@ -1,0 +1,27 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { ABAS_BARRA } from '@/utils/aparencia'
+import { abasDoCelular, ativoNoMenu, secoesDoMenu } from '@/utils/menuMais'
+
+test('a barra do celular: Início, Busca e Listas, na ordem da pessoa', () => {
+  assert.deepEqual(abasDoCelular(ABAS_BARRA).map((a) => a.id), ['inicio', 'busca', 'listas'])
+  const minhas = ['listas', 'descobrir', 'inicio'].map((id) => ABAS_BARRA.find((a) => a.id === id))
+  assert.deepEqual(abasDoCelular(minhas).map((a) => a.id), ['listas', 'inicio']) // tirou a Busca: não volta
+})
+
+test('o menu: as abas de fora primeiro, depois as páginas; sem repetir', () => {
+  const secoes = secoesDoMenu()
+  assert.equal(secoes[0].titulo, 'Para ver')
+  assert.deepEqual(secoes[0].itens.map((i) => i.para), ['/novidades', '/o-que-ver'])
+  const todos = secoes.flatMap((s) => s.itens.map((i) => i.para))
+  assert.equal(new Set(todos).size, todos.length)
+  assert.ok(todos.includes('/dubladores') && todos.includes('/retrospectiva'))
+})
+
+test('o botão fica aceso quando a tela aberta é do menu', () => {
+  const secoes = secoesDoMenu()
+  assert.ok(ativoNoMenu('/novidades', secoes))
+  assert.ok(ativoNoMenu('/premios/oscar/2026', secoes))
+  assert.ok(!ativoNoMenu('/listas', secoes))
+  assert.ok(!ativoNoMenu('/estudio/12', secoes)) // /estudio/… não é /estudios
+})

@@ -400,7 +400,7 @@ const seloTemas = computed(() => (!temas.value ? 'Desligado' : temaDoMomento.val
     titulo="Abas da barra"
     :selo="plano.pode('abas') ? `${abas.length} de ${ABAS_BARRA.length}` : ''"
     :ligado="plano.pode('abas') && abas.length !== ABAS_BARRA.length"
-    descricao="Quais atalhos ficam na barra, e em que ordem. O Perfil fica sempre."
+    descricao="Quais atalhos ficam na barra, e em que ordem. O Perfil fica sempre. No celular, a barra mostra só Início, Busca e Listas — as outras abas ficam no botão Mais."
   >
     <template #icone>
       <svg aria-hidden="true" class="traco" viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="7" rx="3" /><circle cx="8" cy="12.5" r="1.2" /><circle cx="12" cy="12.5" r="1.2" /><circle cx="16" cy="12.5" r="1.2" /></svg>

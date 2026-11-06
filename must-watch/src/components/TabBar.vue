@@ -7,6 +7,8 @@ import IconeApp from '@/components/IconeApp.vue'
 import TopoApp from '@/components/app/TopoApp.vue'
 import MenuAvisos from '@/components/MenuAvisos.vue'
 import MenuPerfil from '@/components/perfil/MenuPerfil.vue'
+import MenuMais from '@/components/app/MenuMais.vue'
+import { abasDoCelular } from '@/utils/menuMais'
 import { useAvisosStore } from '@/stores/avisos'
 import { useConfigStore } from '@/stores/config'
 import { abasEscolhidas } from '@/utils/aparencia'
@@ -39,6 +41,8 @@ const config = useConfigStore()
 // o `plano.versao` entra na conta para a barra acompanhar a matriz quando ela chegar
 const plano = usePlano()
 const abas = computed(() => (plano.versao.value, abasEscolhidas(config.aparencia, conta.plano)))
+// no celular a barra fica com Início, Busca e Listas (+ Perfil); o resto vai para o "Mais" (MenuMais)
+const abasCelular = computed(() => abasDoCelular(abas.value))
 
 // Atalho do painel de administração: só para admin e só na barra do PC
 // (a barra do celular fica com as abas principais; lá o painel continua em Ajustes)
@@ -72,7 +76,7 @@ function tocarAba(para) {
 
   <nav :class="{ oculta: props.barraBaixoOculta }" class="mobile-tabbar position-fixed z-index-55 d-none align-center justify-between gap-sx p-sx radius-md" aria-label="Navegação principal móvel">
     <RouterLink
-      v-for="aba in abas"
+      v-for="aba in abasCelular"
       :key="aba.id"
       :to="aba.para"
       :class="['p-t-sx', 'p-r-sx', 'p-b-sx', 'p-l-sx', 'radius-md', { active: ativa(aba.para) }]"
@@ -92,6 +96,8 @@ function tocarAba(para) {
       <span>Perfil</span>
     </RouterLink>
   </nav>
+  <!-- celular: o botão flutuante do "Mais" (as outras abas e páginas), que some junto com a barra -->
+  <MenuMais :oculto="props.barraBaixoOculta" />
 </template>
 
 <style scoped>

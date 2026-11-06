@@ -84,4 +84,6 @@ const ICONES = {
 @media (prefers-reduced-motion: reduce) {
   .aviso-enter-active, .aviso-leave-active { transition: opacity 0.2s; }
 }
+/* celular: acima do botão "Mais" (MenuMais, 56px sobre a barra), para não cobri-lo */
+@media (max-width: 760px) { .aviso { bottom: calc(160px + env(safe-area-inset-bottom)); } }
 </style>

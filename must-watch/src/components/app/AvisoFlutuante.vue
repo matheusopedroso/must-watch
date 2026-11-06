@@ -66,4 +66,6 @@ const idTitulo = useId()
 @media (prefers-reduced-motion: reduce) {
   .aviso-flutuante-enter-active, .aviso-flutuante-leave-active { transition: none; }
 }
+/* celular: acima do botão "Mais" (MenuMais), que fica logo acima da barra */
+@media (max-width: 760px) { .aviso-flutuante { bottom: calc(env(safe-area-inset-bottom) + 152px); } }
 </style>
