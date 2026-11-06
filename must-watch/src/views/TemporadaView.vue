@@ -28,6 +28,7 @@ import { proximoNaoVisto } from '@/utils/temporadas'
 import IconeApp from '@/components/IconeApp.vue'
 import ErroCarregar from '@/components/ErroCarregar.vue'
 import Abas from '@/components/Abas.vue'
+import EsqueletoBanner from '@/components/banner/EsqueletoBanner.vue'
 import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import AcaoIcone from '@/components/AcaoIcone.vue'
 import BotaoAcompanhar from '@/components/BotaoAcompanhar.vue'
@@ -302,10 +303,8 @@ function compartilhar() {
       </div>
     </template>
 
-    <div v-else-if="carregando" class="carregando">
-      <div class="esqueleto linha destaque"></div>
-      <div class="esqueleto linha"></div>
-    </div>
+    <!-- carregando: o banner em esqueleto, do tamanho do pronto (a tela não pula quando chega) -->
+    <EsqueletoBanner v-else-if="carregando" :acoes="3" />
 
     <ModalCartaoCompartilhar
       v-if="montarCartao"
@@ -341,7 +340,4 @@ function compartilhar() {
 .temporada-page .conteudo { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); }
 /* as abas (temporada/EpisodiosTemporada.vue e ElencoTemporada.vue) sobem ao trocar */
 .painel { animation: subir 0.25s ease both; }
-.carregando { width: min(1040px, calc(100% - 32px)); margin: 120px auto; display: grid; gap: 16px; }
-.carregando .linha { height: 16px; border-radius: var(--raio-sx); }
-.carregando .destaque { height: 40px; width: 60%; }
 </style>

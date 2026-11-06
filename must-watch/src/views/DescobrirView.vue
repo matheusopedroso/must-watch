@@ -208,6 +208,10 @@ function tentarDeNovo(chave) {
         <small v-if="s.total">{{ s.total }}</small>
       </button>
     </template>
+    <!-- os streamings ainda chegando: o lugar deles já fica reservado (a barra não pula quando chegam) -->
+    <template v-else-if="!ehCinema && carregando && !servicos.length">
+      <span v-for="n in 3" :key="n" class="esqueleto chip-esqueleto radius-pilula" aria-hidden="true"></span>
+    </template>
     <template #direita>
       <BotaoStreamings v-if="!ehVod && !ehCinema" />
       <ChipDublagem v-model="dublagem.ativo" :carregando="dublagem.esperando" />
@@ -253,6 +257,8 @@ function tentarDeNovo(chave) {
 .link-premios { text-decoration: none; white-space: nowrap; }
 .link-premios svg { width: 16px; height: 16px; }
 .chip-servico { flex: 0 0 auto; white-space: nowrap; }
+/* o lugar dos streamings enquanto chegam: a altura de um chip com logo */
+.chip-esqueleto { flex: 0 0 auto; width: 104px; height: 34px; }
 .chip-logo { width: 16px; height: 16px; object-fit: cover; }
 .chip-servico small { color: var(--muted); font-size: 0.6875rem; font-weight: 700; }
 .chip-servico.ativo small { color: inherit; opacity: 0.75; }

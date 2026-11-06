@@ -53,6 +53,9 @@
 }
 /* administração (meta.molduraAdmin): sem o menu do app, a moldura dela cuida dos espaços */
 .wrap.wrap-admin { padding: 0; }
+/* a tela (App.vue): no mínimo a altura da janela, para o rodapé não aparecer e depois ser empurrado */
+.area-tela { min-height: calc(100svh - var(--topo-pagina)); }
+.wrap-admin .area-tela { min-height: 0; }
 
 /* Banner das páginas (título, episódio, pessoa, estúdio): o fundo sobe até o topo
    da tela, atrás do menu flutuante, em vez de começar abaixo dele.

@@ -29,7 +29,7 @@ const emit = defineEmits(['abrir', 'alternar', 'reagir', 'revelar'])
   <!-- o cartão inteiro abre o episódio no clique; no teclado e no leitor de tela, o botão do nome
        (o cartão não é mais um "botão" com outros botões dentro: o Visto e o Mostrar sinopse) -->
   <article class="episodio-item lista-longa-item" @click="emit('abrir')">
-    <div class="episodio-capa" :class="{ 'spoiler-capa': protegido && episodio.imagem }">
+    <div class="episodio-capa com-esqueleto" :class="{ 'spoiler-capa': protegido && episodio.imagem }">
       <!-- escondida: a de 92 px (~2 KB), borrada; a nítida só baixa se revelar -->
       <template v-if="protegido && episodio.imagem">
         <img :src="imagem(episodio.imagem, 'p')" alt="" loading="lazy" decoding="async" />

@@ -76,7 +76,7 @@ const selo = computed(() => {
 
 <template>
   <button ref="cartao" v-pre-carregar="midia" class="cartao pressionavel" type="button" @click="abrir">
-    <span class="poster">
+    <span class="poster com-esqueleto">
       <img
         v-if="visivel && midia.poster"
         v-surgir

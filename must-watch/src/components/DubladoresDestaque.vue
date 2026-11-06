@@ -3,6 +3,9 @@
  * "Dubladores desta obra" na aba Detalhes do título: trilho com as vozes principais
  * (foto, nome, quem dubla e o estúdio). Cabeçalho com estúdio(s) e total de vozes,
  * e "Ver todos" leva à aba Elenco. Sem leitura extra: usa a dublagem já carregada.
+ * Enquanto a dublagem chega, se o título está no índice das obras dubladas (useObrasDubladas: no
+ * máximo 1 leitura por aparelho por dia), a seção já aparece em esqueleto, do mesmo tamanho: o
+ * que vem embaixo não é empurrado quando as vozes chegam.
  */
 import AvatarVoz from '@/components/AvatarVoz.vue'
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
@@ -25,6 +28,7 @@ import { elencoDaVersao } from '@/utils/versoesDublagem'
 import { useJaAbriu } from '@/composables/useJaAbriu'
 import { cartoesPorDublador, vozDe } from '@/utils/vozesDaObra'
 import { nomeParaExibir } from '@/services/nomesLatinos'
+import { useObrasDubladas } from '@/composables/useObrasDubladas'
 
 // "Comparar dublagens": só baixa ao abrir (utils/compararDublagens.js)
 const ModalComparacaoDublagens = defineAsyncComponent(() => import('@/components/titulo/ModalComparacaoDublagens.vue'))
@@ -63,6 +67,13 @@ const resumo = computed(() => {
   return partes.join(' · ')
 })
 const visiveis = computed(() => cartoes.value.slice(0, MAX))
+
+// esqueleto: o índice diz que tem voz, e a dublagem (ou o elenco completo) ainda não chegou
+const obrasDubladas = useObrasDubladas()
+obrasDubladas.carregar()
+const esperando = computed(() => !vozes.value.length
+  && obrasDubladas.tem(props.midia)
+  && (!(props.chave in (dublagens.dados || {})) || !props.midia?.completo))
 /*
  * Ficha da dublagem: uma versão por estúdio/dublagem, cada uma com ano, direção,
  * tradução e mídia. Leitura num modal com uma aba por versão; o admin edita no mesmo formato.
@@ -217,14 +228,29 @@ function abrir(d) {
     <TrilhoComSetas largura="168px" largura-movel="124px" espaco="16px" espaco-movel="8px" rotulo="Dubladores desta obra">
       <div v-for="c in visiveis" :key="c.id" class="voz">
         <button class="foto" type="button" :aria-label="`${c.dublador.nome}, ${vozDe(c.personagens)}`" @click="abrir(c.dublador)">
-          <span class="recorte">
-            <img referrerpolicy="no-referrer" v-if="fotoOk(fotoDe(c.dublador))" :src="imagem(fotoDe(c.dublador), 'c')" alt="" loading="lazy" @error="marcarFotoQuebrada(fotoDe(c.dublador))" />
+          <span class="recorte com-esqueleto">
+            <img v-surgir referrerpolicy="no-referrer" v-if="fotoOk(fotoDe(c.dublador))" :src="imagem(fotoDe(c.dublador), 'c')" alt="" loading="lazy" @error="marcarFotoQuebrada(fotoDe(c.dublador))" />
             <AvatarVoz v-else :nome="c.dublador.nome" />
           </span>
         </button>
         <strong class="nome" :title="c.dublador.nome">{{ c.dublador.nome }}</strong>
         <span class="papel" :title="c.personagens.join(' · ')">{{ vozDe(c.personagens) }}</span>
         <span v-if="estudiosDe(c.dublador).length" class="estudio">{{ estudiosDe(c.dublador).join(' · ') }}</span>
+      </div>
+    </TrilhoComSetas>
+  </section>
+  <section v-else-if="esperando" class="destaque" aria-busy="true" aria-label="Carregando os dubladores">
+    <div class="cabecalho">
+      <div class="d-grid gap-sx">
+        <h2 class="titulo">Dubladores desta obra</h2>
+        <span class="esqueleto esq-resumo radius-sx"></span>
+      </div>
+    </div>
+    <TrilhoComSetas largura="168px" largura-movel="124px" espaco="16px" espaco-movel="8px" rotulo="Carregando">
+      <div v-for="n in 6" :key="n" class="voz" aria-hidden="true">
+        <span class="foto"><span class="recorte"><span class="esqueleto esq-foto"></span></span></span>
+        <span class="esqueleto esq-linha radius-sx"></span>
+        <span class="esqueleto esq-linha curta radius-sx"></span>
       </div>
     </TrilhoComSetas>
   </section>
@@ -328,6 +354,11 @@ function abrir(d) {
 
 <style scoped>
 .destaque { margin-bottom: 32px; }
+/* o esqueleto: as linhas do nome e do papel com a altura delas (o cartão não muda quando chegam) */
+.esq-resumo { width: 120px; height: 12px; }
+.esq-foto { width: 100%; height: 100%; }
+.esq-linha { width: 80%; height: 13px; margin-block: 2px; }
+.esq-linha.curta { width: 56%; height: 11px; }
 .cabecalho { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
 .titulo { margin: 0; font-family: var(--display); font-size: 1.125rem; font-weight: 700; }
 .resumo { color: var(--muted); font-family: var(--ui); font-size: 0.75rem; }

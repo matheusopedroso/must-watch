@@ -101,7 +101,8 @@ const COLUNAS_CENA = { '--colunas-xl': 4, '--colunas-largo': 4, '--colunas': 3, 
 
 <template>
   <TopoPagina titulo="Estúdios" :resumo="resumo" descricao="Os estúdios de dublagem do Brasil, os filmes e séries que dublaram e as vozes de cada um.">
-    <template v-if="temEncerrados" #direita><Abas v-model="situacao" :abas="abasSituacao" rotulo="Situação" direita /></template>
+    <!-- as abas já aparecem enquanto a lista chega (quase sempre há encerrados): o topo não cresce depois -->
+    <template v-if="temEncerrados || (carregando && !lista.length)" #direita><Abas v-model="situacao" :abas="abasSituacao" rotulo="Situação" direita /></template>
   </TopoPagina>
 
   <BarraFiltros>

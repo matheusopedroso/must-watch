@@ -86,6 +86,7 @@ watch(() => itens.value.length, () => nextTick(trilho.atualizar))
           >
             <img
               v-if="item.imagem"
+              v-surgir
               :src="trilho.pedeImagem(i) ? imagem(imagemDe(item), 'g') : undefined"
               :alt="`Imagem de ${item.titulo}`"
               loading="lazy"

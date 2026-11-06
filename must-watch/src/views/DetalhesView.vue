@@ -42,6 +42,7 @@ import { useAcoesTitulo } from '@/composables/useAcoesTitulo'
 import { pedirAvaliacao } from '@/composables/useMinhaAvaliacao'
 import { estrelasComVirgula, notaEmEstrelas } from '@/utils/listaAvaliacoes'
 import { useBannerTitulo } from '@/composables/useBannerTitulo'
+import { useObrasDubladas } from '@/composables/useObrasDubladas'
 import { useProgressoDaSerie } from '@/composables/useProgressoDaSerie'
 import { useSeoDoTitulo } from '@/composables/useSeoDoTitulo'
 import { useCartaoCompartilhar } from '@/composables/useCartaoCompartilhar'
@@ -70,6 +71,9 @@ const dublagens = useDublagensStore()
 
 // o título (rota, TMDB, notas que chegam depois) e o progresso na série: composables próprios
 const { chave, midia, erro, carregando, carregandoNotas, tentarDeNovo } = useTitulo()
+// o índice das obras dubladas já no começo: com ele, a seção "Dubladores desta obra" aparece em
+// esqueleto antes das vozes chegarem, em vez de entrar depois empurrando a aba (DubladoresDestaque)
+useObrasDubladas().carregar()
 // "Abertos por último" na Busca: também quem chega pelo link, e não só pelo cartão (ui.abrirDetalhes)
 const recentes = useRecentesStore()
 watch(() => (midia.value?.titulo ? midia.value.chave : null), (c) => { if (c) recentes.lembrarTitulo(midia.value) })

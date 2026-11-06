@@ -108,9 +108,14 @@ const creditos = computed(() => rotuloCreditos(props.midia?.cenasCreditos))
 @media (max-width: 760px) {
   .hero-meta { justify-content: flex-start; }
 }
-/* celular: centralizado (o resto do topo vem do _hero-celular.scss) */
+/*
+ * celular: centralizado (o resto do topo vem do _hero-celular.scss), e as notas sempre na linha de
+ * baixo. Lado a lado, o esqueleto (3 blocos) quebrava a linha e as notas de verdade (às vezes só
+ * uma) cabiam na mesma: tudo embaixo subia 32px quando elas chegavam.
+ */
 @media (max-width: 560px) {
-  .dados { justify-content: center; }
+  .dados { flex-direction: column; align-items: center; }
+  .dados .notas-linha:not(:first-child)::before { content: none; }
   .nota-item { font-size: 0.7812rem; }
   .logo-nota { width: 26px; height: 13px; }
 }

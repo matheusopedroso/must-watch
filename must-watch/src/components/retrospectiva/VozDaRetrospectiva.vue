@@ -28,9 +28,16 @@ const abrirDublador = (v) => irPara(router, rotaPessoa(v?.id))
   <section v-if="estado !== 'indisponivel'" class="vozes" aria-labelledby="retro-voz">
     <p id="retro-voz" class="sobre">A voz que mais te acompanhou</p>
 
-    <div v-if="estado === 'carregando'" class="voz-principal radius-default d-flex align-center gap-default p-default" aria-hidden="true">
-      <div class="esqueleto radius-full foto-esqueleto" />
-      <div class="d-grid gap-sx flex-1"><div class="esqueleto linha" /><div class="esqueleto linha curta" /></div>
+    <!-- o esqueleto tem o desenho do cartão pronto (foto de 96, nome, a fileira de pôsteres): ao
+         chegar, a seção não muda de tamanho e o que vem embaixo não pula -->
+    <div v-if="estado === 'carregando'" class="voz-principal radius-default d-grid gap-default p-default" aria-hidden="true">
+      <div class="d-flex align-center gap-default">
+        <div class="esqueleto radius-full foto-esqueleto" />
+        <div class="d-grid gap-sx flex-1"><div class="esqueleto linha nome-esq" /><div class="esqueleto linha curta" /></div>
+      </div>
+      <div class="posteres d-flex gap-sx">
+        <div v-for="n in 5" :key="n" class="poster esqueleto radius-sx" />
+      </div>
     </div>
 
     <p v-else-if="!primeira" class="vazio">
@@ -124,5 +131,6 @@ const abrirDublador = (v) => irPara(router, rotaPessoa(v?.id))
 .foto-esqueleto { flex: 0 0 96px; width: 96px; height: 96px; }
 .linha { height: 16px; width: 60%; border-radius: 999px; }
 .linha.curta { width: 40%; }
+.nome-esq { height: 32px; }
 .flex-1 { flex: 1; }
 </style>

@@ -221,11 +221,15 @@ const instalacao = useInstalacaoStore()
   <TabBar v-if="mostrarNavegacao" :navegacao-oculta="navegacaoOculta" :barra-baixo-oculta="barraBaixoOculta" />
   <TopoVisitante v-if="mostrarConvite && telaLarga" :oculto="navegacaoOculta" />
   <main id="conteudo" class="wrap" :class="{ 'wrap-admin': route.meta.molduraAdmin }" tabindex="-1">
-    <RouterView v-slot="{ Component }">
-      <KeepAlive :include="['BuscaView', 'DescobrirView', 'DubladoresView', 'EstudiosView']">
-        <component :is="Component" />
-      </KeepAlive>
-    </RouterView>
+    <!-- a tela ocupa pelo menos a altura da janela: o rodapé começa fora da vista e não "pula"
+         para baixo quando o conteúdo chega (era a maior mudança de layout da Início) -->
+    <div class="area-tela">
+      <RouterView v-slot="{ Component }">
+        <KeepAlive :include="['BuscaView', 'DescobrirView', 'DubladoresView', 'EstudiosView']">
+          <component :is="Component" />
+        </KeepAlive>
+      </RouterView>
+    </div>
     <!-- créditos dos dados, Sobre e "Instalar o app" (antes, em Perfil → App) -->
     <RodapeApp v-if="mostrarNavegacao" />
   </main>

@@ -56,6 +56,7 @@ import { pedirAvaliacao } from '@/composables/useMinhaAvaliacao'
 import { estrelasComVirgula, notaEmEstrelas } from '@/utils/listaAvaliacoes'
 import ReacoesEpisodio from '@/components/ReacoesEpisodio.vue'
 import DataVisto from '@/components/DataVisto.vue'
+import EsqueletoBanner from '@/components/banner/EsqueletoBanner.vue'
 
 /* modais que baixam no primeiro uso (useJaAbriu), não com a página */
 const ModalDubladores = defineAsyncComponent(() => import('@/components/ModalDubladores.vue'))
@@ -444,12 +445,8 @@ const montarCartao = useJaAbriu(cartaoAberto)
       </div>
     </template>
 
-    <div v-else class="carregando">
-      <div class="esqueleto destaque"></div>
-      <div class="esqueleto linha"></div>
-      <div class="esqueleto linha curta"></div>
-      <div class="esqueleto linha"></div>
-    </div>
+    <!-- carregando: o banner em esqueleto, do tamanho do pronto (a tela não pula quando chega) -->
+    <EsqueletoBanner v-else :acoes="5" />
   </div>
   <ModalCartaoCompartilhar
     v-if="montarCartao"
@@ -531,7 +528,6 @@ h1 { font-family: var(--display); font-size: clamp(2rem, 5vw, 4rem); line-height
 .section-kicker { margin-bottom: 16px; font-size: var(--texto-min); } /* base global em _secao-titulo.scss */
 .lista-pessoas { display: grid; gap: 8px; }
 .vazio { color: var(--muted); font-size: var(--texto-min); margin: 16px 0 0; }
-.carregando { width: min(1040px, calc(100% - 32px)); margin: 120px auto 0; }
 /* o brilho é o do .esqueleto global (_esqueleto.scss), o mesmo das outras telas; aqui só o formato */
 .esqueleto { border-radius: var(--raio); }
 .esqueleto.destaque { width: min(300px, 78vw); aspect-ratio: 16/9; margin: 0 auto 32px; }
