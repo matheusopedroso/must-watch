@@ -39,7 +39,7 @@ const temExtra = computed(() => grupos.value.some((g) => g.lista.some((x) => x.e
             class="logo"
             :title="x.extra ? `${x.nome} — ${x.extra}` : x.nome"
           >
-            <img :src="imagem(x.logo, 'p')" :alt="x.nome" loading="lazy" />
+            <img class="logo-servico" :src="imagem(x.logo, 'p')" :alt="x.nome" loading="lazy" />
             <span v-if="x.extra" class="mais">+</span>
           </span>
         </div>
@@ -74,14 +74,6 @@ font-size: 0.75rem;
 .logo {
   position: relative;
   line-height: 0;
-}
-.logo img {
-  width: 30px;
-  height: 30px;
-border-radius: 8px;
-  object-fit: cover;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4),
-    0 0 0 1px rgba(var(--cream-rgb), 0.08);
 }
 .mais {
   position: absolute;

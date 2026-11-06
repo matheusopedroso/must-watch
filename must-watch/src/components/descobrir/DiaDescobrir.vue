@@ -52,8 +52,8 @@ const ICONES = {
 
     <div v-for="linha in juntar ? [] : dia.linhas" v-else :key="linha.chave" class="linha d-grid gap-default">
       <h3 class="servico d-flex align-center gap-sx m-0">
-        <img v-if="linha.logo" loading="lazy" :src="imagem(linha.logo, 'p')" alt="" class="servico-logo" />
-        <span v-else class="servico-logo servico-icone" aria-hidden="true">
+        <img v-if="linha.logo" loading="lazy" :src="imagem(linha.logo, 'p')" alt="" class="logo-servico" />
+        <span v-else class="logo-servico servico-icone" aria-hidden="true">
           <svg aria-hidden="true" class="traco" viewBox="0 0 24 24"><path v-for="d in ICONES[linha.icone || 'loja']" :key="d" :d="d" /></svg>
         </span>
         {{ linha.nome }}
@@ -92,7 +92,6 @@ const ICONES = {
 .servico small { color: var(--muted); font-family: var(--ui); font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.08em; }
 .linha + .linha { margin-top: 16px; }
 .servico { font-family: var(--display); font-size: 1.15rem; }
-.servico-logo { width: 28px; height: 28px; flex: 0 0 auto; border-radius: 8px; object-fit: cover; }
 .servico-icone { display: grid; place-items: center; background: rgba(var(--cream-rgb), 0.06); }
 .servico-icone svg { width: 16px; height: 16px; stroke: var(--muted); stroke-width: 1.8; }
 
@@ -103,6 +102,5 @@ const ICONES = {
 @media (max-width: 560px) {
   .dia + .dia { margin-top: 32px; }
   .servico { font-size: 1rem; }
-  .servico-logo { width: 24px; height: 24px; }
 }
 </style>

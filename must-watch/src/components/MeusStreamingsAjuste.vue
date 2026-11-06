@@ -63,7 +63,7 @@ onMounted(() => {
     </template>
 
     <div v-if="marcados.length" class="streamings-logos d-flex flex-wrap gap-sx">
-      <img loading="lazy" v-for="p in marcados" :key="p.id" :src="imagem(p.logo, 'p')" :alt="p.nome" :title="p.nome" class="radius-sx" />
+      <img loading="lazy" v-for="p in marcados" :key="p.id" :src="imagem(p.logo, 'p')" :alt="p.nome" :title="p.nome" class="logo-servico" />
     </div>
     <!-- o filtro é preferência: chave liga/desliga (o mesmo chip da Início e do Descobrir) -->
     <div v-if="ids.length" class="aj-info">
@@ -74,6 +74,3 @@ onMounted(() => {
   <ModalStreamings :aberto="aberto" @fechar="aberto = false" />
 </template>
 
-<style scoped>
-.streamings-logos img { width: 32px; height: 32px; object-fit: cover; box-shadow: 0 0 0 1px rgba(var(--cream-rgb), 0.1); }
-</style>

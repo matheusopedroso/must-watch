@@ -22,11 +22,26 @@ const cartoes = computed(() => {
     r.diaDaSemana && { id: 'dia', sobre: 'Seu dia de assistir', valor: r.diaDaSemana.nome, detalhe: contar(r.diaDaSemana.total, 'sessão', 'sessões') },
   ].filter(Boolean)
 })
+/*
+ * As colunas do computador conforme o que há (sem buraco no fim da linha — no mês não há o "mês
+ * mais animado", e a grade fixa de 4 colunas deixava uma vazia):
+ *   sem o mais revisto: o pôster com o dobro de cada cartão, todos numa linha
+ *   com ele: os dois pôsteres dividem a 1ª linha e os cartões dividem a 2ª (6 colunas)
+ */
+const colunas = computed(() => {
+  const r = props.resumo
+  const n = cartoes.value.length
+  if (r.maisRevisto) {
+    return { '--colunas': 'repeat(6, minmax(0, 1fr))', '--poster': r.favorito ? 'span 3' : 'span 6', '--cartao': `span ${n ? 6 / n : 6}` }
+  }
+  const poster = r.favorito ? 'minmax(0, 2fr) ' : ''
+  return { '--colunas': `${poster}repeat(${Math.max(n, 1)}, minmax(0, 1fr))`, '--poster': 'auto', '--cartao': 'auto' }
+})
 const estrelas = (n) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n))
 </script>
 
 <template>
-  <section class="destaques d-grid gap-sx" :class="{ 'com-revisto': resumo.maisRevisto }" aria-label="Destaques do período">
+  <section class="destaques d-grid gap-sx" :style="colunas" aria-label="Destaques do período">
     <button v-if="resumo.favorito" class="favorito radius-default d-flex align-center gap-default p-default" type="button" @click="ui.abrirDetalhes(resumo.favorito)">
       <img v-if="resumo.favorito.poster" class="radius-sx" :src="imagem(resumo.favorito.poster, 's')" alt="" />
       <span class="d-grid gap-sx">
@@ -53,14 +68,16 @@ const estrelas = (n) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.roun
 
 <style scoped>
 .destaques { grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 720px) { .destaques { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-/* computador: numa linha, o pôster com o dobro dos outros; com o mais revisto, os dois pôsteres
-   numa linha e os três cartões na de baixo */
+/* tablet: dois por linha; sobrando um sozinho no fim, ele ocupa a linha inteira */
+@media (min-width: 720px) and (max-width: 999px) {
+  .destaques { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .destaques > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+/* computador: as colunas vêm do script (colunas), conforme o que o período tem */
 @media (min-width: 1000px) {
-  .destaques { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); }
-  .destaques.com-revisto { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .com-revisto .favorito { grid-column: span 3; }
-  .com-revisto .destaque-cartao { grid-column: span 2; }
+  .destaques { grid-template-columns: var(--colunas); }
+  .destaques .favorito { grid-column: var(--poster); }
+  .destaques .destaque-cartao { grid-column: var(--cartao); }
 }
 .favorito,
 .destaque-cartao {

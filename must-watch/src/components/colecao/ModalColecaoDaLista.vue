@@ -156,7 +156,7 @@ async function tirar() {
         </span>
         <span class="d-flex align-center gap-sx">
           <button type="button" class="btn-secundario pequeno" @click="emit('fechar')">Cancelar</button>
-          <button type="submit" class="btn-principal pequeno" :disabled="publicando || validos < 2">
+          <button type="submit" class="btn-principal pequeno" :disabled="publicando || validos < 2" :aria-busy="publicando">
             {{ publicando ? 'Publicando…' : existente ? 'Atualizar' : 'Publicar' }}
           </button>
         </span>

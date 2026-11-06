@@ -133,7 +133,7 @@ defineExpose({ abrir })
         <span class="acoes d-flex align-center flex-wrap gap-sx m-l-auto">
           <button v-if="minha" type="button" class="apagar" :disabled="salvando" @click="clicarApagar">{{ confirmandoApagar ? 'Apagar mesmo?' : 'Apagar' }}</button>
           <button v-if="minha || sujo" type="button" class="btn-secundario medio" @click="cancelar">Cancelar</button>
-          <button type="submit" class="btn-principal medio" :disabled="!nota || salvando">
+          <button type="submit" class="btn-principal medio" :disabled="!nota || salvando" :aria-busy="salvando">
             {{ salvando ? 'Publicando…' : minha ? 'Salvar' : 'Publicar' }}
           </button>
         </span>

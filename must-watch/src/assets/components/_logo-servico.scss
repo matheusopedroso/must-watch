@@ -1,0 +1,18 @@
+/*
+ * O logo de um streaming (o quadrado do TMDB): o mesmo tamanho, canto e contorno em todo lugar.
+ * Antes cada tela tinha o seu (22, 24, 28, 30 e 32px, cantos de 6 e 8px) e o mesmo logo mudava
+ * de tamanho de uma tela para outra.
+ *   <img class="logo-servico" …>           32px: Onde assistir, as linhas da Novidades, Ajustes
+ *   <img class="logo-servico pequeno" …>   24px: dentro dos cartões
+ */
+.logo-servico {
+  display: block;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--raio-sx);
+  background: rgba(var(--cream-rgb), 0.06);
+  box-shadow: 0 0 0 1px rgba(var(--cream-rgb), 0.1);
+  object-fit: cover;
+}
+.logo-servico.pequeno { width: 24px; height: 24px; border-radius: 6px; }

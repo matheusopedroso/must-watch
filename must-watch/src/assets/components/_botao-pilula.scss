@@ -44,8 +44,15 @@
   color: var(--cream);
 }
 .btn-secundario:hover:not(:disabled) { border-color: rgba(var(--gold-rgb), 0.6); background: rgba(var(--gold-rgb), 0.06); }
-.btn-principal:disabled,
 .btn-secundario:disabled { opacity: 0.55; cursor: default; }
+/* o principal desligado ("Publicar" sem nota): neutro e legível, sem o dourado — com o dourado a
+   55% ele parecia sumido. Ocupado (aria-busy, "Publicando…") continua dourado */
+.btn-principal:disabled { cursor: default; }
+.btn-principal:disabled:not([aria-busy='true']) {
+  background: rgba(var(--cream-rgb), 0.1);
+  box-shadow: inset 0 0 0 1px rgba(var(--cream-rgb), 0.12);
+  color: var(--muted);
+}
 .btn-principal:focus-visible,
 .btn-secundario:focus-visible,
 .btn-link:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }

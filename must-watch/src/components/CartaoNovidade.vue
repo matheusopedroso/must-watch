@@ -95,7 +95,7 @@ const selo = computed(() => {
         <img
           v-for="p in onde.lista"
           :key="p.id"
-          class="logo"
+          class="logo-servico pequeno"
           :src="imagem(p.logo, 'p')"
           :alt="nomeProvedor(p)"
           :title="nomeProvedor(p)"
@@ -135,8 +135,7 @@ const selo = computed(() => {
   color: rgba(var(--cream-rgb), 0.9); font-family: var(--ui); font-size: 0.875rem; font-weight: 700; line-height: 1.3;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.onde { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 22px; margin-top: 4px; }
-.logo { width: 22px; height: 22px; border-radius: 6px; object-fit: cover; }
+.onde { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 24px; margin-top: 4px; }
 .onde small { color: var(--muted); font-size: 0.6875rem; }
 .onde .sem { opacity: 0.7; }
 </style>

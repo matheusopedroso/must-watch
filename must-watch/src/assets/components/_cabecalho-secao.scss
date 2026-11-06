@@ -46,10 +46,11 @@ font-size: 0.75rem;
 .cabecalho-secao-icone.com-figura svg { width: 100%; height: 100%; stroke: none; }
 /*
  * O "Ver tudo" dos cabeçalhos de seção (Início, pessoa, Perfil): o mesmo texto pequeno, dourado e em
- * caixa alta em todo lugar. Dentro do cabeçalho, um respiro antes das setas (sem setas, encosta no canto).
+ * caixa alta em todo lugar. O texto encosta no canto da seção, alinhado com o fim das faixas (o
+ * padding é só a área de toque: a margem negativa o devolve); antes das setas, um respiro.
  */
 .cabecalho-secao-link {
-  flex: 0 0 auto; padding: 4px 8px; border: 0; border-radius: var(--raio-pilula); background: none; color: var(--gold);
+  flex: 0 0 auto; margin-right: -8px; padding: 4px 8px; border: 0; border-radius: var(--raio-pilula); background: none; color: var(--gold);
   font-family: var(--ui); font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.08em; text-decoration: none;
   text-transform: uppercase; white-space: nowrap; cursor: pointer;
 }
@@ -95,4 +96,7 @@ font-size: 1.5rem;
  */
 @media (max-width: 760px), (hover: none) {
   .cabecalho-secao-seta { display: none; }
+  /* sem as setas, o "Ver tudo" é o último de verdade: encosta no canto como nas seções sem setas
+     (antes ficava 8px para dentro só nas faixas que têm setas no computador) */
+  .cabecalho-secao-nav > .cabecalho-secao-link:not(:last-child) { margin-right: -8px; }
 }
