@@ -19,6 +19,9 @@ const props = defineProps({
 const router = useRouter()
 const ui = useUiStore()
 
+// as outras vozes que o esqueleto reserva: o topo traz 5 (composables/useRetrospectiva.js → MAX_VOZES)
+const OUTRAS_ESPERADAS = 4
+
 const primeira = computed(() => props.topo[0] || null)
 const outras = computed(() => props.topo.slice(1))
 const abrirDublador = (v) => irPara(router, rotaPessoa(v?.id))
@@ -28,17 +31,29 @@ const abrirDublador = (v) => irPara(router, rotaPessoa(v?.id))
   <section v-if="estado !== 'indisponivel'" class="vozes" aria-labelledby="retro-voz">
     <p id="retro-voz" class="sobre">A voz que mais te acompanhou</p>
 
-    <!-- o esqueleto tem o desenho do cartão pronto (foto de 96, nome, a fileira de pôsteres): ao
-         chegar, a seção não muda de tamanho e o que vem embaixo não pula -->
-    <div v-if="estado === 'carregando'" class="voz-principal radius-default d-grid gap-default p-default" aria-hidden="true">
-      <div class="d-flex align-center gap-default">
-        <div class="esqueleto radius-full foto-esqueleto" />
-        <div class="d-grid gap-sx flex-1"><div class="esqueleto linha nome-esq" /><div class="esqueleto linha curta" /></div>
+    <!-- o esqueleto tem o desenho da seção pronta (foto de 96, nome, a fileira de pôsteres e as
+         linhas das outras vozes, com as mesmas classes): ao chegar, a seção não muda de tamanho e
+         o que vem embaixo não pula. Antes faltavam as outras vozes (~270px de pulo) -->
+    <template v-if="estado === 'carregando'">
+      <div class="voz-principal radius-default d-grid gap-default p-default" aria-hidden="true">
+        <div class="d-flex align-center gap-default">
+          <div class="esqueleto radius-full foto-esqueleto" />
+          <div class="d-grid gap-sx flex-1"><div class="esqueleto linha nome-esq" /><div class="esqueleto linha curta" /></div>
+        </div>
+        <div class="posteres d-flex gap-sx">
+          <div v-for="n in 5" :key="n" class="poster esqueleto radius-sx" />
+        </div>
       </div>
-      <div class="posteres d-flex gap-sx">
-        <div v-for="n in 5" :key="n" class="poster esqueleto radius-sx" />
-      </div>
-    </div>
+      <ol class="outras d-grid gap-sx lista-limpa" aria-hidden="true">
+        <li v-for="n in OUTRAS_ESPERADAS" :key="n">
+          <span class="outra radius-default d-flex align-center gap-default">
+            <span class="posicao">{{ n + 1 }}</span>
+            <span class="esqueleto radius-full foto-outra-esq" />
+            <span class="esqueleto linha nome-outra-esq" />
+          </span>
+        </li>
+      </ol>
+    </template>
 
     <p v-else-if="!primeira" class="vazio">
       Ainda não há dublagens cadastradas o bastante para os títulos deste período. Quanto mais o
@@ -125,10 +140,13 @@ const abrirDublador = (v) => irPara(router, rotaPessoa(v?.id))
   cursor: pointer;
 }
 .outra:hover { border-color: rgba(var(--gold-rgb), 0.4); }
+span.outra { cursor: default; pointer-events: none; } /* a do esqueleto */
 .posicao { width: 24px; color: var(--muted); font-family: var(--display); text-align: center; }
 .nome-outra { flex: 1; min-width: 0; overflow: hidden; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .conta-outra { color: var(--muted); font-size: 0.75rem; white-space: nowrap; }
 .foto-esqueleto { flex: 0 0 96px; width: 96px; height: 96px; }
+.foto-outra-esq { flex: 0 0 40px; width: 40px; height: 40px; }
+.nome-outra-esq { flex: 0 1 160px; }
 .linha { height: 16px; width: 60%; border-radius: 999px; }
 .linha.curta { width: 40%; }
 .nome-esq { height: 32px; }
