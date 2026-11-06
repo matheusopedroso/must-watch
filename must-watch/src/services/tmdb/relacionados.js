@@ -15,6 +15,24 @@ import { escolherLogos } from '@/utils/logoTitulo'
  * já no formato do app e com a data completa (para separar o que ainda não estreou). 1 consulta, em
  * cache: a seção "Coleção" da página do filme (filmesDaColecao) usa a mesma.
  */
+/*
+ * Procura franquias (coleções do TMDB) pelo nome: "Star Wars", "Velozes". 1 consulta (search/collection),
+ * em cache por texto. → [{ id, nome, poster, fundo }] (as sem pôster nem cena ficam de fora)
+ */
+const buscaFranquiaCache = new Map()
+export function buscarFranquias(texto) {
+  const termo = String(texto || '').trim().toLowerCase()
+  if (termo.length < 2) return Promise.resolve([])
+  if (!buscaFranquiaCache.has(termo)) {
+    buscaFranquiaCache.set(termo, tmdb('search/collection', { query: termo }).then((d) => (d?.results || [])
+      .filter((c) => c.poster_path || c.backdrop_path)
+      .slice(0, 12)
+      .map((c) => ({ id: c.id, nome: c.name || '', poster: c.poster_path || null, fundo: c.backdrop_path || null })))
+      .catch((e) => { buscaFranquiaCache.delete(termo); throw e }))
+  }
+  return buscaFranquiaCache.get(termo)
+}
+
 const colecaoCache = new Map()
 export function franquiaDoTmdb(colecaoId) {
   const id = Number(colecaoId)

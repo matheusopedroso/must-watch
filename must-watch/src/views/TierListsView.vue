@@ -2,13 +2,18 @@
 /*
  * /rankear (Mais → Tier List): por onde começar uma Tier List.
  *   Suas Tier Lists  as que você já montou, da mais recente (com os primeiros rankeados na capa)
- *   Para rankear     as franquias e coleções do Must Watch (o mesmo catálogo da faixa Coleções);
- *                    qualquer outra franquia do TMDB tem o "Rankear" na página dela
+ *   Para rankear     as franquias e coleções do Must Watch (o mesmo catálogo da faixa Coleções)
+ *   Procurar         qualquer franquia do TMDB pelo nome (Star Wars, Velozes…): 1 consulta por busca,
+ *                    depois que a pessoa para de digitar (services/tmdb/relacionados.js → buscarFranquias)
  * Cada cartão leva para a Tier List daquela origem (views/TierListView.vue).
  * Custos: o catálogo, 1 leitura guardada no aparelho por 6 horas (a mesma da Início); as suas,
  * 1 leitura por Tier List.
  */
-import { computed, onMounted, ref, shallowRef } from 'vue'
+import { computed, onMounted, ref, shallowRef, watch } from 'vue'
+import { useDebounceFn } from '@vueuse/core'
+import IconeApp from '@/components/IconeApp.vue'
+import { buscarFranquias } from '@/services/tmdb/relacionados'
+import { nomeDaFranquia } from '@/utils/franquia'
 import TopoPagina from '@/components/TopoPagina.vue'
 import CartaoColecao from '@/components/colecao/CartaoColecao.vue'
 import { carregarCatalogoColecoes } from '@/repositorios/colecoes'
@@ -33,6 +38,40 @@ onMounted(async () => {
 })
 
 const rota = (origem) => ({ name: 'tier-list', params: { origem: paramDaOrigem(origem) } })
+
+/* procurar uma franquia do TMDB: a busca sai quando a pessoa para de digitar */
+const texto = ref('')
+const achadas = ref([])
+const buscando = ref(false)
+const buscou = ref(false)
+let pedido = 0
+const procurar = useDebounceFn(async (termo) => {
+  const meu = ++pedido
+  try {
+    const r = await buscarFranquias(termo)
+    if (meu === pedido) achadas.value = r
+  } catch {
+    if (meu === pedido) achadas.value = []
+  } finally {
+    if (meu === pedido) { buscando.value = false; buscou.value = true }
+  }
+}, 400)
+watch(texto, (t) => {
+  const termo = t.trim()
+  if (termo.length < 2) { pedido++; achadas.value = []; buscando.value = false; buscou.value = false; return }
+  buscando.value = true
+  procurar(termo)
+})
+const resultados = computed(() => achadas.value.map((c) => {
+  const origem = { tipo: 'franquia', id: c.id }
+  return {
+    chave: `busca-${c.id}`,
+    entrada: { slug: `franquia-${c.id}`, nome: nomeDaFranquia(c.nome), fundo: c.fundo },
+    posteres: c.poster ? [c.poster] : [],
+    info: jaTem.value.has(paramDaOrigem(origem)) ? 'Franquia · você já começou' : 'Franquia',
+    para: rota(origem),
+  }
+}))
 const jaTem = computed(() => new Set(minhas.value.map((t) => paramDaOrigem(t.origem))))
 
 /* as suas: o cartão da coleção com os primeiros rankeados na capa e "12 rankeados" */
@@ -60,9 +99,32 @@ const paraRankear = computed(() => colecoesEmOrdem(catalogo.value)
 </script>
 
 <template>
-  <TopoPagina titulo="Tier List" descricao="Rankeie uma franquia inteira, de S a D. Qualquer franquia tem o “Rankear” na página dela." />
+  <TopoPagina titulo="Tier List" descricao="Rankeie uma franquia inteira, de S a D: escolha uma das suas, procure pelo nome ou use o “Rankear” na página dela." />
 
   <div class="tier-lists largura-conteudo d-grid gap-md">
+    <!-- procurar qualquer franquia do TMDB -->
+    <section class="d-grid gap-default" aria-labelledby="procurar-franquia">
+      <label id="procurar-franquia" class="busca position-relative d-block">
+        <span class="so-leitor">Procurar uma franquia</span>
+        <IconeApp nome="lupa" class="busca-icone" />
+        <input v-model="texto" class="campo busca-campo" type="search" placeholder="Procure uma franquia: Star Wars, Velozes…" autocomplete="off" enterkeyhint="search" />
+      </label>
+      <template v-if="texto.trim().length >= 2">
+        <!-- buscando: os cartões no tamanho dos prontos (a seção não pula quando chegam) -->
+        <div v-if="buscando" class="grade-colecoes" aria-busy="true" aria-label="Procurando">
+          <div v-for="n in 4" :key="n" class="d-grid gap-sx" aria-hidden="true">
+            <div class="esqueleto palco-esqueleto radius-default" />
+            <div class="esqueleto linha-esqueleto" />
+            <div class="esqueleto linha-esqueleto curta" />
+          </div>
+        </div>
+        <div v-else-if="resultados.length" class="grade-colecoes">
+          <CartaoColecao v-for="c in resultados" :key="c.chave" :entrada="c.entrada" :posteres="c.posteres" :info="c.info" :para="c.para" />
+        </div>
+        <p v-else-if="buscou" class="txt-color-muted m-0">Nenhuma franquia com esse nome. Tente o nome original (em inglês) — “Fast”, “Toy Story”.</p>
+      </template>
+    </section>
+
     <!-- esqueleto: uma seção de cartões no tamanho dos prontos -->
     <section v-if="carregando" class="d-grid gap-default" aria-busy="true" aria-label="Carregando">
       <span class="esqueleto esqueleto-titulo-secao radius-sx" />
@@ -104,6 +166,10 @@ const paraRankear = computed(() => colecoesEmOrdem(catalogo.value)
 .secao .txt-color-muted { font-size: 0.875rem; font-weight: 500; }
 .grade-colecoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px 16px; }
 @media (max-width: 560px) { .grade-colecoes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 8px; } .secao { font-size: 1rem; } }
+.busca { max-width: 640px; }
+.busca-icone { position: absolute; left: 20px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.busca-campo { padding-left: 48px; }
+.busca-campo::-webkit-search-cancel-button { display: none; }
 .palco-esqueleto { aspect-ratio: 16 / 9; }
 .linha-esqueleto { height: 12px; width: 70%; border-radius: var(--raio-pilula); }
 .linha-esqueleto.curta { width: 40%; height: 10px; }
