@@ -26,7 +26,7 @@ import { slugEstudio } from '@/utils/nomeEstudio'
 import { MAX_VERSOES, estudiosFormatados, juntarFichas, nomeDoEstudio, pessoasFormatadas, rotuloVersao, versaoParaEdicao, versoesParaExibir } from '@/utils/fichaDublagem'
 import { elencoDaVersao } from '@/utils/versoesDublagem'
 import { useJaAbriu } from '@/composables/useJaAbriu'
-import { cartoesPorDublador, vozDe } from '@/utils/vozesDaObra'
+import { cartoesPorDublador, vozDe, dicaDoCartao } from '@/utils/vozesDaObra'
 import { nomeParaExibir } from '@/services/nomesLatinos'
 import { useObrasDubladas } from '@/composables/useObrasDubladas'
 
@@ -232,15 +232,16 @@ function abrir(d) {
 
 
     <TrilhoComSetas largura="168px" largura-movel="124px" espaco="16px" espaco-movel="8px" rotulo="Dubladores desta obra">
-      <div v-for="c in visiveis" :key="c.id" class="voz">
+      <div v-for="c in visiveis" :key="c.id" class="voz" :title="dicaDoCartao(c) || null">
         <button class="foto" type="button" :aria-label="`${c.dublador.nome}, ${vozDe(c.personagens)}`" @click="abrir(c.dublador)">
           <span class="recorte com-esqueleto">
             <img v-surgir referrerpolicy="no-referrer" v-if="fotoOk(fotoDe(c.dublador))" :src="imagem(fotoDe(c.dublador), 'c')" alt="" loading="lazy" @error="marcarFotoQuebrada(fotoDe(c.dublador))" />
             <AvatarVoz v-else :nome="c.dublador.nome" />
           </span>
         </button>
-        <strong class="nome" :title="c.dublador.nome">{{ c.dublador.nome }}</strong>
-        <span class="papel" :title="c.personagens.join(' · ')">{{ vozDe(c.personagens) }}</span>
+        <!-- a dica é do cartão inteiro (o ator e o personagem por extenso): sem title nos textos -->
+        <strong class="nome">{{ c.dublador.nome }}</strong>
+        <span class="papel">{{ vozDe(c.personagens) }}</span>
         <span v-if="estudiosDe(c.dublador).length" class="estudio">{{ estudiosDe(c.dublador).join(' · ') }}</span>
       </div>
     </TrilhoComSetas>
