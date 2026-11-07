@@ -60,3 +60,12 @@ test('palavras-chave: todas, traduzidas quando dá, sem repetir nem gênero', ()
   ])
   assert.deepEqual(palavrasChave(null), [])
 })
+
+test('logo marcada como do Brasil mas com o nome de Portugal (Clube de Combate): fica de fora', () => {
+  const logos = [
+    { iso_639_1: 'pt', iso_3166_1: 'BR', file_path: '/lyFSC5i078jk12aNH4wUCNbCV8e.png', vote_average: 6.7, aspect_ratio: 1.9 },
+    { iso_639_1: 'pt', iso_3166_1: 'BR', file_path: '/8oP6FP00ygllBLBfgQGxTOcvspH.png', vote_average: 3.3, aspect_ratio: 1.9 },
+    { iso_639_1: 'pt', iso_3166_1: 'BR', file_path: '/6H97sWKXNzm5VufwTHipUrdy5vL.png', vote_average: 0, aspect_ratio: 1.33 },
+  ]
+  assert.deepEqual(escolherLogos(logos, { titulo: 'Clube da Luta', tituloOriginal: 'Fight Club', idiomaOriginal: 'en' }), ['/6H97sWKXNzm5VufwTHipUrdy5vL.png'])
+})

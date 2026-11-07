@@ -16,6 +16,16 @@ const comparavel = (t) => semAcentoMinusculo(t).replace(/[^a-z0-9]+/g, '')
  * (símbolo, sem texto) por último. PNG antes de SVG (o SVG nem sempre tem tamanho para medir).
  * → até `max` caminhos, os mais votados primeiro dentro de cada grupo.
  */
+/*
+ * Logos que o TMDB marca como do Brasil mas dizem o nome de Portugal (ou outro nome errado): nunca
+ * entram. A correção de verdade é no TMDB (trocar o país da logo para PT), que vale para todo mundo;
+ * esta lista só cobre até lá. Clube da Luta (filme 550): as duas "Clube de Combate" marcadas BR.
+ */
+export const LOGOS_ERRADAS = new Set([
+  '/lyFSC5i078jk12aNH4wUCNbCV8e.png',
+  '/8oP6FP00ygllBLBfgQGxTOcvspH.png',
+])
+
 export function escolherLogos(logos = [], { titulo = '', tituloOriginal = '', idiomaOriginal = '', max = 3 } = {}) {
   const mesmoNome = Boolean(titulo) && comparavel(titulo) === comparavel(tituloOriginal || titulo)
   const grupo = (l) => {
@@ -25,7 +35,7 @@ export function escolherLogos(logos = [], { titulo = '', tituloOriginal = '', id
     return null
   }
   return (Array.isArray(logos) ? logos : [])
-    .filter((l) => l?.file_path && grupo(l) !== null && (l.aspect_ratio || 1) >= 0.8) // logo em pé quase sempre é símbolo, não o nome
+    .filter((l) => l?.file_path && !LOGOS_ERRADAS.has(l.file_path) && grupo(l) !== null && (l.aspect_ratio || 1) >= 0.8) // logo em pé quase sempre é símbolo, não o nome
     .map((l) => ({ caminho: l.file_path, grupo: grupo(l), svg: /\.svg$/i.test(l.file_path), voto: Number(l.vote_average || 0) }))
     .sort((a, b) => a.grupo - b.grupo || Number(a.svg) - Number(b.svg) || b.voto - a.voto)
     .slice(0, max)
