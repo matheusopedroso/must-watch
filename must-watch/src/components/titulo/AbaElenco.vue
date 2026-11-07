@@ -234,7 +234,7 @@ watchDebounced(elencoAtual, (lista) => {
           :pode-editar="podeEditar"
           :pode-sugerir="podeSugerir"
           @abrir="emit('abrir-ator', $event)"
-          @ver-dubladores="emit('ver-dubladores', $event)"
+          @ver-dubladores="emit('ver-dubladores', $event, estudio)"
           @editar-dubladores="emit('editar-dubladores', $event)"
           @sugerir="emit('sugerir', $event)"
         >

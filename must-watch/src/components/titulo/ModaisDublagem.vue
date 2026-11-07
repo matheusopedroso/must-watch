@@ -6,6 +6,7 @@
  *  - sugerir dublador/estúdio (quem tem convite).
  * A página abre pelo método exposto: modais.value.abrir('vendo' | 'editar' | 'sugerir' | 'importar' | 'estudios', ator?)
  *   reimportar uma página já conhecida: modais.value.abrir('importar', null, { pagina: 'Título da página' })
+ *   com o filtro de estúdio do Elenco: modais.value.abrir('vendo', ator, { estudio: 'Megassom' }) (só os dele)
  */
 import { computed, defineAsyncComponent, ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -14,6 +15,7 @@ import { useUiStore } from '@/stores/ui'
 import { idDaPessoa } from '@/utils/pessoaLocal'
 import { versoesParaExibir } from '@/utils/fichaDublagem'
 import { useJaAbriu } from '@/composables/useJaAbriu'
+import { doEstudio } from '@/utils/estudiosDoElenco'
 
 const ModalDublador = defineAsyncComponent(() => import('@/components/ModalDublador.vue'))
 const ModalDubladores = defineAsyncComponent(() => import('@/components/ModalDubladores.vue'))
@@ -31,6 +33,7 @@ const dublagens = useDublagensStore()
 const ui = useUiStore()
 
 const atorVendo = ref(null)     // modal com todos os dubladores
+const estudioVendo = ref('')    // ...ou só os do estúdio escolhido no filtro do Elenco
 const atorDublagem = ref(null)  // editando (admin)
 const atorSugerindo = ref(null) // sugestão (usuário)
 const importando = ref(false)
@@ -48,8 +51,8 @@ const dubladoresDe = (p) => dublagens.dubladoresDe(props.midia?.chave, p?.id)
 const versoesDaFicha = computed(() => versoesParaExibir(dublagens.fichaDe(props.midia?.chave)?.versoes || [])
   .map((v) => ({ id: v.id, rotulo: v.rotulo, estudio: v.estudio, ano: v.ano })))
 
-function abrir(tipo, ator = null, { pagina = '' } = {}) {
-  if (tipo === 'vendo') atorVendo.value = ator
+function abrir(tipo, ator = null, { pagina = '', estudio = '' } = {}) {
+  if (tipo === 'vendo') { estudioVendo.value = estudio || ''; atorVendo.value = ator }
   else if (tipo === 'editar') atorDublagem.value = ator
   else if (tipo === 'sugerir') atorSugerindo.value = ator
   else if (tipo === 'importar') { paginaImportar.value = pagina; importando.value = true }
@@ -102,7 +105,7 @@ function aoAplicarEstudios({ total, estudio, aviso }) {
     :aberto="Boolean(atorVendo)"
     :ator="atorVendo"
     :titulo="midia?.titulo ?? ''"
-    :lista="atorVendo ? dubladoresDe(atorVendo) : []"
+    :lista="atorVendo ? doEstudio(dubladoresDe(atorVendo), estudioVendo) : []"
     :fonte="dublagens.fonteDe(midia?.chave)"
     :versoes="versoesDaFicha"
     @abrir="abrirDublador"
