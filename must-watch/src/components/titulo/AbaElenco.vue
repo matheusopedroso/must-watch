@@ -205,16 +205,6 @@ watchDebounced(elencoAtual, (lista) => {
       <!-- o mesmo campo de busca da temporada e das listas (BuscaLista) -->
       <BuscaLista v-model="buscaElenco" placeholder="Buscar ator, personagem ou dublador" rotulo="Buscar no elenco" />
 
-      <!-- dublagem de mais de um estúdio: Todos · Unidub · Álamo, com quantos personagens cada um dublou
-           (o mesmo filtro da lista e do Perfil: FiltroStatus) -->
-      <FiltroStatus
-        v-if="opcoesEstudio.length"
-        v-model="estudio"
-        class="chips-rolagem esquerda m-b-default"
-        :opcoes="opcoesEstudio"
-        rotulo="Estúdio da dublagem"
-      />
-
       <Abas
         v-if="ABAS_ELENCO.length > 1 && !buscandoElenco"
         v-model="abaElenco"
@@ -222,6 +212,15 @@ watchDebounced(elencoAtual, (lista) => {
         rotulo="Categorias do elenco"
         esquerda
       />
+
+      <!-- dublagem de mais de um estúdio: um filtro (não outra aba), embaixo das categorias, com o rótulo
+           "Estúdio" e a linha fina antes dos chips (como na BarraFiltros) — Todos · Megassom · Double Sound,
+           com quantos personagens cada um dublou (o mesmo chip das listas e do Perfil: FiltroStatus) -->
+      <div v-if="opcoesEstudio.length" class="filtro-estudio chips-rolagem esquerda m-b-default">
+        <span class="rotulo-caps txt-color-muted d-inline-flex align-center gap-sx"><IconeApp nome="microfone" class="filtro-estudio-icone" /> Estúdio</span>
+        <i class="divisor-filtros" aria-hidden="true" />
+        <FiltroStatus v-model="estudio" :opcoes="opcoesEstudio" rotulo="Estúdio da dublagem" />
+      </div>
 
       <VozesAdicionais v-if="abaElenco === 'vozes' && !buscandoElenco" :chave="midia.chave" :obra="midia" :eh-admin="ehAdmin" :estudio="estudio" />
       <ElencoPorDublador v-else-if="abaElenco === 'dubladores' && !buscandoElenco" :grupos="porDublador" />
@@ -338,6 +337,7 @@ watchDebounced(elencoAtual, (lista) => {
 }
 .elenco-cabecalho h2 { margin: 4px 0 0; font-family: var(--display); font-size: 1.55rem; line-height: 1.05; }
 .elenco { display: grid; gap: 8px; }
+.filtro-estudio-icone { width: 16px; height: 16px; }
 .elenco-mais-wrap { display: flex; justify-content: center; margin-top: 16px; }
 @media (max-width: 760px) {
   /* minmax(0, 1fr): o cartão encolhe com a tela (com 1fr ele ficava na largura do nome e estourava em 320 px) */
