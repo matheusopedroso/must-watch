@@ -43,6 +43,8 @@
  * normal, alinhada à direita.
  */
 .chips-rolagem { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+/* .esquerda: alinhada à esquerda também no computador (filtro dentro do conteúdo, como o do Elenco) */
+.chips-rolagem.esquerda { justify-content: flex-start; }
 @media (max-width: 760px) {
   .chips-rolagem {
     flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;

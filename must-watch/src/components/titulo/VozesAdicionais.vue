@@ -4,7 +4,8 @@
  * personagem nem ator ("Outras vozes" da ficha). Cada um leva para a página do dublador; embaixo
  * do nome, a versão da dublagem (obras com mais de uma) ou o estúdio. O admin pode tirar uma voz ou,
  * pelo microfone, vincular a um personagem do elenco (titulo/ModalVincularVoz.vue).
- * Na busca do Elenco, mostra só quem tem o nome procurado (`filtro`, já normalizado).
+ * Na busca do Elenco, mostra só quem tem o nome procurado (`filtro`, já normalizado); com o filtro de
+ * estúdio do Elenco, só as vozes daquele estúdio (`estudio`).
  * Vem no mesmo documento da dublagem que a página já leu: nenhuma leitura a mais.
  * Regras em utils/vozesAdicionais.js.
  */
@@ -20,6 +21,7 @@ import { useUiStore } from '@/stores/ui'
 import { versoesParaExibir } from '@/utils/fichaDublagem'
 import { idDaPessoa } from '@/utils/pessoaLocal'
 import { rotaPessoa } from '@/utils/rotasPessoa'
+import { ehDoEstudio } from '@/utils/estudiosDoElenco'
 import { legendaDaVoz, pessoaDaVoz } from '@/utils/vozesAdicionais'
 
 const props = defineProps({
@@ -27,6 +29,7 @@ const props = defineProps({
   obra: { type: Object, default: () => ({}) }, // { tipo, id, titulo, poster, ano }: o resumo na página de quem fica
   ehAdmin: { type: Boolean, default: false },
   filtro: { type: String, default: '' }, // a busca do Elenco, normalizada: só os nomes que batem
+  estudio: { type: String, default: '' }, // o filtro de estúdio do Elenco ('' = todos)
 })
 
 const router = useRouter()
@@ -36,7 +39,7 @@ const ui = useUiStore()
 
 const versoes = computed(() => versoesParaExibir(dublagens.fichaDe(props.chave)?.versoes || []))
 const vozes = computed(() => dublagens.vozesDe(props.chave)
-  .filter((v) => !props.filtro || normalizarBusca(v.nome).includes(props.filtro))
+  .filter((v) => ehDoEstudio(v, props.estudio) && (!props.filtro || normalizarBusca(v.nome).includes(props.filtro)))
   .map((v) => ({
   ...v,
   pessoa: pessoaDaVoz(v),

@@ -1,7 +1,8 @@
 <script setup>
 /*
  * Aba Elenco do título: principais × demais × por dublador (titulo/ElencoPorDublador.vue) × vozes
- * adicionais (titulo/VozesAdicionais.vue), busca (ator, personagem ou dublador),
+ * adicionais (titulo/VozesAdicionais.vue), busca (ator, personagem ou dublador), o filtro de estúdio
+ * (dublagem com mais de um: Todos · Unidub · Álamo; utils/estudiosDoElenco.js),
  * cobertura da dublagem e as ações de dublagem do admin. Os modais continuam na página:
  * aqui só se avisa o que abrir (emits).
  */
@@ -20,6 +21,7 @@ import { buscarNomesLatinos, nomeLatinoDe } from '@/services/nomesLatinos'
 import ModalAcoes from '@/components/ModalAcoes.vue'
 import { ehDaWiki } from '@/utils/fontes'
 import { elencoPorDublador } from '@/utils/elencoPorDublador'
+import { doEstudio, ehDoEstudio, estudiosDoElenco } from '@/utils/estudiosDoElenco'
 
 // só baixa quando alguém abre a aba "Vozes adicionais"
 const VozesAdicionais = defineAsyncComponent(() => import('@/components/titulo/VozesAdicionais.vue'))
@@ -76,25 +78,43 @@ const qtdSecundario = ref(20)
 // o personagem com o nome da dublagem brasileira quando a ficha tem ("Ash Ketchum" no lugar do
 // "Satoshi" do TMDB; o original fica na dica e na busca): utils/personagemDublado.js
 const comNome = (p) => dublagens.comPersonagemDublado(props.midia.chave, p)
-const elencoPrincipal = computed(() => (props.midia.elenco || []).map(comNome))
-const elencoSecundario = computed(() => (props.midia.elencoSecundario || []).map(comNome))
+const todoPrincipal = computed(() => (props.midia.elenco || []).map(comNome))
+const todoSecundario = computed(() => (props.midia.elencoSecundario || []).map(comNome))
+
+/*
+ * Filtro de estúdio: só com mais de um estúdio na dublagem. Escolhido um, ficam os atores com
+ * dublador daquele estúdio (e, no cartão, só esse dublador); "Todos" ('') mostra o elenco inteiro.
+ */
+const estudio = ref('')
+const estudios = computed(() => estudiosDoElenco([...todoPrincipal.value, ...todoSecundario.value], dubladoresDe, dublagens.vozesDe(props.midia.chave)))
+const filtrosEstudio = computed(() => (estudios.value.length > 1 ? estudios.value : []))
+// outro título, ou o estúdio escolhido saiu da dublagem (o admin mudou): volta para Todos
+watch(() => props.midia.chave, () => { estudio.value = '' })
+watch(filtrosEstudio, (lista) => { if (estudio.value && !lista.some((e) => e.nome === estudio.value)) estudio.value = '' })
+const dubladoresVistos = (p) => doEstudio(dubladoresDe(p), estudio.value)
+const doFiltro = (lista) => (estudio.value ? lista.filter((p) => dubladoresVistos(p).length) : lista)
+
+const elencoPrincipal = computed(() => doFiltro(todoPrincipal.value))
+const elencoSecundario = computed(() => doFiltro(todoSecundario.value))
 // "Outras vozes" da ficha: dubladores sem personagem (vêm no documento da dublagem já lido)
-const totalVozes = computed(() => dublagens.vozesDe(props.midia.chave).length)
+const totalVozes = computed(() => dublagens.vozesDe(props.midia.chave).filter((v) => ehDoEstudio(v, estudio.value)).length)
 // quem dublou quem: cada dublador uma vez, com os personagens dele (a aba só aparece com 2 ou mais)
-const porDublador = computed(() => elencoPorDublador([...elencoPrincipal.value, ...elencoSecundario.value], dubladoresDe))
+const porDublador = computed(() => elencoPorDublador([...elencoPrincipal.value, ...elencoSecundario.value], dubladoresVistos))
+// com um estúdio escolhido, a aba que ficou vazia some (sem ele, Principais fica sempre)
 const ABAS_ELENCO = computed(() => [
-  { id: 'principais', rotulo: 'Principais', total: props.midia.elenco?.length || 0 },
+  (!estudio.value || elencoPrincipal.value.length) && { id: 'principais', rotulo: 'Principais', total: elencoPrincipal.value.length },
   elencoSecundario.value.length && { id: 'demais', rotulo: 'Demais atores', total: elencoSecundario.value.length },
   porDublador.value.length > 1 && { id: 'dubladores', rotulo: 'Por dublador', total: porDublador.value.length },
   totalVozes.value && { id: 'vozes', rotulo: 'Vozes adicionais', total: totalVozes.value },
 ].filter(Boolean))
-// a aba aberta sumiu (a última voz adicional saiu, ficou um dublador só): volta para os principais
-watch(ABAS_ELENCO, (abas) => { if (!abas.some((a) => a.id === abaElenco.value)) abaElenco.value = 'principais' })
+// a aba aberta sumiu (a última voz adicional saiu, ficou um dublador só, o estúdio não tem ninguém
+// nela): vai para a primeira que sobrou
+watch(ABAS_ELENCO, (abas) => { if (abas.length && !abas.some((a) => a.id === abaElenco.value)) abaElenco.value = abas[0].id })
 const restanteSecundario = computed(() => Math.max(0, elencoSecundario.value.length - qtdSecundario.value))
 
 // quantos já têm dublador (sem consulta: usa a dublagem já carregada)
 const coberturaElenco = computed(() => {
-  const lista = [...elencoPrincipal.value, ...elencoSecundario.value]
+  const lista = [...todoPrincipal.value, ...todoSecundario.value]
   return { com: lista.filter((p) => dubladoresDe(p).length).length, total: lista.length }
 })
 
@@ -103,9 +123,9 @@ const buscaElenco = ref('')
 const termoElenco = computed(() => normalizarBusca(buscaElenco.value))
 const buscandoElenco = computed(() => termoElenco.value.length >= 2)
 const resultadosElenco = computed(() => (!buscandoElenco.value ? [] : [...elencoPrincipal.value, ...elencoSecundario.value]
-  .filter((p) => [p.nome, nomeLatinoDe(p), p.personagem, p.personagemOriginal, ...dubladoresDe(p).map((d) => d.nome)].some((t) => normalizarBusca(t).includes(termoElenco.value)))))
+  .filter((p) => [p.nome, nomeLatinoDe(p), p.personagem, p.personagemOriginal, ...dubladoresVistos(p).map((d) => d.nome)].some((t) => normalizarBusca(t).includes(termoElenco.value)))))
 const vozesEncontradas = computed(() => (!buscandoElenco.value ? 0
-  : dublagens.vozesDe(props.midia.chave).filter((v) => normalizarBusca(v.nome).includes(termoElenco.value)).length))
+  : dublagens.vozesDe(props.midia.chave).filter((v) => ehDoEstudio(v, estudio.value) && normalizarBusca(v.nome).includes(termoElenco.value)).length))
 
 const elencoAtual = computed(() => {
   if (buscandoElenco.value) return resultadosElenco.value
@@ -116,7 +136,7 @@ const totalAbaElenco = computed(() => {
   if (buscandoElenco.value) return resultadosElenco.value.length + vozesEncontradas.value
   if (abaElenco.value === 'vozes') return totalVozes.value
   if (abaElenco.value === 'dubladores') return porDublador.value.length
-  return abaElenco.value === 'demais' ? elencoSecundario.value.length : (props.midia.elenco?.length || 0)
+  return abaElenco.value === 'demais' ? elencoSecundario.value.length : elencoPrincipal.value.length
 })
 
 /* botão flutuante (admin): importar, estúdios em lote, tentar a automática, apagar */
@@ -179,6 +199,23 @@ watchDebounced(elencoAtual, (lista) => {
       <!-- o mesmo campo de busca da temporada e das listas (BuscaLista) -->
       <BuscaLista v-model="buscaElenco" placeholder="Buscar ator, personagem ou dublador" rotulo="Buscar no elenco" />
 
+      <!-- dublagem de mais de um estúdio: Todos · Unidub · Álamo (do que dublou mais personagens) -->
+      <div v-if="filtrosEstudio.length" class="chips-rolagem esquerda m-b-default" role="group" aria-label="Estúdio da dublagem">
+        <button class="chip" :class="{ ativo: !estudio }" type="button" :aria-pressed="!estudio" @click="estudio = ''">Todos</button>
+        <button
+          v-for="e in filtrosEstudio"
+          :key="e.nome"
+          class="chip"
+          :class="{ ativo: estudio === e.nome }"
+          type="button"
+          :aria-pressed="estudio === e.nome"
+          :title="`${e.total} ${e.total === 1 ? 'personagem' : 'personagens'}`"
+          @click="estudio = e.nome"
+        >
+          {{ e.nome }}
+        </button>
+      </div>
+
       <Abas
         v-if="ABAS_ELENCO.length > 1 && !buscandoElenco"
         v-model="abaElenco"
@@ -187,14 +224,14 @@ watchDebounced(elencoAtual, (lista) => {
         esquerda
       />
 
-      <VozesAdicionais v-if="abaElenco === 'vozes' && !buscandoElenco" :chave="midia.chave" :obra="midia" :eh-admin="ehAdmin" />
+      <VozesAdicionais v-if="abaElenco === 'vozes' && !buscandoElenco" :chave="midia.chave" :obra="midia" :eh-admin="ehAdmin" :estudio="estudio" />
       <ElencoPorDublador v-else-if="abaElenco === 'dubladores' && !buscandoElenco" :grupos="porDublador" />
       <div v-else class="elenco">
         <CartaoPessoa
           v-for="p in elencoAtual"
           :key="`${abaElenco}-${p.id || p.nome + p.personagem}`"
           :pessoa="comFotoLocal(p)"
-          :dubladores="dubladoresDe(p)"
+          :dubladores="dubladoresVistos(p)"
           :pode-editar="podeEditar"
           :pode-sugerir="podeSugerir"
           @abrir="emit('abrir-ator', $event)"
@@ -233,7 +270,7 @@ watchDebounced(elencoAtual, (lista) => {
       <!-- na busca, as vozes adicionais com o nome procurado vêm embaixo do elenco -->
       <template v-if="buscandoElenco && vozesEncontradas">
         <h3 class="rotulo-caps txt-color-muted m-t-default m-b-sx">Vozes adicionais</h3>
-        <VozesAdicionais :chave="midia.chave" :obra="midia" :eh-admin="ehAdmin" :filtro="termoElenco" />
+        <VozesAdicionais :chave="midia.chave" :obra="midia" :eh-admin="ehAdmin" :filtro="termoElenco" :estudio="estudio" />
       </template>
 
       <p v-if="buscandoElenco && !resultadosElenco.length && !vozesEncontradas" class="vazio">
