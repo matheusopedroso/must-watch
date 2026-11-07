@@ -23,21 +23,18 @@ export function cartoesPorDublador(grupos = [], idDe = () => null) {
       if (personagem && !cartao.personagens.includes(personagem)) cartao.personagens.push(personagem)
       // quem aparece na tela (a dica do cartão: "Com a voz de: Ian McShane")
       const ator = g?.ator?.nome || ''
-      if (ator && !cartao.atores.some((a) => a.nome === ator)) cartao.atores.push({ nome: ator, personagem })
+      if (ator && !cartao.atores.some((a) => a.nome === ator)) cartao.atores.push({ nome: ator })
     }
   }
   return [...porId.values()]
 }
 
 /*
- * A dica do cartão (ao passar o mouse): os atores que a pessoa dubla, cada um com o personagem.
- *   "Com a voz de: Ian McShane (Shingo)" · "Com a voz de: A (X), B (Y) e C (Z)"
+ * A dica do cartão (ao passar o mouse): os atores que a pessoa dubla.
+ *   "Com a voz de: Ian McShane" · "Com a voz de: A, B e C"
  */
 export function dicaDoCartao(cartao) {
-  const nomes = (cartao?.atores || []).map((a) => {
-    const papel = String(a.personagem || '').replace(/\s*\(voz\)\s*$/i, '').trim() // "Sally (voz)" → "Sally"
-    return papel && papel !== a.nome ? `${a.nome} (${papel})` : a.nome
-  })
+  const nomes = (cartao?.atores || []).map((a) => a.nome).filter(Boolean)
   if (!nomes.length) return ''
   const lista = nomes.length === 1 ? nomes[0] : `${nomes.slice(0, -1).join(', ')} e ${nomes.at(-1)}`
   return `Com a voz de: ${lista}`

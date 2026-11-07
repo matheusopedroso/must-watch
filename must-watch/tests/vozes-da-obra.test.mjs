@@ -37,15 +37,14 @@ test('quem faz a si mesmo (reality): "voz de" leva o nome da pessoa, não "Si me
   assert.deepEqual(cartoesPorDublador(grupos).map((c) => c.personagens), [['Rick Harrison'], ['Corey Harrison']])
 })
 
-test('a dica do cartão: os atores que a pessoa dubla, com o personagem', async () => {
+test('a dica do cartão: os atores que a pessoa dubla (só o nome, sem repetir)', async () => {
   const { dicaDoCartao } = await import('@/utils/vozesDaObra')
   const [c] = cartoesPorDublador([
     { ator: { nome: 'Ian McShane', personagem: 'Shingo' }, dubladores: [victoria] },
     { ator: { nome: 'Outro', personagem: 'Lee' }, dubladores: [victoria] },
-    { ator: { nome: 'Sem Papel', personagem: '' }, dubladores: [victoria] },
+    { ator: { nome: 'Ian McShane', personagem: 'Shingo (jovem)' }, dubladores: [victoria] },
   ], idDe)
-  assert.equal(dicaDoCartao(c), 'Com a voz de: Ian McShane (Shingo), Outro (Lee) e Sem Papel')
-  assert.equal(dicaDoCartao({ atores: [{ nome: 'Ian McShane', personagem: 'Shingo' }] }), 'Com a voz de: Ian McShane (Shingo)')
-  assert.equal(dicaDoCartao({ atores: [{ nome: 'Catherine O\'Hara', personagem: 'Sally (voz)' }] }), 'Com a voz de: Catherine O\'Hara (Sally)')
+  assert.equal(dicaDoCartao(c), 'Com a voz de: Ian McShane e Outro')
+  assert.equal(dicaDoCartao({ atores: [{ nome: 'Ian McShane' }] }), 'Com a voz de: Ian McShane')
   assert.equal(dicaDoCartao({ atores: [] }), '')
 })

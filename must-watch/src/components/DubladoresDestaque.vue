@@ -239,7 +239,7 @@ function abrir(d) {
             <AvatarVoz v-else :nome="c.dublador.nome" />
           </span>
         </button>
-        <!-- a dica é do cartão inteiro (o ator e o personagem por extenso): sem title nos textos -->
+        <!-- a dica é do cartão inteiro (os atores que a pessoa dubla): sem title nos textos -->
         <strong class="nome">{{ c.dublador.nome }}</strong>
         <span class="papel">{{ vozDe(c.personagens) }}</span>
         <span v-if="estudiosDe(c.dublador).length" class="estudio">{{ estudiosDe(c.dublador).join(' · ') }}</span>
