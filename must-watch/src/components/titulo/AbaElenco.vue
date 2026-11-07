@@ -15,6 +15,7 @@ import { usePessoasStore } from '@/stores/pessoas'
 import { useUiStore } from '@/stores/ui'
 import { normalizarBusca } from '@/composables/useListaPesquisavel'
 import Abas from '@/components/Abas.vue'
+import FiltroStatus from '@/components/FiltroStatus.vue'
 import CartaoPessoa from '@/components/CartaoPessoa.vue'
 import TagPessoa from '@/components/TagPessoa.vue'
 import { buscarNomesLatinos, nomeLatinoDe } from '@/services/nomesLatinos'
@@ -88,6 +89,11 @@ const todoSecundario = computed(() => (props.midia.elencoSecundario || []).map(c
 const estudio = ref('')
 const estudios = computed(() => estudiosDoElenco([...todoPrincipal.value, ...todoSecundario.value], dubladoresDe, dublagens.vozesDe(props.midia.chave)))
 const filtrosEstudio = computed(() => (estudios.value.length > 1 ? estudios.value : []))
+// Todos: quem tem dublador no elenco e as vozes adicionais; cada estúdio: os personagens que dublou
+const opcoesEstudio = computed(() => (!filtrosEstudio.value.length ? [] : [
+  { id: '', rotulo: 'Todos', total: coberturaElenco.value.com + dublagens.vozesDe(props.midia.chave).length },
+  ...filtrosEstudio.value.map((e) => ({ id: e.nome, rotulo: e.nome, total: e.total })),
+]))
 // outro título, ou o estúdio escolhido saiu da dublagem (o admin mudou): volta para Todos
 watch(() => props.midia.chave, () => { estudio.value = '' })
 watch(filtrosEstudio, (lista) => { if (estudio.value && !lista.some((e) => e.nome === estudio.value)) estudio.value = '' })
@@ -199,22 +205,15 @@ watchDebounced(elencoAtual, (lista) => {
       <!-- o mesmo campo de busca da temporada e das listas (BuscaLista) -->
       <BuscaLista v-model="buscaElenco" placeholder="Buscar ator, personagem ou dublador" rotulo="Buscar no elenco" />
 
-      <!-- dublagem de mais de um estúdio: Todos · Unidub · Álamo (do que dublou mais personagens) -->
-      <div v-if="filtrosEstudio.length" class="chips-rolagem esquerda m-b-default" role="group" aria-label="Estúdio da dublagem">
-        <button class="chip" :class="{ ativo: !estudio }" type="button" :aria-pressed="!estudio" @click="estudio = ''">Todos</button>
-        <button
-          v-for="e in filtrosEstudio"
-          :key="e.nome"
-          class="chip"
-          :class="{ ativo: estudio === e.nome }"
-          type="button"
-          :aria-pressed="estudio === e.nome"
-          :title="`${e.total} ${e.total === 1 ? 'personagem' : 'personagens'}`"
-          @click="estudio = e.nome"
-        >
-          {{ e.nome }}
-        </button>
-      </div>
+      <!-- dublagem de mais de um estúdio: Todos · Unidub · Álamo, com quantos personagens cada um dublou
+           (o mesmo filtro da lista e do Perfil: FiltroStatus) -->
+      <FiltroStatus
+        v-if="opcoesEstudio.length"
+        v-model="estudio"
+        class="chips-rolagem esquerda m-b-default"
+        :opcoes="opcoesEstudio"
+        rotulo="Estúdio da dublagem"
+      />
 
       <Abas
         v-if="ABAS_ELENCO.length > 1 && !buscandoElenco"
