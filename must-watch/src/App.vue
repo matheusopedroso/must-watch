@@ -98,9 +98,11 @@ onBeforeUnmount(() => {
   if (frameScroll) cancelAnimationFrame(frameScroll)
 })
 
-// fullPath + name: na primeira carga a rota inicial já é "/" antes do roteador ficar
-// pronto (sem nome) — só o nome muda, e sem ele a Início abria com o menu aparecendo
-watch(() => `${route.fullPath}|${String(route.name || '')}`, () => {
+// path + name: na primeira carga a rota inicial já é "/" antes do roteador ficar
+// pronto (sem nome) — só o nome muda, e sem ele a Início abria com o menu aparecendo.
+// Só a ?query mudou (a busca dos Dubladores gravando ?q=, uma aba): é a mesma tela, e o menu e a
+// barra de baixo ficam como estão (antes voltavam a cada pausa da digitação e a tela "piscava").
+watch(() => `${route.path}|${String(route.name || '')}`, () => {
   ultimoScroll = window.scrollY || 0
   barraBaixoOculta.value = false // tela nova: barra de baixo à vista
   navegacaoOculta.value = semMenuNoCelular()

@@ -97,6 +97,10 @@ const listaDubladores = useListaPesquisavel(lista, {
   porPagina: 48,
 })
 watch([filtro, ordem], () => listaDubladores.voltarAoInicio())
+// os retratos sobem ao abrir a tela; depois que a pessoa busca, a grade só troca (sem a animação de
+// entrada a cada tecla, que fazia a tela inteira piscar como se recarregasse)
+const animarEntrada = ref(!listaDubladores.busca.value)
+watch(listaDubladores.busca, () => { animarEntrada.value = false })
 
 // a busca por personagem: espera parar de digitar; uma resposta atrasada não troca a mais nova
 let rodada = 0
@@ -198,7 +202,7 @@ const escolher = (acao) => agir(acao, dubladorMenu.value)
       </div>
     </div>
 
-    <ul v-else-if="listaDubladores.visiveis.value.length" class="grade-colunas m-0 p-0" :style="colunas">
+    <ul v-else-if="listaDubladores.visiveis.value.length" class="grade-colunas m-0 p-0" :class="{ entrada: animarEntrada }" :style="colunas">
       <li v-for="d in listaDubladores.visiveis.value" :key="d.id" class="voz">
         <RetratoVoz
           :nome="nomeDe(d)"
@@ -246,7 +250,8 @@ const escolher = (acao) => agir(acao, dubladorMenu.value)
 
 <style scoped>
 .dubladores { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); margin: 0 auto 48px; }
-.voz { position: relative; min-width: 0; list-style: none; animation: subir 0.25s ease both; }
+.voz { position: relative; min-width: 0; list-style: none; }
+.entrada .voz { animation: subir 0.25s ease both; }
 /* o "⋮" do admin no canto da foto (o "N títulos" fica no outro canto) */
 .acoes {
   position: absolute; top: 8px; right: 8px;
