@@ -23,6 +23,10 @@ on:
         description: 'Só simular (não grava nada)'
         type: boolean
         default: false
+      diagnostico:
+        description: 'Só testar se a wiki responde daqui'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -47,6 +51,23 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: must-watch/functions/package-lock.json
+
+      - name: Diagnóstico da wiki
+        if: inputs.diagnostico
+        working-directory: .
+        run: |
+          A='dublagem/images/8/8a/Reinaldo_Sim%C3%B5es_%28Dublador%29.jpg/revision/latest/scale-to-width-down/512?cb=20220906014949&path-prefix=pt-br'
+          UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36'
+          t() { echo "$1: $(curl -sS -o /dev/null -w '%{http_code}' "${@:2}")"; }
+          t 'static, sem nada' "https://static.wikia.nocookie.net/$A"
+          t 'static, navegador' -A "$UA" -H 'Accept: image/webp,image/*' "https://static.wikia.nocookie.net/$A"
+          t 'static, navegador + referer' -A "$UA" -e 'https://dublagem.fandom.com/' -H 'Accept: image/webp,image/*' -H 'Sec-Fetch-Dest: image' -H 'Sec-Fetch-Mode: no-cors' -H 'Sec-Fetch-Site: cross-site' "https://static.wikia.nocookie.net/$A"
+          t 'vignette' -A "$UA" "https://vignette.wikia.nocookie.net/$A"
+          t 'pagina fandom' -A "$UA" "https://dublagem.fandom.com/pt-br/wiki/Reinaldo_Sim%C3%B5es"
+          t 'api fandom' -A "$UA" "https://dublagem.fandom.com/pt-br/api.php?action=query&titles=Arquivo:Reinaldo_Sim%C3%B5es_(Dublador).jpg&prop=imageinfo&iiprop=url&format=json"
+          t 'filepath' -L -A "$UA" "https://dublagem.fandom.com/pt-br/wiki/Special:FilePath/Reinaldo_Sim%C3%B5es_(Dublador).jpg"
+          curl -sS -A "$UA" "https://static.wikia.nocookie.net/$A" -D - -o /dev/null | head -20
+          exit 1
 
       - name: Instalar dependências
         run: |
