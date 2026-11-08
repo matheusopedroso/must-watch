@@ -167,7 +167,8 @@ async function emLotes(itens, n, fazer) {
 async function principal() {
   const tudo = process.argv.includes('--tudo')
   const simular = process.argv.includes('--simular')
-  const doFunctions = (m) => require(path.join(__dirname, '..', 'functions', 'node_modules', m))
+  // o firebase-admin vem das dependências das functions (o app não tem)
+  const doFunctions = require('node:module').createRequire(path.join(__dirname, '..', 'functions', 'package.json'))
   const { initializeApp, applicationDefault } = doFunctions('firebase-admin/app')
   const { getFirestore, FieldPath } = doFunctions('firebase-admin/firestore')
   const { getStorage } = doFunctions('firebase-admin/storage')
