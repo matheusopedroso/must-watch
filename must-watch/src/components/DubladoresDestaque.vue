@@ -218,6 +218,12 @@ async function salvarFicha() {
 }
 
 const fotoDe = (d) => pessoas.fotoFinal(idDaPessoa(d), d.foto)
+/* 'foto' (tem e vale), 'sem-foto' (certo que não tem, ou quebrou: as iniciais), 'esperando' (o cadastro do app ainda não chegou) */
+function estadoFoto(d) {
+  const foto = fotoDe(d)
+  if (foto) return fotoOk(foto) ? 'foto' : 'sem-foto'
+  return pessoas.resolvido(idDaPessoa(d)) ? 'sem-foto' : 'esperando'
+}
 // com as versões: quem está na 2ª e na 3ª dublagem conta os dois estúdios
 const estudiosDe = (d) => nomesDosEstudios(d, props.ficha?.versoes || [])
 watch(visiveis, (lista) => {
@@ -260,10 +266,10 @@ function abrir(d) {
     <TrilhoComSetas largura="168px" largura-movel="124px" espaco="16px" espaco-movel="8px" rotulo="Dubladores desta obra">
       <div v-for="c in visiveis" :key="c.id" class="voz" :title="dicaDoCartao(c) || null">
         <button class="foto" type="button" :aria-label="`${c.dublador.nome}, ${vozDe(c.personagens)}`" @click="abrir(c.dublador)">
-          <!-- as iniciais ficam sempre embaixo e a foto entra por cima quando chega: o quadro nunca
-               fica vazio (antes piscava escuro, como imagem quebrada, até a foto carregar) -->
-          <span class="recorte">
-            <AvatarVoz :nome="c.dublador.nome" />
+          <!-- enquanto a foto (ou o cadastro do app, que diz se há foto) carrega: o brilho de
+               carregando; as iniciais só quando é certo que não há foto. A foto entra por cima -->
+          <span class="recorte com-esqueleto" :class="{ esqueleto: estadoFoto(c.dublador) === 'esperando' }">
+            <AvatarVoz v-if="estadoFoto(c.dublador) === 'sem-foto'" :nome="c.dublador.nome" />
             <img v-surgir class="sobre-iniciais" referrerpolicy="no-referrer" v-if="fotoOk(fotoDe(c.dublador))" :src="imagem(fotoDe(c.dublador), 'c')" alt="" loading="lazy" @error="aoFalharFoto($event, fotoDe(c.dublador))" />
           </span>
         </button>

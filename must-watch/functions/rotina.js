@@ -7,6 +7,8 @@
  *      estudiosVersoes.js): acerta as dublagens antigas e as fichas editadas depois
  *  1c. o nome brasileiro do personagem (da ficha: "Ash Ketchum" para o "Satoshi" do TMDB) no índice
  *      do dublador: página da pessoa e busca por personagem (personagensDublados.js)
+ *  1d. a foto dos dubladores só do app (complemento pessoas/{mw-…}) nas obras e no índice deles: a
+ *      página abre com a foto, sem passar pelas iniciais (fotosNasDublagens.js)
  *   2. resumo de todos os estúdios (estudiosObras/{slug} + partes)
  *   3. índice da Busca (indices/dubladoresBusca) e cobertura (indices/cobertura)
  *   4. tamanhos dos documentos + resultado da limpeza (indices/saude)
@@ -39,6 +41,7 @@ const { planoDeCompactacao, comCompactacao, gravarCompactacao } = require('./com
 const { montarIndiceEstudios } = require('./gerado/dublagem.cjs')
 const { correcoesDeEstudios, resumoDasVersoes, listaDePendentes, gravarPendentes, comCorrecoes, gravarCorrecoes } = require('./estudiosVersoes')
 const { correcoesDePersonagens, comPersonagens, gravarPersonagens: gravarPersonagensNoIndice } = require('./personagensDublados')
+const { lerFotosLocais, correcoesDeFotos, gravarFotos } = require('./fotosNasDublagens')
 
 // trava de segurança: muitas sobras de uma vez indica erro de comparação, não sujeira de verdade
 const limiteDeLimpeza = (totalIndice) => Math.max(500, Math.round(totalIndice * 0.01))
@@ -101,6 +104,17 @@ async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
     if (gravar) personagensBr.falhas = (await gravarPersonagensNoIndice(db, nomes)).falhas
     docsDubladores = comPersonagens(docsDubladores, nomes) // a busca por personagem (10) já sai com eles
   }
+  // 1d. a foto dos dubladores só do app nas obras e no índice (só grava o que mudou)
+  const fotosLocais = { obras: 0, indices: 0, falhas: 0, leituras: 0 }
+  try {
+    const { fotos, leituras } = await lerFotosLocais(db)
+    fotosLocais.leituras = leituras
+    const trocas = correcoesDeFotos(dublagens.docs, docsDubladores, fotos)
+    Object.assign(fotosLocais, { obras: trocas.obras.length, indices: trocas.indices.length })
+    if (gravar && (trocas.obras.length || trocas.indices.length)) fotosLocais.falhas = (await gravarFotos(db, trocas)).falhas
+  } catch (erro) {
+    fotosLocais.erro = erro?.message || String(erro) // não segura o resto da rotina
+  }
   // a fila do "Completar versões pela wiki" (Admin → Dublagens): obras com voz sem versão marcada
   const pendentes = listaDePendentes(dublagens.docs, docsDubladores)
   versoes.fila = pendentes.obras.length
@@ -159,7 +173,7 @@ async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
   const vozOficial = gravar
     ? await gravarVozOficial(db, docsDubladores)
     : (({ mudancas, comVozOficial, atores }) => ({ dubladores: comVozOficial, atores, gravados: mudancas.length }))(mudancasDaVozOficial(docsDubladores))
-  return { listaEstudios, compactacao, estudios, limpeza, versoes, cobertura, busca, saude, destaques, vozes, creditosFicha, vinculosWiki, revisao, personagens, personagensBr, redublagens, vozOficial, orfaos, revisar, leituras: dubladores.size + dublagens.size + docsEstudios.length + reparo.leituras }
+  return { listaEstudios, compactacao, estudios, limpeza, versoes, cobertura, busca, saude, destaques, vozes, creditosFicha, vinculosWiki, revisao, personagens, personagensBr, fotosLocais, redublagens, vozOficial, orfaos, revisar, leituras: dubladores.size + dublagens.size + docsEstudios.length + reparo.leituras + fotosLocais.leituras }
 }
 
 module.exports = { executarRotina, limiteDeLimpeza }

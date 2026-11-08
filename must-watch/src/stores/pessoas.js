@@ -38,6 +38,8 @@ export const usePessoasStore = defineStore('pessoas', () => {
 
   const chave = (id) => (id === null || id === undefined ? '' : String(id))
   const complementoDe = (id) => complementos.value[chave(id)] || null
+  // o complemento já foi lido (com ou sem dados)? Antes disso "sem foto" ainda não é certeza
+  const resolvido = (id) => !chave(id) || chave(id) in complementos.value
   const fotoDe = (id) => complementoDe(id)?.foto || null
   // prevalece? o dado local ganha do TMDB quando o campo está em "sobrepor"
   const prevalece = (id, campo) => Boolean(complementoDe(id)?.sobrepor?.includes(campo))
@@ -334,7 +336,7 @@ export const usePessoasStore = defineStore('pessoas', () => {
     return gravadas
   }
 
-  return { pedirComplemento,
+  return { resolvido, pedirComplemento,
     complementos, complementoDe, fotoDe, fotoFinal, prevalece, carregar, carregarVarios, salvar, salvarAmostras, completarPelaWiki, salvarPerfilDublagem, salvarBiografia,
     desativadas, estaDesativada, carregarDesativadas, definirDesativada,
   }
