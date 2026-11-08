@@ -73,3 +73,11 @@ test('mapa e ordem vazios não geram lixo', () => {
   assert.deepEqual(paraLista(), [])
   assert.deepEqual(paraMapa([]), {})
 })
+
+test('pessoa só do app (mw-…): o "sem complemento" não fica no aparelho — a foto copiada depois aparece', async () => {
+  const { paraLista, paraMapa } = await import('@/utils/complementosPessoas')
+  const lista = paraLista({ 'mw-izabel-lira': null, 123: null, 'mw-rodrigo': { foto: 'x' } }, ['mw-izabel-lira', '123', 'mw-rodrigo'])
+  assert.deepEqual(lista, [['123', null], ['mw-rodrigo', { foto: 'x' }]])
+  // um null antigo de pessoa local, já guardado, é descartado ao ler (ela é lida de novo)
+  assert.deepEqual(paraMapa([['mw-izabel-lira', null], ['123', null]]), { 123: null })
+})

@@ -41,8 +41,22 @@ export const usePessoasStore = defineStore('pessoas', () => {
   const fotoDe = (id) => complementoDe(id)?.foto || null
   // prevalece? o dado local ganha do TMDB quando o campo está em "sobrepor"
   const prevalece = (id, campo) => Boolean(complementoDe(id)?.sobrepor?.includes(campo))
-  // foto a exibir: a local se estiver marcada como "Meu", senão a do TMDB, senão a local (utils/fotoPessoa.js)
-  const fotoFinal = (id, fotoTmdb) => fotoExibidaDaPessoa(complementoDe(id), fotoTmdb)
+  // foto a exibir: a local se estiver marcada como "Meu", senão a do TMDB, senão a local (utils/fotoPessoa.js);
+  // sem nenhuma, a do índice de dubladores que já está no aparelho (a tela Dubladores guarda o dia;
+  // nenhuma leitura): o cartão não fica com as iniciais enquanto o complemento não chega
+  const fotoFinal = (id, fotoTmdb) => fotoExibidaDaPessoa(complementoDe(id), fotoTmdb) || fotoDoIndice(id)
+  let indicePorId = null
+  function fotoDoIndice(id) {
+    const k = chave(id)
+    if (!k.startsWith('mw-')) return null
+    if (!indicePorId) {
+      // a cópia que a tela Dubladores guarda no aparelho (stores/dubladores.js), lida uma vez
+      let itens = []
+      try { itens = JSON.parse(localStorage.getItem('mustwatch:dubladores-cache') || '[]') } catch { itens = [] }
+      indicePorId = new Map((Array.isArray(itens) ? itens : []).filter((x) => x?.id && x.foto).map((x) => [String(x.id), x.foto]))
+    }
+    return indicePorId.get(k) || null
+  }
 
   async function carregar(id) {
     const k = chave(id)

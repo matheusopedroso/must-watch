@@ -156,9 +156,18 @@ const vitrineNoHtml = (raiz?.contains('na-vitrine') || raiz?.contains('com-ssr')
 // quem está no beta vê o menu: o código dele (App.vue → TabBar, à parte) começa a baixar já
 if (document.documentElement.classList.contains('com-acesso')) carregarMenu()
 // o CSS do app não trava mais a pintura (vite.config.js → estiloSemBloquear): monta depois dele
+/*
+ * Antes de montar, #app perde as marcas do HTML do servidor: o index.html esconde os filhos de
+ * #app.com-ssr para quem está no beta (a cortina fica por cima) — e o app, montado dentro dele,
+ * herdava a regra: a página aberta direto pelo link (título, pessoa, coleção) ficava em branco.
+ */
+const montar = () => {
+  raiz?.remove('com-ssr', 'na-vitrine')
+  app.mount('#app')
+}
 estilosDoApp().then(() => {
-  if (vitrineNoHtml) requestAnimationFrame(() => requestAnimationFrame(() => app.mount('#app')))
-  else app.mount('#app')
+  if (vitrineNoHtml) requestAnimationFrame(() => requestAnimationFrame(montar))
+  else montar()
 })
 
 // quem está no beta e abriu na "/": o código da Início sai já, junto com a montagem (ele não vem

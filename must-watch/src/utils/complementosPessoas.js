@@ -15,8 +15,18 @@
  * 2. "Sem complemento" (null) também é guardado. É a resposta mais comum — a maior parte do
  *    elenco do TMDB não tem nada local — e é justamente a que não pode ser perguntada de novo.
  *
+ * 3. EXCEÇÃO ao item 2: pessoa só do app (id "mw-…", os dubladores sem TMDB). O complemento é a
+ *    ÚNICA foto dela; um "null" guardado de manhã (antes de o admin copiar a foto da wiki) deixava
+ *    as iniciais no lugar da foto pelo resto do dia, em todas as telas ("a foto local não carrega
+ *    sempre"). Para elas o "sem complemento" fica só na memória da sessão — e um null antigo que já
+ *    esteja no aparelho é descartado ao ler.
+ *
  * Testes em tests/complementos-pessoas.test.mjs.
  */
+
+/* pessoa só do app: o "null" dela não vai para o aparelho */
+const ehLocal = (id) => String(id).startsWith('mw-')
+const guardavel = (id, valor) => !(valor == null && ehLocal(id))
 
 /* quantas pessoas ficam guardadas: cobre vários títulos sem encher o aparelho */
 export const MAX_GUARDADOS = 400
@@ -28,7 +38,7 @@ export function paraLista(complementos = {}, ordem = [], maximo = MAX_GUARDADOS)
   // de trás para a frente: o fim da ordem é o que foi usado por último
   for (let i = ordem.length - 1; i >= 0 && recentes.length < maximo; i -= 1) {
     const id = String(ordem[i])
-    if (!id || vistos.has(id) || !(id in complementos)) continue
+    if (!id || vistos.has(id) || !(id in complementos) || !guardavel(id, complementos[id])) continue
     vistos.add(id)
     recentes.push([id, complementos[id] ?? null])
   }
@@ -42,7 +52,7 @@ export function paraMapa(lista) {
   for (const par of lista) {
     if (!Array.isArray(par) || par.length !== 2) continue
     const id = String(par[0] ?? '')
-    if (!id) continue
+    if (!id || !guardavel(id, par[1])) continue
     mapa[id] = par[1] ?? null
   }
   return mapa
