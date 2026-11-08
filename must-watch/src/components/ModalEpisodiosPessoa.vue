@@ -7,6 +7,7 @@
 import { dataCurta as formatarData } from '@/utils/midia'
 import { computed, ref, watch, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
+import Abas from '@/components/Abas.vue'
 import { temporadasDaPessoaNaSerie, episodiosDaPessoaNaTemporada } from '@/services/tmdb/series'
 
 const props = defineProps({
@@ -23,6 +24,12 @@ const abas = ref([]) // [{ temporada, total, papeis }]
 const carregandoAbas = ref(false)
 const erroAbas = ref(false)
 const temporadaAtiva = ref(null)
+// para o Abas.vue (ids em texto): "T1 61", "Especiais 3"
+const abasTemporada = computed(() => abas.value.map((a) => ({ id: String(a.temporada), rotulo: rotuloAba(a.temporada), total: contagemAba(a) })))
+const abaAtiva = computed({
+  get: () => (temporadaAtiva.value === null ? '' : String(temporadaAtiva.value)),
+  set: (id) => { temporadaAtiva.value = Number(id) },
+})
 // por temporada: { estado: 'carregando' | 'pronto' | 'erro', episodios: [] }
 const porTemporada = ref({})
 let token = 0
@@ -137,21 +144,9 @@ function abrirEpisodio(ep) {
           <div v-else-if="erroAbas" class="modal-episodios-vazio">Não foi possível carregar esta participação.</div>
           <div v-else-if="!abas.length" class="modal-episodios-vazio">Nenhum episódio encontrado para essa pessoa.</div>
           <template v-else>
-            <div class="modal-temporadas" role="tablist" aria-label="Temporadas">
-              <button
-                v-for="aba in abas"
-                :key="aba.temporada"
-                class="modal-temporada-btn"
-                :class="{ ativa: temporadaAtiva === aba.temporada }"
-                type="button"
-                role="tab"
-                :aria-selected="temporadaAtiva === aba.temporada"
-                @click="temporadaAtiva = aba.temporada"
-              >
-                {{ rotuloAba(aba.temporada) }}
-                <span>{{ contagemAba(aba) }}</span>
-              </button>
-            </div>
+            <!-- as abas do app (Abas.vue): muitas temporadas rolam de lado com setas e esmaecimento,
+                 e a aberta vem para a vista — antes a fileira era cortada na borda do modal -->
+            <Abas v-model="abaAtiva" :abas="abasTemporada" esquerda rotulo="Temporadas" class="m-b-default" />
 
             <div v-if="atual.estado === 'carregando'" class="modal-episodios-lista">
               <div v-for="n in 3" :key="n" class="esqueleto modal-episodio-esqueleto radius-sx" aria-hidden="true" />
@@ -244,54 +239,6 @@ padding: 24px 24px 16px;
 .modal-fechar { flex: 0 0 auto; }
 .modal-fechar span { font-size: 1.5rem; line-height: 1; }
 .modal-episodios-corpo { min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 16px 24px 24px; }
-.modal-temporadas {
-  display: flex;
-gap: 8px;
-  overflow-x: auto;
-padding: 0 0 8px;
-margin-bottom: 8px;
-  scrollbar-width: none;
-}
-.modal-temporadas::-webkit-scrollbar { display: none; }
-.modal-temporada-btn {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-gap: 8px;
-  border: 1px solid rgba(var(--cream-rgb), 0.1);
-  border-radius: var(--raio-pilula);
-padding: 8px 16px;
-  background: rgba(var(--cream-rgb), 0.03);
-  color: var(--muted);
-  font: inherit;
-font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: .05em;
-  cursor: pointer;
-  transition: .18s ease;
-}
-.modal-temporada-btn span {
-  min-width: 18px;
-padding: 4px 8px;
-  border-radius: var(--raio-pilula);
-  background: rgba(var(--cream-rgb), 0.07);
-  color: var(--text);
-font-size: 0.75rem;
-  letter-spacing: 0;
-}
-.modal-temporada-btn:hover {
-  border-color: rgba(var(--gold-rgb),0.35);
-  color: var(--text);
-}
-.modal-temporada-btn.ativa {
-  border-color: rgba(var(--selecao-rgb),0.55);
-  background: rgba(var(--selecao-rgb),0.14);
-  color: var(--selecao);
-}
-.modal-temporada-btn.ativa span {
-  background: rgba(var(--selecao-rgb),0.18);
-  color: var(--selecao);
-}
 .modal-episodios-lista { display: grid; gap: 8px; }
 .modal-episodio-item { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 16px 16px; border: 1px solid rgba(var(--cream-rgb), 0.07); border-radius: var(--raio-sx); background: rgba(var(--cream-rgb), 0.03); }
 .modal-episodio-numero { color: var(--gold); font-size: 0.75rem; font-weight: 800; letter-spacing: .08em; }
