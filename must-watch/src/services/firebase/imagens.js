@@ -29,21 +29,27 @@ export const enviarLogoEstudioFirebase = (estudioId, arquivo) =>
   (estudioId ? enviarImagemFirebase(`estudios/${encodeURIComponent(String(estudioId))}.webp`, arquivo) : Promise.resolve(null))
 
 /*
- * Baixa uma imagem da Dublagem Wiki pelo navegador (utils/fotoDaWiki.js): a versão reduzida
- * primeiro; se ela falhar, o arquivo original. Não passa pela ponte /img/wiki: o Cloudflare da
- * wiki recusa (403) pedidos vindos do Google Cloud. → Blob, ou erro com o motivo.
+ * Baixa uma imagem da Dublagem Wiki (utils/fotoDaWiki.js) pela nossa ponte /img/wiki
+ * (functions/imagemProxy.js): o CDN da wiki recusa (403) o pedido do navegador que não vem da
+ * própria wiki, e o navegador não deixa mandar o Referer dela; a ponte manda. A versão reduzida
+ * primeiro; se ela falhar, o arquivo original. → Blob, ou erro com o motivo.
  */
+const pelaPonte = (url) => {
+  if (!url) return null
+  const u = new URL(url)
+  return `/img/wiki${u.pathname}${u.search}`
+}
 async function baixarDaWiki(url) {
   if (typeof window === 'undefined') throw new Error('só no navegador')
   let motivo = 'endereço inválido'
-  for (const endereco of [urlWikiReduzida(url), url]) {
+  for (const endereco of [pelaPonte(urlWikiReduzida(url)), pelaPonte(url)]) {
     if (!endereco) continue
     try {
       const resposta = await fetch(endereco, { referrerPolicy: 'no-referrer' })
       if (resposta.ok) return resposta.blob()
       motivo = `a wiki respondeu ${resposta.status}`
     } catch (erro) {
-      motivo = erro?.message || 'a wiki não deixou o navegador ler a imagem (CORS)'
+      motivo = erro?.message || 'a ponte de imagens não respondeu'
     }
   }
   throw new Error(`a imagem da wiki não veio (${motivo})`)

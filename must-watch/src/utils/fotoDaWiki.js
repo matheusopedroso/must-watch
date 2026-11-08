@@ -1,9 +1,9 @@
 /*
  * Fotos da Dublagem Wiki que passam a ser nossas: ao salvar o complemento de uma pessoa, a foto da
- * wiki é baixada pelo navegador do admin, reduzida para WebP (utils/reduzirImagem.js) e guardada no Storage
+ * wiki é baixada pela ponte /img/wiki, reduzida no navegador do admin para WebP (utils/reduzirImagem.js) e guardada no Storage
  * (services/firebase/imagens.js → copiarFotoDaWikiFirebase). Assim ela não some se a wiki apagar o
  * arquivo ou sair do ar. O crédito continua: origens.foto = 'wiki' (utils/origemFoto.js).
- * Não passa pela ponte /img/wiki: o Cloudflare da wiki recusa (403) pedidos vindos do Google Cloud.
+ * Passa pela ponte /img/wiki (functions/imagemProxy.js), que pede com o Referer da wiki: sem ele o CDN dela recusa (403).
  * Só regra. Testes em tests/foto-da-wiki.test.mjs.
  */
 const HOST_WIKI = 'static.wikia.nocookie.net'

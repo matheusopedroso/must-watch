@@ -31,6 +31,9 @@ const TMDB_IMAGENS = 'https://image.tmdb.org'
 // a wiki (Fandom) recusa o pedido com o User-Agent padrão do Node ("node"), como o Trakt:
 // sem ele, toda foto da wiki voltava 502 (e a cópia para o Storage, utils/fotoDaWiki.js, falhava)
 const USER_AGENT = 'MustWatch/1.0 (+https://mustwatch.com.br; contato@mustwatch.com.br)'
+// e o CDN da wiki recusa (403) quem não vem da própria wiki (proteção contra hotlink): o pedido leva
+// o Referer dela. Testado: sem ele, 403; com ele, 200 (scripts/copiarFotosWiki.cjs faz o mesmo).
+const REFERER_WIKI = 'https://dublagem.fandom.com/'
 
 /* /t/p/w1280/abc123.jpg — tamanho conhecido, nome sem barra, extensão de imagem */
 const CAMINHO_VALIDO = /^\/t\/p\/(original|[wh]\d{2,4})\/[A-Za-z0-9._-]{8,64}\.(jpg|jpeg|png|webp|svg)$/i
@@ -115,7 +118,11 @@ function registrar(exports, { REGION_OPTIONS }) {
         tipo = TIPOS_DE_IMAGEM[origem.objeto.split('.').pop().toLowerCase()] || 'image/jpeg'
       } else {
         const r = await fetch(origem.tipo === 'tmdb' ? `${TMDB_IMAGENS}${origem.caminho}` : origem.url, {
-          headers: { 'user-agent': USER_AGENT, accept: 'image/avif,image/webp,image/*;q=0.8' },
+          headers: {
+            'user-agent': USER_AGENT,
+            accept: 'image/avif,image/webp,image/*;q=0.8',
+            ...(origem.tipo === 'wiki' ? { referer: REFERER_WIKI } : {}),
+          },
         })
         if (!r.ok) {
           // o motivo vai para o log da função (ex.: 403 do CDN da wiki); 404 é só a imagem que não existe
