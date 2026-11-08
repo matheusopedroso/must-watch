@@ -19,7 +19,7 @@ import { useListasStore } from '@/stores/listas'
 import { useConfigStore } from '@/stores/config'
 import { semOcultos } from '@/utils/naoMostrar'
 import {
-  RESPOSTAS_PADRAO, cabeNaIdade, combina, combinaQueroVer, idadeMaxima, limpar, parametrosIndicacoes, respostasValidas,
+  RESPOSTAS_PADRAO, cabeNaIdade, combina, combinaQueroVer, consultasIndicacoes, idadeMaxima, limpar, respostasValidas,
   sementes, tiposDasRespostas,
 } from '@/utils/oQueVer'
 
@@ -56,8 +56,13 @@ export function useOQueVer() {
     const tipos = tiposDasRespostas(r)
     const paginas = tipos.length === 1 ? [1, 2] : [1]
     const porTipo = await Promise.all(tipos.map(async (tipo) => {
-      const resp = await Promise.all(paginas.map((page) => descobrir(tipo, { ...parametrosIndicacoes(r, tipo), page }).catch(() => ({ midias: [] }))))
-      const lista = resp.flatMap((x) => x.midias)
+      // uma consulta por filtro (série com gênero e palavra-chave: duas), intercaladas sem repetir
+      const consultas = consultasIndicacoes(r, tipo)
+      const porConsulta = await Promise.all(consultas.map(async (c) => {
+        const resp = await Promise.all(paginas.map((page) => descobrir(tipo, { ...c, page }).catch(() => ({ midias: [] }))))
+        return resp.flatMap((x) => x.midias)
+      }))
+      const lista = porConsulta.length > 1 ? intercalar(porConsulta[0], porConsulta[1]) : porConsulta[0]
       // filme: a idade já veio filtrada pelo TMDB (certification.lte); série: confere aqui
       return tipo === 'serie' ? naIdade(lista, idadeMaxima(r)) : lista
     }))

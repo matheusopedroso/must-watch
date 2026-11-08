@@ -32,7 +32,9 @@ test('combina: tipo, época e gênero (para as recomendações)', () => {
   assert.ok(!combina(filme, r({ tipo: 'serie' })))
   assert.ok(!combina(filme, r({ epoca: '2010' })))
   assert.ok(!combina(filme, r({ generos: [35] })))
-  assert.ok(combina({ chave: 'serie:2', tipo: 'serie', ano: '2015', generoIds: [10765] }, r({ generos: [27] }))) // terror → Sci-Fi & Fantasy
+  // terror na série é palavra-chave: "Sci-Fi & Fantasy" (Pokémon) não passa mais por terror
+  assert.ok(!combina({ chave: 'serie:2', tipo: 'serie', ano: '1997', generoIds: [16, 10759, 10765] }, r({ generos: [27] })))
+  assert.ok(combina({ chave: 'serie:2', tipo: 'serie', ano: '1997', generoIds: [35] }, r({ generos: [27, 35] })))
   assert.ok(combinaQueroVer({ chave: 'filme:3', tipo: 'filme', ano: '2012', genero: 'Comédia' }, r({ generos: [35], epoca: '2010' })))
   assert.ok(!combinaQueroVer({ chave: 'filme:3', tipo: 'filme', ano: '2012', genero: 'Drama' }, r({ generos: [35] })))
 })
@@ -68,4 +70,28 @@ test('limpar: sem vistos, sem repetir entre seções, só com pôster', () => {
   const a = limpar([{ chave: 'x', poster: 'p' }, { chave: 'v', poster: 'p' }, { chave: 'y' }], { vistos: new Set(['v']), ja })
   assert.deepEqual(a.map((m) => m.chave), ['x'])
   assert.deepEqual(limpar([{ chave: 'x', poster: 'p' }, { chave: 'z', poster: 'p' }], { ja }).map((m) => m.chave), ['z'])
+})
+
+test('série: Terror, Suspense, Romance e Música viram palavra-chave (Terror não traz mais Pokémon)', async () => {
+  const { filtrosDeGenero } = await import('@/utils/generos')
+  const { consultasIndicacoes } = await import('@/utils/oQueVer')
+  assert.deepEqual(filtrosDeGenero('filme', [27, 35]), [{ with_genres: '27|35' }])
+  assert.deepEqual(filtrosDeGenero('serie', [27]), [{ with_keywords: '315058' }])
+  assert.deepEqual(filtrosDeGenero('serie', [27, 35]), [{ with_genres: '35' }, { with_keywords: '315058' }])
+  assert.deepEqual(filtrosDeGenero('serie', []), [])
+  const c = consultasIndicacoes(r({ tipo: 'serie', generos: [27], epoca: '1990' }), 'serie')
+  assert.equal(c.length, 1)
+  assert.equal(c[0].with_keywords, '315058')
+  assert.equal(c[0].with_genres, undefined)
+  assert.equal(c[0]['first_air_date.gte'], '1990-01-01')
+  assert.equal(consultasIndicacoes(r({ tipo: 'serie', generos: [27, 35] }), 'serie').length, 2)
+})
+
+test('a semente combina com as respostas: "Terror · Anos 90" não usa um título de 2019', () => {
+  const h = [
+    { chave: 'serie:1', tipo: 'serie', id: 1, ano: '2019', genero: 'Fantasia' },
+    { chave: 'serie:2', tipo: 'serie', id: 2, ano: '1995', genero: 'Terror' },
+  ]
+  assert.equal(sementes(h, r({ tipo: 'serie', generos: [27], epoca: '1990' })).porque.chave, 'serie:2')
+  assert.deepEqual(sementes(h, r({ tipo: 'serie', generos: [10402], epoca: '1990' })), { porque: null, parecido: null })
 })

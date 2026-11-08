@@ -2,7 +2,7 @@
   Sessão do dia: sorteia 4 títulos do gênero do dia, respeitando os filtros (a Início em banner, 8).
   Agora a sessão pode trabalhar com filmes, séries ou os dois juntos.
 */
-import { generoPara } from '@/utils/generos'
+import { filtrosDeGenero } from '@/utils/generos'
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
@@ -172,13 +172,13 @@ export const useSessaoStore = defineStore('sessao', () => {
     const f = config.filtros
     const e = modo.value === 'home' && inicioEmBanner.value ? extrasPadrao() : filtrosExtras.value
 
-    // Gêneros marcados no filtro substituem o gênero do dia (qualquer um deles serve)
-    const generosBase = e.generos.length
-      ? [...new Set(e.generos.map((g) => generoPara(tipo, g)).filter(Boolean))].join('|')
-      : generoPara(tipo, generoId)
+    // Gêneros marcados no filtro substituem o gênero do dia (qualquer um deles serve). Na série,
+    // Terror/Suspense/Romance/Música são palavra-chave (utils/generos.js → filtrosDeGenero); com
+    // gênero e palavra-chave misturados, vale o gênero (o TMDB juntaria os dois com E)
+    const [filtroGenero] = filtrosDeGenero(tipo, e.generos.length ? e.generos : [generoId])
 
     const p = {
-      with_genres: generosBase,
+      ...(filtroGenero || {}),
       sort_by: 'vote_average.desc',
       'vote_average.gte': NOTA_MINIMA,
       'vote_count.gte': VOTOS_MINIMOS,
@@ -238,7 +238,7 @@ export const useSessaoStore = defineStore('sessao', () => {
     }
 
     // momento (Início): soma aos outros filtros; nos limites vale o mais restritivo
-    const mom = parametrosDoMomento(momento.value, tipo, { temGeneros: e.generos.length > 0 || Boolean(p.with_genres) })
+    const mom = parametrosDoMomento(momento.value, tipo, { temGeneros: e.generos.length > 0 || Boolean(p.with_genres || p.with_keywords) })
     if (mom['with_runtime.lte']) teto('with_runtime.lte', mom['with_runtime.lte'])
     if (mom['with_runtime.gte']) piso('with_runtime.gte', mom['with_runtime.gte'])
     if (mom['vote_average.gte']) piso('vote_average.gte', mom['vote_average.gte'])

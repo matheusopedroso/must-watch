@@ -9,7 +9,7 @@
  * Aqui só as REGRAS (respostas, filtros, sementes, o que serve); quem consulta é
  * composables/useOQueVer.js. Testes em tests/o-que-ver.test.mjs.
  */
-import { CATALOGO_GENEROS, generoPara } from '@/utils/generos'
+import { CATALOGO_GENEROS, filtrosDeGenero, generoPara } from '@/utils/generos'
 
 const ANO = new Date().getFullYear()
 
@@ -96,16 +96,28 @@ export function resumoDasRespostas(r) {
  * filtra — quem confere é o useOQueVer (titulosNaIdade), como nas outras seções.
  */
 export function parametrosIndicacoes(r, tipo) {
+  return consultasIndicacoes(r, tipo)[0]
+}
+
+/*
+ * As consultas do discover para as Indicações: uma só, ou duas na série quando os gêneros marcados
+ * misturam gênero e palavra-chave (Terror + Comédia: utils/generos.js → filtrosDeGenero).
+ */
+export function consultasIndicacoes(r, tipo) {
+  const base = parametrosBase(r, tipo)
+  const filtros = filtrosDeGenero(tipo, r.generos)
+  return filtros.length ? filtros.map((f) => ({ ...base, ...f })) : [base]
+}
+
+function parametrosBase(r, tipo) {
   const serie = tipo === 'serie'
   const campo = serie ? 'first_air_date' : 'primary_release_date'
-  const generos = [...new Set(r.generos.map((g) => generoPara(tipo, g)).filter(Boolean))]
   const { de, ate } = faixaDeAnos(r)
   const max = idadeMaxima(r)
   return {
     sort_by: 'popularity.desc',
     'vote_average.gte': 6.5,
     'vote_count.gte': serie ? 100 : 300,
-    ...(generos.length && { with_genres: generos.join('|') }),
     ...(de && { [`${campo}.gte`]: `${de}-01-01` }),
     ...(ate && { [`${campo}.lte`]: `${ate}-12-31` }),
     ...(!serie && max !== null && { certification_country: 'BR', 'certification.lte': max === 0 ? 'L' : String(max) }),
@@ -128,11 +140,14 @@ export function combina(midia, r) {
   if (de && ano < de) return false
   if (ate && ano > ate) return false
   if (r.generos.length) {
+    // na série, Terror/Suspense/Romance/Música são palavra-chave (não vêm no título): sem um gênero
+    // de verdade marcado junto, a recomendação não tem como provar que é do gênero — fica de fora
     const aceitos = new Set(r.generos.map((g) => generoPara(midia.tipo, g)).filter(Boolean))
     if (!(midia.generoIds || []).some((g) => aceitos.has(Number(g)))) return false
   }
   return true
 }
+
 
 /* do Quero ver (só ano e o primeiro gênero, em texto): tipo, época e gênero pelo nome */
 export function combinaQueroVer(item, r) {
@@ -172,8 +187,9 @@ export function cabeNaIdade(codigo, max) {
  *   parecido: o de maior nota (4 ou 5), que não seja o de cima; sem nota alta, o segundo mais recente
  */
 export function sementes(historico = [], r) {
-  const tipos = tiposDasRespostas(r)
-  const candidatos = historico.filter((i) => i?.chave && tipos.includes(i.tipo) && i.id && (i.notaUsuario == null || i.notaUsuario >= 3))
+  // a semente também precisa combinar com as respostas (tipo, época e gênero): "Terror · Anos 90"
+  // não vira "Parecidos com O Cristal Encantado (2019)"
+  const candidatos = historico.filter((i) => i?.id && combinaQueroVer(i, r) && (i.notaUsuario == null || i.notaUsuario >= 3))
   const porque = candidatos[0] || null
   const resto = candidatos.filter((i) => i.chave !== porque?.chave)
   const melhor = [...resto].filter((i) => i.notaUsuario >= 4).sort((a, b) => b.notaUsuario - a.notaUsuario)[0]

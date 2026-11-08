@@ -6,6 +6,7 @@
  * no aparelho e voltam marcadas. Pôster | Cena no topo (SeletorFormato), como as outras telas de títulos. Quem consulta: composables/useOQueVer.js; as regras:
  * utils/oQueVer.js.
  */
+import BarraFiltros from '@/components/BarraFiltros.vue'
 import { computed, onMounted, ref } from 'vue'
 import TopoPagina from '@/components/TopoPagina.vue'
 import FaixaTitulos from '@/components/FaixaTitulos.vue'
@@ -55,16 +56,16 @@ const resumo = computed(() => resumoDasRespostas(respostas.value))
 </script>
 
 <template>
-  <TopoPagina titulo="O que ver" :resumo="resumo" descricao="Sem um nome em mente? Diga o que está a fim de ver e a gente sugere.">
-    <template #direita>
-      <div class="d-flex align-center flex-wrap gap-sx">
-        <button type="button" class="btn-secundario medio d-inline-flex align-center gap-sx" @click="perguntando = true">
-          <IconeApp nome="filtro" />Mudar respostas
-        </button>
-        <SeletorFormato v-model="formato" />
-      </div>
-    </template>
-  </TopoPagina>
+  <TopoPagina titulo="O que ver" :resumo="resumo" descricao="Sem um nome em mente? Diga o que está a fim de ver e a gente sugere." />
+
+  <!-- a barra das telas de lista (Dubladores, uma lista aberta): as respostas à esquerda, o formato
+       dos cartões à direita — antes os dois ficavam soltos no meio do topo -->
+  <BarraFiltros>
+    <button type="button" class="btn-secundario medio d-inline-flex align-center gap-sx" @click="perguntando = true">
+      <IconeApp nome="filtro" />Mudar respostas
+    </button>
+    <template #direita><SeletorFormato v-model="formato" /></template>
+  </BarraFiltros>
 
   <div v-if="respondido" class="o-que-ver largura-conteudo d-grid gap-md">
     <EstadoVazio
