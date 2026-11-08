@@ -41,10 +41,11 @@ const textoSelo = computed(() => props.selo ?? (props.total ? plural(props.total
     :aria-label="soImagem ? [emMemoria ? `${nome} (em memória)` : nome, resumo, textoSelo].filter(Boolean).join(': ') : undefined"
   >
     <span class="foto radius-default" :class="[formato, { 'em-memoria': emMemoria }]">
-      <img referrerpolicy="no-referrer" v-if="fotoOk(foto)" :class="{ borrado }" :src="imagem(foto, 'c')" alt="" loading="lazy" @error="aoFalharFoto($event, foto)" />
-      <IconeApp v-else-if="formato === 'poster'" nome="tela" />
-      <!-- sem foto: as iniciais e a onda da voz (AvatarVoz.vue), no lugar da silhueta -->
-      <AvatarVoz v-else :nome="nome" />
+      <!-- as iniciais (e a onda da voz) ficam sempre embaixo e a foto entra por cima quando chega:
+           o quadro nunca fica vazio enquanto ela carrega -->
+      <IconeApp v-if="formato === 'poster' && !fotoOk(foto)" nome="tela" />
+      <AvatarVoz v-else-if="formato !== 'poster'" :nome="nome" />
+      <img v-surgir referrerpolicy="no-referrer" v-if="fotoOk(foto)" class="sobre-iniciais" :class="{ borrado }" :src="imagem(foto, 'c')" alt="" loading="lazy" @error="aoFalharFoto($event, foto)" />
       <!-- o selo fica em cima da foto, mas o leitor de tela o lê depois do nome (o .so-leitor lá embaixo) -->
       <span v-if="textoSelo" class="vezes radius-pilula" aria-hidden="true">{{ textoSelo }}</span>
       <!-- algo a mais por cima da imagem (ex.: o "D" do admin, o olho do conteúdo adulto) -->

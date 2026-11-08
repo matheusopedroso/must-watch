@@ -260,9 +260,11 @@ function abrir(d) {
     <TrilhoComSetas largura="168px" largura-movel="124px" espaco="16px" espaco-movel="8px" rotulo="Dubladores desta obra">
       <div v-for="c in visiveis" :key="c.id" class="voz" :title="dicaDoCartao(c) || null">
         <button class="foto" type="button" :aria-label="`${c.dublador.nome}, ${vozDe(c.personagens)}`" @click="abrir(c.dublador)">
-          <span class="recorte com-esqueleto">
-            <img v-surgir referrerpolicy="no-referrer" v-if="fotoOk(fotoDe(c.dublador))" :src="imagem(fotoDe(c.dublador), 'c')" alt="" loading="lazy" @error="aoFalharFoto($event, fotoDe(c.dublador))" />
-            <AvatarVoz v-else :nome="c.dublador.nome" />
+          <!-- as iniciais ficam sempre embaixo e a foto entra por cima quando chega: o quadro nunca
+               fica vazio (antes piscava escuro, como imagem quebrada, até a foto carregar) -->
+          <span class="recorte">
+            <AvatarVoz :nome="c.dublador.nome" />
+            <img v-surgir class="sobre-iniciais" referrerpolicy="no-referrer" v-if="fotoOk(fotoDe(c.dublador))" :src="imagem(fotoDe(c.dublador), 'c')" alt="" loading="lazy" @error="aoFalharFoto($event, fotoDe(c.dublador))" />
           </span>
         </button>
         <!-- a dica é do cartão inteiro (os atores que a pessoa dubla): sem title nos textos -->
@@ -417,6 +419,7 @@ function abrir(d) {
   transition: border-color 0.2s;
 }
 .recorte img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+.recorte .sobre-iniciais { position: absolute; inset: 0; }
 .foto:hover .recorte, .foto:focus-visible .recorte { border-color: var(--gold); }
 .foto:focus-visible { outline: none; }
 

@@ -25,9 +25,16 @@ export default {
     el._surgir = aoTerminar
     preparar(el)
   },
-  // a mesma <img> trocou de src (ex.: arte do dia): esconde e revela de novo
+  /*
+   * A mesma <img> trocou de src (ex.: a foto do TMDB deu lugar à do cadastro do app). Se ela já
+   * estava à mostra, CONTINUA à mostra: o navegador segue pintando a imagem antiga até a nova
+   * chegar, e a troca é direta. Antes ela era escondida para entrar de novo, e o quadro piscava
+   * vazio "como imagem quebrada" por um instante. Só quem ainda não tinha aparecido espera.
+   */
   updated(el, binding, vnode, antigo) {
-    if (vnode.props?.src !== antigo.props?.src) preparar(el)
+    if (vnode.props?.src === antigo.props?.src) return
+    if (el.classList.contains('surgiu')) return
+    preparar(el)
   },
   unmounted(el) {
     el.removeEventListener('load', el._surgir)
