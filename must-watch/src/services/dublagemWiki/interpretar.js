@@ -188,7 +188,8 @@ export function interpretarWikitexto(texto, { totalTemporadas = 0 } = {}) {
         const existente = atual.dubladores.find((x) => normalizarNome(x.nome) === normalizarNome(d.nome))
         if (!existente) {
           // só quem entra agora: o dublador do personagem principal não ganha a anotação do outro
-          if (outroPersonagem) d.observacao = [personagem, d.observacao].filter(Boolean).join('; ')
+          // "como Saldeath": o cartão da obra mostra esse papel (utils/vozesDaObra.js → papelDaObservacao)
+          if (outroPersonagem) d.observacao = [`como ${personagem}`, d.observacao].filter(Boolean).join('; ')
           atual.dubladores.push(d)
           continue
         }

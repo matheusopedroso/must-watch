@@ -7,7 +7,7 @@ import { buscarAtores } from '@/services/tmdb/busca'
 import { origemDaPessoa } from '@/services/tmdb/pessoas'
 import { carregarApelidosDublagem, carregarPessoasDesativadas } from '@/repositorios/pessoas'
 import { normalizarFicha } from '@/utils/fichaDublagem'
-import { listaFinal, mesmoDublador, unirTemporadas } from '@/utils/listaImportacao'
+import { listaFinal, mesmoDublador, observacaoJunta, unirTemporadas } from '@/utils/listaImportacao'
 import { corrigirNome } from '@/utils/corrigirNome'
 import { buscarPaginasWiki, fonteDaPagina, obterWikitexto, paginasQueExistem, urlDaPagina } from '@/services/dublagemWiki/api'
 import { tituloDaPaginaWiki } from '@/utils/fontes'
@@ -186,7 +186,7 @@ async function linhaDaPrevia({ id, linha, origem, ator = null, como = null, jeit
   const completa = existentes.some((e) => {
     const d = dubladores.find((x) => mesmoDublador(e, x))
     if (!d) return false
-    return (!e.estudio && d.estudio) || (!e.observacao && d.observacao) || (!e.versoes?.length && d.versoes?.length)
+    return (!e.estudio && d.estudio) || observacaoJunta(e.observacao, d.observacao) !== (e.observacao || null) || (!e.versoes?.length && d.versoes?.length)
       || unirTemporadas(e.temporadas, d.temporadas).length > (e.temporadas || []).length
   })
   let situacao = 'novo'

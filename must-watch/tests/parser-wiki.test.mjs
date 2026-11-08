@@ -324,7 +324,7 @@ A tabela da 1ª dublagem está no anexo.
   assert.deepEqual(luffy.dubladores.map((d) => [d.nome, d.estudio, d.versoes.join(), d.observacao || '']), [
     ['Carol Valença', 'Iyuno Brazil', 'v2', ''],           // a mesma voz no Oars não ganha anotação
     ['Ma Zink', 'Iyuno Brazil', 'v2', 'criança'],
-    ['Ricardo Teles', 'Iyuno Brazil', 'v2', 'Saldeath'],  // outro personagem do mesmo seiyū
+    ['Ricardo Teles', 'Iyuno Brazil', 'v2', 'como Saldeath'],  // outro personagem do mesmo seiyū
   ])
   assert.deepEqual(r.adicionais, ['Aang Willians', 'Adna Cruz'])
 })

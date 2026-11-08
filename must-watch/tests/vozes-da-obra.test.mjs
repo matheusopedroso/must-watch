@@ -65,3 +65,23 @@ test('ordem: a voz principal de cada ator primeiro; a criança e o outro papel d
   assert.equal(ordenarPeloDestaque(cartoes, []), cartoes)
   assert.deepEqual(destaqueParaGravar(['a', 'b', 'a', '', 3]), ['a', 'b', '3'])
 })
+
+test('o papel anotado ("como Saldeath") aparece no cartão no lugar do personagem do ator', async () => {
+  const { papelDaObservacao } = await import('@/utils/vozesDaObra')
+  assert.equal(papelDaObservacao('como Saldeath'), 'Saldeath')
+  assert.equal(papelDaObservacao('criança; como Gonbe'), 'Gonbe')
+  assert.equal(papelDaObservacao('criança'), '')
+  const grupos = [{ ator: { nome: 'Kazuya Nakai', personagem: 'Roronoa Zoro' }, dubladores: [{ nome: 'Glauco' }, { nome: 'Ricardo', observacao: 'como Saldeath' }] }]
+  const [glauco, ricardo] = cartoesPorDublador(grupos, (x) => x.nome)
+  assert.deepEqual(glauco.personagens, ['Roronoa Zoro'])
+  assert.deepEqual(ricardo.personagens, ['Saldeath'])
+})
+
+test('reimportar: o papel ("como Saldeath") completa a anotação antiga; o resto do que foi gravado prevalece', async () => {
+  const { observacaoJunta } = await import('@/utils/listaImportacao')
+  assert.equal(observacaoJunta('Saldeath', 'como Saldeath'), 'como Saldeath')
+  assert.equal(observacaoJunta(null, 'criança'), 'criança')
+  assert.equal(observacaoJunta('escrita à mão', 'criança'), 'escrita à mão')
+  assert.equal(observacaoJunta('como Pierre', 'como Saldeath'), 'como Pierre')
+  assert.equal(observacaoJunta('', null), null)
+})

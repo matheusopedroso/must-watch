@@ -9,6 +9,14 @@ import { juntarFichas, normalizarFicha } from '@/utils/fichaDublagem'
 import { trocarIdsDasVersoes, versoesDoDublador } from '@/utils/versoesDublagem'
 import { juntarVozes } from '@/utils/vozesAdicionais'
 import { nomeDaFicha } from '@/utils/personagemDublado'
+import { papelDaObservacao } from '@/utils/vozesDaObra'
+
+/*
+ * A anotação gravada prevalece; a da wiki só entra no vazio — ou quando traz o papel ("como
+ * Saldeath") que a gravada não tem (importações antes disso gravavam só "Saldeath").
+ */
+export const observacaoJunta = (gravada, daWiki) =>
+  (gravada && !(papelDaObservacao(daWiki) && !papelDaObservacao(gravada)) ? gravada : daWiki || gravada || null)
 
 /* o ator da linha com o nome brasileiro do personagem, quando a ficha traz um diferente do TMDB
    (utils/personagemDublado.js); sem ele, o mesmo objeto */
@@ -45,7 +53,7 @@ export function listaFinal(linha, estudioPadrao = null, { mapa = null, unica = n
         estudio: e.estudio || estudioDe(d),
         estudios: e.estudios || d.estudios || null,
         temporadas: unirTemporadas(e.temporadas, d.temporadas),
-        observacao: e.observacao || d.observacao || null,
+        observacao: observacaoJunta(e.observacao, d.observacao),
         // a versão marcada à mão prevalece; com a ficha somada, ganha também a da importação
         versoes: mapa
           ? [...new Set([...jaEstava(e), ...daImportacao(d)])].sort()

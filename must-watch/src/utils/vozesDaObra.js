@@ -16,6 +16,13 @@ import { personagemPtBr } from './personagem'
  * Zoro em One Piece), também na ordem do elenco. Antes as outras vinham coladas no ator e
  * empurravam os personagens principais para fora do trilho.
  */
+/*
+ * O papel anotado no dublador ("como Saldeath", da importação: services/dublagemWiki/interpretar.js):
+ * quem dubla OUTRO personagem do mesmo ator original. → 'Saldeath' ou ''
+ */
+export const papelDaObservacao = (observacao) =>
+  (String(observacao || '').match(/(?:^|;\s*)como\s+([^;]+)/i)?.[1] || '').trim()
+
 export function cartoesPorDublador(grupos = [], idDe = () => null) {
   const porId = new Map()
   for (const g of grupos) {
@@ -31,7 +38,9 @@ export function cartoesPorDublador(grupos = [], idDe = () => null) {
       if (!porId.has(id)) porId.set(id, { id, dublador: d, personagens: [], atores: [], principal: false, ordem: porId.size })
       const cartao = porId.get(id)
       if (principal) cartao.principal = true
-      if (personagem && !cartao.personagens.includes(personagem)) cartao.personagens.push(personagem)
+      // o papel anotado ("como Saldeath") vale no lugar do personagem do ator (o Zoro)
+      const papel = papelDaObservacao(d?.observacao) || personagem
+      if (papel && !cartao.personagens.includes(papel)) cartao.personagens.push(papel)
       // quem aparece na tela (a dica do cartão: "Com a voz de: Ian McShane")
       const ator = g?.ator?.nome || ''
       if (ator && !cartao.atores.some((a) => a.nome === ator)) cartao.atores.push({ nome: ator })
