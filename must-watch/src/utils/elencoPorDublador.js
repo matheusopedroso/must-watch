@@ -5,10 +5,12 @@
  * Só regra; testes em tests/elenco-por-dublador.test.mjs.
  */
 import { pessoaDaVoz } from '@/utils/vozesAdicionais'
+import { papelDaObservacao } from '@/utils/vozesDaObra'
 
 /*
  * elenco: os atores (principais e demais); dubladoresDe(ator) → a lista de dubladores dele
- * → [{ chave, dublador: { id, local, nome, foto }, personagens: [{ atorId, ator, personagem }] }],
+ * → [{ chave, dublador: { id, local, nome, foto }, personagens: [{ atorId, ator, foto, personagem, observacao }] }],
+ *   o personagem é o papel anotado quando há ("como Saldeath": outro papel do mesmo ator original)
  *   de quem fez mais personagens para quem fez menos (empate: pelo nome)
  */
 export function elencoPorDublador(elenco = [], dubladoresDe = () => []) {
@@ -22,7 +24,14 @@ export function elencoPorDublador(elenco = [], dubladoresDe = () => []) {
       const chave = pessoaDaVoz(d)
       const grupo = porVoz.get(chave) || { chave, dublador: { id: d.id || null, local: d.local || null, nome: d.nome, foto: d.foto || null }, personagens: [] }
       if (!grupo.dublador.foto && d.foto) grupo.dublador.foto = d.foto
-      grupo.personagens.push({ atorId: ator.id ?? null, ator: ator.nome || '', personagem: ator.personagem || '' })
+      grupo.personagens.push({
+        atorId: ator.id ?? null,
+        ator: ator.nome || '',
+        foto: ator.foto || null,
+        personagem: papelDaObservacao(d.observacao) || ator.personagem || '',
+        // o resto da anotação ("criança", "eps. 4-12"), sem o papel que já virou o personagem
+        observacao: String(d.observacao || '').split(/;\s*/).filter((n) => n && !/^como\s/i.test(n)).join('; ') || null,
+      })
       porVoz.set(chave, grupo)
     }
   }

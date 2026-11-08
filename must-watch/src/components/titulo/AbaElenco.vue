@@ -223,7 +223,7 @@ watchDebounced(elencoAtual, (lista) => {
       </div>
 
       <VozesAdicionais v-if="abaElenco === 'vozes' && !buscandoElenco" :chave="midia.chave" :obra="midia" :eh-admin="ehAdmin" :estudio="estudio" />
-      <ElencoPorDublador v-else-if="abaElenco === 'dubladores' && !buscandoElenco" :grupos="porDublador" />
+      <ElencoPorDublador v-else-if="abaElenco === 'dubladores' && !buscandoElenco" :grupos="porDublador" :titulo="midia.titulo" />
       <div v-else class="elenco">
         <CartaoPessoa
           v-for="p in elencoAtual"
