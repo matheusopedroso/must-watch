@@ -7,6 +7,7 @@ import { sinopseDasTraducoes } from '@/utils/sinopseTraduzida'
 import { trailersDe } from '@/utils/trailers'
 import { TIPOS } from '@/utils/midia'
 import { personagemPtBr } from '@/utils/personagem'
+import { ordenarElencoDaSerie } from '@/utils/elencoDaSerie'
 import { pedidoDetalhesTmdb } from '@/utils/dadosIniciais'
 import { cenasDosCreditos } from '@/utils/cenasCreditos'
 import { premiosPtBr } from '@/utils/premios'
@@ -131,8 +132,9 @@ export async function detalhes(tipo, id, { comNotas = true } = {}) {
     : classificacaoFilme(d.release_dates)
   m.provedores = provedoresDaRegiao(d['watch/providers'])
   m.ficha = fichaTecnica(d, ehSerie)
+  // série: os primeiros creditados na frente, o resto por episódios (utils/elencoDaSerie.js)
   const castSerie = ehSerie
-    ? (d.aggregate_credits?.cast || d.credits?.cast || [])
+    ? ordenarElencoDaSerie(d.aggregate_credits?.cast || d.credits?.cast || [])
     : (d.credits?.cast || [])
   const pessoaElenco = (p) => ({
     id: p.id,
