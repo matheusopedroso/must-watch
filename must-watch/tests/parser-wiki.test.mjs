@@ -258,3 +258,73 @@ test('ficha em texto: "Ator1/ Ator2 (Personagem): Dublador" vira os dois atores 
     ['Eric Peterson', ['Eric Peterson'], 'Teebo', 'Edna Mayo'],
   ])
 })
+
+test('elenco dividido em seções "Elenco (estúdio)", tabela com imagens e rowspan, apelido do estúdio e outro personagem do mesmo seiyū', () => {
+  const wiki = `{{Infobox de produção redublagem
+|estúdio_de_dublagem_1=[[DPN Santos]]
+|estúdio_de_dublagem_2=[[Iyuno Brazil]]
+|produção=[[Fernanda Trevisan]]<br><small>([[Iyuno Brazil|UniDub]])</small>
+}}
+== Elenco (DPN Santos) ==
+A tabela da 1ª dublagem está no anexo.
+
+==Elenco (UniDub - Série Integral)==
+{| class="wikitable-large"
+|-
+! width="50" |Imagens
+!Personagens
+!Seiyūs
+! Dubladores
+! width="50" |Episódios
+|-
+! colspan="5" |Bando do Chapéu de Palha
+|-
+|[[Arquivo:Luffy 1.png|80px]]
+| rowspan="3" |[[Monkey D. Luffy]]
+| rowspan="3" |[[Mayumi Tanaka]]
+| rowspan="2" |[[Carol Valença]]
+| rowspan="2" |1-
+|-
+|[[Arquivo:Luffy 2.png|80px]]
+|-
+|[[Arquivo:Luffy criança.png|80px]]
+|[[Ma Zink]]<br><small>(criança)</small>
+|4-
+|-
+|[[Arquivo:Oars.png|80px]]
+|Oars
+|[[Mayumi Tanaka]]
+|[[Carol Valença]]
+|300-
+|-
+|[[Arquivo:Saldeath.png|80px]]
+|Saldeath
+|[[Mayumi Tanaka]]
+|[[Ricardo Teles]]
+|431-
+|-
+|[[Arquivo:X.png|80px]]
+|Fulano
+|[[Kazuya Nakai]]
+|''Por Confirmar''
+|500-
+|}
+
+====Vozes Adicionais====
+*[[Aang Willians]]
+*[[Adna Cruz]]
+
+===Músicas===
+`
+  const r = interpretarWikitexto(wiki)
+  assert.equal(r.linhas.length, 1, 'quem só tem "Por Confirmar" fica de fora')
+  const [luffy] = r.linhas
+  assert.equal(luffy.personagem, 'Monkey D. Luffy')
+  assert.equal(luffy.original, 'Mayumi Tanaka')
+  assert.deepEqual(luffy.dubladores.map((d) => [d.nome, d.estudio, d.versoes.join(), d.observacao || '']), [
+    ['Carol Valença', 'Iyuno Brazil', 'v2', ''],           // a mesma voz no Oars não ganha anotação
+    ['Ma Zink', 'Iyuno Brazil', 'v2', 'criança'],
+    ['Ricardo Teles', 'Iyuno Brazil', 'v2', 'Saldeath'],  // outro personagem do mesmo seiyū
+  ])
+  assert.deepEqual(r.adicionais, ['Aang Willians', 'Adna Cruz'])
+})

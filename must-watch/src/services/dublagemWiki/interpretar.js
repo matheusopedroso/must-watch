@@ -3,7 +3,7 @@
 */
 import { interpretarFormatoDublanet } from './dublanet.js'
 import { contextoDoTitulo, estudiosDoInfobox, lerFichaDublagem, lerTemporadas } from './infobox.js'
-import { ehImagem, estudioDaColuna, lerTabelas, limparMarcacao, naoEhEstudio, normalizarNome, secao, semValor, separarNomes, separarNomesComNota } from './marcacao.js'
+import { ehImagem, estudioDaColuna, lerTabelas, limparMarcacao, naoEhEstudio, normalizarNome, secao, secoesQueComecam, semValor, separarNomes, separarNomesComNota } from './marcacao.js'
 import { comIds, versaoDaAnotacao, versaoDaColuna } from '@/utils/versoesDublagem'
 import { estudioUnicoDaVersao } from '@/utils/estudiosDublagem'
 
@@ -23,6 +23,9 @@ import { estudioUnicoDaVersao } from '@/utils/estudiosDublagem'
  * ("(Redublagem)", "(Delart)" → versaoDaAnotacao), e quem não tem anotação fica na 1ª.
  */
 
+// célula ainda sem dublador ("''Por Confirmar''", "A confirmar", "Desconhecido")
+const A_CONFIRMAR = /^(?:por|a)\s+confirmar$|^desconhecid[oa]s?$|^n[aã]o\s+identificad/i
+
 export function interpretarWikitexto(texto, { totalTemporadas = 0 } = {}) {
   const wiki = String(texto || '')
   const estudiosInfobox = estudiosDoInfobox(wiki, totalTemporadas)
@@ -36,11 +39,22 @@ export function interpretarWikitexto(texto, { totalTemporadas = 0 } = {}) {
     return nomes.size === 1 ? [...nomes][0] : null
   }
 
+  /*
+   * Apelidos dos estúdios do infobox, pelos links da própria página: [[Iyuno Brazil|UniDub]] diz
+   * que "UniDub" é o Iyuno Brazil (o título "Elenco (UniDub)" cai na versão certa).
+   */
+  const apelidos = new Map()
+  for (const [, pagina, texto] of wiki.matchAll(/\[\[([^\]|]+)\|([^\]]+)\]\]/g)) {
+    const doInfobox = estudiosInfobox.find((e) => normalizarNome(e.nome) === normalizarNome(pagina))
+    if (doInfobox) apelidos.set(normalizarNome(texto), doInfobox.nome)
+  }
+
   // Mesmo estúdio escrito de jeitos diferentes ("Vox Mundi" x "VSI Vox Mundi"):
   // usa o nome do infobox quando um contém o outro
   const canonico = (nome) => {
     if (!nome) return nome
     const n = normalizarNome(nome)
+    if (apelidos.has(n)) return apelidos.get(n)
     const achado = estudiosInfobox.find((e) => {
       const m = normalizarNome(e.nome)
       return m === n || m.includes(n) || n.includes(m)
@@ -73,12 +87,30 @@ export function interpretarWikitexto(texto, { totalTemporadas = 0 } = {}) {
     return false
   }
 
-  const trechoElenco = secao(wiki, ['Elenco', 'Elenco de dublagem', 'Dublagem'])
+  // "== Elenco ==", ou o elenco dividido em seções: "== Elenco (UniDub - Série Integral) =="
+  const trechoElenco = secoesQueComecam(wiki, ['Elenco', 'Dublagem'])
+
+  /*
+   * O estúdio de um título de seção/tabela com o nome entre parênteses, quando é um dos do
+   * infobox (ou apelido dele): "Elenco (UniDub - Série Integral)" → Iyuno Brazil.
+   */
+  const estudioDoTitulo = (titulo) => {
+    const dentro = (String(titulo || '').match(/\(([^)]+)\)/) || [])[1]
+    if (!dentro) return null
+    for (const parte of [dentro, ...dentro.split(/\s+[-–—]\s+|,\s*/)]) {
+      const n = normalizarNome(parte)
+      if (apelidos.has(n)) return apelidos.get(n)
+      const achado = estudiosInfobox.find((e) => normalizarNome(e.nome) === n)
+      if (achado) return achado.nome
+    }
+    return null
+  }
   const porAtor = new Map()
 
   for (const tabela of lerTabelas(trechoElenco)) {
     const { colunas, linhas } = tabela
     const contexto = contextoDoTitulo(tabela.titulo, totalTemporadas)
+    if (!contexto.estudio) contexto.estudio = estudioDoTitulo(tabela.titulo)
     const temCabecalho = colunas.some((r) => r.length)
 
     // Colunas pelos cabeçalhos (a coluna de imagens entra na contagem)
@@ -120,7 +152,7 @@ export function interpretarWikitexto(texto, { totalTemporadas = 0 } = {}) {
         const versao = versaoDaColuna({ indice: k, total: colunasDublador.length, estudio, cabecalho }, versoesFicha)
         // coluna "1ª Dublagem (1972)": o estúdio vem da versão
         if (!estudio && versao) estudio = estudioDaVersao(versao)
-        return separarNomesComNota(celulas[i] || '').map(({ nome, observacao }) => {
+        return separarNomesComNota(celulas[i] || '').filter(({ nome }) => !A_CONFIRMAR.test(nome)).map(({ nome, observacao }) => {
           const d = { nome, estudio, temporadas: [...temporadas], observacao, versoes: versao ? [versao] : [] }
           if (!versao && anotarVersao(d)) versaoPorAnotacao = true
           return d
@@ -145,9 +177,21 @@ export function interpretarWikitexto(texto, { totalTemporadas = 0 } = {}) {
       // Junta tudo do mesmo ator: dublador repetido soma as temporadas
       const chave = normalizarNome(original)
       const atual = porAtor.get(chave) || { personagem, original, originais, dubladores: [] }
+      /*
+       * O mesmo ator original em outro personagem (anime: a seiyū do Zoro também faz o Saldeath):
+       * o dublador entra no ator com o personagem dele na anotação, para não parecer a voz do Zoro.
+       */
+      const outroPersonagem = personagem && atual.personagem
+        && !normalizarNome(atual.personagem).includes(normalizarNome(personagem))
+        && !normalizarNome(personagem).includes(normalizarNome(atual.personagem))
       for (const d of dubladores) {
         const existente = atual.dubladores.find((x) => normalizarNome(x.nome) === normalizarNome(d.nome))
-        if (!existente) { atual.dubladores.push(d); continue }
+        if (!existente) {
+          // só quem entra agora: o dublador do personagem principal não ganha a anotação do outro
+          if (outroPersonagem) d.observacao = [personagem, d.observacao].filter(Boolean).join('; ')
+          atual.dubladores.push(d)
+          continue
+        }
         existente.temporadas = [...new Set([...existente.temporadas, ...d.temporadas])].sort((a, b) => a - b)
         existente.versoes = [...new Set([...existente.versoes, ...d.versoes])].sort()
         if (!existente.estudio) existente.estudio = d.estudio
@@ -166,7 +210,8 @@ export function interpretarWikitexto(texto, { totalTemporadas = 0 } = {}) {
     }
   }
 
-  const trechoAdicionais = secao(wiki, ['Vozes Adicionais', 'Vozes adicionais'], 3)
+  // "=== Vozes Adicionais ===" (ou "====", dentro de uma seção de elenco)
+  const trechoAdicionais = [3, 4, 2].map((n) => secao(wiki, ['Vozes Adicionais'], n)).find(Boolean) || ''
   const adicionais = trechoAdicionais
     .split('\n')
     .filter((l) => /^\s*\*/.test(l))

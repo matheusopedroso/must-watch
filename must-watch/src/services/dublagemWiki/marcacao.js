@@ -106,6 +106,28 @@ export function secao(texto, titulos, nivel = 2) {
   return inicio === -1 ? '' : linhas.slice(inicio).join('\n')
 }
 
+/*
+ * Todas as seções "== Título ==" do nível pedido cujo título começa com um dos prefixos, cada uma
+ * com a própria linha de título (as tabelas dela herdam o subtítulo: lerTabelas). Para páginas com
+ * o elenco dividido: "== Elenco (DPN Santos) ==" e "== Elenco (UniDub - Série Integral) ==".
+ */
+export function secoesQueComecam(texto, prefixos, nivel = 2) {
+  const linhas = texto.split('\n')
+  const alvo = prefixos.map(normalizarNome)
+  const trechos = []
+  let inicio = -1
+  const fechar = (fim) => { if (inicio >= 0) trechos.push(linhas.slice(inicio, fim).join('\n')); inicio = -1 }
+  for (let i = 0; i < linhas.length; i++) {
+    const m = linhas[i].match(/^(=+)\s*(.*?)\s*\1\s*$/)
+    if (!m || m[1].length > nivel) continue
+    fechar(i)
+    const titulo = normalizarNome(m[2])
+    if (m[1].length === nivel && alvo.some((a) => titulo === a || titulo.startsWith(`${a} `))) inicio = i
+  }
+  fechar(linhas.length)
+  return trechos.join('\n')
+}
+
 // Separa atributos e conteúdo de uma célula: rowspan="2" colspan="2" | conteúdo
 function lerCelula(celula) {
   let profundidade = 0
