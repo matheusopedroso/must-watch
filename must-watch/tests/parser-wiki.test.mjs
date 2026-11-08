@@ -321,10 +321,10 @@ A tabela da 1ª dublagem está no anexo.
   const [luffy] = r.linhas
   assert.equal(luffy.personagem, 'Monkey D. Luffy')
   assert.equal(luffy.original, 'Mayumi Tanaka')
-  assert.deepEqual(luffy.dubladores.map((d) => [d.nome, d.estudio, d.versoes.join(), d.observacao || '']), [
-    ['Carol Valença', 'Iyuno Brazil', 'v2', ''],           // a mesma voz no Oars não ganha anotação
-    ['Ma Zink', 'Iyuno Brazil', 'v2', 'criança'],
-    ['Ricardo Teles', 'Iyuno Brazil', 'v2', 'como Saldeath'],  // outro personagem do mesmo seiyū
+  assert.deepEqual(luffy.dubladores.map((d) => [d.nome, d.estudio, d.versoes.join(), d.observacao || '', d.papel || '']), [
+    ['Carol Valença', 'Iyuno Brazil', 'v2', '', ''],           // a mesma voz no Oars não ganha papel
+    ['Ma Zink', 'Iyuno Brazil', 'v2', 'criança', ''],
+    ['Ricardo Teles', 'Iyuno Brazil', 'v2', '', 'Saldeath'],  // outro personagem do mesmo seiyū
   ])
   assert.deepEqual(r.adicionais, ['Aang Willians', 'Adna Cruz'])
 })

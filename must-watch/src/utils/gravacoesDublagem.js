@@ -5,6 +5,7 @@
  *   editor → services/firebase/editores.js manda para o servidor (functions/editores.js), que confere
  * Testes em tests/editores-servidor.test.mjs (as gravações passam pela conferência do servidor).
  */
+import { separarPapel } from '@/utils/papelDublador'
 import { idLocalDe } from '@/utils/pessoaLocal'
 import { origemValida } from '@/utils/origemDublagem'
 import { limparEstudiosPorTemporada, nomesDosEstudios } from '@/utils/estudiosDublagem'
@@ -77,8 +78,10 @@ function limparListaDublagem(lista, tipo) {
         estudio: estudios.length ? limparNomeEstudio(estudios[0].nome) : limparNomeEstudio(d?.estudio),
         estudios: estudios.length ? estudios.map((e) => ({ ...e, nome: limparNomeEstudio(e.nome) })) : null,
         temporadas: tipo === 'serie' ? limparTemporadas(d?.temporadas) : [],
-        // opcional: por que este dublador (ex.: "Versão Estendida", "canções")
-        observacao: textoDublagem(d?.observacao, 80),
+        // opcional: por que este dublador (ex.: "Versão Estendida", "canções"); e o papel dele, quando
+        // é outro personagem do mesmo ator original ("Saldeath"; o "como X" antigo da observação
+        // passa para o campo aqui: utils/papelDublador.js)
+        ...separarPapel(d),
         // em quais versões da ficha ele dubla ('v1', 'v2'…; utils/versoesDublagem.js); vazio = não marcado
         versoes: limparVersoesDoDublador(d?.versoes),
         // de onde veio o vínculo (manual, ficha, sugestao, wiki); antigos ficam null
@@ -162,7 +165,8 @@ export function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras 
         atorId,
         atorNome: String(nomeDoAtor(ator)).slice(0, 120), // 朝倉あき → "Aki Asakura" quando o TMDB tem
         atorFoto: textoDublagem(ator.foto, 300),
-        personagem,
+        // a página do dublador mostra o papel DELE (Saldeath), não o do ator (Zoro)
+        personagem: d.papel || personagem,
         // nomes, para a página de cada estúdio: os por temporada e os das versões em que ele
         // está (Double Sound E Delart, para quem dubla na 2ª e na 3ª dublagem)
         ...estudiosNoIndice(d),

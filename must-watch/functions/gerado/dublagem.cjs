@@ -1,4 +1,15 @@
 Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
+//#region src/utils/papelDublador.js
+function separarPapel({ papel, observacao } = {}) {
+	const notas = String(observacao || "").split(/;\s*/).map((n) => n.trim()).filter(Boolean);
+	const doTexto = notas.map((n) => (n.match(/^como\s+(.+)$/i) || [])[1]).find(Boolean) || "";
+	const final = (String(papel || "").trim() || doTexto.trim()).slice(0, 80) || null;
+	return {
+		papel: final,
+		observacao: notas.filter((n) => !/^como\s/i.test(n) && n !== final).join("; ").slice(0, 80) || null
+	};
+}
+//#endregion
 //#region src/utils/texto.js
 var DIACRITICOS = /[̀-ͯ]/g;
 var tirarAcentos = (texto) => String(texto || "").normalize("NFD").replace(DIACRITICOS, "");
@@ -368,7 +379,7 @@ function limparListaDublagem(lista, tipo) {
 				nome: limparNomeEstudio(e.nome)
 			})) : null,
 			temporadas: tipo === "serie" ? limparTemporadas(d?.temporadas) : [],
-			observacao: textoDublagem(d?.observacao, 80),
+			...separarPapel(d),
 			versoes: limparVersoesDoDublador(d?.versoes),
 			origem: origemValida(d?.origem)
 		};
@@ -434,7 +445,7 @@ function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras = {}, {
 				atorId,
 				atorNome: String(nomeDoAtor(ator)).slice(0, 120),
 				atorFoto: textoDublagem(ator.foto, 300),
-				personagem,
+				personagem: d.papel || personagem,
 				...estudiosNoIndice(d),
 				temporadas: d.temporadas,
 				observacao: d.observacao,

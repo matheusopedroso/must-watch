@@ -9,7 +9,7 @@ import { juntarFichas, normalizarFicha } from '@/utils/fichaDublagem'
 import { trocarIdsDasVersoes, versoesDoDublador } from '@/utils/versoesDublagem'
 import { juntarVozes } from '@/utils/vozesAdicionais'
 import { nomeDaFicha } from '@/utils/personagemDublado'
-import { papelDaObservacao } from '@/utils/vozesDaObra'
+import { papelDaObservacao, papelDe } from '@/utils/papelDublador'
 
 /*
  * A anotação gravada prevalece; a da wiki só entra no vazio — ou quando traz o papel ("como
@@ -54,6 +54,8 @@ export function listaFinal(linha, estudioPadrao = null, { mapa = null, unica = n
         estudios: e.estudios || d.estudios || null,
         temporadas: unirTemporadas(e.temporadas, d.temporadas),
         observacao: observacaoJunta(e.observacao, d.observacao),
+        // o papel gravado prevalece; a wiki completa quem não tem (utils/papelDublador.js)
+        papel: papelDe(e) || d.papel || null,
         // a versão marcada à mão prevalece; com a ficha somada, ganha também a da importação
         versoes: mapa
           ? [...new Set([...jaEstava(e), ...daImportacao(d)])].sort()

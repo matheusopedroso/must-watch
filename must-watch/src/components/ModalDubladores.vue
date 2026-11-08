@@ -1,4 +1,5 @@
 <script setup>
+import { papelDe, separarPapel } from '@/utils/papelDublador'
 import IconeApp from '@/components/IconeApp.vue'
 import { estudiosParaExibir } from '@/utils/estudiosDublagem'
 import ModalBase from '@/components/ModalBase.vue'
@@ -117,7 +118,8 @@ async function puxarDaWiki(d) {
               <template v-if="e.detalhe"> ({{ e.detalhe.replace(/^Temporadas? /, 'T') }})</template>
             </template>
           </span>
-          <span v-if="d.observacao" class="observacao">{{ d.observacao }}</span>
+          <!-- outro personagem do mesmo ator ("como Saldeath") e a anotação ("criança") -->
+          <span v-if="papelDe(d) || separarPapel(d).observacao" class="observacao">{{ [papelDe(d) ? `como ${papelDe(d)}` : '', separarPapel(d).observacao].filter(Boolean).join(' · ') }}</span>
         </div>
         <button
           v-if="amostrasDe(d).length"

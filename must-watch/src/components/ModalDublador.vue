@@ -1,4 +1,5 @@
 <script setup>
+import { separarPapel } from '@/utils/papelDublador'
 import IconeApp from '@/components/IconeApp.vue'
 import { ROTULO_ORIGEM } from '@/utils/origemDublagem'
 import { computed, nextTick, ref, watch } from 'vue'
@@ -49,7 +50,8 @@ watch(() => props.aberto, (v) => {
   if (!v) return
   // versões: as marcadas; sem nenhuma, já vem sugerida pelo estúdio (salvar grava a sugestão)
   lista.value = props.atuais.map((d) => ({
-    ...d, estudio: d.estudio || '', observacao: d.observacao || '', temporadas: limparTemporadas(d.temporadas),
+    // papel e observação separados (o "como X" antigo da observação vira o papel: utils/papelDublador.js)
+    ...d, estudio: d.estudio || '', ...separarPapel(d), temporadas: limparTemporadas(d.temporadas),
     versoes: versoesDoDublador(d, props.versoes),
   }))
   texto.value = ''
@@ -150,6 +152,7 @@ function salvar() {
     // vários estúdios (por temporada) seguem só se o principal não foi trocado à mão
     estudios: d.estudios?.length && (d.estudio || '').trim() === d.estudios[0].nome ? d.estudios : null,
     observacao: (d.observacao || '').trim() || null,
+    papel: (d.papel || '').trim() || null,
     temporadas: mostrarTemporadas.value ? limparTemporadas(d.temporadas) : [],
     versoes: mostrarVersoes.value ? limparVersoesDoDublador(d.versoes) : [],
   })))
@@ -194,6 +197,15 @@ function salvar() {
           Por temporada: {{ d.estudios.map((e) => e.temporadas?.length ? `${e.nome} (T${e.temporadas.join(', ')})` : e.nome).join(' · ') }}.
           Trocar o estúdio acima substitui essa divisão.
         </p>
+        <!-- outro personagem do mesmo ator original (anime: a seiyū do Zoro também faz o Saldeath) -->
+        <input
+          v-model="d.papel"
+          class="campo-observacao"
+          type="text"
+          maxlength="80"
+          placeholder="Personagem, se for outro (opcional) — ex.: Saldeath"
+          aria-label="Personagem que este dublador fez, se for outro"
+        />
         <input
           v-model="d.observacao"
           class="campo-observacao"

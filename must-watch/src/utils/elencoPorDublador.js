@@ -5,7 +5,7 @@
  * Só regra; testes em tests/elenco-por-dublador.test.mjs.
  */
 import { pessoaDaVoz } from '@/utils/vozesAdicionais'
-import { papelDaObservacao } from '@/utils/vozesDaObra'
+import { papelDe, separarPapel } from '@/utils/papelDublador'
 
 /*
  * elenco: os atores (principais e demais); dubladoresDe(ator) → a lista de dubladores dele
@@ -28,9 +28,9 @@ export function elencoPorDublador(elenco = [], dubladoresDe = () => []) {
         atorId: ator.id ?? null,
         ator: ator.nome || '',
         foto: ator.foto || null,
-        personagem: papelDaObservacao(d.observacao) || ator.personagem || '',
+        personagem: papelDe(d) || ator.personagem || '',
         // o resto da anotação ("criança", "eps. 4-12"), sem o papel que já virou o personagem
-        observacao: String(d.observacao || '').split(/;\s*/).filter((n) => n && !/^como\s/i.test(n)).join('; ') || null,
+        observacao: separarPapel(d).observacao,
       })
       porVoz.set(chave, grupo)
     }
