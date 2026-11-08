@@ -35,7 +35,7 @@ const temAlgo = computed(() => titulos.value.length > 0 || pessoas.value.length 
     <ul v-if="pessoas.length" class="abertos-pessoas d-flex gap-default" aria-label="Pessoas abertas por último">
       <li v-for="p in pessoas" :key="p.id">
         <RouterLink :to="p.rota" class="pessoa d-grid gap-sx">
-          <FotoPessoa :foto="p.foto || ''" :alt="p.nome" :tamanho="64" />
+          <FotoPessoa :foto="p.foto || ''" :alt="p.nome" :pessoa-id="p.id" :tamanho="64" />
           <span class="nome">{{ p.nome }}</span>
           <small v-if="p.rotulo" class="rotulo">{{ p.rotulo }}</small>
         </RouterLink>

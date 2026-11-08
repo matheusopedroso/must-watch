@@ -10,7 +10,7 @@ import { irPara, rotaPessoa } from '@/utils/rotasPessoa'
 import FaixaTitulos from './FaixaTitulos.vue'
 import { carregarDestaquesDublagem } from '@/repositorios/indices'
 import { imagem } from '@/services/tmdb/imagens'
-import { fotoOk, marcarFotoQuebrada } from '@/utils/fotosQuebradas'
+import { fotoOk, aoFalharFoto } from '@/utils/fotosQuebradas'
 import { useUiStore } from '@/stores/ui'
 import { destaqueDoDia } from '@/utils/inicio'
 import { useFaixaMidias } from '@/composables/useFaixaMidias'
@@ -46,7 +46,7 @@ const verTodos = () => irPara(router, rotaPessoa(dublador.value?.id))
     @abrir="ui.abrirDetalhes"
   >
     <template #icone>
-      <img referrerpolicy="no-referrer" v-if="fotoOk(dublador.foto)" loading="lazy" class="voz-foto radius-full" :src="imagem(dublador.foto, 'p')" alt="" @error="marcarFotoQuebrada(dublador.foto)" />
+      <img referrerpolicy="no-referrer" v-if="fotoOk(dublador.foto)" loading="lazy" class="voz-foto radius-full" :src="imagem(dublador.foto, 'p')" alt="" @error="aoFalharFoto($event, dublador.foto)" />
     </template>
     <template #acao>
       <button class="cabecalho-secao-link" type="button" @click="verTodos">Ver os {{ dublador.total }}</button>

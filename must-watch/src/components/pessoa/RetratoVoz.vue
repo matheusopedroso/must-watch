@@ -15,7 +15,7 @@ import { computed } from 'vue'
 import IconeApp from '@/components/IconeApp.vue'
 import AvatarVoz from '@/components/AvatarVoz.vue'
 import { imagem } from '@/services/tmdb/imagens'
-import { fotoOk, marcarFotoQuebrada } from '@/utils/fotosQuebradas'
+import { fotoOk, aoFalharFoto } from '@/utils/fotosQuebradas'
 import { plural } from '@/utils/midia'
 
 const props = defineProps({
@@ -41,7 +41,7 @@ const textoSelo = computed(() => props.selo ?? (props.total ? plural(props.total
     :aria-label="soImagem ? [emMemoria ? `${nome} (em memória)` : nome, resumo, textoSelo].filter(Boolean).join(': ') : undefined"
   >
     <span class="foto radius-default" :class="[formato, { 'em-memoria': emMemoria }]">
-      <img referrerpolicy="no-referrer" v-if="fotoOk(foto)" :class="{ borrado }" :src="imagem(foto, 'c')" alt="" loading="lazy" @error="marcarFotoQuebrada(foto)" />
+      <img referrerpolicy="no-referrer" v-if="fotoOk(foto)" :class="{ borrado }" :src="imagem(foto, 'c')" alt="" loading="lazy" @error="aoFalharFoto($event, foto)" />
       <IconeApp v-else-if="formato === 'poster'" nome="tela" />
       <!-- sem foto: as iniciais e a onda da voz (AvatarVoz.vue), no lugar da silhueta -->
       <AvatarVoz v-else :nome="nome" />

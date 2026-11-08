@@ -11,7 +11,7 @@ import IconeApp from '@/components/IconeApp.vue'
 import AvatarVoz from '@/components/AvatarVoz.vue'
 import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
 import { imagem } from '@/services/tmdb/imagens'
-import { fotoOk, marcarFotoQuebrada } from '@/utils/fotosQuebradas'
+import { fotoOk, aoFalharFoto } from '@/utils/fotosQuebradas'
 
 defineProps({
   itens: { type: Array, required: true },
@@ -30,7 +30,7 @@ defineProps({
         class="pessoa cartao-vivo d-grid gap-sx"
       >
         <span class="retrato capa-viva radius-default">
-          <img referrerpolicy="no-referrer" v-if="fotoOk(item.foto)" v-surgir :src="imagem(item.foto, 'm')" :alt="`Foto de ${item.nome}`" loading="lazy" @error="marcarFotoQuebrada(item.foto)" />
+          <img referrerpolicy="no-referrer" v-if="fotoOk(item.foto)" v-surgir :src="imagem(item.foto, 'm')" :alt="`Foto de ${item.nome}`" loading="lazy" @error="aoFalharFoto($event, item.foto)" />
           <span v-else-if="item.icone" class="sem-foto flex-center" aria-hidden="true"><IconeApp :nome="item.icone" /></span>
           <AvatarVoz v-else :nome="item.nome" />
         </span>

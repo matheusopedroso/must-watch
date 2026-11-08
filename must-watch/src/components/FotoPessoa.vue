@@ -1,24 +1,38 @@
 <script setup>
 import IconeApp from '@/components/IconeApp.vue'
 import AvatarVoz from '@/components/AvatarVoz.vue'
-import { computed } from 'vue'
+import { computed, watchEffect } from 'vue'
 import { imagem } from '@/services/tmdb/imagens'
-import { fotoOk, marcarFotoQuebrada } from '@/utils/fotosQuebradas'
+import { usePessoasStore } from '@/stores/pessoas'
+import { aoFalharFoto, fotoOk } from '@/utils/fotosQuebradas'
+import { ehIdLocal } from '@/utils/pessoaLocal'
 
 // Foto redonda de pessoa; sem foto (ou com o link quebrado), as iniciais na cor da pessoa
 // (AvatarVoz.vue, pelo `alt`, que é o nome) — sem nome, a silhueta.
 // Tamanho: prop `tamanho` (px) ou a variável --foto-tamanho num elemento acima
 // (útil para mudar no celular via @media). Padrão: 40px.
+//
+// `pessoa-id`: a foto local (o complemento: a enviada pelo admin ou copiada da wiki) entra sem a tela
+// precisar pedir — quem não tem foto, ou é pessoa só do app (id "mw-…"), tem o complemento lido no
+// lote do momento (stores/pessoas.js → pedirComplemento). Pessoa do TMDB com foto não gera leitura.
 const props = defineProps({
   foto: { type: String, default: '' }, // caminho do TMDB ou link completo
   alt: { type: String, default: '' },
   tamanho: { type: Number, default: null },
+  pessoaId: { type: [String, Number], default: null },
 })
+const pessoas = usePessoasStore()
+const temId = computed(() => props.pessoaId !== null && props.pessoaId !== '')
+watchEffect(() => {
+  if (temId.value && (!props.foto || ehIdLocal(String(props.pessoaId)))) pessoas.pedirComplemento(props.pessoaId)
+})
+// a foto a mostrar: com o id, a regra do app (local "Meu" > TMDB > local: utils/fotoPessoa.js)
+const fotoVista = computed(() => (temId.value ? pessoas.fotoFinal(props.pessoaId, props.foto) : props.foto))
 const estilo = computed(() => (props.tamanho ? { '--foto-tamanho': `${props.tamanho}px` } : undefined))
 </script>
 
 <template>
-  <img referrerpolicy="no-referrer" v-surgir v-if="fotoOk(foto)" class="foto-pessoa radius-full" :style="estilo" :src="imagem(foto, 'm')" :alt="alt" loading="lazy" @error="marcarFotoQuebrada(foto)" />
+  <img referrerpolicy="no-referrer" v-surgir v-if="fotoOk(fotoVista)" class="foto-pessoa radius-full" :style="estilo" :src="imagem(fotoVista, 'm')" :alt="alt" loading="lazy" @error="aoFalharFoto($event, fotoVista)" />
   <!-- sem foto: as iniciais na cor da pessoa (AvatarVoz.vue); sem nome, a silhueta -->
   <span v-else class="foto-pessoa vazia flex-center radius-full" :style="estilo" aria-hidden="true">
     <AvatarVoz v-if="alt" :nome="alt" redondo />

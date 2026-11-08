@@ -63,7 +63,7 @@ const abrirDublador = (v) => irPara(router, rotaPessoa(v?.id))
     <template v-else>
       <article class="voz-principal radius-default d-grid gap-default p-default">
         <button class="quem d-flex align-center gap-default" type="button" @click="abrirDublador(primeira)">
-          <FotoPessoa :foto="primeira.pessoa.foto" :alt="primeira.pessoa.nome" :tamanho="96" />
+          <FotoPessoa :foto="primeira.pessoa.foto" :alt="primeira.pessoa.nome" :pessoa-id="primeira.pessoa.id" :tamanho="96" />
           <span class="d-grid gap-sx">
             <strong class="nome">{{ primeira.pessoa.nome }}</strong>
             <span class="conta">esteve em <b>{{ contar(primeira.total, 'título', 'títulos') }}</b> que você viu</span>
@@ -89,7 +89,7 @@ const abrirDublador = (v) => irPara(router, rotaPessoa(v?.id))
         <li v-for="(v, i) in outras" :key="v.id">
           <button class="outra radius-default d-flex align-center gap-default" type="button" @click="abrirDublador(v)">
             <span class="posicao">{{ i + 2 }}</span>
-            <FotoPessoa :foto="v.pessoa.foto" :alt="v.pessoa.nome" :tamanho="40" />
+            <FotoPessoa :foto="v.pessoa.foto" :alt="v.pessoa.nome" :pessoa-id="v.pessoa.id" :tamanho="40" />
             <span class="nome-outra">{{ v.pessoa.nome }}</span>
             <span class="conta-outra">{{ contar(v.total, 'título', 'títulos') }}</span>
           </button>

@@ -15,7 +15,7 @@ import { seoPessoa } from '@/utils/seo'
 import { useRoute, useRouter } from 'vue-router'
 import { useUiStore } from '@/stores/ui'
 import { imagem, srcsetFoto } from '@/services/tmdb/imagens'
-import { fotoOk, marcarFotoQuebrada } from '@/utils/fotosQuebradas'
+import { fotoOk, aoFalharFoto } from '@/utils/fotosQuebradas'
 import { usePessoa } from '@/composables/usePessoa'
 import { useContaStore } from '@/stores/conta'
 import { lembrarNomeLatino } from '@/services/nomesLatinos'
@@ -258,7 +258,7 @@ function aoEnviarRemocao() {
               sizes="(max-width: 560px) 100vw, 260px"
               fetchpriority="high"
               :alt="`Foto de ${pessoa.nome}`"
-              @error="marcarFotoQuebrada(pessoa.foto)"
+              @error="aoFalharFoto($event, pessoa.foto)"
             />
             <div v-else class="poster vazio">sem foto</div>
             <!-- no computador fica embaixo da foto sem contar na altura: as informações ao lado

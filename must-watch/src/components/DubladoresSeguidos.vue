@@ -24,7 +24,7 @@ const resumo = computed(() => resumoDoTeto(seguidos.value.length, plano.limite('
     <h2 id="av-seguidos" class="av-titulo">Vozes que você segue</h2>
     <RouterLink v-if="seguidos.length" class="atalho radius-default d-flex align-center gap-default" :to="{ name: 'vozes' }">
       <span class="rostos d-flex" aria-hidden="true">
-        <FotoPessoa v-for="d in rostos" :key="d.id" :foto="d.foto" :alt="d.nome" :tamanho="40" />
+        <FotoPessoa v-for="d in rostos" :key="d.id" :foto="d.foto" :alt="d.nome" :pessoa-id="d.id" :tamanho="40" />
       </span>
       <span class="texto d-grid">
         <strong>{{ seguidos.length === 1 ? seguidos[0].nome : `${seguidos.length} vozes` }}</strong>

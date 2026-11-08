@@ -24,7 +24,7 @@ const emit = defineEmits(['fechar', 'abrir-obra', 'abrir-pessoa'])
   <ModalBase :aberto="Boolean(voz)" :camada="250" rotulo="Dublagens" @fechar="emit('fechar')">
     <template v-if="voz">
       <div class="voz-modal-topo">
-        <FotoPessoa :foto="voz.foto" :alt="voz.nome" :tamanho="64" />
+        <FotoPessoa :foto="voz.foto" :alt="voz.nome" :pessoa-id="voz.id" :tamanho="64" />
         <div>
           <h2 class="voz-modal-nome">{{ voz.nome }}</h2>
           <p v-if="subtitulo" class="voz-modal-sub">{{ subtitulo }}</p>

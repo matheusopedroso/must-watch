@@ -9,7 +9,7 @@ import { RouterLink } from 'vue-router'
 import AvatarVoz from '@/components/AvatarVoz.vue'
 import vRevelar from '@/diretivas/revelar'
 import { imagem, srcsetPoster } from '@/services/tmdb/imagens'
-import { fotoOk, marcarFotoQuebrada } from '@/utils/fotosQuebradas'
+import { fotoOk, aoFalharFoto } from '@/utils/fotosQuebradas'
 import { rotaPessoa } from '@/utils/rotasPessoa'
 
 defineProps({ vozes: { type: Array, default: () => [] } })
@@ -27,7 +27,7 @@ defineProps({ vozes: { type: Array, default: () => [] } })
     <ul class="grade-vitrine m-0 p-0">
       <li v-for="(v, i) in vozes" :key="v.id" v-revelar="i * 60">
         <RouterLink :to="rotaPessoa(v.id)" class="voz d-grid radius-default">
-          <img referrerpolicy="no-referrer" v-if="fotoOk(v.foto)" v-surgir :src="imagem(v.foto, 'c')" :srcset="srcsetPoster(v.foto)" sizes="(max-width: 640px) 45vw, 264px" :alt="v.nome" loading="lazy" @error="marcarFotoQuebrada(v.foto)" />
+          <img referrerpolicy="no-referrer" v-if="fotoOk(v.foto)" v-surgir :src="imagem(v.foto, 'c')" :srcset="srcsetPoster(v.foto)" sizes="(max-width: 640px) 45vw, 264px" :alt="v.nome" loading="lazy" @error="aoFalharFoto($event, v.foto)" />
           <AvatarVoz v-else :nome="v.nome" />
           <span class="legenda d-grid p-default">
             <strong class="d-flex align-center gap-sx">

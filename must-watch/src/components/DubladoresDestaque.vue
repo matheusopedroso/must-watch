@@ -16,7 +16,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useDublagensStore } from '@/stores/dublagens'
 import { usePessoasStore } from '@/stores/pessoas'
 import { imagem } from '@/services/tmdb/imagens'
-import { fotoOk, marcarFotoQuebrada } from '@/utils/fotosQuebradas'
+import { fotoOk, aoFalharFoto } from '@/utils/fotosQuebradas'
 import { idDaPessoa } from '@/utils/pessoaLocal'
 import { nomesDosEstudios } from '@/utils/estudiosDublagem'
 import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
@@ -261,7 +261,7 @@ function abrir(d) {
       <div v-for="c in visiveis" :key="c.id" class="voz" :title="dicaDoCartao(c) || null">
         <button class="foto" type="button" :aria-label="`${c.dublador.nome}, ${vozDe(c.personagens)}`" @click="abrir(c.dublador)">
           <span class="recorte com-esqueleto">
-            <img v-surgir referrerpolicy="no-referrer" v-if="fotoOk(fotoDe(c.dublador))" :src="imagem(fotoDe(c.dublador), 'c')" alt="" loading="lazy" @error="marcarFotoQuebrada(fotoDe(c.dublador))" />
+            <img v-surgir referrerpolicy="no-referrer" v-if="fotoOk(fotoDe(c.dublador))" :src="imagem(fotoDe(c.dublador), 'c')" alt="" loading="lazy" @error="aoFalharFoto($event, fotoDe(c.dublador))" />
             <AvatarVoz v-else :nome="c.dublador.nome" />
           </span>
         </button>

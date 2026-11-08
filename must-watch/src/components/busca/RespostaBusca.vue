@@ -44,7 +44,7 @@ const resumo = computed(() => {
     <header class="cabeca d-flex align-center gap-default p-default radius-default">
       <span v-if="pessoas.length" class="fotos d-flex">
         <RouterLink v-for="p in pessoas" :key="p.id" :to="rotaPessoa(p.id, { aba: 'dublados' })" :aria-label="`Página de ${p.nome}`">
-          <FotoPessoa :foto="p.foto || ''" :alt="p.nome" :tamanho="48" />
+          <FotoPessoa :foto="p.foto || ''" :alt="p.nome" :pessoa-id="p.id" :tamanho="48" />
         </RouterLink>
       </span>
       <span class="d-grid texto">

@@ -65,6 +65,27 @@ export const usePessoasStore = defineStore('pessoas', () => {
     return promessa
   }
 
+  /*
+   * Pedido avulso de uma tela (FotoPessoa com pessoa-id): junta os ids do mesmo instante e lê
+   * todos num lote só (carregarVarios: 1 consulta a cada 30). Antes, cada tela tinha de lembrar de
+   * pedir o complemento; a que esquecia mostrava a foto local só quando outra tela já tinha lido.
+   */
+  const fila = new Set()
+  let agendado = false
+  function pedirComplemento(id) {
+    const k = chave(id)
+    if (!k || k in complementos.value || emVoo.has(k)) return
+    fila.add(k)
+    if (agendado) return
+    agendado = true
+    setTimeout(() => {
+      agendado = false
+      const lote = [...fila]
+      fila.clear()
+      carregarVarios(lote)
+    }, 0)
+  }
+
   // Vários de uma vez (só os que ainda não estão no cache)
   async function carregarVarios(ids = []) {
     const faltam = [...new Set(ids.map(chave).filter((k) => k && !(k in complementos.value)))]
@@ -299,7 +320,7 @@ export const usePessoasStore = defineStore('pessoas', () => {
     return gravadas
   }
 
-  return {
+  return { pedirComplemento,
     complementos, complementoDe, fotoDe, fotoFinal, prevalece, carregar, carregarVarios, salvar, salvarAmostras, completarPelaWiki, salvarPerfilDublagem, salvarBiografia,
     desativadas, estaDesativada, carregarDesativadas, definirDesativada,
   }

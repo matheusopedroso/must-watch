@@ -53,7 +53,7 @@ const sugestoes = computed(() => vozesParaSeguir({ doHistorico: doHistorico.valu
 
     <ul v-else-if="sugestoes.length" class="lista d-grid gap-sx lista-limpa">
       <li v-for="v in sugestoes" :key="v.id" class="item radius-default d-flex align-center gap-default">
-        <FotoPessoa :foto="v.foto" :alt="v.nome" :tamanho="48" />
+        <FotoPessoa :foto="v.foto" :alt="v.nome" :pessoa-id="v.id" :tamanho="48" />
         <span class="quem d-grid">
           <span class="nome">{{ v.nome }}</span>
           <small class="motivo txt-color-muted">{{ v.motivo }}</small>
