@@ -20,6 +20,7 @@ import { rotaPessoa } from '@/utils/rotasPessoa'
 import { plural } from '@/utils/midia'
 import Abas from '@/components/Abas.vue'
 import BotaoVoltar from '@/components/BotaoVoltar.vue'
+import TopoPagina from '@/components/TopoPagina.vue'
 import ErroCarregar from '@/components/ErroCarregar.vue'
 import CreditoDublagem from '@/components/CreditoDublagem.vue'
 import AbaVozes from '@/components/pessoa/AbaVozes.vue'
@@ -77,14 +78,13 @@ watchEffect(() => {
     <ErroCarregar v-if="erro" :tipo="erro" o-que="os trabalhos" :reserva="voltarPara" @tentar="tentarDeNovo" />
 
     <template v-else>
-      <header class="topo d-grid gap-default">
-        <div class="d-grid gap-sx">
-          <BotaoVoltar :para="voltarPara" :rotulo="pessoa?.nome || 'Voltar'" />
-          <h1 class="titulo m-0">{{ rotulo }}</h1>
-          <p v-if="info" class="resumo m-0">{{ pessoa?.nome }} · {{ plural(info.total, 'item', 'itens') }}</p>
-        </div>
-        <Abas v-if="categorias.length > 1" v-model="aba" :abas="categorias" rotulo="Categorias de trabalho" esquerda />
-      </header>
+      <!-- o topo das telas (TopoPagina): título e resumo à esquerda, as categorias à direita -->
+      <TopoPagina :titulo="rotulo" :resumo="info ? `${pessoa?.nome} · ${plural(info.total, 'item', 'itens')}` : ''">
+        <template #voltar><BotaoVoltar :para="voltarPara" :rotulo="pessoa?.nome || 'Voltar'" /></template>
+        <template v-if="categorias.length > 1" #direita>
+          <Abas v-model="aba" :abas="categorias" rotulo="Categorias de trabalho" direita />
+        </template>
+      </TopoPagina>
 
       <div v-if="pessoa" class="conteudo">
         <AbaVozes
@@ -154,13 +154,9 @@ watchEffect(() => {
 <style scoped>
 .trabalhos-pessoa { padding-bottom: 48px; }
 /* na largura da Início, como a Biblioteca e as Listas (dobrado: vence o .ator-page .conteudo) */
-.trabalhos-pessoa .topo,
 .trabalhos-pessoa .conteudo {
   width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral)));
   margin: 0 auto;
 }
-.topo { padding: 24px 0; }
-.titulo { font-family: var(--display); font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 600; line-height: 1.05; }
-.resumo { color: var(--muted); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; }
 .linha-esq { height: 72px; border-radius: var(--raio); }
 </style>

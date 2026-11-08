@@ -15,6 +15,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { onBeforeRouteLeave, useRoute } from 'vue-router'
 import { useArrastoEntreListas } from '@/composables/useArrastoEntreListas'
 import TopoPagina from '@/components/TopoPagina.vue'
+import BarraFiltros from '@/components/BarraFiltros.vue'
 import BotaoVoltar from '@/components/BotaoVoltar.vue'
 import AmbienteCena from '@/components/AmbienteCena.vue'
 import ErroCarregar from '@/components/ErroCarregar.vue'
@@ -131,15 +132,17 @@ const voltarPara = computed(() => (origem.value?.tipo === 'colecao'
   <AmbienteCena :cena="fundo" />
   <TopoPagina titulo="Tier List" :resumo="resumo" :descricao="descricao">
     <template #voltar><BotaoVoltar :para="voltarPara" :rotulo="origem?.tipo === 'colecao' ? 'Coleção' : 'Franquia'" /></template>
-    <template #direita>
-      <div class="d-flex align-center flex-wrap gap-sx">
-        <span v-if="estado" class="estado" :class="estado" aria-live="polite">
-          {{ estado === 'salvando' ? 'Salvando…' : estado === 'salvo' ? 'Salvo ✓' : 'Não salvou' }}
-        </span>
-        <button type="button" class="chip" :class="{ ativo: soVistos }" :aria-pressed="soVistos" @click="soVistos = !soVistos">Só os que vi</button>
-      </div>
-    </template>
   </TopoPagina>
+
+  <!-- a barra das telas (BarraFiltros): o filtro à esquerda, o "Salvo ✓" à direita -->
+  <BarraFiltros>
+    <button type="button" class="chip" :class="{ ativo: soVistos }" :aria-pressed="soVistos" @click="soVistos = !soVistos">Só os que vi</button>
+    <template v-if="estado" #direita>
+      <span class="estado" :class="estado" aria-live="polite">
+        {{ estado === 'salvando' ? 'Salvando…' : estado === 'salvo' ? 'Salvo ✓' : 'Não salvou' }}
+      </span>
+    </template>
+  </BarraFiltros>
 
   <div class="tier largura-conteudo d-grid gap-md" :class="{ 'so-vistos': soVistos, arrastando: arrasto.ativo.value }">
     <ErroCarregar v-if="erro" :tipo="erro" o-que="a Tier List" @tentar="carregar" />

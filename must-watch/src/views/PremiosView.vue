@@ -13,6 +13,7 @@ import CampoSelect from '@/components/campos/CampoSelect.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import TopoPagina from '@/components/TopoPagina.vue'
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import BarraFiltros from '@/components/BarraFiltros.vue'
 import Abas from '@/components/Abas.vue'
 import { useColunasGrade } from '@/composables/useColunasGrade'
@@ -170,9 +171,13 @@ const { estilo: colunas } = useColunasGrade({ densidadeFixa: () => 'padrao' })
       </p>
     </template>
 
-    <p v-else class="vazio txt-color-muted txt-align-center m-t-md">
-      {{ falhou ? 'Não foi possível carregar agora. Tente de novo daqui a pouco.' : `Ainda não há indicados de ${premio.nome} ${ano}.` }}
-    </p>
+    <!-- o vazio das telas (EstadoVazio), como no Bolão e no Jogo da voz -->
+    <EstadoVazio
+      v-else
+      :emoji="falhou ? '⚠️' : '🏆'"
+      :titulo="falhou ? 'Não deu para carregar agora' : `Ainda sem indicados de ${premio.nome} ${ano}`"
+      :texto="falhou ? 'Tente de novo daqui a pouco.' : 'Escolha outro ano no seletor acima.'"
+    />
   </div>
 </template>
 
@@ -188,5 +193,4 @@ const { estilo: colunas } = useColunasGrade({ densidadeFixa: () => 'padrao' })
 .esq-capa { aspect-ratio: 2 / 3; }
 .fonte { font-size: 0.75rem; }
 .fonte a { color: inherit; }
-.vazio { font-size: 0.875rem; }
 </style>

@@ -37,6 +37,8 @@ function voltar() {
 
 <style scoped>
 .voltar {
+  /* dentro de um grid (topo das telas) o chip não estica na largura toda */
+  justify-self: start;
   padding: 8px 16px 8px 8px;
   border: 1px solid rgba(var(--cream-rgb), 0.1);
   background: rgba(var(--cream-rgb), 0.04);
