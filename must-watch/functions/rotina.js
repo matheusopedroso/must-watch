@@ -107,7 +107,7 @@ async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
   // 1d. a foto dos dubladores só do app nas obras e no índice (só grava o que mudou)
   const fotosLocais = { obras: 0, indices: 0, falhas: 0, leituras: 0 }
   try {
-    const { fotos, leituras } = await lerFotosLocais(db, dublagens.docs)
+    const { fotos, leituras } = await lerFotosLocais(db, dublagens.docs, docsDubladores)
     fotosLocais.leituras = leituras
     const trocas = correcoesDeFotos(dublagens.docs, docsDubladores, fotos)
     Object.assign(fotosLocais, { obras: trocas.obras.length, indices: trocas.indices.length })

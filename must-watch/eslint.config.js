@@ -65,10 +65,9 @@ export default [
     },
     rules: { 'no-useless-assignment': 'off' },
   },
-
-  // Cloud Functions (Node, CommonJS)
+  // Cloud Functions e scripts CommonJS (Node)
   {
-    files: ['functions/**/*.js'],
+    files: ['functions/**/*.js', 'scripts/**/*.cjs'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'commonjs',

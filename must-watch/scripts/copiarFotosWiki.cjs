@@ -1,0 +1,276 @@
+/*
+ * Cópia das imagens da Dublagem Wiki para o NOSSO Storage — roda no GitHub Actions
+ * (.github/workflows/fotos-wiki.yml), fora do Google Cloud.
+ *
+ * Por quê: o static.wikia.nocookie.net passou a responder com Cross-Origin-Resource-Policy, e o
+ * navegador bloqueia a imagem mostrada direto no app (ERR_BLOCKED_BY_RESPONSE.NotSameOrigin) e
+ * também a cópia feita pelo navegador do admin (CORS). Pelo Google Cloud (Cloud Functions) a wiki
+ * responde 403 (Cloudflare). Do runner do GitHub ela responde normal.
+ *
+ * O que faz (só o que ainda aponta para a wiki):
+ *   1. pessoas/{id}.foto      → pessoas/{id}.webp      (até 440×660; origens.foto = 'wiki', o crédito fica)
+ *   2. estudios/{id}.logo     → estudios/{id}.webp     (até 480×480, com transparência)
+ *   3. a foto do personagem   → personagens/{hash}.webp (atores[ator].lista[i].imagem nas dublagens)
+ *   4. leva as fotos novas para as obras e o índice (o passo 1d da rotina: functions/fotosNasDublagens.js)
+ * 1 e 2 são consultas pelo começo do link (só o que falta conta leitura). 3 e 4 leem todas as
+ * dublagens: só rodam com --tudo (o domingo e o "Run workflow") ou quando 1 copiou alguma foto.
+ *
+ *   node scripts/copiarFotosWiki.cjs [--tudo] [--simular]
+ * Precisa de GOOGLE_APPLICATION_CREDENTIALS (a conta de serviço) e do sharp instalado.
+ * As partes sem banco ficam exportadas; testes em tests/copiar-fotos-wiki.test.mjs.
+ */
+const crypto = require('node:crypto')
+const path = require('node:path')
+
+const PREFIXO_WIKI = 'https://static.wikia.nocookie.net/'
+const BUCKET = process.env.STORAGE_BUCKET || 'filmtoday-1276.firebasestorage.app'
+const LIMITE_FOTO = { largura: 440, altura: 660 }
+const LIMITE_LOGO = { largura: 480, altura: 480 }
+const LIMITE_PERSONAGEM = { largura: 240, altura: 240 } // aparece com 44px (o dobro em retina, com folga)
+
+const ehDaWiki = (url) => typeof url === 'string' && url.startsWith(PREFIXO_WIKI)
+
+/* a versão reduzida que a própria wiki gera (igual a src/utils/fotoDaWiki.js → urlWikiReduzida) */
+function urlWikiReduzida(url, largura = 512) {
+  if (!ehDaWiki(url)) return null
+  const u = new URL(url)
+  const m = /^(\/[^?#]+?\.(?:jpe?g|png|webp|gif))(?:\/revision\/latest(?:\/[a-z-]+\/\d+)?)?$/i.exec(u.pathname)
+  if (!m) return null
+  u.pathname = `${m[1]}/revision/latest/scale-to-width-down/${largura}`
+  return u.toString()
+}
+
+/* o caminho no Storage (o mesmo que o app usa: services/firebase/imagens.js) */
+const caminhoPessoa = (id) => `pessoas/${encodeURIComponent(String(id))}.webp`
+const caminhoEstudio = (id) => `estudios/${encodeURIComponent(String(id))}.webp`
+/* a mesma imagem de personagem em várias obras vira um arquivo só: o nome é o hash do arquivo da wiki */
+function caminhoPersonagem(url) {
+  const u = new URL(url)
+  const arquivo = u.pathname.replace(/\/revision\/.*$/, '')
+  return `personagens/${crypto.createHash('sha1').update(arquivo).digest('hex').slice(0, 20)}.webp`
+}
+
+/* o link de download (o mesmo formato do getDownloadURL), com ?v= para não pegar a versão em cache */
+const linkDeDownload = (bucket, caminho, token, versao = Date.now()) =>
+  `https://firebasestorage.googleapis.com/v0/b/${bucket}/o/${encodeURIComponent(caminho)}?alt=media&token=${token}&v=${versao}`
+
+/*
+ * As imagens de personagem que ainda são da wiki, sem repetir → Map(url → [{ docId, atorId }])
+ */
+function imagensDePersonagens(docsDublagens = []) {
+  const mapa = new Map()
+  for (const doc of docsDublagens) {
+    const dados = (typeof doc.data === 'function' ? doc.data() : doc.dados) || {}
+    for (const [atorId, valor] of Object.entries(dados.atores || {})) {
+      for (const d of Array.isArray(valor?.lista) ? valor.lista : []) {
+        if (!ehDaWiki(d?.imagem)) continue
+        if (!mapa.has(d.imagem)) mapa.set(d.imagem, [])
+        const lugares = mapa.get(d.imagem)
+        if (!lugares.some((l) => l.docId === doc.id && l.atorId === atorId)) lugares.push({ docId: doc.id, atorId })
+      }
+    }
+  }
+  return mapa
+}
+
+/* as listas que mudam com as cópias (url da wiki → link nosso) → [{ docId, atorId, lista }] */
+function trocasDePersonagens(docsDublagens = [], copias = new Map()) {
+  const trocas = []
+  for (const doc of docsDublagens) {
+    const dados = (typeof doc.data === 'function' ? doc.data() : doc.dados) || {}
+    for (const [atorId, valor] of Object.entries(dados.atores || {})) {
+      const lista = Array.isArray(valor?.lista) ? valor.lista : null
+      if (!lista) continue
+      let mudou = false
+      const nova = lista.map((d) => {
+        const copia = ehDaWiki(d?.imagem) ? copias.get(d.imagem) : null
+        if (!copia) return d
+        mudou = true
+        return { ...d, imagem: copia }
+      })
+      if (mudou) trocas.push({ docId: doc.id, atorId, lista: nova })
+    }
+  }
+  return trocas
+}
+
+/* troca, em qualquer profundidade, os textos iguais a uma chave do mapa (o índice de estúdios) */
+function trocarTextos(valor, mapa) {
+  if (typeof valor === 'string') return mapa.get(valor) ?? valor
+  if (Array.isArray(valor)) return valor.map((v) => trocarTextos(v, mapa))
+  if (valor && typeof valor === 'object' && Object.getPrototypeOf(valor) === Object.prototype) {
+    return Object.fromEntries(Object.entries(valor).map(([k, v]) => [k, trocarTextos(v, mapa)]))
+  }
+  return valor
+}
+
+/* ------------------------------------------------------------------ com banco e rede */
+
+const NAVEGADOR = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36'
+
+async function baixar(url) {
+  let motivo = 'endereço inválido'
+  for (const endereco of [urlWikiReduzida(url), url]) {
+    if (!endereco) continue
+    try {
+      const r = await fetch(endereco, { headers: { 'User-Agent': NAVEGADOR, Accept: 'image/avif,image/webp,image/*,*/*;q=0.8' } })
+      if (r.ok) return Buffer.from(await r.arrayBuffer())
+      motivo = `a wiki respondeu ${r.status}`
+    } catch (erro) {
+      motivo = erro?.message || String(erro)
+    }
+  }
+  throw new Error(motivo)
+}
+
+async function paraWebp(sharp, bytes, limite) {
+  return sharp(bytes, { animated: false })
+    .rotate()
+    .resize({ width: limite.largura, height: limite.altura, fit: 'inside', withoutEnlargement: true })
+    .webp({ quality: 85 })
+    .toBuffer()
+}
+
+async function enviar(bucket, caminho, bytes) {
+  const token = crypto.randomUUID()
+  await bucket.file(caminho).save(bytes, {
+    resumable: false,
+    metadata: {
+      contentType: 'image/webp',
+      cacheControl: 'public, max-age=31536000',
+      metadata: { firebaseStorageDownloadTokens: token },
+    },
+  })
+  return linkDeDownload(bucket.name, caminho, token)
+}
+
+/* baixa, reduz e guarda; null quando falha (o motivo vai para o log) */
+async function copiar({ sharp, bucket, simular }, url, caminho, limite, rotulo) {
+  try {
+    const webp = await paraWebp(sharp, await baixar(url), limite)
+    if (simular) return `simulado:${caminho}`
+    return await enviar(bucket, caminho, webp)
+  } catch (erro) {
+    console.warn(`  ✗ ${rotulo}: ${erro?.message || erro}`)
+    return null
+  }
+}
+
+/* executa com no máximo `n` de uma vez (a wiki não gosta de rajada) */
+async function emLotes(itens, n, fazer) {
+  const fila = [...itens]
+  await Promise.all(Array.from({ length: Math.min(n, fila.length) }, async () => {
+    while (fila.length) await fazer(fila.shift())
+  }))
+}
+
+async function principal() {
+  const tudo = process.argv.includes('--tudo')
+  const simular = process.argv.includes('--simular')
+  const doFunctions = (m) => require(path.join(__dirname, '..', 'functions', 'node_modules', m))
+  const { initializeApp, applicationDefault } = doFunctions('firebase-admin/app')
+  const { getFirestore, FieldPath } = doFunctions('firebase-admin/firestore')
+  const { getStorage } = doFunctions('firebase-admin/storage')
+  const sharp = require('sharp')
+
+  initializeApp({ credential: applicationDefault(), storageBucket: BUCKET })
+  const db = getFirestore()
+  const bucket = getStorage().bucket()
+  const ctx = { sharp, bucket, simular }
+  const resumo = { pessoas: 0, estudios: 0, personagens: 0, falhas: 0 }
+  const pelaWiki = (col, campo) => db.collection(col).where(campo, '>=', PREFIXO_WIKI).where(campo, '<', `${PREFIXO_WIKI}`).get()
+
+  // 1. fotos de pessoas
+  const pessoas = await pelaWiki('pessoas', 'foto')
+  console.log(`Pessoas com foto da wiki: ${pessoas.size}`)
+  await emLotes(pessoas.docs, 4, async (doc) => {
+    const link = await copiar(ctx, doc.get('foto'), caminhoPessoa(doc.id), LIMITE_FOTO, doc.id)
+    if (!link) { resumo.falhas++; return }
+    if (!simular) await doc.ref.update({ foto: link, 'origens.foto': 'wiki' })
+    resumo.pessoas++
+    console.log(`  ✓ ${doc.id}`)
+  })
+
+  // 2. logos de estúdio (o índice de cada estúdio é o próprio documento)
+  const estudios = await pelaWiki('estudios', 'logo')
+  console.log(`Estúdios com logo da wiki: ${estudios.size}`)
+  const logos = new Map()
+  await emLotes(estudios.docs, 4, async (doc) => {
+    const antigo = doc.get('logo')
+    const link = await copiar(ctx, antigo, caminhoEstudio(doc.id), LIMITE_LOGO, `estúdio ${doc.id}`)
+    if (!link) { resumo.falhas++; return }
+    if (!simular) await doc.ref.update({ logo: link, atualizadoEm: Date.now() })
+    logos.set(antigo, link)
+    resumo.estudios++
+    console.log(`  ✓ estúdio ${doc.id}`)
+  })
+  // o índice dos estúdios (indices/estudios) leva o logo junto: troca o link lá também
+  if (logos.size && !simular) {
+    const ref = db.collection('indices').doc('estudios')
+    await db.runTransaction(async (t) => {
+      const snap = await t.get(ref)
+      if (snap.exists) t.set(ref, trocarTextos(snap.data(), logos))
+    })
+  }
+
+  if (!tudo && !resumo.pessoas) {
+    console.log('Nada novo nas pessoas; obras e personagens ficam para a passada completa (--tudo).')
+    console.log('Resumo:', JSON.stringify(resumo))
+    return resumo
+  }
+
+  // 3. fotos dos personagens nas dublagens
+  const [dublagens, dubladores] = await Promise.all([db.collection('dublagens').get(), db.collection('dubladores').get()])
+  const imagens = imagensDePersonagens(dublagens.docs)
+  console.log(`Imagens de personagem da wiki: ${imagens.size}`)
+  const copias = new Map()
+  await emLotes([...imagens.keys()], 4, async (url) => {
+    const link = await copiar(ctx, url, caminhoPersonagem(url), LIMITE_PERSONAGEM, `personagem ${url.slice(PREFIXO_WIKI.length, PREFIXO_WIKI.length + 80)}`)
+    if (link) copias.set(url, link)
+    else resumo.falhas++
+  })
+  resumo.personagens = copias.size
+  const trocas = trocasDePersonagens(dublagens.docs, copias)
+  if (trocas.length && !simular) {
+    const escritor = db.bulkWriter()
+    const porObra = new Map()
+    for (const t of trocas) porObra.set(t.docId, [...(porObra.get(t.docId) || []), t])
+    for (const [docId, lista] of porObra) {
+      const pares = lista.flatMap((t) => [new FieldPath('atores', String(t.atorId), 'lista'), t.lista])
+      escritor.update(db.collection('dublagens').doc(docId), ...pares).catch(() => { resumo.falhas++ })
+    }
+    await escritor.close()
+  }
+  console.log(`Listas com a foto do personagem trocada: ${trocas.length}`)
+
+  // 4. as fotos novas das pessoas nas obras e no índice (a lista já com as imagens de personagem trocadas)
+  const { lerFotosLocais, correcoesDeFotos, gravarFotos } = require(path.join(__dirname, '..', 'functions', 'fotosNasDublagens.js'))
+  const listasNovas = new Map(trocas.map((t) => [`${t.docId}|${t.atorId}`, t.lista]))
+  const docsAtuais = dublagens.docs.map((doc) => {
+    const dados = { ...(doc.data() || {}) }
+    const atores = { ...(dados.atores || {}) }
+    for (const atorId of Object.keys(atores)) {
+      const nova = listasNovas.get(`${doc.id}|${atorId}`)
+      if (nova) atores[atorId] = { ...atores[atorId], lista: nova }
+    }
+    return { id: doc.id, dados: { ...dados, atores } }
+  })
+  const { fotos } = await lerFotosLocais(db, docsAtuais, dubladores.docs)
+  const fotosNasObras = correcoesDeFotos(docsAtuais, dubladores.docs, fotos)
+  console.log(`Fotos nas obras: ${fotosNasObras.obras.length} listas, ${fotosNasObras.indices.length} índices`)
+  if (!simular && (fotosNasObras.obras.length || fotosNasObras.indices.length)) {
+    resumo.falhas += (await gravarFotos(db, fotosNasObras)).falhas
+  }
+  console.log('Resumo:', JSON.stringify(resumo))
+  return resumo
+}
+
+if (require.main === module) {
+  principal().then(
+    // imagem que a wiki apagou falha toda semana: fica no log, sem deixar o workflow vermelho
+    () => { process.exitCode = 0 },
+    (erro) => { console.error(erro); process.exitCode = 1 },
+  )
+}
+
+module.exports = { ehDaWiki, urlWikiReduzida, caminhoPessoa, caminhoEstudio, caminhoPersonagem, linkDeDownload, imagensDePersonagens, trocasDePersonagens, trocarTextos }

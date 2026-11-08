@@ -25,6 +25,10 @@ test('foto do personagem: só endereço da wiki, em https', async () => {
   assert.equal(imagemDoPapel('https://static.wikia.nocookie.net/dublagem/images/a/ab/Luffy.png/revision/latest'), 'https://static.wikia.nocookie.net/dublagem/images/a/ab/Luffy.png/revision/latest')
   assert.equal(imagemDoPapel('http://static.wikia.nocookie.net/x.png'), null)
   assert.equal(imagemDoPapel('https://exemplo.com/x.png'), null)
+  // a cópia no Storage (scripts/copiarFotosWiki.cjs) vale; outra pasta do Storage, não
+  const copia = 'https://firebasestorage.googleapis.com/v0/b/filmtoday-1276.firebasestorage.app/o/personagens%2Fab12cd34ef56ab78.webp?alt=media&token=t'
+  assert.equal(imagemDoPapel(copia), copia)
+  assert.equal(imagemDoPapel(copia.replace('personagens', 'backups')), null)
   assert.equal(imagemDoPapel(null), null)
 })
 

@@ -34,12 +34,15 @@ export function separarPapel({ papel, observacao } = {}) {
 }
 
 /*
- * A foto do personagem que o dublador fez (coluna "Imagens" da tabela da wiki): só endereço da
- * própria wiki (static.wikia.nocookie.net), em https, até 300 caracteres. → url ou null
+ * A foto do personagem que o dublador fez (coluna "Imagens" da tabela da wiki): o endereço da
+ * própria wiki (static.wikia.nocookie.net) ou a nossa cópia dela no Storage (personagens/…, feita
+ * por scripts/copiarFotosWiki.cjs — o navegador bloqueia a imagem direto da wiki), em https, até
+ * 300 caracteres. → url ou null
  */
+const IMAGEM_PERSONAGEM = /^https:\/\/(?:static\.wikia\.nocookie\.net\/|firebasestorage\.googleapis\.com\/v0\/b\/[a-z0-9.-]{1,80}\/o\/personagens%2F)[^\s]{1,200}$/
 export function imagemDoPapel(url) {
   const texto = String(url || '').trim()
-  return /^https:\/\/static\.wikia\.nocookie\.net\/[^\s]{1,260}$/.test(texto) ? texto : null
+  return texto.length <= 300 && IMAGEM_PERSONAGEM.test(texto) ? texto : null
 }
 
 /* o personagem que este dublador fez: o papel dele ou, sem, o do ator original */

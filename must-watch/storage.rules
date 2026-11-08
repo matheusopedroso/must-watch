@@ -27,6 +27,13 @@ service firebase.storage {
       allow delete: if isAdmin();
     }
 
+    // Fotos de personagem copiadas da Dublagem Wiki (scripts/copiarFotosWiki.cjs, no GitHub
+    // Actions, com a conta de serviço): só o servidor grava.
+    match /personagens/{arquivo} {
+      allow read: if true;
+      allow write: if false;
+    }
+
     // A imagem da prévia do link da página de uma voz (Admin → Divulgação → Cartões → Prévia do
     // link). Leitura aberta: quem baixa é o robô do WhatsApp/Facebook/X. JPEG 1200x630, até 600 KB.
     match /previas/ator/{arquivo} {

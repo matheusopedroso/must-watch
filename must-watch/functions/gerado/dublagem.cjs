@@ -9,9 +9,10 @@ function separarPapel({ papel, observacao } = {}) {
 		observacao: notas.filter((n) => !/^como\s/i.test(n) && n !== final).join("; ").slice(0, 80) || null
 	};
 }
+var IMAGEM_PERSONAGEM = /^https:\/\/(?:static\.wikia\.nocookie\.net\/|firebasestorage\.googleapis\.com\/v0\/b\/[a-z0-9.-]{1,80}\/o\/personagens%2F)[^\s]{1,200}$/;
 function imagemDoPapel(url) {
 	const texto = String(url || "").trim();
-	return /^https:\/\/static\.wikia\.nocookie\.net\/[^\s]{1,260}$/.test(texto) ? texto : null;
+	return texto.length <= 300 && IMAGEM_PERSONAGEM.test(texto) ? texto : null;
 }
 //#endregion
 //#region src/utils/texto.js

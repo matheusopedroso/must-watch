@@ -23,6 +23,9 @@ const { chaveDoDublador } = require('./indices')
 
 const PREFIXO = 'mw-'
 const dadosDe = (d) => (typeof d.data === 'function' ? d.data() : d.dados) || {}
+const ehDaWiki = (f) => typeof f === 'string' && f.startsWith('https://static.wikia.nocookie.net/')
+// foto que precisa ser trocada pela do complemento: nenhuma, ou o link da wiki (o navegador bloqueia: CORP)
+const semFotoBoa = (f) => !f || ehDaWiki(f)
 const fotoValida = (f) => (typeof f === 'string' && /^https:\/\/\S{1,290}$/.test(f.trim()) ? f.trim() : null)
 
 /* os dubladores do TMDB sem foto em alguma obra (os candidatos a usar a foto do complemento) */
@@ -32,7 +35,7 @@ function tmdbSemFoto(docsDublagens = []) {
     for (const valor of Object.values(dadosDe(doc).atores || {})) {
       for (const d of Array.isArray(valor?.lista) ? valor.lista : []) {
         const id = chaveDoDublador(d)
-        if (id && !id.startsWith(PREFIXO) && !d?.foto) ids.add(id)
+        if (id && !id.startsWith(PREFIXO) && semFotoBoa(d?.foto)) ids.add(id)
       }
     }
   }
@@ -40,7 +43,7 @@ function tmdbSemFoto(docsDublagens = []) {
 }
 
 /* os complementos com foto (os do app, todos; os do TMDB, só os sem foto na obra) → Map(id → foto) */
-async function lerFotosLocais(db, docsDublagens = []) {
+async function lerFotosLocais(db, docsDublagens = [], docsDubladores = []) {
   const { FieldPath } = require('firebase-admin/firestore')
   const snap = await db.collection('pessoas')
     .where(FieldPath.documentId(), '>=', PREFIXO)
@@ -53,7 +56,11 @@ async function lerFotosLocais(db, docsDublagens = []) {
     if (foto) fotos.set(d.id, foto)
   }
   let leituras = snap.size
-  const ids = tmdbSemFoto(docsDublagens)
+  const ids = [...new Set([
+    ...tmdbSemFoto(docsDublagens),
+    // índice de dublador do TMDB ainda com o link da wiki
+    ...docsDubladores.filter((d) => !String(d.id).startsWith(PREFIXO) && ehDaWiki(dadosDe(d).foto)).map((d) => String(d.id)),
+  ])]
   for (let i = 0; i < ids.length; i += 300) {
     const refs = ids.slice(i, i + 300).map((id) => db.collection('pessoas').doc(id))
     const docs = await db.getAll(...refs, { fieldMask: ['foto'] })
@@ -80,8 +87,8 @@ function correcoesDeFotos(docsDublagens = [], docsDubladores = [], fotos = new M
       let mudou = false
       const nova = lista.map((d) => {
         const id = chaveDoDublador(d)
-        // do app: a foto do complemento é a verdade; do TMDB: só preenche quem está sem foto
-        const foto = !id ? null : id.startsWith(PREFIXO) ? fotos.get(id) : (!d?.foto ? fotos.get(id) : null)
+        // do app: a foto do complemento é a verdade; do TMDB: só troca a que falta (ou é o link da wiki)
+        const foto = !id ? null : id.startsWith(PREFIXO) ? fotos.get(id) : (semFotoBoa(d?.foto) ? fotos.get(id) : null)
         if (!foto || d?.foto === foto) return d
         mudou = true
         return { ...d, foto }
@@ -91,9 +98,10 @@ function correcoesDeFotos(docsDublagens = [], docsDubladores = [], fotos = new M
   }
   const indices = []
   for (const doc of docsDubladores) {
-    if (!String(doc.id).startsWith(PREFIXO)) continue
-    const foto = fotos.get(doc.id)
-    if (foto && dadosDe(doc).foto !== foto) indices.push({ id: doc.id, foto })
+    const atual = dadosDe(doc).foto
+    if (!String(doc.id).startsWith(PREFIXO) && !ehDaWiki(atual)) continue
+    const foto = fotos.get(String(doc.id))
+    if (foto && atual !== foto) indices.push({ id: doc.id, foto })
   }
   return { obras, indices }
 }
@@ -126,7 +134,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
     const gravar = request.data?.gravar === true
     try {
       const [dubladores, dublagens] = await Promise.all([db.collection('dubladores').get(), db.collection('dublagens').get()])
-      const { fotos, leituras } = await lerFotosLocais(db, dublagens.docs)
+      const { fotos, leituras } = await lerFotosLocais(db, dublagens.docs, dubladores.docs)
       const trocas = correcoesDeFotos(dublagens.docs, dubladores.docs, fotos)
       const r = gravar ? await gravarFotos(db, trocas) : { falhas: 0 }
       const obras = new Set(trocas.obras.map((c) => c.docId)).size
@@ -137,4 +145,4 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   })
 }
 
-module.exports = { lerFotosLocais, correcoesDeFotos, gravarFotos, registrar }
+module.exports = { ehDaWiki, lerFotosLocais, correcoesDeFotos, gravarFotos, registrar }
