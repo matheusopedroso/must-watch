@@ -1,0 +1,54 @@
+/*
+ * Botão redondo com ícone e a quantidade numa bolinha no canto — o mesmo desenho do "Dubladores"
+ * do cartão de pessoa no celular (CartaoPessoa.vue). Para "4 personagens" (Elenco → Por dublador)
+ * e "73 episódios" (elenco das séries): o número fica em cima, o ícone diz do que se trata.
+ *   <button class="acao-contagem" :aria-label="`Ver os 4 personagens`">
+ *     <IconeApp nome="pessoa" /><span class="acao-contagem-qtd" aria-hidden="true">4</span>
+ *   </button>
+ */
+.acao-contagem {
+  position: relative;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(var(--gold-rgb), 0.45);
+  background: rgba(var(--gold-rgb), 0.08);
+  color: var(--gold);
+  cursor: pointer;
+}
+.acao-contagem:hover,
+.acao-contagem:focus-visible {
+  background: rgba(var(--gold-rgb), 0.18);
+  border-color: var(--gold);
+}
+.acao-contagem svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+}
+.acao-contagem-qtd {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: var(--raio-pilula);
+  background: var(--gold);
+  color: var(--sobre-destaque);
+  font-family: var(--ui);
+  font-size: var(--texto-min);
+  font-weight: 800;
+  line-height: 18px;
+  text-align: center;
+}
+@media (max-width: 760px) {
+  /* a bolinha passa do botão: espaço para não encostar no botão ao lado */
+  .acao-contagem { width: 28px; height: 28px; margin-right: 8px; }
+  .acao-contagem svg { width: 13px; height: 13px; }
+  .acao-contagem-qtd { top: -5px; right: -5px; min-width: 15px; height: 15px; line-height: 15px; }
+}

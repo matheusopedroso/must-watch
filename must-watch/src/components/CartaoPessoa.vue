@@ -5,7 +5,8 @@
  *   - "DUBLADOR" / "DUBLADORES" + quantidade: ver os dubladores (todos). No celular, só o ícone
  *     redondo com a quantidade no canto (as informações ficam juntas e ele já chama atenção)
  *   - microfone: editar os dubladores (admin) ou sugerir dublador/estúdio (usuário com acesso)
- * O slot "extra" fica ao lado do nome (ex.: "73 episódios" nas séries).
+ * O slot "extra" fica ao lado do nome; o slot "acoes", com os botões da direita ("73 episódios",
+ * "4 personagens": botão redondo com a quantidade no canto, assets/components/_acao-contagem.scss).
  *
  * Acessibilidade: o cartão inteiro abre a pessoa no clique, mas não é um <button> (os botões de
  * dublagem ficariam dentro dele, fora do alcance do teclado). No teclado e no leitor de tela, quem
@@ -41,6 +42,7 @@ const tituloVer = () => (props.dubladores.length === 1
       <span v-if="pessoa.personagem" class="personagem" :title="pessoa.personagemOriginal ? `No original: ${pessoa.personagemOriginal}` : null">{{ pessoa.personagem }}</span>
     </div>
 
+    <slot name="acoes" />
     <button
       v-if="dubladores.length"
       class="acao-ver"

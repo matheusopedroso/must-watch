@@ -10,6 +10,7 @@
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import CartaoPessoa from '@/components/CartaoPessoa.vue'
+import IconeApp from '@/components/IconeApp.vue'
 import { useJaAbriu } from '@/composables/useJaAbriu'
 import { usePessoasStore } from '@/stores/pessoas'
 import { textoDosPersonagens } from '@/utils/elencoPorDublador'
@@ -67,9 +68,16 @@ function abrirDublador() {
 <template>
   <div class="d-grid gap-sx">
     <CartaoPessoa v-for="g in cartoes" :key="g.chave" :pessoa="g.cartao" @abrir="abrir(g)">
-      <template v-if="g.personagens.length > 1" #extra>
-        <button class="pessoa-extra" type="button" :aria-label="`Ver os ${g.personagens.length} personagens de ${g.dublador.nome}`" @click.stop="verPersonagens(g)">
-          {{ plural(g.personagens.length, 'personagem', 'personagens') }}
+      <template v-if="g.personagens.length > 1" #acoes>
+        <button
+          class="acao-contagem"
+          type="button"
+          :title="`Ver os ${plural(g.personagens.length, 'personagem', 'personagens')}`"
+          :aria-label="`Ver os ${g.personagens.length} personagens de ${g.dublador.nome}`"
+          @click.stop="verPersonagens(g)"
+        >
+          <IconeApp nome="pessoa" />
+          <span class="acao-contagem-qtd" aria-hidden="true">{{ g.personagens.length }}</span>
         </button>
       </template>
     </CartaoPessoa>

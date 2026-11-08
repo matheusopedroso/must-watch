@@ -237,14 +237,17 @@ watchDebounced(elencoAtual, (lista) => {
           @editar-dubladores="emit('editar-dubladores', $event)"
           @sugerir="emit('sugerir', $event)"
         >
-          <template #extra>
+          <template #acoes>
             <button
               v-if="midia.tipo === 'serie' && p.episodios"
-              class="pessoa-extra"
+              class="acao-contagem"
               type="button"
+              :title="`${p.episodios} ${p.episodios === 1 ? 'episódio' : 'episódios'}`"
+              :aria-label="`Ver os ${p.episodios} ${p.episodios === 1 ? 'episódio' : 'episódios'} de ${p.nome}`"
               @click.stop="emit('episodios', p)"
             >
-              {{ p.episodios }} {{ p.episodios === 1 ? 'episódio' : 'episódios' }}
+              <IconeApp nome="tela" />
+              <span class="acao-contagem-qtd" aria-hidden="true">{{ p.episodios }}</span>
             </button>
           </template>
         </CartaoPessoa>
