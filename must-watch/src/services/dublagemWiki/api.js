@@ -272,6 +272,34 @@ export async function baixarAudioWiki(arquivo) {
 }
 
 /*
+ * Vários arquivos de uma vez (as fotos dos personagens da tabela de elenco): 1 consulta a cada 50.
+ * → Map(arquivo → url). Sem o navegador alcançar a wiki, volta vazio (a importação segue sem as fotos).
+ */
+export async function urlsDasImagensWiki(arquivos = []) {
+  const nomes = [...new Set(arquivos.map((a) => String(a || '').replace(/^(Arquivo|File|Imagem|Image):/i, '').trim()).filter(Boolean))]
+  const urls = new Map()
+  for (let i = 0; i < nomes.length; i += 50) {
+    const lote = nomes.slice(i, i + 50)
+    try {
+      const dados = await chamarApiJsonp({ action: 'query', titles: lote.map((n) => `File:${n}`).join('|'), prop: 'imageinfo', iiprop: 'url' })
+      // a wiki devolve o título normalizado ("File:Luffy_1.png" → "Arquivo:Luffy 1.png"): casa pelo nome sem prefixo
+      const normalizados = new Map((dados?.query?.normalized || []).map((n) => [n.to, n.from]))
+      for (const pagina of Object.values(dados?.query?.pages || {})) {
+        const url = pagina?.imageinfo?.[0]?.url
+        if (!url) continue
+        const original = (normalizados.get(pagina.title) || pagina.title || '').replace(/^[^:]+:/, '')
+        const achado = lote.find((n) => n === original || n.replace(/_/g, ' ') === original.replace(/_/g, ' '))
+        if (achado) urls.set(achado, url)
+      }
+    } catch (erro) {
+      console.warn('[Must Watch] Fotos dos personagens ficam para a próxima importação:', erro?.message || erro)
+      break
+    }
+  }
+  return urls
+}
+
+/*
  * Endereço direto de um arquivo de imagem da wiki ("Foto.jpg" -> https://static.wikia…).
  */
 export async function urlDaImagemWiki(arquivo) {

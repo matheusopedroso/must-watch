@@ -10,7 +10,7 @@ import FotoPessoa from '@/components/FotoPessoa.vue'
 
 defineProps({
   aberto: { type: Boolean, default: false },
-  grupo: { type: Object, default: null }, // { dublador, personagens: [{ atorId, ator, foto, personagem, observacao }] }
+  grupo: { type: Object, default: null }, // { dublador, personagens: [{ atorId, ator, foto, imagem, personagem, observacao }] }
   titulo: { type: String, default: '' },  // a obra
 })
 const emit = defineEmits(['fechar', 'abrir-ator', 'abrir-dublador'])
@@ -33,7 +33,8 @@ const emit = defineEmits(['fechar', 'abrir-ator', 'abrir-dublador'])
           :disabled="!p.atorId"
           @click="emit('abrir-ator', p)"
         >
-          <FotoPessoa :foto="p.foto" :tamanho="44" />
+          <!-- a foto do personagem (da wiki), quando há; senão, a do ator original -->
+          <FotoPessoa :foto="p.imagem || p.foto" :alt="p.personagem || p.ator" :tamanho="44" />
           <span class="info">
             <span class="nome">{{ p.personagem || p.ator }}</span>
             <span v-if="p.personagem && p.ator" class="ator">{{ p.ator }}</span>

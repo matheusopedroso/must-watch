@@ -5,7 +5,7 @@
  *   editor → services/firebase/editores.js manda para o servidor (functions/editores.js), que confere
  * Testes em tests/editores-servidor.test.mjs (as gravações passam pela conferência do servidor).
  */
-import { separarPapel } from '@/utils/papelDublador'
+import { imagemDoPapel, separarPapel } from '@/utils/papelDublador'
 import { idLocalDe } from '@/utils/pessoaLocal'
 import { origemValida } from '@/utils/origemDublagem'
 import { limparEstudiosPorTemporada, nomesDosEstudios } from '@/utils/estudiosDublagem'
@@ -82,6 +82,8 @@ function limparListaDublagem(lista, tipo) {
         // é outro personagem do mesmo ator original ("Saldeath"; o "como X" antigo da observação
         // passa para o campo aqui: utils/papelDublador.js)
         ...separarPapel(d),
+        // a foto do personagem dele (da tabela da wiki; utils/papelDublador.js)
+        imagem: imagemDoPapel(d?.imagem),
         // em quais versões da ficha ele dubla ('v1', 'v2'…; utils/versoesDublagem.js); vazio = não marcado
         versoes: limparVersoesDoDublador(d?.versoes),
         // de onde veio o vínculo (manual, ficha, sugestao, wiki); antigos ficam null

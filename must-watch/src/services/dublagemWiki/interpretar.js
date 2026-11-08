@@ -23,6 +23,10 @@ import { estudioUnicoDaVersao } from '@/utils/estudiosDublagem'
  * ("(Redublagem)", "(Delart)" → versaoDaAnotacao), e quem não tem anotação fica na 1ª.
  */
 
+// "[[Arquivo:Monkey D. Luffy 1 (OP).png|80px]]" → "Monkey D. Luffy 1 (OP).png"
+export const arquivoDaImagem = (celula) =>
+  (String(celula || '').match(/\[\[\s*(?:Arquivo|File|Imagem|Image)\s*:\s*([^|\]]+)/i)?.[1] || '').trim() || null
+
 // célula ainda sem dublador ("''Por Confirmar''", "A confirmar", "Desconhecido")
 const A_CONFIRMAR = /^(?:por|a)\s+confirmar$|^desconhecid[oa]s?$|^n[aã]o\s+identificad/i
 
@@ -137,6 +141,8 @@ export function interpretarWikitexto(texto, { totalTemporadas = 0 } = {}) {
         continue
       }
       const celulas = temCabecalho ? linha : linha.filter((c) => !ehImagem(c || ''))
+      // a foto do personagem desta linha (coluna "Imagens"): o arquivo, resolvido em endereço na importação
+      const imagemArquivo = arquivoDaImagem(linha.find((c) => ehImagem(c || '')) || '')
       const personagem = limparMarcacao(celulas[iPersonagem] || '').replace(/\s*\n\s*/g, ' ')
       // todos os nomes da célula: o 1º é o principal; os outros ajudam a achar o ator no elenco
       const originais = separarNomes(celulas[iOriginal] || '')
@@ -153,7 +159,7 @@ export function interpretarWikitexto(texto, { totalTemporadas = 0 } = {}) {
         // coluna "1ª Dublagem (1972)": o estúdio vem da versão
         if (!estudio && versao) estudio = estudioDaVersao(versao)
         return separarNomesComNota(celulas[i] || '').filter(({ nome }) => !A_CONFIRMAR.test(nome)).map(({ nome, observacao }) => {
-          const d = { nome, estudio, temporadas: [...temporadas], observacao, versoes: versao ? [versao] : [] }
+          const d = { nome, estudio, temporadas: [...temporadas], observacao, versoes: versao ? [versao] : [], ...(imagemArquivo ? { imagemArquivo } : {}) }
           if (!versao && anotarVersao(d)) versaoPorAnotacao = true
           return d
         })
@@ -196,6 +202,7 @@ export function interpretarWikitexto(texto, { totalTemporadas = 0 } = {}) {
         existente.temporadas = [...new Set([...existente.temporadas, ...d.temporadas])].sort((a, b) => a - b)
         existente.versoes = [...new Set([...existente.versoes, ...d.versoes])].sort()
         if (!existente.estudio) existente.estudio = d.estudio
+        if (!existente.imagemArquivo && d.imagemArquivo) existente.imagemArquivo = d.imagemArquivo
         if (d.observacao && !(existente.observacao || '').includes(d.observacao)) {
           existente.observacao = [existente.observacao, d.observacao].filter(Boolean).join('; ')
         }

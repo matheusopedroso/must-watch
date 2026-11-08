@@ -9,6 +9,10 @@ function separarPapel({ papel, observacao } = {}) {
 		observacao: notas.filter((n) => !/^como\s/i.test(n) && n !== final).join("; ").slice(0, 80) || null
 	};
 }
+function imagemDoPapel(url) {
+	const texto = String(url || "").trim();
+	return /^https:\/\/static\.wikia\.nocookie\.net\/[^\s]{1,260}$/.test(texto) ? texto : null;
+}
 //#endregion
 //#region src/utils/texto.js
 var DIACRITICOS = /[̀-ͯ]/g;
@@ -380,6 +384,7 @@ function limparListaDublagem(lista, tipo) {
 			})) : null,
 			temporadas: tipo === "serie" ? limparTemporadas(d?.temporadas) : [],
 			...separarPapel(d),
+			imagem: imagemDoPapel(d?.imagem),
 			versoes: limparVersoesDoDublador(d?.versoes),
 			origem: origemValida(d?.origem)
 		};

@@ -28,6 +28,7 @@ export function elencoPorDublador(elenco = [], dubladoresDe = () => []) {
         atorId: ator.id ?? null,
         ator: ator.nome || '',
         foto: ator.foto || null,
+        imagem: d.imagem || null, // a foto do personagem (da wiki), quando a importação trouxe
         personagem: papelDe(d) || ator.personagem || '',
         // o resto da anotação ("criança", "eps. 4-12"), sem o papel que já virou o personagem
         observacao: separarPapel(d).observacao,

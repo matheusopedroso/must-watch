@@ -56,6 +56,8 @@ export function listaFinal(linha, estudioPadrao = null, { mapa = null, unica = n
         observacao: observacaoJunta(e.observacao, d.observacao),
         // o papel gravado prevalece; a wiki completa quem não tem (utils/papelDublador.js)
         papel: papelDe(e) || d.papel || null,
+        // a foto do personagem (da tabela da wiki): a gravada prevalece
+        imagem: e.imagem || d.imagem || null,
         // a versão marcada à mão prevalece; com a ficha somada, ganha também a da importação
         versoes: mapa
           ? [...new Set([...jaEstava(e), ...daImportacao(d)])].sort()

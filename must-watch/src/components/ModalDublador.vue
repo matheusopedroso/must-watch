@@ -153,6 +153,7 @@ function salvar() {
     estudios: d.estudios?.length && (d.estudio || '').trim() === d.estudios[0].nome ? d.estudios : null,
     observacao: (d.observacao || '').trim() || null,
     papel: (d.papel || '').trim() || null,
+    imagem: d.imagem || null, // a foto do personagem (da wiki) não se perde ao editar
     temporadas: mostrarTemporadas.value ? limparTemporadas(d.temporadas) : [],
     versoes: mostrarVersoes.value ? limparVersoesDoDublador(d.versoes) : [],
   })))

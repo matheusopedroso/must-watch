@@ -63,7 +63,7 @@ async function dubladoresDoApp() {
   }
 }
 
-async function dubladorNoTmdb({ nome: nomeLido, estudio, estudios, temporadas, observacao, papel, versoes }, validas) {
+async function dubladorNoTmdb({ nome: nomeLido, estudio, estudios, temporadas, observacao, papel, imagem, versoes }, validas) {
   const nome = corrigirNome(nomeLido) // grafias erradas/apelidos → nome certo (src/dados/correcoesDeNomes.js)
   const alvo = normalizarNome(nome)
   const [desativadas, aprendidos, doApp] = await Promise.all([
@@ -96,7 +96,7 @@ async function dubladorNoTmdb({ nome: nomeLido, estudio, estudios, temporadas, o
   base ||= { id: null, nome, foto: null }
   // a prévia mostra quando o nome da wiki era outro ("escrito Mauro Rams na wiki")
   const corrigidoDe = normalizarNome(base.nome) !== normalizarNome(nomeLido) ? nomeLido : null
-  return { ...base, corrigidoDe, estudio: estudio || null, estudios: estudios || null, temporadas: (temporadas || []).filter((t) => validas.includes(t)), observacao: observacao || null, papel: papel || null, versoes: versoes || [] }
+  return { ...base, corrigidoDe, estudio: estudio || null, estudios: estudios || null, temporadas: (temporadas || []).filter((t) => validas.includes(t)), observacao: observacao || null, papel: papel || null, imagem: imagem || null, versoes: versoes || [] }
 }
 
 const totalDeTemporadas = (midia) => Math.max(0, ...(midia?.tipo === 'serie' ? numerosTemporadas(midia) : []))
@@ -131,6 +131,22 @@ export async function casadosNaPagina(wikitexto, midia) {
 }
 
 /*
+ * As fotos dos personagens (coluna "Imagens" da tabela da wiki): os arquivos viram endereços, 1
+ * consulta à wiki a cada 50 (não ao banco). Cada dublador fica com a foto do personagem da linha
+ * dele (a do Luffy criança vai para o Ma Zink; a do Luffy, para a Carol Valença).
+ */
+async function resolverImagensDosPersonagens(linhas = []) {
+  const arquivos = linhas.flatMap((l) => (l.dubladores || []).map((d) => d.imagemArquivo)).filter(Boolean)
+  if (!arquivos.length) return
+  const { urlsDasImagensWiki } = await import('@/services/dublagemWiki/api')
+  const urls = await urlsDasImagensWiki(arquivos)
+  for (const d of linhas.flatMap((l) => l.dubladores || [])) {
+    if (d.imagemArquivo && urls.get(d.imagemArquivo)) d.imagem = urls.get(d.imagemArquivo)
+    delete d.imagemArquivo
+  }
+}
+
+/*
  * Lê o wikitexto (ou uma ficha em texto simples, "Ator: Dublador") e monta as linhas da prévia.
  * existentesDe(atorId) devolve os dubladores já cadastrados para o ator.
  * escolhas: { [idDaPendencia]: atorId } — o ator que o admin escolheu à mão numa importação
@@ -147,6 +163,7 @@ export async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = 
 
   const elenco = elencoDe(midia)
   if (ehWiki) await completarNomesDoElenco(lido.linhas, elenco)
+  if (ehWiki) await resolverImagensDosPersonagens(lido.linhas)
 
   const origem = ehWiki ? 'wiki' : origemDaFicha // a ficha colada ou a do DubLanet (pelo link)
   const linhas = await Promise.all(lido.linhas.map(async (linha, i) => {
@@ -179,7 +196,7 @@ async function linhaDaPrevia({ id, linha, origem, ator = null, como = null, jeit
   // sem ator no elenco a prévia não busca os dubladores no TMDB (só ao guardar a pendência)
   const dubladores = ator
     ? await dubladoresNoTmdb(linha, validas)
-    : unicos(linha.dubladores.map((d) => ({ id: null, nome: corrigirNome(d.nome), foto: null, estudio: d.estudio || null, estudios: d.estudios || null, temporadas: [], observacao: d.observacao || null, papel: d.papel || null, versoes: d.versoes || [] })))
+    : unicos(linha.dubladores.map((d) => ({ id: null, nome: corrigirNome(d.nome), foto: null, estudio: d.estudio || null, estudios: d.estudios || null, temporadas: [], observacao: d.observacao || null, papel: d.papel || null, imagem: d.imagem || null, versoes: d.versoes || [] })))
   const existentes = ator ? existentesDe(ator.id) : []
 
   const novos = dubladores.filter((d) => !existentes.some((e) => mesmoDublador(e, d)))
@@ -187,7 +204,7 @@ async function linhaDaPrevia({ id, linha, origem, ator = null, como = null, jeit
   const completa = existentes.some((e) => {
     const d = dubladores.find((x) => mesmoDublador(e, x))
     if (!d) return false
-    return (!e.estudio && d.estudio) || observacaoJunta(e.observacao, d.observacao) !== (e.observacao || null) || (!papelDe(e) && d.papel) || (!e.versoes?.length && d.versoes?.length)
+    return (!e.estudio && d.estudio) || observacaoJunta(e.observacao, d.observacao) !== (e.observacao || null) || (!papelDe(e) && d.papel) || (!e.imagem && d.imagem) || (!e.versoes?.length && d.versoes?.length)
       || unirTemporadas(e.temporadas, d.temporadas).length > (e.temporadas || []).length
   })
   let situacao = 'novo'
