@@ -2,10 +2,11 @@
  * Cópia das imagens da Dublagem Wiki para o NOSSO Storage — roda no GitHub Actions
  * (.github/workflows/fotos-wiki.yml), fora do Google Cloud.
  *
- * Por quê: o static.wikia.nocookie.net passou a responder com Cross-Origin-Resource-Policy, e o
- * navegador bloqueia a imagem mostrada direto no app (ERR_BLOCKED_BY_RESPONSE.NotSameOrigin) e
- * também a cópia feita pelo navegador do admin (CORS). Pelo Google Cloud (Cloud Functions) a wiki
- * responde 403 (Cloudflare). Do runner do GitHub ela responde normal.
+ * Por quê: o CDN da wiki (static.wikia.nocookie.net) recusa (403) o pedido de navegador que não vem
+ * da própria wiki — proteção contra hotlink. No app isso aparece como a imagem bloqueada
+ * (ERR_BLOCKED_BY_RESPONSE.NotSameOrigin: a página de erro não tem CORS) e a cópia pelo navegador
+ * do admin falha (o navegador não deixa mandar o Referer de outro site). Daqui, o pedido leva o
+ * Referer da wiki e passa (testado no runner: sem ele, 403; com ele, 200).
  *
  * O que faz (só o que ainda aponta para a wiki):
  *   1. pessoas/{id}.foto      → pessoas/{id}.webp      (até 440×660; origens.foto = 'wiki', o crédito fica)
@@ -106,14 +107,22 @@ function trocarTextos(valor, mapa) {
 
 /* ------------------------------------------------------------------ com banco e rede */
 
-const NAVEGADOR = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36'
+// como a própria página da wiki pede a imagem (sem o Referer dela, o CDN responde 403)
+const CABECALHOS = {
+  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36',
+  Referer: 'https://dublagem.fandom.com/',
+  Accept: 'image/avif,image/webp,image/*,*/*;q=0.8',
+  'Sec-Fetch-Dest': 'image',
+  'Sec-Fetch-Mode': 'no-cors',
+  'Sec-Fetch-Site': 'cross-site',
+}
 
 async function baixar(url) {
   let motivo = 'endereço inválido'
   for (const endereco of [urlWikiReduzida(url), url]) {
     if (!endereco) continue
     try {
-      const r = await fetch(endereco, { headers: { 'User-Agent': NAVEGADOR, Accept: 'image/avif,image/webp,image/*,*/*;q=0.8' } })
+      const r = await fetch(endereco, { headers: CABECALHOS })
       if (r.ok) return Buffer.from(await r.arrayBuffer())
       motivo = `a wiki respondeu ${r.status}`
     } catch (erro) {

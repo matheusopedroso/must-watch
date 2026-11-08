@@ -1,8 +1,8 @@
 # Copia as imagens da Dublagem Wiki para o nosso Storage (scripts/copiarFotosWiki.cjs).
 #
-# O navegador bloqueia as imagens do static.wikia.nocookie.net mostradas direto no app
-# (Cross-Origin-Resource-Policy) e a cópia pelo navegador do admin (CORS); pelo Google Cloud a wiki
-# responde 403. Daqui do runner do GitHub ela responde normal — então a cópia roda aqui.
+# O CDN da wiki (static.wikia.nocookie.net) recusa (403) quem pede a imagem sem vir da própria wiki:
+# o <img> no app e a cópia pelo navegador do admin (que não pode mandar o Referer da wiki) falham.
+# Aqui o pedido vai com o Referer da wiki e passa.
 #
 # Todo dia: fotos de pessoas e logos de estúdio ainda na wiki (consulta pelo começo do link: só o
 # que falta conta leitura). Domingo e "Run workflow": também as fotos de personagem e as fotos nas
@@ -21,10 +21,6 @@ on:
         default: true
       simular:
         description: 'Só simular (não grava nada)'
-        type: boolean
-        default: false
-      diagnostico:
-        description: 'Só testar se a wiki responde daqui'
         type: boolean
         default: false
 
@@ -51,23 +47,6 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: must-watch/functions/package-lock.json
-
-      - name: Diagnóstico da wiki
-        if: inputs.diagnostico
-        working-directory: .
-        run: |
-          A='dublagem/images/8/8a/Reinaldo_Sim%C3%B5es_%28Dublador%29.jpg/revision/latest/scale-to-width-down/512?cb=20220906014949&path-prefix=pt-br'
-          UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36'
-          t() { echo "$1: $(curl -sS -o /dev/null -w '%{http_code}' "${@:2}")"; }
-          t 'static, sem nada' "https://static.wikia.nocookie.net/$A"
-          t 'static, navegador' -A "$UA" -H 'Accept: image/webp,image/*' "https://static.wikia.nocookie.net/$A"
-          t 'static, navegador + referer' -A "$UA" -e 'https://dublagem.fandom.com/' -H 'Accept: image/webp,image/*' -H 'Sec-Fetch-Dest: image' -H 'Sec-Fetch-Mode: no-cors' -H 'Sec-Fetch-Site: cross-site' "https://static.wikia.nocookie.net/$A"
-          t 'vignette' -A "$UA" "https://vignette.wikia.nocookie.net/$A"
-          t 'pagina fandom' -A "$UA" "https://dublagem.fandom.com/pt-br/wiki/Reinaldo_Sim%C3%B5es"
-          t 'api fandom' -A "$UA" "https://dublagem.fandom.com/pt-br/api.php?action=query&titles=Arquivo:Reinaldo_Sim%C3%B5es_(Dublador).jpg&prop=imageinfo&iiprop=url&format=json"
-          t 'filepath' -L -A "$UA" "https://dublagem.fandom.com/pt-br/wiki/Special:FilePath/Reinaldo_Sim%C3%B5es_(Dublador).jpg"
-          curl -sS -A "$UA" "https://static.wikia.nocookie.net/$A" -D - -o /dev/null | head -20
-          exit 1
 
       - name: Instalar dependências
         run: |
