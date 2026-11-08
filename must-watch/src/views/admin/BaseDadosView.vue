@@ -9,6 +9,7 @@
 import CoberturaDublagem from '@/components/CoberturaDublagem.vue'
 import IndiceBuscaDubladores from '@/components/IndiceBuscaDubladores.vue'
 import RestaurarIndiceDubladores from '@/components/admin/RestaurarIndiceDubladores.vue'
+import FotosNasObras from '@/components/admin/FotosNasObras.vue'
 import RestaurarFotosAtores from '@/components/admin/RestaurarFotosAtores.vue'
 import SaudeDocumentos from '@/components/SaudeDocumentos.vue'
 </script>
@@ -23,6 +24,7 @@ import SaudeDocumentos from '@/components/SaudeDocumentos.vue'
       <h2 id="base-espaco" class="grupo-titulo">Espaço ocupado</h2>
       <SaudeDocumentos />
       <IndiceBuscaDubladores />
+      <FotosNasObras />
       <RestaurarIndiceDubladores />
       <RestaurarFotosAtores />
     </section>

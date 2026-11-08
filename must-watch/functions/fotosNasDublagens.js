@@ -11,8 +11,12 @@
  * (dubladores/{mw-…}.foto, a tela Dubladores): a página já abre com a foto — inclusive no HTML do
  * servidor, que leva a dublagem embutida.
  *
- * Leituras: só os complementos das pessoas do app (uma consulta pelo começo do id); obras e índice
- * são os documentos que a rotina já leu. Grava só a lista do ator que mudou.
+ * Dublador do TMDB SEM foto na obra (o TMDB não tem foto dele) também: se o complemento tiver uma
+ * (a enviada pelo admin), ela vai para a obra.
+ * Leituras: os complementos das pessoas do app (uma consulta pelo começo do id) e os dos dubladores
+ * do TMDB que estão sem foto em alguma obra (getAll); obras e índice são os documentos que a rotina
+ * já leu. Grava só a lista do ator que mudou. Também no Admin → Base de dados ("Fotos nas obras",
+ * a função fotosNasDublagens, para não esperar o domingo).
  * Testes em tests/fotos-nas-dublagens.test.mjs.
  */
 const { chaveDoDublador } = require('./indices')
@@ -21,8 +25,22 @@ const PREFIXO = 'mw-'
 const dadosDe = (d) => (typeof d.data === 'function' ? d.data() : d.dados) || {}
 const fotoValida = (f) => (typeof f === 'string' && /^https:\/\/\S{1,290}$/.test(f.trim()) ? f.trim() : null)
 
-/* os complementos das pessoas do app com foto → Map(id → foto) */
-async function lerFotosLocais(db) {
+/* os dubladores do TMDB sem foto em alguma obra (os candidatos a usar a foto do complemento) */
+function tmdbSemFoto(docsDublagens = []) {
+  const ids = new Set()
+  for (const doc of docsDublagens) {
+    for (const valor of Object.values(dadosDe(doc).atores || {})) {
+      for (const d of Array.isArray(valor?.lista) ? valor.lista : []) {
+        const id = chaveDoDublador(d)
+        if (id && !id.startsWith(PREFIXO) && !d?.foto) ids.add(id)
+      }
+    }
+  }
+  return [...ids]
+}
+
+/* os complementos com foto (os do app, todos; os do TMDB, só os sem foto na obra) → Map(id → foto) */
+async function lerFotosLocais(db, docsDublagens = []) {
   const { FieldPath } = require('firebase-admin/firestore')
   const snap = await db.collection('pessoas')
     .where(FieldPath.documentId(), '>=', PREFIXO)
@@ -34,7 +52,18 @@ async function lerFotosLocais(db) {
     const foto = fotoValida(d.get('foto'))
     if (foto) fotos.set(d.id, foto)
   }
-  return { fotos, leituras: snap.size }
+  let leituras = snap.size
+  const ids = tmdbSemFoto(docsDublagens)
+  for (let i = 0; i < ids.length; i += 300) {
+    const refs = ids.slice(i, i + 300).map((id) => db.collection('pessoas').doc(id))
+    const docs = await db.getAll(...refs, { fieldMask: ['foto'] })
+    leituras += docs.length
+    for (const d of docs) {
+      const foto = d.exists ? fotoValida(d.get('foto')) : null
+      if (foto) fotos.set(d.id, foto)
+    }
+  }
+  return { fotos, leituras }
 }
 
 /*
@@ -51,7 +80,8 @@ function correcoesDeFotos(docsDublagens = [], docsDubladores = [], fotos = new M
       let mudou = false
       const nova = lista.map((d) => {
         const id = chaveDoDublador(d)
-        const foto = id && id.startsWith(PREFIXO) ? fotos.get(id) : null
+        // do app: a foto do complemento é a verdade; do TMDB: só preenche quem está sem foto
+        const foto = !id ? null : id.startsWith(PREFIXO) ? fotos.get(id) : (!d?.foto ? fotos.get(id) : null)
         if (!foto || d?.foto === foto) return d
         mudou = true
         return { ...d, foto }
@@ -87,4 +117,24 @@ async function gravarFotos(db, { obras = [], indices = [] }) {
   return { obras: porObra.size, indices: indices.length, falhas }
 }
 
-module.exports = { lerFotosLocais, correcoesDeFotos, gravarFotos }
+/* Admin → Base de dados → "Fotos nas obras": o passo 1d na hora, sem esperar o domingo */
+function registrar(exports, { db, REGION_OPTIONS }) {
+  const { onCall, HttpsError } = require('firebase-functions/v2/https')
+  const { adminRequired } = require('./comum')
+  exports.fotosNasDublagens = onCall({ ...REGION_OPTIONS, timeoutSeconds: 540, memory: '1GiB' }, async (request) => {
+    adminRequired(request)
+    const gravar = request.data?.gravar === true
+    try {
+      const [dubladores, dublagens] = await Promise.all([db.collection('dubladores').get(), db.collection('dublagens').get()])
+      const { fotos, leituras } = await lerFotosLocais(db, dublagens.docs)
+      const trocas = correcoesDeFotos(dublagens.docs, dubladores.docs, fotos)
+      const r = gravar ? await gravarFotos(db, trocas) : { falhas: 0 }
+      const obras = new Set(trocas.obras.map((c) => c.docId)).size
+      return { obras, listas: trocas.obras.length, indices: trocas.indices.length, falhas: r.falhas, leituras: leituras + dubladores.size + dublagens.size, gravou: gravar }
+    } catch (erro) {
+      throw new HttpsError('internal', erro?.message || String(erro))
+    }
+  })
+}
+
+module.exports = { lerFotosLocais, correcoesDeFotos, gravarFotos, registrar }

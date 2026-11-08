@@ -24,3 +24,11 @@ test('a foto do complemento entra na obra e no índice de quem é só do app; o 
   assert.deepEqual(obras[0].lista[1], { id: 77, nome: 'Do TMDB', foto: '/a.jpg' })
   assert.deepEqual(indices, [{ id: 'mw-izabel-lira', foto: STORAGE }])
 })
+
+test('dublador do TMDB sem foto na obra ganha a do complemento; com foto, fica a dele', () => {
+  const fotos = new Map([['4596769', 'https://x/gabriel.webp'], ['77', 'https://x/outra.webp']])
+  const dublagens = [doc('filme:2', { atores: { 1: { lista: [{ id: 4596769, nome: 'Gabriel Bueno' }, { id: 77, nome: 'Com Foto', foto: '/tmdb.jpg' }] } } })]
+  const { obras } = correcoesDeFotos(dublagens, [], fotos)
+  assert.equal(obras[0].lista[0].foto, 'https://x/gabriel.webp')
+  assert.equal(obras[0].lista[1].foto, '/tmdb.jpg')
+})

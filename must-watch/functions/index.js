@@ -52,6 +52,7 @@ require('./editores').registrar(exports, { db, REGION_OPTIONS })
 require('./amostrasVoz').registrar(exports, { db, REGION_OPTIONS })
 // restaurar o índice dos dubladores pela cópia de domingo (o `obras: {}` de 27/10): só o admin
 require('./restaurarIndice').registrar(exports, { db, REGION_OPTIONS })
+require('./fotosNasDublagens').registrar(exports, { db, REGION_OPTIONS })
 require('./foco').registrar(exports, { db, REGION_OPTIONS })
 require('./demandaDublagem').registrar(exports, { db, REGION_OPTIONS })
 require('./copiaSeguranca').registrar(exports, { db, REGION_OPTIONS })
