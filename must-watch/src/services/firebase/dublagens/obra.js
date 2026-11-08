@@ -5,6 +5,7 @@
 import { nomeParaExibir } from '@/services/nomesLatinos'
 import { normalizarFicha } from '@/utils/fichaDublagem'
 import { limparVozes } from '@/utils/vozesAdicionais'
+import { destaqueParaGravar } from '@/utils/vozesDaObra'
 import { REVISOES, limparFonte, montarGravacoesDublagem as montarGravacoes } from '@/utils/gravacoesDublagem'
 import { avisoDosLimites, conferirLimites, gravacoesComLimite } from '@/utils/limitesDublagem'
 import { firebaseConfigurado, obterContextoFirestore } from '../base.js'
@@ -47,8 +48,22 @@ export async function salvarFichaDublagemFirebase(chave, ficha = {}) {
   return limpa
 }
 
+/*
+ * A ordem dos "Dubladores desta obra" escolhida pelo admin (ids das pessoas, até 24); lista vazia
+ * apaga o campo e a seção volta à ordem automática (utils/vozesDaObra.js). → a lista gravada
+ */
+export async function salvarDestaqueDublagemFirebase(chave, ids = []) {
+  if (!firebaseConfigurado || !chave) return null
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return null
+  const { doc, updateDoc, deleteField } = contexto.firestore
+  const lista = destaqueParaGravar(ids)
+  await updateDoc(doc(contexto.db, 'dublagens', String(chave)), { destaque: lista.length ? lista : deleteField() })
+  return lista
+}
+
 export async function carregarDublagensFirebase(chave) {
-  const vazio = { atores: {}, fonte: null, autoImport: null, ficha: null, revisao: null, vozesAdicionais: [] }
+  const vazio = { atores: {}, fonte: null, autoImport: null, ficha: null, revisao: null, vozesAdicionais: [], destaque: [] }
   if (!firebaseConfigurado || !chave) return vazio
 
   // a página do título já trouxe a dublagem no HTML (functions/previaLink.js): sem leitura
@@ -78,6 +93,8 @@ function lerDocumentoDublagem(dados) {
       : null,
     ficha: dados.ficha && typeof dados.ficha === 'object' ? normalizarFicha(dados.ficha) : null,
     vozesAdicionais: limparVozes(dados.vozesAdicionais),
+    // a ordem da seção "Dubladores desta obra" escolhida pelo admin
+    destaque: Array.isArray(dados.destaque) ? destaqueParaGravar(dados.destaque) : [],
     // conferida por você ou importada sozinha (lista "Para conferir" da Auditoria)
     revisao: REVISOES.includes(dados.revisao?.status) ? { status: dados.revisao.status, em: Number(dados.revisao.em) || 0 } : null,
   }

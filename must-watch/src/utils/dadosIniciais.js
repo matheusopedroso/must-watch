@@ -104,4 +104,4 @@ export function scriptDadosIniciais({ tmdb = {}, dublagens = {}, em = Date.now()
 }
 
 /* o documento da dublagem como o app lê (só os campos da página: nada de escolhas do admin) */
-export const dublagemParaHtml = (doc) => (doc ? so(doc, ['chave', 'atores', 'fonte', 'autoImport', 'ficha', 'revisao', 'vozesAdicionais']) : null)
+export const dublagemParaHtml = (doc) => (doc ? so(doc, ['chave', 'atores', 'fonte', 'autoImport', 'ficha', 'revisao', 'vozesAdicionais', 'destaque']) : null)

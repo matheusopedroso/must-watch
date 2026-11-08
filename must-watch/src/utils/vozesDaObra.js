@@ -8,26 +8,54 @@
 import { personagemPtBr } from './personagem'
 
 /*
- * grupos [{ ator, dubladores }] → [{ id, dublador, personagens: [nomes] }]
+ * grupos [{ ator, dubladores }] → [{ id, dublador, personagens: [nomes], atores, principal }]
  * Quem faz a si mesmo (reality, documentário) não tem personagem: vale o nome da pessoa.
+ *
+ * Ordem: primeiro a voz PRINCIPAL de cada ator (a 1ª da lista dele em cada dublagem), na ordem do
+ * elenco; depois as outras (a criança, quem fez outro papel do mesmo seiyū: "Saldeath" junto do
+ * Zoro em One Piece), também na ordem do elenco. Antes as outras vinham coladas no ator e
+ * empurravam os personagens principais para fora do trilho.
  */
 export function cartoesPorDublador(grupos = [], idDe = () => null) {
   const porId = new Map()
   for (const g of grupos) {
     const personagem = personagemPtBr(g?.ator?.personagem) || g?.ator?.nome || ''
-    for (const d of g?.dubladores || []) {
+    const versoesVistas = new Set()
+    ;(g?.dubladores || []).forEach((d, i) => {
       const id = idDe(d) || d?.nome
-      if (!id) continue
-      if (!porId.has(id)) porId.set(id, { id, dublador: d, personagens: [], atores: [] })
+      if (!id) return
+      // principal: a 1ª voz do ator em cada dublagem (sem versão marcada, só a 1ª da lista)
+      const versoes = Array.isArray(d?.versoes) && d.versoes.length ? d.versoes : null
+      const principal = versoes ? versoes.some((v) => !versoesVistas.has(v)) : i === 0
+      if (versoes) versoes.forEach((v) => versoesVistas.add(v))
+      if (!porId.has(id)) porId.set(id, { id, dublador: d, personagens: [], atores: [], principal: false, ordem: porId.size })
       const cartao = porId.get(id)
+      if (principal) cartao.principal = true
       if (personagem && !cartao.personagens.includes(personagem)) cartao.personagens.push(personagem)
       // quem aparece na tela (a dica do cartão: "Com a voz de: Ian McShane")
       const ator = g?.ator?.nome || ''
       if (ator && !cartao.atores.some((a) => a.nome === ator)) cartao.atores.push({ nome: ator })
-    }
+    })
   }
   return [...porId.values()]
+    .sort((a, b) => Number(b.principal) - Number(a.principal) || a.ordem - b.ordem)
+    .map(({ ordem, ...c }) => c)
 }
+
+/*
+ * A ordem escolhida pelo admin ("Ordenar" na seção): os ids de `destaque` vêm primeiro, na ordem
+ * dele; quem não está na lista segue na ordem automática. Id que saiu da obra é ignorado.
+ */
+export function ordenarPeloDestaque(cartoes = [], destaque = []) {
+  if (!destaque?.length) return cartoes
+  const posicao = new Map(destaque.map((id, i) => [String(id), i]))
+  const escolhidos = cartoes.filter((c) => posicao.has(String(c.id))).sort((a, b) => posicao.get(String(a.id)) - posicao.get(String(b.id)))
+  return [...escolhidos, ...cartoes.filter((c) => !posicao.has(String(c.id)))]
+}
+
+/* o que se grava: os ids na ordem, sem repetir, até MAX_DESTAQUE */
+export const MAX_DESTAQUE = 24
+export const destaqueParaGravar = (ids = []) => [...new Set((ids || []).map(String).filter(Boolean))].slice(0, MAX_DESTAQUE)
 
 /*
  * A dica do cartão (ao passar o mouse): os atores que a pessoa dubla.

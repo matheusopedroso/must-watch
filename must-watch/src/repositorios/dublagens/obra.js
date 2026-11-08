@@ -11,6 +11,7 @@ export {
   salvarDublagensEmLoteFirebase as salvarDublagensEmLote,
   salvarDublagemFirebase as salvarDublagem,
   salvarFichaDublagemFirebase as salvarFichaDublagem,
+  salvarDestaqueDublagemFirebase as salvarDestaque,
   salvarFonteDublagemFirebase as salvarFonteDublagem,
   removerFonteDublagemFirebase as removerFonteDublagem,
   listarParaConferirFirebase as listarParaConferir,

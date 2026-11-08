@@ -51,6 +51,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
   const tentativas = useLocalStorage('mustwatch:dublagens-auto', {}, opcoes) // chave -> { status, em }
   const revisoes = useLocalStorage('mustwatch:dublagens-revisao', {}, opcoes) // chave -> { status, em } (conferida ou automática)
   const vozes = useLocalStorage('mustwatch:dublagens-vozes', {}, opcoes) // chave -> [vozes adicionais] (utils/vozesAdicionais.js)
+  const destaques = useLocalStorage('mustwatch:dublagens-destaque', {}, opcoes) // chave -> [ids] (a ordem do admin)
 
   // mantém só as obras mais recentes (por data de atualização) em todos os caches
   function podar(maximo = MAX_OBRAS) {
@@ -63,6 +64,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
     if (Object.keys(fichas.value || {}).length > manter.size) fichas.value = filtrar(fichas.value)
     if (Object.keys(revisoes.value || {}).length > manter.size) revisoes.value = filtrar(revisoes.value)
     if (Object.keys(vozes.value || {}).length > manter.size) vozes.value = filtrar(vozes.value)
+    if (Object.keys(destaques.value || {}).length > manter.size) destaques.value = filtrar(destaques.value)
     const tents = Object.entries(tentativas.value || {})
     if (tents.length > MAX_TENTATIVAS) {
       tentativas.value = Object.fromEntries(tents.sort((a, b) => Number(b[1]?.em || 0) - Number(a[1]?.em || 0)).slice(0, MAX_TENTATIVAS))
@@ -79,7 +81,8 @@ export const useDublagensStore = defineStore('dublagens', () => {
     if (valido && !forcar) return dados.value[chave]
 
     try {
-      const { atores, fonte, autoImport, ficha, revisao, vozesAdicionais } = await dadosObra.carregarDublagens(chave)
+      const { atores, fonte, autoImport, ficha, revisao, vozesAdicionais, destaque } = await dadosObra.carregarDublagens(chave)
+      destaques.value = { ...destaques.value, [chave]: destaque?.length ? destaque : null }
       revisoes.value = { ...revisoes.value, [chave]: revisao }
       vozes.value = { ...vozes.value, [chave]: vozesAdicionais?.length ? vozesAdicionais : null }
       dados.value = { ...dados.value, [chave]: atores }
@@ -106,6 +109,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
     fichas.value = { ...fichas.value, [chave]: null }
     revisoes.value = { ...revisoes.value, [chave]: null }
     vozes.value = { ...vozes.value, [chave]: null }
+    destaques.value = { ...destaques.value, [chave]: null }
     tentativas.value = { ...tentativas.value, [chave]: { status: 'apagado', em: Date.now() } }
     atualizados.value = { ...atualizados.value, [chave]: Date.now() }
     return resultado
@@ -130,6 +134,13 @@ export const useDublagensStore = defineStore('dublagens', () => {
   /* a conferência da dublagem da obra: { status: 'automatica' | 'conferida', em } ou null (cadastrada à mão) */
   // vozes adicionais da obra ("Outras vozes"): sem personagem nem ator (utils/vozesAdicionais.js)
   const vozesDe = (chave) => (chave ? vozes.value?.[chave] || [] : [])
+  /* "Dubladores desta obra": a ordem escolhida pelo admin (ids) ou [] (ordem automática) */
+  const destaqueDe = (chave) => (chave ? destaques.value?.[chave] || [] : [])
+  async function salvarDestaque(chave, ids) {
+    const lista = await dadosObra.salvarDestaque(chave, ids)
+    if (lista) destaques.value = { ...destaques.value, [chave]: lista.length ? lista : null }
+    return Boolean(lista)
+  }
   /*
    * Grava a lista inteira (já somada, ou sem a que saiu) e acerta a página de quem entrou ou saiu
    * (dubladores/{id}.vozesAdicionais), num lote só (utils/gravacoesDublagem.js).
@@ -554,7 +565,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
     desligarDoTmdb,
     sincronizarPessoa,
     dados, carregar, esquecer, apagarObra, excluirDublador, fonteDe, revisaoDe, marcarConferida, fichaDe, salvarFicha, consertarVersoes,
-    vozesDe, salvarVozesAdicionais, tirarVozAdicional, vincularVozAoAtor, dubladoresDe, personagemDe, comPersonagemDublado, temDublagem,
+    vozesDe, destaqueDe, salvarDestaque, salvarVozesAdicionais, tirarVozAdicional, vincularVozAoAtor, dubladoresDe, personagemDe, comPersonagemDublado, temDublagem,
     precisaAutoImportar, marcarTentativa, tentativaDe,
     definir, definirLote, obrasDublada, carregarDadosDublador, carregarPerfilDublador, salvarPerfilDublador, dubladoresDoAtor,
   }

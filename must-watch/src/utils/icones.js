@@ -26,6 +26,7 @@ export const ICONES = {
   'seta-direita-curta': '<path d="m9 18 6-6-6-6" />',
   'seta-esquerda': '<path d="m15 18-6-6 6-6" />',
   'seta-baixo': '<path d="m6 9 6 6 6-6" />',
+  'seta-cima': '<path d="m6 15 6-6 6 6" />',
   fechar: '<path d="M6 6l12 12M18 6 6 18" />',
   mais: '<path d="M12 5v14M5 12h14" />',
   lupa: '<circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />',

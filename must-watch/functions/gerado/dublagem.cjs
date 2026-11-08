@@ -1958,7 +1958,8 @@ var dublagemParaHtml = (doc) => doc ? so(doc, [
 	"autoImport",
 	"ficha",
 	"revisao",
-	"vozesAdicionais"
+	"vozesAdicionais",
+	"destaque"
 ]) : null;
 //#endregion
 //#region src/utils/correspondenciaWiki.js

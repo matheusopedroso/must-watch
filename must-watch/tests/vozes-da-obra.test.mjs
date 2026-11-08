@@ -48,3 +48,20 @@ test('a dica do cartão: os atores que a pessoa dubla (só o nome, sem repetir)'
   assert.equal(dicaDoCartao({ atores: [{ nome: 'Ian McShane' }] }), 'Com a voz de: Ian McShane')
   assert.equal(dicaDoCartao({ atores: [] }), '')
 })
+
+test('ordem: a voz principal de cada ator primeiro; a criança e o outro papel do mesmo seiyū depois', async () => {
+  const { ordenarPeloDestaque, destaqueParaGravar } = await import('@/utils/vozesDaObra')
+  const d = (nome, versoes = []) => ({ nome, versoes })
+  const grupos = [
+    { ator: { nome: 'Mayumi Tanaka', personagem: 'Luffy' }, dubladores: [d('Carol', ['v2']), d('Ma Zink', ['v2'])] },
+    { ator: { nome: 'Kazuya Nakai', personagem: 'Zoro' }, dubladores: [d('Glauco', ['v2']), d('Ricardo', ['v2'])] },
+    { ator: { nome: 'Akemi Okamura', personagem: 'Nami' }, dubladores: [d('Tatiane', ['v1']), d('Outra', ['v2'])] }, // uma por dublagem: as duas são principais
+    { ator: { nome: 'Sem Versão', personagem: 'X' }, dubladores: [d('Primeiro'), d('Segundo')] },
+  ]
+  const nomes = cartoesPorDublador(grupos, (x) => x.nome).map((c) => c.dublador.nome)
+  assert.deepEqual(nomes, ['Carol', 'Glauco', 'Tatiane', 'Outra', 'Primeiro', 'Ma Zink', 'Ricardo', 'Segundo'])
+  const cartoes = cartoesPorDublador(grupos, (x) => x.nome)
+  assert.deepEqual(ordenarPeloDestaque(cartoes, ['Ricardo', 'sumiu', 'Tatiane']).map((c) => c.id).slice(0, 4), ['Ricardo', 'Tatiane', 'Carol', 'Glauco'])
+  assert.equal(ordenarPeloDestaque(cartoes, []), cartoes)
+  assert.deepEqual(destaqueParaGravar(['a', 'b', 'a', '', 3]), ['a', 'b', '3'])
+})

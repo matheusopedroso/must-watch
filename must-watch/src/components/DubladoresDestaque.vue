@@ -26,12 +26,14 @@ import { slugEstudio } from '@/utils/nomeEstudio'
 import { MAX_VERSOES, estudiosFormatados, juntarFichas, nomeDoEstudio, pessoasFormatadas, rotuloVersao, versaoParaEdicao, versoesParaExibir } from '@/utils/fichaDublagem'
 import { elencoDaVersao } from '@/utils/versoesDublagem'
 import { useJaAbriu } from '@/composables/useJaAbriu'
-import { cartoesPorDublador, vozDe, dicaDoCartao } from '@/utils/vozesDaObra'
+import { cartoesPorDublador, ordenarPeloDestaque, vozDe, dicaDoCartao } from '@/utils/vozesDaObra'
 import { nomeParaExibir } from '@/services/nomesLatinos'
 import { useObrasDubladas } from '@/composables/useObrasDubladas'
 
 // "Comparar dublagens": só baixa ao abrir (utils/compararDublagens.js)
 const ModalComparacaoDublagens = defineAsyncComponent(() => import('@/components/titulo/ModalComparacaoDublagens.vue'))
+// "Ordenar" (só o admin): só baixa ao abrir
+const OrdenarDubladores = defineAsyncComponent(() => import('@/components/titulo/OrdenarDubladores.vue'))
 
 const props = defineProps({
   chave: { type: String, default: '' },
@@ -56,8 +58,9 @@ const podeEditar = computed(() => Boolean(conta.usuario?.admin || conta.usuario?
 const grupos = computed(() => props.elenco
   .map((ator) => ({ ator: dublagens.comPersonagemDublado(props.chave, ator), dubladores: dublagens.dubladoresDe(props.chave, ator?.id) }))
   .filter((g) => g.dubladores.length))
-// o trilho: um cartão por PESSOA, com todos os personagens dela (utils/vozesDaObra.js)
-const cartoes = computed(() => cartoesPorDublador(grupos.value, idDaPessoa))
+// o trilho: um cartão por PESSOA, com todos os personagens dela (utils/vozesDaObra.js); a voz
+// principal de cada personagem primeiro, ou a ordem que o admin escolheu ("Ordenar")
+const cartoes = computed(() => ordenarPeloDestaque(cartoesPorDublador(grupos.value, idDaPessoa), dublagens.destaqueDe(props.chave)))
 const vozes = computed(() => cartoes.value.map((c) => c.dublador))
 const estudios = computed(() => [...new Set(vozes.value.flatMap((d) => nomesDosEstudios(d, props.ficha?.versoes || [])))])
 const resumo = computed(() => {
@@ -68,6 +71,26 @@ const resumo = computed(() => {
   return partes.join(' · ')
 })
 const visiveis = computed(() => cartoes.value.slice(0, MAX))
+
+/* "Ordenar" (admin): escolhe quem aparece primeiro; 1 gravação no documento da dublagem */
+const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
+const ordenando = ref(false)
+const montarOrdenar = useJaAbriu(ordenando)
+const salvandoOrdem = ref(false)
+const itensParaOrdenar = computed(() => cartoes.value.map((c) => ({ id: c.id, nome: c.dublador.nome, foto: fotoDe(c.dublador), papel: vozDe(c.personagens) })))
+async function salvarOrdem(ids) {
+  if (salvandoOrdem.value) return
+  salvandoOrdem.value = true
+  try {
+    const ok = await dublagens.salvarDestaque(props.chave, ids)
+    ui.avisar(ok ? (ids.length ? 'Ordem dos dubladores salva ✓' : 'Voltou para a ordem automática ✓') : 'Não foi possível salvar agora')
+    if (ok) ordenando.value = false
+  } catch (erro) {
+    ui.avisar(`Não foi possível salvar agora (${erro?.message || erro})`)
+  } finally {
+    salvandoOrdem.value = false
+  }
+}
 
 /*
  * Esqueleto: já se sabe que a obra tem voz e falta algo para montar os cartões (a dublagem ou o
@@ -226,6 +249,9 @@ function abrir(d) {
         <button v-if="versoes.length > 1" class="pilula" type="button" title="A voz de cada personagem em cada dublagem" @click="comparando = true">
           Comparar dublagens
         </button>
+        <button v-if="ehAdmin && cartoes.length > 1" class="pilula" type="button" title="Escolher quem aparece primeiro (admin)" @click="ordenando = true">
+          Ordenar
+        </button>
         <button class="pilula destaque-todos" type="button" @click="emit('ver-todos')">Ver todos</button>
       </span>
     </div>
@@ -316,6 +342,17 @@ function abrir(d) {
       <button class="btn-principal" type="button" @click="vendoFicha = false">Fechar</button>
     </div>
   </ModalBase>
+
+  <OrdenarDubladores
+    v-if="montarOrdenar"
+    :aberto="ordenando"
+    :itens="itensParaOrdenar"
+    :visiveis="MAX"
+    :escolhida="dublagens.destaqueDe(chave).length > 0"
+    :salvando="salvandoOrdem"
+    @fechar="ordenando = false"
+    @salvar="salvarOrdem"
+  />
 
   <!-- edição (admin): uma aba por dublagem, com adicionar e remover -->
   <ModalBase :aberto="editandoFicha" :camada="300" largura="680px" rotulo="Editar ficha da dublagem" @fechar="editandoFicha = false">
