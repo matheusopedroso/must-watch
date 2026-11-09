@@ -198,3 +198,16 @@ export function fichaDoEstudio({ situacao = 'ativo', estudo = {}, obras = [], du
   if (estudo?.fundadores) ficha.push({ rotulo: 'Fundadores', valor: estudo.fundadores, longo: true })
   return ficha
 }
+
+/*
+ * O cartão mostra as mesmas 5 linhas do cartão do dublador; o resto vai para o "Mais detalhes" (o
+ * modal com a descrição). A ordem de preferência do cartão é a de baixo; sem uma delas, a próxima
+ * linha da ficha ocupa o lugar. → { cartao, resto } (cada um na ordem da ficha)
+ */
+export const LINHAS_NO_CARTAO = 5
+const PREFERIDAS_NO_CARTAO = ['Situação', 'Na dublagem', 'Cinema e TV', 'Auge', 'Direção de dublagem']
+export function partirFicha(ficha = [], max = LINHAS_NO_CARTAO) {
+  const escolhidas = new Set(ficha.filter((l) => PREFERIDAS_NO_CARTAO.includes(l.rotulo)).slice(0, max).map((l) => l.rotulo))
+  for (const l of ficha) if (escolhidas.size < max) escolhidas.add(l.rotulo)
+  return { cartao: ficha.filter((l) => escolhidas.has(l.rotulo)), resto: ficha.filter((l) => !escolhidas.has(l.rotulo)) }
+}

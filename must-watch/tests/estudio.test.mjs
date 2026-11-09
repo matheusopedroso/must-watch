@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  abasDoEstudio, avisoTransferencia, decadaForte, fichaDoEstudio, textoDaEquipe, decadaDe, dubladoresDaObra, gruposPorDecada, linkDoSite, obrasDoDublador,
+  abasDoEstudio, avisoTransferencia, decadaForte, fichaDoEstudio, partirFicha, textoDaEquipe, decadaDe, dubladoresDaObra, gruposPorDecada, linkDoSite, obrasDoDublador,
   opcoesAdminEstudio, porAnoDecrescente, resumoDeNomes, resumoDecadas, rotuloDecada, semTitulos, situacaoDoEstudio,
 } from '@/utils/estudio'
 
@@ -132,4 +132,20 @@ test('decadaForte e textoDaEquipe', () => {
   assert.equal(decadaForte([{ ano: '1999' }]), null) // uma década só: nada a destacar
   assert.deepEqual(decadaForte([{ ano: '1999' }, { ano: '1995' }, { ano: '2001' }]), { decada: 1990, total: 2 })
   assert.equal(textoDaEquipe([{ nome: 'A', total: 3 }, { nome: 'B', total: 2 }, { nome: 'C', total: 2 }, { nome: 'D', total: 1 }]), 'A (3), B (2) e C (2)')
+})
+
+test('partirFicha: as 5 linhas do cartão (as preferidas, e sem uma delas a próxima); o resto no modal', () => {
+  const linhas = (...r) => r.map((rotulo) => ({ rotulo, valor: rotulo }))
+  const ficha = linhas('Situação', 'Na dublagem', 'Personagens', 'Cinema e TV', 'Títulos de', 'Auge', 'Vozes da casa', 'Direção de dublagem', 'Tradução', 'Fundadores')
+  const { cartao, resto } = partirFicha(ficha)
+  assert.deepEqual(cartao.map((l) => l.rotulo), ['Situação', 'Na dublagem', 'Cinema e TV', 'Auge', 'Direção de dublagem'])
+  assert.deepEqual(resto.map((l) => l.rotulo), ['Personagens', 'Títulos de', 'Vozes da casa', 'Tradução', 'Fundadores'])
+  // sem direção: a primeira linha que sobrou entra no lugar
+  assert.deepEqual(partirFicha(linhas('Situação', 'Na dublagem', 'Personagens', 'Auge', 'Fundadores', 'Tradução')).cartao.map((l) => l.rotulo), ['Situação', 'Na dublagem', 'Personagens', 'Auge', 'Fundadores'])
+})
+
+test('lerPerfilEstudioWiki: a descrição acaba na aba do <tabber> colada no texto', async () => {
+  const { lerPerfilEstudioWiki } = await import('@/services/dublagemWiki/perfis')
+  const wiki = '{{Infobox Estúdio\n|nome=Delart\n}}\nDelart é um estúdio do Rio.\nFoi fundado em 1959 no país.|-|Produções=\n* Matrix'
+  assert.equal(lerPerfilEstudioWiki(wiki, { exigirInfobox: false })?.descricao, 'Delart é um estúdio do Rio. Foi fundado em 1959 no país.')
 })

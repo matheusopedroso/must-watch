@@ -2,7 +2,8 @@
 import { watch, onBeforeUnmount } from 'vue'
 import { useEventListener } from '@vueuse/core'
 
-// Texto longo em tela cheia (biografia de pessoa, descrição de estúdio).
+// Texto longo em tela cheia (biografia de pessoa, descrição de estúdio). O slot vem antes do texto
+// (a ficha do estúdio que não coube no cartão do topo).
 // Fecha no ×, no Esc e clicando fora; trava a rolagem da página enquanto aberto.
 const props = defineProps({
   aberto: { type: Boolean, default: false },
@@ -35,7 +36,8 @@ useEventListener(window, 'keydown', (e) => {
         <button class="fechar" type="button" :aria-label="`Fechar ${rotulo.toLowerCase()}`" title="Fechar" @click="emit('fechar')">×</button>
       </header>
       <div class="conteudo">
-        <p>{{ texto }}</p>
+        <slot />
+        <p v-if="texto">{{ texto }}</p>
       </div>
     </section>
   </div>

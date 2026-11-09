@@ -24,7 +24,7 @@ import { useFotosDubladores } from '@/composables/useFotosDubladores'
 import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
 import { useCompartilhar } from '@/composables/useCompartilhar'
 import {
-  ABAS_ESTUDIO, ROTULO_SITUACAO_ESTUDIO as ROTULO_SITUACAO, abasDoEstudio, fichaDoEstudio, gruposPorDecada, linkDoSite,
+  ABAS_ESTUDIO, ROTULO_SITUACAO_ESTUDIO as ROTULO_SITUACAO, abasDoEstudio, fichaDoEstudio, partirFicha, gruposPorDecada, linkDoSite,
   obrasDoDublador, porAnoDecrescente, resumoDecadas as decadasDe, situacaoDoEstudio,
 } from '@/utils/estudio'
 import { voltarOu } from '@/utils/navegacao'
@@ -184,7 +184,7 @@ function abrirPerfilDoDublador() {
 
 const descricaoAberta = ref(false)
 function abrirDescricao() {
-  if (estudo.value?.descricao) descricaoAberta.value = true
+  if (estudo.value?.descricao || fichaPartida.value.resto.length) descricaoAberta.value = true
 }
 
 /* ── o banner no padrão da pessoa: dados em colunas e a ficha à direita (só no computador) ── */
@@ -203,6 +203,8 @@ const fichaEstudio = computed(() => fichaDoEstudio({
   situacao: situacao.value, estudo: estudo.value, obras: obras.value, dubladores: dubladores.value,
   personagens: personagens.value.length, equipe: equipe.value,
 }))
+// o cartão com as mesmas 5 linhas do dublador; o resto vai para o "Mais detalhes"
+const fichaPartida = computed(() => partirFicha(fichaEstudio.value))
 // "Auge" abre os títulos por década (o gráfico do "Ver tudo")
 const acaoDaFicha = (acao) => { if (acao === 'decadas') verTudoDe('titulos') }
 
@@ -291,7 +293,7 @@ function compartilhar() {
           </div>
 
           <!-- computador: a ficha no cartão à direita; "Mais detalhes" abre a descrição inteira -->
-          <CartaoFicha v-if="fichaAoLado" class="ficha-pessoa" :linhas="fichaEstudio" rotulo="Ficha do estúdio" @mais="abrirDescricao" @acao="acaoDaFicha" />
+          <CartaoFicha v-if="fichaAoLado" class="ficha-pessoa" :linhas="fichaPartida.cartao" rotulo="Ficha do estúdio" :com-mais="Boolean(estudo.descricao || fichaPartida.resto.length)" @mais="abrirDescricao" @acao="acaoDaFicha" />
         </div>
       </section>
 
@@ -457,7 +459,15 @@ function compartilhar() {
         @escolher="escolherAdmin"
         @fechar="menuAdmin = false"
       />
-      <ModalBiografia :aberto="descricaoAberta" rotulo="Sobre o estúdio" :titulo="estudo.nome" :texto="estudo.descricao" @fechar="descricaoAberta = false" />
+      <ModalBiografia :aberto="descricaoAberta" rotulo="Sobre o estúdio" :titulo="estudo.nome" :texto="estudo.descricao" @fechar="descricaoAberta = false">
+        <!-- o resto da ficha (o que não coube nas 5 linhas do cartão) -->
+        <dl v-if="fichaPartida.resto.length" class="ficha-modal d-grid gap-default p-b-sm">
+          <div v-for="l in fichaPartida.resto" :key="l.rotulo" class="d-grid gap-sx">
+            <dt class="txt-color-muted">{{ l.rotulo }}</dt>
+            <dd class="m-0">{{ l.valor }}</dd>
+          </div>
+        </dl>
+      </ModalBiografia>
     </template>
 
     <EsqueletoPessoa v-else-if="carregando" quadrado />

@@ -64,7 +64,13 @@ function lerAbertura(wiki) {
   const paragrafos = []
   let atual = []
   for (const linha of texto.split('\n')) {
-    const l = linha.trim()
+    // aba de <tabber> colada no fim do texto ("…no país.|-|Produções="): o texto acaba ali
+    const corte = linha.indexOf('|-|')
+    const l = (corte >= 0 ? linha.slice(0, corte) : linha).trim()
+    if (corte >= 0) {
+      if (l) atual.push(l)
+      break
+    }
     // seção, predefinição, tabela (e as linhas dela: "|-", "|Dublagem="), abas (<tabber>) ou imagem
     if (/^(==|\{\{|\{\||\||!|<tabber|\[\[(Arquivo|File|Categoria):)/i.test(l)) {
       if (paragrafos.length || atual.length) break

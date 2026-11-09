@@ -24,6 +24,9 @@ const CAMPOS_ESTUDIO = { descricao: 5000, fundacao: 80, encerramento: 80, locali
 function lerCadastroEstudio(id, dados) {
   const saida = { id, nome: limparNomeEstudio(dados?.nome) || id, desativado: dados?.desativado === true }
   for (const campo of Object.keys(CAMPOS_ESTUDIO)) saida[campo] = String(dados?.[campo] || '')
+  // descrições puxadas antes da correção (services/dublagemWiki/perfis.js → lerAbertura) com a aba
+  // da wiki colada no fim ("…no país. |-|Produções="): a tela já mostra sem
+  saida.descricao = saida.descricao.split('|-|')[0].trim()
   saida.situacao = dados?.situacao === 'encerrado' ? 'encerrado' : 'ativo'
   saida.fonte = dados?.fonte?.url ? { titulo: String(dados.fonte.titulo || ''), url: String(dados.fonte.url) } : null
   return saida
