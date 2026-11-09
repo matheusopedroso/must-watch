@@ -82,11 +82,9 @@ const personagem = computed(() => personagens.value.find((p) => p.slug === slug.
 // o personagem não está mais na dublagem: a obra, na aba Elenco (melhor que uma página de erro)
 watch([carregando, personagem], ([c, p]) => { if (!c && !erro.value && midia.value && !p) router.replace(rotaObra.value) })
 
-// o rosto: a foto da ficha da wiki; sem ela, em animação (o crédito do TMDB diz "(voz)") o pôster da
-// obra — o rosto do dublador original não é o do personagem —, e em live-action a do ator original
-const ator = computed(() => personagem.value?.atores[0] || null)
-const ehVoz = computed(() => elenco.value.some((a) => personagem.value?.atores.some((x) => String(x.id) === String(a.id)) && /\((?:voz|voice)\)/i.test(a.personagem || '')))
-const rosto = computed(() => personagem.value?.imagem || (ehVoz.value ? midia.value?.poster : ator.value?.foto) || '')
+// o rosto: a foto da ficha da wiki; sem ela, o pôster da obra (o rosto do ator original confundia em
+// animação, e o TMDB não marca "(voz)" em todo anime para separar). O mesmo dos cards: utils/personagensDaObra.js → fotoDoCard
+const rosto = computed(() => personagem.value?.imagem || midia.value?.poster || personagem.value?.atores[0]?.foto || '')
 const versoes = computed(() => versoesParaExibir(dublagens.fichaDe(chave.value)?.versoes || []))
 
 const fotoDe = (d) => pessoas.fotoFinal(idDaPessoa(d), d.foto) || ''

@@ -84,13 +84,25 @@ test('o mesmo personagem em várias obras vira um card só; abre a obra com foto
   assert.equal(goku.nomeNaObra, 'Son Goku / Son Gohan (infância)')
 })
 
-test('a foto do card: a do personagem; sem ela, pôster em animação e o ator em live-action', async () => {
+test('a foto do card: a do personagem; sem ela, o pôster da obra', async () => {
   const { fotoDoCard, personagensDoDublador } = await import('@/utils/personagensDaObra')
   const [goku, harry] = personagensDoDublador([
     { chave: 'serie:1', titulo: 'Dragon Ball Daima', poster: '/db.jpg', atores: [{ id: 1, nome: 'Masako Nozawa', foto: '/masako.jpg', personagem: 'Son Goku (voz)' }] },
     { chave: 'filme:2', titulo: 'Harry Potter', poster: '/hp.jpg', atores: [{ id: 2, nome: 'Daniel Radcliffe', foto: '/daniel.jpg', personagem: 'Harry Potter' }] },
   ])
   assert.equal(fotoDoCard(goku), '/db.jpg')
-  assert.equal(fotoDoCard(harry), '/daniel.jpg')
+  assert.equal(fotoDoCard(harry), '/hp.jpg')
   assert.equal(fotoDoCard({ ...goku, imagem: 'goku.webp' }), 'goku.webp')
+})
+
+test('nomes diferentes do mesmo personagem (mesmo ator, 2+ palavras em comum) viram um; mãe e filha, não', async () => {
+  const { personagensDoDublador } = await import('@/utils/personagensDaObra')
+  const r = personagensDoDublador([
+    { chave: 'serie:1', titulo: 'Sailor Moon Crystal', atores: [{ id: 9, nome: 'Misato Fukuen', personagem: 'Usagi "Chibiusa" Tsukino' }] },
+    { chave: 'filme:2', titulo: 'Sailor Moon Eternal', atores: [{ id: 9, nome: 'Misato Fukuen', personagem: 'Chibiusa Tsukino / Sailor Chibi Moon' }] },
+    { chave: 'serie:1', titulo: 'Sailor Moon Crystal', atores: [{ id: 8, nome: 'Kotono Mitsuishi', personagem: 'Usagi Tsukino' }] },
+  ])
+  assert.equal(r.length, 2)
+  assert.equal(r[0].obras.length, 2)
+  assert.equal(r[1].nome, 'Usagi Tsukino')
 })

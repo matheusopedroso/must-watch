@@ -107,10 +107,11 @@ export function personagensDoDublador(titulos = []) {
       const voz = /\((?:voz|voice)\)/i.test(String(a?.personagem || ''))
       const atual = porPersonagem.get(chave)
       if (!atual) {
-        porPersonagem.set(chave, { chave, nome, nomeNaObra: nome, imagem, atorFoto: a.foto || null, atorNome: a.nome || '', voz, obra, obras: [obra] })
+        porPersonagem.set(chave, { chave, nome, nomeNaObra: nome, imagem, atorFoto: a.foto || null, atorNome: a.nome || '', voz, obra, obras: [obra], atores: new Set([String(a.id)]) })
         continue
       }
       atual.voz ||= voz
+      atual.atores.add(String(a.id))
       if (!atual.obras.some((o) => o.chave === obra.chave)) atual.obras.push(obra)
       if (nome.length < atual.nome.length) atual.nome = nome
       // a primeira foto de personagem que aparecer: a página aberta é a dessa obra
@@ -118,13 +119,43 @@ export function personagensDoDublador(titulos = []) {
       atual.atorFoto ||= a.foto || null
     }
   }
-  const lista = [...porPersonagem.values()]
-  return [...lista.filter((p) => p.imagem), ...lista.filter((p) => !p.imagem)]
+  const lista = juntarParecidos([...porPersonagem.values()])
+  return [...lista.filter((p) => p.imagem), ...lista.filter((p) => !p.imagem)].map(({ atores: _atores, ...p }) => p)
 }
 
 /*
- * A foto do card de um personagem (utils acima → personagensDoDublador): a do personagem; sem ela,
- * em animação (papel de voz) o pôster da obra — o rosto do dublador original com o nome "Son Goku"
- * embaixo confundia —, e em live-action a do ator original (ele É o rosto do personagem).
+ * O mesmo personagem com nomes diferentes em cada obra (Sailor Moon: 'Usagi "Chibiusa" Tsukino' e
+ * 'Chibiusa Tsukino / Sailor Chibi Moon'): junta quando é o MESMO ator original e os nomes dividem 2+
+ * palavras (ou um contém todas as do outro). Uma palavra só não basta: a Usagi Tsukino e a Chibiusa
+ * Tsukino (mãe e filha, cada uma com a sua seiyū) só dividem o sobrenome.
  */
-export const fotoDoCard = (p) => p?.imagem || (p?.voz ? p?.obra?.poster : p?.atorFoto || p?.obra?.poster) || ''
+const PARADAS_NOME = new Set(['de', 'da', 'do', 'das', 'dos', 'the', 'of', 'and', 'e', 'sailor', 'jovem', 'crianca', 'adulto', 'adulta', 'young', 'old', 'velho'])
+const palavrasDoPersonagem = (nome) => new Set(paraSlug(nome).split('-').filter((w) => w.length >= 3 && !PARADAS_NOME.has(w)))
+function mesmoPersonagem(a, b) {
+  if (![...a.atores].some((id) => b.atores.has(id))) return false
+  const pa = palavrasDoPersonagem(a.nome)
+  const pb = palavrasDoPersonagem(b.nome)
+  if (!pa.size || !pb.size) return false
+  const comuns = [...pa].filter((w) => pb.has(w)).length
+  return comuns >= 2 || comuns === Math.min(pa.size, pb.size)
+}
+function juntarParecidos(lista) {
+  const saida = []
+  for (const p of lista) {
+    const igual = saida.find((q) => mesmoPersonagem(q, p))
+    if (!igual) { saida.push(p); continue }
+    for (const o of p.obras) if (!igual.obras.some((x) => x.chave === o.chave)) igual.obras.push(o)
+    for (const id of p.atores) igual.atores.add(id)
+    if (p.nome.length < igual.nome.length && !igual.imagem) igual.nome = p.nome
+    if (!igual.imagem && p.imagem) Object.assign(igual, { imagem: p.imagem, obra: p.obra, nomeNaObra: p.nomeNaObra, nome: p.nome })
+    igual.voz ||= p.voz
+  }
+  return saida
+}
+
+/*
+ * A foto do card de um personagem (utils acima → personagensDoDublador): a do personagem; sem ela, o
+ * pôster da obra. O rosto do ator original confundia em animação (a seiyū com o nome "Son Goku"
+ * embaixo), e a marca "(voz)" do TMDB não vem em todo anime para separar animação de live-action.
+ */
+export const fotoDoCard = (p) => p?.imagem || p?.obra?.poster || ''
