@@ -1004,7 +1004,7 @@ function marcantesDoEstudio(resumo = {}, fotos = /* @__PURE__ */ new Map(), max 
 			nomeNaObra: nome
 		});
 	}
-	const candidatos = [...grupos.values()].filter((g) => g.imagem).sort((a, b) => b.obras.size - a.obras.size || a.nome.localeCompare(b.nome, "pt-BR"));
+	const candidatos = [...grupos.values()].filter((g) => g.imagem && g.obras.size >= 2).sort((a, b) => b.obras.size - a.obras.size || a.nome.localeCompare(b.nome, "pt-BR"));
 	const escolhidos = [];
 	for (const g of candidatos) {
 		if (escolhidos.length >= max) break;

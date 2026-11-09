@@ -122,9 +122,8 @@ test('marcantesDoEstudio: só os com foto, os que mais voltam primeiro, no máxi
   const marcantes = marcantesDoEstudio(resumo, fotos)
   assert.deepEqual(marcantes, [
     { n: 'Son Goku', k: 'Son Goku', o: 'serie:2', q: 2, i: 'goku.webp' }, // as 2 obras contam; o link vai para a da foto
-    { n: 'Vilão', k: 'Vilão', o: 'filme:3', q: 1, i: 'vilao.webp' },
-  ])
-  assert.equal(marcantesDoEstudio(resumo, fotos, 1).length, 1)
+  ]) // o Vilão está numa obra só: não é marcante
+  assert.equal(marcantesDoEstudio(resumo, fotos, 0).length, 0)
   const obras = new Map([['serie:2', { chave: 'serie:2', tipo: 'serie', id: 2, titulo: 'DBS' }]])
   assert.deepEqual(cardsDosMarcantes([...marcantes, { n: 'x' }], obras), [
     { chave: 'serie:2#Son Goku', nome: 'Son Goku', nomeNaObra: 'Son Goku', imagem: 'goku.webp', obra: obras.get('serie:2'), outras: 1 },
@@ -132,13 +131,12 @@ test('marcantesDoEstudio: só os com foto, os que mais voltam primeiro, no máxi
 })
 
 test('marcantesDoEstudio: variedade — no máximo 2 das mesmas obras', () => {
-  const obras = Object.fromEntries([1, 2, 3, 4].map((n) => [`filme:${n}`, { tipo: 'filme', id: n, titulo: `F${n}` }]))
+  const obras = Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`filme:${n}`, { tipo: 'filme', id: n, titulo: `F${n}` }]))
   const pares = {}
   const fotos = new Map()
   for (const nome of ['Conan', 'Ran', 'Kogoro']) {
     for (const n of [1, 2, 3]) { pares[`${nome}${n}`] = { o: `filme:${n}`, d: nome, p: nome, a: nome }; fotos.set(chaveFotoPersonagem(`filme:${n}`, nome, nome), `${nome}.webp`) }
   }
-  pares.outro = { o: 'filme:4', d: 'x', p: 'Outro', a: 'X' }
-  fotos.set(chaveFotoPersonagem('filme:4', 'Outro', 'X'), 'o.webp')
+  for (const n of [4, 5]) { pares[`outro${n}`] = { o: `filme:${n}`, d: 'x', p: 'Outro', a: 'X' }; fotos.set(chaveFotoPersonagem(`filme:${n}`, 'Outro', 'X'), 'o.webp') }
   assert.deepEqual(marcantesDoEstudio({ obras, pares }, fotos).map((m) => m.n), ['Conan', 'Kogoro', 'Outro'])
 })

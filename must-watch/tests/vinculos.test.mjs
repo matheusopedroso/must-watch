@@ -150,7 +150,10 @@ test('a foto do personagem fica no vínculo e escolhe os marcantes, mas não vai
   const v = vinculoDe('123', dublador({}), 'filme:603|6384', entrada({ personagemImagem: 'https://x/neo.webp' }))
   assert.equal(v.personagemImagem, 'https://x/neo.webp')
   const docs = [
-    { id: '123', dados: dublador({ 'filme:603|6384': entrada({ personagemImagem: 'https://x/neo.webp' }) }) },
+    { id: '123', dados: dublador({
+      'filme:603|6384': entrada({ personagemImagem: 'https://x/neo.webp' }),
+      'filme:604|6384': entrada({ chave: 'filme:604', id: 604, titulo: 'Matrix Reloaded' }),
+    }) },
     { id: '124', dados: dublador({ 'serie:5|1': entrada({ chave: 'serie:5', tipo: 'serie', id: 5, titulo: 'Outra', atorId: 1, atorNome: 'Fulano', personagem: 'Sem Foto' }) }, { nome: 'Outro' }) },
   ]
   const resumo = resumosCompletos(docs).get('delart')
@@ -158,7 +161,8 @@ test('a foto do personagem fica no vínculo e escolhe os marcantes, mas não vai
   const { partes } = dividirResumo(resumo, 1)
   assert.ok(!JSON.stringify(partes).includes('neo.webp')) // as partes não levam as fotos
   const { marcantesDoEstudio } = require('../functions/gerado/dublagem.cjs')
-  assert.deepEqual(marcantesDoEstudio(resumo, resumo.fotos), [{ n: 'Neo', k: 'Neo', o: 'filme:603', q: 1, i: 'https://x/neo.webp' }])
+  // o Neo em 2 obras (Matrix e Matrix Reloaded) é marcante; em uma só, não seria
+  assert.deepEqual(marcantesDoEstudio(resumo, resumo.fotos), [{ n: 'Neo', k: 'Neo', o: 'filme:603', q: 2, i: 'https://x/neo.webp' }])
 })
 
 test('dividirResumo: partes pequenas dão o mesmo resultado que uma só', () => {

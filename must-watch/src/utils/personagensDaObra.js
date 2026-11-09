@@ -164,7 +164,7 @@ export const fotoDoCard = (p) => p?.imagem || p?.obra?.poster || ''
  * Os personagens mais marcantes de um estúdio, escolhidos no SERVIDOR na reconstrução dos resumos
  * (functions/vinculos.js → reconstruirEstudios) e gravados só eles na parte 0 do resumo: a página
  * do estúdio mostra uma faixa curta (a cara da casa: Goku, Naruto e Luffy na Unidub) sem baixar a
- * foto de cada um dos milhares de papéis. Só os com foto; os que voltam em mais obras primeiro.
+ * foto de cada um dos milhares de papéis. Só os com foto e em 2+ obras; os que voltam em mais primeiro.
  *   resumo: { obras: { [chave]: { tipo, id, titulo, poster, ano } }, pares: { [id]: { o, d, p, a } } }
  *   fotos:  Map("obra|personagem|ator" → foto do personagem)  (chaveFotoPersonagem)
  *   → [{ n: nome, k: nome na obra (o link), o: obra, q: em quantas obras, i: foto }]
@@ -187,7 +187,9 @@ export function marcantesDoEstudio(resumo = {}, fotos = new Map(), max = MAX_MAR
     const imagem = fotos.get(chaveFotoPersonagem(par.o, par.p, par.a))
     if (imagem && !g.imagem) Object.assign(g, { imagem, obra: par.o, nomeNaObra: nome })
   }
-  const candidatos = [...grupos.values()].filter((g) => g.imagem).sort((a, b) => b.obras.size - a.obras.size || a.nome.localeCompare(b.nome, 'pt-BR'))
+  // marcante é quem volta: em 2+ obras (um papel de uma obra só não diz nada da casa — e trazia
+  // "1st Patrolman" e nomes em japonês nos estúdios pequenos)
+  const candidatos = [...grupos.values()].filter((g) => g.imagem && g.obras.size >= 2).sort((a, b) => b.obras.size - a.obras.size || a.nome.localeCompare(b.nome, 'pt-BR'))
   // variedade: no máximo 2 personagens das mesmas obras (sem isso, a turma inteira do Conan enchia a faixa)
   const escolhidos = []
   for (const g of candidatos) {
