@@ -3,7 +3,8 @@ import { watch, onBeforeUnmount } from 'vue'
 import { useEventListener } from '@vueuse/core'
 
 // Texto longo em tela cheia (biografia de pessoa, descrição de estúdio). O slot vem antes do texto
-// (a ficha do estúdio que não coube no cartão do topo).
+// (a ficha do estúdio que não coube no cartão do topo). O corpo NÃO se chama .conteudo: é a classe do
+// miolo das páginas (com margens laterais), que apertava o texto aqui dentro.
 // Fecha no ×, no Esc e clicando fora; trava a rolagem da página enquanto aberto.
 const props = defineProps({
   aberto: { type: Boolean, default: false },
@@ -35,7 +36,7 @@ useEventListener(window, 'keydown', (e) => {
         </div>
         <button class="fechar" type="button" :aria-label="`Fechar ${rotulo.toLowerCase()}`" title="Fechar" @click="emit('fechar')">×</button>
       </header>
-      <div class="conteudo">
+      <div class="corpo">
         <slot />
         <p v-if="texto">{{ texto }}</p>
       </div>
@@ -58,7 +59,7 @@ useEventListener(window, 'keydown', (e) => {
 .card {
   display: flex;
   flex-direction: column;
-  width: min(760px, 100%);
+  width: min(560px, 100%); /* a mesma largura dos outros modais da pessoa (Perfil profissional: ModalBase 560px) */
   max-height: min(78vh, 720px);
   min-height: 0;
   overflow: hidden;
@@ -103,7 +104,7 @@ h2 {
 .fechar:hover {
   background: rgba(var(--cream-rgb), 0.1);
 }
-.conteudo {
+.corpo {
   flex: 1 1 auto;
   min-height: 0;
   padding: 24px;
@@ -111,7 +112,7 @@ h2 {
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
-.conteudo p {
+.corpo p {
   margin: 0;
   color: rgba(var(--cream-rgb), 0.84);
   font-size: 0.75rem;
@@ -127,10 +128,10 @@ h2 {
     max-height: 86vh;
   }
   .cabecalho,
-  .conteudo {
+  .corpo {
     padding: 16px;
   }
-  .conteudo p {
+  .corpo p {
     line-height: 1.72;
   }
 }
