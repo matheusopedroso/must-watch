@@ -186,3 +186,11 @@ test('opcoesDoEstudioNaLista: "Juntar com…" nos parecidos e "Tirar o cadastro 
   assert.match(junto[0].descricao, /Delart e Wan Marc/)
   assert.deepEqual(opcoesDoEstudioNaLista(lista[0], r.get('delart')).map((o) => o.id), ['editar', 'desativar'])
 })
+
+test('resumoDoEstudio: a linha do celular', async () => {
+  const { resumoDoEstudio } = await import('@/utils/estudio')
+  const obras = [{ ano: '2012' }, { ano: '2015' }, { ano: '1998' }]
+  assert.equal(resumoDoEstudio({ obras, dubladores: [{}, {}] }), '3 títulos · 2 dubladores · Auge nos Anos 2010')
+  assert.equal(resumoDoEstudio({ obras: [{ ano: '2012' }] }), '1 título')
+  assert.equal(resumoDoEstudio(), '')
+})

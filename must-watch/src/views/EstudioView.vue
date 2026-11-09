@@ -24,7 +24,7 @@ import { useFotosDubladores } from '@/composables/useFotosDubladores'
 import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
 import { useCompartilhar } from '@/composables/useCompartilhar'
 import {
-  ABAS_ESTUDIO, ROTULO_SITUACAO_ESTUDIO as ROTULO_SITUACAO, abasDoEstudio, fichaDoEstudio, partirFicha, separarDatas, gruposPorDecada, linkDoSite,
+  ABAS_ESTUDIO, ROTULO_SITUACAO_ESTUDIO as ROTULO_SITUACAO, abasDoEstudio, fichaDoEstudio, partirFicha, resumoDoEstudio, separarDatas, gruposPorDecada, linkDoSite,
   obrasDoDublador, porAnoDecrescente, resumoDecadas as decadasDe, situacaoDoEstudio,
 } from '@/utils/estudio'
 import { voltarOu } from '@/utils/navegacao'
@@ -180,7 +180,7 @@ function abrirPerfilDoDublador() {
 
 const descricaoAberta = ref(false)
 function abrirDescricao() {
-  if (estudo.value?.descricao || fichaPartida.value.resto.length) descricaoAberta.value = true
+  if (estudo.value?.descricao || fichaDoModal.value.length) descricaoAberta.value = true
 }
 
 /* ── o banner no padrão da pessoa: dados em colunas e a ficha à direita (só no computador) ── */
@@ -200,6 +200,9 @@ const fichaEstudio = computed(() => fichaDoEstudio({
 }))
 // o cartão com as mesmas 5 linhas do dublador; o resto vai para o "Mais detalhes"
 const fichaPartida = computed(() => partirFicha(fichaEstudio.value))
+// o modal leva o que não coube no cartão (computador) ou a ficha inteira (celular, sem cartão)
+const fichaDoModal = computed(() => (fichaAoLado.value ? fichaPartida.value.resto : fichaEstudio.value))
+const resumoCelular = computed(() => resumoDoEstudio({ obras: obras.value, dubladores: dubladores.value }))
 // "Auge" abre os títulos por década (o gráfico do "Ver tudo")
 const acaoDaFicha = (acao) => { if (acao === 'decadas') verTudoDe('titulos') }
 
@@ -271,8 +274,11 @@ function compartilhar() {
                 <dd class="m-0">{{ d.valor }}</dd>
               </div>
             </dl>
-            <!-- no celular, os fundadores (que no computador vão na ficha) -->
-            <p v-if="estudo.fundadores && !fichaAoLado" class="fundadores txt-color-muted m-0 m-b-default">Fundadores: {{ estudo.fundadores }}</p>
+            <!-- no celular, a ficha em uma linha; tocar abre o "Sobre o estúdio" com ela inteira -->
+            <button v-if="!fichaAoLado && resumoCelular" type="button" class="resumo-celular d-flex align-center gap-sx m-b-default p-0" @click="descricaoAberta = true">
+              <span>{{ resumoCelular }}</span>
+              <IconeApp nome="seta-direita" aria-hidden="true" />
+            </button>
 
             <!-- a descrição: três linhas e "Mostrar mais" (o mesmo dos banners) -->
             <SinopseBanner v-if="estudo.descricao" :texto="estudo.descricao" />
@@ -450,8 +456,8 @@ function compartilhar() {
       />
       <ModalBiografia :aberto="descricaoAberta" rotulo="Sobre o estúdio" :titulo="estudo.nome" :texto="estudo.descricao" @fechar="descricaoAberta = false">
         <!-- o resto da ficha (o que não coube nas 5 linhas do cartão) -->
-        <dl v-if="fichaPartida.resto.length" class="ficha-tecnica">
-          <div v-for="l in fichaPartida.resto" :key="l.rotulo">
+        <dl v-if="fichaDoModal.length" class="ficha-tecnica">
+          <div v-for="l in fichaDoModal" :key="l.rotulo">
             <dt>{{ l.rotulo }}</dt>
             <dd>{{ l.valor }}</dd>
           </div>
@@ -551,7 +557,11 @@ function compartilhar() {
 .estudio-page .poster-estudio.is-encerrado img { filter: grayscale(100%); }
 /* o logo num quadro quadrado (a foto da pessoa é 2:3; logo em pé sobrava fundo) */
 .estudio-page .hero-pessoa .poster-estudio { aspect-ratio: 1; }
-.fundadores { font-size: 0.8125rem; }
+.resumo-celular {
+  border: 0; background: none; color: var(--cream); cursor: pointer;
+  font-family: var(--ui); font-size: 0.8125rem; font-weight: 700; text-align: left;
+}
+.resumo-celular :deep(svg) { width: 16px; height: 16px; flex: none; color: var(--muted); }
 /* "Compartilhar" na linha só no computador: no celular ele está na barra do topo */
 @media (max-width: 560px) {
   .hero-actions .so-computador { display: none; }

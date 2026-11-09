@@ -271,3 +271,16 @@ export function opcoesDoEstudioNaLista(e, revisao = null) {
     ...opcoesAdminEstudio(e.desativado === true),
   ].filter(Boolean)
 }
+
+/*
+ * No celular a ficha não tem cartão: uma linha curta embaixo do nome ("1.074 títulos · 864 dubladores
+ * · Auge nos Anos 2010") que abre o "Sobre o estúdio" com a ficha inteira.
+ */
+export function resumoDoEstudio({ obras = [], dubladores = [] } = {}) {
+  const forte = decadaForte(obras)
+  return [
+    obras.length && plural(obras.length, 'título', 'títulos'),
+    dubladores.length && plural(dubladores.length, 'dublador', 'dubladores'),
+    forte && `Auge nos ${rotuloDecada(forte.decada)}`,
+  ].filter(Boolean).join(' · ')
+}
