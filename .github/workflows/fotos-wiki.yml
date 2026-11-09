@@ -35,6 +35,10 @@ on:
         description: 'Passada pelas fichas: recomeçar do início'
         type: boolean
         default: false
+      refazer_fotos:
+        description: 'Só refazer as fotos de personagem em boa qualidade (scripts/refazerFotosPersonagens.mjs)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -70,7 +74,16 @@ jobs:
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
 
+      - name: Refazer as fotos de personagem em boa qualidade
+        if: inputs.refazer_fotos
+        env:
+          SIMULAR: ${{ inputs.simular }}
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/sharp/node_modules"
+          node --import ./tests/registrar.mjs scripts/refazerFotosPersonagens.mjs $([ "$SIMULAR" = "true" ] && echo --simular)
+
       - name: Fotos e papéis pelas fichas da wiki (em partes)
+        if: ${{ !inputs.refazer_fotos }}
         id: fichas
         env:
           LIMITE: ${{ inputs.limite || 1200 }}
@@ -84,6 +97,7 @@ jobs:
           node --import ./tests/registrar.mjs scripts/fichasDosPersonagens.mjs $args
 
       - name: Copiar
+        if: ${{ !inputs.refazer_fotos }}
         env:
           MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
           TUDO: ${{ inputs.tudo }}
