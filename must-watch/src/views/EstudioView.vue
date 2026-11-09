@@ -1,8 +1,12 @@
 <script setup>
 /*
- * Página do estúdio de dublagem: títulos (linha do tempo por década) e dubladores. Quem
- * carrega é useEstudio; admin, useAdminEstudio; o modal de dubladores de um título,
- * useDubladoresDaObra; as fotos, useFotosDubladores; as regras, utils/estudio.js.
+ * Página do estúdio de dublagem, no padrão da página do dublador:
+ *   /estudio/:id            o topo (dados e ficha) e as faixas "Títulos dublados" e "Dubladores",
+ *                           cada uma com "Ver tudo";
+ *   /estudio/:id/:aba       o "Ver tudo" (rota estudio-tudo): o topo das telas (TopoPagina) com as
+ *                           abas à direita e a grade completa — títulos por década, ou dubladores.
+ * Quem carrega é useEstudio (o mesmo nas duas); admin, useAdminEstudio; o modal de dubladores de um
+ * título, useDubladoresDaObra; as fotos, useFotosDubladores; as regras, utils/estudio.js.
  */
 import '@/assets/paginas/pessoaPagina.scss' // o CSS das páginas de pessoa (fora do CSS da primeira abertura)
 import '@/assets/components/_voz-modal.scss' // só nas telas que usam (fora do CSS da primeira abertura)
@@ -18,7 +22,6 @@ import { useAdminEstudio } from '@/composables/useAdminEstudio'
 import { useDubladoresDaObra } from '@/composables/useDubladoresDaObra'
 import { useFotosDubladores } from '@/composables/useFotosDubladores'
 import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
-import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { useCompartilhar } from '@/composables/useCompartilhar'
 import {
   ABAS_ESTUDIO, ROTULO_SITUACAO_ESTUDIO as ROTULO_SITUACAO, abasDoEstudio, gruposPorDecada, linkDoSite,
@@ -35,7 +38,12 @@ import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
 import CabecalhoPainel from '@/components/CabecalhoPainel.vue'
 import RetratoVoz from '@/components/pessoa/RetratoVoz.vue'
-import { useColunasGrade } from '@/composables/useColunasGrade'
+import FaixaObrasPessoa from '@/components/pessoa/FaixaObrasPessoa.vue'
+import CabecalhoSecao from '@/components/CabecalhoSecao.vue'
+import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
+import TopoPagina from '@/components/TopoPagina.vue'
+import BotaoVoltar from '@/components/BotaoVoltar.vue'
+import { plural } from '@/utils/midia'
 import FiltroTipo from '@/components/FiltroTipo.vue'
 import FotoPessoa from '@/components/FotoPessoa.vue'
 import ModalBiografia from '@/components/ModalBiografia.vue'
@@ -84,10 +92,25 @@ const situacao = computed(() => situacaoDoEstudio(estudo.value))
 const linkSite = computed(() => linkDoSite(estudo.value?.site))
 const descricaoGerada = computed(() => descricaoEstudio(estudo.value?.nome, obras.value, dubladores.value))
 
-/* ── abas (mesmo padrão da página do ator) ──────────────────────────────────── */
+/* ── página e "Ver tudo" ──────────────────────────────────── */
 
-const abaEstudio = useAbaNaUrl({ validas: ABAS_ESTUDIO, padrao: 'titulos' })
+// página ou "Ver tudo" (mesmo padrão da pessoa: TrabalhosPessoaView)
+const verTudo = computed(() => route.name === 'estudio-tudo')
+const abaEstudio = computed({
+  get: () => (ABAS_ESTUDIO.includes(String(route.params.aba)) ? String(route.params.aba) : 'titulos'),
+  set: (aba) => router.replace({ name: 'estudio-tudo', params: { id: id.value, aba } }),
+})
 const abasEstudio = computed(() => abasDoEstudio(obras.value.length, dubladores.value.length))
+const abaAtual = computed(() => abasEstudio.value.find((a) => a.id === abaEstudio.value) || null)
+const rotuloAba = computed(() => (abaEstudio.value === 'dubladores' ? 'Dubladores' : 'Títulos dublados'))
+const verTudoDe = (aba) => router.push({ name: 'estudio-tudo', params: { id: id.value, aba } })
+const paginaDoEstudio = computed(() => ({ name: 'estudio', params: { id: id.value } }))
+
+// as faixas da página: os títulos do mais novo ao mais antigo e os dubladores com mais títulos
+const LIMITE_FAIXA = 20
+const titulosDaFaixa = computed(() => porAnoDecrescente(obras.value))
+const infoDoTitulo = (o) => (o.totalDubladores ? plural(o.totalDubladores, 'dublador', 'dubladores') : o.ano || '')
+const dubladoresDaFaixa = computed(() => dubladores.value.slice(0, LIMITE_FAIXA))
 
 /* ── títulos: linha do tempo, mais recentes primeiro, por década ────────────── */
 
@@ -114,9 +137,8 @@ const listaDubladores = useListaPesquisavel(dubladores, {
 })
 // o principal título do dublador no estúdio, embaixo do retrato
 const primeiroTitulo = (d) => titulosDoDublador(d)[0] || ''
-/* títulos e dubladores em grade de cartões, 6 por linha no computador (como nas outras telas) */
-const { estilo: colunas } = useColunasGrade({ densidadeFixa: () => 'padrao' })
-const { fotoDe } = useFotosDubladores(listaDubladores.visiveis)
+// as fotos: as da grade do "Ver tudo" e as da faixa da página
+const { fotoDe } = useFotosDubladores(computed(() => (verTudo.value ? listaDubladores.visiveis.value : dubladoresDaFaixa.value)))
 
 // trocar de estúdio recomeça buscas e filtro
 watch(id, () => {
@@ -156,10 +178,14 @@ function abrirDescricao() {
 
 /* ── o banner no padrão da pessoa: dados em colunas e a ficha à direita (só no computador) ── */
 const fichaAoLado = useMediaQuery('(min-width: 761px)')
+// a wiki separa as datas por linha, que chega colada: "1959 (Rivaton)7 de junho de 1971 (Tecnisom)…"
+// → "1959 (Rivaton) · 7 de junho de 1971 (Tecnisom) · …"
+const emLinha = (texto) => String(texto || '').replace(/\)(?=[^\s,.;)·])/g, ')\n')
+  .split(/\s*\n+\s*/).filter(Boolean).join(' · ')
 const dadosEstudio = computed(() => [
-  estudo.value?.fundacao && { rotulo: 'Fundação', valor: estudo.value.fundacao },
-  estudo.value?.encerramento && { rotulo: 'Encerramento', valor: estudo.value.encerramento },
-  estudo.value?.localizacao && { rotulo: 'Local', valor: estudo.value.localizacao },
+  estudo.value?.fundacao && { rotulo: 'Fundação', valor: emLinha(estudo.value.fundacao) },
+  estudo.value?.encerramento && { rotulo: 'Encerramento', valor: emLinha(estudo.value.encerramento) },
+  estudo.value?.localizacao && { rotulo: 'Local', valor: emLinha(estudo.value.localizacao) },
 ].filter(Boolean))
 const fichaEstudio = computed(() => [
   { rotulo: 'Situação', valor: ROTULO_SITUACAO[situacao.value] },
@@ -181,6 +207,7 @@ function compartilhar() {
 <template>
   <div class="detalhes-page ator-page estudio-page">
     <BarraFlutuante
+      v-if="!verTudo"
       :titulo="estudo?.nome"
       titulo-fallback="Estúdio"
       so-celular
@@ -192,6 +219,7 @@ function compartilhar() {
     <ErroCarregar v-if="erro" class="detalhe-erro" :tipo="erro" o-que="o estúdio" @tentar="tentarDeNovo" @voltar="voltar" />
 
     <template v-else-if="estudo">
+      <template v-if="!verTudo">
       <!-- o banner no padrão da página da pessoa (paginas/_pessoa.scss → .hero-pessoa): a arte do
            app no fundo, o logo no lugar da foto, as informações e a ficha à direita -->
       <section class="hero hero-topo hero-pessoa">
@@ -255,15 +283,56 @@ function compartilhar() {
         </div>
       </section>
 
+      <!-- as faixas, como na página do dublador: cada uma com "Ver tudo" (a grade completa) -->
       <div class="conteudo">
-        <Abas
-          v-if="abasEstudio.length > 1"
-          v-model="abaEstudio"
-          :abas="abasEstudio"
-          rotulo="Seções do estúdio"
-          variante="capsula"
-          class="abas-pessoa"
+        <FaixaObrasPessoa
+          v-if="titulosDaFaixa.length"
+          id="estudio-titulos"
+          titulo="Títulos dublados"
+          icone="tela"
+          :obras="titulosDaFaixa"
+          :info="infoDoTitulo"
+          :total="obras.length"
+          @ver-tudo="verTudoDe('titulos')"
         />
+        <p v-else class="vazio">Nenhum título cadastrado para este estúdio ainda.</p>
+
+        <section v-if="dubladoresDaFaixa.length" class="bloco-pessoa" aria-labelledby="estudio-dubladores-titulo">
+          <CabecalhoSecao id="estudio-dubladores" titulo="Dubladores" :setas="false">
+            <template #icone><span class="cabecalho-secao-icone" aria-hidden="true"><IconeApp nome="microfone" /></span></template>
+            <template #acao>
+              <button class="cabecalho-secao-link" type="button" @click="verTudoDe('dubladores')">Ver tudo ({{ numero(dubladores.length) }})</button>
+            </template>
+          </CabecalhoSecao>
+          <!-- o retrato com quantos títulos no estúdio; tocar abre os títulos dele aqui (modal) -->
+          <TrilhoComSetas como-faixa rotulo="Dubladores do estúdio">
+            <RetratoVoz
+              v-for="d in dubladoresDaFaixa"
+              :key="d.id || d.local"
+              :nome="d.nome"
+              :foto="fotoDe(d) || ''"
+              :total="d.obras.length"
+              :resumo="primeiroTitulo(d)"
+              :title="`Ver os títulos de ${d.nome} no estúdio`"
+              @click="dubladorAberto = d"
+            />
+          </TrilhoComSetas>
+        </section>
+
+        <CreditoDublagem :url="estudo.fonte?.url || ''" />
+      </div>
+      </template>
+
+      <!-- "Ver tudo": o topo das telas com as abas à direita e a grade completa -->
+      <template v-else>
+      <TopoPagina :titulo="rotuloAba" :resumo="abaAtual ? `${estudo.nome} · ${plural(abaAtual.total, 'item', 'itens')}` : estudo.nome">
+        <template #voltar><BotaoVoltar :para="paginaDoEstudio" :rotulo="estudo.nome" /></template>
+        <template v-if="abasEstudio.length > 1" #direita>
+          <Abas v-model="abaEstudio" :abas="abasEstudio" rotulo="Seções do estúdio" direita />
+        </template>
+      </TopoPagina>
+
+      <div class="conteudo">
 
         <!-- Títulos dublados no estúdio (dubladores no modal) -->
         <section v-if="abaEstudio === 'titulos'" class="painel filmografia-painel">
@@ -294,7 +363,7 @@ function compartilhar() {
           <template v-for="g in decadasVisiveis" :key="g.decada ?? 'sem'">
             <h3 class="decada-titulo m-t-default m-b-sx">{{ g.rotulo }} <span class="m-l-sx">{{ g.total }}</span></h3>
             <!-- o pôster com quantos dubladores no canto; tocar abre os dubladores (modal) -->
-            <div class="grade-colunas" :style="colunas">
+            <div class="grade-trabalhos">
               <RetratoVoz
                 v-for="t in g.itens"
                 :key="t.chave"
@@ -312,7 +381,7 @@ function compartilhar() {
             {{ obras.length ? `Nenhum título encontrado${listaTitulos.busca.value ? ' para essa busca' : ' para este filtro'}.` : 'Nenhum título cadastrado para este estúdio ainda.' }}
           </p>
 
-          <BotaoCarregarMais v-if="listaTitulos.restantes.value > 0" :restantes="listaTitulos.restantes.value" @carregar="listaTitulos.carregarMais()" />
+          <BotaoCarregarMais v-if="listaTitulos.restantes.value > 0" :restantes="listaTitulos.restantes.value" :automatico="true" @carregar="listaTitulos.carregarMais()" />
         </section>
 
         <!-- Dubladores que trabalharam no estúdio -->
@@ -322,7 +391,7 @@ function compartilhar() {
           <BuscaLista v-model="listaDubladores.busca.value" :aproximado="listaDubladores.aproximado.value" placeholder="Buscar por dublador ou título" rotulo="Buscar nos dubladores" />
 
           <!-- o retrato em pé com quantos títulos no estúdio; tocar abre os títulos dele aqui (modal) -->
-          <div v-if="listaDubladores.visiveis.value.length" class="grade-colunas" :style="colunas">
+          <div v-if="listaDubladores.visiveis.value.length" class="grade-trabalhos">
             <RetratoVoz
               v-for="d in listaDubladores.visiveis.value"
               :key="d.id || d.local"
@@ -336,11 +405,12 @@ function compartilhar() {
           </div>
           <p v-else class="vazio">Nenhum dublador encontrado para essa busca.</p>
 
-          <BotaoCarregarMais v-if="listaDubladores.restantes.value > 0" :restantes="listaDubladores.restantes.value" @carregar="listaDubladores.carregarMais()" />
+          <BotaoCarregarMais v-if="listaDubladores.restantes.value > 0" :restantes="listaDubladores.restantes.value" :automatico="true" @carregar="listaDubladores.carregarMais()" />
         </section>
 
         <CreditoDublagem :url="estudo.fonte?.url || ''" />
       </div>
+      </template>
 
       <ModalAcoes
         :aberto="menuAdmin"
