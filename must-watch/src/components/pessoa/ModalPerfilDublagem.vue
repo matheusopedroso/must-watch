@@ -157,7 +157,7 @@ async function atualizar(pagina = '') {
     <div v-if="podeAtualizar" class="d-flex gap-sx m-t-default">
       <button class="btn-secundario pequeno w-full" type="button" :disabled="atualizando" @click="editando = true">Editar</button>
       <button class="btn-secundario pequeno w-full" type="button" :disabled="atualizando" @click="atualizar()">
-        {{ atualizando ? 'Lendo a Dublagem Wiki…' : vazio ? 'Buscar na Dublagem Wiki' : 'Atualizar pela Dublagem Wiki' }}
+        {{ atualizando ? 'Lendo a Dublagem Wiki…' : vazio ? 'Buscar na Dublagem Wiki' : 'Atualizar Wiki' }}
       </button>
     </div>
     <!-- o nome na wiki é outro: o link da página resolve (e fica salvo como a fonte) -->
