@@ -15,7 +15,7 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { rotaEstudio } from '@/utils/rotasPessoa'
 import { slugEstudio } from '@/utils/nomeEstudio'
-import { conhecidoPor, dublagensRecentes, estudiosFrequentes, fichaDaPessoa } from '@/utils/detalhesPessoa'
+import { conhecidoPor, dublagensRecentes, estudiosFrequentes, fichaDaPessoa, personagensDoTitulo } from '@/utils/detalhesPessoa'
 import { redesDoPerfil } from '@/utils/perfilDublagem'
 import { plural } from '@/utils/midia'
 import CabecalhoSecao from '@/components/CabecalhoSecao.vue'
@@ -152,6 +152,7 @@ const vazia = computed(() => !props.fichaCarregando && !props.carregandoDublagem
       icone="microfone"
       :obras="recentes"
       :info="infoRecente"
+      :personagens="personagensDoTitulo"
       :total="totalDe('titulos')"
       @ver-tudo="emit('ver-tudo', 'titulos')"
     />

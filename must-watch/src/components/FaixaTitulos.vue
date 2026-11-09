@@ -30,6 +30,7 @@ import { useTrilho } from '@/composables/useTrilho'
 import { usePerto } from '@/composables/usePerto'
 import CabecalhoSecao from './CabecalhoSecao.vue'
 import MarcaDublagem from './MarcaDublagem.vue'
+import PilhaPersonagens from './PilhaPersonagens.vue'
 import BotaoQueroVer from './BotaoQueroVer.vue'
 import BotaoLista from './BotaoLista.vue'
 import BotaoVisto from './BotaoVisto.vue'
@@ -155,6 +156,8 @@ function abrir(item) {
             <!-- onde assistir (item.servico: { nome, logo }): o logo pequeno no canto, em vez de uma linha de texto -->
             <img v-if="item.servico?.logo" class="logo-servico pequeno faixa-servico" :src="imagem(item.servico.logo, 'p')" :alt="item.servico.nome" :title="item.servico.nome" loading="lazy" draggable="false" />
             <MarcaDublagem v-if="temDublagemAdmin(item)" class="faixa-marca" />
+            <!-- os rostos dos personagens dublados (página do dublador: item.personagens) -->
+            <PilhaPersonagens v-if="item.personagens?.length" class="faixa-personagens" :class="{ 'com-marca': temDublagemAdmin(item) }" :personagens="item.personagens" />
           </button>
           <span
             v-if="statusDoItem(item)"
@@ -236,7 +239,7 @@ function abrir(item) {
 .canto-inf-dir { bottom: 8px; right: 8px; }
 /* com as ações à vista, o selo de baixo (cena) e o "D" saem da frente delas */
 .faixa-selo, .faixa-marca { transition: opacity 0.15s ease; }
-.acoes-abertas .faixa-marca, .faixa-cena .acoes-abertas .faixa-selo { opacity: 0; }
+.acoes-abertas .faixa-marca, .acoes-abertas .faixa-personagens, .faixa-cena .acoes-abertas .faixa-selo { opacity: 0; }
 @media (hover: hover) and (pointer: fine) {
   .tem-acoes:is(:hover, :focus-within) .faixa-marca,
   .faixa-cena .tem-acoes:is(:hover, :focus-within) .faixa-selo { opacity: 0; }
@@ -262,6 +265,10 @@ function abrir(item) {
 /* no pôster, o selo fica em cima: embaixo ele tapava o nome que vem na arte (ex.: "SILO") */
 .faixa-poster .faixa-selo { top: 8px; bottom: auto; }
 .faixa-marca { position: absolute; right: 8px; bottom: 8px; z-index: 1; }
+/* os rostos dos personagens: canto de baixo à direita, na linha do "D" do admin e à esquerda dele
+   (o D, 30px, continua no canto: diz que a obra já tem dublagem cadastrada) */
+.faixa-personagens { position: absolute; right: 8px; bottom: 8px; z-index: 1; }
+.faixa-personagens.com-marca { right: 46px; }
 /* o logo do serviço no canto de cima à esquerda (o da direita é do "Quero ver"); no pôster com selo,
    logo abaixo dele. O tamanho é o do .logo-servico.pequeno (a regra da capa, logo acima, é para a arte) */
 .faixa-capa .faixa-servico { position: absolute; top: 8px; left: 8px; z-index: 1; width: 24px; height: 24px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); }

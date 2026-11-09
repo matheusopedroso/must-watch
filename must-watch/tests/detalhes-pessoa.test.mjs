@@ -154,3 +154,18 @@ test('estudiosFrequentes: nome sujo de importação antiga junta com o limpo', (
   ]
   assert.deepEqual(estudiosFrequentes(dublagens), [{ nome: 'Scriptus Comunicações', total: 3 }, { nome: 'Doxa Way', total: 1 }])
 })
+
+test('os rostos dos personagens no pôster: só com foto, sem repetir, até 3', async () => {
+  const { personagensDoTitulo } = await import('@/utils/detalhesPessoa')
+  const t = { atores: [
+    { personagem: 'Gonbe', personagemImagem: 'g' },
+    { personagem: 'Sem foto' },
+    { personagem: 'Gonbe (outro ator)', personagemImagem: 'g' },
+    { personagem: 'Seto (voz)', personagemImagem: 's' },
+    { personagem: 'Nami', personagemImagem: 'n' },
+    { personagem: 'Luffy', personagemImagem: 'l' },
+  ] }
+  assert.deepEqual(personagensDoTitulo(t), [{ nome: 'Gonbe', imagem: 'g' }, { nome: 'Seto', imagem: 's' }, { nome: 'Nami', imagem: 'n' }])
+  assert.deepEqual(personagensDoTitulo({ atores: [{ personagem: 'X' }] }), [])
+  assert.deepEqual(personagensDoTitulo(null), [])
+})

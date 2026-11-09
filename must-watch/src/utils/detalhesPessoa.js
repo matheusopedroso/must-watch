@@ -232,3 +232,21 @@ export function vozPrincipal(vozes = [], totalObras = 0) {
   if (oficial) return { vozes: lista, rotulo: oficial, texto: `em ${n} de ${plural(totalObras, 'título', 'títulos')}` }
   return { vozes: lista, rotulo: 'Voz mais frequente no Brasil', texto: `em ${n} de ${plural(totalObras, 'título', 'títulos')}` }
 }
+
+/*
+ * Os rostos dos personagens que a pessoa dublou numa obra, para o canto do pôster
+ * (components/PilhaPersonagens.vue): só os que têm a foto da wiki (personagemImagem), sem repetir
+ * a mesma imagem, até `max`. → [{ nome, imagem }]
+ */
+export function personagensDoTitulo(titulo, max = 3) {
+  const vistos = new Set()
+  const lista = []
+  for (const a of titulo?.atores || []) {
+    const imagem = a?.personagemImagem
+    if (!imagem || vistos.has(imagem)) continue
+    vistos.add(imagem)
+    lista.push({ nome: String(a.personagem || '').replace(/\s*\((?:voz|voice)\)\s*/gi, '').trim(), imagem })
+    if (lista.length >= max) break
+  }
+  return lista
+}

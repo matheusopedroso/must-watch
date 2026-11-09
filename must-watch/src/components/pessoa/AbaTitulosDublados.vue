@@ -11,6 +11,8 @@ import BuscaLista from '@/components/BuscaLista.vue'
 import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
 import CabecalhoPainel from '@/components/CabecalhoPainel.vue'
 import RetratoVoz from './RetratoVoz.vue'
+import PilhaPersonagens from '@/components/PilhaPersonagens.vue'
+import { personagensDoTitulo } from '@/utils/detalhesPessoa'
 import FiltroTipo from '@/components/FiltroTipo.vue'
 
 const props = defineProps({
@@ -59,7 +61,10 @@ const seloDe = (t) => (t.atores?.length > 1 ? `${t.atores.length} personagens` :
         :selo="seloDe(t)"
         :resumo="vozDe(t)"
         @click="emit('abrir', t)"
-      />
+      >
+        <!-- os rostos dos personagens que ele fez nesta obra, encavalados no canto -->
+        <template #sobre><PilhaPersonagens class="pilha-no-poster" :personagens="personagensDoTitulo(t)" /></template>
+      </RetratoVoz>
     </div>
     <p v-else class="vazio">Nenhum título encontrado{{ lista.busca.value ? ' para essa busca' : '' }}.</p>
 
@@ -68,6 +73,7 @@ const seloDe = (t) => (t.atores?.length > 1 ? `${t.atores.length} personagens` :
 </template>
 
 <style scoped>
+.pilha-no-poster { position: absolute; right: 8px; bottom: 8px; z-index: 1; }
 /* quantos por linha conforme a tela: 6, 5, 4 ou 3 (com 8 os pôsteres ficavam pequenos demais) */
 .grade-titulos { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px 16px; }
 @media (max-width: 1599px) { .grade-titulos { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
