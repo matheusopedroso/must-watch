@@ -21,8 +21,30 @@ export const MAX_PERSONAGEM_DUBLADO = 200
 
 const limpo = (texto) => String(texto || '').replace(/\s+/g, ' ').trim()
 
+/*
+ * Vários personagens na mesma célula ("Chaves, Beterraba (Chompiras), Doutor Chapatin, Napoleão
+ * Bonaparte e Chespirito"): vale o primeiro, o principal. Separa por vírgula e pelo " e " final, fora dos
+ * parênteses; só quando todas as partes são curtas (nome de personagem, não uma frase).
+ */
+function primeiroDaLista(texto) {
+  const partes = []
+  let atual = ''
+  let nivel = 0
+  for (const ch of texto) {
+    if (ch === '(') nivel++
+    if (ch === ')') nivel = Math.max(0, nivel - 1)
+    if (ch === ',' && !nivel) { partes.push(atual); atual = ''; continue }
+    atual += ch
+  }
+  partes.push(atual)
+  const ultimo = partes.pop().split(/\s+e\s+(?![^(]*\))/)
+  const todas = [...partes, ...ultimo].map((p) => p.trim()).filter(Boolean)
+  if (todas.length < 2 || todas.some((p) => p.split(/\s+/).length > 5)) return texto
+  return todas[0]
+}
+
 export function nomeDaFicha(linha, ator) {
-  const bruto = limpo(linha?.personagem)
+  const bruto = primeiroDaLista(limpo(linha?.personagem))
   if (!bruto) return null
   // "Ash Ketchum (1ª temporada)", "Vozes adicionais": o que identifica o personagem, sem anotação
   const { nome } = analisarPersonagem(bruto)

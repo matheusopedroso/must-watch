@@ -97,3 +97,22 @@ test('papel que faltava: quem fez outro personagem do mesmo ator ganha o papel; 
   assert.equal(r.papeis, 1)
   assert.deepEqual(r.listas[87582].map((d) => d.papel || null), [null, 'Nojiko', null])
 })
+
+test('vários personagens na mesma célula: vale o primeiro (Chaves)', () => {
+  const linha = { personagem: 'Chaves, Beterraba (Chompiras), Doutor Chapatin, Napoleão Bonaparte e Chespirito' }
+  assert.equal(nomeDaFicha(linha, { personagem: 'El Chavo del Ocho' }), 'Chaves')
+  assert.equal(nomeDaFicha({ personagem: 'Seu Madruga' }, { personagem: 'Don Ramón' }), 'Seu Madruga')
+  assert.equal(nomeDaFicha({ personagem: 'Bob e Doug' }, { personagem: 'X' }), 'Bob')
+  // frase longa não é lista de personagens
+  assert.equal(nomeDaFicha({ personagem: 'O homem que vendia balas na porta da escola, de chapéu' }, { personagem: 'X' }), 'O homem que vendia balas na porta da escola, de chapéu')
+})
+
+test('ator creditado pelo nome artístico (Chespirito) casa com a linha do nome civil da wiki', async () => {
+  const { casarLinha, completarNomesDoElenco } = await import('@/utils/correspondenciaWiki')
+  const elenco = [{ id: 585982, nome: 'Chespirito', personagem: 'El Chavo del Ocho' }, { id: 1212382, nome: 'Ramón Valdés', personagem: 'Don Ramón' }]
+  const linhas = [{ original: 'Roberto Gómez Bolaños', personagem: 'Chaves', dubladores: [{ nome: 'Marcelo Gastaldi' }] }]
+  const buscas = []
+  await completarNomesDoElenco(linhas, elenco, async (id) => { buscas.push(id); return id === 585982 ? ['Roberto Gómez Bolaños', 'Chespirito'] : [] })
+  assert.deepEqual(buscas, [585982]) // só o de uma palavra; o de nome completo não é consultado
+  assert.equal(casarLinha(linhas[0], elenco).ator?.id, 585982)
+})

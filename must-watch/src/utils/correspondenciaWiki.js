@@ -223,16 +223,19 @@ export const linhasSeguras = (resultado, anoBate) => (resultado?.linhas || [])
   .filter((l) => l.situacao === 'novo' && l.jeito !== 'parecido' && (anoBate || l.como === 'nome'))
 
 /*
- * Antes de casar: elenco com nome fora do alfabeto latino ganha os outros nomes da pessoa
+ * Antes de casar: elenco com nome fora do alfabeto latino ou com nome artístico de uma palavra só ganha os outros nomes da pessoa
  * (p.outrosNomes, só os latinos). Só quando alguma linha não casou pelo nome; até 60 atores, na
  * ordem do elenco. Grava no próprio objeto do elenco, então a 2ª página ou a prévia não consultam
  * de novo (quem não tem outro nome fica com []). buscar(id) → nomes (services/importarDublagem.js).
  * → true quando algum ator ganhou nome
  */
 const MAX_OUTROS_NOMES = 60
+const umaPalavraSo = (nome) => /^\S{3,}$/.test(String(nome || '').trim())
 export async function completarNomesDoElenco(linhas = [], elenco = [], buscar) {
   if (linhas.every((l) => comoCasou(l, elenco).como === 'nome')) return false
-  const faltam = elenco.filter((p) => p?.id && !p.outrosNomes && nomeForaDoLatim(p.nome)).slice(0, MAX_OUTROS_NOMES)
+  // nome em outro alfabeto (朝倉あき) ou nome artístico de uma palavra só (Chespirito, creditado em
+  // Chaves; a wiki usa o civil, "Roberto Gómez Bolaños")
+  const faltam = elenco.filter((p) => p?.id && !p.outrosNomes && (nomeForaDoLatim(p.nome) || umaPalavraSo(p.nome))).slice(0, MAX_OUTROS_NOMES)
   if (!faltam.length) return false
   await Promise.all(faltam.map(async (p) => {
     try { p.outrosNomes = nomesLatinos(await buscar(p.id)) } catch { p.outrosNomes = [] }
