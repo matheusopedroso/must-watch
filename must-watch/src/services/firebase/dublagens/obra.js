@@ -284,13 +284,18 @@ export async function lerDublagensEmPaginasFirebase(depoisDe = '', tamanho = 50)
 }
 
 /* grava só o nome brasileiro de cada personagem (atores.{id}.personagem): 1 gravação, nada mais muda */
-export async function gravarPersonagensDaObraFirebase(chave, nomes = {}) {
+export async function gravarPersonagensDaObraFirebase(chave, nomes = {}, listas = {}) {
   const pares = Object.entries(nomes).filter(([id, nome]) => /^\d+$/.test(id) && nome)
-  if (!firebaseConfigurado || !chave || !pares.length) return false
+  // as listas com a foto do personagem (utils/personagemDublado.js → imagensParaGravar)
+  const comFotos = Object.entries(listas).filter(([id, lista]) => /^\d+$/.test(id) && Array.isArray(lista) && lista.length)
+  if (!firebaseConfigurado || !chave || (!pares.length && !comFotos.length)) return false
   const contexto = await obterContextoFirestore()
   if (!contexto) return false
   const { doc, updateDoc } = contexto.firestore
-  await updateDoc(doc(contexto.db, 'dublagens', String(chave)), Object.fromEntries(pares.map(([id, nome]) => [`atores.${id}.personagem`, String(nome).slice(0, 200)])))
+  await updateDoc(doc(contexto.db, 'dublagens', String(chave)), {
+    ...Object.fromEntries(pares.map(([id, nome]) => [`atores.${id}.personagem`, String(nome).slice(0, 200)])),
+    ...Object.fromEntries(comFotos.map(([id, lista]) => [`atores.${id}.lista`, lista])),
+  })
   anotarGravacoes(1)
   return true
 }

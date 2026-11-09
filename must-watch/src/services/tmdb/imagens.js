@@ -11,10 +11,27 @@ const TAMANHOS = {
   h: 'https://image.tmdb.org/t/p/w1280', // hero/backdrop
 }
 
+/*
+ * Imagem da Dublagem Wiki (static.wikia.nocookie.net) vai pela nossa ponte /img/wiki
+ * (functions/imagemProxy.js): o CDN da wiki recusa (403) o pedido do navegador que não vem da própria
+ * wiki, e a ponte manda o Referer dela. Vale até a cópia para o Storage (scripts/copiarFotosWiki.cjs)
+ * trocar o link. No `npm run dev` não há a ponte: usa a do site no ar.
+ */
+const ORIGEM_PONTE = import.meta.env?.DEV ? 'https://mustwatch.com.br' : ''
+export function pelaPonteWiki(url) {
+  try {
+    const u = new URL(url)
+    if (u.hostname !== 'static.wikia.nocookie.net') return url
+    return `${ORIGEM_PONTE}/img/wiki${u.pathname}${u.search}`
+  } catch {
+    return url
+  }
+}
+
 export const imagem = (caminho, tamanho = 'g') => {
   if (!caminho) return null
-  // foto de complemento local: já é um link completo
-  if (/^https?:\/\//i.test(caminho)) return caminho
+  // foto de complemento local: já é um link completo (o da wiki, pela ponte)
+  if (/^https?:\/\//i.test(caminho)) return pelaPonteWiki(caminho)
   const base = TAMANHOS[tamanho] || TAMANHOS.g
   return base + caminho
 }

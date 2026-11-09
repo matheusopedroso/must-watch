@@ -60,3 +60,26 @@ test('nomesParaGravar: só quem já tem dublador e só o nome novo', async () =>
   ]
   assert.deepEqual(nomesParaGravar(casadas, atores), { 7: 'Ash Ketchum' })
 })
+
+test('fotos ao reler a ficha: cada dublador sem foto ganha a da linha dele; quem já tem fica', async () => {
+  const { imagensParaGravar, arquivosDasLinhas } = await import('@/utils/personagemDublado')
+  const WIKI = (n) => `https://static.wikia.nocookie.net/dublagem/images/a/ab/${n}/revision/latest`
+  const casadas = [
+    { ator: { id: 5 }, linha: { dubladores: [{ nome: 'Agatha Paulita', imagemArquivo: 'Inori.jpg' }] } },
+    { ator: { id: 6 }, linha: { dubladores: [{ nome: 'Daniel Figueira', imagemArquivo: 'Tsukasa.jpg' }] } },
+    { ator: { id: 7 }, linha: { dubladores: [{ nome: 'Fora Da Obra', imagemArquivo: 'X.jpg' }] } },
+  ]
+  const atores = {
+    5: { lista: [{ nome: 'Agatha Paulita' }, { nome: 'Outra' }] },
+    6: { lista: [{ nome: 'Daniel Figueira', imagem: 'https://ja-tem' }] },
+    7: { lista: [{ nome: 'Alguém' }] },
+  }
+  const urls = new Map([['Inori.jpg', WIKI('Inori.jpg')], ['Tsukasa.jpg', WIKI('Tsukasa.jpg')], ['X.jpg', WIKI('X.jpg')]])
+  assert.deepEqual(arquivosDasLinhas(casadas), ['Inori.jpg', 'Tsukasa.jpg', 'X.jpg'])
+  const r = imagensParaGravar(casadas, atores, urls)
+  assert.deepEqual(Object.keys(r), ['5'])
+  assert.deepEqual(r[5], [{ nome: 'Agatha Paulita', imagem: WIKI('Inori.jpg') }, { nome: 'Outra' }])
+  assert.equal(atores[5].lista[0].imagem, undefined) // não mexe no original
+  // endereço que não é da wiki não entra
+  assert.deepEqual(imagensParaGravar(casadas.slice(0, 1), atores, new Map([['Inori.jpg', 'https://exemplo.com/x.jpg']])), {})
+})

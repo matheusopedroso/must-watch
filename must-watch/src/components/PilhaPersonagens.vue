@@ -7,6 +7,7 @@
  *   personagens: [{ nome, imagem }] (utils/detalhesPessoa.js → personagensDoTitulo)
  */
 import { computed, ref } from 'vue'
+import { imagem } from '@/services/tmdb/imagens'
 
 const props = defineProps({
   personagens: { type: Array, default: () => [] },
@@ -27,7 +28,7 @@ const falhou = (imagem) => { falharam.value = new Set([...falharam.value, imagem
       :key="p.imagem"
       class="radius-full"
       :style="{ zIndex: visiveis.length - i }"
-      :src="p.imagem"
+      :src="imagem(p.imagem)"
       alt=""
       loading="lazy"
       draggable="false"
