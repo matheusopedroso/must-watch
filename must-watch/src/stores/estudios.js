@@ -133,9 +133,14 @@ export const useEstudiosStore = defineStore('estudios', () => {
     if (!resultado) return null
     useDublagensStore().esquecer(resultado.obras) // cache local das obras alteradas
     if (!itens.value.some((e) => e.id === resultado.destino.id)) itens.value = [...itens.value, resumo(resultado.destino)]
-    if (opcoes.desativarOrigem) {
-      itens.value = itens.value.map((e) => (e.id === origem.id ? { ...e, desativado: true } : e))
-    }
+    // o "N títulos" da lista já com a transferência (a rotina de domingo recontará certinho:
+    // um título que o destino já tinha conta duas vezes até lá)
+    const passaram = resultado.obras.length
+    itens.value = itens.value.map((e) => {
+      if (e.id === resultado.destino.id) return { ...e, obras: (Number(e.obras) || 0) + passaram }
+      if (e.id === origem.id) return { ...e, obras: Math.max(0, (Number(e.obras) || 0) - passaram), ...(opcoes.desativarOrigem ? { desativado: true } : {}) }
+      return e
+    })
     return resultado
   }
 
