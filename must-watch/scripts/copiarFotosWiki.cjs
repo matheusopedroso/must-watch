@@ -29,7 +29,10 @@ const PREFIXO_WIKI = 'https://static.wikia.nocookie.net/'
 const BUCKET = process.env.STORAGE_BUCKET || 'filmtoday-1276.firebasestorage.app'
 const LIMITE_FOTO = { largura: 440, altura: 660 }
 const LIMITE_LOGO = { largura: 480, altura: 480 }
-const LIMITE_PERSONAGEM = { largura: 240, altura: 240 } // aparece com 44px (o dobro em retina, com folga)
+// o card de "Personagens" (~180×240) e o topo da página do personagem (~260×390), o dobro em tela de
+// alta densidade. Era 240×240 (quando só aparecia em bolinha de 44px) e ficava borrado nos cards.
+const LIMITE_PERSONAGEM = { largura: 600, altura: 800 }
+const LARGURA_BAIXADA = 800 // a versão reduzida que a wiki gera (não amplia: a menor fica do tamanho dela)
 
 const ehDaWiki = (url) => typeof url === 'string' && url.startsWith(PREFIXO_WIKI)
 
@@ -121,7 +124,7 @@ const CABECALHOS = {
 
 async function baixar(url) {
   let motivo = 'endereço inválido'
-  for (const endereco of [urlWikiReduzida(url), url]) {
+  for (const endereco of [urlWikiReduzida(url, LARGURA_BAIXADA), url]) {
     if (!endereco) continue
     try {
       const r = await fetch(endereco, { headers: CABECALHOS })
@@ -291,4 +294,8 @@ if (require.main === module) {
   )
 }
 
-module.exports = { ehDaWiki, urlWikiReduzida, caminhoPessoa, caminhoEstudio, caminhoPersonagem, linkDeDownload, imagensDePersonagens, trocasDePersonagens, trocarTextos }
+module.exports = {
+  ehDaWiki, urlWikiReduzida, caminhoPessoa, caminhoEstudio, caminhoPersonagem, linkDeDownload, imagensDePersonagens, trocasDePersonagens, trocarTextos,
+  // para scripts/refazerFotosPersonagens.mjs
+  baixar, paraWebp, LIMITE_PERSONAGEM,
+}
