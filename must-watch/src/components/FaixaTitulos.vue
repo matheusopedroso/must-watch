@@ -237,11 +237,12 @@ function abrir(item) {
 .canto-sup-dir { top: 8px; right: 8px; }
 .canto-inf-esq { bottom: 8px; left: 8px; }
 .canto-inf-dir { bottom: 8px; right: 8px; }
-/* com as ações à vista, o selo de baixo (cena) e o "D" saem da frente delas */
-.faixa-selo, .faixa-marca { transition: opacity 0.15s ease; }
+/* com as ações à vista, o selo de baixo (cena), o "D" e os rostos dos personagens saem da frente delas */
+.faixa-selo, .faixa-marca, .faixa-personagens { transition: opacity 0.15s ease; }
 .acoes-abertas .faixa-marca, .acoes-abertas .faixa-personagens, .faixa-cena .acoes-abertas .faixa-selo { opacity: 0; }
 @media (hover: hover) and (pointer: fine) {
   .tem-acoes:is(:hover, :focus-within) .faixa-marca,
+  .tem-acoes:is(:hover, :focus-within) .faixa-personagens,
   .faixa-cena .tem-acoes:is(:hover, :focus-within) .faixa-selo { opacity: 0; }
 }
 .faixa-capa {
