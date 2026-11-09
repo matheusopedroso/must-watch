@@ -207,3 +207,9 @@ export function partirFicha(ficha = [], max = LINHAS_NO_CARTAO) {
   for (const l of ficha) if (escolhidas.size < max) escolhidas.add(l.rotulo)
   return { cartao: ficha.filter((l) => escolhidas.has(l.rotulo)), resto: ficha.filter((l) => !escolhidas.has(l.rotulo)) }
 }
+
+/*
+ * A wiki separa as datas por linha, e elas chegam coladas: "1959 (Rivaton)7 de junho de 1971 (Tecnisom)…"
+ * → uma por linha (o topo da página) ou com o separador dado (" · " no cartão da lista /estudios)
+ */
+export const separarDatas = (texto, separador = '\n') => String(texto || '').replace(/\)(?=[^\s,.;)·])/g, `)${separador}`)

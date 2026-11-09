@@ -21,7 +21,7 @@ import BotaoOrdenar from '@/components/BotaoOrdenar.vue'
 import BotaoMaisAcoes from '@/components/BotaoMaisAcoes.vue'
 import ModalAcoes from '@/components/ModalAcoes.vue'
 import { useAdminEstudio } from '@/composables/useAdminEstudio'
-import { opcoesAdminEstudio } from '@/utils/estudio'
+import { opcoesAdminEstudio, separarDatas } from '@/utils/estudio'
 import { ORDENS_POR_TITULOS, opcoesDeOrdemPorTitulos, ordenarPorTitulos } from '@/utils/ordemPorTitulos'
 import { plural } from '@/utils/numeros'
 
@@ -56,7 +56,7 @@ async function carregar(forcar = false) {
 onMounted(() => carregar())
 
 const inicial = (nome) => String(nome || '?').trim().charAt(0).toUpperCase()
-const detalhe = (e) => [e.localizacao, e.fundacao && `desde ${e.fundacao}`].filter(Boolean).join(' · ')
+const detalhe = (e) => [e.localizacao, e.fundacao && `desde ${separarDatas(e.fundacao, ' · ')}`].filter(Boolean).join(' · ')
 const abrir = (e) => irPara(router, rotaEstudio(e?.id))
 const seloDe = (e) => (e.obras ? plural(e.obras, 'título', 'títulos') : '')
 

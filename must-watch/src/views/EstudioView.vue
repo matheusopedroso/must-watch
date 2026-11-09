@@ -24,7 +24,7 @@ import { useFotosDubladores } from '@/composables/useFotosDubladores'
 import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
 import { useCompartilhar } from '@/composables/useCompartilhar'
 import {
-  ABAS_ESTUDIO, ROTULO_SITUACAO_ESTUDIO as ROTULO_SITUACAO, abasDoEstudio, fichaDoEstudio, partirFicha, gruposPorDecada, linkDoSite,
+  ABAS_ESTUDIO, ROTULO_SITUACAO_ESTUDIO as ROTULO_SITUACAO, abasDoEstudio, fichaDoEstudio, partirFicha, separarDatas, gruposPorDecada, linkDoSite,
   obrasDoDublador, porAnoDecrescente, resumoDecadas as decadasDe, situacaoDoEstudio,
 } from '@/utils/estudio'
 import { voltarOu } from '@/utils/navegacao'
@@ -185,9 +185,8 @@ function abrirDescricao() {
 
 /* ── o banner no padrão da pessoa: dados em colunas e a ficha à direita (só no computador) ── */
 const fichaAoLado = useMediaQuery('(min-width: 761px)')
-// a wiki separa as datas por linha, que chega colada: "1959 (Rivaton)7 de junho de 1971 (Tecnisom)…"
-// → "1959 (Rivaton) · 7 de junho de 1971 (Tecnisom) · …"
-const emLinha = (texto) => String(texto || '').replace(/\)(?=[^\s,.;)·])/g, ')\n')
+// as datas da wiki chegam coladas: uma por linha aqui (utils/estudio.js → separarDatas)
+const emLinha = (texto) => separarDatas(texto)
   .split(/\s*\n+\s*/).filter(Boolean).join(' · ')
 const dadosEstudio = computed(() => [
   estudo.value?.fundacao && { rotulo: 'Fundação', valor: emLinha(estudo.value.fundacao) },

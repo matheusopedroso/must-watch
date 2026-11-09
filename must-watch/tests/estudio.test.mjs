@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  abasDoEstudio, avisoTransferencia, decadaForte, fichaDoEstudio, partirFicha, textoDaEquipe, decadaDe, dubladoresDaObra, gruposPorDecada, linkDoSite, obrasDoDublador,
+  abasDoEstudio, avisoTransferencia, decadaForte, fichaDoEstudio, partirFicha, separarDatas, textoDaEquipe, decadaDe, dubladoresDaObra, gruposPorDecada, linkDoSite, obrasDoDublador,
   opcoesAdminEstudio, porAnoDecrescente, resumoDeNomes, resumoDecadas, rotuloDecada, semTitulos, situacaoDoEstudio,
 } from '@/utils/estudio'
 
@@ -146,4 +146,12 @@ test('lerPerfilEstudioWiki: a descrição acaba na aba do <tabber> colada no tex
   const { lerPerfilEstudioWiki } = await import('@/services/dublagemWiki/perfis')
   const wiki = '{{Infobox Estúdio\n|nome=Delart\n}}\nDelart é um estúdio do Rio.\nFoi fundado em 1959 no país.|-|Produções=\n* Matrix'
   assert.equal(lerPerfilEstudioWiki(wiki, { exigirInfobox: false })?.descricao, 'Delart é um estúdio do Rio. Foi fundado em 1959 no país.')
+})
+
+test('separarDatas: as datas coladas da wiki, uma por linha ou com o separador', () => {
+  const colado = '1959 (Rivaton)7 de junho de 1971 (Tecnisom)1º de outubro de 1984 (Delart)'
+  assert.equal(separarDatas(colado, ' · '), '1959 (Rivaton) · 7 de junho de 1971 (Tecnisom) · 1º de outubro de 1984 (Delart)')
+  assert.equal(separarDatas(colado).split('\n').length, 3)
+  assert.equal(separarDatas('2001 (SP), depois RJ'), '2001 (SP), depois RJ')
+  assert.equal(separarDatas('Rio (RJ) e São Paulo (SP)', ' · '), 'Rio (RJ) e São Paulo (SP)') // com espaço: não é colado
 })

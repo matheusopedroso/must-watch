@@ -58,14 +58,19 @@ export const useEstudiosStore = defineStore('estudios', () => {
     }
   }
 
-  // lista de estúdios (cache local) guarda só o essencial; o cadastro completo vem com a página
-  const resumo = (e) => ({
+  // lista de estúdios (cache local) guarda só o essencial; o cadastro completo vem com a página.
+  // Os números (obras, vozes) são do índice (a rotina de domingo conta): o cadastro não os tem, então
+  // ficam os da entrada que já estava — sem isso, abrir a página de um estúdio com o cadastro mudado
+  // apagava o "N títulos" dele na lista /estudios (a Delart, depois de puxar a wiki)
+  const resumo = (e, anterior = null) => ({
     id: e.id, nome: e.nome, desativado: e.desativado === true,
     logo: e.logo || '', localizacao: e.localizacao || '', fundacao: e.fundacao || '',
     situacao: e.situacao === 'encerrado' ? 'encerrado' : 'ativo',
+    obras: Number(e.obras ?? anterior?.obras) || 0, vozes: Number(e.vozes ?? anterior?.vozes) || 0,
   })
   function atualizarNaLista(estudo, idAnterior = estudo.id) {
-    itens.value = [...itens.value.filter((e) => e.id !== idAnterior && e.id !== estudo.id), resumo(estudo)]
+    const anterior = itens.value.find((e) => e.id === idAnterior) || itens.value.find((e) => e.id === estudo.id) || null
+    itens.value = [...itens.value.filter((e) => e.id !== idAnterior && e.id !== estudo.id), resumo(estudo, anterior)]
   }
 
   async function carregarObras(id) {
