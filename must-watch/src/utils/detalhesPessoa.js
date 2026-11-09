@@ -138,14 +138,31 @@ export function estudiosFrequentes(dublagens = [], limite = 8) {
     .slice(0, limite)
 }
 
-/* os títulos dublados de lançamento mais novo primeiro (pelo ano da obra; sem ano, no fim) */
-export function dublagensRecentes(titulos = [], limite = 12) {
-  return titulos
+/*
+ * Os títulos dublados da faixa: lançamento mais novo primeiro (pelo ano da obra; sem ano, no fim),
+ * só com pôster. Com `destaque` (a obra tem algo a mostrar no pôster, como os rostos dos
+ * personagens: personagensDoTitulo), até `reservados` delas entram mesmo sendo antigas (um anime de
+ * 1999 ficava de fora dos 20 mais novos) e vêm logo depois dos `depoisDe` mais novos — no fim da
+ * faixa ninguém via.
+ */
+export function dublagensRecentes(titulos = [], limite = 12, { destaque = null, reservados = 4, depoisDe = 4 } = {}) {
+  const ordenados = titulos
     .filter((t) => t.poster)
     .map((t, i) => ({ t, i, ano: anoDe(t.ano) || 0 }))
     .sort((a, b) => b.ano - a.ano || a.i - b.i)
-    .slice(0, limite)
     .map(({ t }) => t)
+  if (!destaque) return ordenados.slice(0, limite)
+  const comDestaque = ordenados.filter(destaque).slice(0, Math.min(reservados, limite))
+  const escolhidos = new Set(comDestaque)
+  const resto = ordenados.filter((t) => !escolhidos.has(t)).slice(0, limite - comDestaque.length)
+  // os mais novos primeiro; os com destaque que já estavam entre eles ficam onde estão
+  const topo = []
+  for (const t of ordenados) {
+    if (topo.length >= depoisDe) break
+    if (resto.includes(t) || escolhidos.has(t)) topo.push(t)
+  }
+  const noTopo = new Set(topo)
+  return [...topo, ...comDestaque.filter((t) => !noTopo.has(t)), ...resto.filter((t) => !noTopo.has(t))].slice(0, limite)
 }
 
 /*

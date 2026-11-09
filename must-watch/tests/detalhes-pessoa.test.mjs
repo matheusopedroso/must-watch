@@ -169,3 +169,15 @@ test('os rostos dos personagens no pôster: só com foto, sem repetir, até 3', 
   assert.deepEqual(personagensDoTitulo({ atores: [{ personagem: 'X' }] }), [])
   assert.deepEqual(personagensDoTitulo(null), [])
 })
+
+test('dublagensRecentes com destaque: os com rostos entram mesmo antigos, logo depois dos mais novos', () => {
+  const titulos = Array.from({ length: 10 }, (_, i) => ({ chave: `n${i}`, ano: String(2026 - i), poster: '/p' }))
+    .concat([{ chave: 'anime', ano: '1999', poster: '/p', rostos: true }, { chave: 'anime2', ano: '1990', poster: '/p', rostos: true }])
+  const r = dublagensRecentes(titulos, 6, { destaque: (t) => t.rostos, reservados: 4, depoisDe: 2 })
+  assert.deepEqual(r.map((t) => t.chave), ['n0', 'n1', 'anime', 'anime2', 'n2', 'n3'])
+  // sem destaque: como antes
+  assert.deepEqual(dublagensRecentes(titulos, 3).map((t) => t.chave), ['n0', 'n1', 'n2'])
+  // com destaque entre os mais novos: fica no lugar
+  const t2 = [{ chave: 'a', ano: '2026', poster: '/p', rostos: true }, { chave: 'b', ano: '2025', poster: '/p' }]
+  assert.deepEqual(dublagensRecentes(t2, 5, { destaque: (t) => t.rostos }).map((t) => t.chave), ['a', 'b'])
+})
