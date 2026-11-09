@@ -30,3 +30,5 @@
 .voz-modal-item:disabled:hover { border-color: rgba(var(--cream-rgb), 0.08); background: rgba(var(--cream-rgb), 0.03); }
 /* o rosto do personagem no fim da linha (ModalTituloDublado, ModalVozObras): redondo, não pôster */
 .voz-modal-item img.voz-modal-personagem { width: 40px; aspect-ratio: 1; border-radius: 50%; }
+.voz-modal-personagem-link { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(var(--cream-rgb), 0.3); }
+.voz-modal-personagem-link:hover { color: var(--gold); text-decoration-color: currentColor; }

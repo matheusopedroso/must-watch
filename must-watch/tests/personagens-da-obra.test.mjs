@@ -1,0 +1,54 @@
+/* Os personagens de uma obra (utils/personagensDaObra.js): a base da página do personagem */
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { limparPersonagem, outrosDosAtores, personagensDaObra, rotaPersonagem, slugPersonagem } from '@/utils/personagensDaObra'
+
+const dub = {
+  1: [{ id: 10, nome: 'Tatiane Keplmair', imagem: 'nami.webp' }, { id: 11, nome: 'Luiza Porto' }, { id: 12, nome: 'Rodrigo Horta', papel: 'Gonbe', imagem: 'gonbe.webp' }],
+  2: [{ id: 20, nome: 'Glauco Marques' }],
+  3: [{ id: 30, nome: 'Outro Gonbe' }], // outro ator também creditado como Gonbe
+  4: [],
+}
+const elenco = [
+  { id: 1, nome: 'Akemi Okamura', personagem: 'Nami (voice)' },
+  { id: 2, nome: 'Kazuya Nakai', personagem: 'Roronoa Zoro (voice)' },
+  { id: 3, nome: 'Fulano', personagem: 'Gonbe' },
+  { id: 4, nome: 'Sem dublador', personagem: 'Ninguém' },
+  { id: 1, nome: 'Akemi Okamura', personagem: 'Nami (voice)' }, // repetido nos demais
+]
+const br = { 2: 'Zoro' }
+const lista = personagensDaObra(elenco, (a) => dub[a.id] || [], (a) => br[a.id] || null)
+
+test('um personagem por nome, com as vozes dele; os outros papéis viram personagens', () => {
+  assert.deepEqual(lista.map((p) => p.slug), ['nami', 'gonbe', 'zoro'])
+  const nami = lista[0]
+  assert.equal(nami.nome, 'Nami')
+  assert.deepEqual(nami.dubladores.map((d) => d.nome), ['Tatiane Keplmair', 'Luiza Porto'])
+  assert.equal(nami.imagem, 'nami.webp')
+  assert.equal(nami.outroPapel, false)
+})
+
+test('o mesmo personagem em dois atores junta atores e vozes; deixa de ser "outro papel"', () => {
+  const gonbe = lista.find((p) => p.slug === 'gonbe')
+  assert.deepEqual(gonbe.atores.map((a) => a.nome), ['Akemi Okamura', 'Fulano'])
+  assert.deepEqual(gonbe.dubladores.map((d) => d.nome), ['Rodrigo Horta', 'Outro Gonbe'])
+  assert.equal(gonbe.outroPapel, false)
+})
+
+test('o nome brasileiro da ficha manda; o do crédito fica como original', () => {
+  const zoro = lista.find((p) => p.slug === 'zoro')
+  assert.equal(zoro.original, 'Roronoa Zoro')
+})
+
+test('os outros personagens do mesmo ator original', () => {
+  const nami = lista[0]
+  assert.deepEqual(outrosDosAtores(lista, nami).map((p) => p.slug), ['gonbe'])
+})
+
+test('nome, slug e rota', () => {
+  assert.equal(limparPersonagem('Nami  (voz)'), 'Nami')
+  assert.equal(slugPersonagem('Sū (voice)'), 'su')
+  assert.deepEqual(rotaPersonagem({ chave: 'serie:37854' }, 'Nami (voz)'), { name: 'personagem', params: { tipo: 'serie', id: '37854', slug: 'nami' } })
+  assert.equal(rotaPersonagem({ chave: 'pessoa:1' }, 'Nami'), null)
+  assert.equal(rotaPersonagem({ chave: 'serie:1' }, '(voz)'), null)
+})

@@ -1,0 +1,81 @@
+/*
+ * Os personagens de uma obra, cada um com as vozes brasileiras dele — a base da página do personagem
+ * (views/PersonagemView.vue, /personagem/:tipo/:id/:slug).
+ *
+ * Vem do elenco (TMDB) e da dublagem já carregada (dublagens/{obra}.atores): o personagem do ator
+ * (o nome brasileiro da ficha, quando há; senão o do crédito, sem "(voz)") com os dubladores DELE, e
+ * cada outro papel do mesmo ator (anime: a seiyū da Nami também faz o Gonbe) como personagem à parte
+ * (utils/papelDublador.js → gruposPorPapel). O mesmo personagem em dois atores (o Luffy e o Luffy
+ * criança têm nomes diferentes; dois atores com o MESMO nome viram um só) junta atores e vozes.
+ * Nenhuma leitura: só regra. Testes em tests/personagens-da-obra.test.mjs.
+ */
+import { gruposPorPapel } from '@/utils/papelDublador'
+import { paraSlug } from '@/utils/texto'
+import { idDaPessoa } from '@/utils/pessoaLocal'
+
+/* "Nami (voz)" → "Nami" */
+export const limparPersonagem = (texto) => String(texto || '')
+  .replace(/\s*\((?:voz|voice|vozes|voices|uncredited|não creditad[oa])\)\s*/gi, ' ')
+  .replace(/\s+/g, ' ').trim()
+
+// papéis que não são personagem (o próprio ator, figuração)
+const NAO_PERSONAGEM = /^(ele|ela|eles|elas|si) mesm[oa]s?$|^(self|himself|herself|themselves)$|^vozes adicionais$|^voz$|^v[aá]rias vozes$/i
+
+export const slugPersonagem = (nome) => paraSlug(limparPersonagem(nome)).slice(0, 80)
+
+/* o endereço da página do personagem (null quando não dá para montar) */
+export function rotaPersonagem(obra, nome) {
+  const slug = slugPersonagem(nome)
+  const [tipoChave, idChave] = String(obra?.chave || '').split(':')
+  const tipo = obra?.tipo || tipoChave
+  const id = obra?.id ?? idChave
+  if (!slug || !['filme', 'serie'].includes(tipo) || !id) return null
+  return { name: 'personagem', params: { tipo, id: String(id), slug } }
+}
+
+const chaveVoz = (d) => idDaPessoa(d) || `nome:${String(d?.nome || '').toLowerCase()}`
+
+/*
+ *   elenco         [{ id, nome, foto, personagem }] (principais e demais do TMDB)
+ *   dubladoresDe   (ator) → a lista de dubladores dele nesta obra
+ *   personagemDe   (ator) → o nome brasileiro do personagem (ficha) ou null
+ * → [{ slug, nome, original, atores: [{ id, nome, foto, personagem }], dubladores: [...], imagem, outroPapel }]
+ *   na ordem do elenco; só quem tem pelo menos uma voz
+ */
+export function personagensDaObra(elenco = [], dubladoresDe = () => [], personagemDe = () => null) {
+  const porSlug = new Map()
+  const vistosAtores = new Set()
+  const juntar = ({ nome, original, ator, dubladores, outroPapel }) => {
+    const limpo = limparPersonagem(nome)
+    const slug = slugPersonagem(limpo)
+    if (!slug || !dubladores.length || NAO_PERSONAGEM.test(limpo)) return
+    const atual = porSlug.get(slug) || { slug, nome: limpo, original: '', atores: [], dubladores: [], imagem: null, outroPapel }
+    if (original && !atual.original && limparPersonagem(original) !== limpo) atual.original = limparPersonagem(original)
+    if (!atual.atores.some((a) => String(a.id) === String(ator.id))) atual.atores.push(ator)
+    const vozes = new Set(atual.dubladores.map(chaveVoz))
+    for (const d of dubladores) if (!vozes.has(chaveVoz(d))) { vozes.add(chaveVoz(d)); atual.dubladores.push(d) }
+    atual.imagem ||= atual.dubladores.find((d) => d?.imagem)?.imagem || null
+    atual.outroPapel = atual.outroPapel && outroPapel // é personagem principal de alguém: não é "outro papel"
+    porSlug.set(slug, atual)
+  }
+  for (const a of elenco || []) {
+    if (!a?.id || vistosAtores.has(String(a.id))) continue
+    vistosAtores.add(String(a.id))
+    const lista = dubladoresDe(a) || []
+    if (!lista.length) continue
+    const brasileiro = personagemDe(a)
+    const nomeDoAtor = brasileiro || a.personagem
+    const ator = { id: a.id, nome: a.nome, foto: a.foto || null, personagem: limparPersonagem(nomeDoAtor) }
+    const { principal, outros } = gruposPorPapel(lista, { personagem: nomeDoAtor, personagemOriginal: a.personagem })
+    juntar({ nome: nomeDoAtor, original: brasileiro ? a.personagem : '', ator, dubladores: principal, outroPapel: false })
+    for (const g of outros) juntar({ nome: g.papel, ator, dubladores: g.dubladores, outroPapel: true })
+  }
+  return [...porSlug.values()]
+}
+
+/* os outros personagens dos mesmos atores originais (Akemi Okamura: Nami → Aphelandra, Sū, Gonbe) */
+export function outrosDosAtores(personagens = [], atual) {
+  if (!atual) return []
+  const ids = new Set(atual.atores.map((a) => String(a.id)))
+  return personagens.filter((p) => p.slug !== atual.slug && p.atores.some((a) => ids.has(String(a.id))))
+}

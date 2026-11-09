@@ -2,8 +2,9 @@
 /*
  * Admin → Importar dublagens: "Nomes e fotos dos personagens".
  * As obras importadas antes de o app guardar o nome brasileiro do personagem (o TMDB traz o do
- * crédito original: "Satoshi" em vez de "Ash Ketchum") ou a foto do personagem (a coluna "Imagens"
- * da tabela): relê a ficha da wiki de cada uma e grava só o nome e a foto (services/nomesPersonagens.js).
+ * crédito original: "Satoshi" em vez de "Ash Ketchum"), a foto do personagem (a coluna "Imagens") ou
+ * o papel de quem fez outro personagem do mesmo ator: relê a ficha da wiki de cada uma e grava só isso
+ * (services/nomesPersonagens.js).
  * Ninguém entra nem sai, nenhum dublador muda.
  * Percorre as dublagens de 50 em 50 (50 leituras por página); onde parou, os totais e as últimas
  * obras ficam neste navegador: dá para pausar, fechar a aba e continuar depois.
@@ -20,7 +21,7 @@ const dublagens = useDublagensStore()
 
 const PAUSA = 1500 // ms entre obras: não sobrecarrega a wiki
 const ROTULOS = { nomes: 'completada', 'nada-novo': 'nada novo', 'sem-pagina': 'sem página', erro: 'erro' }
-const totaisIniciais = () => ({ lidas: 0, processadas: 0, comNomes: 0, nomes: 0, fotos: 0, nadaNovo: 0, erros: 0 })
+const totaisIniciais = () => ({ lidas: 0, processadas: 0, comNomes: 0, nomes: 0, fotos: 0, papeis: 0, nadaNovo: 0, erros: 0 })
 
 // depoisDe: o id da última dublagem lida; fila: as obras da página atual que ainda faltam
 const estado = useLocalStorage('mustwatch:nomes-personagens', { depoisDe: '', acabou: false, fila: [], totais: totaisIniciais() }, { mergeDefaults: true })
@@ -37,7 +38,7 @@ function anotar(obra, r) {
   registro.value = [{ chave: obra.chave, titulo: r.titulo || obra.chave, ...r, em: Date.now() }, ...registro.value].slice(0, 100)
   const t = estado.value.totais
   t.processadas++
-  if (r.status === 'nomes') { t.comNomes++; t.nomes += r.nomes || 0; t.fotos = (t.fotos || 0) + (r.fotos || 0) } else if (r.status === 'erro') t.erros++
+  if (r.status === 'nomes') { t.comNomes++; t.nomes += r.nomes || 0; t.fotos = (t.fotos || 0) + (r.fotos || 0); t.papeis = (t.papeis || 0) + (r.papeis || 0) } else if (r.status === 'erro') t.erros++
   else t.nadaNovo++
 }
 
@@ -117,8 +118,9 @@ onBeforeUnmount(() => { parar = true })
     <p class="texto">
       O TMDB traz o personagem como no crédito original ("Satoshi", "Musashi"); a ficha da wiki traz o nome da
       dublagem brasileira ("Ash Ketchum", "Jessie") e, em muitas, a foto de cada personagem (coluna "Imagens"), que as
-      importações antigas não guardavam. O app relê a ficha de cada obra já importada e grava só o nome e a foto de
-      quem já tem dublador. Ninguém entra nem sai. O elenco do título muda na hora; a página do dublador (os rostos
+      importações antigas não guardavam — assim como o papel de quem fez outro personagem do mesmo ator (a Nojiko,
+      da mesma seiyū da Nami criança). O app relê a ficha de cada obra já importada e grava só o nome, a foto e o
+      papel que faltam, de quem já tem dublador. Ninguém entra nem sai. O elenco do título muda na hora; a página do dublador (os rostos
       no pôster) e a busca por personagem, na rotina de domingo.
     </p>
     <div class="acoes">
@@ -144,6 +146,7 @@ onBeforeUnmount(() => { parar = true })
     <div class="ok"><strong>{{ numero(estado.totais.comNomes) }}</strong><span>completadas</span></div>
     <div class="ok"><strong>{{ numero(estado.totais.nomes) }}</strong><span>nomes</span></div>
     <div class="ok"><strong>{{ numero(estado.totais.fotos || 0) }}</strong><span>fotos</span></div>
+    <div class="ok"><strong>{{ numero(estado.totais.papeis || 0) }}</strong><span>papéis</span></div>
     <div><strong>{{ numero(estado.totais.nadaNovo) }}</strong><span>nada novo</span></div>
     <div :class="{ erro: estado.totais.erros }"><strong>{{ numero(estado.totais.erros) }}</strong><span>erros</span></div>
   </section>
@@ -157,6 +160,7 @@ onBeforeUnmount(() => { parar = true })
           <RouterLink :to="{ name: 'detalhes', params: { tipo: r.chave.split(':')[0], id: r.chave.split(':')[1] } }">{{ r.titulo }}</RouterLink>
           <small v-if="r.status === 'nomes' && r.nomes"> · {{ r.nomes }} {{ r.nomes === 1 ? 'nome' : 'nomes' }}<template v-if="r.exemplo"> (ex.: {{ r.exemplo }})</template></small>
           <small v-if="r.status === 'nomes' && r.fotos"> · {{ r.fotos }} {{ r.fotos === 1 ? 'foto' : 'fotos' }}</small>
+          <small v-if="r.status === 'nomes' && r.papeis"> · {{ r.papeis }} {{ r.papeis === 1 ? 'papel' : 'papéis' }}</small>
           <small v-if="r.mensagem"> · {{ r.mensagem }}</small>
         </span>
         <a v-if="r.pagina" class="wiki" :href="urlDaPagina(r.pagina)" target="_blank" rel="noopener" title="Abrir na wiki">wiki</a>

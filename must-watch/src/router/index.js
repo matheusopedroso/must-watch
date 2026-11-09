@@ -52,6 +52,8 @@ const router = createRouter({
     // o bolão do Oscar: só com acesso ao beta (o link de um grupo leva quem não tem para o convite)
     { path: '/bolao/:ano?', name: 'bolao', meta: { title: 'Bolão do Oscar | Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/BolaoView.vue') },
     { path: '/premios/:premio?/:ano?', name: 'premios', meta: { publica: true, menuComConta: true, title: 'Indicados e vencedores: Oscar, Globo de Ouro, BAFTA, Emmy e festivais | Must Watch', description: 'Os indicados e vencedores do Oscar, Globo de Ouro, BAFTA, Emmy e dos festivais de Cannes, Veneza e Berlim, de 2000 até hoje, com onde assistir no Brasil.' }, component: () => import('@/views/PremiosView.vue') },
+    // o personagem de uma obra e as vozes dele no Brasil (views/PersonagemView.vue)
+    { path: '/personagem/:tipo(filme|serie)/:id(\\d+)/:slug', name: 'personagem', meta: { publica: true, menuComConta: true, title: 'Personagem e dublagem | Must Watch' }, component: () => import('@/views/PersonagemView.vue') },
     { path: '/estudio/:id', name: 'estudio', meta: { publica: true, menuComConta: true, title: 'Estúdio de dublagem | Must Watch' }, component: () => import('@/views/EstudioView.vue') },
     {
       // a franquia: a coleção do TMDB (views/FranquiaView.vue), pelo "Ver a franquia" da página do filme

@@ -111,6 +111,7 @@ function aoAplicarEstudios({ total, estudio, aviso }) {
     :fonte="dublagens.fonteDe(midia?.chave)"
     :versoes="versoesDaFicha"
     :destaque="papelVendo"
+    :obra="midia"
     @abrir="abrirDublador"
     @fechar="atorVendo = null"
   />

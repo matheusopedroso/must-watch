@@ -466,6 +466,7 @@ const montarCartao = useJaAbriu(cartaoAberto)
     :lista="atorVendo ? dubladoresNoEpisodio(atorVendo) : []"
     :fonte="dublagens.fonteDe(serieChave)"
     :versoes="dublagens.fichaDe(serieChave)?.versoes || []"
+    :obra="{ chave: serieChave }"
     @abrir="abrirPessoa"
     @fechar="atorVendo = null"
   />

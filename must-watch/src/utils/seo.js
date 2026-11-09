@@ -186,3 +186,22 @@ export function seoColecao({ franquia = true, caminho = '', nome, total = 0, uni
     estruturado: caminho ? esquemaColecao({ caminho, nome, descricao, imagem, titulos, numerada }) : null,
   })
 }
+
+/*
+ * A página do personagem (views/PersonagemView.vue): "Nami em One Piece: quem dubla no Brasil" e as
+ * vozes na descrição — a pergunta que as pessoas fazem no Google.
+ */
+export function seoPersonagem({ nome, obra, vozes = [], imagem = '' }) {
+  if (!nome || !obra) return
+  const juntar = new Intl.ListFormat('pt-BR', { style: 'long', type: 'conjunction' })
+  const primeiras = vozes.slice(0, 3)
+  const resto = vozes.length - primeiras.length
+  const quem = primeiras.length ? `${juntar.format(primeiras)}${resto > 0 ? ` e mais ${resto}` : ''}` : ''
+  definirSeo({
+    titulo: `${nome} em ${obra}: quem dubla no Brasil | Must Watch`,
+    descricao: quem
+      ? `A voz brasileira de ${nome} em ${obra}: ${quem}. Veja os dubladores, o estúdio e os outros personagens no Must Watch.`
+      : `${nome} em ${obra}: a dublagem brasileira no Must Watch.`,
+    imagem,
+  })
+}

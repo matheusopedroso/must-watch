@@ -62,7 +62,7 @@ test('nomesParaGravar: só quem já tem dublador e só o nome novo', async () =>
 })
 
 test('fotos ao reler a ficha: cada dublador sem foto ganha a da linha dele; quem já tem fica', async () => {
-  const { imagensParaGravar, arquivosDasLinhas } = await import('@/utils/personagemDublado')
+  const { completarDaFicha, arquivosDasLinhas } = await import('@/utils/personagemDublado')
   const WIKI = (n) => `https://static.wikia.nocookie.net/dublagem/images/a/ab/${n}/revision/latest`
   const casadas = [
     { ator: { id: 5 }, linha: { dubladores: [{ nome: 'Agatha Paulita', imagemArquivo: 'Inori.jpg' }] } },
@@ -76,10 +76,24 @@ test('fotos ao reler a ficha: cada dublador sem foto ganha a da linha dele; quem
   }
   const urls = new Map([['Inori.jpg', WIKI('Inori.jpg')], ['Tsukasa.jpg', WIKI('Tsukasa.jpg')], ['X.jpg', WIKI('X.jpg')]])
   assert.deepEqual(arquivosDasLinhas(casadas), ['Inori.jpg', 'Tsukasa.jpg', 'X.jpg'])
-  const r = imagensParaGravar(casadas, atores, urls)
-  assert.deepEqual(Object.keys(r), ['5'])
-  assert.deepEqual(r[5], [{ nome: 'Agatha Paulita', imagem: WIKI('Inori.jpg') }, { nome: 'Outra' }])
+  const r = completarDaFicha(casadas, atores, urls)
+  assert.deepEqual(Object.keys(r.listas), ['5'])
+  assert.equal(r.fotos, 1)
+  assert.deepEqual(r.listas[5], [{ nome: 'Agatha Paulita', imagem: WIKI('Inori.jpg') }, { nome: 'Outra' }])
   assert.equal(atores[5].lista[0].imagem, undefined) // não mexe no original
   // endereço que não é da wiki não entra
-  assert.deepEqual(imagensParaGravar(casadas.slice(0, 1), atores, new Map([['Inori.jpg', 'https://exemplo.com/x.jpg']])), {})
+  assert.deepEqual(completarDaFicha(casadas.slice(0, 1), atores, new Map([['Inori.jpg', 'https://exemplo.com/x.jpg']])).listas, {})
+})
+
+test('papel que faltava: quem fez outro personagem do mesmo ator ganha o papel; quem já tem fica', async () => {
+  const { completarDaFicha } = await import('@/utils/personagemDublado')
+  const casadas = [{ ator: { id: 87582 }, linha: { dubladores: [
+    { nome: 'Tatiane Keplmair' }, // a Nami criança: sem papel (é o personagem do ator)
+    { nome: 'Priscila Franco', papel: 'Nojiko' },
+    { nome: 'Luciana Baroli', papel: 'Scarlett' },
+  ] } }]
+  const atores = { 87582: { personagem: 'Nami', lista: [{ nome: 'Tatiane Keplmair' }, { nome: 'Priscila Franco' }, { nome: 'Luciana Baroli', observacao: 'como Scarlett' }] } }
+  const r = completarDaFicha(casadas, atores)
+  assert.equal(r.papeis, 1)
+  assert.deepEqual(r.listas[87582].map((d) => d.papel || null), [null, 'Nojiko', null])
 })

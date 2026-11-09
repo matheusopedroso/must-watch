@@ -1,5 +1,6 @@
 <script setup>
 import { gruposPorPapel, separarPapel } from '@/utils/papelDublador'
+import { rotaPersonagem } from '@/utils/personagensDaObra'
 import IconeApp from '@/components/IconeApp.vue'
 import { estudiosParaExibir } from '@/utils/estudiosDublagem'
 import ModalBase from '@/components/ModalBase.vue'
@@ -10,7 +11,7 @@ import { idDaPessoa } from '@/utils/pessoaLocal'
 import { usePessoasStore } from '@/stores/pessoas'
 import { useContaStore } from '@/stores/conta'
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import { slugEstudio } from '@/utils/nomeEstudio'
 import { nomeParaExibir } from '@/services/nomesLatinos'
 
@@ -24,6 +25,8 @@ const props = defineProps({
   versoes: { type: Array, default: () => [] },
   // o outro papel procurado na busca do Elenco ("Gonbe"): o grupo dele vem primeiro, destacado
   destaque: { type: String, default: '' },
+  // a obra ({ chave } ou { tipo, id }): com ela, o nome de cada personagem leva à página dele
+  obra: { type: Object, default: null },
 })
 const emit = defineEmits(['abrir', 'fechar'])
 const estudiosDe = (d) => estudiosParaExibir(d, props.versoes)
@@ -43,11 +46,13 @@ const secoes = computed(() => {
     principal.length && {
       chave: '::principal',
       titulo: outros.length && personagemLimpo.value ? `Como ${personagemLimpo.value}` : '',
+      rota: rotaPersonagem(props.obra, personagemLimpo.value),
       dubladores: principal,
     },
     ...ordenados.map((g, i) => ({
       chave: g.papel,
       titulo: g.papel,
+      rota: rotaPersonagem(props.obra, g.papel),
       dubladores: g.dubladores,
       primeiroOutro: i === 0 && principal.length > 0,
       destacado: eAlvo(g),
@@ -117,14 +122,18 @@ async function puxarDaWiki(d) {
     <h2 class="titulo-modal">Dubladores</h2>
     <p class="descricao-modal">
       Vozes de <b>{{ nomeParaExibir(ator) }}</b>
-      <template v-if="ator?.personagem"> como {{ ator.personagem }}</template>
+      <template v-if="ator?.personagem"> como <RouterLink v-if="rotaPersonagem(obra, personagemLimpo)" class="papel-link" :to="rotaPersonagem(obra, personagemLimpo)" @click="emit('fechar')">{{ personagemLimpo }}</RouterLink><template v-else>{{ ator.personagem }}</template></template>
       <template v-if="titulo"> em <i>{{ titulo }}</i></template>
     </p>
 
     <div class="d-grid gap-default">
       <section v-for="g in secoes" :key="g.chave" class="d-grid gap-sx" :class="{ 'outros-papeis p-t-default': g.primeiroOutro, destacado: g.destacado }">
         <h3 v-if="g.primeiroOutro" class="rotulo-caps txt-color-muted m-0">Outros papéis de {{ nomeParaExibir(ator) }}</h3>
-        <h4 v-if="g.titulo" class="papel m-0">{{ g.titulo }}</h4>
+        <h4 v-if="g.titulo" class="papel m-0">
+          <!-- o personagem leva à página dele (as vozes, o ator original, as outras obras) -->
+          <RouterLink v-if="g.rota" class="papel-link" :to="g.rota" @click="emit('fechar')">{{ g.titulo }}</RouterLink>
+          <template v-else>{{ g.titulo }}</template>
+        </h4>
         <div class="lista">
           <div
             v-for="d in g.dubladores"
@@ -203,6 +212,8 @@ async function puxarDaWiki(d) {
 .outros-papeis { border-top: 1px solid rgba(var(--cream-rgb), 0.08); }
 .papel { font-family: var(--ui); font-size: 0.75rem; font-weight: 700; color: var(--cream); }
 .destacado .papel { color: var(--gold); }
+.papel-link { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(var(--cream-rgb), 0.3); }
+.papel-link:hover { color: var(--gold); text-decoration-color: currentColor; }
 .item {
   display: flex; align-items: center; gap: 16px; width: 100%; padding: 8px; border-radius: 14px;
   font: inherit; color: inherit; text-align: left;

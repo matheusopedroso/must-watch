@@ -14,6 +14,7 @@
  * dublagem ficariam dentro dele, fora do alcance do teclado). No teclado e no leitor de tela, quem
  * abre é o botão do nome; os outros são botões de verdade, cada um com o seu nome.
  */
+import { RouterLink } from 'vue-router'
 import IconeApp from '@/components/IconeApp.vue'
 import FotoPessoa from '@/components/FotoPessoa.vue'
 import { computed } from 'vue'
@@ -25,6 +26,8 @@ const props = defineProps({
   podeEditar: { type: Boolean, default: false },
   podeSugerir: { type: Boolean, default: false },
   rotuloEditar: { type: String, default: '' }, // o que o microfone faz, quando não é editar/adicionar dublador
+  // a página do personagem (utils/personagensDaObra.js → rotaPersonagem): com ela, o nome dele vira link
+  rotaPersonagem: { type: Object, default: null },
 })
 const emit = defineEmits(['abrir', 'ver-dubladores', 'editar-dubladores', 'sugerir'])
 
@@ -47,7 +50,14 @@ const tituloVer = () => {
         <slot name="extra" />
       </div>
       <!-- o nome da dublagem brasileira, quando a ficha tem; o do crédito original fica na dica -->
-      <span v-if="pessoa.personagem" class="personagem" :title="pessoa.personagemOriginal ? `No original: ${pessoa.personagemOriginal}` : null">{{ pessoa.personagem }}</span>
+      <RouterLink
+        v-if="pessoa.personagem && rotaPersonagem"
+        class="personagem personagem-link"
+        :to="rotaPersonagem"
+        :title="pessoa.personagemOriginal ? `Ver ${pessoa.personagem} (no original: ${pessoa.personagemOriginal})` : `Ver ${pessoa.personagem}`"
+        @click.stop
+      >{{ pessoa.personagem }}</RouterLink>
+      <span v-else-if="pessoa.personagem" class="personagem" :title="pessoa.personagemOriginal ? `No original: ${pessoa.personagemOriginal}` : null">{{ pessoa.personagem }}</span>
     </div>
 
     <slot name="acoes" />
@@ -110,6 +120,9 @@ svg { stroke: var(--muted); stroke-width: 1.8; }
 .nome { display: block; min-width: 0; font-family: var(--ui); font-size: 0.8125rem; line-height: 1.2; font-weight: 700; }
 .nome-original { margin-left: 8px; font-size: var(--texto-min); font-weight: 600; }
 .personagem { display: block; margin-top: 4px; color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); line-height: 1.3; }
+/* o personagem com página: o mesmo texto, sublinhado leve; dourado ao passar o mouse */
+.personagem-link { width: fit-content; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(var(--cream-rgb), 0.2); }
+.personagem-link:hover { color: var(--gold); text-decoration-color: currentColor; }
 .acao-dublagem {
   position: relative; flex: 0 0 auto; display: grid; place-items: center; width: 30px; height: 30px;
   border-radius: 50%; border: 1px solid rgba(var(--cream-rgb), 0.12); background: none; padding: 0; cursor: pointer;

@@ -2,10 +2,11 @@
 /*
  * Personagens na Busca ("quem dubla o Goku?"): uma faixa como a das pessoas logo abaixo — o pôster da
  * obra (pessoa/RetratoVoz.vue), o personagem e, embaixo, a obra e quem dubla.
- * Tocar abre o título já na aba Elenco, onde estão as vozes. Os itens vêm de
+ * Tocar abre a página do personagem (views/PersonagemView.vue): as vozes, o ator original e as outras obras. Os itens vêm de
  * utils/personagens.js (personagensDaBusca): { chave, personagem, obra, vozes, atores }.
  */
 import { useRouter } from 'vue-router'
+import { rotaPersonagem } from '@/utils/personagensDaObra'
 import RetratoVoz from '@/components/pessoa/RetratoVoz.vue'
 import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
 
@@ -19,7 +20,8 @@ const resumo = (p) => {
   const quem = vozes.length > 2 ? `${vozes.slice(0, 2).join(', ')} e mais ${vozes.length - 2}` : vozes.join(' e ')
   return `${p.obra.titulo} · voz de ${quem}`
 }
-const abrir = (p) => router.push({ name: 'detalhes', params: { tipo: p.obra.tipo, id: p.obra.id }, query: { aba: 'elenco' } })
+const abrir = (p) => router.push(rotaPersonagem(p.obra, p.personagem)
+  || { name: 'detalhes', params: { tipo: p.obra.tipo, id: p.obra.id }, query: { aba: 'elenco' } })
 </script>
 
 <template>

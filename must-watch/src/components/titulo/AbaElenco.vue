@@ -24,6 +24,7 @@ import { ehDaWiki } from '@/utils/fontes'
 import { elencoPorDublador } from '@/utils/elencoPorDublador'
 import { doEstudio, ehDoEstudio, estudiosDoElenco } from '@/utils/estudiosDoElenco'
 import { papelDe } from '@/utils/papelDublador'
+import { rotaPersonagem } from '@/utils/personagensDaObra'
 
 // só baixa quando alguém abre a aba "Vozes adicionais"
 const VozesAdicionais = defineAsyncComponent(() => import('@/components/titulo/VozesAdicionais.vue'))
@@ -247,6 +248,7 @@ watchDebounced(elencoAtual, (lista) => {
           :key="`${abaElenco}-${p.id || p.nome + p.personagem}`"
           :pessoa="cartaoDe(p)"
           :dubladores="dubladoresVistos(p)"
+          :rota-personagem="dubladoresDe(p).length ? rotaPersonagem(midia, p.personagem) : null"
           :pode-editar="podeEditar"
           :pode-sugerir="podeSugerir"
           @abrir="emit('abrir-ator', $event)"

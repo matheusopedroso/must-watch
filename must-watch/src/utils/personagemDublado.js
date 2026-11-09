@@ -15,7 +15,7 @@
  */
 import { analisarPersonagem, personagemPtBr } from '@/utils/personagem'
 import { paraComparar } from '@/utils/texto'
-import { imagemDoPapel } from '@/utils/papelDublador'
+import { imagemDoPapel, papelDe } from '@/utils/papelDublador'
 
 export const MAX_PERSONAGEM_DUBLADO = 200
 
@@ -58,31 +58,37 @@ export function nomesParaGravar(casadas = [], atores = {}) {
 }
 
 /*
- * As fotos dos personagens que uma obra já importada ganha ao reler a ficha (a coluna "Imagens" da
- * tabela; antes, a importação não as guardava): cada dublador gravado recebe a imagem da linha dele,
- * só quem ainda não tem. Ninguém entra nem sai; nada além de `imagem` muda.
+ * O que uma obra já importada ganha ao reler a ficha, em cada dublador já gravado (nada além disso
+ * muda; ninguém entra nem sai):
+ *   - a foto do personagem (a coluna "Imagens" da tabela; antes, a importação não as guardava);
+ *   - o papel, quando ele fez OUTRO personagem do mesmo ator original (anime: a seiyū da Nami
+ *     criança também faz a Nojiko) e foi importado antes do campo existir — sem ele, as vozes da
+ *     Nojiko apareciam como da Nami (o parser marca d.papel do mesmo jeito da importação).
+ * Só preenche o que está vazio.
  *   casadas: [{ linha, ator }] · atores: dublagens/{obra}.atores
  *   urls:    Map(arquivo da wiki → endereço) (services/dublagemWiki/api.js → urlsDasImagensWiki)
- * → { [atorId]: lista } só das listas que mudaram (a lista inteira, para gravar o campo dela)
+ * → { listas: { [atorId]: lista } (só as que mudaram, inteiras), fotos, papeis }
  */
-export function imagensParaGravar(casadas = [], atores = {}, urls = new Map()) {
+export function completarDaFicha(casadas = [], atores = {}, urls = new Map()) {
   const listas = {}
   const mudaram = new Set()
+  let fotos = 0
+  let papeis = 0
   for (const { linha, ator } of casadas) {
     const id = String(ator?.id || '')
     const gravado = atores?.[id]
     if (!/^\d+$/.test(id) || !Array.isArray(gravado?.lista) || !gravado.lista.length) continue
     const lista = listas[id] || (listas[id] = gravado.lista.map((d) => ({ ...d })))
     for (const d of linha?.dubladores || []) {
-      const url = imagemDoPapel(urls.get(d.imagemArquivo))
-      if (!url) continue
-      const alvo = lista.find((x) => !x.imagem && paraComparar(x.nome) === paraComparar(d.nome))
+      const alvo = lista.find((x) => paraComparar(x.nome) === paraComparar(d.nome))
       if (!alvo) continue
-      alvo.imagem = url
-      mudaram.add(id)
+      const url = imagemDoPapel(urls.get(d.imagemArquivo))
+      if (url && !alvo.imagem) { alvo.imagem = url; fotos++; mudaram.add(id) }
+      const papel = String(d.papel || '').trim()
+      if (papel && !papelDe(alvo)) { alvo.papel = papel.slice(0, 80); papeis++; mudaram.add(id) }
     }
   }
-  return Object.fromEntries([...mudaram].map((id) => [id, listas[id]]))
+  return { listas: Object.fromEntries([...mudaram].map((id) => [id, listas[id]])), fotos, papeis }
 }
 
 /* os arquivos de imagem das linhas casadas (para resolver em endereços de uma vez) */

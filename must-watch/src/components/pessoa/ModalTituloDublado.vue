@@ -2,6 +2,8 @@
 /* Modal com os atores que esta pessoa dublou numa obra (e se fez "outras vozes" nela: titulo.vozesAdicionais). */
 import '@/assets/components/_voz-modal.scss' // só nas telas que usam (fora do CSS da primeira abertura)
 import IconeApp from '@/components/IconeApp.vue'
+import { RouterLink } from 'vue-router'
+import { rotaPersonagem } from '@/utils/personagensDaObra'
 import { imagem } from '@/services/tmdb/imagens'
 import { rotuloTemporadas } from '@/utils/temporadas'
 import { nomesDosEstudios } from '@/utils/estudiosDublagem'
@@ -54,7 +56,8 @@ watch(() => props.titulo, (t) => {
           <FotoPessoa :foto="fotoAtor(a)" :alt="a.nome" :tamanho="46" />
           <div class="voz-modal-info">
             <strong>{{ a.nome }}</strong>
-            <span v-if="a.personagem">como {{ a.personagem }}</span>
+            <!-- o personagem leva à página dele (o clique não abre o ator da linha) -->
+            <span v-if="a.personagem">como <RouterLink v-if="rotaPersonagem(titulo, a.personagem)" class="voz-modal-personagem-link" :to="rotaPersonagem(titulo, a.personagem)" @click.stop="emit('fechar')">{{ a.personagem }}</RouterLink><template v-else>{{ a.personagem }}</template></span>
             <!-- todos os estúdios: por temporada ou um por dublagem (Double Sound · Delart) -->
             <span v-if="nomesDosEstudios(a).length || a.temporadas?.length" class="voz-modal-extra">
               {{ [rotuloTemporadas(a.temporadas), ...nomesDosEstudios(a)].filter(Boolean).join(' · ') }}

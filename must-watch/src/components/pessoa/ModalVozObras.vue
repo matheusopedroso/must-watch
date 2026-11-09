@@ -6,6 +6,8 @@
  */
 import '@/assets/components/_voz-modal.scss' // só nas telas que usam (fora do CSS da primeira abertura)
 import IconeApp from '@/components/IconeApp.vue'
+import { RouterLink } from 'vue-router'
+import { rotaPersonagem } from '@/utils/personagensDaObra'
 import { imagem } from '@/services/tmdb/imagens'
 import { rotuloTemporadas } from '@/utils/temporadas'
 import { nomesDosEstudios } from '@/utils/estudiosDublagem'
@@ -42,7 +44,7 @@ const emit = defineEmits(['fechar', 'abrir-obra', 'abrir-pessoa'])
           <div class="voz-modal-info">
             <strong>{{ o.titulo }}</strong>
             <span>{{ [o.ano, o.tipo === 'serie' ? 'Série' : 'Filme'].filter(Boolean).join(' · ') }}</span>
-            <span v-if="o.personagem">como {{ o.personagem }}</span>
+            <span v-if="o.personagem">como <RouterLink v-if="rotaPersonagem(o, o.personagem)" class="voz-modal-personagem-link" :to="rotaPersonagem(o, o.personagem)" @click.stop="emit('fechar')">{{ o.personagem }}</RouterLink><template v-else>{{ o.personagem }}</template></span>
             <!-- todos os estúdios: por temporada ou um por dublagem (Double Sound · Delart) -->
             <span v-if="nomesDosEstudios(o).length || o.temporadas?.length" class="voz-modal-extra">
               {{ [rotuloTemporadas(o.temporadas), ...nomesDosEstudios(o)].filter(Boolean).join(' · ') }}
