@@ -180,7 +180,7 @@ const vazia = computed(() => !props.fichaCarregando && !props.carregandoDublagem
           <button class="cabecalho-secao-link" type="button" @click="emit('ver-tudo', 'personagens')">Ver tudo ({{ personagens.length }})</button>
         </template>
       </CabecalhoSecao>
-      <TrilhoComSetas largura="168px" largura-movel="124px" espaco="16px" espaco-movel="8px" rotulo="Personagens">
+      <TrilhoComSetas como-faixa rotulo="Personagens">
         <RetratoVoz
           v-for="p in personagens.slice(0, LIMITE_VOZES)"
           :key="p.chave"
@@ -202,7 +202,7 @@ const vazia = computed(() => !props.fichaCarregando && !props.carregandoDublagem
         </template>
       </CabecalhoSecao>
       <!-- retratos em pé, com quantas vezes no canto; tocar abre as obras (o modal da página) -->
-      <TrilhoComSetas largura="168px" largura-movel="124px" espaco="16px" espaco-movel="8px" :rotulo="bloco.titulo">
+      <TrilhoComSetas como-faixa :rotulo="bloco.titulo">
         <RetratoVoz
           v-for="v in bloco.grupos.slice(0, LIMITE_VOZES)"
           :key="v.chave"
@@ -253,7 +253,7 @@ const vazia = computed(() => !props.fichaCarregando && !props.carregandoDublagem
         </template>
       </CabecalhoSecao>
       <!-- retratos em pé, com quantas vezes no canto; tocar abre as obras (o modal da página) -->
-      <TrilhoComSetas largura="168px" largura-movel="124px" espaco="16px" espaco-movel="8px" :rotulo="bloco.titulo">
+      <TrilhoComSetas como-faixa :rotulo="bloco.titulo">
         <RetratoVoz
           v-for="v in bloco.grupos.slice(0, LIMITE_VOZES)"
           :key="v.chave"

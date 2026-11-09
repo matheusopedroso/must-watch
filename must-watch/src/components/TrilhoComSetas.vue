@@ -22,6 +22,9 @@ defineProps({
   espaco: { type: String, default: '14px' },
   espacoMovel: { type: String, default: '' },
   rotulo: { type: String, default: '' }, // aria-label do trilho
+  // quantos por vez iguais aos das faixas de títulos (FaixaTitulos.vue): 5, 6 ou 8 conforme a tela
+  // (--faixa-posteres), 4 no tablet e 2 e a ponta do 3º no celular — ignora largura/espaco
+  comoFaixa: { type: Boolean, default: false },
 })
 
 const trilho = ref(null)
@@ -45,6 +48,7 @@ onUpdated(() => nextTick(atualizar)) // itens chegaram/mudaram
 <template>
   <div
     class="trilho-setas"
+    :class="{ 'como-faixa': comoFaixa }"
     :style="{
       '--trilho-largura': largura,
       '--trilho-largura-media': larguraMedia || largura,
@@ -99,4 +103,8 @@ onUpdated(() => nextTick(atualizar)) // itens chegaram/mudaram
 @media (max-width: 560px) {
   .trilho { grid-auto-columns: var(--trilho-largura-movel); gap: var(--trilho-espaco-movel); }
 }
+/* como as faixas de títulos (FaixaTitulos.vue): a mesma quantidade por vez, para as linhas baterem */
+.como-faixa .trilho { gap: 16px; grid-auto-columns: calc((100% - (var(--faixa-posteres) - 1) * 16px) / var(--faixa-posteres)); }
+@media (max-width: 860px) { .como-faixa .trilho { grid-auto-columns: calc((100% - 3 * 16px) / 4); } }
+@media (max-width: 560px) { .como-faixa .trilho { grid-auto-columns: calc((100% - 2 * 16px) / 2.4); } }
 </style>
