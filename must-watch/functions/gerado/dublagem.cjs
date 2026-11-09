@@ -63,6 +63,33 @@ function limparNomeEstudio(nome) {
 }
 var slugDe = (texto) => paraSlug(texto).slice(0, 80);
 var slugEstudio = (nome) => slugDe(limparNomeEstudio(nome) || nome);
+function nomesDoEstudio(nome) {
+	const pedacos = [];
+	let atual = "";
+	let fundo = 0;
+	for (const c of String(nome || "")) {
+		if (c === "(") fundo++;
+		if (c === ")") fundo = Math.max(0, fundo - 1);
+		if (c === "/" && !fundo) {
+			pedacos.push(atual);
+			atual = "";
+			continue;
+		}
+		atual += c;
+	}
+	pedacos.push(atual);
+	const nomes = [];
+	const vistos = /* @__PURE__ */ new Set();
+	for (const p of pedacos) {
+		const limpo = limparNomeEstudio(p);
+		const id = limpo && slugDe(limpo);
+		if (id && !vistos.has(id)) {
+			vistos.add(id);
+			nomes.push(limpo);
+		}
+	}
+	return nomes;
+}
 //#endregion
 //#region src/utils/estudiosDublagem.js
 var nomeLimpo = (v) => String(v || "").replace(/\s+/g, " ").trim().slice(0, 120);
@@ -3276,6 +3303,7 @@ exports.nomeComAno = nomeComAno;
 exports.nomeDaFranquia = nomeDaFranquia;
 exports.nomeDoEpisodio = nomeDoEpisodio;
 exports.nomeGenerico = nomeGenerico;
+exports.nomesDoEstudio = nomesDoEstudio;
 exports.normalizarFicha = normalizarFicha;
 exports.obraDoTmdb = obraDoTmdb;
 exports.obrasDaEdicao = obrasDaEdicao;

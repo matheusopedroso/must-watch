@@ -4,7 +4,7 @@
  *   d.estudios → [{ nome, temporadas: [n] }], só quando há mais de um estúdio
  */
 import { limparTemporadas, rotuloTemporadas } from '@/utils/temporadas'
-import { limparNomeEstudio } from '@/utils/nomeEstudio'
+import { limparNomeEstudio, nomesDoEstudio } from '@/utils/nomeEstudio'
 
 const nomeLimpo = (v) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, 120)
 
@@ -78,14 +78,19 @@ export function nomesDosEstudios(d, versoes = []) {
  * "Double Sound (1998) · Delart (2011)") ou o estúdio único.
  */
 export function estudiosParaExibir(d, versoes = []) {
+  // "Delart/Wan Marc" vira dois (utils/nomeEstudio.js → nomesDoEstudio), cada um com o seu link
+  const separados = (nome, detalhe = '') => {
+    const nomes = nomesDoEstudio(nome)
+    return (nomes.length ? nomes : [nome]).map((n) => ({ nome: n, detalhe }))
+  }
   if (d?.estudios?.length) {
-    return d.estudios.map((e) => (typeof e === 'string'
-      ? { nome: e, detalhe: '' }
-      : { nome: limparNomeEstudio(e.nome) || e.nome, detalhe: e.temporadas?.length ? rotuloTemporadas(e.temporadas) : '' }))
+    return d.estudios.flatMap((e) => (typeof e === 'string'
+      ? separados(e)
+      : separados(e.nome, e.temporadas?.length ? rotuloTemporadas(e.temporadas) : '')))
   }
   const porVersao = estudiosDasVersoes(d, versoes)
   if (porVersao.length > 1 || (porVersao.length === 1 && versoes.length > 1)) {
     return porVersao.map((e) => ({ nome: e.nome, detalhe: e.ano }))
   }
-  return d?.estudio ? [{ nome: limparNomeEstudio(d.estudio) || d.estudio, detalhe: '' }] : []
+  return d?.estudio ? separados(d.estudio) : []
 }

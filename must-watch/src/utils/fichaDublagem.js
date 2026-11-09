@@ -7,6 +7,7 @@
  */
 import { pessoasDaFicha } from '@/utils/pessoasDaFicha'
 import { chaveEstudio, comIds } from '@/utils/versoesDublagem'
+import { nomesDoEstudio } from '@/utils/nomeEstudio'
 
 const CAMPOS = ['estudio', 'ano', 'direcao', 'traducao', 'midia']
 const LIMITES = { estudio: 120, ano: 20, direcao: 300, traducao: 300, midia: 300 }
@@ -135,9 +136,11 @@ export function estudiosFormatados(valor) {
       if (resumo) saida[saida.length - 1] += ` - ${resumo}`
       continue
     }
-    const nome = semParenteses(p)
     const detalhe = (p.match(/\(([^)]*)\)/) || [])[0]
-    if (nome) saida.push(detalhe ? `${nome} - ${resumoTemporadas(detalhe)}` : nome)
+    // "Delart/Wan Marc": uma pílula para cada (utils/nomeEstudio.js → nomesDoEstudio)
+    const juntos = semParenteses(p)
+    const nomes = juntos.includes('/') ? nomesDoEstudio(juntos) : [juntos]
+    for (const nome of nomes.filter(Boolean)) saida.push(detalhe ? `${nome} - ${resumoTemporadas(detalhe)}` : nome)
   }
   return saida
 }

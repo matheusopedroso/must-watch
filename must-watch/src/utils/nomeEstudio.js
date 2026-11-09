@@ -37,3 +37,30 @@ const slugDe = (texto) => paraSlug(texto)
  * link de um nome sujo levaria a uma página que não existe.
  */
 export const slugEstudio = (nome) => slugDe(limparNomeEstudio(nome) || nome)
+
+/*
+ * Um campo com mais de um estúdio juntos ("Delart/Wan Marc", "Herbert Richers / Delart") → cada um
+ * limpo, sem repetir. A barra dentro de parênteses não divide ("Delart (RJ/SP)"), e o que sobra sem ser
+ * estúdio sai ("Delart/RJ" → Delart). Um nome só volta como [nome]. Usado em tudo que vira estúdio:
+ * a importação (cadastro), os vínculos do servidor (functions/vinculos.js, cópia), a ficha e as listas.
+ */
+export function nomesDoEstudio(nome) {
+  const pedacos = []
+  let atual = ''
+  let fundo = 0
+  for (const c of String(nome || '')) {
+    if (c === '(') fundo++
+    if (c === ')') fundo = Math.max(0, fundo - 1)
+    if (c === '/' && !fundo) { pedacos.push(atual); atual = ''; continue }
+    atual += c
+  }
+  pedacos.push(atual)
+  const nomes = []
+  const vistos = new Set()
+  for (const p of pedacos) {
+    const limpo = limparNomeEstudio(p)
+    const id = limpo && slugDe(limpo)
+    if (id && !vistos.has(id)) { vistos.add(id); nomes.push(limpo) }
+  }
+  return nomes
+}

@@ -21,7 +21,7 @@ import BotaoOrdenar from '@/components/BotaoOrdenar.vue'
 import BotaoMaisAcoes from '@/components/BotaoMaisAcoes.vue'
 import ModalAcoes from '@/components/ModalAcoes.vue'
 import { useAdminEstudio } from '@/composables/useAdminEstudio'
-import { opcoesAdminEstudio, separarDatas } from '@/utils/estudio'
+import { opcoesAdminEstudio, revisaoDosEstudios, separarDatas } from '@/utils/estudio'
 import { ORDENS_POR_TITULOS, opcoesDeOrdemPorTitulos, ordenarPorTitulos } from '@/utils/ordemPorTitulos'
 import { plural } from '@/utils/numeros'
 
@@ -38,9 +38,13 @@ const infoOrdem = computed(() => ORDENS_POR_TITULOS.find((o) => o.id === ordem.v
 const opcoesDeOrdem = computed(() => opcoesDeOrdemPorTitulos(ordem.value))
 const lista = computed(() => ordenarPorTitulos(estudios.ordenados, ordem.value))
 const temEncerrados = computed(() => lista.value.some((e) => e.situacao === 'encerrado'))
+/* admin: os cadastros a revisar (utils/estudio.js → revisaoDosEstudios), como nos dubladores */
+const souAdmin = computed(() => Boolean(conta.usuario?.admin)) // (o ehAdmin do menu vem mais abaixo)
+const revisao = computed(() => (souAdmin.value ? revisaoDosEstudios(lista.value) : new Map()))
+const naRevisao = (e) => ['suspeito', 'parecido'].includes(situacao.value) && revisao.value.get(e.id)?.tipo === situacao.value
 const listaEstudios = useListaPesquisavel(lista, {
   textoDe: (e) => [e.nome, e.localizacao, e.fundacao],
-  filtro: (e) => situacao.value === 'todos' || e.situacao === situacao.value,
+  filtro: (e) => situacao.value === 'todos' || e.situacao === situacao.value || naRevisao(e),
   porPagina: 48,
 })
 watch([situacao, ordem], () => listaEstudios.voltarAoInicio())
@@ -56,7 +60,7 @@ async function carregar(forcar = false) {
 onMounted(() => carregar())
 
 const inicial = (nome) => String(nome || '?').trim().charAt(0).toUpperCase()
-const detalhe = (e) => [e.localizacao, e.fundacao && `desde ${separarDatas(e.fundacao, ' · ')}`].filter(Boolean).join(' · ')
+const detalhe = (e) => (naRevisao(e) ? revisao.value.get(e.id).texto : null) || [e.localizacao, e.fundacao && `desde ${separarDatas(e.fundacao, ' · ')}`].filter(Boolean).join(' · ')
 const abrir = (e) => irPara(router, rotaEstudio(e?.id))
 const seloDe = (e) => (e.obras ? plural(e.obras, 'título', 'títulos') : '')
 
@@ -85,6 +89,11 @@ const abasSituacao = computed(() => [
   { id: 'todos', rotulo: 'Todos', total: lista.value.length },
   { id: 'ativo', rotulo: 'Em atividade', total: lista.value.filter((e) => e.situacao !== 'encerrado').length },
   { id: 'encerrado', rotulo: 'Encerrados', total: lista.value.filter((e) => e.situacao === 'encerrado').length },
+  // admin: nome que junta estúdios (desativar) e parecidos com outro (transferir, pela página dele)
+  ...(souAdmin.value ? [
+    { id: 'suspeito', rotulo: 'Suspeitos', total: [...revisao.value.values()].filter((r) => r.tipo === 'suspeito').length },
+    { id: 'parecido', rotulo: 'Parecidos', total: [...revisao.value.values()].filter((r) => r.tipo === 'parecido').length },
+  ] : []),
 ])
 const resumo = computed(() => {
   const n = listaEstudios.filtrados.value.length
@@ -102,7 +111,7 @@ const COLUNAS_CENA = { '--colunas-xl': 4, '--colunas-largo': 4, '--colunas': 3, 
 <template>
   <TopoPagina titulo="Estúdios" :resumo="resumo" descricao="Os estúdios de dublagem do Brasil, os filmes e séries que dublaram e as vozes de cada um.">
     <!-- as abas já aparecem enquanto a lista chega (quase sempre há encerrados): o topo não cresce depois -->
-    <template v-if="temEncerrados || (carregando && !lista.length)" #direita><Abas v-model="situacao" :abas="abasSituacao" rotulo="Situação" direita /></template>
+    <template v-if="temEncerrados || ehAdmin || (carregando && !lista.length)" #direita><Abas v-model="situacao" :abas="abasSituacao" rotulo="Situação" direita /></template>
   </TopoPagina>
 
   <BarraFiltros>

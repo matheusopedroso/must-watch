@@ -205,3 +205,9 @@ test('equipeDosEstudios: quem mais dirigiu e traduziu em cada estúdio, e o resu
   const pagina = lerResumoEstudio({ versao: 2, obras: {}, dubladores: {}, pares: {}, equipe: equipe.get('delart') })
   assert.deepEqual(pagina.equipe.direcao, [{ nome: 'Manolo Rey', total: 2 }, { nome: 'Fulano', total: 1 }])
 })
+
+test('um campo com dois estúdios juntos ("Delart/Wan Marc") vale para os dois', () => {
+  assert.deepEqual(nomesEstudios({ estudio: 'Delart/Wan Marc', estudios: ['Delart'] }), ['Delart', 'Wan Marc'])
+  const v = vinculoDe('123', dublador({}), 'filme:603|6384', entrada({ estudio: 'Delart/Wan Marc' }))
+  assert.deepEqual(v.estudios, ['delart', 'wan-marc'])
+})

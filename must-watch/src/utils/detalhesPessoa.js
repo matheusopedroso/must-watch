@@ -4,7 +4,7 @@
  * então a aba não faz nenhuma consulta a mais. Testes em tests/detalhes-pessoa.test.mjs.
  */
 import { plural } from '@/utils/midia'
-import { limparNomeEstudio } from '@/utils/nomeEstudio'
+import { nomesDoEstudio } from '@/utils/nomeEstudio'
 import { ehVozOficial, textoVozOficial } from '@/utils/vozOficial'
 import { MIN_TITULOS_LINHA } from '@/utils/linhaDoTempo'
 import { resumoDoPerfil } from '@/utils/perfilDublagem'
@@ -116,9 +116,9 @@ export function resumoDaDublagem(dublagens = []) {
 /* os nomes de estúdio de uma dublagem (a lista por temporada ou o estúdio único), sem repetir */
 // limpo: importação antiga gravou o resto da linha do infobox no nome ("Scriptus|direção_de_dublagem=…")
 function estudiosDe(d) {
+  // "Delart/Wan Marc" conta para os dois (utils/nomeEstudio.js → nomesDoEstudio)
   const nomes = (d.estudios?.length ? d.estudios : [d.estudio])
-    .map((e) => limparNomeEstudio(typeof e === 'string' ? e : e?.nome))
-    .filter(Boolean)
+    .flatMap((e) => nomesDoEstudio(typeof e === 'string' ? e : e?.nome))
   return [...new Set(nomes)]
 }
 

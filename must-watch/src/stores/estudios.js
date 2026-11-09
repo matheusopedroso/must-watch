@@ -4,7 +4,7 @@ import { useLocalStorage } from '@vueuse/core'
 import { useDublagensStore } from '@/stores/dublagens'
 import { useContaStore } from '@/stores/conta'
 import { carregarEstudios, carregarObrasDoEstudio, salvarEstudio, salvarDadosEstudio, definirEstudioDesativado, definirLogoEstudio, renomearEstudio, transferirDublagensEstudio } from '@/repositorios/estudios'
-import { slugEstudio, limparNomeEstudio } from '@/utils/nomeEstudio'
+import { slugEstudio, limparNomeEstudio, nomesDoEstudio } from '@/utils/nomeEstudio'
 import { ehFotoDaWiki } from '@/utils/fotoDaWiki'
 
 export const useEstudiosStore = defineStore('estudios', () => {
@@ -41,6 +41,13 @@ export const useEstudiosStore = defineStore('estudios', () => {
   }
 
   async function adicionar(nome) {
+    // "Delart/Wan Marc": cadastra cada um e devolve o primeiro (nunca o nome junto)
+    const separados = nomesDoEstudio(nome)
+    if (separados.length > 1) {
+      const feitos = []
+      for (const n of separados) feitos.push(await adicionar(n))
+      return feitos.find(Boolean) || null
+    }
     const ja = existente(nome)
     if (ja) return ja
     // editor: o estúdio novo é criado pelo servidor junto com a dublagem (functions/editores.js)

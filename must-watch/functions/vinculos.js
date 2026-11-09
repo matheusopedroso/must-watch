@@ -41,6 +41,21 @@ const slugEstudio = (nome) => String(nome || '')
   .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
   .slice(0, 80)
 
+// "Delart/Wan Marc" → ["Delart", "Wan Marc"] (a mesma regra de src/utils/nomeEstudio.js → nomesDoEstudio)
+function nomesDoEstudio(nome) {
+  const pedacos = []
+  let atual = ''
+  let fundo = 0
+  for (const c of String(nome || '')) {
+    if (c === '(') fundo++
+    if (c === ')') fundo = Math.max(0, fundo - 1)
+    if (c === '/' && !fundo) { pedacos.push(atual); atual = ''; continue }
+    atual += c
+  }
+  pedacos.push(atual)
+  return pedacos.map(limparNomeEstudio).filter(Boolean)
+}
+
 // id do documento: "filme:603|6384|mw-fulano" (sem "/", que o Firestore não aceita)
 const idVinculo = (chaveIndice, dubladorId) => `${chaveIndice}|${dubladorId}`.replace(/\//g, '_').slice(0, 700)
 
@@ -49,7 +64,8 @@ function nomesEstudios(entrada) {
   const brutos = [entrada?.estudio, ...(Array.isArray(entrada?.estudios) ? entrada.estudios : [])]
     .map((e) => (e && typeof e === 'object' ? e.nome : e))
   const nomes = []
-  for (const n of brutos.map(limparNomeEstudio).filter(Boolean)) if (!nomes.includes(n)) nomes.push(n)
+  // um campo com dois estúdios juntos ("Delart/Wan Marc") vale para os dois
+  for (const n of brutos.flatMap(nomesDoEstudio)) if (!nomes.some((x) => slugEstudio(x) === slugEstudio(n))) nomes.push(n)
   return nomes
 }
 
@@ -428,6 +444,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
 }
 
 module.exports = {
+  nomesDoEstudio,
   limparNomeEstudio, slugEstudio, idVinculo, nomesEstudios,
   vinculoDe, vinculosDoDublador, alteracoes, mudancasDeVinculos,
   parteDe, estudiosDe, mudancasDosEstudios, resumosCompletos, dividirResumo,

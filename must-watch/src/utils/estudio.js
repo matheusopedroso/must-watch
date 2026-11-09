@@ -5,6 +5,8 @@
  */
 import { idDaPessoa } from '@/utils/pessoaLocal'
 import { plural } from '@/utils/midia'
+import { nomesDoEstudio } from '@/utils/nomeEstudio'
+import { nomesParecidos, normalizarParaComparar } from '@/utils/dubladorParecido'
 
 /* ─── cabeçalho ────────────────────────────────────────────────────────────── */
 
@@ -213,3 +215,35 @@ export function partirFicha(ficha = [], max = LINHAS_NO_CARTAO) {
  * → uma por linha (o topo da página) ou com o separador dado (" · " no cartão da lista /estudios)
  */
 export const separarDatas = (texto, separador = '\n') => String(texto || '').replace(/\)(?=[^\s,.;)·])/g, `)${separador}`)
+
+/*
+ * Admin, tela /estudios: os cadastros a revisar (como "Suspeitos" e "Parecidos" dos dubladores).
+ *   suspeito: o nome junta estúdios ("Delart/Wan Marc": os títulos já contam para cada um — basta
+ *             desativar o junto) ou não é nome de estúdio
+ *   parecido: nome igual ou com uma letra de diferença (utils/dubladorParecido.js), ou o começo de
+ *             outro ("Delart" × "Delart Rio") — sempre apontando o que tem mais títulos ("Transferir")
+ * lista: [{ id, nome, obras }] → Map(id → { tipo: 'suspeito'|'parecido', texto })
+ */
+const palavrasDe = (nome) => normalizarParaComparar(nome).split(' ').filter(Boolean)
+const comecaCom = (maior, menor) => menor.length < maior.length && menor.join('').length >= 4 && menor.every((p, i) => maior[i] === p)
+export function revisaoDosEstudios(lista = []) {
+  const revisao = new Map()
+  for (const e of lista) {
+    const nomes = nomesDoEstudio(e.nome)
+    if (nomes.length > 1) revisao.set(e.id, { tipo: 'suspeito', texto: `Junta ${juntarNomes(nomes)}: os títulos já contam para cada um` })
+    else if (!nomes.length) revisao.set(e.id, { tipo: 'suspeito', texto: 'Não parece nome de estúdio' })
+  }
+  const comPalavras = lista.filter((e) => !revisao.has(e.id)).map((e) => ({ e, palavras: palavrasDe(e.nome) }))
+  for (const a of comPalavras) {
+    let alvo = null
+    for (const b of comPalavras) {
+      if (a.e.id === b.e.id) continue
+      const maisTitulos = (Number(b.e.obras) || 0) > (Number(a.e.obras) || 0) || ((Number(b.e.obras) || 0) === (Number(a.e.obras) || 0) && b.e.id < a.e.id)
+      if (!maisTitulos) continue
+      const parece = nomesParecidos(a.e.nome, b.e.nome) || comecaCom(a.palavras, b.palavras) || comecaCom(b.palavras, a.palavras)
+      if (parece && (!alvo || (Number(b.e.obras) || 0) > (Number(alvo.obras) || 0))) alvo = b.e
+    }
+    if (alvo) revisao.set(a.e.id, { tipo: 'parecido', texto: `Parecido com ${alvo.nome} (${plural(Number(alvo.obras) || 0, 'título', 'títulos')})` })
+  }
+  return revisao
+}

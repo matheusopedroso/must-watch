@@ -10,6 +10,7 @@ import { trocarIdsDasVersoes, versoesDoDublador } from '@/utils/versoesDublagem'
 import { juntarVozes } from '@/utils/vozesAdicionais'
 import { nomeDaFicha } from '@/utils/personagemDublado'
 import { papelDaObservacao, papelDe } from '@/utils/papelDublador'
+import { nomesDoEstudio } from '@/utils/nomeEstudio'
 
 /*
  * A anotação gravada prevalece; a da wiki só entra no vazio — ou quando traz o papel ("como
@@ -92,5 +93,6 @@ export function entradasDaImportacao(linhas, estudioPadrao = null, fichaImportad
 }
 
 /* Estúdios que a importação vai usar (para cadastrar no seletor) */
+// "Delart/Wan Marc" cadastra os dois, nunca o nome junto (utils/nomeEstudio.js → nomesDoEstudio)
 export const estudiosUsados = (linhas, estudioPadrao = null) =>
-  [...new Set(linhas.flatMap((l) => l.novos.flatMap((d) => (d.estudios?.length ? d.estudios.map((e) => e.nome) : [d.estudio || estudioPadrao]))).filter(Boolean))]
+  [...new Set(linhas.flatMap((l) => l.novos.flatMap((d) => (d.estudios?.length ? d.estudios.map((e) => e.nome) : [d.estudio || estudioPadrao]))).flatMap(nomesDoEstudio))]

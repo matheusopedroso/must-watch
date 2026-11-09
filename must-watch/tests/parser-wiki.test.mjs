@@ -328,3 +328,12 @@ A tabela da 1ª dublagem está no anexo.
   ])
   assert.deepEqual(r.adicionais, ['Aang Willians', 'Adna Cruz'])
 })
+
+test('nomesDoEstudio: separa estúdios juntos pela barra (fora de parênteses)', async () => {
+  const { nomesDoEstudio } = await import('../src/utils/nomeEstudio.js')
+  assert.deepEqual(nomesDoEstudio('Delart/Wan Marc'), ['Delart', 'Wan Marc'])
+  assert.deepEqual(nomesDoEstudio('Herbert Richers / Delart / Herbert Richers'), ['Herbert Richers', 'Delart'])
+  assert.deepEqual(nomesDoEstudio('Delart/RJ'), ['Delart'])
+  assert.deepEqual(nomesDoEstudio('Delart (RJ/SP)'), ['Delart (RJ/SP)'])
+  assert.deepEqual(nomesDoEstudio('?'), [])
+})

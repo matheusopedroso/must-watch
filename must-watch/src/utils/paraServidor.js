@@ -12,7 +12,7 @@ export { fichaDoArquivoDublanet, urlArquivoDublanet, urlDoTopicoDublanet } from 
 export { versoesTrocadas } from './versoesTrocadas'
 export { idLocalDe } from './pessoaLocal'
 export { fotoExibidaDaPessoa } from './fotoPessoa'
-export { limparNomeEstudio, slugEstudio } from './nomeEstudio'
+export { limparNomeEstudio, slugEstudio, nomesDoEstudio } from './nomeEstudio'
 export { idDoVideoYoutube } from './youtube'
 // a cena de um especial (a prévia do link de /especial/:slug, functions/previaLink.js)
 export { fundoDoEspecial } from './especiais'

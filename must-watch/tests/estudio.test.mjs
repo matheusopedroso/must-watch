@@ -155,3 +155,21 @@ test('separarDatas: as datas coladas da wiki, uma por linha ou com o separador',
   assert.equal(separarDatas('2001 (SP), depois RJ'), '2001 (SP), depois RJ')
   assert.equal(separarDatas('Rio (RJ) e São Paulo (SP)', ' · '), 'Rio (RJ) e São Paulo (SP)') // com espaço: não é colado
 })
+
+test('revisaoDosEstudios: nome que junta estúdios e parecidos com quem tem mais títulos', async () => {
+  const { revisaoDosEstudios } = await import('@/utils/estudio')
+  const r = revisaoDosEstudios([
+    { id: 'delart', nome: 'Delart', obras: 1074 },
+    { id: 'delart-wan-marc', nome: 'Delart/Wan Marc', obras: 1 },
+    { id: 'delart-rio', nome: 'Delart Rio', obras: 3 },
+    { id: 'herbert-richer', nome: 'Herbert Richer', obras: 2 },
+    { id: 'herbert-richers', nome: 'Herbert Richers', obras: 900 },
+    { id: 'alamo', nome: 'Álamo', obras: 500 },
+    { id: 'sao-paulo', nome: 'Som', obras: 1 },
+  ])
+  assert.equal(r.get('delart-wan-marc').tipo, 'suspeito')
+  assert.match(r.get('delart-wan-marc').texto, /Delart e Wan Marc/)
+  assert.deepEqual(r.get('delart-rio'), { tipo: 'parecido', texto: 'Parecido com Delart (1.074 títulos)' })
+  assert.equal(r.get('herbert-richer').tipo, 'parecido')
+  for (const id of ['delart', 'herbert-richers', 'alamo', 'sao-paulo']) assert.equal(r.has(id), false)
+})

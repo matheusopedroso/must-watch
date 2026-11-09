@@ -24,7 +24,7 @@
  * editores/{uid}, que é o que vale aqui). Testes em tests/editores-servidor.test.mjs.
  */
 const { HttpsError } = require('firebase-functions/v2/https')
-const { montarGravacoesDublagem, normalizarFicha, idLocalDe, limparNomeEstudio, slugEstudio } = require('./gerado/dublagem.cjs')
+const { montarGravacoesDublagem, normalizarFicha, idLocalDe, limparNomeEstudio, slugEstudio, nomesDoEstudio } = require('./gerado/dublagem.cjs')
 
 const LIMITE_PADRAO = 30
 const CHAMADAS_POR_OBRA = 10        // chamadas por dia = limite de obras × isto
@@ -159,7 +159,8 @@ function conferirPedido({ chave, entradas, ficha, fonte }, atual, elenco) {
   if (!prontas.length && !fichaLimpa && !fonteLimpa) return falha('invalido', 'Nada para gravar.')
 
   // candidatos a estúdio novo (o servidor confere quais já existem antes de criar)
-  const estudiosNovos = [...new Set(estudios.map((n) => limparNomeEstudio(n)).filter(Boolean))].slice(0, 40)
+  // "Delart/Wan Marc" cria os dois (src/utils/nomeEstudio.js → nomesDoEstudio), nunca o junto
+  const estudiosNovos = [...new Set(estudios.flatMap(nomesDoEstudio))].slice(0, 40)
   return { ok: true, entradas: prontas, ficha: fichaLimpa, fonte: fonteLimpa, estudiosNovos, tocados: prontas.map((p) => String(p.ator.id)) }
 }
 
