@@ -9,7 +9,7 @@
  *      do dublador: página da pessoa e busca por personagem (personagensDublados.js)
  *  1d. a foto dos dubladores só do app (complemento pessoas/{mw-…}) nas obras e no índice deles: a
  *      página abre com a foto, sem passar pelas iniciais (fotosNasDublagens.js)
- *   2. resumo de todos os estúdios (estudiosObras/{slug} + partes)
+ *   2. resumo de todos os estúdios (estudiosObras/{slug} + partes), com a equipe (direção e tradução)
  *   3. índice da Busca (indices/dubladoresBusca) e cobertura (indices/cobertura)
  *   4. tamanhos dos documentos + resultado da limpeza (indices/saude)
  *   5. faixa "Com a voz de…" da Início (indices/dublagemDestaques, destaques.js)
@@ -30,7 +30,7 @@ const { reconstruirEstudios, registrarSaude } = require('./vinculos')
 const { gravarIndiceBusca, calcularCobertura, encontrarOrfaos, semOrfaos, limparOrfaos } = require('./indices')
 const { montarDestaquesDublagem, gravarDestaquesDublagem } = require('./destaques')
 const { montarVozesDasObras, gravarVozesDasObras, resumoDasVozes } = require('./vozes')
-const { montarCreditosFicha, gravarCreditosFicha, resumoDosCreditos } = require('./creditosFicha')
+const { montarCreditosFicha, gravarCreditosFicha, resumoDosCreditos, equipeDosEstudios } = require('./creditosFicha')
 const { montarVinculosWiki, gravarVinculosWiki } = require('./vinculosWiki')
 const { semRevisao, marcarAntigasComoAutomaticas } = require('./revisaoDublagem')
 const { montarPersonagens, gravarPersonagens, resumoDosPersonagens } = require('./personagens')
@@ -124,7 +124,8 @@ async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
   if (gravar) await gravarPendentes(db, pendentes, agora)
 
   // 2. estúdios
-  const estudios = await reconstruirEstudios(db, { gravar, agora, dubladores: { size: dubladores.size, docs: docsDubladores } })
+  // (com a equipe de cada um: quem mais dirigiu e traduziu ali, das fichas já lidas)
+  const estudios = await reconstruirEstudios(db, { gravar, agora, dubladores: { size: dubladores.size, docs: docsDubladores }, equipe: equipeDosEstudios(dublagens.docs) })
 
   // 3 e 4. índices
   const cobertura = calcularCobertura(dublagens.docs)

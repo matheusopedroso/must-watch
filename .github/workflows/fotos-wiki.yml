@@ -39,6 +39,10 @@ on:
         description: 'Só refazer as fotos de personagem em boa qualidade (scripts/refazerFotosPersonagens.mjs)'
         type: boolean
         default: false
+      tirar_pequenas:
+        description: 'Só tirar as fotos de personagem pequenas demais (menos de 180px)'
+        type: boolean
+        default: false
       rotina:
         description: 'Só rodar a rotina de domingo agora (estúdios, busca...; depois de publicar as functions)'
         type: boolean
@@ -79,11 +83,15 @@ jobs:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
 
       - name: A rotina de domingo, agora
-        if: inputs.rotina
+        if: inputs.rotina && !inputs.tirar_pequenas
         run: node scripts/rotinaAgora.cjs $([ "${{ inputs.simular }}" = "true" ] && echo --simular)
 
+      - name: Tirar as fotos de personagem pequenas demais
+        if: inputs.tirar_pequenas
+        run: node --import ./tests/registrar.mjs scripts/refazerFotosPersonagens.mjs --pequenas $([ "${{ inputs.simular }}" = "true" ] && echo --simular)
+
       - name: Refazer as fotos de personagem em boa qualidade
-        if: inputs.refazer_fotos && !inputs.rotina
+        if: inputs.refazer_fotos && !inputs.rotina && !inputs.tirar_pequenas
         env:
           SIMULAR: ${{ inputs.simular }}
         run: |
@@ -91,7 +99,7 @@ jobs:
           node --import ./tests/registrar.mjs scripts/refazerFotosPersonagens.mjs $([ "$SIMULAR" = "true" ] && echo --simular)
 
       - name: Fotos e papéis pelas fichas da wiki (em partes)
-        if: ${{ !inputs.refazer_fotos && !inputs.rotina }}
+        if: ${{ !inputs.refazer_fotos && !inputs.rotina && !inputs.tirar_pequenas }}
         id: fichas
         env:
           LIMITE: ${{ inputs.limite || 1200 }}
@@ -105,7 +113,7 @@ jobs:
           node --import ./tests/registrar.mjs scripts/fichasDosPersonagens.mjs $args
 
       - name: Copiar
-        if: ${{ !inputs.refazer_fotos && !inputs.rotina }}
+        if: ${{ !inputs.refazer_fotos && !inputs.rotina && !inputs.tirar_pequenas }}
         env:
           MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
           TUDO: ${{ inputs.tudo }}

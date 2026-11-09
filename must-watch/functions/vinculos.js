@@ -264,7 +264,9 @@ function dividirResumo(resumo, agora = Date.now(), alvo = ALVO_BYTES) {
  *          dubladoresMaiores: [{ id, nome, bytes, obras }], apagados, falhas }
  */
 // dubladores: QuerySnapshot de dubladores/ já lido por quem chama (a função semanal reaproveita)
-async function reconstruirEstudios(db, { gravar = false, agora = Date.now(), dubladores: lidos = null } = {}) {
+// equipe: Map(slug → { d, t }) de creditosFicha.js → equipeDosEstudios (vai na parte 0 do resumo:
+// as gravações de cada dublador fazem merge nas partes e não a tiram)
+async function reconstruirEstudios(db, { gravar = false, agora = Date.now(), dubladores: lidos = null, equipe = null } = {}) {
   const [dubladores, principais, partesAtuais] = await Promise.all([
     lidos || db.collection('dubladores').get(),
     db.collection('estudiosObras').select().get(),
@@ -273,7 +275,9 @@ async function reconstruirEstudios(db, { gravar = false, agora = Date.now(), dub
   const planos = new Map()
   const contagens = new Map() // quantos títulos e vozes cada estúdio tem (vai para indices/estudios)
   for (const [slug, resumo] of resumosCompletos(dubladores.docs.map((d) => ({ id: d.id, dados: d.data() })))) {
-    planos.set(slug, dividirResumo(resumo, agora))
+    const plano = dividirResumo(resumo, agora)
+    if (equipe?.get(slug)) plano.partes[0].equipe = equipe.get(slug)
+    planos.set(slug, plano)
     contagens.set(slug, { obras: Object.keys(resumo.obras).length, vozes: Object.keys(resumo.dubladores).length })
   }
   const estudios = [...planos].map(([slug, p]) => ({

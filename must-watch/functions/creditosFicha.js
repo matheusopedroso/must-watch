@@ -71,6 +71,40 @@ function montarCreditosFicha(docsDublagens = [], docsDubladores = [], agora = Da
   }
 }
 
+/*
+ * A equipe de cada estúdio, das mesmas fichas: quem mais dirigiu e quem mais traduziu as dublagens
+ * feitas ali (a ficha do estúdio). Cada versão da ficha conta para o estúdio dela (a 2ª dublagem de
+ * outro estúdio conta lá). Os nomes como estão na ficha; juntados pelo nome normalizado.
+ *   → Map(slug → { d: [[nome, títulos], …], t: [[nome, títulos], …] })  (os `maximo` primeiros)
+ */
+function equipeDosEstudios(docsDublagens = [], maximo = 8) {
+  const { limparNomeEstudio, slugEstudio } = require('./vinculos')
+  const porEstudio = new Map()
+  for (const d of docsDublagens) {
+    const dados = dadosDe(d)
+    const chave = String(dados.chave || d.id)
+    for (const v of Array.isArray(dados.ficha?.versoes) ? dados.ficha.versoes : []) {
+      const nomeEstudio = limparNomeEstudio(v?.estudio)
+      const slug = nomeEstudio ? slugEstudio(nomeEstudio) : ''
+      if (!slug) continue
+      const equipe = porEstudio.get(slug) || porEstudio.set(slug, { d: new Map(), t: new Map() }).get(slug)
+      for (const [campo, funcao] of [['direcao', 'd'], ['traducao', 't']]) {
+        for (const nome of nomesDaFicha(v?.[campo])) {
+          const k = chaveDeNome(nome)
+          if (!k) continue
+          const atual = equipe[funcao].get(k) || equipe[funcao].set(k, { nome: String(nome).slice(0, 80), obras: new Set() }).get(k)
+          atual.obras.add(chave)
+        }
+      }
+    }
+  }
+  const primeiros = (mapa) => [...mapa.values()]
+    .map((p) => [p.nome, p.obras.size])
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt-BR'))
+    .slice(0, maximo)
+  return new Map([...porEstudio].map(([slug, e]) => [slug, { d: primeiros(e.d), t: primeiros(e.t) }]).filter(([, e]) => e.d.length || e.t.length))
+}
+
 const resumoDosCreditos = (r) => ({ pessoas: r.pessoas, bytes: r.bytes, partes: r.principal.partes })
 
 async function gravarCreditosFicha(db, docsDublagens, docsDubladores, agora = Date.now()) {
@@ -102,4 +136,4 @@ async function atualizarCreditosDaFicha(db, chave, ficha, obra = {}) {
   })
 }
 
-module.exports = { atualizarCreditosDaFicha, montarCreditosFicha, gravarCreditosFicha, resumoDosCreditos, chaveDeNome, nomesDaFicha, parteDoNome }
+module.exports = { equipeDosEstudios, atualizarCreditosDaFicha, montarCreditosFicha, gravarCreditosFicha, resumoDosCreditos, chaveDeNome, nomesDaFicha, parteDoNome }

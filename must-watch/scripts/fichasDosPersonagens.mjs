@@ -23,6 +23,7 @@ import { interpretarWikitexto } from '../src/services/dublagemWiki/interpretar.j
 import { casarPelasVozes } from '../src/utils/fichaNaObra.js'
 import { arquivosDasLinhas, completarDaFicha } from '../src/utils/personagemDublado.js'
 import { tituloDaPaginaWiki } from '../src/utils/fontes.js'
+import { consultaDoLote, imagensDaResposta, nomesDosArquivos, urlsBoas } from '../src/utils/imagensWiki.js'
 
 const API = 'https://dublagem.fandom.com/api.php'
 const CABECALHOS = { 'user-agent': 'MustWatch/1.0 (+https://mustwatch.com.br; contato@mustwatch.com.br)', accept: 'application/json' }
@@ -55,21 +56,13 @@ function paginaDaObra(dados) {
   return temDublador ? (dados.fonte.titulo || tituloDaPaginaWiki(url) || '') : ''
 }
 
-/* arquivos da wiki → endereços (o mesmo de services/dublagemWiki/api.js → urlsDasImagensWiki) */
+/* arquivos da wiki → endereços, sem as fotos pequenas demais (o mesmo de services/dublagemWiki/api.js) */
 async function urlsDasImagens(arquivos = []) {
-  const nomes = [...new Set(arquivos.map((a) => String(a || '').replace(/^(Arquivo|File|Imagem|Image):/i, '').trim()).filter(Boolean))]
+  const nomes = nomesDosArquivos(arquivos)
   const urls = new Map()
   for (let i = 0; i < nomes.length; i += 50) {
     const lote = nomes.slice(i, i + 50)
-    const dados = await wiki({ action: 'query', titles: lote.map((n) => `File:${n}`).join('|'), prop: 'imageinfo', iiprop: 'url' })
-    const normalizados = new Map((dados?.query?.normalized || []).map((n) => [n.to, n.from]))
-    for (const pagina of Object.values(dados?.query?.pages || {})) {
-      const url = pagina?.imageinfo?.[0]?.url
-      if (!url) continue
-      const original = (normalizados.get(pagina.title) || pagina.title || '').replace(/^[^:]+:/, '')
-      const achado = lote.find((n) => n === original || n.replace(/_/g, ' ') === original.replace(/_/g, ' '))
-      if (achado) urls.set(achado, url)
-    }
+    for (const [nome, url] of urlsBoas(imagensDaResposta(await wiki(consultaDoLote(lote)), lote))) urls.set(nome, url)
   }
   return urls
 }

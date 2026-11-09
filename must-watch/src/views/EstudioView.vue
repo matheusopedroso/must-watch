@@ -24,7 +24,7 @@ import { useFotosDubladores } from '@/composables/useFotosDubladores'
 import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
 import { useCompartilhar } from '@/composables/useCompartilhar'
 import {
-  ABAS_ESTUDIO, ROTULO_SITUACAO_ESTUDIO as ROTULO_SITUACAO, abasDoEstudio, gruposPorDecada, linkDoSite,
+  ABAS_ESTUDIO, ROTULO_SITUACAO_ESTUDIO as ROTULO_SITUACAO, abasDoEstudio, fichaDoEstudio, gruposPorDecada, linkDoSite,
   obrasDoDublador, porAnoDecrescente, resumoDecadas as decadasDe, situacaoDoEstudio,
 } from '@/utils/estudio'
 import { voltarOu } from '@/utils/navegacao'
@@ -66,7 +66,7 @@ const ui = useUiStore()
 const conta = useContaStore()
 
 const dados = useEstudio()
-const { id, estudo, obras, dubladores, erro, carregando, tituloPorChave, tentarDeNovo } = dados
+const { id, estudo, obras, dubladores, equipe, erro, carregando, tituloPorChave, tentarDeNovo } = dados
 const {
   ehAdmin, desativado, alternandoDesativado, menuAdmin, opcoesAdmin, escolherAdmin,
   editando, salvandoEdicao, salvarEdicao, transferindo, salvandoTransferencia, transferirDublagens,
@@ -198,12 +198,13 @@ const dadosEstudio = computed(() => [
   estudo.value?.encerramento && { rotulo: 'Encerramento', valor: emLinha(estudo.value.encerramento) },
   estudo.value?.localizacao && { rotulo: 'Local', valor: emLinha(estudo.value.localizacao) },
 ].filter(Boolean))
-const fichaEstudio = computed(() => [
-  { rotulo: 'Situação', valor: ROTULO_SITUACAO[situacao.value] },
-  obras.value.length && { rotulo: 'Títulos', valor: numero(obras.value.length) },
-  dubladores.value.length && { rotulo: 'Dubladores', valor: numero(dubladores.value.length) },
-  estudo.value?.fundadores && { rotulo: 'Fundadores', valor: estudo.value.fundadores, longo: true },
-].filter(Boolean))
+// a ficha no padrão da do dublador (utils/estudio.js → fichaDoEstudio), só com o que a página já leu
+const fichaEstudio = computed(() => fichaDoEstudio({
+  situacao: situacao.value, estudo: estudo.value, obras: obras.value, dubladores: dubladores.value,
+  personagens: personagens.value.length, equipe: equipe.value,
+}))
+// "Auge" abre os títulos por década (o gráfico do "Ver tudo")
+const acaoDaFicha = (acao) => { if (acao === 'decadas') verTudoDe('titulos') }
 
 // volta se veio de outra tela do app; chegou por link de fora, vai para '/busca' (utils/navegacao.js)
 const voltar = () => voltarOu(router, conta.acesso ? '/busca' : '/estudios') // visitante: a Busca é do beta
@@ -290,7 +291,7 @@ function compartilhar() {
           </div>
 
           <!-- computador: a ficha no cartão à direita; "Mais detalhes" abre a descrição inteira -->
-          <CartaoFicha v-if="fichaAoLado" class="ficha-pessoa" :linhas="fichaEstudio" rotulo="Ficha do estúdio" @mais="abrirDescricao" />
+          <CartaoFicha v-if="fichaAoLado" class="ficha-pessoa" :linhas="fichaEstudio" rotulo="Ficha do estúdio" @mais="abrirDescricao" @acao="acaoDaFicha" />
         </div>
       </section>
 

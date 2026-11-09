@@ -20,6 +20,7 @@ import { chamarFuncaoFirebase } from '@/services/firebase/base'
 import { WIKI_BASE, WIKI_NOME } from '@/utils/fontes'
 import { tituloDaPagina } from '@/utils/correspondenciaWiki'
 import { lerInfoboxObra } from './infobox.js'
+import { consultaDoLote, imagensDaResposta, nomesDosArquivos, urlsBoas } from '@/utils/imagensWiki'
 
 export const urlDaPagina = (titulo) =>
   `${WIKI_BASE}/wiki/${encodeURIComponent(String(titulo).replace(/ /g, '_'))}`
@@ -276,21 +277,13 @@ export async function baixarAudioWiki(arquivo) {
  * → Map(arquivo → url). Sem o navegador alcançar a wiki, volta vazio (a importação segue sem as fotos).
  */
 export async function urlsDasImagensWiki(arquivos = []) {
-  const nomes = [...new Set(arquivos.map((a) => String(a || '').replace(/^(Arquivo|File|Imagem|Image):/i, '').trim()).filter(Boolean))]
+  const nomes = nomesDosArquivos(arquivos)
   const urls = new Map()
   for (let i = 0; i < nomes.length; i += 50) {
     const lote = nomes.slice(i, i + 50)
     try {
-      const dados = await chamarApiJsonp({ action: 'query', titles: lote.map((n) => `File:${n}`).join('|'), prop: 'imageinfo', iiprop: 'url' })
-      // a wiki devolve o título normalizado ("File:Luffy_1.png" → "Arquivo:Luffy 1.png"): casa pelo nome sem prefixo
-      const normalizados = new Map((dados?.query?.normalized || []).map((n) => [n.to, n.from]))
-      for (const pagina of Object.values(dados?.query?.pages || {})) {
-        const url = pagina?.imageinfo?.[0]?.url
-        if (!url) continue
-        const original = (normalizados.get(pagina.title) || pagina.title || '').replace(/^[^:]+:/, '')
-        const achado = lote.find((n) => n === original || n.replace(/_/g, ' ') === original.replace(/_/g, ' '))
-        if (achado) urls.set(achado, url)
-      }
+      // sem as pequenas demais (utils/imagensWiki.js): o card mostra o pôster no lugar
+      for (const [nome, url] of urlsBoas(imagensDaResposta(await chamarApiJsonp(consultaDoLote(lote)), lote))) urls.set(nome, url)
     } catch (erro) {
       console.warn('[Must Watch] Fotos dos personagens ficam para a próxima importação:', erro?.message || erro)
       break

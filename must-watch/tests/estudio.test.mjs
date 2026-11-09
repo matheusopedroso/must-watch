@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  abasDoEstudio, avisoTransferencia, decadaDe, dubladoresDaObra, gruposPorDecada, linkDoSite, obrasDoDublador,
+  abasDoEstudio, avisoTransferencia, decadaForte, fichaDoEstudio, textoDaEquipe, decadaDe, dubladoresDaObra, gruposPorDecada, linkDoSite, obrasDoDublador,
   opcoesAdminEstudio, porAnoDecrescente, resumoDeNomes, resumoDecadas, rotuloDecada, semTitulos, situacaoDoEstudio,
 } from '@/utils/estudio'
 
@@ -102,4 +102,34 @@ test('admin: opções do menu e aviso da transferência', () => {
   assert.equal(opcoesAdminEstudio(true)[1].rotulo, 'Reativar estúdio')
   assert.match(avisoTransferencia(1, 'Outro'), /^1 título transferido para Outro\./)
   assert.match(avisoTransferencia(4, 'Outro'), /^4 títulos transferidos/)
+})
+
+test('fichaDoEstudio: o padrão da ficha do dublador, só com o que a página já leu', () => {
+  const obras = [
+    { chave: 'filme:1', tipo: 'filme', ano: '1994' },
+    { chave: 'filme:2', tipo: 'filme', ano: '2012' },
+    { chave: 'serie:3', tipo: 'serie', ano: '2015' },
+    { chave: 'filme:4', tipo: 'filme', ano: '2099' }, // anunciado: fora do período
+  ]
+  const dubladores = [{ nome: 'Ana' }, { nome: 'Beto' }, { nome: 'Caio' }, { nome: 'Davi' }]
+  const equipe = { direcao: [{ nome: 'Manolo Rey', total: 120 }, { nome: 'Fulana', total: 1 }], traducao: [] }
+  const ficha = Object.fromEntries(fichaDoEstudio({ obras, dubladores, personagens: 12, equipe, estudo: { fundadores: 'X' } }).map((l) => [l.rotulo, l.valor]))
+  assert.deepEqual(ficha, {
+    Situação: 'Em atividade',
+    'Na dublagem': '4 títulos · 4 dubladores',
+    Personagens: '12',
+    'Cinema e TV': '3 filmes · 1 série',
+    'Títulos de': '1994 – 2015',
+    Auge: 'Anos 2010 · 2 títulos',
+    'Vozes da casa': 'Ana, Beto e Caio',
+    'Direção de dublagem': 'Manolo Rey (120) e Fulana',
+    Fundadores: 'X',
+  })
+  assert.deepEqual(fichaDoEstudio({ situacao: 'encerrado' }).map((l) => l.valor), ['Encerrado'])
+})
+
+test('decadaForte e textoDaEquipe', () => {
+  assert.equal(decadaForte([{ ano: '1999' }]), null) // uma década só: nada a destacar
+  assert.deepEqual(decadaForte([{ ano: '1999' }, { ano: '1995' }, { ano: '2001' }]), { decada: 1990, total: 2 })
+  assert.equal(textoDaEquipe([{ nome: 'A', total: 3 }, { nome: 'B', total: 2 }, { nome: 'C', total: 2 }, { nome: 'D', total: 1 }]), 'A (3), B (2) e C (2)')
 })

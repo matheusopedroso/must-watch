@@ -5,6 +5,7 @@
  */
 import { idDaPessoa } from '@/utils/pessoaLocal'
 import { plural } from '@/utils/midia'
+import { numero } from '@/utils/numeros'
 
 /* ─── cabeçalho ────────────────────────────────────────────────────────────── */
 
@@ -143,3 +144,57 @@ export const opcoesAdminEstudio = (desativado) => [
 
 export const avisoTransferencia = (total, destino) =>
   `${plural(total, 'título transferido', 'títulos transferidos')} para ${destino}. As páginas dos estúdios atualizam em instantes.`
+
+/* ─── a ficha do estúdio (o cartão à direita do topo, no computador) ─────────────────────────── */
+
+const juntarNomes = (nomes) => new Intl.ListFormat('pt-BR', { style: 'long', type: 'conjunction' }).format(nomes)
+
+/* "Fulano (120), Ciclano (80) e Beltrano (12)": os `max` primeiros da equipe */
+export const textoDaEquipe = (pessoas = [], max = 3) => juntarNomes(pessoas.slice(0, max).map((p) => (p.total > 1 ? `${p.nome} (${p.total})` : p.nome)))
+
+/* a década com mais títulos (só faz sentido com 2+ décadas): { decada, total } | null */
+export function decadaForte(obras = []) {
+  const totais = contarPorDecada(obras)
+  totais.delete(null)
+  if (totais.size < 2) return null
+  const [decada, total] = [...totais].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0]
+  return { decada, total }
+}
+
+/*
+ * As linhas da ficha, no padrão da ficha do dublador (utils/detalhesPessoa.js → fichaDaPessoa), só
+ * com o que a página já leu (o resumo do estúdio): nenhuma leitura a mais.
+ *   Situação · Na dublagem (títulos e dubladores) · Personagens · Cinema e TV · Período · Auge ·
+ *   Vozes da casa (os 3 com mais títulos ali) · Direção de dublagem e Tradução (a equipe do resumo,
+ *   functions/creditosFicha.js → equipeDosEstudios) · Fundadores
+ * Os anos são os das obras (o ano da dublagem pode ser outro): o mesmo cuidado da carreira da pessoa.
+ */
+export function fichaDoEstudio({ situacao = 'ativo', estudo = {}, obras = [], dubladores = [], personagens = 0, equipe = {}, agora = Date.now() } = {}) {
+  const ficha = [{ rotulo: 'Situação', valor: ROTULO_SITUACAO_ESTUDIO[situacao] || ROTULO_SITUACAO_ESTUDIO.ativo }]
+  if (obras.length) {
+    ficha.push({
+      rotulo: 'Na dublagem',
+      valor: [plural(obras.length, 'título', 'títulos'), dubladores.length && plural(dubladores.length, 'dublador', 'dubladores')].filter(Boolean).join(' · '),
+    })
+    // linha própria: com os números do estúdio (milhares), as três partes juntas quebravam no meio
+    if (personagens) ficha.push({ rotulo: 'Personagens', valor: numero(personagens) })
+    const filmes = obras.filter((o) => o.tipo === 'filme').length
+    const series = obras.filter((o) => o.tipo === 'serie').length
+    if (filmes && series) ficha.push({ rotulo: 'Cinema e TV', valor: `${plural(filmes, 'filme', 'filmes')} · ${plural(series, 'série', 'séries')}` })
+    // sem os anúncios (obra com ano à frente: dublada antes da estreia não diz quando o estúdio atuou)
+    const anoAtual = new Date(agora).getFullYear()
+    const anos = obras.map((o) => Number(String(o.ano || '').slice(0, 4))).filter((a) => a > 1900 && a <= anoAtual)
+    if (anos.length) {
+      const de = Math.min(...anos)
+      const ate = Math.max(...anos)
+      ficha.push({ rotulo: 'Títulos de', valor: de === ate ? String(de) : `${de} – ${ate}` })
+    }
+    const forte = decadaForte(obras)
+    if (forte) ficha.push({ rotulo: 'Auge', valor: `${rotuloDecada(forte.decada)} · ${plural(forte.total, 'título', 'títulos')}`, acao: 'decadas' })
+  }
+  if (dubladores.length >= 3) ficha.push({ rotulo: 'Vozes da casa', valor: juntarNomes(dubladores.slice(0, 3).map((d) => d.nome)), longo: true })
+  if (equipe?.direcao?.length) ficha.push({ rotulo: 'Direção de dublagem', valor: textoDaEquipe(equipe.direcao), longo: true })
+  if (equipe?.traducao?.length) ficha.push({ rotulo: 'Tradução', valor: textoDaEquipe(equipe.traducao), longo: true })
+  if (estudo?.fundadores) ficha.push({ rotulo: 'Fundadores', valor: estudo.fundadores, longo: true })
+  return ficha
+}

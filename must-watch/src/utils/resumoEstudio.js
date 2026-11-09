@@ -4,7 +4,8 @@
  *   { obras: { [chave]: { tipo, id, titulo, poster, ano } },
  *     dubladores: { [id]: { nome, foto } },
  *     pares: { [idVinculo]: { o: chave, d: dubladorId, p: personagem, a: atorNome, i?: foto do personagem } } }
- * e monta o formato da página:
+ * e, na parte 0, a equipe: { d: [[nome, títulos]], t: [...] } (quem mais dirigiu e traduziu ali)
+ * e monta o formato da página (equipe: { direcao: [{ nome, total }], traducao: [...] }):
  *   { nome, obras: [{ chave, tipo, id, titulo, poster, ano, totalDubladores }],
  *     dubladores: [{ id | local, nome, foto, obras: [chave], papeis: { chave: [{ atorNome, personagem, imagem }] } }] }
  * Só conta o que tem par (obra/dublador sem vínculo sobra no documento até a compactação).
@@ -64,5 +65,14 @@ export function lerResumoEstudio(partes) {
     .map((d) => ({ ...d, obras: [...d.obras].sort((a, b) => posicao.get(a) - posicao.get(b)) }))
     .sort((a, b) => b.obras.length - a.obras.length || a.nome.localeCompare(b.nome, 'pt-BR'))
 
-  return { nome: validas.find((p) => p.nome)?.nome || null, obras: listaObras, dubladores: listaDubladores }
+  const equipe = validas.find((p) => p.equipe)?.equipe || {}
+  const pessoas = (lista) => (Array.isArray(lista) ? lista : [])
+    .filter((x) => Array.isArray(x) && x[0])
+    .map(([nome, total]) => ({ nome: String(nome), total: Number(total) || 0 }))
+  return {
+    nome: validas.find((p) => p.nome)?.nome || null,
+    obras: listaObras,
+    dubladores: listaDubladores,
+    equipe: { direcao: pessoas(equipe.d), traducao: pessoas(equipe.t) },
+  }
 }

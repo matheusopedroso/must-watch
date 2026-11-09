@@ -183,3 +183,18 @@ test('lerResumoEstudio ignora formato antigo e sobras sem vínculo', () => {
   assert.deepEqual(pagina.obras.map((o) => o.chave), ['filme:1'])
   assert.deepEqual(pagina.dubladores.map((d) => d.id), [3])
 })
+
+test('equipeDosEstudios: quem mais dirigiu e traduziu em cada estúdio, e o resumo leva', () => {
+  const { equipeDosEstudios } = require('../functions/creditosFicha.js')
+  const obra = (id, versoes) => ({ id, dados: { chave: id, ficha: { versoes } } })
+  const equipe = equipeDosEstudios([
+    obra('filme:1', [{ estudio: 'Delart - RJ', direcao: 'Manolo Rey', traducao: 'Ana Lima' }, { estudio: 'Unidub', direcao: 'Wendel Bezerra' }]),
+    obra('filme:2', [{ estudio: 'Delart', direcao: 'MANOLO REY / Fulano' }]),
+    obra('filme:3', [{ estudio: '?', direcao: 'Ninguém' }]),
+  ])
+  assert.deepEqual(equipe.get('delart'), { d: [['Manolo Rey', 2], ['Fulano', 1]], t: [['Ana Lima', 1]] })
+  assert.deepEqual(equipe.get('unidub'), { d: [['Wendel Bezerra', 1]], t: [] })
+  assert.equal(equipe.size, 2)
+  const pagina = lerResumoEstudio({ versao: 2, obras: {}, dubladores: {}, pares: {}, equipe: equipe.get('delart') })
+  assert.deepEqual(pagina.equipe.direcao, [{ nome: 'Manolo Rey', total: 2 }, { nome: 'Fulano', total: 1 }])
+})
