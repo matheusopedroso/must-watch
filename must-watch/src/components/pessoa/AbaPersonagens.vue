@@ -27,13 +27,13 @@ const { estilo: colunas } = useColunasGrade({ formato: () => 'poster' })
 const totalComFoto = computed(() => props.personagens.filter((p) => p.imagem).length)
 const soComFoto = ref(false)
 const lista = useListaPesquisavel(computed(() => props.personagens), {
-  textoDe: (p) => [p.nome, p.obra.titulo, p.atorNome],
+  textoDe: (p) => [p.nome, p.atorNome, ...p.obras.map((o) => o.titulo)],
   filtro: (p) => !soComFoto.value || Boolean(p.imagem),
   porPagina: 48,
 })
 watch(soComFoto, () => lista.voltarAoInicio())
 
-const abrir = (p) => { const r = rotaPersonagem(p.obra, p.nome); if (r) router.push(r) }
+const abrir = (p) => { const r = rotaPersonagem(p.obra, p.nomeNaObra); if (r) router.push(r) }
 </script>
 
 <template>
@@ -55,11 +55,11 @@ const abrir = (p) => { const r = rotaPersonagem(p.obra, p.nome); if (r) router.p
       <RetratoVoz
         v-for="p in lista.visiveis.value"
         :key="p.chave"
-        :title="`${p.nome} em ${p.obra.titulo}${p.atorNome ? ` (no original: ${p.atorNome})` : ''}`"
+        :title="`${p.nome} em ${p.obras.map((o) => o.titulo).join(', ')}${p.atorNome ? ` (no original: ${p.atorNome})` : ''}`"
         :nome="p.nome"
         :foto="p.imagem || p.atorFoto || ''"
         :selo="''"
-        :resumo="p.obra.titulo"
+        :resumo="p.obras.length > 1 ? `${p.obra.titulo} +${p.obras.length - 1}` : p.obra.titulo"
         @click="abrir(p)"
       />
     </div>

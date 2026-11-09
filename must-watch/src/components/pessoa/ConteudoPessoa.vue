@@ -101,7 +101,7 @@ const outrasCategorias = computed(() => props.categorias.filter((c) => !COM_FAIX
 const router = useRouter()
 const personagens = computed(() => personagensDoDublador(props.titulos))
 const mostrarPersonagens = computed(() => personagens.value.filter((p) => p.imagem).length >= 3)
-const abrirPersonagem = (p) => { const r = rotaPersonagem(p.obra, p.nome); if (r) router.push(r) }
+const abrirPersonagem = (p) => { const r = rotaPersonagem(p.obra, p.nomeNaObra); if (r) router.push(r) }
 // linha de baixo do cartão: o personagem, como na faixa "Com a voz de…" da Início
 const infoConhecida = (o) => o.personagem || o.ano || ''
 const infoRecente = (t) => (t.atores?.[0]?.personagem ? `Voz de ${t.atores[0].personagem}` : (t.vozesAdicionais && !t.atores?.length ? 'Vozes adicionais' : t.ano || ''))
@@ -184,11 +184,11 @@ const vazia = computed(() => !props.fichaCarregando && !props.carregandoDublagem
         <RetratoVoz
           v-for="p in personagens.slice(0, LIMITE_VOZES)"
           :key="p.chave"
-          :title="`${p.nome} em ${p.obra.titulo}`"
+          :title="`${p.nome} em ${p.obras.map((o) => o.titulo).join(', ')}`"
           :nome="p.nome"
           :foto="p.imagem || p.atorFoto || ''"
           :selo="''"
-          :resumo="p.obra.titulo"
+          :resumo="p.obras.length > 1 ? `${p.obra.titulo} +${p.obras.length - 1}` : p.obra.titulo"
           @click="abrirPersonagem(p)"
         />
       </TrilhoComSetas>

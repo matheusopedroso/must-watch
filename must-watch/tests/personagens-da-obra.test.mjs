@@ -67,3 +67,19 @@ test('os personagens de um dublador: um por personagem × obra, os com foto prim
   assert.deepEqual(r.map((p) => [p.nome, p.obra.titulo, Boolean(p.imagem)]), [['Gonbe', 'One Piece', true], ['Basil Desmond', 'Maid', false]])
   assert.equal(r[1].atorFoto, '/a.jpg')
 })
+
+test('o mesmo personagem em várias obras vira um card só; abre a obra com foto, pelo nome de lá', async () => {
+  const { personagensDoDublador } = await import('@/utils/personagensDaObra')
+  const titulos = [
+    { chave: 'serie:1', titulo: 'Dragon Ball Daima', atores: [{ id: 1, nome: 'Masako Nozawa', personagem: 'Son Goku' }] },
+    { chave: 'serie:2', titulo: 'Dragon Ball Z Kai', atores: [{ id: 1, nome: 'Masako Nozawa', personagem: 'Son Goku / Son Gohan (infância)', personagemImagem: 'goku.webp' }] },
+    { chave: 'filme:3', titulo: 'Super Hero', atores: [{ id: 1, nome: 'Masako Nozawa', personagem: 'Son Goku (voz)' }] },
+  ]
+  const [goku, ...resto] = personagensDoDublador(titulos)
+  assert.equal(resto.length, 0)
+  assert.equal(goku.nome, 'Son Goku')
+  assert.equal(goku.obras.length, 3)
+  assert.equal(goku.imagem, 'goku.webp')
+  assert.equal(goku.obra.titulo, 'Dragon Ball Z Kai')
+  assert.equal(goku.nomeNaObra, 'Son Goku / Son Gohan (infância)')
+})

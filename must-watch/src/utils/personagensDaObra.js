@@ -83,29 +83,37 @@ export function outrosDosAtores(personagens = [], atual) {
 /*
  * Os personagens que um dublador fez (a seção "Personagens" da página dele e a aba no "Ver tudo"):
  * de `titulos` (composables/useDublagemDaPessoa.js — por obra, com os atores, o personagem de cada um
- * e a foto do personagem). Um por personagem × obra; os com foto primeiro, depois na ordem das obras.
- * → [{ chave, slug, nome, imagem, atorFoto, atorNome, obra: { chave, tipo, id, titulo, ano, poster } }]
+ * e a foto do personagem). UM card por personagem: o mesmo personagem em várias obras (o Goku de
+ * Dragon Ball Daima, Z Kai e Super Hero) vira um só, com as obras juntas; "Son Goku / Son Gohan
+ * (infância)" conta como Son Goku (o primeiro nome antes da barra). O nome mostrado é o mais curto;
+ * a foto, a primeira de personagem que houver; a obra de destino, a primeira com foto (senão a
+ * primeira). Os com foto primeiro, depois na ordem das obras.
+ * → [{ chave, nome, nomeNaObra, imagem, atorFoto, atorNome, obra, obras: [obra] }]
+ *   (o card abre rotaPersonagem(obra, nomeNaObra): o nome como está naquela obra)
  */
+const chaveDoPersonagem = (nome) => paraSlug(limparPersonagem(String(nome || '').split(/\s+\/\s+/)[0]).replace(/\s*\([^)]*\)\s*/g, ' '))
+
 export function personagensDoDublador(titulos = []) {
-  const vistos = new Set()
-  const lista = []
+  const porPersonagem = new Map()
   for (const t of titulos || []) {
     for (const a of t?.atores || []) {
       const nome = limparPersonagem(a?.personagem)
-      const slug = slugPersonagem(nome)
-      if (!slug || NAO_PERSONAGEM.test(nome)) continue
-      const chave = `${t.chave}|${slug}`
-      if (vistos.has(chave)) continue
-      vistos.add(chave)
-      lista.push({
-        chave, slug, nome,
-        imagem: a.personagemImagem || null,
-        atorFoto: a.foto || null,
-        atorNome: a.nome || '',
-        obra: { chave: t.chave, tipo: t.tipo, id: t.id, titulo: t.titulo, ano: t.ano, poster: t.poster || null },
-      })
+      const chave = chaveDoPersonagem(nome)
+      if (!slugPersonagem(nome) || !chave || NAO_PERSONAGEM.test(nome)) continue
+      const obra = { chave: t.chave, tipo: t.tipo, id: t.id, titulo: t.titulo, ano: t.ano, poster: t.poster || null }
+      const imagem = a.personagemImagem || null
+      const atual = porPersonagem.get(chave)
+      if (!atual) {
+        porPersonagem.set(chave, { chave, nome, nomeNaObra: nome, imagem, atorFoto: a.foto || null, atorNome: a.nome || '', obra, obras: [obra] })
+        continue
+      }
+      if (!atual.obras.some((o) => o.chave === obra.chave)) atual.obras.push(obra)
+      if (nome.length < atual.nome.length) atual.nome = nome
+      // a primeira foto de personagem que aparecer: a página aberta é a dessa obra
+      if (!atual.imagem && imagem) Object.assign(atual, { imagem, obra, nomeNaObra: nome })
+      atual.atorFoto ||= a.foto || null
     }
   }
-  // estável: os com foto primeiro, o resto como veio
+  const lista = [...porPersonagem.values()]
   return [...lista.filter((p) => p.imagem), ...lista.filter((p) => !p.imagem)]
 }
