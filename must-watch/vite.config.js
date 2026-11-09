@@ -116,6 +116,27 @@ export default defineConfig(async ({ command }) => {
         navigateFallback: 'app.html',
         globPatterns: ['**/*.{js,css,html}', 'assets/archivo-latin*.woff2'],
         /*
+         * Pré-cache ENXUTO: só o que a primeira abertura usa (as páginas HTML, os arquivos que elas
+         * chamam — o JS de entrada, os módulos pré-carregados e o CSS — e a fonte). O resto das telas
+         * entra no cache quando a pessoa abre cada uma (runtimeCaching "app-arquivos", abaixo).
+         * Antes ia o app inteiro (~530 arquivos, 3,2 MB): todo visitante novo baixava tudo em segundo
+         * plano, e todo usuário baixava de novo o que mudou a CADA deploy — era o grosso da
+         * transferência do Hosting (a única parte paga da conta). Aba velha que pedir um arquivo de
+         * um deploy anterior recarrega sozinha (main.js → vite:preloadError, utils/recarregarAposDeploy.js).
+         */
+        manifestTransforms: [async (entradas) => {
+          const { readFileSync, existsSync } = await import('node:fs')
+          const pasta = fileURLToPath(new URL('./dist/', import.meta.url))
+          const usados = new Set()
+          for (const html of ['app.html', 'index.html']) {
+            const caminho = `${pasta}${html}`
+            if (!existsSync(caminho)) continue
+            for (const [, url] of readFileSync(caminho, 'utf8').matchAll(/["'(]\/?(assets\/[^"')?#]+)/g)) usados.add(url)
+          }
+          const manifest = entradas.filter((e) => e.url.endsWith('.html') || e.url.endsWith('.woff2') || usados.has(e.url))
+          return { manifest, warnings: [] }
+        }],
+        /*
          * Fora do pré-cache: o que só o admin abre. Sem isto, TODO visitante baixava ~1,6 MB a
          * mais na instalação do service worker — quase tudo o codificador de áudio AAC (~1 MB,
          * WebAssembly) e o de vídeo (mediabunny) da Divulgação. Continuam funcionando: baixam da
@@ -144,6 +165,20 @@ export default defineConfig(async ({ command }) => {
          * offline já com a letra certa. A vietnamita fica de fora (o unicode-range nunca a pede).
          */
         runtimeCaching: [
+          /*
+           * O resto do app (as telas que não estão no pré-cache): guardado na primeira vez que a pessoa
+           * abre cada uma. Os nomes levam o hash do conteúdo, então o guardado nunca fica velho
+           * (CacheFirst); 60 dias sem uso, sai.
+           */
+          {
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && /^\/assets\/.+\.(?:js|css)$/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'app-arquivos',
+              expiration: { maxEntries: 400, maxAgeSeconds: 60 * 24 * 60 * 60, purgeOnQuotaError: true },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
           {
             urlPattern: ({ url }) => url.hostname === 'image.tmdb.org',
             handler: 'CacheFirst',

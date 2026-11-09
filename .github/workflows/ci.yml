@@ -1,11 +1,15 @@
 # Verifica e publica o Must Watch (o app fica na pasta must-watch/ deste repositório).
 #
 # A cada push e pull request: lint, testes e build — o mesmo que o "npm run deploy" roda antes de
-# subir, para pegar código quebrado que passou na máquina de quem escreveu.
-# Na main, se passar: publica no Firebase o site, as regras e os índices do Firestore — e as
-# Cloud Functions só quando algo delas mudou (a pasta functions/ ou o functions/gerado/, que o
-# build:funcoes refaz a partir de src/utils/paraServidor.js). Um deploy por vez, sem cancelar o
-# que já começou. "Run workflow" (na aba Actions) publica tudo, functions inclusive.
+# subir, para pegar código quebrado que passou na máquina de quem escreveu. O push NÃO publica.
+# Publica (o site, as regras e os índices do Firestore — e as Cloud Functions só quando algo delas
+# mudou: a pasta functions/ ou o functions/gerado/, que o build:funcoes refaz a partir de
+# src/utils/paraServidor.js):
+#   - uma vez por dia, de madrugada (04:07 em Brasília), e só se a main mudou desde a última publicação;
+#   - na hora, pelo "Run workflow" (aba Actions; "Publicar as functions também" força as functions).
+# Por quê: cada publicação faz todo aparelho com o app baixar de novo o que mudou (o service worker);
+# com 10+ publicações por dia, a transferência do Hosting passava da cota grátis (era a única parte
+# paga da conta). Um deploy por vez, sem cancelar o que já começou.
 #
 # Segredos (GitHub → Settings → Secrets and variables → Actions):
 #   FIREBASE_SERVICE_ACCOUNT  a chave JSON da conta de serviço de deploy (Google Cloud)
@@ -16,7 +20,14 @@ name: CI e deploy
 on:
   push:
   pull_request:
+  schedule:
+    - cron: '7 7 * * *' # 04:07 em Brasília
   workflow_dispatch:
+    inputs:
+      functions:
+        description: 'Publicar as functions também (mesmo sem mudança)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -68,10 +79,25 @@ jobs:
 
       - name: Publicar?
         id: publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENTO: ${{ github.event_name }}
         run: |
           if [ "$NA_MAIN" != "true" ]; then echo "sim=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          # o push só verifica; publica a rotina da madrugada e o "Run workflow"
+          if [ "$EVENTO" != "schedule" ] && [ "$EVENTO" != "workflow_dispatch" ]; then
+            echo "Push: só verifiquei. Publica de madrugada (04:07) ou pelo Run workflow."
+            echo "sim=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
           if [ "$TEM_CHAVE" != "true" ]; then
             echo "::warning::Sem o segredo FIREBASE_SERVICE_ACCOUNT: só verifiquei, não publiquei."
+            echo "sim=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # de madrugada, só se a main mudou desde a última publicação (sem nada novo, nenhum aparelho baixa nada)
+          ULTIMA=$(gh run list -R "$GITHUB_REPOSITORY" -w ci.yml -b main -s success -L 30 --json headSha,event \
+            -q '[.[] | select(.event == "schedule" or .event == "workflow_dispatch")][0].headSha' 2>/dev/null || true)
+          if [ "$EVENTO" = "schedule" ] && [ "$ULTIMA" = "$GITHUB_SHA" ]; then
+            echo "Nada novo desde a última publicação ($ULTIMA): não publico."
             echo "sim=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
           echo "sim=true" >> "$GITHUB_OUTPUT"
@@ -103,14 +129,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           EVENTO: ${{ github.event_name }}
+          FORCAR: ${{ inputs.functions }}
         run: |
           npm run build:funcoes
           # compara com a última publicação que deu certo (não com o push anterior: se aquele falhou,
           # as functions dele nunca subiram e ficariam de fora)
-          ANTES=$(gh run list -R "$GITHUB_REPOSITORY" -w ci.yml -b main -s success -L 1 --json headSha -q '.[0].headSha' 2>/dev/null || true)
+          # (as verificações de push não publicam: conta só a última rotina ou Run workflow que deu certo)
+          ANTES=$(gh run list -R "$GITHUB_REPOSITORY" -w ci.yml -b main -s success -L 30 --json headSha,event \
+            -q '[.[] | select(.event == "schedule" or .event == "workflow_dispatch")][0].headSha' 2>/dev/null || true)
           echo "Última publicação que deu certo: ${ANTES:-nenhuma}"
           mudou=false
-          if [ "$EVENTO" = "workflow_dispatch" ] || [ -z "$ANTES" ] || [ "$ANTES" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$ANTES^{commit}" 2>/dev/null; then
+          if [ "$FORCAR" = "true" ] || [ -z "$ANTES" ] || [ "$ANTES" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$ANTES^{commit}" 2>/dev/null; then
             mudou=true
           elif ! git diff --quiet "$ANTES" "$GITHUB_SHA" -- functions; then
             mudou=true
