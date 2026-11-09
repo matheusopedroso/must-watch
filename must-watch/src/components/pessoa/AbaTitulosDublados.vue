@@ -2,8 +2,9 @@
 /*
  * "Títulos dublados" na tela "Ver tudo" da pessoa (TrabalhosPessoaView): uma grade só de pôsteres
  * (RetratoVoz.vue em formato pôster; o nome e "Voz de <personagem>" vão na dica) e, no canto, quantos
- * personagens ela fez ali quando é mais de um; busca, Tudo/Filmes/Séries e "Carregar mais" (de 48
- * em 48; com `infinita`, sozinho). Tocar abre quem ela dublou no título (emite `abrir`).
+ * personagens ela fez ali quando é mais de um; busca, Tudo/Filmes/Séries, "Com personagens" (só os
+ * títulos com o rosto dos personagens no pôster: com 300+ títulos, eles se perdiam na grade) e
+ * "Carregar mais" (de 48 em 48; com `infinita`, sozinho). Tocar abre quem ela dublou no título (emite `abrir`).
  */
 import { computed, ref, watch } from 'vue'
 import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
@@ -23,12 +24,16 @@ const props = defineProps({
 const emit = defineEmits(['abrir'])
 
 const tipo = ref('todos') // todos | filme | serie
+// "Com personagens": só os títulos com o rosto de algum personagem (o chip só aparece se houver algum)
+const temRosto = (t) => personagensDoTitulo(t, 1).length > 0
+const totalComRosto = computed(() => props.titulos.filter(temRosto).length)
+const soComRosto = ref(false)
 const lista = useListaPesquisavel(computed(() => props.titulos), {
   textoDe: (t) => [t.titulo, ...t.atores.flatMap((a) => [a.nome, a.personagem]), t.vozesAdicionais ? 'vozes adicionais' : ''],
-  filtro: (t) => tipo.value === 'todos' || t.tipo === tipo.value,
+  filtro: (t) => (tipo.value === 'todos' || t.tipo === tipo.value) && (!soComRosto.value || temRosto(t)),
   porPagina: 48,
 })
-watch(tipo, () => lista.voltarAoInicio())
+watch([tipo, soComRosto], () => lista.voltarAoInicio())
 // Tudo/Filmes/Séries só quando a lista tem os dois tipos
 const filtroUtil = computed(() => props.titulos.some((t) => t.tipo === 'filme') && props.titulos.some((t) => t.tipo === 'serie'))
 
@@ -44,7 +49,19 @@ const seloDe = (t) => (t.atores?.length > 1 ? `${t.atores.length} personagens` :
 <template>
   <section class="painel filmografia-painel">
     <CabecalhoPainel rotulo="Títulos dublados" :total="lista.filtrados.value.length" singular="título" plural="títulos">
-      <FiltroTipo v-if="filtroUtil" v-model="tipo" />
+      <div class="d-flex flex-wrap align-center gap-sx">
+        <button
+          v-if="totalComRosto"
+          class="chip"
+          :class="{ ativo: soComRosto }"
+          type="button"
+          :aria-pressed="soComRosto"
+          :title="`Só os títulos com a foto dos personagens (${totalComRosto})`"
+          @click="soComRosto = !soComRosto"
+        >Com personagens · {{ totalComRosto }}</button>
+        <i v-if="totalComRosto && filtroUtil" class="divisor-filtros" aria-hidden="true" />
+        <FiltroTipo v-if="filtroUtil" v-model="tipo" />
+      </div>
     </CabecalhoPainel>
 
     <BuscaLista v-model="lista.busca.value" :aproximado="lista.aproximado.value" placeholder="Buscar por título, ator ou personagem" rotulo="Buscar nos títulos dublados" />
