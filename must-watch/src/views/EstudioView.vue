@@ -102,7 +102,7 @@ const abaEstudio = computed({
   get: () => (ABAS_ESTUDIO.includes(String(route.params.aba)) ? String(route.params.aba) : 'titulos'),
   set: (aba) => router.replace({ name: 'estudio-tudo', params: { id: id.value, aba } }),
 })
-const abasEstudio = computed(() => abasDoEstudio(obras.value.length, dubladores.value.length, mostrarPersonagens.value ? personagens.value.length : 0))
+const abasEstudio = computed(() => abasDoEstudio(obras.value.length, dubladores.value.length, personagens.value.length))
 const abaAtual = computed(() => abasEstudio.value.find((a) => a.id === abaEstudio.value) || null)
 const ROTULOS_ABA = { titulos: 'Títulos dublados', dubladores: 'Dubladores', personagens: 'Personagens' }
 const rotuloAba = computed(() => ROTULOS_ABA[abaEstudio.value] || ROTULOS_ABA.titulos)
@@ -115,8 +115,9 @@ const titulosDaFaixa = computed(() => porAnoDecrescente(obras.value))
 const infoDoTitulo = (o) => (o.totalDubladores ? plural(o.totalDubladores, 'dublador', 'dubladores') : o.ano || '')
 const dubladoresDaFaixa = computed(() => dubladores.value.slice(0, LIMITE_FAIXA))
 
-// os personagens dublados no estúdio (do mesmo resumo, sem leitura extra): a faixa só com 3+ com
-// rosto (o resumo só traz as fotos depois de reconstruído com elas: functions/vinculos.js → parDe)
+// os personagens dublados no estúdio (do mesmo resumo, sem leitura extra). A aba do "Ver tudo"
+// aparece sempre que houver algum; a faixa da página, só com 3+ com rosto (sem foto, viraria uma fila
+// de pôsteres). As fotos chegam ao resumo na reconstrução dos estúdios (functions/vinculos.js → parDe)
 const personagens = computed(() => personagensDoEstudio(obras.value, dubladores.value))
 const mostrarPersonagens = computed(() => personagens.value.filter((p) => p.imagem).length >= 3)
 const personagensDaFaixa = computed(() => personagens.value.slice(0, LIMITE_FAIXA))

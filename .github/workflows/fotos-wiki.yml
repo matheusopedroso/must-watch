@@ -39,6 +39,10 @@ on:
         description: 'Só refazer as fotos de personagem em boa qualidade (scripts/refazerFotosPersonagens.mjs)'
         type: boolean
         default: false
+      rotina:
+        description: 'Só rodar a rotina de domingo agora (estúdios, busca...; depois de publicar as functions)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -74,8 +78,12 @@ jobs:
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
 
+      - name: A rotina de domingo, agora
+        if: inputs.rotina
+        run: node scripts/rotinaAgora.cjs $([ "${{ inputs.simular }}" = "true" ] && echo --simular)
+
       - name: Refazer as fotos de personagem em boa qualidade
-        if: inputs.refazer_fotos
+        if: inputs.refazer_fotos && !inputs.rotina
         env:
           SIMULAR: ${{ inputs.simular }}
         run: |
@@ -83,7 +91,7 @@ jobs:
           node --import ./tests/registrar.mjs scripts/refazerFotosPersonagens.mjs $([ "$SIMULAR" = "true" ] && echo --simular)
 
       - name: Fotos e papéis pelas fichas da wiki (em partes)
-        if: ${{ !inputs.refazer_fotos }}
+        if: ${{ !inputs.refazer_fotos && !inputs.rotina }}
         id: fichas
         env:
           LIMITE: ${{ inputs.limite || 1200 }}
@@ -97,7 +105,7 @@ jobs:
           node --import ./tests/registrar.mjs scripts/fichasDosPersonagens.mjs $args
 
       - name: Copiar
-        if: ${{ !inputs.refazer_fotos }}
+        if: ${{ !inputs.refazer_fotos && !inputs.rotina }}
         env:
           MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
           TUDO: ${{ inputs.tudo }}
