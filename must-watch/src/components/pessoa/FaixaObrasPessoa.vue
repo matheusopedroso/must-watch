@@ -39,7 +39,6 @@ const { formato, itens } = useFaixaMidias(() => props.obras.slice(0, LIMITE), (o
     :itens="itens"
     :formato="formato"
     :minimo="1"
-    nome-uma-linha
     :rotulo="titulo"
     @abrir="ui.abrirDetalhes"
   >
