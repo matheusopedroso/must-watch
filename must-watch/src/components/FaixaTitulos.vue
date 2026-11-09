@@ -237,12 +237,13 @@ function abrir(item) {
 .canto-sup-dir { top: 8px; right: 8px; }
 .canto-inf-esq { bottom: 8px; left: 8px; }
 .canto-inf-dir { bottom: 8px; right: 8px; }
-/* com as ações à vista, o selo de baixo (cena), o "D" e os rostos dos personagens saem da frente delas */
+/* com as ações à vista, o selo de baixo (cena) e o "D" saem da frente delas. Os rostos dos personagens
+   FICAM (passar o mouse neles mostra os nomes): moram fora do canto, ao lado do botão de lista.
+   No celular as ações abrem por cima de tudo (segurar o card): aí os rostos saem também. */
 .faixa-selo, .faixa-marca, .faixa-personagens { transition: opacity 0.15s ease; }
 .acoes-abertas .faixa-marca, .acoes-abertas .faixa-personagens, .faixa-cena .acoes-abertas .faixa-selo { opacity: 0; }
 @media (hover: hover) and (pointer: fine) {
   .tem-acoes:is(:hover, :focus-within) .faixa-marca,
-  .tem-acoes:is(:hover, :focus-within) .faixa-personagens,
   .faixa-cena .tem-acoes:is(:hover, :focus-within) .faixa-selo { opacity: 0; }
 }
 .faixa-capa {
@@ -269,7 +270,9 @@ function abrir(item) {
 /* os rostos dos personagens: canto de baixo à direita, na linha do "D" do admin e à esquerda dele
    (o D, 30px, continua no canto: diz que a obra já tem dublagem cadastrada) */
 .faixa-personagens { position: absolute; right: 8px; bottom: 8px; z-index: 1; }
-.faixa-personagens.com-marca { right: 46px; }
+/* o canto de baixo à direita é do "D" ou, com o mouse em cima, do botão de lista (32px): os rostos
+   ficam sempre ao lado dele, para nunca ficarem por baixo do botão */
+.faixa-personagens.com-marca, .tem-acoes .faixa-personagens { right: 46px; }
 /* o logo do serviço no canto de cima à esquerda (o da direita é do "Quero ver"); no pôster com selo,
    logo abaixo dele. O tamanho é o do .logo-servico.pequeno (a regra da capa, logo acima, é para a arte) */
 .faixa-capa .faixa-servico { position: absolute; top: 8px; left: 8px; z-index: 1; width: 24px; height: 24px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); }
