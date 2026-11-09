@@ -263,18 +263,6 @@ padding: 4px 0;
 }
 .dados-pessoa dt { color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
 .dados-pessoa dd { color: var(--cream); font-family: var(--ui); font-size: 0.875rem; font-weight: 700; }
-
-/* o resto da ficha do estúdio no "Mais detalhes" (EstudioView → ModalBiografia): os rótulos como os dos dados do topo */
-.ficha-modal {
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  margin: 0 0 24px; // o texto da descrição não cola na linha (o m-0 dos utilitários ganhava do m-b-*)
-  border-bottom: 1px solid rgba(var(--cream-rgb), 0.08);
-
-  > div { align-content: start; } // o valor curto ao lado de um longo não desce para o meio
-
-  dt { font-family: var(--ui); font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
-  dd { color: var(--cream); font-family: var(--ui); font-size: 0.875rem; font-weight: 700; line-height: 1.5; }
-}
 @media (max-width: 560px) { .dados-pessoa { gap: 16px 24px; } }
 
 /* o voltar do topo a partir do tablet (no celular, a barra flutuante) */

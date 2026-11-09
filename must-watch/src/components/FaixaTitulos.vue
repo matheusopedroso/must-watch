@@ -55,6 +55,7 @@ const props = defineProps({
   secaoInicio: { type: String, default: '' }, // id em utils/secoesInicio.js: mostra o "⋮" (ocultar/organizar)
   comMenu: { type: Boolean, default: false }, // "⋮" em cada card (ver o comentário no topo)
   semAcoes: { type: Boolean, default: false }, // sem a moldura do status e as ações (ver o topo)
+  nomeUmaLinha: { type: Boolean, default: false }, // o nome numa linha só, com reticências (a dica mostra inteiro)
 })
 const emit = defineEmits(['abrir', 'menu'])
 
@@ -95,7 +96,7 @@ function abrir(item) {
   <section
     v-if="(carregando && !itens.length) || itens.length >= minimo"
     class="faixa"
-    :class="`faixa-${formato}`"
+    :class="[`faixa-${formato}`, { 'nome-uma-linha': nomeUmaLinha }]"
     :aria-labelledby="titulo ? `${id}-titulo` : undefined"
     :aria-busy="carregando || undefined"
   >
@@ -293,6 +294,9 @@ function abrir(item) {
   font-family: var(--ui); font-size: 0.875rem; font-weight: 700; line-height: 1.3;
   -webkit-line-clamp: 2; -webkit-box-orient: vertical;
 }
+/* páginas de pessoa e estúdio: uma linha só (o title do <strong> mostra o nome inteiro) */
+.nome-uma-linha .faixa-titulo { display: block; min-height: 0; text-overflow: ellipsis; white-space: nowrap; }
+.nome-uma-linha .faixa-esq-texto { min-height: calc(1.3 * 0.875rem + 8px + 1.25 * 0.75rem); }
 .faixa-info { overflow: hidden; color: var(--muted); font-size: 0.75rem; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
 /* nome em duas linhas (1.3 × 0.875rem) + 8px + a linha de baixo (1.25 × 0.75rem): a altura do item pronto */
 .faixa-esq-texto { align-content: start; min-height: calc(2.6 * 0.875rem + 8px + 1.25 * 0.75rem); }

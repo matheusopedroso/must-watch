@@ -461,10 +461,10 @@ function compartilhar() {
       />
       <ModalBiografia :aberto="descricaoAberta" rotulo="Sobre o estúdio" :titulo="estudo.nome" :texto="estudo.descricao" @fechar="descricaoAberta = false">
         <!-- o resto da ficha (o que não coube nas 5 linhas do cartão) -->
-        <dl v-if="fichaPartida.resto.length" class="ficha-modal d-grid gap-default p-b-sm">
-          <div v-for="l in fichaPartida.resto" :key="l.rotulo" class="d-grid gap-sx">
-            <dt class="txt-color-muted">{{ l.rotulo }}</dt>
-            <dd class="m-0">{{ l.valor }}</dd>
+        <dl v-if="fichaPartida.resto.length" class="ficha-tecnica">
+          <div v-for="l in fichaPartida.resto" :key="l.rotulo">
+            <dt>{{ l.rotulo }}</dt>
+            <dd>{{ l.valor }}</dd>
           </div>
         </dl>
       </ModalBiografia>
