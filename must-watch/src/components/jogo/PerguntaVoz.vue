@@ -63,7 +63,7 @@ const estadoDaOpcao = (o) => {
     </div>
 
     <div v-if="respondida()" class="resultado d-flex flex-wrap align-center justify-between gap-sx">
-      <component :is="rotaPessoa(pergunta.certa.id) ? RouterLink : 'span'" class="link-voz" :to="rotaPessoa(pergunta.certa.id, { aba: 'dublados' })">
+      <component :is="rotaPessoa(pergunta.certa.id) ? RouterLink : 'span'" class="link-voz" :to="rotaPessoa(pergunta.certa.id)">
         {{ escolhida === pergunta.certa.id ? 'Isso!' : 'Era' }} {{ pergunta.certa.nome }} →
       </component>
       <button class="btn-principal medio" type="button" @click="emit('seguir')">{{ ultima ? rotuloFim : 'Próxima' }}</button>

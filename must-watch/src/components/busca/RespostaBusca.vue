@@ -43,7 +43,7 @@ const resumo = computed(() => {
   <section class="resposta d-grid gap-default" aria-live="polite">
     <header class="cabeca d-flex align-center gap-default p-default radius-default">
       <span v-if="pessoas.length" class="fotos d-flex">
-        <RouterLink v-for="p in pessoas" :key="p.id" :to="rotaPessoa(p.id, { aba: 'dublados' })" :aria-label="`Página de ${p.nome}`">
+        <RouterLink v-for="p in pessoas" :key="p.id" :to="rotaPessoa(p.id)" :aria-label="`Página de ${p.nome}`">
           <FotoPessoa :foto="p.foto || ''" :alt="p.nome" :pessoa-id="p.id" :tamanho="48" />
         </RouterLink>
       </span>
@@ -53,7 +53,7 @@ const resumo = computed(() => {
         <small class="txt-color-muted">{{ resumo }}</small>
       </span>
       <RouterLink v-if="resposta.tipo === 'estudio'" class="ir" :to="rotaEstudio(resposta.estudio.id)">Ver estúdio →</RouterLink>
-      <RouterLink v-else-if="resposta.tipo === 'voz'" class="ir" :to="rotaPessoa(resposta.pessoa.id, { aba: 'dublados' })">Ver página →</RouterLink>
+      <RouterLink v-else-if="resposta.tipo === 'voz'" class="ir" :to="rotaPessoa(resposta.pessoa.id)">Ver página →</RouterLink>
     </header>
 
     <GradeMidias v-if="visiveis.length" formato-fixo="poster" densidade-fixa="padrao" :midias="visiveis" />

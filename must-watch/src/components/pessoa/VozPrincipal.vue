@@ -25,7 +25,7 @@ const principal = computed(() => vozPrincipal(props.vozes, props.totalObras))
       <span v-if="i" class="rotulo">e</span>
       <!-- a vírgula fica colada no nome: se a linha quebrar, o resto começa limpo -->
       <!-- sem id (pessoa sem TMDB e sem id local) o nome fica como texto: o link sem id derruba a tela -->
-      <span><component :is="rotaPessoa(v.id) ? RouterLink : 'span'" class="nome" :to="rotaPessoa(v.id, { aba: 'dublados' })">{{ v.nome }}</component><span v-if="principal.texto && i === principal.vozes.length - 1" class="rotulo">,</span></span>
+      <span><component :is="rotaPessoa(v.id) ? RouterLink : 'span'" class="nome" :to="rotaPessoa(v.id)">{{ v.nome }}</component><span v-if="principal.texto && i === principal.vozes.length - 1" class="rotulo">,</span></span>
     </template>
     <span v-if="principal.texto" class="rotulo">{{ principal.texto }}</span>
   </p>

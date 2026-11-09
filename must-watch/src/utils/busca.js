@@ -112,7 +112,8 @@ export const cartaoDublador = (d, foto = d.foto) => ({
   icone: 'microfone',
   nome: d.nome,
   detalhe: [plural(d.obras || 0, 'título dublado', 'títulos dublados'), d.estudio].filter(Boolean).join(' · '),
-  destino: rotaPessoa(d.id, { aba: 'dublados' }), // sem id: o cartão não abre (em vez de quebrar)
+  // a página do dublador (o começo dela, não a lista de dublados); sem id: o cartão não abre (em vez de quebrar)
+  destino: rotaPessoa(d.id),
 })
 
 /* ator do TMDB ou pessoa só do app (id local) */

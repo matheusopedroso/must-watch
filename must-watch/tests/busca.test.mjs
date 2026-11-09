@@ -63,7 +63,7 @@ test('cartões de pessoa: destino e detalhe', () => {
   const dub = cartaoDublador({ id: 7, nome: 'Zeca', obras: 1, estudio: 'Vozes' }, '/f.jpg')
   assert.deepEqual(dub, {
     chave: 'dub-7', foto: '/f.jpg', icone: 'microfone', nome: 'Zeca', detalhe: '1 título dublado · Vozes',
-    destino: { name: 'ator', params: { id: '7' }, query: { aba: 'dublados' } },
+    destino: { name: 'ator', params: { id: '7' } },
   })
   assert.equal(cartaoDublador({ id: 8, nome: 'X' }).detalhe, '0 títulos dublados')
   assert.deepEqual(cartaoAtor({ id: 31, nome: 'Tom' }).destino, { name: 'ator', params: { id: '31' } })
