@@ -2,7 +2,7 @@
  * Carrega o estúdio da EstudioView: dados, títulos e dubladores vêm do mesmo índice
  * (estudios.carregarObras, 1 leitura). As regras ficam em utils/estudio.js.
  *
- *   const { id, estudo, obras, dubladores, equipe, erro, carregando, tituloPorChave, tirarTitulos, tentarDeNovo } = useEstudio()
+ *   const { id, estudo, obras, dubladores, equipe, marcantes, erro, carregando, tituloPorChave, tirarTitulos, tentarDeNovo } = useEstudio()
  *
  * Resposta que chega depois de trocar de estúdio é descartada (compara com o id atual).
  */
@@ -23,6 +23,7 @@ export function useEstudio() {
   const obras = ref([])
   const dubladores = ref([])
   const equipe = ref({ direcao: [], traducao: [] }) // quem mais dirigiu e traduziu ali (a ficha)
+  const marcantes = ref([]) // os 12 personagens da faixa (escolhidos no servidor)
   const erro = ref(false)
   const carregando = ref(true)
 
@@ -43,6 +44,7 @@ export function useEstudio() {
     obras.value = []
     dubladores.value = []
     equipe.value = { direcao: [], traducao: [] }
+    marcantes.value = []
     if (!valor) {
       router.replace('/busca')
       return
@@ -55,6 +57,7 @@ export function useEstudio() {
       obras.value = resultado?.obras || []
       dubladores.value = resultado?.dubladores || []
       equipe.value = resultado?.equipe || { direcao: [], traducao: [] }
+      marcantes.value = resultado?.marcantes || []
     } catch (e) {
       console.warn('[Must Watch] Não foi possível carregar o estúdio:', e)
       if (id.value === valor) erro.value = tipoDoErro(e)
@@ -67,5 +70,5 @@ export function useEstudio() {
   // o "Tentar de novo" do aviso de erro (components/ErroCarregar.vue)
   const tentarDeNovo = () => carregar(id.value)
 
-  return { id, estudo, obras, dubladores, equipe, erro, carregando, tituloPorChave, tirarTitulos, tentarDeNovo }
+  return { id, estudo, obras, dubladores, equipe, marcantes, erro, carregando, tituloPorChave, tirarTitulos, tentarDeNovo }
 }

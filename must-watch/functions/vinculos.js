@@ -142,7 +142,9 @@ function mudancasDeVinculos(dubladorId, antes, depois, lista = alteracoes(dublad
  *   estudiosObras/{slug}/partes/{0..N-1} → { versao: 2, nome, atualizadoEm,
  *     obras:      { [obraChave]: { tipo, id, titulo, poster, ano } },
  *     dubladores: { [dubladorId]: { nome, foto } },
- *     pares:      { [idVinculo]: { o: obraChave, d: dubladorId, p: personagem, a: atorNome, i?: foto do personagem } } }
+ *     pares:      { [idVinculo]: { o: obraChave, d: dubladorId, p: personagem, a: atorNome } } }
+ *   (parte 0, só na reconstrução: equipe { d, t } e marcantes [{ n, k, o, q, i }] — os 12 personagens
+ *    com foto que mais voltam; a foto de cada papel NÃO vai no resumo: pesava ~1/3 da página)
  * Cada obra cai sempre na mesma parte (hash da chave % N). O app lê a subcoleção
  * inteira (N leituras; a maioria dos estúdios tem N = 1) e junta as partes.
  * A função grava só o que mudou ("set com merge", sem ler as partes); a reconstrução
@@ -174,15 +176,12 @@ function hashTexto(texto) {
 const parteDe = (obraChave, partes) => (partes > 1 ? hashTexto(String(obraChave)) % partes : 0)
 
 function parDe(v) {
-  const par = {
+  return {
     o: v.obraChave,
     d: v.dubladorId,
     p: v.personagem ? String(v.personagem).slice(0, 120) : null,
     a: v.atorNome ? String(v.atorNome).slice(0, 120) : null,
   }
-  // a foto do personagem só quando há (a parte cresce um par por vínculo: nada de campo vazio)
-  if (v.personagemImagem) par.i = String(v.personagemImagem).slice(0, 300)
-  return par
 }
 
 // estúdios tocados por uma lista de alterações
@@ -227,15 +226,21 @@ function mudancasDosEstudios(lista, APAGAR = null, agora = Date.now(), partesDe 
 
 // resumo completo de cada estúdio a partir de todos os dubladores: Map slug -> { nome, obras, dubladores, pares }
 function resumosCompletos(docsDubladores) {
+  const { chaveFotoPersonagem } = require('./gerado/dublagem.cjs')
   const porSlug = new Map()
   for (const { id, dados } of docsDubladores) {
     for (const r of mudancasDosEstudios(alteracoes(id, null, dados)).values()) {
-      const atual = porSlug.get(r.slug) || { nome: null, obras: {}, dubladores: {}, pares: {} }
+      const atual = porSlug.get(r.slug) || { nome: null, obras: {}, dubladores: {}, pares: {}, fotos: new Map() }
       atual.nome = atual.nome || r.nome
       Object.assign(atual.obras, r.dados.obras)
       Object.assign(atual.dubladores, r.dados.dubladores)
       Object.assign(atual.pares, r.dados.pares)
       porSlug.set(r.slug, atual)
+    }
+    // as fotos dos personagens (só para escolher os marcantes; não vão para o resumo)
+    for (const { dados: v } of vinculosDoDublador(id, dados)) {
+      if (!v.personagemImagem || !v.personagem) continue
+      for (const slug of v.estudios || []) porSlug.get(slug)?.fotos.set(chaveFotoPersonagem(v.obraChave, v.personagem, v.atorNome), v.personagemImagem)
     }
   }
   return porSlug
@@ -243,7 +248,7 @@ function resumosCompletos(docsDubladores) {
 
 // divide um resumo completo em N partes pelo tamanho: { principal, partes: [dados], bytes }
 function dividirResumo(resumo, agora = Date.now(), alvo = ALVO_BYTES) {
-  const bytes = tamanhoDoc(resumo)
+  const bytes = tamanhoDoc({ ...resumo, fotos: null })
   const total = Math.max(1, Math.ceil(bytes / alvo))
   const partes = Array.from({ length: total }, () => ({
     versao: 2, nome: resumo.nome || null, atualizadoEm: agora, obras: {}, dubladores: {}, pares: {},
@@ -266,6 +271,7 @@ function dividirResumo(resumo, agora = Date.now(), alvo = ALVO_BYTES) {
 // dubladores: QuerySnapshot de dubladores/ já lido por quem chama (a função semanal reaproveita)
 // equipe: Map(slug → { d, t }) de creditosFicha.js → equipeDosEstudios (vai na parte 0 do resumo:
 // as gravações de cada dublador fazem merge nas partes e não a tiram)
+const { marcantesDoEstudio } = require('./gerado/dublagem.cjs')
 async function reconstruirEstudios(db, { gravar = false, agora = Date.now(), dubladores: lidos = null, equipe = null } = {}) {
   const [dubladores, principais, partesAtuais] = await Promise.all([
     lidos || db.collection('dubladores').get(),
@@ -277,6 +283,8 @@ async function reconstruirEstudios(db, { gravar = false, agora = Date.now(), dub
   for (const [slug, resumo] of resumosCompletos(dubladores.docs.map((d) => ({ id: d.id, dados: d.data() })))) {
     const plano = dividirResumo(resumo, agora)
     if (equipe?.get(slug)) plano.partes[0].equipe = equipe.get(slug)
+    const marcantes = marcantesDoEstudio(resumo, resumo.fotos)
+    if (marcantes.length) plano.partes[0].marcantes = marcantes
     planos.set(slug, plano)
     contagens.set(slug, { obras: Object.keys(resumo.obras).length, vozes: Object.keys(resumo.dubladores).length })
   }

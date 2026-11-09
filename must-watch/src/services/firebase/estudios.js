@@ -88,10 +88,10 @@ export async function carregarEstudiosFirebase() {
  * 1 + N leituras (N = 1 na maioria; estúdios grandes são divididos para caber no limite de 1 MB).
  * O resumo é mantido pelo servidor a cada gravação de dublador (functions/vinculos.js);
  * sem resumo, o estúdio ainda não tem nenhum título.
- *   { nome, estudo (cadastro), obras: [...], dubladores: [{ id|local, nome, obras: [chave], papeis }], equipe, desativado }
+ *   { nome, estudo (cadastro), obras: [...], dubladores: [{ id|local, nome, obras: [chave], papeis }], equipe, marcantes, desativado }
  */
 export async function carregarObrasDoEstudioFirebase(estudio) {
-  const vazio = () => ({ nome: limparNomeEstudio(estudio), estudo: null, obras: [], dubladores: [], equipe: { direcao: [], traducao: [] }, desativado: false })
+  const vazio = () => ({ nome: limparNomeEstudio(estudio), estudo: null, obras: [], dubladores: [], equipe: { direcao: [], traducao: [] }, marcantes: [], desativado: false })
   if (!firebaseConfigurado || !estudio) return vazio()
 
   const contexto = await obterContextoFirestore()
@@ -122,6 +122,7 @@ export async function carregarObrasDoEstudioFirebase(estudio) {
     obras: resumo?.obras || [],
     dubladores: resumo?.dubladores || [],
     equipe: resumo?.equipe || { direcao: [], traducao: [] },
+    marcantes: resumo?.marcantes || [],
     desativado: cadastro?.desativado === true,
   }
 }

@@ -24,7 +24,6 @@ test('abasDoEstudio: Títulos sempre, Dubladores só com alguém', () => {
     { id: 'titulos', rotulo: 'Títulos', total: 3 },
     { id: 'dubladores', rotulo: 'Dubladores', total: 2 },
   ])
-  assert.deepEqual(abasDoEstudio(3, 2, 5).map((a) => a.id), ['titulos', 'dubladores', 'personagens'])
 })
 
 test('década: cálculo, rótulo e ordem por ano', () => {
@@ -113,11 +112,10 @@ test('fichaDoEstudio: o padrão da ficha do dublador, só com o que a página j�
   ]
   const dubladores = [{ nome: 'Ana' }, { nome: 'Beto' }, { nome: 'Caio' }, { nome: 'Davi' }]
   const equipe = { direcao: [{ nome: 'Manolo Rey', total: 120 }, { nome: 'Fulana', total: 1 }], traducao: [] }
-  const ficha = Object.fromEntries(fichaDoEstudio({ obras, dubladores, personagens: 12, equipe, estudo: { fundadores: 'X' } }).map((l) => [l.rotulo, l.valor]))
+  const ficha = Object.fromEntries(fichaDoEstudio({ obras, dubladores, equipe, estudo: { fundadores: 'X' } }).map((l) => [l.rotulo, l.valor]))
   assert.deepEqual(ficha, {
     Situação: 'Em atividade',
     'Na dublagem': '4 títulos · 4 dubladores',
-    Personagens: '12',
     'Cinema e TV': '3 filmes · 1 série',
     'Títulos de': '1994 – 2015',
     Auge: 'Anos 2010 · 2 títulos',

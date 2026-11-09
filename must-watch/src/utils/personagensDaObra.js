@@ -184,3 +184,38 @@ export function personagensDoEstudio(obras = [], dubladores = []) {
   const peso = (p) => (p.imagem ? 1000 : 0) + p.obras.length
   return lista.map((p, i) => ({ p, i })).sort((a, b) => peso(b.p) - peso(a.p) || a.i - b.i).map(({ p }) => p)
 }
+
+/*
+ * Os personagens mais marcantes de um estúdio, escolhidos no SERVIDOR na reconstrução dos resumos
+ * (functions/vinculos.js → reconstruirEstudios) e gravados só eles na parte 0 do resumo: a página
+ * do estúdio mostra uma faixa curta (a cara da casa: Goku, Naruto e Luffy na Unidub) sem baixar a
+ * foto de cada um dos milhares de papéis. Só os com foto; os que voltam em mais obras primeiro.
+ *   resumo: { obras: { [chave]: { tipo, id, titulo, poster, ano } }, pares: { [id]: { o, d, p, a } } }
+ *   fotos:  Map("obra|personagem|ator" → foto do personagem)  (chaveFotoPersonagem)
+ *   → [{ n: nome, k: nome na obra (o link), o: obra, q: em quantas obras, i: foto }]
+ */
+export const MAX_MARCANTES = 12
+export const chaveFotoPersonagem = (obra, personagem, ator) => `${obra}|${personagem || ''}|${ator || ''}`
+export function marcantesDoEstudio(resumo = {}, fotos = new Map(), max = MAX_MARCANTES) {
+  const obras = Object.entries(resumo.obras || {}).map(([chave, o]) => ({ chave, ...o }))
+  const papeis = {}
+  for (const par of Object.values(resumo.pares || {})) {
+    if (!par?.p || !par?.o) continue
+    // todos os papéis contam as obras (o Goku sem foto no DBZ ainda conta); a foto vem de onde houver
+    const imagem = fotos.get(chaveFotoPersonagem(par.o, par.p, par.a)) || null
+    ;(papeis[par.o] ||= []).push({ atorNome: par.a || null, personagem: par.p, imagem })
+  }
+  return personagensDoEstudio(obras, [{ papeis }])
+    .filter((p) => p.imagem)
+    .slice(0, max)
+    .map((p) => ({ n: p.nome, k: p.nomeNaObra, o: p.obra.chave, q: p.obras.length, i: p.imagem }))
+}
+
+/* os marcantes gravados no resumo → os cards da faixa (com a obra que a página já tem) */
+export function cardsDosMarcantes(marcantes = [], obraPorChave = new Map()) {
+  return (Array.isArray(marcantes) ? marcantes : []).map((m) => {
+    const obra = obraPorChave.get(m?.o)
+    if (!m?.n || !m?.i || !obra) return null
+    return { chave: `${m.o}#${m.n}`, nome: m.n, nomeNaObra: m.k || m.n, imagem: m.i, obra, outras: Math.max(0, (Number(m.q) || 1) - 1) }
+  }).filter(Boolean)
+}

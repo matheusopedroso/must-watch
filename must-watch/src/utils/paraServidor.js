@@ -25,6 +25,8 @@ export { montarIndiceBusca, dividirIndiceBusca, idParteBusca, marcaDeFalecimento
 // "Voz oficial de" (dubladores/{id}.vozOficial; rotina de domingo, functions/vozOficial.js)
 export { vozesOficiais } from './vozOficial'
 export { pessoasDaFicha } from './pessoasDaFicha'
+// os personagens marcantes de cada estúdio (functions/vinculos.js → reconstruirEstudios)
+export { marcantesDoEstudio, chaveFotoPersonagem, MAX_MARCANTES } from './personagensDaObra'
 export { creditosDaObra, aplicarFichaNoIndice, idParteCreditos, MAXIMO_PARTE_CREDITOS } from './creditosFichaIndice'
 export { analisarPersonagem, personagemDeDestaque, pesoDoPersonagem, ordenarPorDestaque } from './personagem'
 // SEO: os mesmos textos e dados estruturados no HTML do servidor (previaLink) e no app (utils/seo.js)

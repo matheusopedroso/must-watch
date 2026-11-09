@@ -1,7 +1,7 @@
 /* Os personagens de uma obra (utils/personagensDaObra.js): a base da página do personagem */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { limparPersonagem, outrosDosAtores, personagensDaObra, personagensDoEstudio, rotaPersonagem, slugPersonagem } from '@/utils/personagensDaObra'
+import { cardsDosMarcantes, chaveFotoPersonagem, limparPersonagem, marcantesDoEstudio, outrosDosAtores, personagensDaObra, personagensDoEstudio, rotaPersonagem, slugPersonagem } from '@/utils/personagensDaObra'
 
 const dub = {
   1: [{ id: 10, nome: 'Tatiane Keplmair', imagem: 'nami.webp' }, { id: 11, nome: 'Luiza Porto' }, { id: 12, nome: 'Rodrigo Horta', papel: 'Gonbe', imagem: 'gonbe.webp' }],
@@ -126,4 +126,27 @@ test('personagensDoEstudio: um card por personagem, os com foto e em mais obras 
   assert.equal(lista[0].obras.length, 2)
   assert.equal(lista[0].imagem, 'goku.webp')
   assert.deepEqual(personagensDoEstudio([], []), [])
+})
+
+test('marcantesDoEstudio: só os com foto, os que mais voltam primeiro, no máximo 12; e os cards da página', () => {
+  const resumo = {
+    obras: { 'serie:1': { tipo: 'serie', id: 1, titulo: 'DBZ' }, 'serie:2': { tipo: 'serie', id: 2, titulo: 'DBS' }, 'filme:3': { tipo: 'filme', id: 3, titulo: 'Outro' } },
+    pares: {
+      a: { o: 'serie:1', d: '1', p: 'Son Goku', a: 'Masako Nozawa' },
+      b: { o: 'serie:2', d: '1', p: 'Son Goku', a: 'Masako Nozawa' },
+      c: { o: 'filme:3', d: '2', p: 'Vilão', a: 'X' },
+      d: { o: 'filme:3', d: '3', p: 'Sem Foto', a: 'Y' },
+    },
+  }
+  const fotos = new Map([[chaveFotoPersonagem('serie:2', 'Son Goku', 'Masako Nozawa'), 'goku.webp'], [chaveFotoPersonagem('filme:3', 'Vilão', 'X'), 'vilao.webp']])
+  const marcantes = marcantesDoEstudio(resumo, fotos)
+  assert.deepEqual(marcantes, [
+    { n: 'Son Goku', k: 'Son Goku', o: 'serie:2', q: 2, i: 'goku.webp' }, // as 2 obras contam; o link vai para a da foto
+    { n: 'Vilão', k: 'Vilão', o: 'filme:3', q: 1, i: 'vilao.webp' },
+  ])
+  assert.equal(marcantesDoEstudio(resumo, fotos, 1).length, 1)
+  const obras = new Map([['serie:2', { chave: 'serie:2', tipo: 'serie', id: 2, titulo: 'DBS' }]])
+  assert.deepEqual(cardsDosMarcantes([...marcantes, { n: 'x' }], obras), [
+    { chave: 'serie:2#Son Goku', nome: 'Son Goku', nomeNaObra: 'Son Goku', imagem: 'goku.webp', obra: obras.get('serie:2'), outras: 1 },
+  ])
 })

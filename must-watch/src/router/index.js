@@ -54,8 +54,8 @@ const router = createRouter({
     { path: '/premios/:premio?/:ano?', name: 'premios', meta: { publica: true, menuComConta: true, title: 'Indicados e vencedores: Oscar, Globo de Ouro, BAFTA, Emmy e festivais | Must Watch', description: 'Os indicados e vencedores do Oscar, Globo de Ouro, BAFTA, Emmy e dos festivais de Cannes, Veneza e Berlim, de 2000 até hoje, com onde assistir no Brasil.' }, component: () => import('@/views/PremiosView.vue') },
     // o personagem de uma obra e as vozes dele no Brasil (views/PersonagemView.vue)
     { path: '/personagem/:tipo(filme|serie)/:id(\\d+)/:slug', name: 'personagem', meta: { publica: true, menuComConta: true, title: 'Personagem e dublagem | Must Watch' }, component: () => import('@/views/PersonagemView.vue') },
-    // "Ver tudo" do estúdio: a grade completa dos títulos (por década), dos dubladores ou dos personagens (a mesma tela)
-    { path: '/estudio/:id/:aba(titulos|dubladores|personagens)', name: 'estudio-tudo', meta: { publica: true, menuComConta: true, title: 'Estúdio de dublagem | Must Watch' }, component: () => import('@/views/EstudioView.vue') },
+    // "Ver tudo" do estúdio: a grade completa dos títulos (por década) ou dos dubladores (a mesma tela)
+    { path: '/estudio/:id/:aba(titulos|dubladores)', name: 'estudio-tudo', meta: { publica: true, menuComConta: true, title: 'Estúdio de dublagem | Must Watch' }, component: () => import('@/views/EstudioView.vue') },
     { path: '/estudio/:id', name: 'estudio', meta: { publica: true, menuComConta: true, title: 'Estúdio de dublagem | Must Watch' }, component: () => import('@/views/EstudioView.vue') },
     {
       // a franquia: a coleção do TMDB (views/FranquiaView.vue), pelo "Ver a franquia" da página do filme

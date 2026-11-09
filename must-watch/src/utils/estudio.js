@@ -5,7 +5,6 @@
  */
 import { idDaPessoa } from '@/utils/pessoaLocal'
 import { plural } from '@/utils/midia'
-import { numero } from '@/utils/numeros'
 
 /* ─── cabeçalho ────────────────────────────────────────────────────────────── */
 
@@ -21,13 +20,12 @@ export function linkDoSite(site) {
 
 /* ─── abas ─────────────────────────────────────────────────────────────────── */
 
-export const ABAS_ESTUDIO = ['titulos', 'dubladores', 'personagens']
+export const ABAS_ESTUDIO = ['titulos', 'dubladores']
 
-/* Títulos sempre aparece (mesmo vazia, com o aviso); Dubladores e Personagens só quando tem algum */
-export const abasDoEstudio = (titulos = 0, dubladores = 0, personagens = 0) => [
+/* Títulos sempre aparece (mesmo vazia, com o aviso); Dubladores só quando tem alguém */
+export const abasDoEstudio = (titulos = 0, dubladores = 0) => [
   { id: 'titulos', rotulo: 'Títulos', total: titulos },
   dubladores && { id: 'dubladores', rotulo: 'Dubladores', total: dubladores },
-  personagens && { id: 'personagens', rotulo: 'Personagens', total: personagens },
 ].filter(Boolean)
 
 /* ─── títulos: linha do tempo por década ───────────────────────────────────── */
@@ -164,20 +162,18 @@ export function decadaForte(obras = []) {
 /*
  * As linhas da ficha, no padrão da ficha do dublador (utils/detalhesPessoa.js → fichaDaPessoa), só
  * com o que a página já leu (o resumo do estúdio): nenhuma leitura a mais.
- *   Situação · Na dublagem (títulos e dubladores) · Personagens · Cinema e TV · Período · Auge ·
+ *   Situação · Na dublagem (títulos e dubladores) · Cinema e TV · Período · Auge ·
  *   Vozes da casa (os 3 com mais títulos ali) · Direção de dublagem e Tradução (a equipe do resumo,
  *   functions/creditosFicha.js → equipeDosEstudios) · Fundadores
  * Os anos são os das obras (o ano da dublagem pode ser outro): o mesmo cuidado da carreira da pessoa.
  */
-export function fichaDoEstudio({ situacao = 'ativo', estudo = {}, obras = [], dubladores = [], personagens = 0, equipe = {}, agora = Date.now() } = {}) {
+export function fichaDoEstudio({ situacao = 'ativo', estudo = {}, obras = [], dubladores = [], equipe = {}, agora = Date.now() } = {}) {
   const ficha = [{ rotulo: 'Situação', valor: ROTULO_SITUACAO_ESTUDIO[situacao] || ROTULO_SITUACAO_ESTUDIO.ativo }]
   if (obras.length) {
     ficha.push({
       rotulo: 'Na dublagem',
       valor: [plural(obras.length, 'título', 'títulos'), dubladores.length && plural(dubladores.length, 'dublador', 'dubladores')].filter(Boolean).join(' · '),
     })
-    // linha própria: com os números do estúdio (milhares), as três partes juntas quebravam no meio
-    if (personagens) ficha.push({ rotulo: 'Personagens', valor: numero(personagens) })
     const filmes = obras.filter((o) => o.tipo === 'filme').length
     const series = obras.filter((o) => o.tipo === 'serie').length
     if (filmes && series) ficha.push({ rotulo: 'Cinema e TV', valor: `${plural(filmes, 'filme', 'filmes')} · ${plural(series, 'série', 'séries')}` })

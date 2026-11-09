@@ -3,11 +3,12 @@
  * Recebe as partes (ou uma só) e junta; cada parte tem:
  *   { obras: { [chave]: { tipo, id, titulo, poster, ano } },
  *     dubladores: { [id]: { nome, foto } },
- *     pares: { [idVinculo]: { o: chave, d: dubladorId, p: personagem, a: atorNome, i?: foto do personagem } } }
- * e, na parte 0, a equipe: { d: [[nome, títulos]], t: [...] } (quem mais dirigiu e traduziu ali)
- * e monta o formato da página (equipe: { direcao: [{ nome, total }], traducao: [...] }):
+ *     pares: { [idVinculo]: { o: chave, d: dubladorId, p: personagem, a: atorNome } } }
+ * e, na parte 0, a equipe: { d: [[nome, títulos]], t: [...] } (quem mais dirigiu e traduziu ali) e os
+ * marcantes: [{ n, k, o, q, i }] (os 12 personagens com foto; utils/personagensDaObra.js)
+ * e monta o formato da página (equipe: { direcao: [{ nome, total }], traducao: [...] }, marcantes):
  *   { nome, obras: [{ chave, tipo, id, titulo, poster, ano, totalDubladores }],
- *     dubladores: [{ id | local, nome, foto, obras: [chave], papeis: { chave: [{ atorNome, personagem, imagem }] } }] }
+ *     dubladores: [{ id | local, nome, foto, obras: [chave], papeis: { chave: [{ atorNome, personagem }] } }] }
  * Só conta o que tem par (obra/dublador sem vínculo sobra no documento até a compactação).
  * Devolve null se nenhuma parte for da versão 2.
  */
@@ -50,9 +51,9 @@ export function lerResumoEstudio(partes) {
     d.obras.add(chave)
     if (par.p || par.a) {
       const lista = d.papeis[chave] || (d.papeis[chave] = [])
-      const ja = lista.find((x) => x.personagem === (par.p || null) && x.atorNome === (par.a || null))
-      if (!ja) lista.push({ atorNome: par.a || null, personagem: par.p || null, imagem: par.i || null })
-      else if (!ja.imagem && par.i) ja.imagem = par.i
+      if (!lista.some((x) => x.personagem === (par.p || null) && x.atorNome === (par.a || null))) {
+        lista.push({ atorNome: par.a || null, personagem: par.p || null })
+      }
     }
   }
 
@@ -74,5 +75,6 @@ export function lerResumoEstudio(partes) {
     obras: listaObras,
     dubladores: listaDubladores,
     equipe: { direcao: pessoas(equipe.d), traducao: pessoas(equipe.t) },
+    marcantes: validas.find((p) => Array.isArray(p.marcantes))?.marcantes || [],
   }
 }
