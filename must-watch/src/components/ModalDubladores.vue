@@ -1,5 +1,5 @@
 <script setup>
-import { papelDe, separarPapel } from '@/utils/papelDublador'
+import { gruposPorPapel, separarPapel } from '@/utils/papelDublador'
 import IconeApp from '@/components/IconeApp.vue'
 import { estudiosParaExibir } from '@/utils/estudiosDublagem'
 import ModalBase from '@/components/ModalBase.vue'
@@ -22,9 +22,38 @@ const props = defineProps({
   fonte: { type: Object, default: null }, // { nome, url } da página de origem na wiki
   // versões da ficha ({ id, estudio, ano }): quem está em mais de uma mostra o estúdio de cada uma
   versoes: { type: Array, default: () => [] },
+  // o outro papel procurado na busca do Elenco ("Gonbe"): o grupo dele vem primeiro, destacado
+  destaque: { type: String, default: '' },
 })
 const emit = defineEmits(['abrir', 'fechar'])
 const estudiosDe = (d) => estudiosParaExibir(d, props.versoes)
+
+/*
+ * Os dubladores em seções pelo papel (utils/papelDublador.js): primeiro os do personagem do ator;
+ * depois "Outros papéis", uma seção por personagem (no anime o mesmo ator original faz vários: a
+ * seiyū da Nami também faz a Aphelandra e o Gonbe). Sem outros papéis, fica uma lista só, sem títulos.
+ */
+const personagemLimpo = computed(() => String(props.ator?.personagem || '').replace(/\s*\((?:voz|voice)\)\s*/gi, '').trim())
+const secoes = computed(() => {
+  const { principal, outros } = gruposPorPapel(props.lista, props.ator)
+  const alvo = props.destaque.trim().toLowerCase()
+  const eAlvo = (g) => Boolean(alvo) && g.papel.toLowerCase() === alvo
+  const ordenados = alvo ? [...outros].sort((a, b) => Number(eAlvo(b)) - Number(eAlvo(a))) : outros
+  return [
+    principal.length && {
+      chave: '::principal',
+      titulo: outros.length && personagemLimpo.value ? `Como ${personagemLimpo.value}` : '',
+      dubladores: principal,
+    },
+    ...ordenados.map((g, i) => ({
+      chave: g.papel,
+      titulo: g.papel,
+      dubladores: g.dubladores,
+      primeiroOutro: i === 0 && principal.length > 0,
+      destacado: eAlvo(g),
+    })),
+  ].filter(Boolean)
+})
 
 // foto do complemento local para quem não tem foto (ex.: dublador sem TMDB)
 const pessoas = usePessoasStore()
@@ -92,62 +121,68 @@ async function puxarDaWiki(d) {
       <template v-if="titulo"> em <i>{{ titulo }}</i></template>
     </p>
 
-    <div class="lista">
-      <div
-        v-for="d in lista"
-        :key="idDaPessoa(d) || d.nome"
-        class="item clicavel"
-        @click="emit('abrir', d)"
-      >
-        <FotoPessoa :foto="fotoDe(d)" :tamanho="44" />
-        <div class="info">
-          <!-- o nome é o botão que abre o dublador (teclado e leitor de tela); a linha toda abre no clique.
-               A linha não é um "botão": tem os botões do estúdio e do "ouvir" dentro -->
-          <span class="nome">
-            <button class="nome-abrir" type="button" @click.stop="emit('abrir', d)">{{ d.nome }}</button>
-            <span v-if="pessoas.complementoDe(idDaPessoa(d))?.starTalent" class="star" title="Star talent: celebridade convidada para dublar">★ Star talent</span>
-          </span>
-          <span v-if="estudiosDe(d).length || d.temporadas?.length" class="estudio">
-            <template v-if="d.temporadas?.length">{{ rotuloTemporadas(d.temporadas) }}</template>
-            <span v-if="d.temporadas?.length && estudiosDe(d).length"> · </span>
-            <!-- um estúdio, vários com as temporadas de cada (Herbert Richers T1–7 · Cinevideo T8–10)
-                 ou um por dublagem (Double Sound (1998) · Delart (2011)) -->
-            <template v-for="(e, i) in estudiosDe(d)" :key="e.nome">
-              <span v-if="i"> · </span>
-              <button class="estudio-link" type="button" @click.stop="abrirEstudio(e.nome)">{{ e.nome }}</button>
-              <template v-if="e.detalhe"> ({{ e.detalhe.replace(/^Temporadas? /, 'T') }})</template>
-            </template>
-          </span>
-          <!-- outro personagem do mesmo ator ("como Saldeath") e a anotação ("criança") -->
-          <span v-if="papelDe(d) || separarPapel(d).observacao" class="observacao">{{ [papelDe(d) ? `como ${papelDe(d)}` : '', separarPapel(d).observacao].filter(Boolean).join(' · ') }}</span>
+    <div class="d-grid gap-default">
+      <section v-for="g in secoes" :key="g.chave" class="d-grid gap-sx" :class="{ 'outros-papeis p-t-default': g.primeiroOutro, destacado: g.destacado }">
+        <h3 v-if="g.primeiroOutro" class="rotulo-caps txt-color-muted m-0">Outros papéis de {{ nomeParaExibir(ator) }}</h3>
+        <h4 v-if="g.titulo" class="papel m-0">{{ g.titulo }}</h4>
+        <div class="lista">
+          <div
+            v-for="d in g.dubladores"
+            :key="idDaPessoa(d) || d.nome"
+            class="item clicavel"
+            @click="emit('abrir', d)"
+          >
+            <FotoPessoa :foto="fotoDe(d)" :tamanho="44" />
+            <div class="info">
+              <!-- o nome é o botão que abre o dublador (teclado e leitor de tela); a linha toda abre no clique.
+                   A linha não é um "botão": tem os botões do estúdio e do "ouvir" dentro -->
+              <span class="nome">
+                <button class="nome-abrir" type="button" @click.stop="emit('abrir', d)">{{ d.nome }}</button>
+                <span v-if="pessoas.complementoDe(idDaPessoa(d))?.starTalent" class="star" title="Star talent: celebridade convidada para dublar">★ Star talent</span>
+              </span>
+              <span v-if="estudiosDe(d).length || d.temporadas?.length" class="estudio">
+                <template v-if="d.temporadas?.length">{{ rotuloTemporadas(d.temporadas) }}</template>
+                <span v-if="d.temporadas?.length && estudiosDe(d).length"> · </span>
+                <!-- um estúdio, vários com as temporadas de cada (Herbert Richers T1–7 · Cinevideo T8–10)
+                     ou um por dublagem (Double Sound (1998) · Delart (2011)) -->
+                <template v-for="(e, i) in estudiosDe(d)" :key="e.nome">
+                  <span v-if="i"> · </span>
+                  <button class="estudio-link" type="button" @click.stop="abrirEstudio(e.nome)">{{ e.nome }}</button>
+                  <template v-if="e.detalhe"> ({{ e.detalhe.replace(/^Temporadas? /, 'T') }})</template>
+                </template>
+              </span>
+              <!-- a anotação ("criança", "canções"); o papel já é o título da seção -->
+              <span v-if="separarPapel(d).observacao" class="observacao">{{ separarPapel(d).observacao }}</span>
+            </div>
+            <button
+              v-if="amostrasDe(d).length"
+              class="acao-redonda ouvir"
+              type="button"
+              :title="`Ouvir a voz de ${d.nome}`"
+              :aria-label="`Ouvir as amostras de voz de ${d.nome}`"
+              @click.stop="ouvir(d)"
+              @keydown.stop
+            >
+              <IconeApp nome="ouvir" />
+            </button>
+            <button
+              v-if="ehAdmin"
+              class="acao-redonda puxar"
+              :class="estadoDe(d)"
+              type="button"
+              :disabled="estadoDe(d) === 'carregando'"
+              :title="DICAS[estadoDe(d)] || 'Puxar dados da Dublagem Wiki'"
+              :aria-label="DICAS[estadoDe(d)] || `Puxar dados de ${d.nome} da Dublagem Wiki`"
+              @click.stop="puxarDaWiki(d)"
+              @keydown.stop
+            >
+              <svg class="traco" v-if="estadoDe(d) === 'completado'" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>
+              <svg class="traco" v-else viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" /></svg>
+            </button>
+            <IconeApp nome="seta-direita" class="seta" />
+          </div>
         </div>
-        <button
-          v-if="amostrasDe(d).length"
-          class="acao-redonda ouvir"
-          type="button"
-          :title="`Ouvir a voz de ${d.nome}`"
-          :aria-label="`Ouvir as amostras de voz de ${d.nome}`"
-          @click.stop="ouvir(d)"
-          @keydown.stop
-        >
-          <IconeApp nome="ouvir" />
-        </button>
-        <button
-          v-if="ehAdmin"
-          class="acao-redonda puxar"
-          :class="estadoDe(d)"
-          type="button"
-          :disabled="estadoDe(d) === 'carregando'"
-          :title="DICAS[estadoDe(d)] || 'Puxar dados da Dublagem Wiki'"
-          :aria-label="DICAS[estadoDe(d)] || `Puxar dados de ${d.nome} da Dublagem Wiki`"
-          @click.stop="puxarDaWiki(d)"
-          @keydown.stop
-        >
-          <svg class="traco" v-if="estadoDe(d) === 'completado'" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>
-          <svg class="traco" v-else viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" /></svg>
-        </button>
-        <IconeApp nome="seta-direita" class="seta" />
-      </div>
+      </section>
     </div>
     <CreditoDublagem :url="fonte?.url || ''" />
   </ModalBase>
@@ -164,6 +199,10 @@ async function puxarDaWiki(d) {
 
 <style scoped>
 .lista { display: grid; gap: 8px; }
+/* "Outros papéis": uma linha fina separa do personagem do ator; cada papel com o nome em cima */
+.outros-papeis { border-top: 1px solid rgba(var(--cream-rgb), 0.08); }
+.papel { font-family: var(--ui); font-size: 0.75rem; font-weight: 700; color: var(--cream); }
+.destacado .papel { color: var(--gold); }
 .item {
   display: flex; align-items: center; gap: 16px; width: 100%; padding: 8px; border-radius: 14px;
   font: inherit; color: inherit; text-align: left;

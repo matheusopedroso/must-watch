@@ -431,7 +431,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
             :situacao-auto="situacaoAuto"
             :apagando-dublagem="apagandoDublagem"
             @abrir-ator="abrirAtor"
-            @ver-dubladores="(ator, estudio) => modais?.abrir('vendo', ator, { estudio })"
+            @ver-dubladores="(ator, estudio, papel) => modais?.abrir('vendo', ator, { estudio, papel })"
             @editar-dubladores="modais?.abrir('editar', $event)"
             @sugerir="modais?.abrir('sugerir', $event)"
             @episodios="abrirEpisodiosPessoa"

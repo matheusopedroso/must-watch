@@ -54,3 +54,30 @@ test('a linha da tabela leva o arquivo da foto do personagem para os dubladores 
   const [l] = interpretarWikitexto(wiki).linhas
   assert.deepEqual(l.dubladores.map((d) => [d.nome, d.imagemArquivo]), [['Carol Valença', 'Luffy.png'], ['Ma Zink', 'Luffy criança.png']])
 })
+
+test('dubladores separados pelo papel: o personagem do ator primeiro, os outros papéis em grupos', async () => {
+  const { gruposPorPapel, dubladoresDoCartao } = await import('@/utils/papelDublador')
+  const ator = { personagem: 'Nami (voz)' }
+  const lista = [
+    { nome: 'Tatiane Keplmair' },
+    { nome: 'Luiza Porto', papel: 'Nami' }, // repetir o próprio personagem não vira outro papel
+    { nome: 'Carol Ruis', papel: 'Aphelandra' },
+    { nome: 'Rodrigo Horta', observacao: 'como Gonbe' }, // formato antigo
+    { nome: 'Rita Almeida', papel: 'Gonbe' },
+  ]
+  const g = gruposPorPapel(lista, ator)
+  assert.deepEqual(g.principal.map((d) => d.nome), ['Tatiane Keplmair', 'Luiza Porto'])
+  assert.deepEqual(g.outros.map((o) => [o.papel, o.dubladores.map((d) => d.nome)]), [
+    ['Aphelandra', ['Carol Ruis']],
+    ['Gonbe', ['Rodrigo Horta', 'Rita Almeida']],
+  ])
+  const c = dubladoresDoCartao(lista, ator)
+  assert.equal(c.contados.length, 2)
+  assert.equal(c.outros, 3)
+  // só outros papéis: o cartão conta todos (senão o botão sumiria)
+  const so = dubladoresDoCartao([{ nome: 'X', papel: 'Seto' }], ator)
+  assert.equal(so.contados.length, 1)
+  assert.equal(so.outros, 0)
+  // personagem com barra e acento
+  assert.equal(gruposPorPapel([{ nome: 'Y', papel: 'Sū' }], { personagem: 'Nami / Su' }).outros.length, 0)
+})

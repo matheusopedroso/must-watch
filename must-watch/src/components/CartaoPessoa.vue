@@ -2,8 +2,10 @@
 /*
  * Cartão de uma pessoa do elenco (página do título e página do episódio).
  * Mostra foto, nome, personagem e, quando houver, os botões de dublagem:
- *   - "DUBLADOR" / "DUBLADORES" + quantidade: ver os dubladores (todos). No celular, só o ícone
- *     redondo com a quantidade no canto (as informações ficam juntas e ele já chama atenção)
+ *   - "DUBLADOR" / "DUBLADORES" + quantidade: ver os dubladores. Conta só os do personagem do ator:
+ *     os de outros papéis do mesmo ator (anime: a seiyū da Nami também faz a Aphelandra) ficam na
+ *     dica e no modal, em grupos (utils/papelDublador.js → dubladoresDoCartao). No celular, só o
+ *     ícone redondo com a quantidade no canto (as informações ficam juntas e ele já chama atenção)
  *   - microfone: editar os dubladores (admin) ou sugerir dublador/estúdio (usuário com acesso)
  * O slot "extra" fica ao lado do nome; o slot "acoes", com os botões da direita ("73 episódios",
  * "4 personagens": botão redondo com a quantidade no canto, assets/components/_acao-contagem.scss).
@@ -14,6 +16,8 @@
  */
 import IconeApp from '@/components/IconeApp.vue'
 import FotoPessoa from '@/components/FotoPessoa.vue'
+import { computed } from 'vue'
+import { dubladoresDoCartao } from '@/utils/papelDublador'
 
 const props = defineProps({
   pessoa: { type: Object, required: true },       // { id, nome, personagem, foto, nomeLatino? }
@@ -24,9 +28,13 @@ const props = defineProps({
 })
 const emit = defineEmits(['abrir', 'ver-dubladores', 'editar-dubladores', 'sugerir'])
 
-const tituloVer = () => (props.dubladores.length === 1
-  ? `Dublador: ${props.dubladores[0].nome}`
-  : `Ver os ${props.dubladores.length} dubladores`)
+const contagem = computed(() => dubladoresDoCartao(props.dubladores, props.pessoa))
+const qtd = computed(() => contagem.value.contados.length)
+const tituloVer = () => {
+  const base = qtd.value === 1 ? `Dublador: ${contagem.value.contados[0].nome}` : `Ver os ${qtd.value} dubladores`
+  const outros = contagem.value.outros
+  return outros ? `${base} (+${outros} em ${outros === 1 ? 'outro papel' : 'outros papéis'})` : base
+}
 </script>
 
 <template>
@@ -52,8 +60,8 @@ const tituloVer = () => (props.dubladores.length === 1
       @click.stop="emit('ver-dubladores', pessoa)"
     >
       <svg class="traco" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2" /></svg>
-      <span class="rotulo">{{ dubladores.length === 1 ? 'Dublador' : 'Dubladores' }}</span>
-      <span v-if="dubladores.length > 1" class="acao-qtd" aria-hidden="true">{{ dubladores.length }}</span>
+      <span class="rotulo">{{ qtd === 1 ? 'Dublador' : 'Dubladores' }}</span>
+      <span v-if="qtd > 1" class="acao-qtd" aria-hidden="true">{{ qtd }}</span>
     </button>
     <button
       v-if="!podeEditar && podeSugerir && pessoa.id"

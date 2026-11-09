@@ -7,6 +7,7 @@
  * A página abre pelo método exposto: modais.value.abrir('vendo' | 'editar' | 'sugerir' | 'importar' | 'estudios', ator?)
  *   reimportar uma página já conhecida: modais.value.abrir('importar', null, { pagina: 'Título da página' })
  *   com o filtro de estúdio do Elenco: modais.value.abrir('vendo', ator, { estudio: 'Megassom' }) (só os dele)
+ *   com um outro papel buscado no Elenco: modais.value.abrir('vendo', ator, { papel: 'Gonbe' }) (vem em cima)
  */
 import { computed, defineAsyncComponent, ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -34,6 +35,7 @@ const ui = useUiStore()
 
 const atorVendo = ref(null)     // modal com todos os dubladores
 const estudioVendo = ref('')    // ...ou só os do estúdio escolhido no filtro do Elenco
+const papelVendo = ref('')      // o outro papel buscado no Elenco: vem em cima, destacado
 const atorDublagem = ref(null)  // editando (admin)
 const atorSugerindo = ref(null) // sugestão (usuário)
 const importando = ref(false)
@@ -51,8 +53,8 @@ const dubladoresDe = (p) => dublagens.dubladoresDe(props.midia?.chave, p?.id)
 const versoesDaFicha = computed(() => versoesParaExibir(dublagens.fichaDe(props.midia?.chave)?.versoes || [])
   .map((v) => ({ id: v.id, rotulo: v.rotulo, estudio: v.estudio, ano: v.ano })))
 
-function abrir(tipo, ator = null, { pagina = '', estudio = '' } = {}) {
-  if (tipo === 'vendo') { estudioVendo.value = estudio || ''; atorVendo.value = ator }
+function abrir(tipo, ator = null, { pagina = '', estudio = '', papel = '' } = {}) {
+  if (tipo === 'vendo') { estudioVendo.value = estudio || ''; papelVendo.value = papel || ''; atorVendo.value = ator }
   else if (tipo === 'editar') atorDublagem.value = ator
   else if (tipo === 'sugerir') atorSugerindo.value = ator
   else if (tipo === 'importar') { paginaImportar.value = pagina; importando.value = true }
@@ -108,6 +110,7 @@ function aoAplicarEstudios({ total, estudio, aviso }) {
     :lista="atorVendo ? doEstudio(dubladoresDe(atorVendo), estudioVendo) : []"
     :fonte="dublagens.fonteDe(midia?.chave)"
     :versoes="versoesDaFicha"
+    :destaque="papelVendo"
     @abrir="abrirDublador"
     @fechar="atorVendo = null"
   />

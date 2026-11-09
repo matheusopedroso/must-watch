@@ -47,3 +47,47 @@ export function imagemDoPapel(url) {
 
 /* o personagem que este dublador fez: o papel dele ou, sem, o do ator original */
 export const personagemDoDublador = (d, personagemDoAtor = '') => papelDe(d) || personagemDoAtor || ''
+
+/*
+ * Os dubladores de um ator separados pelo papel. No anime o mesmo ator original faz vários
+ * personagens (Akemi Okamura: Nami, Aphelandra, Sū…), e todos os dubladores brasileiros caíam juntos
+ * no ator. O cartão conta só os do personagem dele (components/CartaoPessoa.vue) e o modal mostra
+ * os outros papéis em grupos (components/ModalDubladores.vue).
+ *   ator  { personagem, personagemOriginal } (o personagem do crédito; "Nami (voz)" conta como "Nami")
+ * → { principal: [dubladores], outros: [{ papel, dubladores }] } — os outros na ordem em que aparecem
+ */
+const semVoz = (texto) => String(texto || '')
+  .replace(/\s*\((?:voz|voice|vozes|voices|uncredited|não creditad[oa])\)\s*/gi, ' ')
+  .normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim()
+
+/* o papel é o próprio personagem do ator (a importação às vezes repete o nome)? */
+function ehOPersonagemDoAtor(papel, ator) {
+  const p = semVoz(papel)
+  if (!p) return true
+  return [ator?.personagem, ator?.personagemOriginal]
+    .flatMap((n) => String(n || '').split(/\s*\/\s*/)) // "Nami / Nami (criança)"
+    .some((n) => semVoz(n) === p)
+}
+
+export function gruposPorPapel(lista = [], ator = null) {
+  const principal = []
+  const outros = new Map()
+  for (const d of lista || []) {
+    const papel = papelDe(d)
+    if (ehOPersonagemDoAtor(papel, ator)) { principal.push(d); continue }
+    const chave = semVoz(papel)
+    if (!outros.has(chave)) outros.set(chave, { papel, dubladores: [] })
+    outros.get(chave).dubladores.push(d)
+  }
+  return { principal, outros: [...outros.values()] }
+}
+
+/*
+ * O que o botão "Dubladores N" do cartão conta: os do personagem do ator; sem nenhum (o ator só
+ * aparece por outros papéis), todos. → { contados, outros: quantos ficaram de fora }
+ */
+export function dubladoresDoCartao(lista = [], ator = null) {
+  const { principal } = gruposPorPapel(lista, ator)
+  const contados = principal.length ? principal : (lista || [])
+  return { contados, outros: (lista || []).length - contados.length }
+}

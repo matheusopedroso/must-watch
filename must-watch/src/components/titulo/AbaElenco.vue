@@ -23,6 +23,7 @@ import ModalAcoes from '@/components/ModalAcoes.vue'
 import { ehDaWiki } from '@/utils/fontes'
 import { elencoPorDublador } from '@/utils/elencoPorDublador'
 import { doEstudio, ehDoEstudio, estudiosDoElenco } from '@/utils/estudiosDoElenco'
+import { papelDe } from '@/utils/papelDublador'
 
 // só baixa quando alguém abre a aba "Vozes adicionais"
 const VozesAdicionais = defineAsyncComponent(() => import('@/components/titulo/VozesAdicionais.vue'))
@@ -128,8 +129,24 @@ const coberturaElenco = computed(() => {
 const buscaElenco = ref('')
 const termoElenco = computed(() => normalizarBusca(buscaElenco.value))
 const buscandoElenco = computed(() => termoElenco.value.length >= 2)
+const achou = (t) => normalizarBusca(t).includes(termoElenco.value)
+/*
+ * O outro papel do ator que bate com a busca ("Gonbe" → Akemi Okamura, que faz a Nami e também o
+ * Gonbe): o cartão mostra "· também Gonbe" e o modal abre com esse papel em cima. '' = nenhum.
+ */
+const papelBuscado = (p) => {
+  if (!buscandoElenco.value) return ''
+  return dubladoresVistos(p).map(papelDe).find((papel) => papel && achou(papel)) || ''
+}
 const resultadosElenco = computed(() => (!buscandoElenco.value ? [] : [...elencoPrincipal.value, ...elencoSecundario.value]
-  .filter((p) => [p.nome, nomeLatinoDe(p), p.personagem, p.personagemOriginal, ...dubladoresVistos(p).map((d) => d.nome)].some((t) => normalizarBusca(t).includes(termoElenco.value)))))
+  .filter((p) => [p.nome, nomeLatinoDe(p), p.personagem, p.personagemOriginal, ...dubladoresVistos(p).flatMap((d) => [d.nome, papelDe(d)])].some(achou))))
+// o cartão da busca: com o outro papel encontrado junto do personagem
+const cartaoDe = (p) => {
+  const pessoa = comFotoLocal(p)
+  const papel = papelBuscado(p)
+  if (!papel || achou(p.personagem)) return pessoa
+  return { ...pessoa, personagem: [p.personagem, `também ${papel}`].filter(Boolean).join(' · ') }
+}
 const vozesEncontradas = computed(() => (!buscandoElenco.value ? 0
   : dublagens.vozesDe(props.midia.chave).filter((v) => ehDoEstudio(v, estudio.value) && normalizarBusca(v.nome).includes(termoElenco.value)).length))
 
@@ -228,12 +245,12 @@ watchDebounced(elencoAtual, (lista) => {
         <CartaoPessoa
           v-for="p in elencoAtual"
           :key="`${abaElenco}-${p.id || p.nome + p.personagem}`"
-          :pessoa="comFotoLocal(p)"
+          :pessoa="cartaoDe(p)"
           :dubladores="dubladoresVistos(p)"
           :pode-editar="podeEditar"
           :pode-sugerir="podeSugerir"
           @abrir="emit('abrir-ator', $event)"
-          @ver-dubladores="emit('ver-dubladores', $event, estudio)"
+          @ver-dubladores="emit('ver-dubladores', comFotoLocal(p), estudio, papelBuscado(p))"
           @editar-dubladores="emit('editar-dubladores', $event)"
           @sugerir="emit('sugerir', $event)"
         >
