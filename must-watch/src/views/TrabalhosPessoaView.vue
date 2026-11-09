@@ -25,6 +25,8 @@ import ErroCarregar from '@/components/ErroCarregar.vue'
 import CreditoDublagem from '@/components/CreditoDublagem.vue'
 import AbaVozes from '@/components/pessoa/AbaVozes.vue'
 import AbaTitulosDublados from '@/components/pessoa/AbaTitulosDublados.vue'
+import AbaPersonagens from '@/components/pessoa/AbaPersonagens.vue'
+import { personagensDoDublador } from '@/utils/personagensDaObra'
 import AbaCreditos from '@/components/pessoa/AbaCreditos.vue'
 import ModaisTrabalhos from '@/components/pessoa/ModaisTrabalhos.vue'
 
@@ -38,6 +40,7 @@ const router = useRouter()
 const modais = ref(null)
 const { id, pessoa, erro, tentarDeNovo, dublagens, dubladoresDoAtor, vozesAdicionais } = usePessoa(props.papel, { aoTrocar: () => modais.value?.fechar() })
 const { vozes, atoresDublados, titulos } = useDublagemDaPessoa(dubladoresDoAtor, dublagens, vozesAdicionais)
+const personagens = computed(() => personagensDoDublador(titulos.value))
 const creditosFicha = useCreditosFicha(() => pessoa.value?.nome)
 const rotulosCreditos = rotulosDeCreditos(ehDiretor)
 const ROTULO_FICHA = { dirDublagem: 'Direção de dublagem', traducao: 'Tradução' }
@@ -49,6 +52,7 @@ const categorias = computed(() => abasDaPessoa({
   creditos: creditos.value,
   dublados: atoresDublados.value.length,
   titulos: titulos.value.length,
+  personagens: personagens.value.length,
   vozes: vozes.value.length,
   dirDublagem: creditosFicha.direcao.value.length,
   traducao: creditosFicha.traducao.value.length,
@@ -119,6 +123,12 @@ watchEffect(() => {
           infinita
           @abrir="modais?.abrirTitulo($event)"
         />
+        <AbaPersonagens
+          v-else-if="atual === 'personagens'"
+          :key="`personagens-${id}`"
+          :personagens="personagens"
+          infinita
+        />
         <AbaCreditos
           v-else-if="rotulosCreditos[atual]"
           :key="`creditos-${id}-${atual}`"
@@ -139,7 +149,7 @@ watchEffect(() => {
           infinita
         />
 
-        <CreditoDublagem v-if="['dubladores', 'dublados', 'titulos'].includes(atual)" />
+        <CreditoDublagem v-if="['dubladores', 'dublados', 'titulos', 'personagens'].includes(atual)" />
       </div>
 
       <div v-else class="conteudo d-grid gap-sx" aria-busy="true">

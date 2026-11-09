@@ -22,6 +22,7 @@ import { lembrarNomeLatino } from '@/services/nomesLatinos'
 import { nomeForaDoLatim } from '@/utils/nomeLatino'
 import { useAdminPessoa } from '@/composables/useAdminPessoa'
 import { useDublagemDaPessoa } from '@/composables/useDublagemDaPessoa'
+import { personagensDoDublador } from '@/utils/personagensDaObra'
 import { useCompartilhar } from '@/composables/useCompartilhar'
 import { useCartaoDublador } from '@/composables/useCartaoDublador'
 import { useCreditosFicha } from '@/composables/useCreditosFicha'
@@ -146,6 +147,8 @@ function escolherMais(id) {
 
 // dublagem: grupos por dublador, por ator dublado e por obra (as abas e modais usam)
 const { vozes: vozesDoAtor, atoresDublados, titulos: titulosDublados } = useDublagemDaPessoa(dubladoresDoAtor, dublagens, vozesAdicionais)
+// os personagens que ele dublou: a faixa "Personagens" e a aba no "Ver tudo" (sem leitura: vêm dos títulos)
+const personagensDublados = computed(() => personagensDoDublador(titulosDublados.value))
 
 /* a imagem para postar (só de quem dubla): o modal e o desenho só baixam no primeiro clique */
 const ModalCartaoCompartilhar = defineAsyncComponent(() => import('@/components/ModalCartaoCompartilhar.vue'))
@@ -188,6 +191,7 @@ const abasPessoa = computed(() => abasDaPessoa({
   creditos: creditosPessoa.value,
   dublados: atoresDublados.value.length,
   titulos: titulosDublados.value.length,
+  personagens: personagensDublados.value.length,
   vozes: vozesDoAtor.value.length,
   dirDublagem: creditosFicha.direcao.value.length,
   traducao: creditosFicha.traducao.value.length,

@@ -16,6 +16,8 @@ import { RouterLink } from 'vue-router'
 import { rotaEstudio } from '@/utils/rotasPessoa'
 import { slugEstudio } from '@/utils/nomeEstudio'
 import { conhecidoPor, dublagensRecentes, estudiosFrequentes, fichaDaPessoa, personagensDoTitulo } from '@/utils/detalhesPessoa'
+import { personagensDoDublador, rotaPersonagem } from '@/utils/personagensDaObra'
+import { useRouter } from 'vue-router'
 import { redesDoPerfil } from '@/utils/perfilDublagem'
 import { plural } from '@/utils/midia'
 import CabecalhoSecao from '@/components/CabecalhoSecao.vue'
@@ -87,7 +89,19 @@ const conhecidasCompleto = computed(() => conhecidoPor(props.pessoa.creditos, { 
 const infoFicha = (o) => [o.estudio, o.ano].filter(Boolean).join(' · ')
 /* as categorias que não têm faixa própria (Produção, Roteiro, Direção para ator…) */
 const COM_FAIXA = new Set(['titulos', 'dublados', 'dubladores', 'dirDublagem', 'traducao'])
-const outrasCategorias = computed(() => props.categorias.filter((c) => !COM_FAIXA.has(c.id) && c.id !== principal.value))
+// "Personagens" só tem faixa quando ela aparece (abaixo); sem ela, fica nos chips de "Outros trabalhos"
+const outrasCategorias = computed(() => props.categorias.filter((c) => !COM_FAIXA.has(c.id) && c.id !== principal.value
+  && !(c.id === 'personagens' && mostrarPersonagens.value)))
+
+/*
+ * Personagens: os que ele dublou, com o rosto (a foto da ficha da wiki; sem ela, a do ator original).
+ * A faixa só aparece com 3 ou mais fotos de personagem: sem elas, seriam rostos de atores, o mesmo
+ * de "Quem mais dublou". A lista completa fica no "Ver tudo" (aba Personagens). Sem leitura.
+ */
+const router = useRouter()
+const personagens = computed(() => personagensDoDublador(props.titulos))
+const mostrarPersonagens = computed(() => personagens.value.filter((p) => p.imagem).length >= 3)
+const abrirPersonagem = (p) => { const r = rotaPersonagem(p.obra, p.nome); if (r) router.push(r) }
 // linha de baixo do cartão: o personagem, como na faixa "Com a voz de…" da Início
 const infoConhecida = (o) => o.personagem || o.ano || ''
 const infoRecente = (t) => (t.atores?.[0]?.personagem ? `Voz de ${t.atores[0].personagem}` : (t.vozesAdicionais && !t.atores?.length ? 'Vozes adicionais' : t.ano || ''))
@@ -157,6 +171,28 @@ const vazia = computed(() => !props.fichaCarregando && !props.carregandoDublagem
       :total="totalDe('titulos')"
       @ver-tudo="emit('ver-tudo', 'titulos')"
     />
+
+    <!-- os personagens que ele dublou, com o rosto; tocar abre a página do personagem -->
+    <section v-if="mostrarPersonagens" class="bloco-pessoa" aria-labelledby="pessoa-personagens-titulo">
+      <CabecalhoSecao id="pessoa-personagens" titulo="Personagens" :setas="false">
+        <template #icone><span class="cabecalho-secao-icone" aria-hidden="true"><IconeApp nome="pessoa" /></span></template>
+        <template #acao>
+          <button class="cabecalho-secao-link" type="button" @click="emit('ver-tudo', 'personagens')">Ver tudo ({{ personagens.length }})</button>
+        </template>
+      </CabecalhoSecao>
+      <TrilhoComSetas largura="168px" largura-movel="124px" espaco="16px" espaco-movel="8px" rotulo="Personagens">
+        <RetratoVoz
+          v-for="p in personagens.slice(0, LIMITE_VOZES)"
+          :key="p.chave"
+          :title="`${p.nome} em ${p.obra.titulo}`"
+          :nome="p.nome"
+          :foto="p.imagem || p.atorFoto || ''"
+          :selo="''"
+          :resumo="p.obra.titulo"
+          @click="abrirPersonagem(p)"
+        />
+      </TrilhoComSetas>
+    </section>
 
     <section v-for="bloco in blocosVozes.filter((b) => b.id === 'dublados')" :key="bloco.id" class="bloco-pessoa" :aria-labelledby="`pessoa-${bloco.id}-titulo`">
       <CabecalhoSecao :id="`pessoa-${bloco.id}`" :titulo="bloco.titulo" :setas="false">

@@ -79,3 +79,33 @@ export function outrosDosAtores(personagens = [], atual) {
   const ids = new Set(atual.atores.map((a) => String(a.id)))
   return personagens.filter((p) => p.slug !== atual.slug && p.atores.some((a) => ids.has(String(a.id))))
 }
+
+/*
+ * Os personagens que um dublador fez (a seção "Personagens" da página dele e a aba no "Ver tudo"):
+ * de `titulos` (composables/useDublagemDaPessoa.js — por obra, com os atores, o personagem de cada um
+ * e a foto do personagem). Um por personagem × obra; os com foto primeiro, depois na ordem das obras.
+ * → [{ chave, slug, nome, imagem, atorFoto, atorNome, obra: { chave, tipo, id, titulo, ano, poster } }]
+ */
+export function personagensDoDublador(titulos = []) {
+  const vistos = new Set()
+  const lista = []
+  for (const t of titulos || []) {
+    for (const a of t?.atores || []) {
+      const nome = limparPersonagem(a?.personagem)
+      const slug = slugPersonagem(nome)
+      if (!slug || NAO_PERSONAGEM.test(nome)) continue
+      const chave = `${t.chave}|${slug}`
+      if (vistos.has(chave)) continue
+      vistos.add(chave)
+      lista.push({
+        chave, slug, nome,
+        imagem: a.personagemImagem || null,
+        atorFoto: a.foto || null,
+        atorNome: a.nome || '',
+        obra: { chave: t.chave, tipo: t.tipo, id: t.id, titulo: t.titulo, ano: t.ano, poster: t.poster || null },
+      })
+    }
+  }
+  // estável: os com foto primeiro, o resto como veio
+  return [...lista.filter((p) => p.imagem), ...lista.filter((p) => !p.imagem)]
+}

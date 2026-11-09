@@ -52,3 +52,18 @@ test('nome, slug e rota', () => {
   assert.equal(rotaPersonagem({ chave: 'pessoa:1' }, 'Nami'), null)
   assert.equal(rotaPersonagem({ chave: 'serie:1' }, '(voz)'), null)
 })
+
+test('os personagens de um dublador: um por personagem × obra, os com foto primeiro, sem "ele mesmo"', async () => {
+  const { personagensDoDublador } = await import('@/utils/personagensDaObra')
+  const titulos = [
+    { chave: 'serie:1', tipo: 'serie', id: 1, titulo: 'Maid', atores: [{ id: 5, nome: 'Ator', personagem: 'Basil Desmond', foto: '/a.jpg' }] },
+    { chave: 'serie:37854', tipo: 'serie', id: 37854, titulo: 'One Piece', atores: [
+      { id: 6, nome: 'Akemi Okamura', personagem: 'Gonbe', personagemImagem: 'g.webp' },
+      { id: 7, nome: 'Outro', personagem: 'Gonbe (voz)', personagemImagem: 'g.webp' }, // o mesmo personagem
+      { id: 8, nome: 'X', personagem: 'Si mesmo' },
+    ] },
+  ]
+  const r = personagensDoDublador(titulos)
+  assert.deepEqual(r.map((p) => [p.nome, p.obra.titulo, Boolean(p.imagem)]), [['Gonbe', 'One Piece', true], ['Basil Desmond', 'Maid', false]])
+  assert.equal(r[1].atorFoto, '/a.jpg')
+})

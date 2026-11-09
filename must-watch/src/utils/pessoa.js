@@ -148,13 +148,15 @@ export function rotulosDeCreditos(ehDiretor) {
  * (ou no fim, sem Atuação).
  *   { rotulos, creditos, dublados, titulos, vozes, dirDublagem, traducao }   (os cinco últimos: quantos de cada)
  */
-export function abasDaPessoa({ rotulos, creditos = {}, dublados = 0, titulos = 0, vozes = 0, dirDublagem = 0, traducao = 0 }) {
+export function abasDaPessoa({ rotulos, creditos = {}, dublados = 0, titulos = 0, personagens = 0, vozes = 0, dirDublagem = 0, traducao = 0 }) {
   const abas = Object.entries(rotulos)
     .map(([id, rotulo]) => ({ id, rotulo, total: creditos[id]?.length || 0 }))
     .filter((aba) => aba.total)
   const abasDublagem = [
     dublados && { id: 'dublados', rotulo: 'Atores dublados', total: dublados },
     titulos && { id: 'titulos', rotulo: 'Títulos dublados', total: titulos },
+    // os personagens que ele dublou (utils/personagensDaObra.js → personagensDoDublador)
+    personagens && { id: 'personagens', rotulo: 'Personagens', total: personagens },
     vozes && { id: 'dubladores', rotulo: 'Dubladores', total: vozes },
     dirDublagem && { id: 'dirDublagem', rotulo: 'Direção de dublagem', total: dirDublagem },
     traducao && { id: 'traducao', rotulo: 'Tradução', total: traducao },
