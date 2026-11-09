@@ -143,7 +143,19 @@ test('resumosCompletos + lerResumoEstudio montam a página do estúdio', () => {
   assert.deepEqual(pagina.obras.map((o) => [o.chave, o.totalDubladores]), [['serie:5', 1], ['filme:603', 2]])
   assert.deepEqual(pagina.dubladores.map((d) => d.id || d.local), [1, 'mw-ana'])
   assert.deepEqual(pagina.dubladores[0].obras.sort(), ['filme:603', 'serie:5'])
-  assert.deepEqual(pagina.dubladores[1].papeis['filme:603'], [{ atorNome: 'Carrie-Anne Moss', personagem: 'Trinity' }])
+  assert.deepEqual(pagina.dubladores[1].papeis['filme:603'], [{ atorNome: 'Carrie-Anne Moss', personagem: 'Trinity', imagem: null }])
+})
+
+test('a foto do personagem vai do índice ao resumo do estúdio (só quando há)', () => {
+  const v = vinculoDe('123', dublador({}), 'filme:603|6384', entrada({ personagemImagem: 'https://x/neo.webp' }))
+  assert.equal(v.personagemImagem, 'https://x/neo.webp')
+  assert.equal(vinculoDe('123', dublador({}), 'filme:603|6384', entrada()).personagemImagem, null)
+  const parte = (pares) => ({ versao: 2, obras: { 'filme:603': { tipo: 'filme', id: 603, titulo: 'Matrix' } }, dubladores: { 123: { nome: 'Guilherme Briggs' } }, pares })
+  const pagina = lerResumoEstudio(parte({
+    a: { o: 'filme:603', d: '123', p: 'Neo', a: 'Keanu Reeves' },
+    b: { o: 'filme:603', d: '123', p: 'Neo', a: 'Keanu Reeves', i: 'https://x/neo.webp' },
+  }))
+  assert.deepEqual(pagina.dubladores[0].papeis['filme:603'], [{ atorNome: 'Keanu Reeves', personagem: 'Neo', imagem: 'https://x/neo.webp' }])
 })
 
 test('dividirResumo: partes pequenas dão o mesmo resultado que uma só', () => {

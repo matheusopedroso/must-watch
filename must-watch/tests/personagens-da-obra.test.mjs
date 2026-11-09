@@ -1,7 +1,7 @@
 /* Os personagens de uma obra (utils/personagensDaObra.js): a base da página do personagem */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { limparPersonagem, outrosDosAtores, personagensDaObra, rotaPersonagem, slugPersonagem } from '@/utils/personagensDaObra'
+import { limparPersonagem, outrosDosAtores, personagensDaObra, personagensDoEstudio, rotaPersonagem, slugPersonagem } from '@/utils/personagensDaObra'
 
 const dub = {
   1: [{ id: 10, nome: 'Tatiane Keplmair', imagem: 'nami.webp' }, { id: 11, nome: 'Luiza Porto' }, { id: 12, nome: 'Rodrigo Horta', papel: 'Gonbe', imagem: 'gonbe.webp' }],
@@ -105,4 +105,25 @@ test('nomes diferentes do mesmo personagem (mesmo ator, 2+ palavras em comum) vi
   assert.equal(r.length, 2)
   assert.equal(r[0].obras.length, 2)
   assert.equal(r[1].nome, 'Usagi Tsukino')
+})
+
+test('personagensDoEstudio: um card por personagem, os com foto e em mais obras primeiro', () => {
+  const obras = [
+    { chave: 'serie:1', tipo: 'serie', id: 1, titulo: 'Dragon Ball Z', poster: '/dbz.jpg' },
+    { chave: 'serie:2', tipo: 'serie', id: 2, titulo: 'Dragon Ball Super' },
+    { chave: 'filme:3', tipo: 'filme', id: 3, titulo: 'Outro' },
+  ]
+  const dubladores = [
+    { nome: 'Wendel Bezerra', papeis: {
+      'serie:1': [{ atorNome: 'Masako Nozawa', personagem: 'Son Goku', imagem: 'goku.webp' }],
+      'serie:2': [{ atorNome: 'Masako Nozawa', personagem: 'Son Goku (voz)', imagem: null }],
+    } },
+    { nome: 'Alfredo Rollo', papeis: { 'serie:1': [{ atorNome: 'Ryō Horikawa', personagem: 'Vegeta', imagem: 'vegeta.webp' }] } },
+    { nome: 'Fulano', papeis: { 'filme:3': [{ atorNome: 'X', personagem: 'Sem Foto', imagem: null }], 'filme:99': [{ personagem: 'Fora' }] } },
+  ]
+  const lista = personagensDoEstudio(obras, dubladores)
+  assert.deepEqual(lista.map((p) => p.nome), ['Son Goku', 'Vegeta', 'Sem Foto'])
+  assert.equal(lista[0].obras.length, 2)
+  assert.equal(lista[0].imagem, 'goku.webp')
+  assert.deepEqual(personagensDoEstudio([], []), [])
 })

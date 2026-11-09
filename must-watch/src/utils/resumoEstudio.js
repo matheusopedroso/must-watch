@@ -3,10 +3,10 @@
  * Recebe as partes (ou uma só) e junta; cada parte tem:
  *   { obras: { [chave]: { tipo, id, titulo, poster, ano } },
  *     dubladores: { [id]: { nome, foto } },
- *     pares: { [idVinculo]: { o: chave, d: dubladorId, p: personagem, a: atorNome } } }
+ *     pares: { [idVinculo]: { o: chave, d: dubladorId, p: personagem, a: atorNome, i?: foto do personagem } } }
  * e monta o formato da página:
  *   { nome, obras: [{ chave, tipo, id, titulo, poster, ano, totalDubladores }],
- *     dubladores: [{ id | local, nome, foto, obras: [chave], papeis: { chave: [{ atorNome, personagem }] } }] }
+ *     dubladores: [{ id | local, nome, foto, obras: [chave], papeis: { chave: [{ atorNome, personagem, imagem }] } }] }
  * Só conta o que tem par (obra/dublador sem vínculo sobra no documento até a compactação).
  * Devolve null se nenhuma parte for da versão 2.
  */
@@ -49,9 +49,9 @@ export function lerResumoEstudio(partes) {
     d.obras.add(chave)
     if (par.p || par.a) {
       const lista = d.papeis[chave] || (d.papeis[chave] = [])
-      if (!lista.some((x) => x.personagem === (par.p || null) && x.atorNome === (par.a || null))) {
-        lista.push({ atorNome: par.a || null, personagem: par.p || null })
-      }
+      const ja = lista.find((x) => x.personagem === (par.p || null) && x.atorNome === (par.a || null))
+      if (!ja) lista.push({ atorNome: par.a || null, personagem: par.p || null, imagem: par.i || null })
+      else if (!ja.imagem && par.i) ja.imagem = par.i
     }
   }
 

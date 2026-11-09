@@ -4,7 +4,7 @@
  *   /estudio/:id            o topo (dados e ficha) e as faixas "Títulos dublados" e "Dubladores",
  *                           cada uma com "Ver tudo";
  *   /estudio/:id/:aba       o "Ver tudo" (rota estudio-tudo): o topo das telas (TopoPagina) com as
- *                           abas à direita e a grade completa — títulos por década, ou dubladores.
+ *                           abas à direita e a grade completa — títulos por década, dubladores ou personagens.
  * Quem carrega é useEstudio (o mesmo nas duas); admin, useAdminEstudio; o modal de dubladores de um
  * título, useDubladoresDaObra; as fotos, useFotosDubladores; as regras, utils/estudio.js.
  */
@@ -38,6 +38,8 @@ import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
 import CabecalhoPainel from '@/components/CabecalhoPainel.vue'
 import RetratoVoz from '@/components/pessoa/RetratoVoz.vue'
+import AbaPersonagens from '@/components/pessoa/AbaPersonagens.vue'
+import { fotoDoCard, personagensDoEstudio, rotaPersonagem } from '@/utils/personagensDaObra'
 import FaixaObrasPessoa from '@/components/pessoa/FaixaObrasPessoa.vue'
 import CabecalhoSecao from '@/components/CabecalhoSecao.vue'
 import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
@@ -100,9 +102,10 @@ const abaEstudio = computed({
   get: () => (ABAS_ESTUDIO.includes(String(route.params.aba)) ? String(route.params.aba) : 'titulos'),
   set: (aba) => router.replace({ name: 'estudio-tudo', params: { id: id.value, aba } }),
 })
-const abasEstudio = computed(() => abasDoEstudio(obras.value.length, dubladores.value.length))
+const abasEstudio = computed(() => abasDoEstudio(obras.value.length, dubladores.value.length, mostrarPersonagens.value ? personagens.value.length : 0))
 const abaAtual = computed(() => abasEstudio.value.find((a) => a.id === abaEstudio.value) || null)
-const rotuloAba = computed(() => (abaEstudio.value === 'dubladores' ? 'Dubladores' : 'Títulos dublados'))
+const ROTULOS_ABA = { titulos: 'Títulos dublados', dubladores: 'Dubladores', personagens: 'Personagens' }
+const rotuloAba = computed(() => ROTULOS_ABA[abaEstudio.value] || ROTULOS_ABA.titulos)
 const verTudoDe = (aba) => router.push({ name: 'estudio-tudo', params: { id: id.value, aba } })
 const paginaDoEstudio = computed(() => ({ name: 'estudio', params: { id: id.value } }))
 
@@ -111,6 +114,13 @@ const LIMITE_FAIXA = 20
 const titulosDaFaixa = computed(() => porAnoDecrescente(obras.value))
 const infoDoTitulo = (o) => (o.totalDubladores ? plural(o.totalDubladores, 'dublador', 'dubladores') : o.ano || '')
 const dubladoresDaFaixa = computed(() => dubladores.value.slice(0, LIMITE_FAIXA))
+
+// os personagens dublados no estúdio (do mesmo resumo, sem leitura extra): a faixa só com 3+ com
+// rosto (o resumo só traz as fotos depois de reconstruído com elas: functions/vinculos.js → parDe)
+const personagens = computed(() => personagensDoEstudio(obras.value, dubladores.value))
+const mostrarPersonagens = computed(() => personagens.value.filter((p) => p.imagem).length >= 3)
+const personagensDaFaixa = computed(() => personagens.value.slice(0, LIMITE_FAIXA))
+const abrirPersonagem = (p) => { const r = rotaPersonagem(p.obra, p.nomeNaObra); if (r) router.push(r) }
 
 /* ── títulos: linha do tempo, mais recentes primeiro, por década ────────────── */
 
@@ -297,6 +307,28 @@ function compartilhar() {
         />
         <p v-else class="vazio">Nenhum título cadastrado para este estúdio ainda.</p>
 
+        <!-- os personagens mais marcantes dublados aqui, com o rosto; tocar abre a página do personagem -->
+        <section v-if="mostrarPersonagens" class="bloco-pessoa" aria-labelledby="estudio-personagens-titulo">
+          <CabecalhoSecao id="estudio-personagens" titulo="Personagens" :setas="false">
+            <template #icone><span class="cabecalho-secao-icone" aria-hidden="true"><IconeApp nome="pessoa" /></span></template>
+            <template #acao>
+              <button class="cabecalho-secao-link" type="button" @click="verTudoDe('personagens')">Ver tudo ({{ numero(personagens.length) }})</button>
+            </template>
+          </CabecalhoSecao>
+          <TrilhoComSetas como-faixa rotulo="Personagens dublados no estúdio">
+            <RetratoVoz
+              v-for="p in personagensDaFaixa"
+              :key="p.chave"
+              :title="`${p.nome} em ${p.obras.map((o) => o.titulo).join(', ')}`"
+              :nome="p.nome"
+              :foto="fotoDoCard(p)"
+              :selo="''"
+              :resumo="p.obras.length > 1 ? `${p.obra.titulo} +${p.obras.length - 1}` : p.obra.titulo"
+              @click="abrirPersonagem(p)"
+            />
+          </TrilhoComSetas>
+        </section>
+
         <section v-if="dubladoresDaFaixa.length" class="bloco-pessoa" aria-labelledby="estudio-dubladores-titulo">
           <CabecalhoSecao id="estudio-dubladores" titulo="Dubladores" :setas="false">
             <template #icone><span class="cabecalho-secao-icone" aria-hidden="true"><IconeApp nome="microfone" /></span></template>
@@ -407,6 +439,9 @@ function compartilhar() {
 
           <BotaoCarregarMais v-if="listaDubladores.restantes.value > 0" :restantes="listaDubladores.restantes.value" :automatico="true" @carregar="listaDubladores.carregarMais()" />
         </section>
+
+        <!-- Personagens dublados no estúdio (a mesma aba da pessoa) -->
+        <AbaPersonagens v-if="abaEstudio === 'personagens'" :personagens="personagens" infinita />
 
         <CreditoDublagem :url="estudo.fonte?.url || ''" />
       </div>

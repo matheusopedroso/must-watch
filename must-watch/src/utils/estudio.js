@@ -20,12 +20,13 @@ export function linkDoSite(site) {
 
 /* ─── abas ─────────────────────────────────────────────────────────────────── */
 
-export const ABAS_ESTUDIO = ['titulos', 'dubladores']
+export const ABAS_ESTUDIO = ['titulos', 'dubladores', 'personagens']
 
-/* Títulos sempre aparece (mesmo vazia, com o aviso); Dubladores só quando tem alguém */
-export const abasDoEstudio = (titulos = 0, dubladores = 0) => [
+/* Títulos sempre aparece (mesmo vazia, com o aviso); Dubladores e Personagens só quando tem algum */
+export const abasDoEstudio = (titulos = 0, dubladores = 0, personagens = 0) => [
   { id: 'titulos', rotulo: 'Títulos', total: titulos },
   dubladores && { id: 'dubladores', rotulo: 'Dubladores', total: dubladores },
+  personagens && { id: 'personagens', rotulo: 'Personagens', total: personagens },
 ].filter(Boolean)
 
 /* ─── títulos: linha do tempo por década ───────────────────────────────────── */

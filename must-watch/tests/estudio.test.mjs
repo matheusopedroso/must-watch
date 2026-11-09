@@ -24,6 +24,7 @@ test('abasDoEstudio: Títulos sempre, Dubladores só com alguém', () => {
     { id: 'titulos', rotulo: 'Títulos', total: 3 },
     { id: 'dubladores', rotulo: 'Dubladores', total: 2 },
   ])
+  assert.deepEqual(abasDoEstudio(3, 2, 5).map((a) => a.id), ['titulos', 'dubladores', 'personagens'])
 })
 
 test('década: cálculo, rótulo e ordem por ano', () => {

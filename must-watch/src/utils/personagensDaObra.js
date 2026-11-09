@@ -159,3 +159,28 @@ function juntarParecidos(lista) {
  * embaixo), e a marca "(voz)" do TMDB não vem em todo anime para separar animação de live-action.
  */
 export const fotoDoCard = (p) => p?.imagem || p?.obra?.poster || ''
+
+/*
+ * Os personagens dublados num estúdio (a faixa "Personagens" da página do estúdio e a aba do "Ver
+ * tudo"), do resumo que a página já leu (utils/resumoEstudio.js: os papéis de cada dublador em cada
+ * obra). As mesmas regras de personagensDoDublador (um card por personagem, nomes diferentes do mesmo
+ * personagem juntos); o "ator" é o nome do ator original (o resumo não guarda o id). Os mais
+ * marcantes primeiro: com foto, e entre eles os que voltam em mais obras (o Goku de toda a franquia).
+ *   obras: [{ chave, tipo, id, titulo, poster, ano }] · dubladores: [{ nome, papeis: { chave: [...] } }]
+ */
+export function personagensDoEstudio(obras = [], dubladores = []) {
+  const porObra = new Map(obras.map((o) => [o.chave, { ...o, atores: [] }]))
+  for (const d of dubladores || []) {
+    for (const [chave, papeis] of Object.entries(d?.papeis || {})) {
+      const obra = porObra.get(chave)
+      if (!obra) continue
+      for (const p of papeis || []) {
+        if (!p?.personagem) continue
+        obra.atores.push({ id: p.atorNome || `${chave}|${p.personagem}`, nome: p.atorNome || '', personagem: p.personagem, personagemImagem: p.imagem || null })
+      }
+    }
+  }
+  const lista = personagensDoDublador([...porObra.values()].filter((o) => o.atores.length))
+  const peso = (p) => (p.imagem ? 1000 : 0) + p.obras.length
+  return lista.map((p, i) => ({ p, i })).sort((a, b) => peso(b.p) - peso(a.p) || a.i - b.i).map(({ p }) => p)
+}

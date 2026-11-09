@@ -3,7 +3,7 @@
  *
  *   vinculos/{obra|ator|dublador} → {
  *     obraChave, tipo, obraId, titulo, poster, ano,
- *     atorId, atorNome, atorFoto, personagem, observacao,
+ *     atorId, atorNome, atorFoto, personagem, personagemImagem, observacao,
  *     dubladorId, dubladorNome, dubladorFoto,
  *     estudio, estudios: [slug], estudiosNomes: [nome],
  *     temporadas, origem, atualizadoEm
@@ -71,6 +71,7 @@ function vinculoDe(dubladorId, dublador, chaveIndice, entrada) {
     atorNome: entrada.atorNome || null,
     atorFoto: entrada.atorFoto || null,
     personagem: entrada.personagem || null,
+    personagemImagem: entrada.personagemImagem || null, // o rosto do personagem (a faixa "Personagens" do estúdio)
     observacao: entrada.observacao || null,
     dubladorId: String(dubladorId),
     dubladorNome: String(dublador?.nome || '').slice(0, 120) || null,
@@ -141,7 +142,7 @@ function mudancasDeVinculos(dubladorId, antes, depois, lista = alteracoes(dublad
  *   estudiosObras/{slug}/partes/{0..N-1} → { versao: 2, nome, atualizadoEm,
  *     obras:      { [obraChave]: { tipo, id, titulo, poster, ano } },
  *     dubladores: { [dubladorId]: { nome, foto } },
- *     pares:      { [idVinculo]: { o: obraChave, d: dubladorId, p: personagem, a: atorNome } } }
+ *     pares:      { [idVinculo]: { o: obraChave, d: dubladorId, p: personagem, a: atorNome, i?: foto do personagem } } }
  * Cada obra cai sempre na mesma parte (hash da chave % N). O app lê a subcoleção
  * inteira (N leituras; a maioria dos estúdios tem N = 1) e junta as partes.
  * A função grava só o que mudou ("set com merge", sem ler as partes); a reconstrução
@@ -173,12 +174,15 @@ function hashTexto(texto) {
 const parteDe = (obraChave, partes) => (partes > 1 ? hashTexto(String(obraChave)) % partes : 0)
 
 function parDe(v) {
-  return {
+  const par = {
     o: v.obraChave,
     d: v.dubladorId,
     p: v.personagem ? String(v.personagem).slice(0, 120) : null,
     a: v.atorNome ? String(v.atorNome).slice(0, 120) : null,
   }
+  // a foto do personagem só quando há (a parte cresce um par por vínculo: nada de campo vazio)
+  if (v.personagemImagem) par.i = String(v.personagemImagem).slice(0, 300)
+  return par
 }
 
 // estúdios tocados por uma lista de alterações
