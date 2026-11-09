@@ -1,7 +1,7 @@
 /* Os personagens de uma obra (utils/personagensDaObra.js): a base da página do personagem */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { cardsDosMarcantes, chaveFotoPersonagem, limparPersonagem, marcantesDoEstudio, outrosDosAtores, personagensDaObra, personagensDoEstudio, rotaPersonagem, slugPersonagem } from '@/utils/personagensDaObra'
+import { cardsDosMarcantes, chaveFotoPersonagem, limparPersonagem, marcantesDoEstudio, outrosDosAtores, personagensDaObra, rotaPersonagem, slugPersonagem } from '@/utils/personagensDaObra'
 
 const dub = {
   1: [{ id: 10, nome: 'Tatiane Keplmair', imagem: 'nami.webp' }, { id: 11, nome: 'Luiza Porto' }, { id: 12, nome: 'Rodrigo Horta', papel: 'Gonbe', imagem: 'gonbe.webp' }],
@@ -107,27 +107,6 @@ test('nomes diferentes do mesmo personagem (mesmo ator, 2+ palavras em comum) vi
   assert.equal(r[1].nome, 'Usagi Tsukino')
 })
 
-test('personagensDoEstudio: um card por personagem, os com foto e em mais obras primeiro', () => {
-  const obras = [
-    { chave: 'serie:1', tipo: 'serie', id: 1, titulo: 'Dragon Ball Z', poster: '/dbz.jpg' },
-    { chave: 'serie:2', tipo: 'serie', id: 2, titulo: 'Dragon Ball Super' },
-    { chave: 'filme:3', tipo: 'filme', id: 3, titulo: 'Outro' },
-  ]
-  const dubladores = [
-    { nome: 'Wendel Bezerra', papeis: {
-      'serie:1': [{ atorNome: 'Masako Nozawa', personagem: 'Son Goku', imagem: 'goku.webp' }],
-      'serie:2': [{ atorNome: 'Masako Nozawa', personagem: 'Son Goku (voz)', imagem: null }],
-    } },
-    { nome: 'Alfredo Rollo', papeis: { 'serie:1': [{ atorNome: 'Ryō Horikawa', personagem: 'Vegeta', imagem: 'vegeta.webp' }] } },
-    { nome: 'Fulano', papeis: { 'filme:3': [{ atorNome: 'X', personagem: 'Sem Foto', imagem: null }], 'filme:99': [{ personagem: 'Fora' }] } },
-  ]
-  const lista = personagensDoEstudio(obras, dubladores)
-  assert.deepEqual(lista.map((p) => p.nome), ['Son Goku', 'Vegeta', 'Sem Foto'])
-  assert.equal(lista[0].obras.length, 2)
-  assert.equal(lista[0].imagem, 'goku.webp')
-  assert.deepEqual(personagensDoEstudio([], []), [])
-})
-
 test('marcantesDoEstudio: só os com foto, os que mais voltam primeiro, no máximo 12; e os cards da página', () => {
   const resumo = {
     obras: { 'serie:1': { tipo: 'serie', id: 1, titulo: 'DBZ' }, 'serie:2': { tipo: 'serie', id: 2, titulo: 'DBS' }, 'filme:3': { tipo: 'filme', id: 3, titulo: 'Outro' } },
@@ -136,6 +115,7 @@ test('marcantesDoEstudio: só os com foto, os que mais voltam primeiro, no máxi
       b: { o: 'serie:2', d: '1', p: 'Son Goku', a: 'Masako Nozawa' },
       c: { o: 'filme:3', d: '2', p: 'Vilão', a: 'X' },
       d: { o: 'filme:3', d: '3', p: 'Sem Foto', a: 'Y' },
+      e: { o: 'serie:2', d: '4', p: 'Vilão', a: 'Outro Ator' }, // mesmo nome, outro ator: outro personagem
     },
   }
   const fotos = new Map([[chaveFotoPersonagem('serie:2', 'Son Goku', 'Masako Nozawa'), 'goku.webp'], [chaveFotoPersonagem('filme:3', 'Vilão', 'X'), 'vilao.webp']])
@@ -149,4 +129,16 @@ test('marcantesDoEstudio: só os com foto, os que mais voltam primeiro, no máxi
   assert.deepEqual(cardsDosMarcantes([...marcantes, { n: 'x' }], obras), [
     { chave: 'serie:2#Son Goku', nome: 'Son Goku', nomeNaObra: 'Son Goku', imagem: 'goku.webp', obra: obras.get('serie:2'), outras: 1 },
   ])
+})
+
+test('marcantesDoEstudio: variedade — no máximo 2 das mesmas obras', () => {
+  const obras = Object.fromEntries([1, 2, 3, 4].map((n) => [`filme:${n}`, { tipo: 'filme', id: n, titulo: `F${n}` }]))
+  const pares = {}
+  const fotos = new Map()
+  for (const nome of ['Conan', 'Ran', 'Kogoro']) {
+    for (const n of [1, 2, 3]) { pares[`${nome}${n}`] = { o: `filme:${n}`, d: nome, p: nome, a: nome }; fotos.set(chaveFotoPersonagem(`filme:${n}`, nome, nome), `${nome}.webp`) }
+  }
+  pares.outro = { o: 'filme:4', d: 'x', p: 'Outro', a: 'X' }
+  fotos.set(chaveFotoPersonagem('filme:4', 'Outro', 'X'), 'o.webp')
+  assert.deepEqual(marcantesDoEstudio({ obras, pares }, fotos).map((m) => m.n), ['Conan', 'Kogoro', 'Outro'])
 })

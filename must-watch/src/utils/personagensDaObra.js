@@ -161,31 +161,6 @@ function juntarParecidos(lista) {
 export const fotoDoCard = (p) => p?.imagem || p?.obra?.poster || ''
 
 /*
- * Os personagens dublados num estúdio (a faixa "Personagens" da página do estúdio e a aba do "Ver
- * tudo"), do resumo que a página já leu (utils/resumoEstudio.js: os papéis de cada dublador em cada
- * obra). As mesmas regras de personagensDoDublador (um card por personagem, nomes diferentes do mesmo
- * personagem juntos); o "ator" é o nome do ator original (o resumo não guarda o id). Os mais
- * marcantes primeiro: com foto, e entre eles os que voltam em mais obras (o Goku de toda a franquia).
- *   obras: [{ chave, tipo, id, titulo, poster, ano }] · dubladores: [{ nome, papeis: { chave: [...] } }]
- */
-export function personagensDoEstudio(obras = [], dubladores = []) {
-  const porObra = new Map(obras.map((o) => [o.chave, { ...o, atores: [] }]))
-  for (const d of dubladores || []) {
-    for (const [chave, papeis] of Object.entries(d?.papeis || {})) {
-      const obra = porObra.get(chave)
-      if (!obra) continue
-      for (const p of papeis || []) {
-        if (!p?.personagem) continue
-        obra.atores.push({ id: p.atorNome || `${chave}|${p.personagem}`, nome: p.atorNome || '', personagem: p.personagem, personagemImagem: p.imagem || null })
-      }
-    }
-  }
-  const lista = personagensDoDublador([...porObra.values()].filter((o) => o.atores.length))
-  const peso = (p) => (p.imagem ? 1000 : 0) + p.obras.length
-  return lista.map((p, i) => ({ p, i })).sort((a, b) => peso(b.p) - peso(a.p) || a.i - b.i).map(({ p }) => p)
-}
-
-/*
  * Os personagens mais marcantes de um estúdio, escolhidos no SERVIDOR na reconstrução dos resumos
  * (functions/vinculos.js → reconstruirEstudios) e gravados só eles na parte 0 do resumo: a página
  * do estúdio mostra uma faixa curta (a cara da casa: Goku, Naruto e Luffy na Unidub) sem baixar a
@@ -197,18 +172,30 @@ export function personagensDoEstudio(obras = [], dubladores = []) {
 export const MAX_MARCANTES = 12
 export const chaveFotoPersonagem = (obra, personagem, ator) => `${obra}|${personagem || ''}|${ator || ''}`
 export function marcantesDoEstudio(resumo = {}, fotos = new Map(), max = MAX_MARCANTES) {
-  const obras = Object.entries(resumo.obras || {}).map(([chave, o]) => ({ chave, ...o }))
-  const papeis = {}
+  // o MESMO personagem: o nome (o primeiro antes da barra, sem parênteses) E o ator original — num
+  // estúdio, "Peter" ou "Narrador" de 25 filmes são 25 pessoas diferentes; o Goku de toda a franquia
+  // é sempre a Masako Nozawa
+  const grupos = new Map()
   for (const par of Object.values(resumo.pares || {})) {
-    if (!par?.p || !par?.o) continue
-    // todos os papéis contam as obras (o Goku sem foto no DBZ ainda conta); a foto vem de onde houver
-    const imagem = fotos.get(chaveFotoPersonagem(par.o, par.p, par.a)) || null
-    ;(papeis[par.o] ||= []).push({ atorNome: par.a || null, personagem: par.p, imagem })
+    const nome = limparPersonagem(par?.p)
+    const base = chaveDoPersonagem(nome)
+    if (!par?.o || !resumo.obras?.[par.o] || !base || !slugPersonagem(nome) || NAO_PERSONAGEM.test(nome)) continue
+    const chave = `${base}|${paraSlug(par.a || '')}`
+    const g = grupos.get(chave) || grupos.set(chave, { nome, nomeNaObra: nome, obras: new Set(), imagem: null, obra: null }).get(chave)
+    g.obras.add(par.o)
+    if (nome.length < g.nome.length) g.nome = nome
+    const imagem = fotos.get(chaveFotoPersonagem(par.o, par.p, par.a))
+    if (imagem && !g.imagem) Object.assign(g, { imagem, obra: par.o, nomeNaObra: nome })
   }
-  return personagensDoEstudio(obras, [{ papeis }])
-    .filter((p) => p.imagem)
-    .slice(0, max)
-    .map((p) => ({ n: p.nome, k: p.nomeNaObra, o: p.obra.chave, q: p.obras.length, i: p.imagem }))
+  const candidatos = [...grupos.values()].filter((g) => g.imagem).sort((a, b) => b.obras.size - a.obras.size || a.nome.localeCompare(b.nome, 'pt-BR'))
+  // variedade: no máximo 2 personagens das mesmas obras (sem isso, a turma inteira do Conan enchia a faixa)
+  const escolhidos = []
+  for (const g of candidatos) {
+    if (escolhidos.length >= max) break
+    const juntos = escolhidos.filter((e) => [...g.obras].some((o) => e.obras.has(o))).length
+    if (juntos < 2) escolhidos.push(g)
+  }
+  return escolhidos.map((g) => ({ n: g.nome, k: g.nomeNaObra, o: g.obra, q: g.obras.size, i: g.imagem }))
 }
 
 /* os marcantes gravados no resumo → os cards da faixa (com a obra que a página já tem) */

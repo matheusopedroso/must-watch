@@ -979,149 +979,43 @@ var limparPersonagem = (texto) => String(texto || "").replace(/\s*\((?:voz|voice
 var NAO_PERSONAGEM = /^(ele|ela|eles|elas|si) mesm[oa]s?$|^(self|himself|herself|themselves)$|^vozes adicionais$|^voz$|^v[aá]rias vozes$/i;
 var slugPersonagem = (nome) => paraSlug(limparPersonagem(nome)).slice(0, 80);
 var chaveDoPersonagem = (nome) => paraSlug(limparPersonagem(String(nome || "").split(/\s+\/\s+/)[0]).replace(/\s*\([^)]*\)\s*/g, " "));
-function personagensDoDublador(titulos = []) {
-	const porPersonagem = /* @__PURE__ */ new Map();
-	for (const t of titulos || []) for (const a of t?.atores || []) {
-		const nome = limparPersonagem(a?.personagem);
-		const chave = chaveDoPersonagem(nome);
-		if (!slugPersonagem(nome) || !chave || NAO_PERSONAGEM.test(nome)) continue;
-		const obra = {
-			chave: t.chave,
-			tipo: t.tipo,
-			id: t.id,
-			titulo: t.titulo,
-			ano: t.ano,
-			poster: t.poster || null
-		};
-		const imagem = a.personagemImagem || null;
-		const voz = /\((?:voz|voice)\)/i.test(String(a?.personagem || ""));
-		const atual = porPersonagem.get(chave);
-		if (!atual) {
-			porPersonagem.set(chave, {
-				chave,
-				nome,
-				nomeNaObra: nome,
-				imagem,
-				atorFoto: a.foto || null,
-				atorNome: a.nome || "",
-				voz,
-				obra,
-				obras: [obra],
-				atores: /* @__PURE__ */ new Set([String(a.id)])
-			});
-			continue;
-		}
-		atual.voz ||= voz;
-		atual.atores.add(String(a.id));
-		if (!atual.obras.some((o) => o.chave === obra.chave)) atual.obras.push(obra);
-		if (nome.length < atual.nome.length) atual.nome = nome;
-		if (!atual.imagem && imagem) Object.assign(atual, {
-			imagem,
-			obra,
-			nomeNaObra: nome
-		});
-		atual.atorFoto ||= a.foto || null;
-	}
-	const lista = juntarParecidos([...porPersonagem.values()]);
-	return [...lista.filter((p) => p.imagem), ...lista.filter((p) => !p.imagem)].map(({ atores: _atores, ...p }) => p);
-}
-var PARADAS_NOME = /* @__PURE__ */ new Set([
-	"de",
-	"da",
-	"do",
-	"das",
-	"dos",
-	"the",
-	"of",
-	"and",
-	"e",
-	"sailor",
-	"jovem",
-	"crianca",
-	"adulto",
-	"adulta",
-	"young",
-	"old",
-	"velho"
-]);
-var palavrasDoPersonagem = (nome) => new Set(paraSlug(nome).split("-").filter((w) => w.length >= 3 && !PARADAS_NOME.has(w)));
-function mesmoPersonagem$1(a, b) {
-	if (![...a.atores].some((id) => b.atores.has(id))) return false;
-	const pa = palavrasDoPersonagem(a.nome);
-	const pb = palavrasDoPersonagem(b.nome);
-	if (!pa.size || !pb.size) return false;
-	const comuns = [...pa].filter((w) => pb.has(w)).length;
-	return comuns >= 2 || comuns === Math.min(pa.size, pb.size);
-}
-function juntarParecidos(lista) {
-	const saida = [];
-	for (const p of lista) {
-		const igual = saida.find((q) => mesmoPersonagem$1(q, p));
-		if (!igual) {
-			saida.push(p);
-			continue;
-		}
-		for (const o of p.obras) if (!igual.obras.some((x) => x.chave === o.chave)) igual.obras.push(o);
-		for (const id of p.atores) igual.atores.add(id);
-		if (p.nome.length < igual.nome.length && !igual.imagem) igual.nome = p.nome;
-		if (!igual.imagem && p.imagem) Object.assign(igual, {
-			imagem: p.imagem,
-			obra: p.obra,
-			nomeNaObra: p.nomeNaObra,
-			nome: p.nome
-		});
-		igual.voz ||= p.voz;
-	}
-	return saida;
-}
-function personagensDoEstudio(obras = [], dubladores = []) {
-	const porObra = new Map(obras.map((o) => [o.chave, {
-		...o,
-		atores: []
-	}]));
-	for (const d of dubladores || []) for (const [chave, papeis] of Object.entries(d?.papeis || {})) {
-		const obra = porObra.get(chave);
-		if (!obra) continue;
-		for (const p of papeis || []) {
-			if (!p?.personagem) continue;
-			obra.atores.push({
-				id: p.atorNome || `${chave}|${p.personagem}`,
-				nome: p.atorNome || "",
-				personagem: p.personagem,
-				personagemImagem: p.imagem || null
-			});
-		}
-	}
-	const lista = personagensDoDublador([...porObra.values()].filter((o) => o.atores.length));
-	const peso = (p) => (p.imagem ? 1e3 : 0) + p.obras.length;
-	return lista.map((p, i) => ({
-		p,
-		i
-	})).sort((a, b) => peso(b.p) - peso(a.p) || a.i - b.i).map(({ p }) => p);
-}
 var MAX_MARCANTES = 12;
 var chaveFotoPersonagem = (obra, personagem, ator) => `${obra}|${personagem || ""}|${ator || ""}`;
 function marcantesDoEstudio(resumo = {}, fotos = /* @__PURE__ */ new Map(), max = 12) {
-	const obras = Object.entries(resumo.obras || {}).map(([chave, o]) => ({
-		chave,
-		...o
-	}));
-	const papeis = {};
+	const grupos = /* @__PURE__ */ new Map();
 	for (const par of Object.values(resumo.pares || {})) {
-		if (!par?.p || !par?.o) continue;
-		const imagem = fotos.get(chaveFotoPersonagem(par.o, par.p, par.a)) || null;
-		(papeis[par.o] ||= []).push({
-			atorNome: par.a || null,
-			personagem: par.p,
-			imagem
+		const nome = limparPersonagem(par?.p);
+		const base = chaveDoPersonagem(nome);
+		if (!par?.o || !resumo.obras?.[par.o] || !base || !slugPersonagem(nome) || NAO_PERSONAGEM.test(nome)) continue;
+		const chave = `${base}|${paraSlug(par.a || "")}`;
+		const g = grupos.get(chave) || grupos.set(chave, {
+			nome,
+			nomeNaObra: nome,
+			obras: /* @__PURE__ */ new Set(),
+			imagem: null,
+			obra: null
+		}).get(chave);
+		g.obras.add(par.o);
+		if (nome.length < g.nome.length) g.nome = nome;
+		const imagem = fotos.get(chaveFotoPersonagem(par.o, par.p, par.a));
+		if (imagem && !g.imagem) Object.assign(g, {
+			imagem,
+			obra: par.o,
+			nomeNaObra: nome
 		});
 	}
-	return personagensDoEstudio(obras, [{ papeis }]).filter((p) => p.imagem).slice(0, max).map((p) => ({
-		n: p.nome,
-		k: p.nomeNaObra,
-		o: p.obra.chave,
-		q: p.obras.length,
-		i: p.imagem
+	const candidatos = [...grupos.values()].filter((g) => g.imagem).sort((a, b) => b.obras.size - a.obras.size || a.nome.localeCompare(b.nome, "pt-BR"));
+	const escolhidos = [];
+	for (const g of candidatos) {
+		if (escolhidos.length >= max) break;
+		if (escolhidos.filter((e) => [...g.obras].some((o) => e.obras.has(o))).length < 2) escolhidos.push(g);
+	}
+	return escolhidos.map((g) => ({
+		n: g.nome,
+		k: g.nomeNaObra,
+		o: g.obra,
+		q: g.obras.size,
+		i: g.imagem
 	}));
 }
 //#endregion
