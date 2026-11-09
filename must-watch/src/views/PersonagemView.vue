@@ -42,7 +42,8 @@ const router = useRouter()
 const dublagens = useDublagensStore()
 const pessoas = usePessoasStore()
 const compartilharLink = useCompartilhar()
-const { estilo: colunas } = useColunasGrade({ formato: () => 'poster' })
+// as mesmas colunas das grades da página do estúdio
+const { estilo: colunas } = useColunasGrade({ densidadeFixa: () => 'padrao' })
 
 const tipo = computed(() => String(route.params.tipo || ''))
 const id = computed(() => String(route.params.id || ''))
@@ -251,8 +252,8 @@ watchEffect(() => {
 <style scoped>
 .carregando-pagina { place-items: center; min-height: 60vh; }
 /* o rosto do personagem (quase sempre quadrado, da ficha da wiki) cobre o quadro em pé, puxado para cima */
-.personagem-page .poster { display: grid; place-items: center; overflow: hidden; }
-.personagem-page .poster img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+.personagem-page .hero .poster { display: grid; place-items: center; overflow: hidden; }
+.personagem-page .hero .poster img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
 .link-dado { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(var(--cream-rgb), 0.3); }
 .link-dado:hover { color: var(--gold); text-decoration-color: currentColor; }
 </style>

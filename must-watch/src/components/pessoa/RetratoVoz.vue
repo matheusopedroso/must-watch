@@ -89,6 +89,9 @@ const textoSelo = computed(() => props.selo ?? (props.total ? plural(props.total
   transition: border-color 0.2s, transform 0.2s;
 }
 .foto.poster { aspect-ratio: 2 / 3; }
+/* sempre a largura da coluna: o .poster da página da pessoa (paginas/_pessoa.scss: a foto grande do
+   topo, 220px) pegava também os pôsteres das grades e deixava buracos entre eles */
+.retrato-voz .foto, .retrato-voz .foto.poster { width: 100%; }
 /* a imagem cobre o quadro sem dar tamanho a ele: quem manda é a coluna e o aspect-ratio */
 .foto img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
 .foto.poster img { object-position: center; }
