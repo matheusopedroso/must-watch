@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
-import { normalizarNome, palavrasDoNome, parteDaBusca, parteDoPrefixo, personagensDaBusca } from '@/utils/personagens'
+import { juntarPartes, normalizarNome, palavrasDoNome, parteDaBusca, parteDoPrefixo, personagensDaBusca } from '@/utils/personagens'
 
 const require = createRequire(import.meta.url)
 const servidor = require('../functions/personagens.js')
@@ -73,4 +73,17 @@ test('no app: sem nada exato, acha com uma letra de diferença (palavras de 4+ l
   assert.deepEqual(buscar('gokuu').map((p) => p.vozes[0].nome), ['Wendel Bezerra'])
   assert.deepEqual(buscar('hom'), buscar('homer')) // o exato continua igual
   assert.deepEqual(buscar('xyzw'), [])
+})
+
+test('parte grande demais segue em continuações, e o app junta tudo de volta', () => {
+  const inteiro = servidor.montarPersonagens(dubladores, 5, 1_000_000)
+  const dividido = servidor.montarPersonagens(dubladores, 5, 1_000_000, 150) // limite minúsculo: força continuações
+  assert.equal(dividido.principal.partes, 1)
+  assert.ok(dividido.partes[0].extras >= 1)
+  assert.equal(dividido.continuacoes[0].length, dividido.partes[0].extras)
+  assert.deepEqual(dividido.principal.continuacoes, dividido.continuacoes[0].map((_, k) => `0-${k + 1}`))
+  const junto = juntarPartes([dividido.partes[0], ...dividido.continuacoes[0]])
+  for (const busca of ['homer', 'goku', 'simpson']) assert.deepEqual(personagensDaBusca(junto, busca), personagensDaBusca(inteiro.partes[0], busca))
+  assert.equal(juntarPartes([inteiro.partes[0]]), inteiro.partes[0])
+  assert.deepEqual(inteiro.principal.continuacoes, [])
 })

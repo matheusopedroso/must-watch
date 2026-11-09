@@ -203,7 +203,7 @@ const cachePersonagens = cacheDiario('mustwatch:personagens')
 const partesPersonagens = new Map() // "atualizadoEm:parte" → promessa do documento
 export async function buscarPersonagensFirebase(texto) {
   if (!firebaseConfigurado) return []
-  const { parteDaBusca, personagensDaBusca } = await import('@/utils/personagens')
+  const { juntarPartes, parteDaBusca, personagensDaBusca } = await import('@/utils/personagens')
   let principal = cachePersonagens.ler()
   if (!principal) {
     principal = await lerIndice('personagens')
@@ -213,7 +213,15 @@ export async function buscarPersonagensFirebase(texto) {
   if (!alvo) return []
   const chave = `${principal.atualizadoEm}:${alvo.parte}`
   if (!partesPersonagens.has(chave)) {
-    partesPersonagens.set(chave, lerIndice(`personagens-${alvo.parte}`).catch((erro) => { partesPersonagens.delete(chave); throw erro }))
+    // a parte e, se ela não coube num documento, as continuações dela (personagens-N-1…)
+    const lerParte = async () => {
+      const doc = await lerIndice(`personagens-${alvo.parte}`)
+      const extras = Math.min(20, Number(doc?.extras) || 0)
+      if (!extras) return doc
+      const resto = await Promise.all(Array.from({ length: extras }, (_, k) => lerIndice(`personagens-${alvo.parte}-${k + 1}`)))
+      return juntarPartes([doc, ...resto])
+    }
+    partesPersonagens.set(chave, lerParte().catch((erro) => { partesPersonagens.delete(chave); throw erro }))
   }
   return personagensDaBusca(await partesPersonagens.get(chave), texto)
 }

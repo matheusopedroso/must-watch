@@ -27,6 +27,25 @@ export function parteDaBusca(texto, partes) {
 
 const json = (texto, padrao) => { try { return JSON.parse(texto || '') ?? padrao } catch { return padrao } }
 
+/*
+ * Uma parte que não coube num documento vem com `extras` e segue em personagens-N-1, -2…
+ * (functions/personagens.js → emBlocos): junta tudo num documento só, com as vozes renumeradas.
+ */
+export function juntarPartes(docs = []) {
+  const validos = docs.filter(Boolean)
+  if (validos.length <= 1) return validos[0] || null
+  const itens = []
+  const obras = {}
+  const vozes = []
+  for (const d of validos) {
+    const base = vozes.length
+    vozes.push(...json(d.vozes, []))
+    Object.assign(obras, json(d.obras, {}))
+    for (const [nome, curta, pos, ator] of json(d.itens, [])) itens.push([nome, curta, base + pos, ator])
+  }
+  return { versao: 1, itens: JSON.stringify(itens), obras: JSON.stringify(obras), vozes: JSON.stringify(vozes) }
+}
+
 /* a e b com no máximo uma letra de diferença (troca, sobra ou falta) */
 function umaLetra(a, b) {
   if (a === b) return true
