@@ -326,3 +326,10 @@ padding: 4px 0;
   .foto-cheia .rodape-foto { position: absolute; top: calc(env(safe-area-inset-top) + 72px); right: 16px; }
   .foto-cheia .credito-foto { margin: 0; color: rgba(var(--cream-rgb), 0.85); text-align: right; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8); }
 }
+
+/* ─── a grade do "Ver tudo" da pessoa (Atuação, Atores dublados, Títulos dublados, Personagens…) ───
+   UMA regra para todas as abas: 6 por linha no computador, 4 no tablet, 3 no celular
+   (components/pessoa/Aba*.vue). Antes cada aba tinha a sua, e a de Personagens mostrava 5. */
+.grade-trabalhos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px 16px; }
+@media (max-width: 1199px) { .grade-trabalhos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .grade-trabalhos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 8px; } }

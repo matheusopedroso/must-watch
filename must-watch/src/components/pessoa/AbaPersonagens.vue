@@ -9,7 +9,6 @@
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
-import { useColunasGrade } from '@/composables/useColunasGrade'
 import { fotoDoCard, rotaPersonagem } from '@/utils/personagensDaObra'
 import BuscaLista from '@/components/BuscaLista.vue'
 import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
@@ -21,7 +20,6 @@ const props = defineProps({
   infinita: { type: Boolean, default: false },
 })
 const router = useRouter()
-const { estilo: colunas } = useColunasGrade({ formato: () => 'poster' })
 
 // "Com foto": só os que têm o rosto do personagem (o chip só aparece se houver algum e algum sem)
 const totalComFoto = computed(() => props.personagens.filter((p) => p.imagem).length)
@@ -51,7 +49,7 @@ const abrir = (p) => { const r = rotaPersonagem(p.obra, p.nomeNaObra); if (r) ro
 
     <BuscaLista v-model="lista.busca.value" :aproximado="lista.aproximado.value" placeholder="Buscar por personagem, título ou ator" rotulo="Buscar nos personagens" />
 
-    <div v-if="lista.visiveis.value.length" class="grade-colunas" :style="colunas">
+    <div v-if="lista.visiveis.value.length" class="grade-trabalhos">
       <RetratoVoz
         v-for="p in lista.visiveis.value"
         :key="p.chave"

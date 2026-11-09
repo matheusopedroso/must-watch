@@ -82,7 +82,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
       <button type="button" class="link-conteudo-adulto" @click="config.mostrarConteudoAdulto = true">Permitir em Ajustes</button>
     </div>
 
-    <div v-if="lista.visiveis.value.length" class="grade-creditos d-grid">
+    <div v-if="lista.visiveis.value.length" class="grade-trabalhos">
       <div v-for="obra in lista.visiveis.value" :key="obra.chave" class="credito d-grid gap-sx">
         <RetratoVoz
           formato="poster"
@@ -116,12 +116,6 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 </template>
 
 <style scoped>
-/* a mesma grade dos Títulos dublados: 6, 5, 4 ou 3 por linha */
-.grade-creditos { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px 16px; }
-@media (max-width: 1599px) { .grade-creditos { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-@media (max-width: 1199px) { .grade-creditos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (max-width: 899px) { .grade-creditos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .grade-creditos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 8px; } }
 .credito { min-width: 0; align-content: start; }
 .marca { position: absolute; left: 8px; bottom: 8px; }
 .episodios {

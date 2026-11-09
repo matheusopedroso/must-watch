@@ -38,7 +38,7 @@ const lista = useListaPesquisavel(computed(() => props.grupos), {
 
     <BuscaLista v-model="lista.busca.value" :aproximado="lista.aproximado.value" :placeholder="placeholder" :rotulo="`Buscar em ${rotulo.toLowerCase()}`" />
 
-    <div v-if="lista.visiveis.value.length" class="grade-retratos d-grid">
+    <div v-if="lista.visiveis.value.length" class="grade-trabalhos">
       <RetratoVoz
         v-for="v in lista.visiveis.value"
         :key="v.chave"
@@ -56,11 +56,3 @@ const lista = useListaPesquisavel(computed(() => props.grupos), {
   </section>
 </template>
 
-<style scoped>
-/* quantos por linha conforme a tela: 6, 5, 4 ou 3 (com 8 os pôsteres ficavam pequenos demais) */
-.grade-retratos { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px 16px; }
-@media (max-width: 1599px) { .grade-retratos { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-@media (max-width: 1199px) { .grade-retratos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (max-width: 899px) { .grade-retratos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .grade-retratos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 8px; } }
-</style>

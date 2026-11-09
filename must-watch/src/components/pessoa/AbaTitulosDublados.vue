@@ -66,7 +66,7 @@ const seloDe = (t) => (t.atores?.length > 1 ? `${t.atores.length} personagens` :
 
     <BuscaLista v-model="lista.busca.value" :aproximado="lista.aproximado.value" placeholder="Buscar por título, ator ou personagem" rotulo="Buscar nos títulos dublados" />
 
-    <div v-if="lista.visiveis.value.length" class="grade-titulos d-grid">
+    <div v-if="lista.visiveis.value.length" class="grade-trabalhos">
       <RetratoVoz
         v-for="t in lista.visiveis.value"
         :key="t.chave"
@@ -91,10 +91,4 @@ const seloDe = (t) => (t.atores?.length > 1 ? `${t.atores.length} personagens` :
 
 <style scoped>
 .pilha-no-poster { position: absolute; right: 8px; bottom: 8px; z-index: 1; }
-/* quantos por linha conforme a tela: 6, 5, 4 ou 3 (com 8 os pôsteres ficavam pequenos demais) */
-.grade-titulos { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px 16px; }
-@media (max-width: 1599px) { .grade-titulos { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-@media (max-width: 1199px) { .grade-titulos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (max-width: 899px) { .grade-titulos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .grade-titulos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 8px; } }
 </style>
