@@ -169,7 +169,20 @@ test('revisaoDosEstudios: nome que junta estúdios e parecidos com quem tem mais
   ])
   assert.equal(r.get('delart-wan-marc').tipo, 'suspeito')
   assert.match(r.get('delart-wan-marc').texto, /Delart e Wan Marc/)
-  assert.deepEqual(r.get('delart-rio'), { tipo: 'parecido', texto: 'Parecido com Delart (1.074 títulos)' })
+  assert.deepEqual(r.get('delart-rio'), { tipo: 'parecido', alvo: { id: 'delart', nome: 'Delart', obras: 1074 }, texto: 'Parecido com Delart (1.074 títulos)' })
   assert.equal(r.get('herbert-richer').tipo, 'parecido')
   for (const id of ['delart', 'herbert-richers', 'alamo', 'sao-paulo']) assert.equal(r.has(id), false)
+})
+
+test('opcoesDoEstudioNaLista: "Juntar com…" nos parecidos e "Tirar o cadastro junto" nos suspeitos, antes das de sempre', async () => {
+  const { opcoesDoEstudioNaLista, revisaoDosEstudios } = await import('@/utils/estudio')
+  const lista = [{ id: 'delart', nome: 'Delart', obras: 1074 }, { id: 'delart-rio', nome: 'Delart Rio', obras: 3 }, { id: 'delart-wan-marc', nome: 'Delart/Wan Marc', obras: 1 }]
+  const r = revisaoDosEstudios(lista)
+  const parecido = opcoesDoEstudioNaLista(lista[1], r.get('delart-rio'))
+  assert.deepEqual(parecido.map((o) => o.id), ['juntar', 'editar', 'desativar'])
+  assert.equal(parecido[0].descricao, '3 títulos passam para Delart (1.074 títulos) e este cadastro sai da lista')
+  const junto = opcoesDoEstudioNaLista(lista[2], r.get('delart-wan-marc'))
+  assert.deepEqual(junto.map((o) => o.id), ['separar', 'editar', 'desativar'])
+  assert.match(junto[0].descricao, /Delart e Wan Marc/)
+  assert.deepEqual(opcoesDoEstudioNaLista(lista[0], r.get('delart')).map((o) => o.id), ['editar', 'desativar'])
 })

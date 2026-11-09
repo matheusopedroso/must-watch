@@ -21,7 +21,8 @@ import BotaoOrdenar from '@/components/BotaoOrdenar.vue'
 import BotaoMaisAcoes from '@/components/BotaoMaisAcoes.vue'
 import ModalAcoes from '@/components/ModalAcoes.vue'
 import { useAdminEstudio } from '@/composables/useAdminEstudio'
-import { opcoesAdminEstudio, revisaoDosEstudios, separarDatas } from '@/utils/estudio'
+import { avisoTransferencia, opcoesDoEstudioNaLista, revisaoDosEstudios, separarDatas } from '@/utils/estudio'
+import { useUiStore } from '@/stores/ui'
 import { ORDENS_POR_TITULOS, opcoesDeOrdemPorTitulos, ordenarPorTitulos } from '@/utils/ordemPorTitulos'
 import { plural } from '@/utils/numeros'
 
@@ -72,16 +73,46 @@ const seloDe = (e) => (e.obras ? plural(e.obras, 'título', 'títulos') : '')
 const estudoMenu = ref(null) // o cartão com o menu aberto
 const estudoAcao = ref(null) // em quem a ação age (o menu fecha antes da confirmação terminar)
 const { ehAdmin, escolherAdmin } = useAdminEstudio({ estudo: estudoAcao })
-const opcoesMenu = computed(() => opcoesAdminEstudio(false))
+const opcoesMenu = computed(() => opcoesDoEstudioNaLista(estudoMenu.value, revisao.value.get(estudoMenu.value?.id)))
 function escolherAcao(acao) {
   const e = estudoMenu.value
   if (!e) return
+  if (acao === 'juntar') return juntar(e, revisao.value.get(e.id)?.alvo)
+  if (acao === 'separar') return tirarJunto(e, revisao.value.get(e.id)?.nomes || [])
   if (acao === 'editar') {
     router.push({ name: 'estudio', params: { id: e.id }, query: { editar: '1' } })
     return
   }
   estudoAcao.value = e
   escolherAdmin(acao) // desativar: pede confirmação e tira da lista (stores/estudios.js)
+}
+
+/*
+ * "Juntar com …" (Parecidos): todas as dublagens passam para o estúdio com mais títulos e este sai
+ * da lista (a mesma transferência da página do estúdio, com "desativar a origem").
+ */
+const ui = useUiStore()
+async function juntar(e, alvo) {
+  if (!alvo) return
+  if (!(await ui.confirmar({
+    grupo: 'Estúdio parecido',
+    titulo: `Juntar ${e.nome} com ${alvo.nome}?`,
+    mensagem: `As dublagens de ${e.nome} passam para ${alvo.nome}, e ${e.nome} sai da lista. Não dá para desfazer.`,
+    confirmar: 'Juntar',
+  }))) return
+  const r = await estudios.transferir(e, alvo.nome, { desativarOrigem: true })
+  ui.avisar(r ? avisoTransferencia(r.obras.length, r.destino.nome) : 'Não foi possível juntar agora')
+}
+/* "Tirar o cadastro junto" (Suspeitos): os títulos já contam para cada estúdio; só o cadastro sai */
+async function tirarJunto(e, nomes) {
+  if (!(await ui.confirmar({
+    grupo: 'Estúdio junto',
+    titulo: `Tirar ${e.nome} da lista?`,
+    mensagem: `Os títulos continuam contando para ${new Intl.ListFormat('pt-BR', { type: 'conjunction' }).format(nomes)}. Dá para reativar pela página do estúdio.`,
+    confirmar: 'Tirar da lista',
+  }))) return
+  const ok = await estudios.definirDesativado(e.id, e.nome, true)
+  ui.avisar(ok ? `${e.nome} saiu da lista` : 'Não foi possível tirar agora')
 }
 
 /* a situação vira abas no topo, com quantos em cada (só quando há encerrados) */

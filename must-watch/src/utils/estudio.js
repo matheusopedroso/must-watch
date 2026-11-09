@@ -222,7 +222,7 @@ export const separarDatas = (texto, separador = '\n') => String(texto || '').rep
  *             desativar o junto) ou não é nome de estúdio
  *   parecido: nome igual ou com uma letra de diferença (utils/dubladorParecido.js), ou o começo de
  *             outro ("Delart" × "Delart Rio") — sempre apontando o que tem mais títulos ("Transferir")
- * lista: [{ id, nome, obras }] → Map(id → { tipo: 'suspeito'|'parecido', texto })
+ * lista: [{ id, nome, obras }] → Map(id → { tipo: 'suspeito'|'parecido', texto, nomes? (os separados), alvo? (o parecido) })
  */
 const palavrasDe = (nome) => normalizarParaComparar(nome).split(' ').filter(Boolean)
 const comecaCom = (maior, menor) => menor.length < maior.length && menor.join('').length >= 4 && menor.every((p, i) => maior[i] === p)
@@ -230,7 +230,7 @@ export function revisaoDosEstudios(lista = []) {
   const revisao = new Map()
   for (const e of lista) {
     const nomes = nomesDoEstudio(e.nome)
-    if (nomes.length > 1) revisao.set(e.id, { tipo: 'suspeito', texto: `Junta ${juntarNomes(nomes)}: os títulos já contam para cada um` })
+    if (nomes.length > 1) revisao.set(e.id, { tipo: 'suspeito', nomes, texto: `Junta ${juntarNomes(nomes)}: os títulos já contam para cada um` })
     else if (!nomes.length) revisao.set(e.id, { tipo: 'suspeito', texto: 'Não parece nome de estúdio' })
   }
   const comPalavras = lista.filter((e) => !revisao.has(e.id)).map((e) => ({ e, palavras: palavrasDe(e.nome) }))
@@ -243,7 +243,31 @@ export function revisaoDosEstudios(lista = []) {
       const parece = nomesParecidos(a.e.nome, b.e.nome) || comecaCom(a.palavras, b.palavras) || comecaCom(b.palavras, a.palavras)
       if (parece && (!alvo || (Number(b.e.obras) || 0) > (Number(alvo.obras) || 0))) alvo = b.e
     }
-    if (alvo) revisao.set(a.e.id, { tipo: 'parecido', texto: `Parecido com ${alvo.nome} (${plural(Number(alvo.obras) || 0, 'título', 'títulos')})` })
+    if (alvo) revisao.set(a.e.id, { tipo: 'parecido', alvo, texto: `Parecido com ${alvo.nome} (${plural(Number(alvo.obras) || 0, 'título', 'títulos')})` })
   }
   return revisao
+}
+
+/*
+ * O "⋮" de admin de um cartão da lista /estudios: as ações diretas de quem está em revisão vêm
+ * primeiro (como "Juntar com…" dos dubladores), depois as de sempre (opcoesAdminEstudio).
+ */
+export function opcoesDoEstudioNaLista(e, revisao = null) {
+  if (!e) return []
+  const titulos = (n) => plural(Number(n) || 0, 'título', 'títulos')
+  return [
+    revisao?.alvo && {
+      id: 'juntar',
+      icone: 'trocar',
+      rotulo: `Juntar com ${revisao.alvo.nome}`,
+      descricao: `${titulos(e.obras)} ${Number(e.obras) === 1 ? 'passa' : 'passam'} para ${revisao.alvo.nome} (${titulos(revisao.alvo.obras)}) e este cadastro sai da lista`,
+    },
+    revisao?.nomes?.length > 1 && {
+      id: 'separar',
+      icone: 'desativar',
+      rotulo: 'Tirar o cadastro junto',
+      descricao: `Os títulos já contam para ${juntarNomes(revisao.nomes)}; este cadastro sai da lista`,
+    },
+    ...opcoesAdminEstudio(e.desativado === true),
+  ].filter(Boolean)
 }
