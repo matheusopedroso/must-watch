@@ -169,6 +169,8 @@ export function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras 
         atorFoto: textoDublagem(ator.foto, 300),
         // a página do dublador mostra o papel DELE (Saldeath), não o do ator (Zoro)
         personagem: d.papel || personagem,
+        // e o rosto do personagem (a imagem da tabela da wiki, copiada para o nosso Storage)
+        personagemImagem: d.imagem,
         // nomes, para a página de cada estúdio: os por temporada e os das versões em que ele
         // está (Double Sound E Delart, para quem dubla na 2ª e na 3ª dublagem)
         ...estudiosNoIndice(d),

@@ -251,6 +251,7 @@ var limparVozes = (lista) => (Array.isArray(lista) ? lista : []).map(limparVoz).
 //#region src/utils/indiceCompacto.js
 var CAMPOS_OPCIONAIS = [
 	"personagem",
+	"personagemImagem",
 	"atorFoto",
 	"poster",
 	"ano",
@@ -452,6 +453,7 @@ function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras = {}, {
 				atorNome: String(nomeDoAtor(ator)).slice(0, 120),
 				atorFoto: textoDublagem(ator.foto, 300),
 				personagem: d.papel || personagem,
+				personagemImagem: d.imagem,
 				...estudiosNoIndice(d),
 				temporadas: d.temporadas,
 				observacao: d.observacao,

@@ -7,6 +7,10 @@
  * Admin, que só mexe no documento da obra. Este passo leva o nome para dubladores/{id}.obras[obra|ator].personagem:
  * a página do dublador passa a dizer "voz de Ash Ketchum" e a busca por personagem (passo 10, com os
  * mesmos documentos) acha "quem dubla o Ash?".
+ * O dublador de OUTRO papel do mesmo ator (anime: a seiyū da Nami também faz o Gonbe) fica com o papel
+ * dele ("Gonbe"), não com o do ator — campo papel, ou o "como X" antigo da observação
+ * (src/utils/papelDublador.js). E a foto do personagem (a imagem da tabela da wiki, já copiada para o
+ * nosso Storage) vai junto em personagemImagem: a página do dublador mostra o rosto do personagem.
  * Usa os documentos que a rotina já leu: nenhuma leitura a mais, e só grava as entradas que mudaram.
  * Testes em tests/personagens-dublados.test.mjs.
  */
@@ -15,7 +19,15 @@ const { chaveDoDublador } = require('./indices')
 const dadosDe = (d) => (typeof d.data === 'function' ? d.data() : d.dados) || {}
 const texto = (v) => (typeof v === 'string' ? v.trim().slice(0, 200) : '')
 
-/* as entradas do índice com outro nome de personagem → [{ dubladorId, chaveIndice, personagem }] */
+// o papel do dublador: o campo, ou o "como X" antigo da observação (igual a src/utils/papelDublador.js)
+const papelDe = (d) => texto(d?.papel) || texto((String(d?.observacao || '').match(/(?:^|;\s*)como\s+([^;]+)/i) || [])[1])
+const imagemDe = (d) => (typeof d?.imagem === 'string' && /^https:\/\/\S{1,290}$/.test(d.imagem.trim()) ? d.imagem.trim() : null)
+
+/*
+ * as entradas do índice com outro personagem ou outra foto de personagem
+ *   → [{ dubladorId, chaveIndice, personagem?, personagemImagem? }] (só os campos que mudam;
+ *     personagemImagem null = apagar a que estava)
+ */
 function correcoesDePersonagens(docsDubladores = [], docsDublagens = []) {
   const indice = new Map(docsDubladores.map((d) => [d.id, dadosDe(d).obras || {}]))
   const correcoes = []
@@ -23,19 +35,27 @@ function correcoesDePersonagens(docsDubladores = [], docsDublagens = []) {
     const dados = dadosDe(doc)
     const chave = String(dados.chave || doc.id)
     for (const [atorId, valor] of Object.entries(dados.atores || {})) {
-      const personagem = texto(valor?.personagem)
-      if (!personagem) continue
+      const doAtor = texto(valor?.personagem)
       for (const d of Array.isArray(valor?.lista) ? valor.lista : []) {
         const dubladorId = chaveDoDublador(d)
         const chaveIndice = `${chave}|${atorId}`
         const entrada = dubladorId ? indice.get(dubladorId)?.[chaveIndice] : null
-        if (!entrada || entrada.personagem === personagem) continue // fora do índice: é a limpeza (passo 1)
-        correcoes.push({ dubladorId, chaveIndice, personagem })
+        if (!entrada) continue // fora do índice: é a limpeza (passo 1)
+        const c = {}
+        // o papel dele; sem papel, o nome brasileiro do ator (sem nenhum dos dois, fica o do TMDB)
+        const personagem = papelDe(d) || doAtor
+        if (personagem && entrada.personagem !== personagem) c.personagem = personagem
+        const imagem = imagemDe(d)
+        if ((entrada.personagemImagem || null) !== imagem) c.personagemImagem = imagem
+        if (Object.keys(c).length) correcoes.push({ dubladorId, chaveIndice, ...c })
       }
     }
   }
   return correcoes
 }
+
+// os campos que a correção traz (personagem e/ou personagemImagem)
+const camposDe = (c) => Object.fromEntries(['personagem', 'personagemImagem'].filter((k) => k in c).map((k) => [k, c[k]]))
 
 const porDublador = (correcoes) => {
   const mapa = new Map()
@@ -54,19 +74,24 @@ function comPersonagens(docsDubladores, correcoes) {
     if (!lista) return d
     const dados = dadosDe(d)
     const obras = { ...(dados.obras || {}) }
-    for (const c of lista) obras[c.chaveIndice] = { ...obras[c.chaveIndice], personagem: c.personagem }
+    for (const c of lista) {
+      const nova = { ...obras[c.chaveIndice], ...camposDe(c) }
+      if (nova.personagemImagem === null) delete nova.personagemImagem
+      obras[c.chaveIndice] = nova
+    }
     return { id: d.id, data: () => ({ ...dados, obras }) }
   })
 }
 
-// grava só o campo do personagem de cada entrada
+// grava só os campos que mudaram em cada entrada (a foto que saiu é apagada)
 async function gravarPersonagens(db, correcoes) {
-  const { FieldPath } = require('firebase-admin/firestore')
+  const { FieldPath, FieldValue } = require('firebase-admin/firestore')
   const mapa = porDublador(correcoes)
   const escritor = db.bulkWriter()
   let falhas = 0
   for (const [id, lista] of mapa) {
-    const pares = lista.flatMap((c) => [new FieldPath('obras', c.chaveIndice, 'personagem'), c.personagem])
+    const pares = lista.flatMap((c) => Object.entries(camposDe(c))
+      .flatMap(([campo, valor]) => [new FieldPath('obras', c.chaveIndice, campo), valor ?? FieldValue.delete()]))
     escritor.update(db.collection('dubladores').doc(id), ...pares).catch(() => { falhas++ })
   }
   await escritor.close()

@@ -13,6 +13,8 @@
  *   2. estudios/{id}.logo     → estudios/{id}.webp     (até 480×480, com transparência)
  *   3. a foto do personagem   → personagens/{hash}.webp (atores[ator].lista[i].imagem nas dublagens)
  *   4. leva as fotos novas para as obras e o índice (o passo 1d da rotina: functions/fotosNasDublagens.js)
+ *   5. leva o papel e a foto do personagem para o índice de cada dublador (o passo 1c:
+ *      functions/personagensDublados.js) — a página do dublador mostra o rosto do personagem
  * 1 e 2 são consultas pelo começo do link (só o que falta conta leitura). 3 e 4 leem todas as
  * dublagens: só rodam com --tudo (o domingo e o "Run workflow") ou quando 1 copiou alguma foto.
  *
@@ -271,6 +273,12 @@ async function principal() {
   if (!simular && (fotosNasObras.obras.length || fotosNasObras.indices.length)) {
     resumo.falhas += (await gravarFotos(db, fotosNasObras)).falhas
   }
+  // 5. o papel e a foto do personagem no índice do dublador (com as imagens já trocadas pelas cópias)
+  const { correcoesDePersonagens, gravarPersonagens } = require(path.join(__dirname, '..', 'functions', 'personagensDublados.js'))
+  const personagens = correcoesDePersonagens(dubladores.docs, docsAtuais)
+  console.log(`Personagens no índice dos dubladores: ${personagens.length} entradas`)
+  if (!simular && personagens.length) resumo.falhas += (await gravarPersonagens(db, personagens)).falhas
+  resumo.indicePersonagens = personagens.length
   console.log('Resumo:', JSON.stringify(resumo))
   return resumo
 }

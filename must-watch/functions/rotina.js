@@ -97,9 +97,10 @@ async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
     if (gravar) versoes.falhas = (await gravarCorrecoes(db, correcoes)).falhas
     docsDubladores = comCorrecoes(docsDubladores, correcoes) // o resumo dos estúdios já sai certo
   }
-  // 1c. o nome brasileiro do personagem no índice (só grava as entradas que mudaram)
+  // 1c. o personagem no índice: o nome brasileiro, o papel de quem fez outro personagem do mesmo ator
+  // e a foto do personagem (só grava as entradas que mudaram)
   const nomes = correcoesDePersonagens(docsDubladores, dublagens.docs)
-  const personagensBr = { trocados: nomes.length, exemplos: nomes.slice(0, 5).map((c) => `${c.dubladorId} → ${c.chaveIndice}: ${c.personagem}`), falhas: 0 }
+  const personagensBr = { trocados: nomes.length, exemplos: nomes.slice(0, 5).map((c) => `${c.dubladorId} → ${c.chaveIndice}: ${c.personagem ?? (c.personagemImagem ? 'foto do personagem' : 'sem foto do personagem')}`), falhas: 0 }
   if (nomes.length) {
     if (gravar) personagensBr.falhas = (await gravarPersonagensNoIndice(db, nomes)).falhas
     docsDubladores = comPersonagens(docsDubladores, nomes) // a busca por personagem (10) já sai com eles

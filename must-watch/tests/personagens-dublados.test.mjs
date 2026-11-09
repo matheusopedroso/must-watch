@@ -28,3 +28,26 @@ test('a cópia para o resto da rotina já sai com o nome', () => {
   assert.equal(docs[0].data().obras['serie:60572|7'].personagem, 'Ash Ketchum')
   assert.equal(docs[0].data().obras['serie:60572|7'].chave, 'serie:60572')
 })
+
+test('outro papel do mesmo ator: o índice fica com o papel dele e a foto do personagem', () => {
+  const FOTO = 'https://firebasestorage.googleapis.com/v0/b/x/o/personagens%2Fab.webp?alt=media'
+  const indice = [
+    doc('7', { obras: { 'serie:37854|5': { personagem: 'Nami' } } }), // a Tatiane (Nami): ganha só a foto
+    doc('8', { obras: { 'serie:37854|5': { personagem: 'Nami' } } }), // o Rodrigo: é o Gonbe
+    doc('9', { obras: { 'serie:37854|5': { personagem: 'Seto', personagemImagem: 'https://velha' } } }), // já certo, a foto saiu
+  ]
+  const obra = [doc('serie:37854', { atores: { 5: { personagem: 'Nami', lista: [
+    { id: 7, nome: 'Tatiane', imagem: FOTO },
+    { id: 8, nome: 'Rodrigo', observacao: 'como Gonbe' },
+    { id: 9, nome: 'Renan', papel: 'Seto' },
+  ] } } })]
+  const c = correcoesDePersonagens(indice, obra)
+  assert.deepEqual(c, [
+    { dubladorId: '7', chaveIndice: 'serie:37854|5', personagemImagem: FOTO },
+    { dubladorId: '8', chaveIndice: 'serie:37854|5', personagem: 'Gonbe' },
+    { dubladorId: '9', chaveIndice: 'serie:37854|5', personagemImagem: null },
+  ])
+  const docs = comPersonagens(indice, c)
+  assert.equal(docs[0].data().obras['serie:37854|5'].personagemImagem, FOTO)
+  assert.equal('personagemImagem' in docs[2].data().obras['serie:37854|5'], false)
+})

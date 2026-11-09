@@ -28,3 +28,5 @@
 .titulo-modal-poster { width: 56px; }
 .voz-modal-item:disabled { cursor: default; }
 .voz-modal-item:disabled:hover { border-color: rgba(var(--cream-rgb), 0.08); background: rgba(var(--cream-rgb), 0.03); }
+/* o rosto do personagem no fim da linha (ModalTituloDublado, ModalVozObras): redondo, não pôster */
+.voz-modal-item img.voz-modal-personagem { width: 40px; aspect-ratio: 1; border-radius: 50%; }

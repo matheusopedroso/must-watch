@@ -61,7 +61,11 @@ watch(() => props.titulo, (t) => {
             </span>
             <span v-if="a.observacao" class="voz-modal-obs">{{ a.observacao }}</span>
           </div>
-          <IconeApp nome="seta-direita" v-if="a.id" class="voz-modal-seta" />
+          <!-- o rosto do personagem ao lado do papel (quando a ficha da wiki tem a imagem) -->
+          <span class="d-flex align-center gap-sx">
+            <FotoPessoa v-if="a.personagemImagem" class="voz-modal-personagem" :foto="a.personagemImagem" :alt="a.personagem || ''" :title="a.personagem || null" :tamanho="40" />
+            <IconeApp nome="seta-direita" v-if="a.id" class="voz-modal-seta" />
+          </span>
         </button>
       </div>
 

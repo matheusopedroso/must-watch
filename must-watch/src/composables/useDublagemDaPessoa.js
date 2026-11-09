@@ -25,7 +25,7 @@ export function useDublagemDaPessoa(dubladoresDoAtor, dublagens, vozesAdicionais
         const chave = `id:${id}`
         const g = grupos.get(chave) || { chave, id, nome: d.nome, foto: d.foto || null, legenda: 'Voz de', obras: [] }
         if (!g.foto && d.foto) g.foto = d.foto
-        g.obras.push({ ...obra, personagem: personagemPtBr(obra.personagem) || null, estudio: d.estudio || null, estudios: d.estudios || null, temporadas: d.temporadas || [], observacao: d.observacao || null })
+        g.obras.push({ ...obra, personagem: personagemPtBr(obra.personagem) || null, personagemImagem: d.imagem || null, estudio: d.estudio || null, estudios: d.estudios || null, temporadas: d.temporadas || [], observacao: d.observacao || null })
         grupos.set(chave, g)
       }
     }
@@ -55,6 +55,7 @@ export function useDublagemDaPessoa(dubladoresDoAtor, dublagens, vozesAdicionais
         id: d.atorId || null, nome: d.atorNome || 'Ator', foto: d.atorFoto || null,
         // gravado com "Si mesmo" antes (reality, documentário): sai (utils/personagem.js)
         personagem: personagemPtBr(d.personagem) || null, estudio: d.estudio || null, estudios: d.estudios || null, temporadas: d.temporadas || [], observacao: d.observacao || null,
+        personagemImagem: d.personagemImagem || null, // o rosto do personagem (da wiki, copiado para o Storage)
       })
       grupos.set(d.chave, g)
     }
