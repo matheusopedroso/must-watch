@@ -10,7 +10,7 @@ import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
 import { useColunasGrade } from '@/composables/useColunasGrade'
-import { rotaPersonagem } from '@/utils/personagensDaObra'
+import { fotoDoCard, rotaPersonagem } from '@/utils/personagensDaObra'
 import BuscaLista from '@/components/BuscaLista.vue'
 import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
 import CabecalhoPainel from '@/components/CabecalhoPainel.vue'
@@ -57,7 +57,7 @@ const abrir = (p) => { const r = rotaPersonagem(p.obra, p.nomeNaObra); if (r) ro
         :key="p.chave"
         :title="`${p.nome} em ${p.obras.map((o) => o.titulo).join(', ')}${p.atorNome ? ` (no original: ${p.atorNome})` : ''}`"
         :nome="p.nome"
-        :foto="p.imagem || p.atorFoto || ''"
+        :foto="fotoDoCard(p)"
         :selo="''"
         :resumo="p.obras.length > 1 ? `${p.obra.titulo} +${p.obras.length - 1}` : p.obra.titulo"
         @click="abrir(p)"

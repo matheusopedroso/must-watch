@@ -16,7 +16,7 @@ import { RouterLink } from 'vue-router'
 import { rotaEstudio } from '@/utils/rotasPessoa'
 import { slugEstudio } from '@/utils/nomeEstudio'
 import { conhecidoPor, dublagensRecentes, estudiosFrequentes, fichaDaPessoa, personagensDoTitulo } from '@/utils/detalhesPessoa'
-import { personagensDoDublador, rotaPersonagem } from '@/utils/personagensDaObra'
+import { fotoDoCard, personagensDoDublador, rotaPersonagem } from '@/utils/personagensDaObra'
 import { useRouter } from 'vue-router'
 import { redesDoPerfil } from '@/utils/perfilDublagem'
 import { plural } from '@/utils/midia'
@@ -186,7 +186,7 @@ const vazia = computed(() => !props.fichaCarregando && !props.carregandoDublagem
           :key="p.chave"
           :title="`${p.nome} em ${p.obras.map((o) => o.titulo).join(', ')}`"
           :nome="p.nome"
-          :foto="p.imagem || p.atorFoto || ''"
+          :foto="fotoDoCard(p)"
           :selo="''"
           :resumo="p.obras.length > 1 ? `${p.obra.titulo} +${p.obras.length - 1}` : p.obra.titulo"
           @click="abrirPersonagem(p)"

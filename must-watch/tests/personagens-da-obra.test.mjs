@@ -83,3 +83,14 @@ test('o mesmo personagem em várias obras vira um card só; abre a obra com foto
   assert.equal(goku.obra.titulo, 'Dragon Ball Z Kai')
   assert.equal(goku.nomeNaObra, 'Son Goku / Son Gohan (infância)')
 })
+
+test('a foto do card: a do personagem; sem ela, pôster em animação e o ator em live-action', async () => {
+  const { fotoDoCard, personagensDoDublador } = await import('@/utils/personagensDaObra')
+  const [goku, harry] = personagensDoDublador([
+    { chave: 'serie:1', titulo: 'Dragon Ball Daima', poster: '/db.jpg', atores: [{ id: 1, nome: 'Masako Nozawa', foto: '/masako.jpg', personagem: 'Son Goku (voz)' }] },
+    { chave: 'filme:2', titulo: 'Harry Potter', poster: '/hp.jpg', atores: [{ id: 2, nome: 'Daniel Radcliffe', foto: '/daniel.jpg', personagem: 'Harry Potter' }] },
+  ])
+  assert.equal(fotoDoCard(goku), '/db.jpg')
+  assert.equal(fotoDoCard(harry), '/daniel.jpg')
+  assert.equal(fotoDoCard({ ...goku, imagem: 'goku.webp' }), 'goku.webp')
+})

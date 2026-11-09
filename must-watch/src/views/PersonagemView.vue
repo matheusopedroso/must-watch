@@ -82,9 +82,11 @@ const personagem = computed(() => personagens.value.find((p) => p.slug === slug.
 // o personagem não está mais na dublagem: a obra, na aba Elenco (melhor que uma página de erro)
 watch([carregando, personagem], ([c, p]) => { if (!c && !erro.value && midia.value && !p) router.replace(rotaObra.value) })
 
-// o rosto: a foto da ficha da wiki; sem ela, a do ator original
+// o rosto: a foto da ficha da wiki; sem ela, em animação (o crédito do TMDB diz "(voz)") o pôster da
+// obra — o rosto do dublador original não é o do personagem —, e em live-action a do ator original
 const ator = computed(() => personagem.value?.atores[0] || null)
-const rosto = computed(() => personagem.value?.imagem || ator.value?.foto || '')
+const ehVoz = computed(() => elenco.value.some((a) => personagem.value?.atores.some((x) => String(x.id) === String(a.id)) && /\((?:voz|voice)\)/i.test(a.personagem || '')))
+const rosto = computed(() => personagem.value?.imagem || (ehVoz.value ? midia.value?.poster : ator.value?.foto) || '')
 const versoes = computed(() => versoesParaExibir(dublagens.fichaDe(chave.value)?.versoes || []))
 
 const fotoDe = (d) => pessoas.fotoFinal(idDaPessoa(d), d.foto) || ''

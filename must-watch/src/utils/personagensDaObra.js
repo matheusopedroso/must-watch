@@ -88,7 +88,9 @@ export function outrosDosAtores(personagens = [], atual) {
  * (infância)" conta como Son Goku (o primeiro nome antes da barra). O nome mostrado é o mais curto;
  * a foto, a primeira de personagem que houver; a obra de destino, a primeira com foto (senão a
  * primeira). Os com foto primeiro, depois na ordem das obras.
- * → [{ chave, nome, nomeNaObra, imagem, atorFoto, atorNome, obra, obras: [obra] }]
+ * → [{ chave, nome, nomeNaObra, imagem, atorFoto, atorNome, voz, obra, obras: [obra] }]
+ *   voz: papel de voz (o crédito do TMDB diz "(voz)": animação) — sem a foto do personagem, o card mostra
+ *   o pôster da obra, não o rosto do dublador original (cardDoPersonagem)
  *   (o card abre rotaPersonagem(obra, nomeNaObra): o nome como está naquela obra)
  */
 const chaveDoPersonagem = (nome) => paraSlug(limparPersonagem(String(nome || '').split(/\s+\/\s+/)[0]).replace(/\s*\([^)]*\)\s*/g, ' '))
@@ -102,11 +104,13 @@ export function personagensDoDublador(titulos = []) {
       if (!slugPersonagem(nome) || !chave || NAO_PERSONAGEM.test(nome)) continue
       const obra = { chave: t.chave, tipo: t.tipo, id: t.id, titulo: t.titulo, ano: t.ano, poster: t.poster || null }
       const imagem = a.personagemImagem || null
+      const voz = /\((?:voz|voice)\)/i.test(String(a?.personagem || ''))
       const atual = porPersonagem.get(chave)
       if (!atual) {
-        porPersonagem.set(chave, { chave, nome, nomeNaObra: nome, imagem, atorFoto: a.foto || null, atorNome: a.nome || '', obra, obras: [obra] })
+        porPersonagem.set(chave, { chave, nome, nomeNaObra: nome, imagem, atorFoto: a.foto || null, atorNome: a.nome || '', voz, obra, obras: [obra] })
         continue
       }
+      atual.voz ||= voz
       if (!atual.obras.some((o) => o.chave === obra.chave)) atual.obras.push(obra)
       if (nome.length < atual.nome.length) atual.nome = nome
       // a primeira foto de personagem que aparecer: a página aberta é a dessa obra
@@ -117,3 +121,10 @@ export function personagensDoDublador(titulos = []) {
   const lista = [...porPersonagem.values()]
   return [...lista.filter((p) => p.imagem), ...lista.filter((p) => !p.imagem)]
 }
+
+/*
+ * A foto do card de um personagem (utils acima → personagensDoDublador): a do personagem; sem ela,
+ * em animação (papel de voz) o pôster da obra — o rosto do dublador original com o nome "Son Goku"
+ * embaixo confundia —, e em live-action a do ator original (ele É o rosto do personagem).
+ */
+export const fotoDoCard = (p) => p?.imagem || (p?.voz ? p?.obra?.poster : p?.atorFoto || p?.obra?.poster) || ''
