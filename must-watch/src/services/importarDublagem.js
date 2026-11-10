@@ -21,6 +21,8 @@ import { nomeLatino } from '@/utils/nomeLatino'
 import { dubladorDoApp } from '@/utils/dubladorParecido'
 import { pessoaDaBusca } from '@/utils/pessoasDaBusca'
 import { idDaPendencia } from '@/utils/pendenciasDublagem'
+import { atorLocalDaLinha, ehIdLocal } from '@/utils/pessoaLocal'
+export { atorLocalDaLinha }
 import { avaliarPagina, casarLinha, comoCasou, linhasSeguras, completarNomesDoElenco as completarNomes, ordenarCandidatas, tituloDaPagina, titulosProvaveis } from '@/utils/correspondenciaWiki'
 
 // a lista final de cada ator e a ficha somada: regra pura (utils/listaImportacao.js); daqui seguem exportadas
@@ -172,9 +174,11 @@ export async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = 
     // fichas costumam trazer só o personagem à esquerda ("Homer: Carlos Alberto"; "Phol" para o
     // "Uncle Phol" do TMDB): as mesmas regras do personagem da wiki (utils/correspondenciaWiki.js)
     let casou = casarLinha(linha, elenco, { ficha: !ehWiki })
-    // não casou, mas o admin já escolheu o ator desta linha antes: vale a escolha
+    // não casou, mas o admin já escolheu o ator desta linha antes: vale a escolha (do elenco, ou
+    // "só no Must Watch", o ator que o TMDB não tem)
     if (!casou.ator) {
-      const escolhido = elenco.find((p) => String(p.id) === String(escolhas[idDaPendencia(linha)] ?? ''))
+      const lembrada = String(escolhas[idDaPendencia(linha)] ?? '')
+      const escolhido = ehIdLocal(lembrada) ? atorLocalDaLinha(linha) : elenco.find((p) => String(p.id) === lembrada)
       if (escolhido) casou = { ator: escolhido, como: 'escolha', jeito: 'lembrada', noTmdb: null }
     }
     return linhaDaPrevia({ id: i, linha, origem, ...casou }, { validas, existentesDe, personagemDe })
@@ -234,7 +238,9 @@ async function linhaDaPrevia({ id, linha, origem, ator = null, como = null, jeit
  */
 export function escolherAtor(linhaPrevia, ator, midia, existentesDe, personagemDe) {
   const validas = midia?.tipo === 'serie' ? numerosTemporadas(midia) : []
-  const casou = ator ? { ator, como: 'escolha', jeito: 'manual', noTmdb: null } : {}
+  // 'local': o ator só do Must Watch (o TMDB não tem no elenco)
+  const escolhido = ator === 'local' ? atorLocalDaLinha(linhaPrevia.linha) : ator
+  const casou = escolhido ? { ator: escolhido, como: 'escolha', jeito: ator === 'local' ? 'local' : 'manual', noTmdb: null } : {}
   return linhaDaPrevia({ id: linhaPrevia.id, linha: linhaPrevia.linha, origem: linhaPrevia.origem, ...casou }, { validas, existentesDe, personagemDe })
 }
 

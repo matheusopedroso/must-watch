@@ -6,7 +6,7 @@ import { limparTemporadas } from '@/utils/temporadas'
 import { normalizarFicha } from '@/utils/fichaDublagem'
 import { limparVersoesDoDublador } from '@/utils/versoesDublagem'
 import { origemValida } from '@/utils/origemDublagem'
-import { idDaPessoa, idLocalDe } from '@/utils/pessoaLocal'
+import { ehIdLocal, idDaPessoa, idLocalDe } from '@/utils/pessoaLocal'
 import { anotarDublagens } from '@/composables/useObrasDubladas'
 import { CHAVE_CACHE_DUBLAGENS } from '@/utils/vozes'
 import * as dadosObra from '@/repositorios/dublagens/obra'
@@ -565,6 +565,16 @@ export const useDublagensStore = defineStore('dublagens', () => {
     }
   }
 
+  /*
+   * Os atores só do Must Watch desta obra (a wiki lista, o TMDB não tem no elenco): entram no
+   * elenco da página depois dos do TMDB, sem foto e sem página própria.
+   */
+  function atoresLocais(chave) {
+    return Object.entries(dados.value?.[chave] || {})
+      .filter(([id, v]) => ehIdLocal(id) && listaDe(v).length)
+      .map(([id, v]) => ({ id, nome: v?.nome || id.replace(/^mw-/, '').replace(/-/g, ' '), personagem: v?.personagem || '', foto: null, soNoApp: true }))
+  }
+
   // a wiki diz "Por identificar" e o ator ainda não tem dublador (a aba Elenco mostra)
   const porIdentificar = (chave, atorId) => Boolean(atorId) && (semIdentificar.value?.[chave] || []).includes(String(atorId))
     && !dubladoresDe(chave, atorId).length
@@ -572,6 +582,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
   return {
     transferirDublagens,
     porIdentificar,
+    atoresLocais,
     desligarDoTmdb,
     sincronizarPessoa,
     dados, carregar, esquecer, apagarObra, excluirDublador, fonteDe, revisaoDe, marcarConferida, fichaDe, salvarFicha, consertarVersoes,

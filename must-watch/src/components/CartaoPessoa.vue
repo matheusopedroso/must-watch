@@ -44,7 +44,7 @@ const tituloVer = () => {
 
 <template>
   <div class="pessoa lista-longa-item" style="--altura-estimada: 76px" @click="emit('abrir', pessoa)">
-    <FotoPessoa :foto="pessoa.foto" :alt="pessoa.nome" :pessoa-id="pessoa.id" />
+    <FotoPessoa :foto="pessoa.foto" :alt="pessoa.nome" :pessoa-id="pessoa.soNoApp ? null : pessoa.id" />
 
     <div class="pessoa-info">
       <div class="pessoa-titulo">

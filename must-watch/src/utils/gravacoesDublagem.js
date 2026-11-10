@@ -6,7 +6,7 @@
  * Testes em tests/editores-servidor.test.mjs (as gravações passam pela conferência do servidor).
  */
 import { imagemDoPapel, separarPapel } from '@/utils/papelDublador'
-import { idLocalDe } from '@/utils/pessoaLocal'
+import { ehIdLocal, idLocalDe } from '@/utils/pessoaLocal'
 import { origemValida } from '@/utils/origemDublagem'
 import { limparEstudiosPorTemporada, nomesDosEstudios } from '@/utils/estudiosDublagem'
 import { limparTemporadas } from '@/utils/temporadas'
@@ -59,6 +59,11 @@ const anoValido = (v) => (String(v || '').match(/\b(18|19|20)\d{2}\b/) || [])[0]
  * Vários atores de uma obra vão num lote só: cada documento é gravado uma vez.
  */
 export const idValidoDublagem = (v) => (Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : null)
+/*
+ * O ator da obra: o id do TMDB ou, para quem a wiki lista e o TMDB não tem no elenco, o id do
+ * próprio app ("mw-fulano", utils/pessoaLocal.js) — o "ator só do Must Watch".
+ */
+export const idDoAtorDublagem = (v) => idValidoDublagem(v) ?? (ehIdLocal(v) && String(v).length <= 90 ? String(v) : null)
 const textoDublagem = (v, max) => (v ? String(v).trim().slice(0, max) : null)
 
 function limparListaDublagem(lista, tipo) {
@@ -134,8 +139,9 @@ export function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras 
   }
 
   for (const { ator, lista, anteriores = [] } of entradas) {
-    const atorId = idValidoDublagem(ator?.id)
+    const atorId = idDoAtorDublagem(ator?.id)
     if (!atorId) continue
+    const atorLocal = ehIdLocal(atorId)
     const limpa = limparListaDublagem(lista, tipo)
     // ator sem dublador antes e sem dublador agora: nada a gravar (nem "apagar" o que não existe)
     if (!limpa.length && !anteriores.length) continue
@@ -144,7 +150,11 @@ export function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras 
     const personagem = personagemBr || textoDublagem(ator.personagem, 200)
     const chaveIndice = chaveIndiceDublagem(chave, atorId)
 
-    atores[String(atorId)] = limpa.length ? { lista: limpa, ...(personagemBr ? { personagem: personagemBr } : {}), atualizadoEm: agora } : deleteField()
+    // o ator só do Must Watch leva o nome e o personagem na obra (não há elenco do TMDB para lembrar)
+    const doAtorLocal = atorLocal
+      ? { local: true, nome: textoDublagem(ator.nome, 120), ...(personagem ? { personagem } : {}) }
+      : {}
+    atores[String(atorId)] = limpa.length ? { lista: limpa, ...(personagemBr ? { personagem: personagemBr } : {}), ...doAtorLocal, atualizadoEm: agora } : deleteField()
 
     // sai do índice de quem deixou a lista (TMDB ou id local)
     const chaveDublador = (d) => (idValidoDublagem(d?.id) ? String(idValidoDublagem(d.id)) : (d?.local || (d?.nome ? idLocalDe(d.nome) : null)))
@@ -183,7 +193,8 @@ export function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras 
         ...(idsAnteriores.has(idIndice) ? {} : { adicionadoEm: agora }),
       }, deleteField) // vazio não é gravado (e apaga o valor antigo)
     }
-    // índice do ator
+    // índice do ator (a página dele): o ator só do Must Watch não tem página
+    if (atorLocal) continue
     porAtor.set(atorId, {
       nome: String(ator.nome || '').slice(0, 120),
       obras: {
@@ -211,7 +222,7 @@ export function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras 
    */
   const marcas = {}
   for (const id of Array.isArray(extras.porIdentificar) ? extras.porIdentificar.slice(0, 200) : []) {
-    const atorId = idValidoDublagem(id)
+    const atorId = idDoAtorDublagem(id)
     if (atorId && !atores[String(atorId)]?.lista?.length) marcas[String(atorId)] = true
   }
   for (const [id, v] of Object.entries(atores)) if (v?.lista?.length) marcas[id] = deleteField()

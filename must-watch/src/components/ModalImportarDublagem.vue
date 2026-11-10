@@ -81,7 +81,8 @@ watch(() => props.aberto && linhas.value.some(podeEscolher), (precisa) => {
 const naoMarcar = (e) => { if (!e.target.closest('a, select')) e.preventDefault() }
 
 async function escolher(l, valor) {
-  const ator = elencoEscolhivel.value.find((p) => String(p.id) === String(valor)) || null
+  // 'local': o ator só do Must Watch (o TMDB não tem no elenco: services/importarDublagem.js → atorLocalDaLinha)
+  const ator = valor === 'local' ? 'local' : elencoEscolhivel.value.find((p) => String(p.id) === String(valor)) || null
   escolhendo.value = l.id
   try {
     const nova = await escolherAtor(l, ator, props.midia, existentesDe, personagemDe)
@@ -98,8 +99,8 @@ async function escolher(l, valor) {
 async function lembrarEscolhas() {
   if (!guardaPendencias.value) return
   const mapa = Object.fromEntries(selecionadas.value
-    .filter((l) => l.como === 'escolha' && l.jeito === 'manual' && l.ator?.id)
-    .map((l) => [idDaPendencia(l.linha), Number(l.ator.id)])
+    .filter((l) => l.como === 'escolha' && (l.jeito === 'manual' || l.jeito === 'local') && l.ator?.id)
+    .map((l) => [idDaPendencia(l.linha), l.ator.soNoApp ? String(l.ator.id) : Number(l.ator.id)])
     .filter(([id]) => id))
   if (!Object.keys(mapa).length) return
   try {
@@ -475,18 +476,23 @@ const avisoPendentes = (n) => `${n} ${n === 1 ? 'fica pendente' : 'ficam pendent
           </div>
           <span class="selo">{{ ROTULO_SITUACAO[l.situacao] }}</span>
           <!-- sem ator no elenco do TMDB: escolher à mão, ou deixar pendente (a rotina grava quando aparecer) -->
-          <div v-if="podeEscolher(l) && elencoEscolhivel.length" class="previa-escolha d-grid gap-sx" @click="naoMarcar">
+          <!-- "adicionar só no Must Watch" (admin): o TMDB não tem esse ator; entra com o nome e o personagem da wiki -->
+          <div v-if="podeEscolher(l) && (guardaPendencias || elencoEscolhivel.length)" class="previa-escolha d-grid gap-sx" @click="naoMarcar">
             <CampoSelect
               compacto
               :rotulo="`Quem é ${l.linha.original} no elenco?`"
-              :opcoes="[{ valor: '', rotulo: l.como === 'escolha' ? 'Nenhum (deixar sem ator)' : 'Quem é no elenco? Escolher…' }, ...elencoEscolhivel.map((p) => ({ valor: String(p.id), rotulo: rotuloDoAtor(p) }))]"
-              :model-value="l.como === 'escolha' ? String(l.ator?.id) : ''"
+              :opcoes="[
+                { valor: '', rotulo: l.como === 'escolha' ? 'Nenhum (deixar sem ator)' : 'Quem é no elenco? Escolher…' },
+                ...(guardaPendencias ? [{ valor: 'local', rotulo: `${l.linha.original} — adicionar só no Must Watch` }] : []),
+                ...elencoEscolhivel.map((p) => ({ valor: String(p.id), rotulo: rotuloDoAtor(p) })),
+              ]"
+              :model-value="l.como === 'escolha' ? (l.ator?.soNoApp ? 'local' : String(l.ator?.id)) : ''"
               :desativado="escolhendo === l.id"
               @update:model-value="escolher(l, $event)"
             />
             <small v-if="escolhendo === l.id" class="txt-color-muted">Procurando as vozes no TMDB…</small>
             <small v-else-if="l.situacao === 'sem-ator'" class="previa-pendente txt-color-muted">
-              {{ guardaPendencias ? 'Não está no elenco do TMDB: fica pendente e entra sozinho quando aparecer.' : 'Não está no elenco do TMDB: escolha o ator para importar.' }}
+              {{ guardaPendencias ? 'Não está no elenco do TMDB: adicione só no Must Watch, ou deixe pendente (entra sozinho quando aparecer).' : 'Não está no elenco do TMDB: escolha o ator para importar.' }}
               <a v-if="elencoNoTmdb" :href="elencoNoTmdb" target="_blank" rel="noopener">Completar no TMDB ↗</a>
             </small>
           </div>

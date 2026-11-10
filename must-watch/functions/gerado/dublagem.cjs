@@ -37,6 +37,7 @@ var idLocalDe = (nome) => {
 	const limpo = String(nome || "").normalize("NFKC").toLowerCase().replace(/\s+/g, "");
 	return /[\p{L}\p{N}]/u.test(limpo) ? `mw-u-${resumoDoNome(limpo)}` : null;
 };
+var ehIdLocal = (valor) => typeof valor === "string" && valor.startsWith("mw-");
 //#endregion
 //#region src/utils/origemDublagem.js
 var ORIGENS_DUBLAGEM = [
@@ -407,6 +408,7 @@ function limparFonte(fonte, agora) {
 }
 var anoValido = (v) => (String(v || "").match(/\b(18|19|20)\d{2}\b/) || [])[0] || null;
 var idValidoDublagem = (v) => Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : null;
+var idDoAtorDublagem = (v) => idValidoDublagem(v) ?? (ehIdLocal(v) && String(v).length <= 90 ? String(v) : null);
 var textoDublagem = (v, max) => v ? String(v).trim().slice(0, max) : null;
 function limparListaDublagem(lista, tipo) {
 	const limpa = (Array.isArray(lista) ? lista : []).map((d) => {
@@ -461,16 +463,23 @@ function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras = {}, {
 		return porDublador.get(id);
 	};
 	for (const { ator, lista, anteriores = [] } of entradas) {
-		const atorId = idValidoDublagem(ator?.id);
+		const atorId = idDoAtorDublagem(ator?.id);
 		if (!atorId) continue;
+		const atorLocal = ehIdLocal(atorId);
 		const limpa = limparListaDublagem(lista, tipo);
 		if (!limpa.length && !anteriores.length) continue;
 		const personagemBr = textoDublagem(ator.personagemBr, 200);
 		const personagem = personagemBr || textoDublagem(ator.personagem, 200);
 		const chaveIndice = chaveIndiceDublagem(chave, atorId);
+		const doAtorLocal = atorLocal ? {
+			local: true,
+			nome: textoDublagem(ator.nome, 120),
+			...personagem ? { personagem } : {}
+		} : {};
 		atores[String(atorId)] = limpa.length ? {
 			lista: limpa,
 			...personagemBr ? { personagem: personagemBr } : {},
+			...doAtorLocal,
 			atualizadoEm: agora
 		} : deleteField();
 		const chaveDublador = (d) => idValidoDublagem(d?.id) ? String(idValidoDublagem(d.id)) : d?.local || (d?.nome ? idLocalDe(d.nome) : null);
@@ -501,6 +510,7 @@ function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras = {}, {
 				...idsAnteriores.has(idIndice) ? {} : { adicionadoEm: agora }
 			}, deleteField);
 		}
+		if (atorLocal) continue;
 		porAtor.set(atorId, {
 			nome: String(ator.nome || "").slice(0, 120),
 			obras: { [String(chave)]: limpa.length ? {
@@ -517,7 +527,7 @@ function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras = {}, {
 	if (comChaves(atores)) docObra.atores = atores;
 	const marcas = {};
 	for (const id of Array.isArray(extras.porIdentificar) ? extras.porIdentificar.slice(0, 200) : []) {
-		const atorId = idValidoDublagem(id);
+		const atorId = idDoAtorDublagem(id);
 		if (atorId && !atores[String(atorId)]?.lista?.length) marcas[String(atorId)] = true;
 	}
 	for (const [id, v] of Object.entries(atores)) if (v?.lista?.length) marcas[id] = deleteField();

@@ -45,3 +45,18 @@ test('a marca "por identificar" é gravada na obra, e sai de quem ganha dublador
   const sem = montarGravacoesDublagem('filme:1', [], obra, {}, { agora: 1 }).gravacoes
   assert.ok(!sem.some(([, d]) => d?.porIdentificar)) // nunca um mapa vazio
 })
+
+test('ator só do Must Watch: grava na obra com nome e personagem, sem índice de ator', async () => {
+  const { atorLocalDaLinha } = await import('@/utils/pessoaLocal')
+  const ator = atorLocalDaLinha({ original: 'Ator Sem TMDB', personagem: 'Josie' })
+  assert.deepEqual(ator, { id: 'mw-ator-sem-tmdb', nome: 'Ator Sem TMDB', personagem: 'Josie', foto: null, soNoApp: true })
+  assert.equal(atorLocalDaLinha({ original: '' }), null)
+  const { gravacoes } = montarGravacoesDublagem('filme:1', [{ ator, lista: [{ nome: 'Sofia Vallyn' }] }], { tipo: 'filme', id: 1, titulo: 'T' }, {}, { agora: 1 })
+  const doc = gravacoes.find(([c]) => c === 'dublagens/filme:1')[1]
+  assert.equal(doc.atores['mw-ator-sem-tmdb'].nome, 'Ator Sem TMDB')
+  assert.equal(doc.atores['mw-ator-sem-tmdb'].local, true)
+  assert.equal(doc.atores['mw-ator-sem-tmdb'].personagem, 'Josie')
+  const indice = gravacoes.find(([c]) => c === 'dubladores/mw-sofia-vallyn')[1]
+  assert.equal(Object.values(indice.obras)[0].atorId, 'mw-ator-sem-tmdb')
+  assert.ok(!gravacoes.some(([c]) => c.startsWith('atoresDublados/'))) // sem página de ator
+})

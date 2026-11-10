@@ -35,3 +35,14 @@ export const ehIdLocal = (valor) => typeof valor === 'string' && valor.startsWit
 
 // Identificador de uma pessoa numa lista de dubladores: id do TMDB ou id local
 export const idDaPessoa = (d) => (d?.id ? Number(d.id) : (d?.local || (d?.nome ? idLocalDe(d.nome) : null)))
+
+/*
+ * O ator que a wiki lista e o TMDB não tem no elenco, "só no Must Watch": o id do próprio app pelo
+ * nome (acima), o personagem da wiki e sem foto. A dublagem grava nele e aparece no
+ * elenco da obra; quando o TMDB ganhar o crédito, a escolha pode ser trocada pelo ator de lá.
+ */
+export function atorLocalDaLinha(linha) {
+  const nome = String(linha?.original || '').trim()
+  const id = nome ? idLocalDe(nome) : null
+  return id ? { id, nome, personagem: linha?.personagem || '', foto: null, soNoApp: true } : null
+}

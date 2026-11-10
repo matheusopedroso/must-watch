@@ -168,7 +168,8 @@ const descricaoDoCartao = computed(() => (midia.value?.tipo === 'serie'
 const nomeDoArquivoDoCartao = computed(() => nomeDeArquivo(midia.value?.titulo))
 
 function abrirAtor(pessoa) {
-  if (!pessoa?.id) return
+  // o ator só do Must Watch (o TMDB não tem) não tem página própria
+  if (!pessoa?.id || pessoa.soNoApp) return
   router.push({ name: 'ator', params: { id: pessoa.id } })
 }
 
@@ -195,7 +196,8 @@ watch(() => [route.query.reimportar, midia.value?.completo, ehAdmin.value, modai
 const { apagandoDublagem, apagarDublagem } = useApagarDublagem(midia)
 
 // com o nome do personagem na dublagem brasileira (os modais de dublagem dizem "como Ash Ketchum")
-const elencoCompleto = computed(() => [...(midia.value?.elenco || []), ...(midia.value?.elencoSecundario || [])]
+// + os atores só do Must Watch (a wiki lista, o TMDB não tem): stores/dublagens.js → atoresLocais
+const elencoCompleto = computed(() => [...(midia.value?.elenco || []), ...(midia.value?.elencoSecundario || []), ...dublagens.atoresLocais(midia.value?.chave)]
   .map((p) => dublagens.comPersonagemDublado(midia.value?.chave, p)))
 // episódios de um ator na série (o modal busca e organiza por temporada)
 function abrirEpisodiosPessoa(pessoa) {

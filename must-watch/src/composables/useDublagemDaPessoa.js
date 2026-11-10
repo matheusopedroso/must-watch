@@ -1,7 +1,10 @@
 import { computed, ref, watch } from 'vue'
 import { usePessoasStore } from '@/stores/pessoas'
-import { idDaPessoa } from '@/utils/pessoaLocal'
+import { ehIdLocal, idDaPessoa } from '@/utils/pessoaLocal'
 import { personagemPtBr } from '@/utils/personagem'
+
+// o ator só do Must Watch ("mw-…": a wiki lista, o TMDB não tem) não tem página: sem link
+const idDoAtor = (id) => (id && !ehIdLocal(id) ? id : null)
 
 /*
  * Agrupamentos de dublagem da página de uma pessoa:
@@ -37,7 +40,7 @@ export function useDublagemDaPessoa(dubladoresDoAtor, dublagens, vozesAdicionais
     for (const d of dublagens.value) {
       const chave = `id:${d.atorId}`
       const g = grupos.get(chave) || {
-        chave, id: d.atorId || null, nome: d.atorNome || 'Ator', foto: d.atorFoto || null, legenda: 'Dublado por', obras: [],
+        chave, id: idDoAtor(d.atorId), nome: d.atorNome || 'Ator', foto: d.atorFoto || null, legenda: 'Dublado por', obras: [],
       }
       if (!g.foto && d.atorFoto) g.foto = d.atorFoto
       g.obras.push({ ...d, personagem: personagemPtBr(d.personagem) || null })
@@ -52,7 +55,7 @@ export function useDublagemDaPessoa(dubladoresDoAtor, dublagens, vozesAdicionais
       const g = grupos.get(d.chave) || { chave: d.chave, id: d.id, tipo: d.tipo, titulo: d.titulo, poster: d.poster, ano: d.ano, atores: [] }
       if (!g.poster && d.poster) g.poster = d.poster
       g.atores.push({
-        id: d.atorId || null, nome: d.atorNome || 'Ator', foto: d.atorFoto || null,
+        id: idDoAtor(d.atorId), nome: d.atorNome || 'Ator', foto: d.atorFoto || null,
         // gravado com "Si mesmo" antes (reality, documentário): sai (utils/personagem.js)
         personagem: personagemPtBr(d.personagem) || null, estudio: d.estudio || null, estudios: d.estudios || null, temporadas: d.temporadas || [], observacao: d.observacao || null,
         personagemImagem: d.personagemImagem || null, // o rosto do personagem (da wiki, copiado para o Storage)
