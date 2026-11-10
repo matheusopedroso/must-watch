@@ -19,6 +19,11 @@ import { destinoDoConvite, guardarOrigem } from '@/utils/listaEspera'
   Cada tela tem sua própria URL. As telas são carregadas sob demanda
   (import dinâmico), então o app abre mais rápido.
 */
+/*
+ * meta.semMenuNoCelular: telas com banner (e a Início). No celular o menu do topo não aparece, e
+ * ficam só a barra do banner (BarraFlutuante, com a logo) e a barra de baixo (App.vue). Toda tela
+ * com BarraFlutuante logo precisa disso, senão as duas logos aparecem juntas.
+ */
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -34,15 +39,15 @@ const router = createRouter({
       },
     },
     // a "/": a Início para quem está no beta, a vitrine do app para quem não está (views/InicioView.vue)
-    { path: '/', name: 'home', meta: { publica: true, menuComConta: true, title: 'Must Watch — filmes e séries com a dublagem brasileira', description: 'Descubra o que assistir, onde assistir e quem dubla cada personagem. Elenco de dublagem, estúdios, redublagens e suas séries num lugar só.' }, component: InicioView },
+    { path: '/', name: 'home', meta: { semMenuNoCelular: true, publica: true, menuComConta: true, title: 'Must Watch — filmes e séries com a dublagem brasileira', description: 'Descubra o que assistir, onde assistir e quem dubla cada personagem. Elenco de dublagem, estúdios, redublagens e suas séries num lugar só.' }, component: InicioView },
     { path: '/sessao', name: 'sessao', meta: { title: 'Sessão do dia — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/SessaoView.vue') },
     // "Compartilhar → Must Watch" de outros apps (share_target do manifesto): abre o título ou busca
     { path: '/compartilhado', name: 'compartilhado', meta: { title: 'Abrindo — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/CompartilhadoView.vue') },
     { path: '/busca', name: 'busca', meta: { title: 'Busca — Must Watch', robots: 'noindex,follow' }, component: () => import('@/views/BuscaView.vue') },
     // página da pessoa (ator ou dublador): aberta a quem chega pelo link, sem convite (publica);
     // quem tem acesso ao beta vê o menu normal (menuComConta)
-    { path: '/ator/:id', name: 'ator', meta: { publica: true, menuComConta: true, title: 'Filmografia — Must Watch' }, component: () => import('@/views/PessoaView.vue') },
-    { path: '/diretor/:id', name: 'diretor', meta: { publica: true, menuComConta: true, title: 'Direção — Must Watch' }, props: { papel: 'diretor' }, component: () => import('@/views/PessoaView.vue') },
+    { path: '/ator/:id', name: 'ator', meta: { semMenuNoCelular: true, publica: true, menuComConta: true, title: 'Filmografia — Must Watch' }, component: () => import('@/views/PessoaView.vue') },
+    { path: '/diretor/:id', name: 'diretor', meta: { semMenuNoCelular: true, publica: true, menuComConta: true, title: 'Direção — Must Watch' }, props: { papel: 'diretor' }, component: () => import('@/views/PessoaView.vue') },
     // "Ver tudo" dos trabalhos da pessoa: a lista completa de uma categoria, com rolagem infinita
     { path: '/ator/:id/trabalhos/:categoria?', name: 'trabalhos-ator', meta: { publica: true, menuComConta: true, title: 'Trabalhos — Must Watch' }, props: (r) => ({ papel: 'ator', categoria: String(r.params.categoria || '') }), component: () => import('@/views/TrabalhosPessoaView.vue') },
     { path: '/diretor/:id/trabalhos/:categoria?', name: 'trabalhos-diretor', meta: { publica: true, menuComConta: true, title: 'Trabalhos — Must Watch' }, props: (r) => ({ papel: 'diretor', categoria: String(r.params.categoria || '') }), component: () => import('@/views/TrabalhosPessoaView.vue') },
@@ -56,12 +61,12 @@ const router = createRouter({
     { path: '/personagem/:tipo(filme|serie)/:id(\\d+)/:slug', name: 'personagem', meta: { publica: true, menuComConta: true, title: 'Personagem e dublagem | Must Watch' }, component: () => import('@/views/PersonagemView.vue') },
     // "Ver tudo" do estúdio: a grade completa dos títulos (por década) ou dos dubladores (a mesma tela)
     { path: '/estudio/:id/:aba(titulos|dubladores)', name: 'estudio-tudo', meta: { publica: true, menuComConta: true, title: 'Estúdio de dublagem | Must Watch' }, component: () => import('@/views/EstudioView.vue') },
-    { path: '/estudio/:id', name: 'estudio', meta: { publica: true, menuComConta: true, title: 'Estúdio de dublagem | Must Watch' }, component: () => import('@/views/EstudioView.vue') },
+    { path: '/estudio/:id', name: 'estudio', meta: { semMenuNoCelular: true, publica: true, menuComConta: true, title: 'Estúdio de dublagem | Must Watch' }, component: () => import('@/views/EstudioView.vue') },
     {
       // a franquia: a coleção do TMDB (views/FranquiaView.vue), pelo "Ver a franquia" da página do filme
       path: '/franquia/:id(\\d+)',
       name: 'franquia',
-      meta: { publica: true, menuComConta: true, title: 'Franquia | Must Watch' },
+      meta: { semMenuNoCelular: true, publica: true, menuComConta: true, title: 'Franquia | Must Watch' },
       component: () => import('@/views/FranquiaView.vue'),
     },
     {
@@ -75,19 +80,19 @@ const router = createRouter({
       // uma coleção montada pelo admin (views/ColecaoView.vue, utils/colecoes.js): aberta a todos
       path: '/colecao/:slug',
       name: 'colecao',
-      meta: { publica: true, menuComConta: true, title: 'Coleção | Must Watch' },
+      meta: { semMenuNoCelular: true, publica: true, menuComConta: true, title: 'Coleção | Must Watch' },
       component: () => import('@/views/ColecaoView.vue'),
     },
     {
       path: '/serie/:serieId/temporada/:temporada',
       name: 'temporada',
-      meta: { publica: true, menuComConta: true, title: 'Temporada | Must Watch' },
+      meta: { semMenuNoCelular: true, publica: true, menuComConta: true, title: 'Temporada | Must Watch' },
       component: () => import('@/views/TemporadaView.vue'),
     },
     {
       path: '/episodio/:serieId/:temporada/:episodio',
       name: 'episodio',
-      meta: { publica: true, menuComConta: true, title: 'Episódio | Must Watch' },
+      meta: { semMenuNoCelular: true, publica: true, menuComConta: true, title: 'Episódio | Must Watch' },
       component: () => import('@/views/EpisodioView.vue'),
     },
     // a Tier List de uma franquia ou coleção (utils/tierList.js): /rankear/franquia-1241, /rankear/colecao-terror-80
@@ -173,7 +178,7 @@ const router = createRouter({
     {
       path: '/titulo/:tipo/:id',
       name: 'detalhes',
-      meta: { publica: true, menuComConta: true, title: 'Filme ou série | Must Watch' },
+      meta: { semMenuNoCelular: true, publica: true, menuComConta: true, title: 'Filme ou série | Must Watch' },
       // os dados do título já saem enquanto o código da página baixa (link direto, recarga):
       // antes, a consulta ao TMDB só começava depois. Com o cache, a página pega a mesma resposta.
       beforeEnter: (to) => {
