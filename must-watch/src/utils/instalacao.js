@@ -9,12 +9,24 @@ export const DIAS_DISPENSADO = 30
 const DIA_MS = 24 * 60 * 60 * 1000
 
 /*
+ * Só pede para instalar quem já mostrou interesse: voltou outro dia (2ª visita) ou já andou pelo
+ * app nesta visita (3+ telas). Quem chegou agora por um link vê a tela que veio ver, sem o aviso
+ * cobrindo a ficha e os botões.
+ *   visitas: quantas vezes abriu o app (uma por sessão do navegador) · telas: quantas abriu agora
+ */
+export const VISITAS_PARA_PEDIR = 2
+export const TELAS_PARA_PEDIR = 3
+export const pessoaEngajada = ({ visitas = 0, telas = 0 } = {}) =>
+  (Number(visitas) || 0) >= VISITAS_PARA_PEDIR || (Number(telas) || 0) >= TELAS_PARA_PEDIR
+
+/*
+ * engajada: pessoaEngajada (sem ela, nunca)
  * modo: o da store (prompt | app | ios | menu | null — null = já instalado)
  * celular: toque/tela pequena. No computador, só com o botão de instalar do navegador
  *          ('prompt'): "abra o menu e procure Instalar" no PC é ruído.
  */
-export function deveMostrarBanner({ modo = null, celular = false, dispensadoEm = 0, agora = Date.now() } = {}) {
-  if (!modo) return false
+export function deveMostrarBanner({ modo = null, celular = false, dispensadoEm = 0, engajada = true, agora = Date.now() } = {}) {
+  if (!modo || !engajada) return false
   if (modo !== 'prompt' && !celular) return false
   const quando = Number(dispensadoEm) || 0
   return !quando || agora - quando >= DIAS_DISPENSADO * DIA_MS

@@ -5,7 +5,7 @@
 # Publica (o site, as regras e os índices do Firestore — e as Cloud Functions só quando algo delas
 # mudou: a pasta functions/ ou o functions/gerado/, que o build:funcoes refaz a partir de
 # src/utils/paraServidor.js):
-#   - uma vez por dia, de madrugada (04:07 em Brasília), e só se a main mudou desde a última publicação;
+#   - uma vez por dia, de madrugada (04:07 em Brasília, com 2 horários de reserva), e só se a main mudou desde a última publicação;
 #   - na hora, pelo "Run workflow" (aba Actions; "Publicar as functions também" força as functions).
 # Por quê: cada publicação faz todo aparelho com o app baixar de novo o que mudou (o service worker);
 # com 10+ publicações por dia, a transferência do Hosting passava da cota grátis (era a única parte
@@ -20,8 +20,13 @@ name: CI e deploy
 on:
   push:
   pull_request:
+  # o GitHub atrasa (horas) ou pula horários agendados quando está cheio — em 10/11/2026 o das
+  # 04:07 não rodou. Três tentativas: a primeira que rodar publica; as outras veem que a main não
+  # mudou desde a última publicação e só verificam.
   schedule:
     - cron: '7 7 * * *' # 04:07 em Brasília
+    - cron: '37 8 * * *' # 05:37 (reserva)
+    - cron: '17 10 * * *' # 07:17 (reserva)
   workflow_dispatch:
     inputs:
       functions:
@@ -94,7 +99,7 @@ jobs:
             echo "sim=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
           # de madrugada, só se a main mudou desde a última publicação (sem nada novo, nenhum aparelho baixa nada)
-          ULTIMA=$(gh run list -R "$GITHUB_REPOSITORY" -w ci.yml -b main -s success -L 30 --json headSha,event \
+          ULTIMA=$(gh run list -R "$GITHUB_REPOSITORY" -w ci.yml -b main -s success -L 100 --json headSha,event \
             -q '[.[] | select(.event == "schedule" or .event == "workflow_dispatch")][0].headSha' 2>/dev/null || true)
           if [ "$EVENTO" = "schedule" ] && [ "$ULTIMA" = "$GITHUB_SHA" ]; then
             echo "Nada novo desde a última publicação ($ULTIMA): não publico."
@@ -135,7 +140,7 @@ jobs:
           # compara com a última publicação que deu certo (não com o push anterior: se aquele falhou,
           # as functions dele nunca subiram e ficariam de fora)
           # (as verificações de push não publicam: conta só a última rotina ou Run workflow que deu certo)
-          ANTES=$(gh run list -R "$GITHUB_REPOSITORY" -w ci.yml -b main -s success -L 30 --json headSha,event \
+          ANTES=$(gh run list -R "$GITHUB_REPOSITORY" -w ci.yml -b main -s success -L 100 --json headSha,event \
             -q '[.[] | select(.event == "schedule" or .event == "workflow_dispatch")][0].headSha' 2>/dev/null || true)
           echo "Última publicação que deu certo: ${ANTES:-nenhuma}"
           mudou=false

@@ -5,13 +5,15 @@
  * ali mesmo; no iPhone e nos outros, mostra os passos daquele navegador (PassosInstalar.vue);
  * dentro do Instagram/WhatsApp, pede para abrir no navegador. "Agora não" segura por 30 dias;
  * o "Instalar o app" do rodapé (RodapeApp.vue) leva para /instalar, com o guia completo.
- * A regra de quando aparecer: utils/instalacao.js. Nada aqui consulta nada.
+ * Só para quem já mostrou interesse (2ª visita ou 3 telas nesta): quem chega por um link não tem a
+ * tela coberta logo de cara. A regra de quando aparecer: utils/instalacao.js. Nada aqui consulta nada.
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useLocalStorage } from '@vueuse/core'
+import { useLocalStorage, useSessionStorage } from '@vueuse/core'
+import { useRouter } from 'vue-router'
 import { useInstalacaoStore } from '@/stores/instalacao'
 import { useUiStore } from '@/stores/ui'
-import { deveMostrarBanner } from '@/utils/instalacao'
+import { deveMostrarBanner, pessoaEngajada } from '@/utils/instalacao'
 import PassosInstalar from './PassosInstalar.vue'
 import AvisoFlutuante from './AvisoFlutuante.vue'
 
@@ -21,19 +23,31 @@ const instalacao = useInstalacaoStore()
 const ui = useUiStore()
 const dispensadoEm = useLocalStorage('mustwatch:instalar-dispensado', 0)
 
+// as visitas (uma por sessão do navegador) e as telas abertas nesta visita (a de chegada conta:
+// o banner monta depois dela, então começa em 1 e cada troca de tela soma)
+const visitas = useLocalStorage('mustwatch:visitas', 0)
+const visitaContada = useSessionStorage('mustwatch:visita-contada', false)
+const telas = ref(1)
+const pararDeContar = useRouter().afterEach((para, de) => { if (para.path !== de.path) telas.value++ })
+onBeforeUnmount(() => pararDeContar())
+
 const pronto = ref(false)
 const vendoPassos = ref(false)
 const celular = ref(false)
 let relogio = null
 
 onMounted(() => {
+  if (!visitaContada.value) { visitas.value = (Number(visitas.value) || 0) + 1; visitaContada.value = true }
   celular.value = Boolean(window.matchMedia?.('(pointer: coarse)').matches) || window.innerWidth <= 760
   relogio = setTimeout(() => { pronto.value = true }, ESPERA_MS)
 })
 onBeforeUnmount(() => clearTimeout(relogio))
 
 const visivel = computed(() => pronto.value
-  && deveMostrarBanner({ modo: instalacao.modo, celular: celular.value, dispensadoEm: dispensadoEm.value }))
+  && deveMostrarBanner({
+    modo: instalacao.modo, celular: celular.value, dispensadoEm: dispensadoEm.value,
+    engajada: pessoaEngajada({ visitas: visitas.value, telas: telas.value }),
+  }))
 
 const texto = computed(() => {
   const app = instalacao.navegador.app

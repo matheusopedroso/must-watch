@@ -1,7 +1,7 @@
 /* O banner de instalar (utils/instalacao.js) */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { DIAS_DISPENSADO, deveMostrarBanner } from '@/utils/instalacao'
+import { DIAS_DISPENSADO, deveMostrarBanner, pessoaEngajada } from '@/utils/instalacao'
 
 const DIA = 24 * 60 * 60 * 1000
 const agora = 1_800_000_000_000
@@ -58,4 +58,13 @@ test('passosParaInstalar: o passo a passo de cada navegador', async () => {
 
 test('deveMostrarBanner: dentro de outro app também aparece no celular', () => {
   assert.equal(deveMostrarBanner({ modo: 'app', celular: true, agora }), true)
+})
+
+test('pessoaEngajada: 2ª visita ou 3 telas nesta; sem isso, o banner não aparece', () => {
+  assert.equal(pessoaEngajada({ visitas: 1, telas: 0 }), false) // chegou agora por um link
+  assert.equal(pessoaEngajada({ visitas: 1, telas: 3 }), true)
+  assert.equal(pessoaEngajada({ visitas: 2, telas: 0 }), true)
+  assert.equal(pessoaEngajada(), false)
+  assert.equal(deveMostrarBanner({ modo: 'ios', celular: true, engajada: false }), false)
+  assert.equal(deveMostrarBanner({ modo: 'ios', celular: true, engajada: true }), true)
 })
