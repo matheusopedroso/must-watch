@@ -17,6 +17,7 @@ import { useUiStore } from '@/stores/ui'
 import { emParalelo } from '@/utils/paralelo'
 import { ehFotoDaWiki } from '@/utils/fotoDaWiki'
 import { rotaEstudio, rotaPessoa } from '@/utils/rotasPessoa'
+import UsoDoDia from '@/components/admin/UsoDoDia.vue'
 
 const pessoas = usePessoasStore()
 const estudios = useEstudiosStore()
@@ -98,6 +99,7 @@ const rotaDe = (p) => (p.tipo === 'logo' ? rotaEstudio(p.id) : rotaPessoa(p.id))
       </button>
       <button v-if="ocupado === 'copiar'" class="btn-secundario pequeno" type="button" @click="pararCopia">Parar</button>
     </div>
+    <UsoDoDia />
     <p v-if="pendentes && !pendentes.length" class="vazio-lista">Nenhuma imagem da wiki: todas já estão no Storage.</p>
     <template v-if="falhas.length">
       <p class="texto m-0">Não deu para copiar (o arquivo pode ter sido apagado na wiki). Abra e troque a imagem:</p>

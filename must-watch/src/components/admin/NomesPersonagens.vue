@@ -15,6 +15,7 @@ import { useUiStore } from '@/stores/ui'
 import { useDublagensStore } from '@/stores/dublagens'
 import { urlDaPagina } from '@/services/dublagemWiki/api'
 import { numero } from '@/utils/numeros'
+import UsoDoDia from '@/components/admin/UsoDoDia.vue'
 
 const ui = useUiStore()
 const dublagens = useDublagensStore()
@@ -134,6 +135,7 @@ onBeforeUnmount(() => { parar = true })
       {{ numero(estado.totais.lidas) }} obras lidas<template v-if="estado.fila.length"> · {{ estado.fila.length }} na fila desta página</template>
       <template v-if="estado.acabou"> · todas lidas</template>
     </p>
+    <UsoDoDia />
     <p v-if="atual" class="atual">
       <span v-if="rodando" class="giro" aria-hidden="true"></span>
       {{ rodando && !atual.endsWith('…') ? `Processando: ${atual}` : atual }}

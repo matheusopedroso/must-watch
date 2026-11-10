@@ -15,6 +15,7 @@ import { useUiStore } from '@/stores/ui'
 import { carregarVersoesPendentes } from '@/repositorios/indices'
 import { urlDaPagina } from '@/services/dublagemWiki/api'
 import { dataHora, dataNumerica } from '@/utils/datas'
+import UsoDoDia from '@/components/admin/UsoDoDia.vue'
 
 const dublagens = useDublagensStore()
 const ui = useUiStore()
@@ -137,6 +138,7 @@ onBeforeUnmount(() => { parar = true })
       · {{ Object.keys(vistos).length }} já vistas neste navegador
       <button v-if="Object.keys(vistos).length" class="link" type="button" :disabled="rodando" @click="esquecerVistos">Esquecer</button>
     </p>
+    <UsoDoDia />
     <p v-if="atual" class="atual">
       <span v-if="rodando" class="giro" aria-hidden="true"></span>
       {{ rodando ? `Processando: ${atual}` : atual }}

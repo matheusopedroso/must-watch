@@ -14,6 +14,7 @@ import { useUiStore } from '@/stores/ui'
 import { CHAVE_ANOS_PAGINAS, comAnos, lerVinculos, paginasSemAno, resumoDosVinculos } from '@/utils/vinculosWiki'
 import { plural } from '@/utils/midia'
 import { dataNumerica } from '@/utils/datas'
+import UsoDoDia from '@/components/admin/UsoDoDia.vue'
 
 const ui = useUiStore()
 const anosGuardados = useLocalStorage(CHAVE_ANOS_PAGINAS, {})
@@ -65,6 +66,7 @@ const quando = computed(() => dataNumerica(atualizadoEm))
       Obras cuja dublagem veio de uma página da Dublagem Wiki com o ano diferente do da obra: provavelmente o remake ou a
       versão antiga de mesmo nome. Para corrigir, abra o título, apague a dublagem na aba Elenco e importe de novo.
     </p>
+    <UsoDoDia />
 
     <div v-if="resumo" class="d-grid gap-default">
       <p class="dica">

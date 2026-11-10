@@ -8,6 +8,7 @@
  * Testes em tests/franquia-diaria.test.mjs.
  */
 export const FRANQUIA_GRAVACOES = 20_000
+export const FRANQUIA_LEITURAS = 50_000
 // a importação para antes: o resto do app (uso das pessoas, rotinas, avisos) também grava no mesmo dia
 export const LIMITE_DA_IMPORTACAO = 15_000
 // começa um pouco depois da renovação (relógio do aparelho pode estar adiantado)

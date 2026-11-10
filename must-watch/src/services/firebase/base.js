@@ -6,6 +6,7 @@
  * Google sem trocar o UID quando o vínculo é possível.
  */
 import { modoTesteAtivo } from '../modoTeste.js'
+import { envolverComContagem } from '../contadorFirestore.js'
 import { motivoDaFalhaAppCheck } from '@/utils/appCheck'
 import { ehProducao } from '@/utils/dominio'
 
@@ -393,6 +394,7 @@ async function prepararFirestore() {
 // modo de teste (admin, por aparelho): leituras com cópia no aparelho (firestoreTeste.js)
 let firestoreDeTeste = null
 
+let firestoreContado = null
 export async function obterContextoFirestore() {
   const [banco, firestore] = await Promise.all([
     prepararFirestore(),
@@ -402,14 +404,17 @@ export async function obterContextoFirestore() {
   if (!banco) return null
   // sem sessão (visitante que só olha): leitura pública, sem Auth carregado
   const contaAtual = auth || SEM_SESSAO
+  // toda leitura e gravação conta no uso do dia deste navegador (services/contadorFirestore.js)
+  if (!firestoreContado) firestoreContado = envolverComContagem(firestore)
   if (modoTesteAtivo()) {
     if (!firestoreDeTeste) {
       const { envolverFirestore } = await import('./firestoreTeste.js')
-      firestoreDeTeste = envolverFirestore(firestore, banco)
+      // o modo de teste por cima: o que vem da cópia do aparelho não conta (não foi ao banco)
+      firestoreDeTeste = envolverFirestore(firestoreContado, banco)
     }
     return { db: banco, auth: contaAtual, firestore: firestoreDeTeste }
   }
-  return { db: banco, auth: contaAtual, firestore }
+  return { db: banco, auth: contaAtual, firestore: firestoreContado }
 }
 
 /* o app do Firebase já criado (para quem precisa de outro SDK, como o FCM) */

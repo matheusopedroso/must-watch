@@ -16,6 +16,7 @@ import { listarDubladoresIncompletos } from '@/repositorios/pessoas'
 import { useUiStore } from '@/stores/ui'
 import DescricoesEmLote from '@/components/DescricoesEmLote.vue'
 import { dataHora } from '@/utils/datas'
+import UsoDoDia from '@/components/admin/UsoDoDia.vue'
 
 const ui = useUiStore()
 
@@ -171,6 +172,7 @@ onBeforeUnmount(() => { parar = true })
         · {{ Object.keys(vistos).length }} já vistos são pulados.
         <button v-if="Object.keys(vistos).length" class="link" type="button" :disabled="rodando" @click="esquecerVistos">Esquecer</button>
       </p>
+      <UsoDoDia />
       <p v-if="atual" class="atual">
         <span v-if="rodando || listando" class="giro" aria-hidden="true"></span>
         {{ rodando ? `Processando: ${atual}` : atual }}
