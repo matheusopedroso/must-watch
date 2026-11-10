@@ -38,11 +38,12 @@ const conta = useContaStore()
 // ele sobe. As barras contextuais (Busca/Detalhes) usam a mesma variável CSS
 // para ocupar o espaço liberado sem ficarem atrás da navegação.
 const navegacaoOculta = ref(false)
-// telas com banner (título, temporada, episódio, pessoa, estúdio): no celular o menu do
+// telas com banner (título, temporada, episódio, pessoa, estúdio, franquia e coleção): no celular o menu do
 // topo não aparece — fica só a barra do título (que entra ao rolar) e a barra de baixo,
 // onde está o perfil
-// (e a Início, que tem o próprio título no topo)
-const TELAS_SEM_MENU_NO_CELULAR = new Set(['home', 'detalhes', 'temporada', 'episodio', 'ator', 'diretor', 'estudio'])
+// (e a Início, que tem o próprio título no topo). Tela com a logo na barra do banner
+// (BarraFlutuante logo) TEM de estar aqui: senão a logo do menu e a da barra aparecem juntas
+const TELAS_SEM_MENU_NO_CELULAR = new Set(['home', 'detalhes', 'temporada', 'episodio', 'ator', 'diretor', 'estudio', 'franquia', 'colecao'])
 const semMenuNoCelular = () => TELAS_SEM_MENU_NO_CELULAR.has(route.name) && window.matchMedia('(max-width: 560px)').matches
 const barraBaixoOculta = ref(false)
 let ultimoScroll = 0
