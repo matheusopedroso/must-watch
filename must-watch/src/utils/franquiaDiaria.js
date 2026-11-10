@@ -11,6 +11,21 @@ export const FRANQUIA_GRAVACOES = 20_000
 export const FRANQUIA_LEITURAS = 50_000
 // a importação para antes: o resto do app (uso das pessoas, rotinas, avisos) também grava no mesmo dia
 export const LIMITE_DA_IMPORTACAO = 15_000
+// as leituras (franquia de 50 mil): as ferramentas automáticas param antes, pelo mesmo motivo
+export const LIMITE_LEITURAS_DA_AUTOMACAO = 40_000
+
+/*
+ * Toda ferramenta automática do admin (importação em lote, completar dubladores, nomes e fotos dos
+ * personagens, versões) pausa perto do limite grátis do dia e continua sozinha quando renova.
+ * uso: { leituras, gravacoes } deste navegador hoje (services/contadorFirestore.js)
+ * → o motivo da pausa ("15.200 gravações hoje") ou null
+ */
+export function motivoDaPausa({ leituras = 0, gravacoes = 0 } = {}, { limiteGravacoes = LIMITE_DA_IMPORTACAO, limiteLeituras = LIMITE_LEITURAS_DA_AUTOMACAO } = {}) {
+  const fmt = (n) => new Intl.NumberFormat('pt-BR').format(n)
+  if (gravacoes >= limiteGravacoes) return `${fmt(gravacoes)} gravações hoje`
+  if (leituras >= limiteLeituras) return `${fmt(leituras)} leituras hoje`
+  return null
+}
 // começa um pouco depois da renovação (relógio do aparelho pode estar adiantado)
 export const FOLGA_DEPOIS_DA_RENOVACAO = 5 * 60 * 1000
 // cada documento de dublador gravado dispara o espelho no servidor (functions/vinculos.js →

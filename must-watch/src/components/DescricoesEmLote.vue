@@ -8,7 +8,6 @@ import { computed, ref } from 'vue'
 import { listarDubladoresParaDescricao, salvarBiografiasEmLote } from '@/repositorios/pessoas'
 import { descricaoDublador } from '@/utils/gerarDescricao'
 import { useUiStore } from '@/stores/ui'
-import UsoDoDia from '@/components/admin/UsoDoDia.vue'
 
 const ui = useUiStore()
 const todos = ref(null) // null = ainda não listou
@@ -109,7 +108,6 @@ const rotuloAtual = (d) => (!d.biografia ? 'sem biografia' : d.origemBiografia =
         {{ gravando ? 'Gravando…' : `Gerar ${selecionados.length}` }}
       </button>
     </div>
-    <UsoDoDia />
 
     <template v-if="todos">
       <div class="topo">

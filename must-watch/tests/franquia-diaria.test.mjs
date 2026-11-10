@@ -29,3 +29,12 @@ test('contador: soma no mesmo dia e recomeça quando a franquia renova', () => {
   assert.deepEqual(somarGravacoes(c, 7, proximaRenovacao(tarde) + 1), { dia: '2026-10-28', gravacoes: 7 })
   assert.equal(gravacoesDoDia(null), 0)
 })
+
+test('motivoDaPausa: gravações ou leituras perto do limite grátis', async () => {
+  const { motivoDaPausa, LIMITE_DA_IMPORTACAO, LIMITE_LEITURAS_DA_AUTOMACAO } = await import('@/utils/franquiaDiaria')
+  assert.equal(motivoDaPausa({ leituras: 100, gravacoes: 100 }), null)
+  assert.equal(motivoDaPausa({ gravacoes: LIMITE_DA_IMPORTACAO }), '15.000 gravações hoje')
+  assert.equal(motivoDaPausa({ leituras: LIMITE_LEITURAS_DA_AUTOMACAO + 1 }), '40.001 leituras hoje')
+  assert.equal(motivoDaPausa({ gravacoes: 10 }, { limiteGravacoes: 10 }), '10 gravações hoje')
+  assert.equal(motivoDaPausa(), null)
+})

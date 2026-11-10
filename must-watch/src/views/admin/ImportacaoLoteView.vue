@@ -20,7 +20,6 @@ import { CATEGORIAS, LIMITE_VISTAS } from '@/utils/importacaoLote'
 import { proximaRenovacao } from '@/utils/franquiaDiaria'
 import { hora } from '@/utils/datas'
 import { numero } from '@/utils/numeros'
-import UsoDoDia from '@/components/admin/UsoDoDia.vue'
 
 const {
   estado, registro, rodando, esperando, gravacoes, limite, atual, retomadoDoBanco, buscandoErros, jaComecou, totalVistas,
@@ -75,7 +74,6 @@ function usarTitulo() {
       <p class="memoria">
         Gravações hoje: ~{{ mil(gravacoes) }} de {{ mil(limite) }} (a franquia grátis renova às {{ renova }}). Perto do limite, pausa e continua sozinho depois.
       </p>
-      <UsoDoDia />
       <p class="memoria">
         {{ totalVistas }} páginas recentes lembradas neste navegador (até {{ LIMITE_VISTAS }}); as já importadas são puladas pelo banco.
         <button v-if="totalVistas" class="link" type="button" :disabled="rodando" @click="esquecerVistas">Esquecer</button>

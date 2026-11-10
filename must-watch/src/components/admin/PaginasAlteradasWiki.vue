@@ -20,7 +20,6 @@ import {
 } from '@/utils/paginasAlteradas'
 import { diaMesHora, formatarData } from '@/utils/datas'
 import { numero } from '@/utils/numeros'
-import UsoDoDia from '@/components/admin/UsoDoDia.vue'
 
 const POR_VEZ = 20
 
@@ -91,7 +90,6 @@ const resumo = computed(() => {
       Obras cuja página da Dublagem Wiki foi editada depois da importação. Veja a mudança e, se for na dublagem, reimporte:
       a prévia mostra só o que é novo ou completa o que já está cadastrado (o que foi escrito à mão não é apagado).
     </p>
-    <UsoDoDia />
 
     <div v-if="resultado" class="d-grid gap-default">
       <p class="dica">{{ resumo }}</p>

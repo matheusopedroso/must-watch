@@ -15,7 +15,7 @@ import { useUiStore } from '@/stores/ui'
 import { useDublagensStore } from '@/stores/dublagens'
 import { urlDaPagina } from '@/services/dublagemWiki/api'
 import { numero } from '@/utils/numeros'
-import UsoDoDia from '@/components/admin/UsoDoDia.vue'
+import { useFranquiaDoDia } from '@/composables/useFranquiaDoDia'
 
 const ui = useUiStore()
 const dublagens = useDublagensStore()
@@ -30,6 +30,7 @@ const registro = useLocalStorage('mustwatch:nomes-personagens-registro', [])
 
 const rodando = ref(false)
 const atual = ref('')
+const { esperarFranquia } = useFranquiaDoDia()
 let parar = false
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms))
 const comecou = computed(() => Boolean(estado.value.depoisDe || estado.value.totais.lidas))
@@ -62,6 +63,8 @@ async function iniciar() {
     // carregado aqui: só o admin que usa a ferramenta baixa a wiki e o parser
     const { nomesDaObra, paginaDaObra } = await import('@/services/nomesPersonagens')
     while (!parar) {
+      // perto do limite grátis do dia: espera renovar e continua (composables/useFranquiaDoDia.js)
+      if (!(await esperarFranquia(() => parar, (t) => { atual.value = t }))) break
       if (!estado.value.fila.length) {
         if (estado.value.acabou) break
         atual.value = 'Lendo as próximas obras…'
@@ -135,7 +138,6 @@ onBeforeUnmount(() => { parar = true })
       {{ numero(estado.totais.lidas) }} obras lidas<template v-if="estado.fila.length"> · {{ estado.fila.length }} na fila desta página</template>
       <template v-if="estado.acabou"> · todas lidas</template>
     </p>
-    <UsoDoDia />
     <p v-if="atual" class="atual">
       <span v-if="rodando" class="giro" aria-hidden="true"></span>
       {{ rodando && !atual.endsWith('…') ? `Processando: ${atual}` : atual }}

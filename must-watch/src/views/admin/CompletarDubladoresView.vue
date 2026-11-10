@@ -16,7 +16,7 @@ import { listarDubladoresIncompletos } from '@/repositorios/pessoas'
 import { useUiStore } from '@/stores/ui'
 import DescricoesEmLote from '@/components/DescricoesEmLote.vue'
 import { dataHora } from '@/utils/datas'
-import UsoDoDia from '@/components/admin/UsoDoDia.vue'
+import { useFranquiaDoDia } from '@/composables/useFranquiaDoDia'
 
 const ui = useUiStore()
 
@@ -56,6 +56,7 @@ const listando = ref(false)
 const atual = ref('')
 // últimos dubladores processados — guardados no navegador para aparecerem ao voltar
 const registro = useLocalStorage('mustwatch:completar-dubladores-registro', [])
+const { esperarFranquia } = useFranquiaDoDia()
 let parar = false
 
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -101,6 +102,8 @@ async function iniciar() {
   let errosSeguidos = 0
   try {
     while (!parar && estado.value.fila.length) {
+      // perto do limite grátis do dia: espera renovar e continua (composables/useFranquiaDoDia.js)
+      if (!(await esperarFranquia(() => parar, (t) => { atual.value = t }))) break
       const dublador = estado.value.fila[0]
       atual.value = dublador.nome
       try {
@@ -172,7 +175,6 @@ onBeforeUnmount(() => { parar = true })
         · {{ Object.keys(vistos).length }} já vistos são pulados.
         <button v-if="Object.keys(vistos).length" class="link" type="button" :disabled="rodando" @click="esquecerVistos">Esquecer</button>
       </p>
-      <UsoDoDia />
       <p v-if="atual" class="atual">
         <span v-if="rodando || listando" class="giro" aria-hidden="true"></span>
         {{ rodando ? `Processando: ${atual}` : atual }}

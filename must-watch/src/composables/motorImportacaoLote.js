@@ -14,14 +14,13 @@
  */
 import { computed, ref } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
-import { FOLGA_DEPOIS_DA_RENOVACAO, LIMITE_DA_IMPORTACAO, proximaRenovacao } from '@/utils/franquiaDiaria'
+import { FOLGA_DEPOIS_DA_RENOVACAO, LIMITE_DA_IMPORTACAO, motivoDaPausa, proximaRenovacao } from '@/utils/franquiaDiaria'
 import {
   LIMITE_VISTAS, MAX_ERROS_SEGUIDOS, MAX_REGISTRO, MOTIVO_AUDITORIA, PAUSA_ENTRE_PAGINAS, SALVAR_A_CADA,
   avisoErrosNaFila, categoriaPorNome, entradaDoRegistro, estadoInicial, estadoRetomado, jaComecou as comecou,
   linksDasPaginas, paginasNoBanco, podePular, progressoParaSalvar, semAsVistas, somarResultado, vistasLimitadas,
 } from '@/utils/importacaoLote'
 import { hora } from '@/utils/datas'
-import { numero } from '@/utils/numeros'
 
 /*
  * deps: {
@@ -34,6 +33,7 @@ import { numero } from '@/utils/numeros'
  *   confirmar({ titulo, mensagem, confirmar }) → boolean
  *   dormir(ms)
  *   gravacoesHoje() → número (opcional; sem ele, não há limite), agora() → ms (opcional)
+ *   leiturasHoje() → número (opcional): perto de LIMITE_LEITURAS_DA_AUTOMACAO também pausa
  *   limiteGravacoes (opcional, padrão LIMITE_DA_IMPORTACAO)
  * }
  */
@@ -157,9 +157,10 @@ export function criarImportacaoLote(deps) {
       while (!parar) {
         // perto do limite grátis de hoje: espera renovar e continua sozinho
         gravacoes.value = gravacoesHoje()
-        if (gravacoes.value >= limite) {
+        const motivo = motivoDaPausa({ gravacoes: gravacoes.value, leituras: deps.leiturasHoje ? deps.leiturasHoje() : 0 }, { limiteGravacoes: limite })
+        if (motivo) {
           const ate = quandoRenova()
-          if (!(await esperarAte(ate, `Pausado até ${hora(ate)}: ${numero(gravacoes.value)} gravações hoje, perto do limite grátis. Continua sozinho com a aba aberta.`))) break
+          if (!(await esperarAte(ate, `Pausado até ${hora(ate)}: ${motivo}, perto do limite grátis. Continua sozinho com a aba aberta.`))) break
           continue
         }
         if (!estado.value.fila.length) {

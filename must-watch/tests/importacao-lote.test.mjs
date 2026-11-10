@@ -224,3 +224,17 @@ test('franquia: perto do limite de gravações espera renovar e continua; de mad
   assert.deepEqual(outro.chamadas.importar, [])
   assert.equal(segundo.atual.value, 'Pausado.')
 })
+
+test('franquia: perto do limite de LEITURAS também pausa e continua depois', async () => {
+  const { deps, chamadas } = wiki({ blocos: { inicio: { titulos: ['A', 'B'] } } })
+  let relogio = Date.UTC(2026, 9, 27, 15, 0)
+  let leituras = 39_995
+  const renova = Date.UTC(2026, 9, 28, 7, 0)
+  deps.agora = () => relogio
+  deps.leiturasHoje = () => leituras
+  deps.importarPagina = async (pagina) => { chamadas.importar.push(pagina); leituras += 10; return { status: 'importado', atores: 1 } }
+  const lote = criarImportacaoLote({ ...deps, dormir: async (ms) => { relogio += ms; if (relogio >= renova) leituras = 0 } })
+  await lote.iniciar()
+  assert.deepEqual(chamadas.importar, ['A', 'B'])
+  assert.ok(relogio >= renova) // B só depois da renovação
+})

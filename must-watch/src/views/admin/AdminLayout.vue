@@ -20,6 +20,7 @@ import { contarRelatos } from '@/repositorios/relatos'
 import { contarPedidosConvite } from '@/repositorios/listaEspera'
 import { contarPedidosExclusao } from '@/repositorios/editores'
 import { MENU_ADMIN, itemAtivo, tituloDaTela } from '@/utils/adminMenu'
+import UsoDoDia from '@/components/admin/UsoDoDia.vue'
 
 const route = useRoute()
 
@@ -127,7 +128,9 @@ useEventListener(document, 'keydown', (e) => {
           <h1>{{ titulo }}</h1>
           <p v-if="route.meta.subtitulo" class="subtitulo">{{ route.meta.subtitulo }}</p>
         </div>
-        <button class="botao-icone lupa m-l-auto radius-pilula" type="button" aria-label="Buscar no admin" @click="abrirBusca">
+        <!-- o uso do Firestore hoje (leituras e gravações), em toda tela do admin -->
+        <UsoDoDia class="m-l-auto" compacto />
+        <button class="botao-icone lupa radius-pilula" type="button" aria-label="Buscar no admin" @click="abrirBusca">
           <IconeApp nome="lupa" />
         </button>
       </header>

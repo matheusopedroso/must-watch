@@ -15,7 +15,7 @@ import { useUiStore } from '@/stores/ui'
 import { carregarVersoesPendentes } from '@/repositorios/indices'
 import { urlDaPagina } from '@/services/dublagemWiki/api'
 import { dataHora, dataNumerica } from '@/utils/datas'
-import UsoDoDia from '@/components/admin/UsoDoDia.vue'
+import { useFranquiaDoDia } from '@/composables/useFranquiaDoDia'
 
 const dublagens = useDublagensStore()
 const ui = useUiStore()
@@ -31,6 +31,7 @@ const registro = useLocalStorage('mustwatch:completar-versoes-registro', [])
 const rodando = ref(false)
 const listando = ref(false)
 const atual = ref('')
+const { esperarFranquia } = useFranquiaDoDia()
 let parar = false
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms))
 
@@ -74,6 +75,8 @@ async function iniciar() {
   let errosSeguidos = 0
   try {
     while (!parar && estado.value.fila.length) {
+      // perto do limite grátis do dia: espera renovar e continua (composables/useFranquiaDoDia.js)
+      if (!(await esperarFranquia(() => parar, (t) => { atual.value = t }))) break
       const item = estado.value.fila[0]
       atual.value = item.t
       try {
@@ -138,7 +141,6 @@ onBeforeUnmount(() => { parar = true })
       · {{ Object.keys(vistos).length }} já vistas neste navegador
       <button v-if="Object.keys(vistos).length" class="link" type="button" :disabled="rodando" @click="esquecerVistos">Esquecer</button>
     </p>
-    <UsoDoDia />
     <p v-if="atual" class="atual">
       <span v-if="rodando" class="giro" aria-hidden="true"></span>
       {{ rodando ? `Processando: ${atual}` : atual }}
