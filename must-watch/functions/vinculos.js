@@ -73,6 +73,8 @@ const numeroOuNulo = (v) => (Number.isInteger(Number(v)) && Number(v) > 0 ? Numb
 
 // documento do vínculo a partir de uma entrada de dubladores/{id}.obras (null se inválida)
 function vinculoDe(dubladorId, dublador, chaveIndice, entrada) {
+  // "Por identificar", "A identificar"… (src/utils/nomeDePessoa.js): não é dublador de estúdio nenhum
+  if (dublador?.nome && require('./gerado/dublagem.cjs').naoEhNomeDePessoa(dublador.nome)) return null
   if (!entrada || typeof entrada !== 'object' || !entrada.chave) return null
   const nomes = nomesEstudios(entrada)
   const ano = entrada.ano ? String(entrada.ano).slice(0, 4) : null

@@ -31,3 +31,8 @@ test('tela de Dubladores: o admin filtra os suspeitos; o público não vê o fil
   assert.equal(apareceNaLista({ ehAdmin: true, filtro: 'suspeitos', suspeito: false }), false)
   assert.equal(apareceNaLista({ ehAdmin: false, filtro: 'suspeitos', suspeito: true, desativado: false }), true)
 })
+
+test('"Por identificar" e parecidos não são dublador', () => {
+  for (const n of ['Por identificar', 'Por Identificar.', 'A ser identificado', 'Ainda não identificada', 'A confirmar', 'Por definir', 'Não encontrado']) assert.equal(naoEhNomeDePessoa(n), true, n)
+  for (const n of ['Márcio Simões', 'Pó', 'Rodrigo Ribeiro']) assert.equal(naoEhNomeDePessoa(n), false, n)
+})

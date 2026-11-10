@@ -11,7 +11,9 @@ const semAcento = semAcentoMinusculo
 
 // marcadores de "não sabemos quem é" (comparados sem acento, sem pontuação nas pontas)
 const MARCADORES = new Set([
-  'a identificar', 'nao identificado', 'nao identificada', 'nao identificados', 'sem identificacao',
+  'a identificar', 'por identificar', 'a ser identificado', 'a ser identificada', 'ainda nao identificado',
+  'ainda nao identificada', 'por definir', 'a confirmar', 'por confirmar', 'nao confirmado', 'nao confirmada',
+  'nao encontrado', 'nao encontrada', 'nao identificado', 'nao identificada', 'nao identificados', 'sem identificacao',
   'desconhecido', 'desconhecida', 'desconhecidos', 'a definir', 'indefinido', 'nao informado',
   'nao creditado', 'nao creditada', 'sem credito', 'nenhum', 'ninguem', 'n a', 'na', 'nd', 'tba', 'tbd',
   'unknown', 'varios', 'diversos', 'elenco', 'elenco adicional', 'vozes adicionais', 'outros',

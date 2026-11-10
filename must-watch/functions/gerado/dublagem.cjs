@@ -334,6 +334,18 @@ function compactarIndiceDublador(dados = {}) {
 var semAcento$2 = semAcentoMinusculo;
 var MARCADORES = /* @__PURE__ */ new Set([
 	"a identificar",
+	"por identificar",
+	"a ser identificado",
+	"a ser identificada",
+	"ainda nao identificado",
+	"ainda nao identificada",
+	"por definir",
+	"a confirmar",
+	"por confirmar",
+	"nao confirmado",
+	"nao confirmada",
+	"nao encontrado",
+	"nao encontrada",
 	"nao identificado",
 	"nao identificada",
 	"nao identificados",
@@ -3299,6 +3311,7 @@ exports.montarGravacoesDublagem = montarGravacoesDublagem;
 exports.montarIndiceBusca = montarIndiceBusca;
 exports.montarIndiceEstudios = montarIndiceEstudios;
 exports.montarRanking = montarRanking;
+exports.naoEhNomeDePessoa = naoEhNomeDePessoa;
 exports.nomeComAno = nomeComAno;
 exports.nomeDaFranquia = nomeDaFranquia;
 exports.nomeDoEpisodio = nomeDoEpisodio;

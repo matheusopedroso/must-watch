@@ -211,3 +211,8 @@ test('um campo com dois estúdios juntos ("Delart/Wan Marc") vale para os dois',
   const v = vinculoDe('123', dublador({}), 'filme:603|6384', entrada({ estudio: 'Delart/Wan Marc' }))
   assert.deepEqual(v.estudios, ['delart', 'wan-marc'])
 })
+
+test('"Por identificar" não vira dublador de estúdio', () => {
+  const docs = [{ id: 'mw-por-identificar', dados: dublador({ 'filme:603|6384': entrada() }, { nome: 'Por identificar' }) }]
+  assert.equal(resumosCompletos(docs).size, 0)
+})

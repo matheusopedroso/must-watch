@@ -13,6 +13,7 @@ import { juntarNoIndiceLocais } from '../pessoas.js'
 import { dublagemInicial } from '@/services/dadosIniciais'
 import { anotarGravacoes } from '@/services/contadorGravacoes'
 import { custoDasGravacoes } from '@/utils/franquiaDiaria'
+import { naoEhNomeDePessoa } from '@/utils/nomeDePessoa'
 
 // as regras das gravações moraram aqui; os outros serviços continuam importando daqui
 export { REVISOES, chaveIndiceDublagem, idValidoDublagem, numeroPositivo } from '@/utils/gravacoesDublagem'
@@ -80,10 +81,25 @@ export async function carregarDublagensFirebase(chave) {
   return lerDocumentoDublagem(snapshot.data() || {})
 }
 
+/*
+ * "Por identificar", "A identificar"… não é dublador (utils/nomeDePessoa.js): a importação já não
+ * grava mais, e o que entrou antes sai aqui, na leitura — o ator fica como "sem dublador ainda",
+ * sem um card de "Por identificar" na faixa da obra.
+ */
+function semMarcadores(atores) {
+  const saida = {}
+  for (const [id, valor] of Object.entries(atores)) {
+    if (!Array.isArray(valor?.lista)) { saida[id] = valor; continue }
+    const lista = valor.lista.filter((d) => d?.nome && !naoEhNomeDePessoa(d.nome))
+    saida[id] = lista.length === valor.lista.length ? valor : { ...valor, lista }
+  }
+  return saida
+}
+
 /* o documento de dublagens/{obra} → o formato do app */
 function lerDocumentoDublagem(dados) {
   return {
-    atores: dados.atores && typeof dados.atores === 'object' ? dados.atores : {},
+    atores: semMarcadores(dados.atores && typeof dados.atores === 'object' ? dados.atores : {}),
     // links salvos antes da correção do endereço da wiki tinham um "/pt-br" que não existe
     fonte: dados.fonte?.url
       ? { nome: String(dados.fonte.nome || ''), url: String(dados.fonte.url).replace('dublagem.fandom.com/pt-br/', 'dublagem.fandom.com/') }
