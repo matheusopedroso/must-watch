@@ -515,6 +515,13 @@ function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras = {}, {
 	const comChaves = (mapa) => Boolean(mapa) && typeof mapa === "object" && Object.keys(mapa).length > 0;
 	const docObra = { chave: String(chave) };
 	if (comChaves(atores)) docObra.atores = atores;
+	const marcas = {};
+	for (const id of Array.isArray(extras.porIdentificar) ? extras.porIdentificar.slice(0, 200) : []) {
+		const atorId = idValidoDublagem(id);
+		if (atorId && !atores[String(atorId)]?.lista?.length) marcas[String(atorId)] = true;
+	}
+	for (const [id, v] of Object.entries(atores)) if (v?.lista?.length) marcas[id] = deleteField();
+	if (comChaves(marcas)) docObra.porIdentificar = marcas;
 	if (extras.fonte?.url) docObra.fonte = limparFonte({
 		...extras.fonte,
 		anoObra: extras.fonte.anoObra || obra?.ano

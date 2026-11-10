@@ -337,3 +337,21 @@ test('nomesDoEstudio: separa estúdios juntos pela barra (fora de parênteses)',
   assert.deepEqual(nomesDoEstudio('Delart (RJ/SP)'), ['Delart (RJ/SP)'])
   assert.deepEqual(nomesDoEstudio('?'), [])
 })
+
+test('"Por identificar" na célula do dublador: a linha vai para porIdentificar, sem virar dublador', () => {
+  const wiki = `== Elenco ==
+{| class="wikitable"
+! Personagem !! Original !! Dublador
+|-
+| Rick || Ator Um || Marcus Eni
+|-
+| Josie || Atriz Dois || Por identificar
+|-
+| Rex || Ator Três || ''A identificar''
+|-
+| Mel || Atriz Quatro || -
+|}`
+  const r = interpretarWikitexto(wiki)
+  assert.deepEqual(r.linhas.map((l) => l.original), ['Ator Um'])
+  assert.deepEqual(r.porIdentificar.map((l) => l.original), ['Atriz Dois', 'Ator Três'])
+})

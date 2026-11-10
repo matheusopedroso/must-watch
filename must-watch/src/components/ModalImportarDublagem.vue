@@ -250,6 +250,7 @@ async function mandarCaso() {
     enviandoCaso.value = false
   }
 }
+const porIdentificar = ref([]) // atores que a wiki marca "Por identificar" (sem dublador ainda)
 const fichaDublagem = ref(null) // direção, tradução e mídia lidas da página/ficha
 
 async function montarPrevia(wikitexto, fonteEscolhida, origem = 'ficha') {
@@ -272,6 +273,7 @@ async function montarPrevia(wikitexto, fonteEscolhida, origem = 'ficha') {
   estudio.value = resultado.estudios.length === 1 ? resultado.estudios[0] : ''
   estudiosDaPagina.value = resultado.estudios
   fichaDublagem.value = resultado.ficha || null
+  porIdentificar.value = resultado.porIdentificar || [] // a wiki diz "Por identificar": o ator fica marcado
   fonte.value = fonteEscolhida
   etapa.value = 'previa'
 }
@@ -331,7 +333,7 @@ async function importar() {
     entradas,
     props.midia,
     // com a prévia na tela, quem importa confere: a dublagem já entra como conferida
-    { ...(fonte.value ? { fonte: fonte.value } : {}), ...(ficha ? { ficha } : {}), ...(vozesAdicionais ? { vozesAdicionais } : {}), revisao: 'conferida' },
+    { ...(fonte.value ? { fonte: fonte.value } : {}), ...(ficha ? { ficha } : {}), ...(vozesAdicionais ? { vozesAdicionais } : {}), ...(porIdentificar.value.length ? { porIdentificar: porIdentificar.value } : {}), revisao: 'conferida' },
   )
 
   const ok = r === true || Boolean(r?.ok)

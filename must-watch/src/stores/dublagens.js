@@ -53,6 +53,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
   const revisoes = useLocalStorage('mustwatch:dublagens-revisao', {}, opcoes) // chave -> { status, em } (conferida ou automática)
   const vozes = useLocalStorage('mustwatch:dublagens-vozes', {}, opcoes) // chave -> [vozes adicionais] (utils/vozesAdicionais.js)
   const destaques = useLocalStorage('mustwatch:dublagens-destaque', {}, opcoes) // chave -> [ids] (a ordem do admin)
+  const semIdentificar = useLocalStorage('mustwatch:dublagens-por-identificar', {}, opcoes) // chave -> [atorIds] ("Por identificar" na wiki)
 
   // mantém só as obras mais recentes (por data de atualização) em todos os caches
   function podar(maximo = MAX_OBRAS) {
@@ -66,6 +67,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
     if (Object.keys(revisoes.value || {}).length > manter.size) revisoes.value = filtrar(revisoes.value)
     if (Object.keys(vozes.value || {}).length > manter.size) vozes.value = filtrar(vozes.value)
     if (Object.keys(destaques.value || {}).length > manter.size) destaques.value = filtrar(destaques.value)
+    if (Object.keys(semIdentificar.value || {}).length > manter.size) semIdentificar.value = filtrar(semIdentificar.value)
     const tents = Object.entries(tentativas.value || {})
     if (tents.length > MAX_TENTATIVAS) {
       tentativas.value = Object.fromEntries(tents.sort((a, b) => Number(b[1]?.em || 0) - Number(a[1]?.em || 0)).slice(0, MAX_TENTATIVAS))
@@ -82,7 +84,8 @@ export const useDublagensStore = defineStore('dublagens', () => {
     if (valido && !forcar) return dados.value[chave]
 
     try {
-      const { atores, fonte, autoImport, ficha, revisao, vozesAdicionais, destaque } = await dadosObra.carregarDublagens(chave)
+      const { atores, fonte, autoImport, ficha, revisao, vozesAdicionais, destaque, porIdentificar } = await dadosObra.carregarDublagens(chave)
+      semIdentificar.value = { ...semIdentificar.value, [chave]: porIdentificar?.length ? porIdentificar : null }
       destaques.value = { ...destaques.value, [chave]: destaque?.length ? destaque : null }
       revisoes.value = { ...revisoes.value, [chave]: revisao }
       vozes.value = { ...vozes.value, [chave]: vozesAdicionais?.length ? vozesAdicionais : null }
@@ -562,8 +565,13 @@ export const useDublagensStore = defineStore('dublagens', () => {
     }
   }
 
+  // a wiki diz "Por identificar" e o ator ainda não tem dublador (a aba Elenco mostra)
+  const porIdentificar = (chave, atorId) => Boolean(atorId) && (semIdentificar.value?.[chave] || []).includes(String(atorId))
+    && !dubladoresDe(chave, atorId).length
+
   return {
     transferirDublagens,
+    porIdentificar,
     desligarDoTmdb,
     sincronizarPessoa,
     dados, carregar, esquecer, apagarObra, excluirDublador, fonteDe, revisaoDe, marcarConferida, fichaDe, salvarFicha, consertarVersoes,

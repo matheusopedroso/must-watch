@@ -249,6 +249,7 @@ watchDebounced(elencoAtual, (lista) => {
           :pessoa="cartaoDe(p)"
           :dubladores="dubladoresVistos(p)"
           :rota-personagem="dubladoresDe(p).length ? rotaPersonagem(midia, p.personagem) : null"
+          :por-identificar="dublagens.porIdentificar(midia.chave, p.id)"
           :pode-editar="podeEditar"
           :pode-sugerir="podeSugerir"
           @abrir="emit('abrir-ator', $event)"

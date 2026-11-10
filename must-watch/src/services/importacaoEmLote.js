@@ -94,6 +94,7 @@ export async function importarPaginaDaWiki(tituloPagina, tipo, { dublagens, estu
       autoImport: { status: 'importado', pagina: pagina.url },
       revisao: 'automatica', // entra na lista "Para conferir" da Auditoria
       ficha,
+      porIdentificar: melhor.resultado.porIdentificar, // a wiki diz "Por identificar": sem dublador ainda
     },
   )
   if (!ok) throw new Error('A gravação foi recusada')

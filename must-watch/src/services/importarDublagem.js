@@ -152,6 +152,7 @@ async function resolverImagensDosPersonagens(linhas = []) {
  * escolhas: { [idDaPendencia]: atorId } — o ator que o admin escolheu à mão numa importação
  * anterior para a linha que não casou (dublagens/{obra}.escolhas; escolherAtor, abaixo).
  * Cada linha: { id, linha, ator, dubladores, existentes, novos, situacao, marcada }
+ * porIdentificar: [atorId] — os que a wiki diz "Por identificar" (sem dublador ainda)
  *   situacao: novo | soma (completa o atual) | igual | sem-ator
  */
 export async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = {}, origem: origemDaFicha = 'ficha', personagemDe = () => null } = {}) {
@@ -162,7 +163,7 @@ export async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = 
     : interpretarTextoSimples(wikitexto)
 
   const elenco = elencoDe(midia)
-  if (ehWiki) await completarNomesDoElenco(lido.linhas, elenco)
+  if (ehWiki) await completarNomesDoElenco([...lido.linhas, ...(lido.porIdentificar || [])], elenco)
   if (ehWiki) await resolverImagensDosPersonagens(lido.linhas)
 
   const origem = ehWiki ? 'wiki' : origemDaFicha // a ficha colada ou a do DubLanet (pelo link)
@@ -185,7 +186,14 @@ export async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = 
   const ficha = ehWiki
     ? normalizarFicha(lerFichaDublagem(wikitexto))
     : normalizarFicha({ versoes: [{ ...lido.ficha, estudio: lido.estudios.length === 1 ? lido.estudios[0] : '' }] })
-  return { linhas, estudios: lido.estudios, adicionais: lido.adicionais, infobox, ficha: ficha.versoes.length ? ficha : null }
+  // "Por identificar" na wiki: os atores do elenco que ainda não têm dublador (e não ganham um
+  // nesta importação) ficam marcados — a aba Elenco mostra "dublador não identificado"
+  const comDublador = new Set(linhas.filter((l) => l.ator).map((l) => String(l.ator.id)))
+  const porIdentificar = [...new Set((lido.porIdentificar || [])
+    .map((l) => casarLinha({ ...l, dubladores: [] }, elenco).ator?.id)
+    .filter((id) => id && !comDublador.has(String(id)) && !existentesDe(id)?.length)
+    .map(String))]
+  return { linhas, estudios: lido.estudios, adicionais: lido.adicionais, infobox, ficha: ficha.versoes.length ? ficha : null, porIdentificar }
 }
 
 /*

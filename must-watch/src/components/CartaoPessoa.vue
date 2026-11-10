@@ -28,6 +28,8 @@ const props = defineProps({
   rotuloEditar: { type: String, default: '' }, // o que o microfone faz, quando não é editar/adicionar dublador
   // a página do personagem (utils/personagensDaObra.js → rotaPersonagem): com ela, o nome dele vira link
   rotaPersonagem: { type: Object, default: null },
+  // a wiki diz "Por identificar": ainda não se sabe quem dubla (sem card de dublador)
+  porIdentificar: { type: Boolean, default: false },
 })
 const emit = defineEmits(['abrir', 'ver-dubladores', 'editar-dubladores', 'sugerir'])
 
@@ -58,6 +60,7 @@ const tituloVer = () => {
         @click.stop
       >{{ pessoa.personagem }}</RouterLink>
       <span v-else-if="pessoa.personagem" class="personagem" :title="pessoa.personagemOriginal ? `No original: ${pessoa.personagemOriginal}` : null">{{ pessoa.personagem }}</span>
+      <span v-if="porIdentificar && !dubladores.length" class="por-identificar" title="Na Dublagem Wiki, o dublador deste personagem ainda está como &quot;por identificar&quot;">Dublador não identificado</span>
     </div>
 
     <slot name="acoes" />
@@ -121,6 +124,7 @@ svg { stroke: var(--muted); stroke-width: 1.8; }
 .nome-original { margin-left: 8px; font-size: var(--texto-min); font-weight: 600; }
 .personagem { display: block; margin-top: 4px; color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); line-height: 1.3; }
 /* o personagem com página: o mesmo texto, sublinhado leve; dourado ao passar o mouse */
+.por-identificar { display: block; margin-top: 4px; color: var(--gold); font-family: var(--ui); font-size: var(--texto-min); font-style: italic; opacity: 0.8; }
 .personagem-link { width: fit-content; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(var(--cream-rgb), 0.2); }
 .personagem-link:hover { color: var(--gold); text-decoration-color: currentColor; }
 .acao-dublagem {

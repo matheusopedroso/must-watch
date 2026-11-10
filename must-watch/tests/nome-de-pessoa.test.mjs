@@ -36,3 +36,12 @@ test('"Por identificar" e parecidos não são dublador', () => {
   for (const n of ['Por identificar', 'Por Identificar.', 'A ser identificado', 'Ainda não identificada', 'A confirmar', 'Por definir', 'Não encontrado']) assert.equal(naoEhNomeDePessoa(n), true, n)
   for (const n of ['Márcio Simões', 'Pó', 'Rodrigo Ribeiro']) assert.equal(naoEhNomeDePessoa(n), false, n)
 })
+
+test('a marca "por identificar" é gravada na obra, e sai de quem ganha dublador', () => {
+  const obra = { tipo: 'filme', id: 1, titulo: 'T' }
+  const { gravacoes } = montarGravacoesDublagem('filme:1', [{ ator: { id: 5, nome: 'Ator' }, lista: [{ nome: 'Raquel Marinho' }] }], obra, { porIdentificar: ['7', 5, 'x'] }, { agora: 1 })
+  const doc = gravacoes.find(([c]) => c === 'dublagens/filme:1')[1]
+  assert.deepEqual(doc.porIdentificar, { 7: true, 5: { __apagar: true } }) // o 5 ganhou dublador agora
+  const sem = montarGravacoesDublagem('filme:1', [], obra, {}, { agora: 1 }).gravacoes
+  assert.ok(!sem.some(([, d]) => d?.porIdentificar)) // nunca um mapa vazio
+})

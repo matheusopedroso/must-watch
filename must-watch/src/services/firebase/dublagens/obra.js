@@ -64,7 +64,7 @@ export async function salvarDestaqueDublagemFirebase(chave, ids = []) {
 }
 
 export async function carregarDublagensFirebase(chave) {
-  const vazio = { atores: {}, fonte: null, autoImport: null, ficha: null, revisao: null, vozesAdicionais: [], destaque: [] }
+  const vazio = { atores: {}, porIdentificar: [], fonte: null, autoImport: null, ficha: null, revisao: null, vozesAdicionais: [], destaque: [] }
   if (!firebaseConfigurado || !chave) return vazio
 
   // a página do título já trouxe a dublagem no HTML (functions/previaLink.js): sem leitura
@@ -86,20 +86,33 @@ export async function carregarDublagensFirebase(chave) {
  * grava mais, e o que entrou antes sai aqui, na leitura — o ator fica como "sem dublador ainda",
  * sem um card de "Por identificar" na faixa da obra.
  */
-function semMarcadores(atores) {
+function semMarcadores(atores, marcados = new Set()) {
   const saida = {}
   for (const [id, valor] of Object.entries(atores)) {
     if (!Array.isArray(valor?.lista)) { saida[id] = valor; continue }
     const lista = valor.lista.filter((d) => d?.nome && !naoEhNomeDePessoa(d.nome))
     saida[id] = lista.length === valor.lista.length ? valor : { ...valor, lista }
+    // só o marcador (importado antes): o ator fica "por identificar"
+    if (!lista.length && valor.lista.length) marcados.add(String(id))
   }
   return saida
 }
 
+/* quem está "por identificar": a marca da importação + os do marcador antigo, menos quem tem dublador */
+function porIdentificarDe(dados, atores, marcados) {
+  for (const [id, v] of Object.entries(dados.porIdentificar && typeof dados.porIdentificar === 'object' ? dados.porIdentificar : {})) {
+    if (v === true) marcados.add(String(id))
+  }
+  return [...marcados].filter((id) => !atores[id]?.lista?.length)
+}
+
 /* o documento de dublagens/{obra} → o formato do app */
 function lerDocumentoDublagem(dados) {
+  const marcados = new Set()
+  const atores = semMarcadores(dados.atores && typeof dados.atores === 'object' ? dados.atores : {}, marcados)
   return {
-    atores: semMarcadores(dados.atores && typeof dados.atores === 'object' ? dados.atores : {}),
+    atores,
+    porIdentificar: porIdentificarDe(dados, atores, marcados),
     // links salvos antes da correção do endereço da wiki tinham um "/pt-br" que não existe
     fonte: dados.fonte?.url
       ? { nome: String(dados.fonte.nome || ''), url: String(dados.fonte.url).replace('dublagem.fandom.com/pt-br/', 'dublagem.fandom.com/') }

@@ -96,7 +96,7 @@ export function useImportacaoAutomatica(midia, ehAdmin) {
         c,
         entradas,
         obra,
-        { fonte: achado.pagina, autoImport: { status: 'importado', pagina: achado.pagina.url }, ficha, revisao: 'automatica' },
+        { fonte: achado.pagina, autoImport: { status: 'importado', pagina: achado.pagina.url }, ficha, revisao: 'automatica', porIdentificar: achado.resultado.porIdentificar },
       )
       if (!ok) throw new Error('gravação recusada')
       resolverProblemaDublagem({ chave: c, pagina: achado.pagina.titulo })

@@ -12,6 +12,7 @@ import { estudioUnicoDaVersao } from '@/utils/estudiosDublagem'
  *   {
  *     estudios: [nome],   // do infobox
  *     linhas: [{ personagem, original, originais: [nome], dubladores: [{ nome, estudio, temporadas: [n], versoes: ['v2'] }] }],
+ *     porIdentificar: [{ personagem, original, originais }]  (a wiki diz "Por identificar" no dublador)
  *     adicionais: [nome],
  *   }
  * Estúdio de cada dublador, em ordem de prioridade: cabeçalho da coluna,
@@ -28,6 +29,8 @@ export const arquivoDaImagem = (celula) =>
   (String(celula || '').match(/\[\[\s*(?:Arquivo|File|Imagem|Image)\s*:\s*([^|\]]+)/i)?.[1] || '').trim() || null
 
 // célula ainda sem dublador ("''Por Confirmar''", "A confirmar", "Desconhecido")
+// a célula do dublador diz que ainda não se sabe quem é ("Por identificar", "A confirmar", "?")
+const CELULA_POR_IDENTIFICAR = /identific|confirmar|desconhecid|definir|encontrad|^\?+$/i
 const A_CONFIRMAR = /^(?:por|a)\s+confirmar$|^desconhecid[oa]s?$|^n[aã]o\s+identificad/i
 
 export function interpretarWikitexto(texto, { totalTemporadas = 0 } = {}) {
@@ -110,6 +113,7 @@ export function interpretarWikitexto(texto, { totalTemporadas = 0 } = {}) {
     return null
   }
   const porAtor = new Map()
+  const semIdentificar = [] // linhas cujo dublador a wiki ainda não sabe ("Por identificar")
 
   for (const tabela of lerTabelas(trechoElenco)) {
     const { colunas, linhas } = tabela
@@ -165,6 +169,10 @@ export function interpretarWikitexto(texto, { totalTemporadas = 0 } = {}) {
         })
       })
       if (original && dubladores.length) registros.push({ personagem, original, originais, dubladores })
+      // ninguém na célula, mas a wiki diz que falta identificar: o ator fica marcado (sem dublador ainda)
+      else if (original && colunasDublador.some((i) => CELULA_POR_IDENTIFICAR.test(limparMarcacao(celulas[i] || '').trim()))) {
+        semIdentificar.push({ personagem, original, originais })
+      }
     }
 
     /*
@@ -232,5 +240,8 @@ export function interpretarWikitexto(texto, { totalTemporadas = 0 } = {}) {
     const dublanet = interpretarFormatoDublanet(wiki)
     if (dublanet) return dublanet
   }
-  return { estudios, linhas: [...porAtor.values()], adicionais }
+  // quem também tem dublador em outra linha (outra versão, outro personagem) não é "por identificar"
+  const porIdentificar = semIdentificar.filter((l, i, todos) => !porAtor.has(normalizarNome(l.original))
+    && todos.findIndex((x) => normalizarNome(x.original) === normalizarNome(l.original)) === i)
+  return { estudios, linhas: [...porAtor.values()], adicionais, porIdentificar }
 }
