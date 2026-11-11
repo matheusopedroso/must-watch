@@ -248,7 +248,7 @@ async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => nu
       }),
       preload: seo.preloadDoTopo(d.backdrop_path),
       conteudo: seo.htmlDaObra({
-        tipo: rota.midia, nome, ano, sinopse: d.overview, generos, elenco, direcao, fundo: d.backdrop_path,
+        tipo: rota.midia, id: rota.id, nome, ano, sinopse: d.overview, generos, elenco, direcao, fundo: d.backdrop_path,
         atores: dublagem?.atores || {}, ficha: dublagem?.ficha || null,
         franquia: d.belongs_to_collection ? { id: d.belongs_to_collection.id, nome: d.belongs_to_collection.name } : null,
       }),

@@ -1080,6 +1080,10 @@ function rotaPersonagem(obra, nome) {
 		}
 	};
 }
+function caminhoDoPersonagem(obra, nome) {
+	const r = rotaPersonagem(obra, nome);
+	return r ? `/personagem/${r.params.tipo}/${r.params.id}/${r.params.slug}` : null;
+}
 var chaveVoz = (d) => idDaPessoa(d) || `nome:${String(d?.nome || "").toLowerCase()}`;
 function personagensDaObra(elenco = [], dubladoresDe = () => [], personagemDe = () => null) {
 	const porSlug = /* @__PURE__ */ new Map();
@@ -2034,7 +2038,7 @@ function moldura(corpo, trilha = []) {
 	].join(" · ")}</footer></div>`;
 }
 var dubladoresDe = (valor) => (Array.isArray(valor?.lista) ? valor.lista : valor?.nome ? [valor] : []).filter((d) => d?.nome);
-function htmlDaObra({ tipo, nome, ano, sinopse = "", generos = [], elenco = [], direcao = [], atores = {}, ficha = null, fundo = null, franquia = null }) {
+function htmlDaObra({ tipo, id = null, nome, ano, sinopse = "", generos = [], elenco = [], direcao = [], atores = {}, ficha = null, fundo = null, franquia = null }) {
 	const serie = tipo === "serie";
 	const meta = [
 		serie ? "Série" : "Filme",
@@ -2048,10 +2052,14 @@ function htmlDaObra({ tipo, nome, ano, sinopse = "", generos = [], elenco = [], 
 		generos,
 		fundo
 	});
+	const obra = {
+		tipo,
+		id
+	};
 	const vozes = elenco.filter((a) => dubladoresDe(atores?.[String(a.id)]).length).slice(0, MAX_LISTA).map((a) => {
 		const personagem = personagemDeDestaque(a.personagem) || limpo(a.personagem);
 		const quem = dubladoresDe(atores[String(a.id)]).map((d) => link(caminhoDaPessoa(d), limpo(d.nome))).join(", ");
-		return `${link(`/ator/${a.id}`, limpo(a.nome))}${personagem ? ` (${escaparHtml(personagem)})` : ""} — voz de ${quem}`;
+		return `${link(`/ator/${a.id}`, limpo(a.nome))}${personagem ? ` (${link(caminhoDoPersonagem(obra, personagem), personagem)})` : ""} — voz de ${quem}`;
 	});
 	const fichas = (Array.isArray(ficha?.versoes) ? ficha.versoes : []).map((v) => {
 		const partes = [];
@@ -2119,7 +2127,8 @@ function htmlDaPessoa({ nome, descricao = "", biografia = "", obras = {}, vozes 
 	}).slice(0, MAX_LISTA).map((o) => {
 		const personagem = personagemDeDestaque(o.personagem);
 		const ator = limpo(o.atorNome);
-		const papel = personagem ? ` — ${escaparHtml(personagem)}${ator ? ` (${escaparHtml(ator)})` : ""}` : ator ? ` — dublando ${escaparHtml(ator)}` : "";
+		const nomePapel = personagem ? link(caminhoDoPersonagem({ chave: o.chave }, personagem), personagem) : "";
+		const papel = personagem ? ` — ${nomePapel}${ator ? ` (${escaparHtml(ator)})` : ""}` : ator ? ` — dublando ${escaparHtml(ator)}` : "";
 		return `${link(caminhoDaObra(o.chave), limpo(o.titulo))}${o.ano ? ` (${escaparHtml(String(o.ano).slice(0, 4))})` : ""}${papel}`;
 	});
 	return moldura([
@@ -2150,10 +2159,16 @@ function htmlDoEstudio({ nome, descricao = "", partes = [] }) {
 		local: id,
 		nome: d.nome
 	}), limpo(d.nome)));
+	const marcantes = (partes.find((p) => Array.isArray(p?.marcantes))?.marcantes || []).map((m) => {
+		const caminho = caminhoDoPersonagem({ chave: m?.o }, m?.k);
+		const titulo = limpo(obras.get(m?.o)?.titulo);
+		return caminho ? `${link(caminho, limpo(m.n || m.k))}${titulo ? ` em ${escaparHtml(titulo)}` : ""}` : "";
+	}).filter(Boolean);
 	return moldura([
 		`<h1>${escaparHtml(limpo(nome))}</h1>`,
 		"<p class=\"ssr-meta\">Estúdio de dublagem</p>",
 		paragrafo(descricao),
+		secao("Personagens marcantes", lista(marcantes)),
 		secao("Títulos dublados", lista(titulos)),
 		secao("Dubladores", lista(vozes))
 	].join(""), [["/estudios", "Estúdios de dublagem"]]);
@@ -3494,6 +3509,7 @@ exports.audiosQueSairam = audiosQueSairam;
 exports.avisoDoDia = avisoDoDia;
 exports.caminhoDaObra = caminhoDaObra;
 exports.caminhoDaPessoa = caminhoDaPessoa;
+exports.caminhoDoPersonagem = caminhoDoPersonagem;
 exports.caminhosDasColecoes = caminhosDasColecoes;
 exports.caminhosDasPessoas = caminhosDasPessoas;
 exports.caminhosDosEstudios = caminhosDosEstudios;

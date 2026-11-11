@@ -15,6 +15,7 @@ import { SIZES_CENA, srcsetBanner, srcsetFundo } from '../services/tmdb/imagens.
 import { idLocalDe } from './pessoaLocal.js'
 import { slugEstudio } from './nomeEstudio.js'
 import { personagemDeDestaque } from './personagem.js'
+import { caminhoDoPersonagem } from './personagensDaObra.js'
 import { nomeDaFranquia } from './colecaoBase.js'
 import { PAGINAS_ABERTAS, RECURSOS, SUBTITULO_VITRINE, TITULO_VITRINE } from './vitrine.js'
 
@@ -60,16 +61,18 @@ const dubladoresDe = (valor) => (Array.isArray(valor?.lista) ? valor.lista : val
  */
 /*   franquia: { id, nome } do TMDB (belongs_to_collection): o link para a página da franquia, que é
  *   como o Google chega a ela */
-export function htmlDaObra({ tipo, nome, ano, sinopse = '', generos = [], elenco = [], direcao = [], atores = {}, ficha = null, fundo = null, franquia = null }) {
+export function htmlDaObra({ tipo, id = null, nome, ano, sinopse = '', generos = [], elenco = [], direcao = [], atores = {}, ficha = null, fundo = null, franquia = null }) {
   const serie = tipo === 'serie'
   const meta = [serie ? 'Série' : 'Filme', ano, generos.filter(Boolean).join(', ')].filter(Boolean).join(' · ')
   const topo = topoDaObra({ serie, nome, ano, generos, fundo })
 
-  // a dublagem na ordem do elenco: "Ator (Personagem) — voz de Dublador"
+  // a dublagem na ordem do elenco: "Ator (Personagem) — voz de Dublador", o personagem com link
+  // para a página dele ("quem dubla o Neo"), a mesma do app (AbaElenco)
+  const obra = { tipo, id }
   const vozes = elenco.filter((a) => dubladoresDe(atores?.[String(a.id)]).length).slice(0, MAX_LISTA).map((a) => {
     const personagem = personagemDeDestaque(a.personagem) || limpo(a.personagem)
     const quem = dubladoresDe(atores[String(a.id)]).map((d) => link(caminhoDaPessoa(d), limpo(d.nome))).join(', ')
-    return `${link(`/ator/${a.id}`, limpo(a.nome))}${personagem ? ` (${escaparHtml(personagem)})` : ''} — voz de ${quem}`
+    return `${link(`/ator/${a.id}`, limpo(a.nome))}${personagem ? ` (${link(caminhoDoPersonagem(obra, personagem), personagem)})` : ''} — voz de ${quem}`
   })
 
   // a ficha: estúdio (link para a página dele), direção de dublagem e tradução
@@ -172,7 +175,8 @@ export function htmlDaPessoa({ nome, descricao = '', biografia = '', obras = {},
     .map((o) => {
       const personagem = personagemDeDestaque(o.personagem)
       const ator = limpo(o.atorNome)
-      const papel = personagem ? ` — ${escaparHtml(personagem)}${ator ? ` (${escaparHtml(ator)})` : ''}` : ator ? ` — dublando ${escaparHtml(ator)}` : ''
+      const nomePapel = personagem ? link(caminhoDoPersonagem({ chave: o.chave }, personagem), personagem) : ''
+      const papel = personagem ? ` — ${nomePapel}${ator ? ` (${escaparHtml(ator)})` : ''}` : ator ? ` — dublando ${escaparHtml(ator)}` : ''
       return `${link(caminhoDaObra(o.chave), limpo(o.titulo))}${o.ano ? ` (${escaparHtml(String(o.ano).slice(0, 4))})` : ''}${papel}`
     })
   const corpo = [
@@ -207,10 +211,17 @@ export function htmlDoEstudio({ nome, descricao = '', partes = [] }) {
     .sort(([, a], [, b]) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'))
     .slice(0, MAX_LISTA)
     .map(([id, d]) => link(caminhoDaPessoa({ id: /^\d+$/.test(id) ? id : null, local: id, nome: d.nome }), limpo(d.nome)))
+  // os personagens marcantes da casa (parte 0 do resumo, functions/vinculos.js): link para cada um
+  const marcantes = (partes.find((p) => Array.isArray(p?.marcantes))?.marcantes || []).map((m) => {
+    const caminho = caminhoDoPersonagem({ chave: m?.o }, m?.k)
+    const titulo = limpo(obras.get(m?.o)?.titulo)
+    return caminho ? `${link(caminho, limpo(m.n || m.k))}${titulo ? ` em ${escaparHtml(titulo)}` : ''}` : ''
+  }).filter(Boolean)
   const corpo = [
     `<h1>${escaparHtml(limpo(nome))}</h1>`,
     '<p class="ssr-meta">Estúdio de dublagem</p>',
     paragrafo(descricao),
+    secao('Personagens marcantes', lista(marcantes)),
     secao('Títulos dublados', lista(titulos)),
     secao('Dubladores', lista(vozes)),
   ].join('')

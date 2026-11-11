@@ -16,14 +16,14 @@ const atores = {
 
 test('obra: nome, sinopse, dublagem com links, ficha com estúdio, elenco e direção', () => {
   const html = htmlDaObra({
-    tipo: 'serie', nome: 'Lupin', ano: '2021', sinopse: 'Assane quer vingança.', generos: ['Drama', 'Crime'],
+    tipo: 'serie', id: 96677, nome: 'Lupin', ano: '2021', sinopse: 'Assane quer vingança.', generos: ['Drama', 'Crime'],
     elenco, direcao: [{ id: 9, nome: 'George Kay' }], atores,
     ficha: { versoes: [{ estudio: 'Delart - 1ª Temporada', direcao: 'Marisa Leal', traducao: 'Paloma Nascimento', ano: '2021' }] },
   })
   assert.match(html, /^<div class="ssr">/)
   assert.match(html, /<h1>Lupin \(2021\)<\/h1>/)
   assert.match(html, /Série · 2021 · Drama, Crime/)
-  assert.match(html, /<a href="\/ator\/1">Omar Sy<\/a> \(Assane Diop\) — voz de <a href="\/ator\/7339">Wendel Bezerra<\/a>/)
+  assert.match(html, /<a href="\/ator\/1">Omar Sy<\/a> \(<a href="\/personagem\/serie\/96677\/assane-diop">Assane Diop<\/a>\) — voz de <a href="\/ator\/7339">Wendel Bezerra<\/a>/)
   assert.match(html, /voz de <a href="\/ator\/mw-fulana-de-tal">Fulana de Tal<\/a>/)
   assert.match(html, /Estúdio: <a href="\/estudio\/delart">Delart<\/a>/)
   assert.match(html, /Direção de dublagem: Marisa Leal/)
@@ -56,7 +56,7 @@ test('pessoa: personagens dublados com link para a obra, sem repetir', () => {
     d: { chave: 'jogo:3', titulo: 'Inválido' },
   }
   const html = htmlDaPessoa({ nome: 'Glauco', descricao: 'Voz brasileira de Zoro.', obras })
-  assert.match(html, /<a href="\/titulo\/serie\/1">One Piece<\/a> \(2023\) — Zoro \(Kazuya Nakai\)/)
+  assert.match(html, /<a href="\/titulo\/serie\/1">One Piece<\/a> \(2023\) — <a href="\/personagem\/serie\/1\/zoro">Zoro<\/a> \(Kazuya Nakai\)/)
   assert.match(html, /<a href="\/titulo\/filme\/2">Filme<\/a> \(2010\) — dublando Fulano/)
   assert.equal(html.match(/One Piece/g).length, 1)
   assert.doesNotMatch(html, /Inválido/)
@@ -71,6 +71,15 @@ test('estúdio: títulos e dubladores das partes', () => {
   assert.match(html, /<a href="\/titulo\/serie\/2">B<\/a> \(2021\)<\/li><li><a href="\/titulo\/filme\/1">A<\/a>/)
   assert.match(html, /<a href="\/ator\/mw-fulano">Fulano<\/a>/)
   assert.match(html, /<a href="\/ator\/7339">Wendel<\/a>/)
+})
+
+test('estúdio: os personagens marcantes com link para a página de cada um', () => {
+  const html = htmlDoEstudio({ nome: 'Unidub', partes: [
+    { obras: { 'serie:12971': { titulo: 'Dragon Ball Z', ano: '1989' } }, marcantes: [{ n: 'Goku', k: 'Son Goku', o: 'serie:12971', q: 5 }, { n: 'Sem obra', k: 'X', o: 'jogo:1' }] },
+  ] })
+  assert.match(html, /<h2>Personagens marcantes<\/h2><ul><li><a href="\/personagem\/serie\/12971\/son-goku">Goku<\/a> em Dragon Ball Z<\/li><\/ul>/)
+  assert.doesNotMatch(html, /Sem obra/)
+  assert.doesNotMatch(htmlDoEstudio({ nome: 'X', partes: [{ obras: {} }] }), /Personagens marcantes/)
 })
 
 test('temporada e episódio apontam para a série', () => {

@@ -289,12 +289,7 @@ function dividirResumo(resumo, agora = Date.now(), alvo = ALVO_BYTES) {
 // dubladores: QuerySnapshot de dubladores/ já lido por quem chama (a função semanal reaproveita)
 // equipe: Map(slug → { d, t }) de creditosFicha.js → equipeDosEstudios (vai na parte 0 do resumo:
 // as gravações de cada dublador fazem merge nas partes e não a tiram)
-const { marcantesDoEstudio, rotaPersonagem } = require('./gerado/dublagem.cjs')
-// "filme:603" + "Neo" → "/personagem/filme/603/neo"
-function caminhoDoPersonagem(chave, nome) {
-  const r = rotaPersonagem({ chave }, nome)
-  return r ? `/personagem/${r.params.tipo}/${r.params.id}/${r.params.slug}` : null
-}
+const { marcantesDoEstudio, caminhoDoPersonagem } = require('./gerado/dublagem.cjs')
 async function reconstruirEstudios(db, { gravar = false, agora = Date.now(), dubladores: lidos = null, equipe = null } = {}) {
   const [dubladores, principais, partesAtuais] = await Promise.all([
     lidos || db.collection('dubladores').get(),
@@ -312,7 +307,7 @@ async function reconstruirEstudios(db, { gravar = false, agora = Date.now(), dub
     planos.set(slug, plano)
     // as páginas dos personagens marcantes vão para o mapa do site (functions/mapaDoSite.js)
     for (const m of marcantes) {
-      const caminho = caminhoDoPersonagem(m.o, m.k)
+      const caminho = caminhoDoPersonagem({ chave: m.o }, m.k)
       if (caminho) caminhosPersonagens.add(caminho)
     }
     contagens.set(slug, { obras: Object.keys(resumo.obras).length, vozes: Object.keys(resumo.dubladores).length })

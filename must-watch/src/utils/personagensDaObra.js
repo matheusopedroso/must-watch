@@ -9,9 +9,9 @@
  * criança têm nomes diferentes; dois atores com o MESMO nome viram um só) junta atores e vozes.
  * Nenhuma leitura: só regra. Testes em tests/personagens-da-obra.test.mjs.
  */
-import { gruposPorPapel } from '@/utils/papelDublador'
-import { paraSlug } from '@/utils/texto'
-import { idDaPessoa } from '@/utils/pessoaLocal'
+import { gruposPorPapel } from './papelDublador.js' // relativo: o vite.config.js carrega esta cadeia (paginaServidor.js) sem o atalho @/
+import { paraSlug } from './texto.js'
+import { idDaPessoa } from './pessoaLocal.js'
 
 /* "Nami (voz)" → "Nami" */
 export const limparPersonagem = (texto) => String(texto || '')
@@ -31,6 +31,12 @@ export function rotaPersonagem(obra, nome) {
   const id = obra?.id ?? idChave
   if (!slug || !['filme', 'serie'].includes(tipo) || !id) return null
   return { name: 'personagem', params: { tipo, id: String(id), slug } }
+}
+
+/* o mesmo, como caminho: "/personagem/filme/603/neo" (os links do HTML do servidor e o mapa do site) */
+export function caminhoDoPersonagem(obra, nome) {
+  const r = rotaPersonagem(obra, nome)
+  return r ? `/personagem/${r.params.tipo}/${r.params.id}/${r.params.slug}` : null
 }
 
 const chaveVoz = (d) => idDaPessoa(d) || `nome:${String(d?.nome || '').toLowerCase()}`
