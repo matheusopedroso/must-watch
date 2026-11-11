@@ -105,3 +105,13 @@ test('o áudio da wiki guarda o arquivo de origem (crédito e não puxar duas ve
   assert.equal(limparAmostras([{ c: C, a: LINK, d: 9, t: 'Voz natural', w: 'Daphne (Flávia).mp3' }])[0].w, 'Daphne (Flávia).mp3')
   assert.equal('w' in limparAmostras([{ c: C, a: LINK, d: 9 }])[0], false)
 })
+
+import { primeiroAudio } from '@/utils/amostrasVoz'
+
+test('o "ouvir" do cartão: a primeira amostra em áudio com link, pulando o YouTube', () => {
+  const audio = { c: 'amostras/7339/abcdefgh.mp3', a: 'https://firebasestorage.googleapis.com/v0/b/x/o/a', d: 20 }
+  assert.deepEqual(primeiroAudio([{ v: 'dQw4w9WgXcQ', i: 0 }, audio]), audio)
+  assert.equal(primeiroAudio([{ v: 'dQw4w9WgXcQ', i: 0 }]), null)
+  assert.equal(primeiroAudio([{ c: 'amostras/7339/abcdefgh.mp3' }]), null) // sem link não toca
+  assert.equal(primeiroAudio(null), null)
+})

@@ -48,6 +48,8 @@ export function inicioDoLink(texto) {
 const inteiro = (n) => (Number.isFinite(Number(n)) ? Math.floor(Number(n)) : null)
 
 export const ehAudio = (a) => Boolean(a?.c)
+/* a primeira amostra em áudio com link (o "ouvir" rápido dos cartões de dublador), ou null */
+export const primeiroAudio = (amostras) => (Array.isArray(amostras) ? amostras : []).find((a) => ehAudio(a) && a.a) || null
 export const pessoaDoCaminho = (c) => String(c || '').match(CAMINHO_AUDIO)?.[1] || null
 
 /* um áudio no formato gravado, ou null (caminho ou link que não são do app) */

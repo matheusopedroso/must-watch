@@ -21,6 +21,8 @@ import { idDaPessoa } from '@/utils/pessoaLocal'
 import { nomesDosEstudios } from '@/utils/estudiosDublagem'
 import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
 import TagPessoa from '@/components/TagPessoa.vue'
+import BotaoOuvirVoz from '@/components/BotaoOuvirVoz.vue'
+import { primeiroAudio } from '@/utils/amostrasVoz'
 import { rotaEstudio } from '@/utils/rotasPessoa'
 import { slugEstudio } from '@/utils/nomeEstudio'
 import { MAX_VERSOES, estudiosFormatados, juntarFichas, nomeDoEstudio, pessoasFormatadas, rotuloVersao, versaoParaEdicao, versoesParaExibir } from '@/utils/fichaDublagem'
@@ -218,6 +220,8 @@ async function salvarFicha() {
 }
 
 const fotoDe = (d) => pessoas.fotoFinal(idDaPessoa(d), d.foto)
+// a amostra de voz em áudio (o "ouvir" sobre a foto): vem no complemento que o trilho já carrega
+const amostraDe = (d) => primeiroAudio(pessoas.complementoDe(idDaPessoa(d))?.amostras)
 /* 'foto' (tem e vale), 'sem-foto' (certo que não tem, ou quebrou: as iniciais), 'esperando' (o cadastro do app ainda não chegou) */
 function estadoFoto(d) {
   const foto = fotoDe(d)
@@ -265,14 +269,17 @@ function abrir(d) {
 
     <TrilhoComSetas largura="168px" largura-movel="124px" espaco="16px" espaco-movel="8px" rotulo="Dubladores desta obra">
       <div v-for="c in visiveis" :key="c.id" class="voz" :title="dicaDoCartao(c) || null">
-        <button class="foto" type="button" :aria-label="`${c.dublador.nome}, ${vozDe(c.personagens)}`" @click="abrir(c.dublador)">
-          <!-- enquanto a foto (ou o cadastro do app, que diz se há foto) carrega: o brilho de
-               carregando; as iniciais só quando é certo que não há foto. A foto entra por cima -->
-          <span class="recorte com-esqueleto" :class="{ esqueleto: estadoFoto(c.dublador) === 'esperando' }">
-            <AvatarVoz v-if="estadoFoto(c.dublador) === 'sem-foto'" :nome="c.dublador.nome" />
-            <img v-surgir class="sobre-iniciais" referrerpolicy="no-referrer" v-if="fotoOk(fotoDe(c.dublador))" :src="imagem(fotoDe(c.dublador), 'c')" alt="" loading="lazy" @error="aoFalharFoto($event, fotoDe(c.dublador))" />
-          </span>
-        </button>
+        <div class="foto-area position-relative">
+          <button class="foto" type="button" :aria-label="`${c.dublador.nome}, ${vozDe(c.personagens)}`" @click="abrir(c.dublador)">
+            <!-- enquanto a foto (ou o cadastro do app, que diz se há foto) carrega: o brilho de
+                 carregando; as iniciais só quando é certo que não há foto. A foto entra por cima -->
+            <span class="recorte com-esqueleto" :class="{ esqueleto: estadoFoto(c.dublador) === 'esperando' }">
+              <AvatarVoz v-if="estadoFoto(c.dublador) === 'sem-foto'" :nome="c.dublador.nome" />
+              <img v-surgir class="sobre-iniciais" referrerpolicy="no-referrer" v-if="fotoOk(fotoDe(c.dublador))" :src="imagem(fotoDe(c.dublador), 'c')" alt="" loading="lazy" @error="aoFalharFoto($event, fotoDe(c.dublador))" />
+            </span>
+          </button>
+          <BotaoOuvirVoz v-if="amostraDe(c.dublador)" class="ouvir-no-cartao" :amostra="amostraDe(c.dublador)" :nome="c.dublador.nome" />
+        </div>
         <!-- a dica é do cartão inteiro (os atores que a pessoa dubla): sem title nos textos -->
         <strong class="nome">{{ c.dublador.nome }}</strong>
         <span class="papel">{{ vozDe(c.personagens) }}</span>
@@ -416,7 +423,10 @@ function abrir(d) {
 .resumo { color: var(--muted); font-family: var(--ui); font-size: 0.75rem; }
 /* cartão: o retrato em pé (3:4) e, embaixo, cada texto numa linha só (com …) */
 .voz { display: grid; justify-items: center; align-content: start; gap: 4px; text-align: center; font-family: var(--ui); }
-.foto { width: 100%; aspect-ratio: 3 / 4; margin-bottom: 8px; padding: 0; border: 0; background: none; cursor: pointer; }
+.foto-area { width: 100%; margin-bottom: 8px; }
+.foto { display: block; width: 100%; aspect-ratio: 3 / 4; padding: 0; border: 0; background: none; cursor: pointer; }
+/* o "ouvir a voz" no canto de baixo da foto (components/BotaoOuvirVoz.vue) */
+.ouvir-no-cartao { position: absolute; right: 8px; bottom: 8px; }
 /* o recorte arredondado fica num elemento interno, para a etiqueta do nome não ser cortada */
 .recorte {
   position: relative; display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; border-radius: var(--raio);
