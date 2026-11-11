@@ -4,7 +4,7 @@
  *   ÁUDIO   { c: caminho no Storage, a: link, d: duração (s), t: legenda, w? } — o principal: só a voz.
  *           w = o arquivo de origem na Dublagem Wiki ("Puxar da wiki"): crédito e não puxar duas vezes.
  *           O app corta o trecho no navegador e guarda só o áudio, em mp3 (services/audioAmostra.js):
- *           amostras/{pessoa}/{código}.mp3, até MAX_DURACAO_AUDIO s (~240 KB a cada 30 s).
+ *           amostras/{pessoa}/{código}.mp3, até MAX_DURACAO_AUDIO s (~180 KB a cada 30 s).
  *   YOUTUBE { v: código do vídeo, i: início (s), f: fim (s) | null, t: legenda } — toca no player do
  *           YouTube (domínio sem cookies), com o vídeo: o YouTube não deixa esconder a imagem.
  * Quem grava é o servidor (functions/amostrasVoz.js), para o admin e o editor: o editor só soma
@@ -16,6 +16,10 @@ import { idDoVideoYoutube, miniaturaYoutube } from './youtube'
 export const MAX_AMOSTRAS = 10
 export const MAX_DURACAO = 300 // um trecho, não o vídeo inteiro: até 5 minutos
 export const MAX_DURACAO_AUDIO = 45 // a amostra que fica guardada no app: curta
+// o "Puxar da Dublagem Wiki" (no modal e em lote): até 2 por dublador, 20 s cada (~160 KB) —
+// o bastante para reconhecer a voz, e o Storage cresce devagar
+export const MAX_DA_WIKI = 2
+export const MAX_DURACAO_WIKI = 20
 // amostras/{id do TMDB ou "mw-nome"}/{código}.mp3
 const CAMINHO_AUDIO = /^amostras\/(\d{1,10}|mw-[a-z0-9-]{1,140})\/[a-z0-9]{8,40}\.mp3$/
 // o link do Storage (ou do emulador, em teste) daquele caminho
@@ -48,6 +52,17 @@ export function inicioDoLink(texto) {
 const inteiro = (n) => (Number.isFinite(Number(n)) ? Math.floor(Number(n)) : null)
 
 export const ehAudio = (a) => Boolean(a?.c)
+/*
+ * Quais amostras da wiki ainda puxar: as que não estão na lista (pelo arquivo, a.w), até
+ * MAX_DA_WIKI vindas da wiki por dublador e sem passar de MAX_AMOSTRAS. daWiki: [{ arquivo, rotulo }]
+ */
+export function amostrasDaWikiQueFaltam(amostras = [], daWiki = []) {
+  const lista = Array.isArray(amostras) ? amostras : []
+  const jaTem = new Set(lista.map((a) => a?.w).filter(Boolean))
+  const vagas = Math.max(0, Math.min(MAX_DA_WIKI - jaTem.size, MAX_AMOSTRAS - lista.length))
+  return (Array.isArray(daWiki) ? daWiki : []).filter((x) => x?.arquivo && !jaTem.has(x.arquivo)).slice(0, vagas)
+}
+
 /* a primeira amostra em áudio com link (o "ouvir" rápido dos cartões de dublador), ou null */
 export const primeiroAudio = (amostras) => (Array.isArray(amostras) ? amostras : []).find((a) => ehAudio(a) && a.a) || null
 export const pessoaDoCaminho = (c) => String(c || '').match(CAMINHO_AUDIO)?.[1] || null

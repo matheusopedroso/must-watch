@@ -115,3 +115,16 @@ test('o "ouvir" do cartão: a primeira amostra em áudio com link, pulando o You
   assert.equal(primeiroAudio([{ c: 'amostras/7339/abcdefgh.mp3' }]), null) // sem link não toca
   assert.equal(primeiroAudio(null), null)
 })
+
+import { amostrasDaWikiQueFaltam, MAX_DA_WIKI } from '@/utils/amostrasVoz'
+
+test('puxar da wiki: até 2 por dublador, sem repetir o arquivo', () => {
+  assert.equal(MAX_DA_WIKI, 2)
+  const wiki = [{ arquivo: 'a.mp3' }, { arquivo: 'b.mp3' }, { arquivo: 'c.mp3' }]
+  assert.deepEqual(amostrasDaWikiQueFaltam([], wiki).map((x) => x.arquivo), ['a.mp3', 'b.mp3'])
+  assert.deepEqual(amostrasDaWikiQueFaltam([{ c: 'x', w: 'a.mp3' }], wiki).map((x) => x.arquivo), ['b.mp3'])
+  assert.deepEqual(amostrasDaWikiQueFaltam([{ c: 'x', w: 'a.mp3' }, { c: 'y', w: 'b.mp3' }], wiki), [])
+  // as manuais não contam para as 2 da wiki, mas contam para o limite da lista
+  assert.equal(amostrasDaWikiQueFaltam(Array.from({ length: 9 }, (_, i) => ({ v: `v${i}` })), wiki).length, 1)
+  assert.deepEqual(amostrasDaWikiQueFaltam(null, null), [])
+})

@@ -19,7 +19,7 @@ import { usePessoasStore } from '@/stores/pessoas'
 import { WIKI_BASE, tituloDaPaginaWiki } from '@/utils/fontes'
 import { useUiStore } from '@/stores/ui'
 import {
-  MAX_AMOSTRAS, MAX_DURACAO_AUDIO, amostraDoFormulario, caminhoDeAudioNovo, capaDaAmostra, chaveDaAmostra, ehAudio,
+  MAX_AMOSTRAS, MAX_DA_WIKI, MAX_DURACAO_AUDIO, amostraDoFormulario, caminhoDeAudioNovo, capaDaAmostra, chaveDaAmostra, ehAudio,
   formatarTempo, trechoDaAmostra, trechoDoAudio, urlDoPlayer,
 } from '@/utils/amostrasVoz'
 
@@ -200,42 +200,21 @@ async function puxarDaWiki() {
   erro.value = ''
   puxando.value = 'Procurando a página na wiki…'
   try {
-    const [{ buscarPerfilDubladorWiki }, { baixarAudioWiki }, audioAmostra, { enviarAudioAmostra }] = await Promise.all([
-      import('@/services/dublagemWiki/perfis'), import('@/services/dublagemWiki/api'),
-      import('@/services/audioAmostra'), import('@/repositorios/amostrasVoz'),
-    ])
-    // a página já ligada ao perfil profissional (achada pelo nome ou pelo link colado); sem ela, pelo nome
-    const pagina = tituloDaPaginaWiki(pessoas.complementoDe(props.pessoaId)?.perfilDublagem?.fonte)
-    const perfil = (pagina ? await buscarPerfilDubladorWiki(props.nome, { pagina }).catch(() => null) : null)
-      || await buscarPerfilDubladorWiki(props.nome, { exato: true })
-    if (!perfil) { erro.value = `Não achei a página de ${props.nome} na Dublagem Wiki.`; return }
-    const jaTem = new Set(props.amostras.map((a) => a.w).filter(Boolean))
-    const faltam = (perfil.amostras || []).filter((x) => !jaTem.has(x.arquivo)).slice(0, MAX_AMOSTRAS - props.amostras.length)
-    if (!faltam.length) {
-      ui.avisar(perfil.amostras?.length ? 'As amostras da wiki já estão aqui ✓' : 'A página da wiki não tem amostras de voz.')
-      return
-    }
-    const novas = []
-    let ultimoErro = ''
-    for (const [n, x] of faltam.entries()) {
-      puxando.value = `Puxando ${n + 1} de ${faltam.length}…`
-      try {
-        // pelo servidor: a Fandom não deixa o navegador baixar o arquivo de outro site (CORS)
-        const buffer = await audioAmostra.lerAudio(await baixarAudioWiki(x.arquivo))
-        const fim = Math.min(buffer.duration, MAX_DURACAO_AUDIO)
-        const mp3 = await audioAmostra.trechoEmMp3(buffer, 0, fim)
-        const caminho = caminhoDeAudioNovo(props.pessoaId)
-        const link = await enviarAudioAmostra(caminho, mp3)
-        novas.push({ c: caminho, a: link, d: Math.round(fim * 10) / 10, t: x.rotulo, w: x.arquivo })
-      } catch (e) {
-        ultimoErro = e?.message || String(e)
-        console.warn('[Must Watch] Amostra da wiki não veio:', x.arquivo, ultimoErro)
-      }
-    }
-    if (!novas.length) { erro.value = `Não deu para trazer as amostras da wiki agora (${ultimoErro || 'sem resposta'}).`; return }
-    const faltou = faltam.length - novas.length
+    const { puxarAmostrasDaWiki } = await import('@/services/amostrasDaWiki')
+    const r = await puxarAmostrasDaWiki({
+      pessoaId: props.pessoaId,
+      nome: props.nome,
+      amostras: props.amostras,
+      pagina: tituloDaPaginaWiki(pessoas.complementoDe(props.pessoaId)?.perfilDublagem?.fonte),
+      aoAndar: (texto) => { puxando.value = texto },
+    })
+    if (r.status === 'sem-pagina') { erro.value = `Não achei a página de ${props.nome} na Dublagem Wiki.`; return }
+    if (r.status === 'sem-amostra') { ui.avisar('A página da wiki não tem amostras de voz.'); return }
+    if (r.status === 'ja-tem') { ui.avisar(`Já tem ${MAX_DA_WIKI === 1 ? 'a amostra' : 'as amostras'} da wiki ✓`); return }
+    if (r.status === 'erro') { erro.value = `Não deu para trazer as amostras da wiki agora (${r.mensagem || 'sem resposta'}).`; return }
     puxando.value = 'Salvando…'
-    await gravar([...props.amostras, ...novas], `${novas.length === 1 ? '1 amostra' : `${novas.length} amostras`} da wiki ✓${faltou ? ` (${faltou} não veio)` : ''}`)
+    const n = r.novas.length
+    await gravar([...props.amostras, ...r.novas], `${n === 1 ? '1 amostra' : `${n} amostras`} da wiki ✓${r.faltou ? ` (${r.faltou} não veio)` : ''}`)
   } catch (e) {
     erro.value = e?.message || 'Não deu para ler a wiki agora.'
   } finally {

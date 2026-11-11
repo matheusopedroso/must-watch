@@ -15,6 +15,7 @@ import { usePessoasStore } from '@/stores/pessoas'
 import { listarDubladoresIncompletos } from '@/repositorios/pessoas'
 import { useUiStore } from '@/stores/ui'
 import DescricoesEmLote from '@/components/DescricoesEmLote.vue'
+import AmostrasEmLote from '@/components/admin/AmostrasEmLote.vue'
 import { dataHora } from '@/utils/datas'
 import { useFranquiaDoDia } from '@/composables/useFranquiaDoDia'
 
@@ -195,6 +196,8 @@ onBeforeUnmount(() => { parar = true })
     </p>
 
     <DescricoesEmLote />
+
+    <AmostrasEmLote />
 
     <section v-if="registro.length" class="cartao">
       <h2>Últimos dubladores</h2>

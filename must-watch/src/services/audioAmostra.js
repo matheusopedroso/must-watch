@@ -4,13 +4,13 @@
  * mp3 mono (toca em qualquer aparelho). Nada vai para servidor nenhum antes do envio final.
  *   lerAudio(arquivo ou Blob)           → AudioBuffer
  *   ouvirTrecho(buffer, inicio, fim)    → parar()   (prévia antes de enviar)
- *   trechoEmMp3(buffer, inicio, fim)    → Blob audio/mpeg (~64 kbps: 30 s ≈ 240 KB)
+ *   trechoEmMp3(buffer, inicio, fim)    → Blob audio/mpeg (48 kbps: 30 s ≈ 180 KB)
  * O codificador (lamejs, ~150 KB) só é baixado na hora de enviar.
  * As regras de tempo ficam em utils/amostrasVoz.js.
  */
 const MAX_ARQUIVO = 80 * 1024 * 1024
 const TAXA = 32000 // voz: 32 kHz mono basta, e o arquivo fica pequeno
-const KBPS = 64
+const KBPS = 48 // voz mono: 48 kbps soa igual e ocupa 25% menos (20 s ≈ 120 KB)
 const RAMPA = 0.05 // s de entrada e de saída do volume (sem estalo no corte)
 
 export async function lerAudio(arquivo) {
