@@ -233,7 +233,7 @@ const exemplo = computed(() => {
 
   <template v-if="estado === 'inicio'">
     <!-- o que dá para perguntar: a dublagem primeiro (utils/busca.js entende as três formas) -->
-    <div class="exemplos-busca d-flex flex-wrap align-center gap-sx m-b-default" role="group" aria-label="Exemplos de busca">
+    <div class="exemplos-busca d-flex flex-wrap align-center gap-sx" role="group" aria-label="Exemplos de busca">
       <span class="txt-color-muted">Experimente:</span>
       <button v-for="e in EXEMPLOS_BUSCA" :key="e" type="button" class="chip claro" @click="refazer(e)">{{ e }}</button>
     </div>
@@ -429,11 +429,13 @@ const exemplo = computed(() => {
 }
 .filtros::-webkit-scrollbar { display: none; }
 .filtros > * { flex: 0 0 auto; }
-.exemplos-busca { font-size: 0.8125rem; }
+/* os exemplos e os atalhos ficam fora do topo: a mesma largura do conteúdo, alinhados com o campo */
+.exemplos-busca, .atalhos { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); }
+.exemplos-busca { margin: 16px auto; font-size: 0.8125rem; }
 .atalhos {
-  /* os 4 numa linha no computador (2 × 2 no tablet), na largura do conteúdo */
+  /* os 4 numa linha no computador (2 × 2 no tablet) */
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px;
-  width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); margin: 8px auto 40px;
+  margin: 8px auto 40px;
 }
 @media (max-width: 1100px) { .atalhos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .atalho {
