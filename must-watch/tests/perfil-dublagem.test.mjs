@@ -201,3 +201,11 @@ test('formulário: ida e volta sem mudar nada não trava; o que mudou trava; "us
   vazio.empresas = []
   assert.ok(perfilDoFormulario(vazio, salvo).editados.includes('empresas'))
 })
+
+test('"Onde dubla" vira "Onde dublou" para quem já parou', () => {
+  const rotulo = (status) => linhasDoPerfil({ locais: [{ t: 'Rio de Janeiro, RJ' }], ...(status ? { status } : {}) }).find((l) => l.id === 'locais')?.rotulo
+  assert.equal(rotulo(), 'Onde dubla')
+  assert.equal(rotulo('ativo'), 'Onde dubla')
+  assert.equal(rotulo('falecido'), 'Onde dublou')
+  assert.equal(rotulo('aposentado'), 'Onde dublou')
+})

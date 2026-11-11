@@ -195,7 +195,8 @@ export function linhasDoPerfil(perfil, { titulos = [], agora = Date.now() } = {}
   const trabalho = (x) => ({ texto: x.t, nota: x.n, midia: tituloNoApp(x.t, titulos) })
   add('primeiro', 'Primeiro trabalho', p.primeiro?.map(trabalho))
   add('ultimo', 'Último trabalho', p.ultimo?.map(trabalho))
-  add('locais', 'Onde dubla', p.locais?.map((x) => ({ texto: x.t, nota: x.n })))
+  // quem já parou (falecido, aposentado, inativo…): no passado
+  add('locais', parouDeDublar(p) ? 'Onde dublou' : 'Onde dubla', p.locais?.map((x) => ({ texto: x.t, nota: x.n })))
   add('status', 'Status', p.status && [{ texto: textoDoStatus(p.status) }])
   add('empresas', 'Empresas', p.empresas && [{ texto: p.empresas.join(' · ') }])
   return linhas
