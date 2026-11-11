@@ -1429,11 +1429,7 @@ function tituloDoEpisodio({ serie, temporada, episodio, nome }) {
 	return comMarca(nome ? `${limpo$1(serie)} ${ep}: ${limpo$1(nome)}` : `${limpo$1(serie)} ${ep}`);
 }
 var descricaoDoEpisodio = ({ serie, temporada, episodio, sinopse = "" }) => resumir(limpo$1(sinopse) || `Episódio ${episodio} da ${temporada}ª temporada de ${limpo$1(serie)}: elenco, dublagem e onde assistir.`);
-function tituloDaPessoa({ nome, papel = "ator", dublador = false }) {
-	if (papel === "diretor") return comMarca(`${limpo$1(nome)}: filmes e séries que dirigiu`);
-	return comMarca(dublador ? `${limpo$1(nome)}: personagens dublados e trabalhos` : `${limpo$1(nome)}: filmes, séries e dubladores no Brasil`);
-}
-function descricaoDaVoz(obras = {}) {
+function personagensDaVoz(obras = {}) {
 	const vistos = /* @__PURE__ */ new Set();
 	const lista = ordenarPorDestaque((Array.isArray(obras) ? obras : Object.values(obras && typeof obras === "object" ? obras : {})).map((o) => ({
 		...o,
@@ -1442,20 +1438,77 @@ function descricaoDaVoz(obras = {}) {
 		const chave = `${o.personagem.toLowerCase()}|${o.chave || o.titulo}`;
 		return vistos.has(chave) ? false : vistos.add(chave);
 	}), { obra: (o) => o.chave || o.titulo });
-	if (!lista.length) return null;
 	const porNome = /* @__PURE__ */ new Map();
 	for (const o of lista) {
 		const chave = o.personagem.toLowerCase();
 		const atual = porNome.get(chave);
 		if (!atual || String(o.titulo).length < String(atual.titulo).length) porNome.set(chave, o);
 	}
-	const nomes = [...porNome.values()].slice(0, 3).map((o) => `${o.personagem} (${o.titulo})`);
-	const resto = porNome.size - nomes.length;
+	return [...porNome.values()].map((o) => ({
+		personagem: o.personagem,
+		titulo: limpo$1(o.titulo)
+	}));
+}
+function vozesDoAtor(obras = {}) {
+	const porVoz = /* @__PURE__ */ new Map();
+	const lista = Array.isArray(obras) ? obras : Object.values(obras && typeof obras === "object" ? obras : {});
+	for (const o of lista) {
+		const vistos = /* @__PURE__ */ new Set();
+		for (const d of Array.isArray(o?.lista) ? o.lista : []) {
+			const nome = limpo$1(d?.nome);
+			if (!nome || naoEhNomeDePessoa(nome)) continue;
+			const chave = d.id ? `id:${d.id}` : `nome:${nome.toLowerCase()}`;
+			if (vistos.has(chave)) continue;
+			vistos.add(chave);
+			const atual = porVoz.get(chave) || {
+				id: d.id || null,
+				local: d.local || null,
+				nome,
+				total: 0
+			};
+			atual.total += 1;
+			porVoz.set(chave, atual);
+		}
+	}
+	return [...porVoz.values()].sort((a, b) => b.total - a.total || a.nome.localeCompare(b.nome, "pt-BR"));
+}
+var LIMITE_TITULO = 62;
+function tituloDaPessoa({ nome, papel = "ator", dublador = false, personagens = [], vozes = [] }) {
+	const n = limpo$1(nome);
+	if (papel === "diretor") return comMarca(`${n}: filmes e séries que dirigiu`);
+	if (dublador) {
+		const nomes = personagens.map((p) => limpo$1(p?.personagem || p)).filter(Boolean);
+		for (const qtd of [2, 1]) {
+			if (nomes.length < qtd) continue;
+			const texto = `${n}, voz de ${juntar(nomes.slice(0, qtd))}`;
+			if (texto.length <= LIMITE_TITULO) return comMarca(texto);
+		}
+		return comMarca(`${n}: personagens dublados e trabalhos`);
+	}
+	if (vozes.length) return comMarca(`Quem dubla ${n} no Brasil? Dubladores e filmes`);
+	return comMarca(`${n}: filmes, séries e dubladores no Brasil`);
+}
+function descricaoDaVoz(obras = {}) {
+	const todos = personagensDaVoz(obras);
+	if (!todos.length) return null;
+	const nomes = todos.slice(0, 3).map((o) => `${o.personagem} (${o.titulo})`);
+	const resto = todos.length - nomes.length;
 	return `Voz brasileira de ${juntar(nomes)}${resto > 0 ? `, e de mais ${resto} ${resto === 1 ? "personagem" : "personagens"}` : ""}. Veja todos no Must Watch.`;
 }
-function descricaoDaPessoa({ nome, papel = "ator", obras = null, biografia = "" }) {
+function descricaoDosDubladoresDoAtor({ nome, vozes = [] }) {
+	if (!vozes.length) return null;
+	const primeiras = vozes.slice(0, 3).map((v) => `${v.nome} (${v.total} ${v.total === 1 ? "título" : "títulos"})`);
+	const resto = vozes.length - primeiras.length;
+	return resumir(`Quem dubla ${limpo$1(nome)} no Brasil: ${juntar(primeiras)}${resto > 0 ? ` e mais ${resto}` : ""}. Veja a voz brasileira em cada filme e série no Must Watch.`);
+}
+function descricaoDaPessoa({ nome, papel = "ator", obras = null, biografia = "", vozes = [] }) {
 	const voz = obras ? descricaoDaVoz(obras) : null;
 	if (voz) return voz;
+	const dubladores = papel === "diretor" ? null : descricaoDosDubladoresDoAtor({
+		nome,
+		vozes
+	});
+	if (dubladores) return dubladores;
 	if (limpo$1(biografia)) return resumir(biografia);
 	return papel === "diretor" ? `Filmes e séries dirigidos por ${limpo$1(nome)}, com a dublagem brasileira de cada um, no Must Watch.` : `Filmes e séries de ${limpo$1(nome)} e quem dá voz a ${limpo$1(nome)} no Brasil, no Must Watch.`;
 }
@@ -2054,7 +2107,11 @@ function htmlDoPersonagem({ personagem, obra, outros = [] }) {
 		secao(`Outros personagens de ${limpo(obra.nome)}`, lista(outros.slice(0, MAX_ELENCO).map((o) => link(o.caminho, limpo(o.nome)))))
 	].join(""), [[caminhoObra, nomeObra]]);
 }
-function htmlDaPessoa({ nome, descricao = "", biografia = "", obras = {} }) {
+function htmlDaPessoa({ nome, descricao = "", biografia = "", obras = {}, vozes = [] }) {
+	const dubladores = vozes.slice(0, MAX_LISTA).map((v) => {
+		const caminho = caminhoDaPessoa(v);
+		return `${caminho ? link(caminho, limpo(v.nome)) : escaparHtml(limpo(v.nome))} — ${v.total} ${v.total === 1 ? "título" : "títulos"}`;
+	});
 	const vistos = /* @__PURE__ */ new Set();
 	const itens = Object.values(obras && typeof obras === "object" ? obras : {}).filter((o) => o?.titulo && caminhoDaObra(o.chave)).sort((a, b) => String(b.ano || "").localeCompare(String(a.ano || ""))).filter((o) => {
 		const chave = `${o.chave}|${o.personagem || ""}`;
@@ -2069,7 +2126,8 @@ function htmlDaPessoa({ nome, descricao = "", biografia = "", obras = {} }) {
 		`<h1>${escaparHtml(limpo(nome))}</h1>`,
 		paragrafo(descricao),
 		limpo(biografia) && limpo(biografia) !== limpo(descricao) ? paragrafo(biografia) : "",
-		secao("Personagens dublados", lista(itens))
+		secao("Personagens dublados", lista(itens)),
+		secao(`Quem dubla ${limpo(nome)} no Brasil`, lista(dubladores))
 	].join(""), itens.length ? [["/dubladores", "Dubladores"]] : []);
 }
 function obrasEVozesDoEstudio(partes = []) {
@@ -3455,6 +3513,7 @@ exports.descricaoDaVoz = descricaoDaVoz;
 exports.descricaoDoEpisodio = descricaoDoEpisodio;
 exports.descricaoDoEstudio = descricaoDoEstudio;
 exports.descricaoDoPersonagem = descricaoDoPersonagem;
+exports.descricaoDosDubladoresDoAtor = descricaoDosDubladoresDoAtor;
 exports.diaEm = diaEm;
 exports.dividirIndiceBusca = dividirIndiceBusca;
 exports.dublagemParaHtml = dublagemParaHtml;
@@ -3527,6 +3586,7 @@ exports.pedidoDetalhesTmdb = pedidoDetalhesTmdb;
 exports.periodoDe = periodoDe;
 exports.personagemDeDestaque = personagemDeDestaque;
 exports.personagensDaObra = personagensDaObra;
+exports.personagensDaVoz = personagensDaVoz;
 exports.pesoDoPersonagem = pesoDoPersonagem;
 exports.pessoasDaFicha = pessoasDaFicha;
 exports.planejarPendencias = planejarPendencias;
@@ -3557,4 +3617,5 @@ exports.urlset = urlset;
 exports.vencedoresDaEdicao = vencedoresDaEdicao;
 exports.versoesTrocadas = versoesTrocadas;
 exports.vozesDaDublagem = vozesDaDublagem;
+exports.vozesDoAtor = vozesDoAtor;
 exports.vozesOficiais = vozesOficiais;

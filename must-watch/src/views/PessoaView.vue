@@ -71,12 +71,12 @@ const dados = usePessoa(props.papel, { aoTrocar: fecharModais })
 const { id, semTmdb, pessoa, pessoaBase, complemento, erro, dublagens, perfilDublador, dubladoresDoAtor, vozesAdicionais, carregandoDublagem, tentarDeNovo } = dados
 
 /*
- * SEO (utils/seo.js): "Fulano: personagens dublados e trabalhos" e "Voz brasileira de Zoro (One
- * Piece)…" quando a pessoa dubla; ator só do TMDB: "filmes, séries e dubladores no Brasil".
+ * SEO (utils/seo.js): "Fulano, voz de Goku e Bob Esponja" e "Voz brasileira de Zoro (One
+ * Piece)…" quando a pessoa dubla; ator do TMDB dublado no app: "Quem dubla Fulano no Brasil?".
  * Falha ao carregar: nada muda (as tags do servidor valem).
  */
 watchEffect(() => {
-  if (pessoa.value?.nome) seoPessoa(pessoa.value, props.papel, dublagens.value)
+  if (pessoa.value?.nome) seoPessoa(pessoa.value, props.papel, dublagens.value, dubladoresDoAtor.value || [])
   // falhou ao carregar: as tags do servidor ficam (functions/previaLink.js). Endereço que não existe
   // já vem do servidor com 404 e noindex; um erro passageiro aqui (rede, o robô do Google) não tira a página da busca
 })

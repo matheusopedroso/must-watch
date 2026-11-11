@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  canonicalDe, resumir, tituloDaObra, descricaoDaObra, tituloDaPessoa, descricaoDaPessoa, descricaoDaVoz,
+  canonicalDe, resumir, tituloDaObra, descricaoDaObra, tituloDaPessoa, descricaoDaPessoa, descricaoDaVoz, personagensDaVoz, vozesDoAtor,
   tituloDoEpisodio, tituloDaTemporada, tituloDoEstudio, esquemaObra, esquemaPessoa, esquemaEpisodio, migalhas,
 } from '@/utils/textosSeo'
 
@@ -98,4 +98,35 @@ test('episódio aponta para a temporada e a série', () => {
 test('migalhas: posição e link de cada degrau', () => {
   const m = migalhas([{ nome: 'Início', caminho: '/' }, { nome: 'Duna', caminho: '/titulo/filme/1' }])
   assert.deepEqual(m.itemListElement[1], { '@type': 'ListItem', position: 2, name: 'Duna', item: 'https://mustwatch.com.br/titulo/filme/1' })
+})
+
+test('pessoa: o dublador ganha os personagens mais conhecidos no título, sem passar do limite', () => {
+  const obras = [
+    { chave: 'serie:1', titulo: 'Dragon Ball Z', ano: '1989', personagem: 'Goku' },
+    { chave: 'serie:2', titulo: 'Bob Esponja', ano: '1999', personagem: 'Bob Esponja' },
+  ]
+  const personagens = personagensDaVoz(obras)
+  assert.equal(personagens.length, 2)
+  const titulo = tituloDaPessoa({ nome: 'Wendel Bezerra', dublador: true, personagens })
+  assert.match(titulo, /^Wendel Bezerra, voz de (Goku e Bob Esponja|Bob Esponja e Goku) \| Must Watch$/)
+  // nomes compridos: cai para 1 personagem e, se nem assim couber, para o texto geral
+  const longo = [{ personagem: 'Personagem de nome muito comprido demais' }, { personagem: 'Outro também bem comprido' }]
+  assert.equal(tituloDaPessoa({ nome: 'Fulano', dublador: true, personagens: longo }), 'Fulano, voz de Personagem de nome muito comprido demais | Must Watch')
+  assert.equal(tituloDaPessoa({ nome: 'Nome Enorme de Dublador Bem Comprido', dublador: true, personagens: longo }), 'Nome Enorme de Dublador Bem Comprido: personagens dublados e trabalhos | Must Watch')
+})
+
+test('pessoa: ator dublado no app vira "Quem dubla X no Brasil?", com as vozes na descrição', () => {
+  const obras = {
+    'filme:1': { chave: 'filme:1', titulo: 'Forrest Gump', lista: [{ id: 10, nome: 'Marco Ribeiro' }, { nome: 'Por identificar' }] },
+    'filme:2': { chave: 'filme:2', titulo: 'Náufrago', lista: [{ id: 10, nome: 'Marco Ribeiro' }] },
+    'filme:3': { chave: 'filme:3', titulo: 'Big', lista: [{ local: 'mw-ronaldo-julio', nome: 'Ronaldo Júlio' }] },
+  }
+  const vozes = vozesDoAtor(obras)
+  assert.deepEqual(vozes.map((v) => [v.nome, v.total]), [['Marco Ribeiro', 2], ['Ronaldo Júlio', 1]])
+  assert.equal(tituloDaPessoa({ nome: 'Tom Hanks', vozes }), 'Quem dubla Tom Hanks no Brasil? Dubladores e filmes | Must Watch')
+  assert.equal(descricaoDaPessoa({ nome: 'Tom Hanks', biografia: 'Bio.', vozes }),
+    'Quem dubla Tom Hanks no Brasil: Marco Ribeiro (2 títulos) e Ronaldo Júlio (1 título). Veja a voz brasileira em cada filme e série no Must Watch.')
+  // diretor não usa as vozes
+  assert.equal(descricaoDaPessoa({ nome: 'X', papel: 'diretor', biografia: 'Bio.', vozes }), 'Bio.')
+  assert.deepEqual(vozesDoAtor(null), [])
 })

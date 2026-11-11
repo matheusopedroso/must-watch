@@ -14,7 +14,7 @@ import {
   tituloDaObra, descricaoDaObra, esquemaObra,
   tituloDaTemporada, descricaoDaTemporada, esquemaTemporada,
   tituloDoEpisodio, descricaoDoEpisodio, esquemaEpisodio,
-  tituloDaPessoa, descricaoDaPessoa, esquemaPessoa,
+  tituloDaPessoa, descricaoDaPessoa, esquemaPessoa, personagensDaVoz, vozesDoAtor,
   tituloDoEstudio, descricaoDoEstudio, esquemaEstudio, robotsDoEstudio,
   tituloDaColecao, descricaoDaColecao, esquemaColecao,
   tituloDoPersonagem, descricaoDoPersonagem,
@@ -150,13 +150,17 @@ export function seoEpisodio(episodio, serie, temporada, numero) {
   })
 }
 
-/* obras: as dublagens da pessoa (o que ela dublou), para o "Voz brasileira de …" */
-export function seoPessoa(pessoa, papel = 'ator', obras = []) {
+/*
+ * obras: as dublagens da pessoa (o que ela dublou), para o "Fulano, voz de Goku…";
+ * dubladoresDoAtor: quem dubla o ator (atoresDublados), para o "Quem dubla Tom Hanks no Brasil?"
+ */
+export function seoPessoa(pessoa, papel = 'ator', obras = [], dubladoresDoAtor = []) {
   if (!pessoa?.nome) return
   const dublador = obras.length > 0
-  const descricao = descricaoDaPessoa({ nome: pessoa.nome, papel, obras: dublador ? obras : null, biografia: pessoa.biografia })
+  const vozes = dublador || papel === 'diretor' ? [] : vozesDoAtor(dubladoresDoAtor)
+  const descricao = descricaoDaPessoa({ nome: pessoa.nome, papel, obras: dublador ? obras : null, biografia: pessoa.biografia, vozes })
   definirSeo({
-    titulo: tituloDaPessoa({ nome: pessoa.nome, papel, dublador }),
+    titulo: tituloDaPessoa({ nome: pessoa.nome, papel, dublador, personagens: dublador ? personagensDaVoz(obras) : [], vozes }),
     descricao,
     imagem: imagemCompleta(pessoa.foto, 'w500'),
     tipo: 'profile',

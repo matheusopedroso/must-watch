@@ -154,6 +154,21 @@ test('voz: a imagem própria (1200x630) entra no lugar da foto; sem ela, segue a
   }
 })
 
+test('ator dublado no app: "Quem dubla X no Brasil?" no título, na descrição e no HTML', async () => {
+  const dublado = { obras: { 'filme:13': { chave: 'filme:13', titulo: 'Forrest Gump', lista: [{ id: 10, nome: 'Marco Ribeiro' }] } } }
+  const banco = { collection: (c) => ({ doc: () => ({ get: async () => (c === 'atoresDublados' ? { exists: true, data: () => dublado } : { exists: false }) }) }) }
+  const fetchOriginal = globalThis.fetch
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ name: 'Tom Hanks', biography: 'Ator.', profile_path: '/t.jpg' }) })
+  try {
+    const dados = await dadosDaRota({ tipo: 'pessoa', papel: 'ator', id: 31 }, { chaveTmdb: 'x', db: banco, previaPropria: async () => null })
+    assert.equal(dados.tituloPagina, 'Quem dubla Tom Hanks no Brasil? Dubladores e filmes | Must Watch')
+    assert.match(dados.descricaoPagina, /^Quem dubla Tom Hanks no Brasil: Marco Ribeiro \(1 título\)/)
+    assert.match(dados.conteudo, /Quem dubla Tom Hanks no Brasil<\/h2>.*<a href="\/ator\/10">Marco Ribeiro<\/a> — 1 título/s)
+  } finally {
+    globalThis.fetch = fetchOriginal
+  }
+})
+
 /* ─────────────── Google (SEO) ─────────────── */
 
 test('SEO: o HTML do título sai com o <title> de busca, o canônico e os dados estruturados', async () => {

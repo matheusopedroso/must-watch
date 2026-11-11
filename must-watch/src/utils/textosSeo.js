@@ -11,6 +11,7 @@
  * Só regra; testes em tests/textos-seo.test.mjs.
  */
 import { ordenarPorDestaque, personagemDeDestaque } from './personagem'
+import { naoEhNomeDePessoa } from './nomeDePessoa'
 
 export const SITE = 'https://mustwatch.com.br' // o mesmo de utils/dominio.js
 export const NOME_SITE = 'Must Watch'
@@ -73,20 +74,11 @@ export const descricaoDoEpisodio = ({ serie, temporada, episodio, sinopse = '' }
   resumir(limpo(sinopse) || `Episódio ${episodio} da ${temporada}ª temporada de ${limpo(serie)}: elenco, dublagem e onde assistir.`)
 
 /*
- * Pessoa. dublador: tem voz cadastrada no app (a busca é "Fulano personagens", "voz do Zoro").
- * Ator só do TMDB: a página mostra quem o dubla no Brasil ("dublador do Tom Hanks").
+ * Os personagens de uma voz (dubladores/{id}.obras), os mais reconhecidos primeiro
+ * (utils/personagem.js), 1 vez por nome (com o título mais curto: "Bob Esponja", não "Bob
+ * Esponja: O Filme") → [{ personagem, titulo }]
  */
-export function tituloDaPessoa({ nome, papel = 'ator', dublador = false }) {
-  if (papel === 'diretor') return comMarca(`${limpo(nome)}: filmes e séries que dirigiu`)
-  return comMarca(dublador ? `${limpo(nome)}: personagens dublados e trabalhos` : `${limpo(nome)}: filmes, séries e dubladores no Brasil`)
-}
-
-/*
- * O texto de uma voz com os personagens dela (dubladores/{id}.obras), os mais reconhecidos primeiro
- * (utils/personagem.js): "Voz brasileira de Lula Molusco (Bob Esponja), Zoro (One Piece) e Ash
- * (Pokémon), e de mais 37 personagens. Veja todos no Must Watch." null sem personagem.
- */
-export function descricaoDaVoz(obras = {}) {
+export function personagensDaVoz(obras = {}) {
   const vistos = new Set()
   const lista = ordenarPorDestaque((Array.isArray(obras) ? obras : Object.values(obras && typeof obras === 'object' ? obras : {}))
     .map((o) => ({ ...o, personagem: personagemDeDestaque(o?.personagem) }))
@@ -96,22 +88,87 @@ export function descricaoDaVoz(obras = {}) {
       const chave = `${o.personagem.toLowerCase()}|${o.chave || o.titulo}`
       return vistos.has(chave) ? false : vistos.add(chave)
     }), { obra: (o) => o.chave || o.titulo })
-  if (!lista.length) return null
-  // o mesmo personagem em várias obras entra 1 vez, com o título mais curto ("Bob Esponja", não "Bob Esponja: O Filme")
   const porNome = new Map()
   for (const o of lista) {
     const chave = o.personagem.toLowerCase()
     const atual = porNome.get(chave)
     if (!atual || String(o.titulo).length < String(atual.titulo).length) porNome.set(chave, o)
   }
-  const nomes = [...porNome.values()].slice(0, 3).map((o) => `${o.personagem} (${o.titulo})`)
-  const resto = porNome.size - nomes.length
+  return [...porNome.values()].map((o) => ({ personagem: o.personagem, titulo: limpo(o.titulo) }))
+}
+
+/*
+ * Quem dubla um ator do TMDB (atoresDublados/{id}.obras: [{ chave, titulo, lista: [dublador] }])
+ * → [{ id, local, nome, total }], quem dublou mais títulos primeiro. Sem "Por identificar".
+ */
+export function vozesDoAtor(obras = {}) {
+  const porVoz = new Map()
+  const lista = Array.isArray(obras) ? obras : Object.values(obras && typeof obras === 'object' ? obras : {})
+  for (const o of lista) {
+    const vistos = new Set()
+    for (const d of Array.isArray(o?.lista) ? o.lista : []) {
+      const nome = limpo(d?.nome)
+      if (!nome || naoEhNomeDePessoa(nome)) continue
+      const chave = d.id ? `id:${d.id}` : `nome:${nome.toLowerCase()}`
+      if (vistos.has(chave)) continue
+      vistos.add(chave)
+      const atual = porVoz.get(chave) || { id: d.id || null, local: d.local || null, nome, total: 0 }
+      atual.total += 1
+      porVoz.set(chave, atual)
+    }
+  }
+  return [...porVoz.values()].sort((a, b) => b.total - a.total || a.nome.localeCompare(b.nome, 'pt-BR'))
+}
+
+/*
+ * Pessoa: o título fala a busca de cada caso.
+ *   - dublador: "Wendel Bezerra, voz de Goku e Bob Esponja" ("voz do Goku", "quem dubla o Goku")
+ *   - ator do TMDB com dublagem no app: "Quem dubla Tom Hanks no Brasil?" ("dublador do Tom Hanks")
+ *   - sem nada disso: filmes e séries
+ * personagens: personagensDaVoz(obras); vozes: vozesDoAtor(…)
+ */
+const LIMITE_TITULO = 62 // o Google corta perto de 60 caracteres (a marca vem depois)
+export function tituloDaPessoa({ nome, papel = 'ator', dublador = false, personagens = [], vozes = [] }) {
+  const n = limpo(nome)
+  if (papel === 'diretor') return comMarca(`${n}: filmes e séries que dirigiu`)
+  if (dublador) {
+    const nomes = personagens.map((p) => limpo(p?.personagem || p)).filter(Boolean)
+    for (const qtd of [2, 1]) {
+      if (nomes.length < qtd) continue
+      const texto = `${n}, voz de ${juntar(nomes.slice(0, qtd))}`
+      if (texto.length <= LIMITE_TITULO) return comMarca(texto)
+    }
+    return comMarca(`${n}: personagens dublados e trabalhos`)
+  }
+  if (vozes.length) return comMarca(`Quem dubla ${n} no Brasil? Dubladores e filmes`)
+  return comMarca(`${n}: filmes, séries e dubladores no Brasil`)
+}
+
+/*
+ * O texto de uma voz com os personagens dela: "Voz brasileira de Lula Molusco (Bob Esponja), Zoro
+ * (One Piece) e Ash (Pokémon), e de mais 37 personagens. Veja todos no Must Watch." null sem personagem.
+ */
+export function descricaoDaVoz(obras = {}) {
+  const todos = personagensDaVoz(obras)
+  if (!todos.length) return null
+  const nomes = todos.slice(0, 3).map((o) => `${o.personagem} (${o.titulo})`)
+  const resto = todos.length - nomes.length
   return `Voz brasileira de ${juntar(nomes)}${resto > 0 ? `, e de mais ${resto} ${resto === 1 ? 'personagem' : 'personagens'}` : ''}. Veja todos no Must Watch.`
 }
 
-export function descricaoDaPessoa({ nome, papel = 'ator', obras = null, biografia = '' }) {
+/* vozes: vozesDoAtor(…) → "Os dubladores brasileiros de Tom Hanks: Marco Ribeiro (12 títulos)…" */
+export function descricaoDosDubladoresDoAtor({ nome, vozes = [] }) {
+  if (!vozes.length) return null
+  const primeiras = vozes.slice(0, 3).map((v) => `${v.nome} (${v.total} ${v.total === 1 ? 'título' : 'títulos'})`)
+  const resto = vozes.length - primeiras.length
+  return resumir(`Quem dubla ${limpo(nome)} no Brasil: ${juntar(primeiras)}${resto > 0 ? ` e mais ${resto}` : ''}. Veja a voz brasileira em cada filme e série no Must Watch.`)
+}
+
+export function descricaoDaPessoa({ nome, papel = 'ator', obras = null, biografia = '', vozes = [] }) {
   const voz = obras ? descricaoDaVoz(obras) : null
   if (voz) return voz
+  const dubladores = papel === 'diretor' ? null : descricaoDosDubladoresDoAtor({ nome, vozes })
+  if (dubladores) return dubladores
   if (limpo(biografia)) return resumir(biografia)
   return papel === 'diretor'
     ? `Filmes e séries dirigidos por ${limpo(nome)}, com a dublagem brasileira de cada um, no Must Watch.`

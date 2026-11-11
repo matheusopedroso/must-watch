@@ -360,28 +360,31 @@ async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => nu
   if (rota.tipo === 'pessoa' && rota.papel === 'ator') {
     // TMDB (quem tem), o índice da voz no app, a imagem própria e o complemento (a foto própria),
     // ao mesmo tempo; o que falhar fica de fora. A página fica 1 dia no CDN: a leitura é rara
-    const [d, voz, previa, complemento] = await Promise.all([
+    const [d, voz, previa, complemento, dublado] = await Promise.all([
       typeof rota.id === 'number' ? doTmdb(`/person/${rota.id}`, chaveTmdb).catch((erro) => (erro.status === 404 ? { naoExiste: true } : null)) : null,
       db.collection('dubladores').doc(String(rota.id)).get().then((s) => (s.exists ? s.data() : null)).catch(() => null),
       previaPropria(rota.id).catch(() => null),
       db.collection('pessoas').doc(String(rota.id)).get().then((s) => (s.exists ? s.data() : null)).catch(() => null),
+      // quem dubla este ator no Brasil ("Quem dubla Tom Hanks no Brasil?"): 1 leitura, 1 vez por dia no CDN
+      db.collection('atoresDublados').doc(String(rota.id)).get().then((s) => (s.exists ? s.data() : null)).catch(() => null),
     ])
     const nome = (!d?.naoExiste && d?.name) || voz?.nome || ''
     // não existe no TMDB e não é voz do app: 404 de verdade
     if (!nome) return d?.naoExiste ? { naoExiste: true } : null
     const dublador = Boolean(voz?.obras && Object.keys(voz.obras).length)
-    const descricao = seo.descricaoDaPessoa({ nome, obras: voz?.obras, biografia: d?.biography })
+    const vozes = dublador ? [] : seo.vozesDoAtor(dublado?.obras)
+    const descricao = seo.descricaoDaPessoa({ nome, obras: voz?.obras, biografia: d?.biography, vozes })
     return {
       titulo: nome,
-      descricao: descricaoDaVoz(voz?.obras) || d?.biography || `Filmografia de ${nome} no Must Watch: filmes, séries e a ficha da dublagem brasileira.`,
+      descricao: descricaoDaVoz(voz?.obras) || seo.descricaoDosDubladoresDoAtor({ nome, vozes }) || d?.biography || `Filmografia de ${nome} no Must Watch: filmes, séries e a ficha da dublagem brasileira.`,
       imagem: previa?.url || posterDe(d?.profile_path),
       largura: previa ? 1200 : null,
       altura: previa ? 630 : null,
       tipo: 'profile',
-      tituloPagina: seo.tituloDaPessoa({ nome, dublador }),
+      tituloPagina: seo.tituloDaPessoa({ nome, dublador, personagens: dublador ? seo.personagensDaVoz(voz.obras) : [], vozes }),
       descricaoPagina: descricao,
       esquema: seo.esquemaPessoa({ id: rota.id, nome, dublador, imagem: d?.profile_path, descricao, nascimento: d?.birthday }),
-      conteudo: seo.htmlDaPessoa({ nome, descricao, biografia: d?.biography, obras: voz?.obras }),
+      conteudo: seo.htmlDaPessoa({ nome, descricao, biografia: d?.biography, obras: voz?.obras, vozes }),
       // a foto do topo (o LCP): a mesma que o app vai mostrar, já baixando enquanto ele sobe
       preload: seo.preloadDaFoto(seo.fotoExibidaDaPessoa(complemento, d?.profile_path)),
     }

@@ -153,7 +153,13 @@ export function htmlDoPersonagem({ personagem, obra, outros = [] }) {
  * Pessoa. obras: dubladores/{id}.obras (o que ela dublou: { chave, titulo, ano, personagem, atorNome });
  * descricao: o texto da página (utils/textosSeo.js).
  */
-export function htmlDaPessoa({ nome, descricao = '', biografia = '', obras = {} }) {
+export function htmlDaPessoa({ nome, descricao = '', biografia = '', obras = {}, vozes = [] }) {
+  // ator do TMDB: quem dubla no Brasil (vozesDoAtor, de utils/textosSeo.js)
+  const dubladores = vozes.slice(0, MAX_LISTA).map((v) => {
+    const caminho = caminhoDaPessoa(v)
+    const nomeVoz = caminho ? link(caminho, limpo(v.nome)) : escaparHtml(limpo(v.nome))
+    return `${nomeVoz} — ${v.total} ${v.total === 1 ? 'título' : 'títulos'}`
+  })
   const vistos = new Set()
   const itens = Object.values(obras && typeof obras === 'object' ? obras : {})
     .filter((o) => o?.titulo && caminhoDaObra(o.chave))
@@ -174,6 +180,7 @@ export function htmlDaPessoa({ nome, descricao = '', biografia = '', obras = {} 
     paragrafo(descricao),
     limpo(biografia) && limpo(biografia) !== limpo(descricao) ? paragrafo(biografia) : '',
     secao('Personagens dublados', lista(itens)),
+    secao(`Quem dubla ${limpo(nome)} no Brasil`, lista(dubladores)),
   ].join('')
   return moldura(corpo, itens.length ? [['/dubladores', 'Dubladores']] : [])
 }
