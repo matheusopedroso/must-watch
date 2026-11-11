@@ -334,3 +334,32 @@ test('especial: a rota, a cena e o texto; rascunho e agendada ficam com a prévi
   assert.equal(await dadosDaRota({ tipo: 'especial', id: 'x' }, { chaveTmdb: 'x', db: banco({ ...especial, publicarEm: Date.now() + 86400000 }) }), null)
   assert.equal(await dadosDaRota({ tipo: 'especial', id: 'x' }, { chaveTmdb: 'x', db: banco(null) }), null)
 })
+
+test('personagem: a rota, o conteúdo no HTML e o 404 do slug que não existe', async () => {
+  assert.deepEqual(rotaDoCaminho('/personagem/filme/603/neo'), { tipo: 'personagem', midia: 'filme', id: 603, slug: 'neo' })
+  assert.equal(rotaDoCaminho('/personagem/filme/603/'), null)
+  const fetchOriginal = globalThis.fetch
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ title: 'Matrix', release_date: '1999-03-30', backdrop_path: '/b.jpg', credits: { cast: [{ id: 6384, name: 'Keanu Reeves', character: 'Neo' }, { id: 2975, name: 'Laurence Fishburne', character: 'Morpheus' }], crew: [] } }) })
+  const atores = {
+    6384: { lista: [{ nome: 'Guilherme Briggs', id: 1, estudio: 'Delart' }, { nome: 'Por identificar' }] },
+    2975: { lista: [{ nome: 'Márcio Simões', id: 2 }] },
+    'mw-ator-local': { lista: [{ nome: 'Fulano' }], nome: 'Ator Local', personagem: 'Oráculo' },
+  }
+  const db = { collection: () => ({ doc: () => ({ get: async () => ({ exists: true, data: () => ({ atores }) }) }) }) }
+  try {
+    const dados = await dadosDaRota({ tipo: 'personagem', midia: 'filme', id: 603, slug: 'neo' }, { chaveTmdb: 'k', db })
+    assert.equal(dados.tituloPagina, 'Neo em Matrix: quem dubla no Brasil | Must Watch')
+    assert.match(dados.descricaoPagina, /A voz brasileira de Neo em Matrix: Guilherme Briggs\./)
+    assert.match(dados.conteudo, /<h1>Neo<\/h1>/)
+    assert.match(dados.conteudo, /href="\/ator\/1">Guilherme Briggs<\/a> — <a href="\/estudio\/delart">Delart<\/a>/)
+    assert.ok(!dados.conteudo.includes('Por identificar'))
+    assert.match(dados.conteudo, /href="\/personagem\/filme\/603\/morpheus">Morpheus/)
+    assert.match(dados.conteudo, /href="\/personagem\/filme\/603\/oraculo">Oráculo/) // o ator só do Must Watch
+    assert.equal(dados.canonico, '/personagem/filme/603/neo')
+    const pelaPonta = await dadosDaRota({ tipo: 'personagem', midia: 'filme', id: 603, slug: 'morph' }, { chaveTmdb: 'k', db })
+    assert.equal(pelaPonta.canonico, '/personagem/filme/603/morpheus')
+    assert.deepEqual(await dadosDaRota({ tipo: 'personagem', midia: 'filme', id: 603, slug: 'trinity' }, { chaveTmdb: 'k', db }), { naoExiste: true })
+  } finally {
+    globalThis.fetch = fetchOriginal
+  }
+})

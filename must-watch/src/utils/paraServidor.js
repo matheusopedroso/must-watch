@@ -28,18 +28,18 @@ export { montarIndiceBusca, dividirIndiceBusca, idParteBusca, marcaDeFalecimento
 export { vozesOficiais } from './vozOficial'
 export { pessoasDaFicha } from './pessoasDaFicha'
 // os personagens marcantes de cada estúdio (functions/vinculos.js → reconstruirEstudios)
-export { marcantesDoEstudio, chaveFotoPersonagem, MAX_MARCANTES } from './personagensDaObra'
+export { marcantesDoEstudio, chaveFotoPersonagem, MAX_MARCANTES, personagensDaObra, rotaPersonagem, slugPersonagem } from './personagensDaObra'
 export { creditosDaObra, aplicarFichaNoIndice, idParteCreditos, MAXIMO_PARTE_CREDITOS } from './creditosFichaIndice'
 export { analisarPersonagem, personagemDeDestaque, pesoDoPersonagem, ordenarPorDestaque } from './personagem'
 // SEO: os mesmos textos e dados estruturados no HTML do servidor (previaLink) e no app (utils/seo.js)
 export * from './textosSeo'
 export {
-  urlset, indiceDeMapas, caminhosDosTitulos, caminhosDasPessoas, caminhosDasColecoes, arquivosDoMapa, arquivoDoCaminho,
+  urlset, indiceDeMapas, caminhosDosTitulos, caminhosDasPessoas, caminhosDasColecoes, caminhosDosPersonagens, arquivosDoMapa, arquivoDoCaminho,
   parteDaLista, partesDe, PAGINAS_FIXAS, MAXIMO_POR_ARQUIVO,
 } from './mapaDoSite'
 // o conteúdo de cada página aberta já no HTML do servidor (previaLink)
 export {
-  htmlDaObra, preloadDoTopo, preloadDaFoto, htmlDaPessoa, htmlDoEstudio, htmlDaTemporada, htmlDoEpisodio, htmlDaColecao, vozesDaDublagem, caminhoDaPessoa, caminhoDaObra, escaparHtml,
+  htmlDaObra, htmlDoPersonagem, preloadDoTopo, preloadDaFoto, htmlDaPessoa, htmlDoEstudio, htmlDaTemporada, htmlDoEpisodio, htmlDaColecao, vozesDaDublagem, caminhoDaPessoa, caminhoDaObra, escaparHtml,
 } from './paginaServidor'
 // a franquia e a coleção (a prévia do link conta os mesmos números da página)
 export { nomeDaFranquia, jaLancou, mediaDasNotas, periodoDe, textoDoPeriodo, linhaDaColecao, unidadeDosTitulos } from './colecaoBase'

@@ -141,6 +141,13 @@
         }
       },
       {
+        "source": "/personagem/**",
+        "function": {
+          "functionId": "previaLink",
+          "region": "southamerica-east1"
+        }
+      },
+      {
         "source": "/franquia/**",
         "function": {
           "functionId": "previaLink",

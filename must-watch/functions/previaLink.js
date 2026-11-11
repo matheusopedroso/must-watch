@@ -76,6 +76,8 @@ function rotaDoCaminho(caminho) {
   if ((m = /^\/ator\/(mw-[a-z0-9-]{1,80})$/.exec(limpo))) return { tipo: 'pessoa', papel: 'ator', id: m[1] }
   if ((m = /^\/lista\/([A-Za-z0-9_-]{1,120})$/.exec(limpo))) return { tipo: 'lista', id: m[1] }
   if ((m = /^\/estudio\/([a-z0-9-]{1,80})$/.exec(limpo))) return { tipo: 'estudio', id: m[1] }
+  // o personagem numa obra ("quem dubla o Neo"): src/views/PersonagemView.vue
+  if ((m = /^\/personagem\/(filme|serie)\/(\d+)\/([a-z0-9-]{1,100})$/.exec(limpo))) return { tipo: 'personagem', midia: m[1], id: Number(m[2]), slug: m[3] }
   // a franquia (coleção do TMDB) e a coleção montada pelo admin (src/utils/colecoes.js)
   if ((m = /^\/franquia\/(\d+)$/.exec(limpo))) return { tipo: 'franquia', id: Number(m[1]) }
   if ((m = /^\/colecao\/([a-z0-9-]{1,80})$/.exec(limpo)) && m[1] !== 'catalogo') return { tipo: 'colecao', id: m[1] }
@@ -244,6 +246,54 @@ async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => nu
         tmdb: { [seo.chaveTmdb(pedido.caminho, pedido.params)]: seo.enxugarDetalhes(d) },
         // leitura que falhou não vira "sem dublagem": o app lê de novo
         dublagens: lida.ok ? { [chaveObra]: seo.dublagemParaHtml(dublagem) } : {},
+      }),
+    }
+  }
+
+  /*
+   * O personagem: a obra do TMDB (o mesmo pedido da página do título, com o elenco) e a dublagem
+   * (1 leitura). As mesmas regras da página do app (utils/personagensDaObra.js); slug que não casa
+   * nem pelo começo: 404 (o app leva para a obra).
+   */
+  if (rota.tipo === 'personagem') {
+    const serie = rota.midia === 'serie'
+    const pedido = seo.pedidoDetalhesTmdb(rota.midia, rota.id)
+    const [d, lida] = await Promise.all([
+      doTmdb(`/${pedido.caminho}`, chaveTmdb, `&${new URLSearchParams(pedido.params)}`),
+      lerDocComCerteza(db, 'dublagens', `${rota.midia}:${rota.id}`),
+    ])
+    const atores = lida.dados?.atores || {}
+    const elenco = [...((serie ? d.aggregate_credits?.cast : d.credits?.cast) || [])
+      .filter((p) => p?.id && p?.name)
+      .map((p) => ({ id: p.id, nome: p.name, personagem: p.character || p.roles?.[0]?.character || '' })),
+    // os atores só do Must Watch (a wiki lista, o TMDB não tem)
+    ...Object.entries(atores).filter(([id, v]) => /^mw-/.test(id) && v?.nome).map(([id, v]) => ({ id, nome: v.nome, personagem: v.personagem || '' }))]
+    const listaDe = (a) => (Array.isArray(atores[String(a.id)]?.lista) ? atores[String(a.id)].lista : []).filter((x) => x?.nome && !seo.naoEhNomeDePessoa(x.nome))
+    const todos = seo.personagensDaObra(elenco, listaDe, (a) => atores[String(a.id)]?.personagem || null)
+    const p = todos.find((x) => x.slug === rota.slug) || todos.find((x) => x.slug.startsWith(rota.slug) || rota.slug.startsWith(x.slug))
+    if (!p) return { naoExiste: true }
+    const nomeObra = d.title || d.name || ''
+    const ano = String(d.release_date || d.first_air_date || '').slice(0, 4)
+    const obra = { tipo: rota.midia, id: rota.id, nome: nomeObra, ano }
+    const caminho = `/personagem/${rota.midia}/${rota.id}/${p.slug}`
+    const vozes = p.dubladores.map((v) => v.nome)
+    const caminhoDe = (outro) => { const r = seo.rotaPersonagem({ tipo: rota.midia, id: rota.id }, outro.nome); return r ? `/personagem/${r.params.tipo}/${r.params.id}/${r.params.slug}` : null }
+    return {
+      titulo: `${p.nome} em ${nomeObra}`,
+      descricao: seo.descricaoDoPersonagem({ nome: p.nome, obra: nomeObra, vozes }),
+      imagem: bannerDe(d.backdrop_path) || posterDe(d.poster_path),
+      tituloPagina: seo.tituloDoPersonagem({ nome: p.nome, obra: nomeObra }),
+      descricaoPagina: seo.descricaoDoPersonagem({ nome: p.nome, obra: nomeObra, vozes }),
+      // o endereço oficial é o do slug certo (o "começa com" leva ao mesmo personagem)
+      canonico: caminho,
+      esquema: seo.esquemaPersonagem({
+        caminho, nome: p.nome, obra,
+        vozes: p.dubladores.map((v) => ({ nome: v.nome, caminho: seo.caminhoDaPessoa(v) })),
+        atores: p.atores.filter((a) => /^\d+$/.test(String(a.id))),
+      }),
+      conteudo: seo.htmlDoPersonagem({
+        personagem: p, obra,
+        outros: todos.filter((x) => x.slug !== p.slug && !x.outroPapel).map((x) => ({ nome: x.nome, caminho: caminhoDe(x) })).filter((x) => x.caminho),
       }),
     }
   }
@@ -578,7 +628,8 @@ function registrar(exports, { db, REGION_OPTIONS }) {
       const dados = await dadosDaRota(rota, { chaveTmdb: TMDB_KEY.value(), db, previaPropria })
       if (dados?.naoExiste) return naoExiste()
       if (!dados) return res.status(200).send(html)
-      const tags = montarTags({ ...dados, url: `${SITE}${req.path}` })
+      // o canônico próprio da página (o personagem achado pelo começo do nome) ou o caminho pedido
+      const tags = montarTags({ ...dados, url: `${SITE}${dados.canonico || req.path}` })
       return res.status(200).send(injetarTags(html, tags))
     } catch (erro) {
       // o TMDB disse que o título/episódio/pessoa não existe: 404 (o app mostra o aviso dele)

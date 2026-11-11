@@ -6,7 +6,7 @@
  * coleção inteira.
  */
 const {
-  urlset, indiceDeMapas, caminhosDosTitulos, caminhosDasPessoas, caminhosDasColecoes, arquivosDoMapa, arquivoDoCaminho,
+  urlset, indiceDeMapas, caminhosDosTitulos, caminhosDasPessoas, caminhosDasColecoes, caminhosDosPersonagens, arquivosDoMapa, arquivoDoCaminho,
   parteDaLista, PAGINAS_FIXAS, idParteBusca,
 } = require('./gerado/dublagem.cjs')
 const { comCompactacao } = require('./compactar')
@@ -32,6 +32,8 @@ async function xmlDoArquivo(db, arquivo) {
     const s = await db.collection('colecoes').doc('catalogo').get()
     return urlset(caminhosDasColecoes(s.exists ? s.data() : null))
   }
+  // os personagens marcantes (1 leitura: indices/mapaPersonagens, da rotina de domingo)
+  if (arquivo.tipo === 'personagens') return urlset(caminhosDosPersonagens(await lerIndice(db, 'mapaPersonagens')))
   if (arquivo.tipo === 'titulos') {
     const lista = caminhosDosTitulos(await lerIndice(db, 'obrasDubladas'))
     const parte = parteDaLista(lista, arquivo.parte)

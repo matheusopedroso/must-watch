@@ -88,6 +88,8 @@ export function arquivosDoMapa({ titulos = 0, vozes = 0 } = {}, maximo = MAXIMO_
     ...Array.from({ length: partesDe(vozes, maximo) }, (_, i) => `sitemap-vozes-${i + 1}.xml`),
     'sitemap-estudios.xml',
     'sitemap-colecoes.xml',
+    // os personagens marcantes dos estúdios ("quem dubla o Goku"): indices/mapaPersonagens
+    'sitemap-personagens.xml',
   ]
 }
 
@@ -98,6 +100,14 @@ export function arquivoDoCaminho(caminho) {
   if (nome === 'sitemap-paginas.xml') return { tipo: 'paginas' }
   if (nome === 'sitemap-estudios.xml') return { tipo: 'estudios' }
   if (nome === 'sitemap-colecoes.xml') return { tipo: 'colecoes' }
+  if (nome === 'sitemap-personagens.xml') return { tipo: 'personagens' }
   const m = /^sitemap-(titulos|vozes)-([1-9]\d{0,2})\.xml$/.exec(nome)
   return m ? { tipo: m[1], parte: Number(m[2]) } : null
+}
+
+/* indices/mapaPersonagens → os caminhos válidos (só /personagem/…; no máximo um arquivo) */
+export function caminhosDosPersonagens(doc, maximo = MAXIMO_POR_ARQUIVO) {
+  return (Array.isArray(doc?.caminhos) ? doc.caminhos : [])
+    .filter((c) => /^\/personagem\/(filme|serie)\/\d+\/[a-z0-9-]{1,100}$/.test(String(c)))
+    .slice(0, maximo)
 }

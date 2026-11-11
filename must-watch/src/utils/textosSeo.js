@@ -243,6 +243,36 @@ export function esquemaPessoa({ id, nome, papel = 'ator', dublador = false, imag
   )
 }
 
+/*
+ * O personagem numa obra (/personagem/{tipo}/{id}/{slug}): a busca é "quem dubla o Neo",
+ * "dublador do Goku". vozes: os nomes dos dubladores.
+ */
+export const tituloDoPersonagem = ({ nome, obra }) => comMarca(`${limpo(nome)} em ${limpo(obra)}: quem dubla no Brasil`)
+export function descricaoDoPersonagem({ nome, obra, vozes = [] }) {
+  const primeiras = vozes.filter(Boolean).slice(0, 3).map(limpo)
+  const resto = vozes.length - primeiras.length
+  if (!primeiras.length) return resumir(`${limpo(nome)} em ${limpo(obra)}: a dublagem brasileira no Must Watch.`)
+  return resumir(`A voz brasileira de ${limpo(nome)} em ${limpo(obra)}: ${juntar(primeiras)}${resto > 0 ? ` e mais ${resto}` : ''}. Veja os dubladores, o estúdio e os outros personagens no Must Watch.`)
+}
+/* a página fala de uma obra (about) e cita quem dubla e quem atua (mentions), com a trilha */
+export function esquemaPersonagem({ caminho, nome, obra = {}, vozes = [], atores = [] }) {
+  const caminhoObra = `/titulo/${obra.tipo}/${obra.id}`
+  return grafo(
+    sem({
+      '@type': 'WebPage',
+      '@id': `${canonicalDe(caminho)}#pagina`,
+      name: `${limpo(nome)} em ${limpo(obra.nome)}`,
+      url: canonicalDe(caminho),
+      about: sem({ '@type': obra.tipo === 'serie' ? 'TVSeries' : 'Movie', name: limpo(obra.nome), url: canonicalDe(caminhoObra) }),
+      mentions: [
+        ...vozes.filter((v) => v?.nome && v?.caminho).map((v) => ({ '@type': 'Person', name: limpo(v.nome), url: canonicalDe(v.caminho) })),
+        ...atores.filter((a) => a?.nome && a?.id).map((a) => ({ '@type': 'Person', name: limpo(a.nome), url: canonicalDe(`/ator/${a.id}`) })),
+      ],
+    }),
+    migalhas([{ nome: 'Início', caminho: '/' }, { nome: limpo(obra.nome), caminho: caminhoObra }, { nome: limpo(nome), caminho }]),
+  )
+}
+
 export function esquemaEstudio({ id, nome }) {
   const caminho = `/estudio/${id}`
   return grafo(

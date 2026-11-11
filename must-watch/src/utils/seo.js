@@ -17,6 +17,7 @@ import {
   tituloDaPessoa, descricaoDaPessoa, esquemaPessoa,
   tituloDoEstudio, descricaoDoEstudio, esquemaEstudio,
   tituloDaColecao, descricaoDaColecao, esquemaColecao,
+  tituloDoPersonagem, descricaoDoPersonagem,
   NOME_SITE,
 } from '@/utils/textosSeo'
 
@@ -193,15 +194,6 @@ export function seoColecao({ franquia = true, caminho = '', nome, total = 0, uni
  */
 export function seoPersonagem({ nome, obra, vozes = [], imagem = '' }) {
   if (!nome || !obra) return
-  const juntar = new Intl.ListFormat('pt-BR', { style: 'long', type: 'conjunction' })
-  const primeiras = vozes.slice(0, 3)
-  const resto = vozes.length - primeiras.length
-  const quem = primeiras.length ? `${juntar.format(primeiras)}${resto > 0 ? ` e mais ${resto}` : ''}` : ''
-  definirSeo({
-    titulo: `${nome} em ${obra}: quem dubla no Brasil | Must Watch`,
-    descricao: quem
-      ? `A voz brasileira de ${nome} em ${obra}: ${quem}. Veja os dubladores, o estúdio e os outros personagens no Must Watch.`
-      : `${nome} em ${obra}: a dublagem brasileira no Must Watch.`,
-    imagem,
-  })
+  // os mesmos textos do HTML do servidor (functions/previaLink.js): utils/textosSeo.js
+  definirSeo({ titulo: tituloDoPersonagem({ nome, obra }), descricao: descricaoDoPersonagem({ nome, obra, vozes }), imagem })
 }

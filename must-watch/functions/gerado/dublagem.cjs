@@ -1,5 +1,8 @@
 Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 //#region src/utils/papelDublador.js
+var COMO = /(?:^|;\s*)como\s+([^;]+)/i;
+var papelDaObservacao = (observacao) => (String(observacao || "").match(COMO)?.[1] || "").trim();
+var papelDe = (d) => String(d?.papel || "").trim() || papelDaObservacao(d?.observacao);
 function separarPapel({ papel, observacao } = {}) {
 	const notas = String(observacao || "").split(/;\s*/).map((n) => n.trim()).filter(Boolean);
 	const doTexto = notas.map((n) => (n.match(/^como\s+(.+)$/i) || [])[1]).find(Boolean) || "";
@@ -13,6 +16,33 @@ var IMAGEM_PERSONAGEM = /^https:\/\/(?:static\.wikia\.nocookie\.net\/|firebasest
 function imagemDoPapel(url) {
 	const texto = String(url || "").trim();
 	return texto.length <= 300 && IMAGEM_PERSONAGEM.test(texto) ? texto : null;
+}
+var semVoz = (texto) => String(texto || "").replace(/\s*\((?:voz|voice|vozes|voices|uncredited|não creditad[oa])\)\s*/gi, " ").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+function ehOPersonagemDoAtor(papel, ator) {
+	const p = semVoz(papel);
+	if (!p) return true;
+	return [ator?.personagem, ator?.personagemOriginal].flatMap((n) => String(n || "").split(/\s*\/\s*/)).some((n) => semVoz(n) === p);
+}
+function gruposPorPapel(lista = [], ator = null) {
+	const principal = [];
+	const outros = /* @__PURE__ */ new Map();
+	for (const d of lista || []) {
+		const papel = papelDe(d);
+		if (ehOPersonagemDoAtor(papel, ator)) {
+			principal.push(d);
+			continue;
+		}
+		const chave = semVoz(papel);
+		if (!outros.has(chave)) outros.set(chave, {
+			papel,
+			dubladores: []
+		});
+		outros.get(chave).dubladores.push(d);
+	}
+	return {
+		principal,
+		outros: [...outros.values()]
+	};
 }
 //#endregion
 //#region src/utils/texto.js
@@ -38,6 +68,7 @@ var idLocalDe = (nome) => {
 	return /[\p{L}\p{N}]/u.test(limpo) ? `mw-u-${resumoDoNome(limpo)}` : null;
 };
 var ehIdLocal = (valor) => typeof valor === "string" && valor.startsWith("mw-");
+var idDaPessoa = (d) => d?.id ? Number(d.id) : d?.local || (d?.nome ? idLocalDe(d.nome) : null);
 //#endregion
 //#region src/utils/origemDublagem.js
 var ORIGENS_DUBLAGEM = [
@@ -1034,6 +1065,82 @@ function vozesOficiais(docs = [], max = 8) {
 var limparPersonagem = (texto) => String(texto || "").replace(/\s*\((?:voz|voice|vozes|voices|uncredited|não creditad[oa])\)\s*/gi, " ").replace(/\s+/g, " ").trim();
 var NAO_PERSONAGEM = /^(ele|ela|eles|elas|si) mesm[oa]s?$|^(self|himself|herself|themselves)$|^vozes adicionais$|^voz$|^v[aá]rias vozes$/i;
 var slugPersonagem = (nome) => paraSlug(limparPersonagem(nome)).slice(0, 80);
+function rotaPersonagem(obra, nome) {
+	const slug = slugPersonagem(nome);
+	const [tipoChave, idChave] = String(obra?.chave || "").split(":");
+	const tipo = obra?.tipo || tipoChave;
+	const id = obra?.id ?? idChave;
+	if (!slug || !["filme", "serie"].includes(tipo) || !id) return null;
+	return {
+		name: "personagem",
+		params: {
+			tipo,
+			id: String(id),
+			slug
+		}
+	};
+}
+var chaveVoz = (d) => idDaPessoa(d) || `nome:${String(d?.nome || "").toLowerCase()}`;
+function personagensDaObra(elenco = [], dubladoresDe = () => [], personagemDe = () => null) {
+	const porSlug = /* @__PURE__ */ new Map();
+	const vistosAtores = /* @__PURE__ */ new Set();
+	const juntar = ({ nome, original, ator, dubladores, outroPapel }) => {
+		const limpo = limparPersonagem(nome);
+		const slug = slugPersonagem(limpo);
+		if (!slug || !dubladores.length || NAO_PERSONAGEM.test(limpo)) return;
+		const atual = porSlug.get(slug) || {
+			slug,
+			nome: limpo,
+			original: "",
+			atores: [],
+			dubladores: [],
+			imagem: null,
+			outroPapel
+		};
+		if (original && !atual.original && limparPersonagem(original) !== limpo) atual.original = limparPersonagem(original);
+		if (!atual.atores.some((a) => String(a.id) === String(ator.id))) atual.atores.push(ator);
+		const vozes = new Set(atual.dubladores.map(chaveVoz));
+		for (const d of dubladores) if (!vozes.has(chaveVoz(d))) {
+			vozes.add(chaveVoz(d));
+			atual.dubladores.push(d);
+		}
+		atual.imagem ||= atual.dubladores.find((d) => d?.imagem)?.imagem || null;
+		atual.outroPapel = atual.outroPapel && outroPapel;
+		porSlug.set(slug, atual);
+	};
+	for (const a of elenco || []) {
+		if (!a?.id || vistosAtores.has(String(a.id))) continue;
+		vistosAtores.add(String(a.id));
+		const lista = dubladoresDe(a) || [];
+		if (!lista.length) continue;
+		const brasileiro = personagemDe(a);
+		const nomeDoAtor = brasileiro || a.personagem;
+		const ator = {
+			id: a.id,
+			nome: a.nome,
+			foto: a.foto || null,
+			personagem: limparPersonagem(nomeDoAtor)
+		};
+		const { principal, outros } = gruposPorPapel(lista, {
+			personagem: nomeDoAtor,
+			personagemOriginal: a.personagem
+		});
+		juntar({
+			nome: nomeDoAtor,
+			original: brasileiro ? a.personagem : "",
+			ator,
+			dubladores: principal,
+			outroPapel: false
+		});
+		for (const g of outros) juntar({
+			nome: g.papel,
+			ator,
+			dubladores: g.dubladores,
+			outroPapel: true
+		});
+	}
+	return [...porSlug.values()];
+}
 var chaveDoPersonagem = (nome) => paraSlug(limparPersonagem(String(nome || "").split(/\s+\/\s+/)[0]).replace(/\s*\([^)]*\)\s*/g, " "));
 var MAX_MARCANTES = 12;
 var chaveFotoPersonagem = (obra, personagem, ator) => `${obra}|${personagem || ""}|${ator || ""}`;
@@ -1507,6 +1614,49 @@ function esquemaPessoa({ id, nome, papel = "ator", dublador = false, imagem = ""
 		caminho
 	}]));
 }
+var tituloDoPersonagem = ({ nome, obra }) => comMarca(`${limpo$1(nome)} em ${limpo$1(obra)}: quem dubla no Brasil`);
+function descricaoDoPersonagem({ nome, obra, vozes = [] }) {
+	const primeiras = vozes.filter(Boolean).slice(0, 3).map(limpo$1);
+	const resto = vozes.length - primeiras.length;
+	if (!primeiras.length) return resumir(`${limpo$1(nome)} em ${limpo$1(obra)}: a dublagem brasileira no Must Watch.`);
+	return resumir(`A voz brasileira de ${limpo$1(nome)} em ${limpo$1(obra)}: ${juntar(primeiras)}${resto > 0 ? ` e mais ${resto}` : ""}. Veja os dubladores, o estúdio e os outros personagens no Must Watch.`);
+}
+function esquemaPersonagem({ caminho, nome, obra = {}, vozes = [], atores = [] }) {
+	const caminhoObra = `/titulo/${obra.tipo}/${obra.id}`;
+	return grafo(sem({
+		"@type": "WebPage",
+		"@id": `${canonicalDe(caminho)}#pagina`,
+		name: `${limpo$1(nome)} em ${limpo$1(obra.nome)}`,
+		url: canonicalDe(caminho),
+		about: sem({
+			"@type": obra.tipo === "serie" ? "TVSeries" : "Movie",
+			name: limpo$1(obra.nome),
+			url: canonicalDe(caminhoObra)
+		}),
+		mentions: [...vozes.filter((v) => v?.nome && v?.caminho).map((v) => ({
+			"@type": "Person",
+			name: limpo$1(v.nome),
+			url: canonicalDe(v.caminho)
+		})), ...atores.filter((a) => a?.nome && a?.id).map((a) => ({
+			"@type": "Person",
+			name: limpo$1(a.nome),
+			url: canonicalDe(`/ator/${a.id}`)
+		}))]
+	}), migalhas([
+		{
+			nome: "Início",
+			caminho: "/"
+		},
+		{
+			nome: limpo$1(obra.nome),
+			caminho: caminhoObra
+		},
+		{
+			nome: limpo$1(nome),
+			caminho
+		}
+	]));
+}
 function esquemaEstudio({ id, nome }) {
 	const caminho = `/estudio/${id}`;
 	return grafo(sem({
@@ -1605,7 +1755,8 @@ function arquivosDoMapa({ titulos = 0, vozes = 0 } = {}, maximo = MAXIMO_POR_ARQ
 		...Array.from({ length: partesDe(titulos, maximo) }, (_, i) => `sitemap-titulos-${i + 1}.xml`),
 		...Array.from({ length: partesDe(vozes, maximo) }, (_, i) => `sitemap-vozes-${i + 1}.xml`),
 		"sitemap-estudios.xml",
-		"sitemap-colecoes.xml"
+		"sitemap-colecoes.xml",
+		"sitemap-personagens.xml"
 	];
 }
 function arquivoDoCaminho(caminho) {
@@ -1614,11 +1765,15 @@ function arquivoDoCaminho(caminho) {
 	if (nome === "sitemap-paginas.xml") return { tipo: "paginas" };
 	if (nome === "sitemap-estudios.xml") return { tipo: "estudios" };
 	if (nome === "sitemap-colecoes.xml") return { tipo: "colecoes" };
+	if (nome === "sitemap-personagens.xml") return { tipo: "personagens" };
 	const m = /^sitemap-(titulos|vozes)-([1-9]\d{0,2})\.xml$/.exec(nome);
 	return m ? {
 		tipo: m[1],
 		parte: Number(m[2])
 	} : null;
+}
+function caminhosDosPersonagens(doc, maximo = MAXIMO_POR_ARQUIVO) {
+	return (Array.isArray(doc?.caminhos) ? doc.caminhos : []).filter((c) => /^\/personagem\/(filme|serie)\/\d+\/[a-z0-9-]{1,100}$/.test(String(c))).slice(0, maximo);
 }
 //#endregion
 //#region src/services/tmdb/imagens.js
@@ -1776,6 +1931,23 @@ function topoDaObra({ serie, nome, ano, generos = [], fundo }) {
 		resumo ? `<p class="ssr-meta">${escaparHtml(resumo)}</p>` : "",
 		"</div></header>"
 	].join("");
+}
+function htmlDoPersonagem({ personagem, obra, outros = [] }) {
+	const caminhoObra = `/titulo/${obra.tipo}/${obra.id}`;
+	const nomeObra = `${limpo(obra.nome)}${obra.ano ? ` (${String(obra.ano)})` : ""}`;
+	const vozes = personagem.dubladores.slice(0, MAX_LISTA).map((d) => {
+		const estudio = limpo(String(d?.estudio || "").split(/\s+-\s+|\s*\(|\s*\//)[0]);
+		return `${link(caminhoDaPessoa(d), limpo(d.nome))}${estudio ? ` — ${link(slugEstudio(estudio) ? `/estudio/${slugEstudio(estudio)}` : null, estudio)}` : ""}`;
+	});
+	const atores = personagem.atores.map((a) => link(/^\d+$/.test(String(a.id)) ? `/ator/${a.id}` : null, limpo(a.nome)));
+	return moldura([
+		`<h1>${escaparHtml(limpo(personagem.nome))}</h1>`,
+		`<p class="ssr-meta">Em ${link(caminhoObra, limpo(obra.nome))}${obra.ano ? ` (${escaparHtml(String(obra.ano))})` : ""}${personagem.original ? ` · no original, ${escaparHtml(limpo(personagem.original))}` : ""}</p>`,
+		vozes.length ? `<p>No Brasil, ${escaparHtml(limpo(personagem.nome))} é dublado por ${personagem.dubladores.slice(0, 3).map((d) => escaparHtml(limpo(d.nome))).join(", ")}.</p>` : "",
+		secao("Vozes no Brasil", lista(vozes)),
+		secao("No original", lista(atores)),
+		secao(`Outros personagens de ${limpo(obra.nome)}`, lista(outros.slice(0, MAX_ELENCO).map((o) => link(o.caminho, limpo(o.nome)))))
+	].join(""), [[caminhoObra, nomeObra]]);
 }
 function htmlDaPessoa({ nome, descricao = "", biografia = "", obras = {} }) {
 	const vistos = /* @__PURE__ */ new Set();
@@ -3262,6 +3434,7 @@ exports.caminhoDaObra = caminhoDaObra;
 exports.caminhoDaPessoa = caminhoDaPessoa;
 exports.caminhosDasColecoes = caminhosDasColecoes;
 exports.caminhosDasPessoas = caminhosDasPessoas;
+exports.caminhosDosPersonagens = caminhosDosPersonagens;
 exports.caminhosDosTitulos = caminhosDosTitulos;
 exports.canonicalDe = canonicalDe;
 exports.categoriaDe = categoriaDe;
@@ -3276,6 +3449,7 @@ exports.descricaoDaTemporada = descricaoDaTemporada;
 exports.descricaoDaVoz = descricaoDaVoz;
 exports.descricaoDoEpisodio = descricaoDoEpisodio;
 exports.descricaoDoEstudio = descricaoDoEstudio;
+exports.descricaoDoPersonagem = descricaoDoPersonagem;
 exports.diaEm = diaEm;
 exports.dividirIndiceBusca = dividirIndiceBusca;
 exports.dublagemParaHtml = dublagemParaHtml;
@@ -3286,6 +3460,7 @@ exports.esquemaColecao = esquemaColecao;
 exports.esquemaEpisodio = esquemaEpisodio;
 exports.esquemaEstudio = esquemaEstudio;
 exports.esquemaObra = esquemaObra;
+exports.esquemaPersonagem = esquemaPersonagem;
 exports.esquemaPessoa = esquemaPessoa;
 exports.esquemaTemporada = esquemaTemporada;
 exports.fechamentoDoBolao = fechamentoDoBolao;
@@ -3302,6 +3477,7 @@ exports.htmlDaPessoa = htmlDaPessoa;
 exports.htmlDaTemporada = htmlDaTemporada;
 exports.htmlDoEpisodio = htmlDoEpisodio;
 exports.htmlDoEstudio = htmlDoEstudio;
+exports.htmlDoPersonagem = htmlDoPersonagem;
 exports.idDoVideoYoutube = idDoVideoYoutube;
 exports.idLocalDe = idLocalDe;
 exports.idParteBusca = idParteBusca;
@@ -3344,6 +3520,7 @@ exports.partesDe = partesDe;
 exports.pedidoDetalhesTmdb = pedidoDetalhesTmdb;
 exports.periodoDe = periodoDe;
 exports.personagemDeDestaque = personagemDeDestaque;
+exports.personagensDaObra = personagensDaObra;
 exports.pesoDoPersonagem = pesoDoPersonagem;
 exports.pessoasDaFicha = pessoasDaFicha;
 exports.planejarPendencias = planejarPendencias;
@@ -3352,9 +3529,11 @@ exports.preloadDaFoto = preloadDaFoto;
 exports.preloadDoTopo = preloadDoTopo;
 exports.premioDe = premioDe;
 exports.resumir = resumir;
+exports.rotaPersonagem = rotaPersonagem;
 exports.scriptDadosIniciais = scriptDadosIniciais;
 exports.situacaoDoBolao = situacaoDoBolao;
 exports.slugEstudio = slugEstudio;
+exports.slugPersonagem = slugPersonagem;
 exports.soSomou = soSomou;
 exports.textoDoPeriodo = textoDoPeriodo;
 exports.tituloDaColecao = tituloDaColecao;
@@ -3363,6 +3542,7 @@ exports.tituloDaPessoa = tituloDaPessoa;
 exports.tituloDaTemporada = tituloDaTemporada;
 exports.tituloDoEpisodio = tituloDoEpisodio;
 exports.tituloDoEstudio = tituloDoEstudio;
+exports.tituloDoPersonagem = tituloDoPersonagem;
 exports.unidadeDosTitulos = unidadeDosTitulos;
 exports.urlArquivoDublanet = urlArquivoDublanet;
 exports.urlDoTopicoDublanet = urlDoTopicoDublanet;

@@ -125,6 +125,31 @@ function topoDaObra({ serie, nome, ano, generos = [], fundo }) {
 }
 
 /*
+ * O personagem numa obra: quem dubla (com o estúdio), quem faz no original, os outros personagens
+ * da mesma obra (os links que levam o Google às outras páginas de personagem) e a obra.
+ *   personagem: { nome, original, atores: [{ id, nome }], dubladores: [{ id|local|nome, estudio }] }
+ *   obra: { tipo, id, nome, ano } · outros: [{ nome, caminho }]
+ */
+export function htmlDoPersonagem({ personagem, obra, outros = [] }) {
+  const caminhoObra = `/titulo/${obra.tipo}/${obra.id}`
+  const nomeObra = `${limpo(obra.nome)}${obra.ano ? ` (${String(obra.ano)})` : ''}` // a trilha escapa
+  const vozes = personagem.dubladores.slice(0, MAX_LISTA).map((d) => {
+    const estudio = limpo(String(d?.estudio || '').split(/\s+-\s+|\s*\(|\s*\//)[0])
+    return `${link(caminhoDaPessoa(d), limpo(d.nome))}${estudio ? ` — ${link(slugEstudio(estudio) ? `/estudio/${slugEstudio(estudio)}` : null, estudio)}` : ''}`
+  })
+  const atores = personagem.atores.map((a) => link(/^\d+$/.test(String(a.id)) ? `/ator/${a.id}` : null, limpo(a.nome)))
+  const corpo = [
+    `<h1>${escaparHtml(limpo(personagem.nome))}</h1>`,
+    `<p class="ssr-meta">Em ${link(caminhoObra, limpo(obra.nome))}${obra.ano ? ` (${escaparHtml(String(obra.ano))})` : ''}${personagem.original ? ` · no original, ${escaparHtml(limpo(personagem.original))}` : ''}</p>`,
+    vozes.length ? `<p>No Brasil, ${escaparHtml(limpo(personagem.nome))} é dublado por ${personagem.dubladores.slice(0, 3).map((d) => escaparHtml(limpo(d.nome))).join(', ')}.</p>` : '',
+    secao('Vozes no Brasil', lista(vozes)),
+    secao('No original', lista(atores)),
+    secao(`Outros personagens de ${limpo(obra.nome)}`, lista(outros.slice(0, MAX_ELENCO).map((o) => link(o.caminho, limpo(o.nome))))),
+  ].join('')
+  return moldura(corpo, [[caminhoObra, nomeObra]])
+}
+
+/*
  * Pessoa. obras: dubladores/{id}.obras (o que ela dublou: { chave, titulo, ano, personagem, atorNome });
  * descricao: o texto da página (utils/textosSeo.js).
  */
