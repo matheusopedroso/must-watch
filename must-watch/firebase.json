@@ -91,6 +91,21 @@
         }
       },
       {
+        "comment": "endereços do site que usava este domínio antes: 410 (functions/previaLink.js → ehDeOutroSite)",
+        "source": "/en/**",
+        "function": {
+          "functionId": "previaLink",
+          "region": "southamerica-east1"
+        }
+      },
+      {
+        "source": "/m/**",
+        "function": {
+          "functionId": "previaLink",
+          "region": "southamerica-east1"
+        }
+      },
+      {
         "comment": "prévia do link (WhatsApp, Telegram, X, Discord): a função troca as meta tags pelo banner e pelo nome da obra antes de entregar o HTML. Ver functions/previaLink.js",
         "source": "/titulo/**",
         "function": {

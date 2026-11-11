@@ -62,6 +62,16 @@ function resumir(texto, limite = 200) {
  * Que página é esta? Devolve o que a busca precisa saber, ou null para o caminho seguir
  * como está (a função não inventa prévia para rota que não conhece).
  */
+/*
+ * Endereços de outro site que usou este domínio antes (/en/nome-do-titulo, /m/054fxq): não são do
+ * app. 410 (Gone) diz ao Google que sumiram de vez — saem do relatório de "noindex" em vez de
+ * continuarem lá como páginas do app marcadas para não indexar.
+ */
+const PREFIXOS_DE_OUTRO_SITE = /^\/(en|m)(\/|$)/
+function ehDeOutroSite(caminho) {
+  return PREFIXOS_DE_OUTRO_SITE.test(String(caminho || '').split('?')[0])
+}
+
 function rotaDoCaminho(caminho) {
   const limpo = String(caminho || '').split('?')[0].replace(/\/+$/, '')
   let m
@@ -621,6 +631,12 @@ function registrar(exports, { db, REGION_OPTIONS }) {
       return res.status(404).send(injetarTags(html, { ...montarTags({}), robots: 'noindex,follow', canonical: '' }))
     }
 
+    if (ehDeOutroSite(req.path)) {
+      res.set('Cache-Control', 'public, max-age=86400, s-maxage=604800')
+      res.set('X-Robots-Tag', 'noindex')
+      return res.status(410).send(injetarTags(html, { ...montarTags({}), robots: 'noindex,follow', canonical: '' }))
+    }
+
     const rota = rotaDoCaminho(req.path)
     if (!rota) return res.status(200).send(html)
 
@@ -643,6 +659,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
 }
 
 module.exports = {
+  ehDeOutroSite,
   registrar,
   rotaDoCaminho,
   dadosDaRota,

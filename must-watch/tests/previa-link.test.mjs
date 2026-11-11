@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 
 const require = createRequire(import.meta.url)
-const { rotaDoCaminho, montarTags, injetarTags, resumir, bannerDe, dadosDaRota, descricaoDaVoz, urlDaPrevia, ROBOS_BARRADOS, roboBarrado } = require('../functions/previaLink.js')
+const { rotaDoCaminho, montarTags, injetarTags, resumir, bannerDe, dadosDaRota, descricaoDaVoz, urlDaPrevia, ROBOS_BARRADOS, roboBarrado, ehDeOutroSite } = require('../functions/previaLink.js')
 
 /* o mesmo bloco de tags do index.html publicado, encurtado */
 const HTML = `<!doctype html><html><head>
@@ -362,4 +362,9 @@ test('personagem: a rota, o conteúdo no HTML e o 404 do slug que não existe', 
   } finally {
     globalThis.fetch = fetchOriginal
   }
+})
+
+test('endereços do site que usava o domínio antes (/en, /m) são de outro site; os do app não', () => {
+  for (const c of ['/en/what_i_like_about_you', '/m/054fxq', '/en', '/m/']) assert.equal(ehDeOutroSite(c), true, c)
+  for (const c of ['/titulo/filme/603', '/novidades', '/estudio/delart', '/ator/mw-joao', '/entrar']) assert.equal(ehDeOutroSite(c), false, c)
 })
