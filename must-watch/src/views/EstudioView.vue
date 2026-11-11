@@ -84,7 +84,8 @@ watch([() => route.query.editar, estudo, ehAdmin], ([editar, atual, admin]) => {
 // SEO (utils/seo.js): "Delart: estúdio de dublagem, títulos e dubladores" e os dados estruturados
 // (slug que não existe: o servidor já responde 404 com noindex — functions/previaLink.js)
 watchEffect(() => {
-  if (estudo.value?.nome && obras.value.length) seoEstudio({ id: id.value, nome: estudo.value.nome, titulos: obras.value.length, dubladores: dubladores.value.length })
+  // já carregado (com ou sem títulos): menos de 3 títulos vira noindex, como no HTML do servidor
+  if (estudo.value?.nome && !carregando.value && !erro.value) seoEstudio({ id: id.value, nome: estudo.value.nome, titulos: obras.value.length, dubladores: dubladores.value.length })
   // falhou ao carregar: as tags do servidor ficam (functions/previaLink.js). Endereço que não existe
   // já vem do servidor com 404 e noindex; um erro passageiro aqui (rede, o robô do Google) não tira a página da busca
 })

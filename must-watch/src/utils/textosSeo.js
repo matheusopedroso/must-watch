@@ -118,6 +118,13 @@ export function descricaoDaPessoa({ nome, papel = 'ator', obras = null, biografi
     : `Filmes e séries de ${limpo(nome)} e quem dá voz a ${limpo(nome)} no Brasil, no Must Watch.`
 }
 
+/*
+ * Estúdio com menos de 3 títulos no app é página fina (o Google marcou como soft 404): fica fora
+ * do Google e do mapa do site até ganhar títulos. Os links dela continuam valendo (follow).
+ */
+export const MINIMO_TITULOS_ESTUDIO = 3
+export const robotsDoEstudio = (titulos = 0) => (Number(titulos) >= MINIMO_TITULOS_ESTUDIO ? 'index,follow' : 'noindex,follow')
+
 export const tituloDoEstudio = ({ nome }) => comMarca(`${limpo(nome)}: estúdio de dublagem, títulos e dubladores`)
 export const descricaoDoEstudio = ({ nome, titulos = 0, dubladores = 0 }) => {
   const numeros = [titulos ? `${titulos} ${titulos === 1 ? 'título' : 'títulos'}` : '', dubladores ? `${dubladores} ${dubladores === 1 ? 'dublador' : 'dubladores'}` : ''].filter(Boolean)

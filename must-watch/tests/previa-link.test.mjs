@@ -220,6 +220,21 @@ test('SEO: página do estúdio', async () => {
   assert.match(dados.conteudo, /<a href="\/titulo\/filme\/1">Shrek<\/a>/)
   assert.equal(dados.tituloPagina, 'Delart: estúdio de dublagem, títulos e dubladores | Must Watch')
   assert.equal(dados.esquema['@graph'][0]['@type'], 'Organization')
+  // 1 título só: página fina, fora do Google (o Search Console marcava como soft 404)
+  assert.equal(dados.robots, 'noindex,follow')
+  // nem cadastro nem resumo: 404
+  const vazio = { collection: () => ({ doc: () => ({ get: async () => ({ exists: false }), collection: () => ({ get: async () => ({ docs: [] }) }) }) }) }
+  assert.deepEqual(await dadosDaRota({ tipo: 'estudio', id: 'ingles' }, { chaveTmdb: 'x', db: vazio }), { naoExiste: true })
+})
+
+test('SEO: estúdio com 3+ títulos entra no Google', async () => {
+  const obras = { 'filme:1': { titulo: 'A' }, 'filme:2': { titulo: 'B' }, 'serie:3': { titulo: 'C' } }
+  const banco = { collection: (c) => ({ doc: () => ({
+    get: async () => (c === 'estudios' ? { exists: true, data: () => ({ nome: 'Unidub' }) } : { exists: false }),
+    collection: () => ({ get: async () => ({ docs: [{ data: () => ({ obras, dubladores: { 1: { nome: 'X' } } }) }] }) }),
+  }) }) }
+  const dados = await dadosDaRota({ tipo: 'estudio', id: 'unidub' }, { chaveTmdb: 'x', db: banco })
+  assert.equal(dados.robots, 'index,follow')
 })
 
 test('prévia: franquia do TMDB com os números da página, em ordem, e o HTML do Google', async () => {

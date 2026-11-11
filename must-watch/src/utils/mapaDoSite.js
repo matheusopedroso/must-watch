@@ -17,8 +17,8 @@
  */
 import { lerIndiceBusca } from './indiceBusca'
 import { chaveLonga, lerObrasDubladas } from './vozes'
-import { slugEstudio } from './nomeEstudio'
-import { SITE } from './textosSeo'
+import { SITE, MINIMO_TITULOS_ESTUDIO } from './textosSeo'
+import { lerIndiceEstudios } from './indiceEstudios'
 
 export const MAXIMO_POR_ARQUIVO = 40_000
 // só as abertas a quem chega sem conta (a "/" é a vitrine; o resto vai para /entrar, que não é indexado)
@@ -47,19 +47,23 @@ export function caminhosDosTitulos(doc) {
     .map((chave) => `/titulo/${chave.replace(':', '/')}`)
 }
 
-/* documentos do índice da busca → { vozes: ["/ator/7339", …], estudios: ["/estudio/delart", …] } */
+/* documentos do índice da busca → { vozes: ["/ator/7339", …] } */
 export function caminhosDasPessoas(docs = []) {
   const pessoas = docs.filter(Boolean).flatMap(lerIndiceBusca).filter((p) => p.id && p.obras > 0)
-  const estudios = new Set()
-  for (const p of pessoas) for (const nome of p.estudios || []) {
-    const slug = slugEstudio(nome)
-    if (slug) estudios.add(slug)
-  }
-  return {
-    // quem tem mais títulos primeiro: se o Google parar no meio, viu os mais procurados
-    vozes: pessoas.sort((a, b) => b.obras - a.obras).map((p) => `/ator/${encodeURIComponent(p.id)}`),
-    estudios: [...estudios].sort().map((s) => `/estudio/${s}`),
-  }
+  // quem tem mais títulos primeiro: se o Google parar no meio, viu os mais procurados
+  return { vozes: pessoas.sort((a, b) => b.obras - a.obras).map((p) => `/ator/${encodeURIComponent(p.id)}`) }
+}
+
+/*
+ * indices/estudios (o cadastro, com os números da rotina) → ["/estudio/delart", …], os de mais
+ * títulos primeiro. Antes vinham dos nomes citados nos dubladores, com lixo de importação
+ * ("Inglês", "Canadá", "1-2") e estúdios de 1 título — o Google marcou esses como soft 404.
+ */
+export function caminhosDosEstudios(doc, minimo = MINIMO_TITULOS_ESTUDIO) {
+  return lerIndiceEstudios(doc)
+    .filter((e) => e.obras >= minimo)
+    .sort((a, b) => b.obras - a.obras)
+    .map((e) => `/estudio/${e.id}`)
 }
 
 /*

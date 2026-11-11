@@ -1459,6 +1459,8 @@ function descricaoDaPessoa({ nome, papel = "ator", obras = null, biografia = "" 
 	if (limpo$1(biografia)) return resumir(biografia);
 	return papel === "diretor" ? `Filmes e séries dirigidos por ${limpo$1(nome)}, com a dublagem brasileira de cada um, no Must Watch.` : `Filmes e séries de ${limpo$1(nome)} e quem dá voz a ${limpo$1(nome)} no Brasil, no Must Watch.`;
 }
+var MINIMO_TITULOS_ESTUDIO = 3;
+var robotsDoEstudio = (titulos = 0) => Number(titulos) >= 3 ? "index,follow" : "noindex,follow";
 var tituloDoEstudio = ({ nome }) => comMarca(`${limpo$1(nome)}: estúdio de dublagem, títulos e dubladores`);
 var descricaoDoEstudio = ({ nome, titulos = 0, dubladores = 0 }) => {
 	const numeros = [titulos ? `${titulos} ${titulos === 1 ? "título" : "títulos"}` : "", dubladores ? `${dubladores} ${dubladores === 1 ? "dublador" : "dubladores"}` : ""].filter(Boolean);
@@ -1709,6 +1711,115 @@ function esquemaColecao({ caminho, nome, descricao = "", imagem = "", titulos = 
 	}]));
 }
 //#endregion
+//#region src/utils/indiceEstudios.js
+var VERSAO_INDICE_ESTUDIOS = 1;
+var texto$1 = (v, max) => String(v || "").trim().slice(0, max);
+function entradaDoEstudio(dados = {}) {
+	const nome = limparNomeEstudio(dados?.nome);
+	const id = slugEstudio(nome);
+	if (!id) return null;
+	return {
+		id,
+		nome,
+		desativado: dados?.desativado === true,
+		logo: texto$1(dados?.logo, 500),
+		localizacao: texto$1(dados?.localizacao, 160),
+		fundacao: texto$1(dados?.fundacao, 80),
+		situacao: dados?.situacao === "encerrado" ? "encerrado" : "ativo"
+	};
+}
+var numero = (v) => Math.max(0, Math.floor(Number(v) || 0));
+var linha = (e) => [
+	e.id,
+	e.nome,
+	e.logo || "",
+	e.localizacao || "",
+	e.fundacao || "",
+	e.situacao === "encerrado" ? 1 : 0,
+	numero(e.obras),
+	numero(e.vozes)
+];
+var daLinha = ([id, nome, logo, localizacao, fundacao, encerrado, obras, vozes]) => ({
+	id,
+	nome,
+	desativado: false,
+	logo: logo || "",
+	localizacao: localizacao || "",
+	fundacao: fundacao || "",
+	situacao: encerrado ? "encerrado" : "ativo",
+	obras: numero(obras),
+	vozes: numero(vozes)
+});
+var documento = (entradas, agora) => {
+	const ordenadas = [...entradas].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+	return {
+		versao: 1,
+		atualizadoEm: agora,
+		total: ordenadas.length,
+		dados: JSON.stringify(ordenadas.map(linha))
+	};
+};
+function montarIndiceEstudios(docs = [], agora = Date.now(), contagens = {}) {
+	const porId = /* @__PURE__ */ new Map();
+	for (const d of docs) {
+		const e = entradaDoEstudio(d?.dados);
+		if (!e) continue;
+		const anterior = porId.get(e.id);
+		if (!anterior || anterior.desativado && !e.desativado) porId.set(e.id, e);
+	}
+	return documento([...porId.values()].filter((e) => !e.desativado).map((e) => ({
+		...e,
+		obras: numero(contagens?.[e.id]?.obras),
+		vozes: numero(contagens?.[e.id]?.vozes)
+	})), agora);
+}
+function lerIndiceEstudios(doc) {
+	if (!doc || Number(doc.versao) !== 1 || typeof doc.dados !== "string") return [];
+	try {
+		const linhas = JSON.parse(doc.dados);
+		return Array.isArray(linhas) ? linhas.filter((l) => Array.isArray(l) && l[0] && l[1]).map(daLinha) : [];
+	} catch {
+		return [];
+	}
+}
+function aplicarNoIndiceEstudios(doc, mudancas = [], agora = Date.now()) {
+	const porId = new Map(lerIndiceEstudios(doc).map((e) => [e.id, e]));
+	for (const m of mudancas) {
+		if (!m?.id) continue;
+		if (m.remover) {
+			porId.delete(m.id);
+			continue;
+		}
+		const atual = porId.get(m.id) || {
+			id: m.id,
+			nome: "",
+			logo: "",
+			localizacao: "",
+			fundacao: "",
+			situacao: "ativo"
+		};
+		const junto = { ...atual };
+		for (const campo of [
+			"nome",
+			"logo",
+			"localizacao",
+			"fundacao",
+			"situacao"
+		]) if (m[campo] !== void 0) junto[campo] = m[campo];
+		const e = entradaDoEstudio({
+			...junto,
+			nome: junto.nome || m.id
+		});
+		if (e) porId.set(m.id, {
+			...e,
+			id: m.id,
+			obras: numero(atual.obras),
+			vozes: numero(atual.vozes)
+		});
+	}
+	return documento([...porId.values()], agora);
+}
+//#endregion
 //#region src/utils/mapaDoSite.js
 var MAXIMO_POR_ARQUIVO = 4e4;
 var PAGINAS_FIXAS = [
@@ -1732,16 +1843,10 @@ function caminhosDosTitulos(doc) {
 	return [...lerObrasDubladas(doc)].map(chaveLonga).filter(Boolean).map((chave) => `/titulo/${chave.replace(":", "/")}`);
 }
 function caminhosDasPessoas(docs = []) {
-	const pessoas = docs.filter(Boolean).flatMap(lerIndiceBusca).filter((p) => p.id && p.obras > 0);
-	const estudios = /* @__PURE__ */ new Set();
-	for (const p of pessoas) for (const nome of p.estudios || []) {
-		const slug = slugEstudio(nome);
-		if (slug) estudios.add(slug);
-	}
-	return {
-		vozes: pessoas.sort((a, b) => b.obras - a.obras).map((p) => `/ator/${encodeURIComponent(p.id)}`),
-		estudios: [...estudios].sort().map((s) => `/estudio/${s}`)
-	};
+	return { vozes: docs.filter(Boolean).flatMap(lerIndiceBusca).filter((p) => p.id && p.obras > 0).sort((a, b) => b.obras - a.obras).map((p) => `/ator/${encodeURIComponent(p.id)}`) };
+}
+function caminhosDosEstudios(doc, minimo = 3) {
+	return lerIndiceEstudios(doc).filter((e) => e.obras >= minimo).sort((a, b) => b.obras - a.obras).map((e) => `/estudio/${e.id}`);
 }
 function caminhosDasColecoes(doc) {
 	const caminhos = Object.values(doc?.itens || {}).filter((e) => e?.slug).sort((a, b) => (a.ordem ?? Infinity) - (b.ordem ?? Infinity) || String(a.slug).localeCompare(String(b.slug))).map((e) => Number(e.tmdb) > 0 ? `/franquia/${Number(e.tmdb)}` : /^[a-z0-9-]{1,80}$/.test(e.slug) ? `/colecao/${e.slug}` : null).filter(Boolean);
@@ -1967,13 +2072,20 @@ function htmlDaPessoa({ nome, descricao = "", biografia = "", obras = {} }) {
 		secao("Personagens dublados", lista(itens))
 	].join(""), itens.length ? [["/dubladores", "Dubladores"]] : []);
 }
-function htmlDoEstudio({ nome, descricao = "", partes = [] }) {
+function obrasEVozesDoEstudio(partes = []) {
 	const obras = /* @__PURE__ */ new Map();
 	const dubladores = /* @__PURE__ */ new Map();
 	for (const p of partes) {
 		for (const [chave, o] of Object.entries(p?.obras || {})) if (o?.titulo && caminhoDaObra(chave)) obras.set(chave, o);
 		for (const [id, d] of Object.entries(p?.dubladores || {})) if (d?.nome) dubladores.set(id, d);
 	}
+	return {
+		obras,
+		dubladores
+	};
+}
+function htmlDoEstudio({ nome, descricao = "", partes = [] }) {
+	const { obras, dubladores } = obrasEVozesDoEstudio(partes);
 	const titulos = [...obras.entries()].sort(([, a], [, b]) => String(b.ano || "").localeCompare(String(a.ano || ""))).slice(0, MAX_LISTA).map(([chave, o]) => `${link(caminhoDaObra(chave), limpo(o.titulo))}${o.ano ? ` (${escaparHtml(String(o.ano).slice(0, 4))})` : ""}`);
 	const vozes = [...dubladores.entries()].sort(([, a], [, b]) => String(a.nome).localeCompare(String(b.nome), "pt-BR")).slice(0, MAX_LISTA).map(([id, d]) => link(caminhoDaPessoa({
 		id: /^\d+$/.test(id) ? id : null,
@@ -2032,115 +2144,6 @@ function preloadDoTopo(fundo) {
 	if (!fundo || !/^\/[\w.-]+$/.test(fundo)) return "";
 	const atributos = "rel=\"preload\" as=\"image\" fetchpriority=\"high\"";
 	return [`<link ${atributos} media="(max-width: 560px)" imagesrcset="${srcsetFundo(fundo)}" imagesizes="100vw">`, `<link ${atributos} media="(min-width: 561px)" imagesrcset="${srcsetBanner(fundo)}" imagesizes="${SIZES_CENA}">`].join("\n");
-}
-//#endregion
-//#region src/utils/indiceEstudios.js
-var VERSAO_INDICE_ESTUDIOS = 1;
-var texto$1 = (v, max) => String(v || "").trim().slice(0, max);
-function entradaDoEstudio(dados = {}) {
-	const nome = limparNomeEstudio(dados?.nome);
-	const id = slugEstudio(nome);
-	if (!id) return null;
-	return {
-		id,
-		nome,
-		desativado: dados?.desativado === true,
-		logo: texto$1(dados?.logo, 500),
-		localizacao: texto$1(dados?.localizacao, 160),
-		fundacao: texto$1(dados?.fundacao, 80),
-		situacao: dados?.situacao === "encerrado" ? "encerrado" : "ativo"
-	};
-}
-var numero = (v) => Math.max(0, Math.floor(Number(v) || 0));
-var linha = (e) => [
-	e.id,
-	e.nome,
-	e.logo || "",
-	e.localizacao || "",
-	e.fundacao || "",
-	e.situacao === "encerrado" ? 1 : 0,
-	numero(e.obras),
-	numero(e.vozes)
-];
-var daLinha = ([id, nome, logo, localizacao, fundacao, encerrado, obras, vozes]) => ({
-	id,
-	nome,
-	desativado: false,
-	logo: logo || "",
-	localizacao: localizacao || "",
-	fundacao: fundacao || "",
-	situacao: encerrado ? "encerrado" : "ativo",
-	obras: numero(obras),
-	vozes: numero(vozes)
-});
-var documento = (entradas, agora) => {
-	const ordenadas = [...entradas].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
-	return {
-		versao: 1,
-		atualizadoEm: agora,
-		total: ordenadas.length,
-		dados: JSON.stringify(ordenadas.map(linha))
-	};
-};
-function montarIndiceEstudios(docs = [], agora = Date.now(), contagens = {}) {
-	const porId = /* @__PURE__ */ new Map();
-	for (const d of docs) {
-		const e = entradaDoEstudio(d?.dados);
-		if (!e) continue;
-		const anterior = porId.get(e.id);
-		if (!anterior || anterior.desativado && !e.desativado) porId.set(e.id, e);
-	}
-	return documento([...porId.values()].filter((e) => !e.desativado).map((e) => ({
-		...e,
-		obras: numero(contagens?.[e.id]?.obras),
-		vozes: numero(contagens?.[e.id]?.vozes)
-	})), agora);
-}
-function lerIndiceEstudios(doc) {
-	if (!doc || Number(doc.versao) !== 1 || typeof doc.dados !== "string") return [];
-	try {
-		const linhas = JSON.parse(doc.dados);
-		return Array.isArray(linhas) ? linhas.filter((l) => Array.isArray(l) && l[0] && l[1]).map(daLinha) : [];
-	} catch {
-		return [];
-	}
-}
-function aplicarNoIndiceEstudios(doc, mudancas = [], agora = Date.now()) {
-	const porId = new Map(lerIndiceEstudios(doc).map((e) => [e.id, e]));
-	for (const m of mudancas) {
-		if (!m?.id) continue;
-		if (m.remover) {
-			porId.delete(m.id);
-			continue;
-		}
-		const atual = porId.get(m.id) || {
-			id: m.id,
-			nome: "",
-			logo: "",
-			localizacao: "",
-			fundacao: "",
-			situacao: "ativo"
-		};
-		const junto = { ...atual };
-		for (const campo of [
-			"nome",
-			"logo",
-			"localizacao",
-			"fundacao",
-			"situacao"
-		]) if (m[campo] !== void 0) junto[campo] = m[campo];
-		const e = entradaDoEstudio({
-			...junto,
-			nome: junto.nome || m.id
-		});
-		if (e) porId.set(m.id, {
-			...e,
-			id: m.id,
-			obras: numero(atual.obras),
-			vozes: numero(atual.vozes)
-		});
-	}
-	return documento([...porId.values()], agora);
 }
 //#endregion
 //#region src/utils/dadosIniciais.js
@@ -3412,6 +3415,7 @@ exports.MAX_AMOSTRAS = MAX_AMOSTRAS;
 exports.MAX_GRUPOS = MAX_GRUPOS;
 exports.MAX_MARCANTES = MAX_MARCANTES;
 exports.MAX_MEMBROS = MAX_MEMBROS;
+exports.MINIMO_TITULOS_ESTUDIO = MINIMO_TITULOS_ESTUDIO;
 exports.NOME_SITE = NOME_SITE;
 exports.PAGINAS_FIXAS = PAGINAS_FIXAS;
 exports.PREMIOS = PREMIOS;
@@ -3434,6 +3438,7 @@ exports.caminhoDaObra = caminhoDaObra;
 exports.caminhoDaPessoa = caminhoDaPessoa;
 exports.caminhosDasColecoes = caminhosDasColecoes;
 exports.caminhosDasPessoas = caminhosDasPessoas;
+exports.caminhosDosEstudios = caminhosDosEstudios;
 exports.caminhosDosPersonagens = caminhosDosPersonagens;
 exports.caminhosDosTitulos = caminhosDosTitulos;
 exports.canonicalDe = canonicalDe;
@@ -3513,6 +3518,7 @@ exports.nomesDoEstudio = nomesDoEstudio;
 exports.normalizarFicha = normalizarFicha;
 exports.obraDoTmdb = obraDoTmdb;
 exports.obrasDaEdicao = obrasDaEdicao;
+exports.obrasEVozesDoEstudio = obrasEVozesDoEstudio;
 exports.obrasParaConferir = obrasParaConferir;
 exports.ordenarPorDestaque = ordenarPorDestaque;
 exports.parteDaLista = parteDaLista;
@@ -3529,6 +3535,7 @@ exports.preloadDaFoto = preloadDaFoto;
 exports.preloadDoTopo = preloadDoTopo;
 exports.premioDe = premioDe;
 exports.resumir = resumir;
+exports.robotsDoEstudio = robotsDoEstudio;
 exports.rotaPersonagem = rotaPersonagem;
 exports.scriptDadosIniciais = scriptDadosIniciais;
 exports.situacaoDoBolao = situacaoDoBolao;

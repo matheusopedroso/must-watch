@@ -6,7 +6,7 @@
  * coleção inteira.
  */
 const {
-  urlset, indiceDeMapas, caminhosDosTitulos, caminhosDasPessoas, caminhosDasColecoes, caminhosDosPersonagens, arquivosDoMapa, arquivoDoCaminho,
+  urlset, indiceDeMapas, caminhosDosTitulos, caminhosDasPessoas, caminhosDasColecoes, caminhosDosPersonagens, caminhosDosEstudios, arquivosDoMapa, arquivoDoCaminho,
   parteDaLista, PAGINAS_FIXAS, idParteBusca,
 } = require('./gerado/dublagem.cjs')
 const { comCompactacao } = require('./compactar')
@@ -39,8 +39,9 @@ async function xmlDoArquivo(db, arquivo) {
     const parte = parteDaLista(lista, arquivo.parte)
     return parte.length || arquivo.parte === 1 ? urlset(parte) : null
   }
-  const { vozes, estudios } = caminhosDasPessoas(await docsDaBusca(db))
-  if (arquivo.tipo === 'estudios') return urlset(estudios)
+  // os estúdios do cadastro com 3+ títulos (1 leitura: indices/estudios)
+  if (arquivo.tipo === 'estudios') return urlset(caminhosDosEstudios(await lerIndice(db, 'estudios')))
+  const { vozes } = caminhosDasPessoas(await docsDaBusca(db))
   if (arquivo.tipo === 'vozes') {
     const parte = parteDaLista(vozes, arquivo.parte)
     return parte.length || arquivo.parte === 1 ? urlset(parte) : null

@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  urlset, indiceDeMapas, caminhosDosTitulos, caminhosDasPessoas, caminhosDasColecoes, caminhosDosPersonagens, arquivosDoMapa, arquivoDoCaminho, parteDaLista, partesDe,
+  urlset, indiceDeMapas, caminhosDosTitulos, caminhosDasPessoas, caminhosDasColecoes, caminhosDosPersonagens, caminhosDosEstudios, arquivosDoMapa, arquivoDoCaminho, parteDaLista, partesDe,
 } from '@/utils/mapaDoSite'
 
 test('títulos dublados viram endereços de título', () => {
@@ -9,15 +9,14 @@ test('títulos dublados viram endereços de título', () => {
   assert.deepEqual(caminhosDosTitulos(null), [])
 })
 
-test('pessoas com obra (as de mais títulos primeiro) e os estúdios citados, sem repetir', () => {
+test('pessoas com obra, as de mais títulos primeiro', () => {
   const doc = { versao: 2, dados: JSON.stringify({
     7339: ['Wendel Bezerra', null, 300, ['Unidub', 'Dublavideo']],
     'mw-fulano': ['Fulano', null, 2, ['Dublavídeo']],
     9: ['Sem obra', null, 0, []],
   }) }
-  const { vozes, estudios } = caminhosDasPessoas([doc, null])
+  const { vozes } = caminhosDasPessoas([doc, null])
   assert.deepEqual(vozes, ['/ator/7339', '/ator/mw-fulano'])
-  assert.deepEqual(estudios, ['/estudio/dublavideo', '/estudio/unidub'])
 })
 
 test('XML: endereço completo e escapado', () => {
@@ -66,4 +65,15 @@ test('personagens marcantes: só caminhos de personagem válidos, sem documento 
   assert.deepEqual(caminhosDosPersonagens({ caminhos: ['/personagem/serie/37854/luffy', '/titulo/filme/1', '/personagem/filme/603/neo', '/personagem/anime/1/x'] }),
     ['/personagem/serie/37854/luffy', '/personagem/filme/603/neo'])
   assert.equal(caminhosDosPersonagens({ caminhos: ['/personagem/filme/1/a', '/personagem/filme/2/b'] }, 1).length, 1)
+})
+
+test('estúdios do mapa: só os do cadastro com 3+ títulos, os maiores primeiro', () => {
+  const doc = { versao: 1, dados: JSON.stringify([
+    ['acrisound', 'Acrisound', '', '', '', 0, 1, 12],
+    ['delart', 'Delart', '', '', '', 0, 812, 140],
+    ['unidub', 'Unidub', '', '', '', 0, 90, 60],
+    ['tres', 'Três', '', '', '', 1, 3, 2],
+  ]) }
+  assert.deepEqual(caminhosDosEstudios(doc), ['/estudio/delart', '/estudio/unidub', '/estudio/tres'])
+  assert.deepEqual(caminhosDosEstudios(null), [])
 })

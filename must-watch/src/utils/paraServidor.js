@@ -34,12 +34,12 @@ export { analisarPersonagem, personagemDeDestaque, pesoDoPersonagem, ordenarPorD
 // SEO: os mesmos textos e dados estruturados no HTML do servidor (previaLink) e no app (utils/seo.js)
 export * from './textosSeo'
 export {
-  urlset, indiceDeMapas, caminhosDosTitulos, caminhosDasPessoas, caminhosDasColecoes, caminhosDosPersonagens, arquivosDoMapa, arquivoDoCaminho,
+  urlset, indiceDeMapas, caminhosDosTitulos, caminhosDasPessoas, caminhosDasColecoes, caminhosDosPersonagens, caminhosDosEstudios, arquivosDoMapa, arquivoDoCaminho,
   parteDaLista, partesDe, PAGINAS_FIXAS, MAXIMO_POR_ARQUIVO,
 } from './mapaDoSite'
 // o conteúdo de cada página aberta já no HTML do servidor (previaLink)
 export {
-  htmlDaObra, htmlDoPersonagem, preloadDoTopo, preloadDaFoto, htmlDaPessoa, htmlDoEstudio, htmlDaTemporada, htmlDoEpisodio, htmlDaColecao, vozesDaDublagem, caminhoDaPessoa, caminhoDaObra, escaparHtml,
+  htmlDaObra, htmlDoPersonagem, preloadDoTopo, preloadDaFoto, htmlDaPessoa, htmlDoEstudio, obrasEVozesDoEstudio, htmlDaTemporada, htmlDoEpisodio, htmlDaColecao, vozesDaDublagem, caminhoDaPessoa, caminhoDaObra, escaparHtml,
 } from './paginaServidor'
 // a franquia e a coleção (a prévia do link conta os mesmos números da página)
 export { nomeDaFranquia, jaLancou, mediaDasNotas, periodoDe, textoDoPeriodo, linhaDaColecao, unidadeDosTitulos } from './colecaoBase'

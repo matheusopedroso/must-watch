@@ -179,13 +179,19 @@ export function htmlDaPessoa({ nome, descricao = '', biografia = '', obras = {} 
 }
 
 /* estúdio: as partes de estudiosObras/{slug} (obras e dubladores) */
-export function htmlDoEstudio({ nome, descricao = '', partes = [] }) {
+/* as partes do resumo do estúdio → { obras: Map(chave → obra), dubladores: Map(id → dublador) } */
+export function obrasEVozesDoEstudio(partes = []) {
   const obras = new Map()
   const dubladores = new Map()
   for (const p of partes) {
     for (const [chave, o] of Object.entries(p?.obras || {})) if (o?.titulo && caminhoDaObra(chave)) obras.set(chave, o)
     for (const [id, d] of Object.entries(p?.dubladores || {})) if (d?.nome) dubladores.set(id, d)
   }
+  return { obras, dubladores }
+}
+
+export function htmlDoEstudio({ nome, descricao = '', partes = [] }) {
+  const { obras, dubladores } = obrasEVozesDoEstudio(partes)
   const titulos = [...obras.entries()]
     .sort(([, a], [, b]) => String(b.ano || '').localeCompare(String(a.ano || '')))
     .slice(0, MAX_LISTA)

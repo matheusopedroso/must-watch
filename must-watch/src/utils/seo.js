@@ -15,7 +15,7 @@ import {
   tituloDaTemporada, descricaoDaTemporada, esquemaTemporada,
   tituloDoEpisodio, descricaoDoEpisodio, esquemaEpisodio,
   tituloDaPessoa, descricaoDaPessoa, esquemaPessoa,
-  tituloDoEstudio, descricaoDoEstudio, esquemaEstudio,
+  tituloDoEstudio, descricaoDoEstudio, esquemaEstudio, robotsDoEstudio,
   tituloDaColecao, descricaoDaColecao, esquemaColecao,
   tituloDoPersonagem, descricaoDoPersonagem,
   NOME_SITE,
@@ -169,6 +169,7 @@ export function seoEstudio({ id, nome, titulos = 0, dubladores = 0 }) {
   definirSeo({
     titulo: tituloDoEstudio({ nome }),
     descricao: descricaoDoEstudio({ nome, titulos, dubladores }),
+    robots: robotsDoEstudio(titulos),
     estruturado: esquemaEstudio({ id, nome }),
   })
 }

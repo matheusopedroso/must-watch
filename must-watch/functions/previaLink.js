@@ -414,9 +414,13 @@ async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => nu
         .then((q) => q.docs.map((x) => x.data())).catch(() => []),
     ])
     const nome = cadastro?.nome || resumo?.nome
-    if (!nome) return null
-    const descricao = seo.descricaoDoEstudio({ nome })
+    // nem cadastro nem resumo: o estúdio não existe (404, e não a página vazia com 200)
+    if (!nome) return { naoExiste: true }
+    const { obras, dubladores } = seo.obrasEVozesDoEstudio(partes)
+    const descricao = seo.descricaoDoEstudio({ nome, titulos: obras.size, dubladores: dubladores.size })
     return {
+      // menos de 3 títulos: página fina, fora do Google até crescer (utils/textosSeo.js)
+      robots: seo.robotsDoEstudio(obras.size),
       titulo: `${nome} · estúdio de dublagem`,
       descricao,
       conteudo: seo.htmlDoEstudio({ nome, descricao, partes }),
