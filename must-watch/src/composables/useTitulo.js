@@ -76,7 +76,9 @@ export function useTitulo() {
     if (midia.value?.completo) { buscarNotas(midia.value, c); return }
 
     try {
-      const completo = await buscarDetalhes(tipo.value, id.value)
+      // o pedido adiantado das notas (dentro de detalhes) também só com acesso ao beta: era o 403 do
+      // notasOmdb em toda página de título aberta por visitante — e pelo robô do Google
+      const completo = await buscarDetalhes(tipo.value, id.value, { comNotas: conta.acesso })
       if (chave.value !== c) return // a pessoa já foi para outro título
       completo.completo = true
       midia.value = completo
