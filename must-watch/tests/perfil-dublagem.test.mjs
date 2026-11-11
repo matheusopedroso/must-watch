@@ -209,3 +209,10 @@ test('"Onde dubla" vira "Onde dublou" para quem já parou', () => {
   assert.equal(rotulo('falecido'), 'Onde dublou')
   assert.equal(rotulo('aposentado'), 'Onde dublou')
 })
+
+test('"Saiu" vira "Dublou até" para quem faleceu', () => {
+  const rotulo = (status) => linhasDoPerfil({ saida: [{ a: 1998 }], ...(status ? { status } : {}) }).find((l) => l.id === 'saida')?.rotulo
+  assert.equal(rotulo(), 'Saiu')
+  assert.equal(rotulo('aposentado'), 'Saiu')
+  assert.equal(rotulo('falecido'), 'Dublou até')
+})

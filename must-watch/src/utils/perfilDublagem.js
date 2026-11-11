@@ -191,7 +191,8 @@ export function linhasDoPerfil(perfil, { titulos = [], agora = Date.now() } = {}
       item.nota = [item.nota, anosTexto(anos)].filter(Boolean).join(' · ')
     } else if (anos) add('anos', 'Anos em atividade', [{ texto: anosTexto(anos) }])
   }
-  add('saida', 'Saiu', p.saida?.map((x) => ({ texto: String(x.a), nota: x.n })))
+  // falecido: "Dublou até" (o "Saiu" soava como se tivesse largado a profissão)
+  add('saida', /falecid/i.test(p.status || '') ? 'Dublou até' : 'Saiu', p.saida?.map((x) => ({ texto: String(x.a), nota: x.n })))
   const trabalho = (x) => ({ texto: x.t, nota: x.n, midia: tituloNoApp(x.t, titulos) })
   add('primeiro', 'Primeiro trabalho', p.primeiro?.map(trabalho))
   add('ultimo', 'Último trabalho', p.ultimo?.map(trabalho))
