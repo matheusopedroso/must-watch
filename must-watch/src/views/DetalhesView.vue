@@ -53,6 +53,9 @@ import { usaLogoNoTitulo } from '@/utils/aparencia'
 import { comTransliteracao } from '@/utils/nomeLatino'
 import AmbienteCena from '@/components/AmbienteCena.vue'
 import { useRecentesStore } from '@/stores/recentes'
+import { idDaPessoa } from '@/utils/pessoaLocal'
+import LinhaDublagem from '@/components/banner/LinhaDublagem.vue'
+import { linhaDaDublagem } from '@/utils/linhaDublagem'
 
 /* modais que a maioria nunca abre: baixam no primeiro uso (useJaAbriu), não com a página */
 const ModalCanalPluto = defineAsyncComponent(() => import('@/components/titulo/ModalCanalPluto.vue'))
@@ -197,6 +200,19 @@ const { apagandoDublagem, apagarDublagem } = useApagarDublagem(midia)
 
 // com o nome do personagem na dublagem brasileira (os modais de dublagem dizem "como Ash Ketchum")
 // + os atores só do Must Watch (a wiki lista, o TMDB não tem): stores/dublagens.js → atoresLocais
+// a linha da dublagem no topo: estúdio(s), direção e quantas vozes (sem leitura a mais: o que a
+// página já carregou da dublagem)
+const linhaDublagem = computed(() => {
+  const chave = midia.value?.chave
+  if (!chave) return null
+  const vozes = new Map()
+  for (const ator of elencoCompleto.value) for (const d of dublagens.dubladoresDe(chave, ator?.id)) vozes.set(idDaPessoa(d) || d.nome, d)
+  return linhaDaDublagem({
+    versoes: dublagens.fichaDe(chave)?.versoes || [],
+    estudiosDasVozes: [...vozes.values()].flatMap((d) => [d.estudio, ...(d.estudios || []).map((e) => (typeof e === 'string' ? e : e?.nome))]).filter(Boolean),
+    vozes: vozes.size,
+  })
+})
 const elencoCompleto = computed(() => [...(midia.value?.elenco || []), ...(midia.value?.elencoSecundario || []), ...dublagens.atoresLocais(midia.value?.chave)]
   .map((p) => dublagens.comPersonagemDublado(midia.value?.chave, p)))
 // episódios de um ator na série (o modal busca e organiza por temporada)
@@ -321,6 +337,8 @@ const montarLegenda = useJaAbriu(editandoLegenda)
 
             <!-- uma linha só: classificação, ano, temporadas (ou duração) e as notas -->
             <DadosTitulo :midia="midia" :carregando="carregandoNotas" />
+            <!-- a dublagem à vista: estúdio, direção e vozes (utils/linhaDublagem.js) -->
+            <LinhaDublagem :linha="linhaDublagem" @ver-vozes="abrirElencoDublado" />
 
           </div>
 

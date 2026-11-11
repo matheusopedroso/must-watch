@@ -194,3 +194,11 @@ test('resumoDoEstudio: a linha do celular', async () => {
   assert.equal(resumoDoEstudio({ obras: [{ ano: '2012' }] }), '1 título')
   assert.equal(resumoDoEstudio(), '')
 })
+
+test('linhaDaDublagem: estúdio(s), direção e vozes para o topo do título', async () => {
+  const { linhaDaDublagem } = await import('@/utils/linhaDublagem')
+  assert.deepEqual(linhaDaDublagem({ versoes: [{ estudio: 'Delart', direcao: 'Manolo Rey, Fulano' }], vozes: 11 }), { estudios: ['Delart'], direcao: 'Manolo Rey', vozes: 11, dublagens: 1 })
+  assert.deepEqual(linhaDaDublagem({ versoes: [{ estudio: 'Delart' }, { estudio: 'Unidub' }], estudiosDasVozes: ['Delart/Wan Marc'], vozes: 3 }).estudios, ['Delart', 'Unidub', 'Wan Marc'])
+  assert.equal(linhaDaDublagem({ versoes: [{ estudio: 'Delart' }, { estudio: 'Unidub' }] }).dublagens, 2)
+  assert.equal(linhaDaDublagem({}), null)
+})

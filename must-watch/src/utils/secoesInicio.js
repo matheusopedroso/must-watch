@@ -14,12 +14,13 @@ export const SECOES_INICIO = [
   { id: 'estreias', rotulo: 'Suas estreias', descricao: 'Episódios novos e estreias do que você acompanha.' },
   { id: 'saindo', rotulo: 'Saindo do streaming', descricao: 'Do seu Quero ver e das suas listas, o que sai do catálogo nos próximos 30 dias.' },
   { id: 'sugestoes', rotulo: 'Sugestões para você', descricao: 'Os títulos sorteados do dia.', fixa: true },
+  // a dublagem logo depois do carrossel: é o que o app tem de exclusivo (antes vinha depois das coleções)
+  { id: 'dublagem', rotulo: 'Com a voz de…', descricao: 'Títulos de um dublador em destaque na semana.' },
+  { id: 'emAlta', rotulo: 'Em alta, com a voz de…', descricao: 'Os atores em alta na semana e quem dá voz a eles no Brasil.' },
   { id: 'porque', rotulo: 'Porque você viu…', descricao: 'Parecidos com algo que você assistiu.' },
   // o convite (uma linha): depois das faixas do que é seu, que abrem a página logo embaixo do banner
   { id: 'hoje', rotulo: 'O que eu quero ver hoje?', descricao: 'Três perguntas e o app escolhe por você.' },
   { id: 'colecoes', rotulo: 'Coleções', descricao: 'Franquias e coleções temáticas escolhidas pelo Must Watch.' },
-  { id: 'dublagem', rotulo: 'Com a voz de…', descricao: 'Títulos de um dublador em destaque na semana.' },
-  { id: 'emAlta', rotulo: 'Em alta, com a voz de…', descricao: 'Os atores em alta na semana e quem dá voz a eles no Brasil.' },
   { id: 'pluto', rotulo: 'Agora na Pluto TV', descricao: 'Filmes passando agora, de graça.' },
   { id: 'gratis', rotulo: 'Filmes grátis nos streamings', descricao: 'Filmes de graça (com anúncios).' },
   { id: 'classicos', rotulo: 'Clássicos grátis', descricao: 'Filmes em domínio público para ver aqui mesmo.' },

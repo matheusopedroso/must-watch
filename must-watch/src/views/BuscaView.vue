@@ -161,11 +161,14 @@ async function carregarEmAlta() {
 // Buscar (TabBar.vue) ou no atalho "/" (App.vue) — utils/focarBusca.js
 onMounted(carregarEmAlta)
 
+// exemplos tocáveis no começo da busca: um personagem, um dublador e um estúdio
+const EXEMPLOS_BUSCA = ['quem dubla o Goku?', 'Guilherme Briggs', 'dublado pela Delart']
+
 // o texto de exemplo do campo: no celular, o curto (o longo era cortado no meio do "Goku")
 const celular = useMediaQuery('(max-width: 560px)')
 const exemplo = computed(() => {
   if (ouvindo.value) return 'Ouvindo… pode falar'
-  return celular.value ? 'Filme, série ou dublador' : 'Filme, dublador ou “quem dubla o Goku?”'
+  return celular.value ? 'Filme, dublador ou personagem' : 'Filme, dublador ou “quem dubla o Goku?”'
 })
 </script>
 
@@ -229,6 +232,11 @@ const exemplo = computed(() => {
   </div>
 
   <template v-if="estado === 'inicio'">
+    <!-- o que dá para perguntar: a dublagem primeiro (utils/busca.js entende as três formas) -->
+    <div class="exemplos-busca d-flex flex-wrap align-center gap-sx m-b-default" role="group" aria-label="Exemplos de busca">
+      <span class="txt-color-muted">Experimente:</span>
+      <button v-for="e in EXEMPLOS_BUSCA" :key="e" type="button" class="chip claro" @click="refazer(e)">{{ e }}</button>
+    </div>
     <!-- no celular viram 4 ícones com o nome curto embaixo; do tablet para cima, cartões com a descrição -->
     <nav class="atalhos" aria-label="Atalhos da dublagem">
       <RouterLink v-for="a in ATALHOS" :key="a.rota" class="atalho" :to="{ name: a.rota }" :aria-label="a.titulo">
@@ -421,6 +429,7 @@ const exemplo = computed(() => {
 }
 .filtros::-webkit-scrollbar { display: none; }
 .filtros > * { flex: 0 0 auto; }
+.exemplos-busca { font-size: 0.8125rem; }
 .atalhos {
   /* os 4 numa linha no computador (2 × 2 no tablet), na largura do conteúdo */
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px;
