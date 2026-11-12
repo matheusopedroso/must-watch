@@ -142,6 +142,9 @@ const textoImportar = computed(() => {
 })
 const nadaNovo = computed(() => etapa.value === 'previa' && !linhas.value.some((l) => l.situacao === 'novo' || l.situacao === 'soma'))
 
+// os tópicos do DubLanet do título (utils/indiceDublanet.js): declarado antes do watch imediato abaixo, que já os procura
+const { topicos: topicosDublanet, procurar: procurarTopicos } = useTopicosDublanet(computed(() => props.midia))
+
 // immediate: o modal baixa no primeiro uso e já monta aberto (sem isso, a 1ª abertura vinha sem a busca)
 watch(() => props.aberto, (v) => {
   if (!v) return
@@ -236,7 +239,6 @@ function usarTopicoDublanet(tid) {
   textoColado.value = urlDoTopicoDublanet(tid)
   return usarTextoColado()
 }
-const { topicos: topicosDublanet, procurar: procurarTopicos } = useTopicosDublanet(computed(() => props.midia))
 
 const ehSerie = computed(() => props.midia?.tipo === 'serie')
 
