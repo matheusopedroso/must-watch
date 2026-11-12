@@ -4,6 +4,7 @@ import { watch } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import { limparTemporadas } from '@/utils/temporadas'
 import { normalizarFicha } from '@/utils/fichaDublagem'
+import { completudeMudou } from '@/utils/completudeDublagem'
 import { limparVersoesDoDublador } from '@/utils/versoesDublagem'
 import { origemValida } from '@/utils/origemDublagem'
 import { ehIdLocal, idDaPessoa, idLocalDe } from '@/utils/pessoaLocal'
@@ -54,6 +55,8 @@ export const useDublagensStore = defineStore('dublagens', () => {
   const vozes = useLocalStorage('mustwatch:dublagens-vozes', {}, opcoes) // chave -> [vozes adicionais] (utils/vozesAdicionais.js)
   const destaques = useLocalStorage('mustwatch:dublagens-destaque', {}, opcoes) // chave -> [ids] (a ordem do admin)
   const semIdentificar = useLocalStorage('mustwatch:dublagens-por-identificar', {}, opcoes) // chave -> [atorIds] ("Por identificar" na wiki)
+  // chave -> { completude, dublanetConferido }: o que o admin vê no topo do título (utils/completudeDublagem.js)
+  const conferencias = useLocalStorage('mustwatch:dublagens-conferencia', {}, opcoes)
 
   // mantém só as obras mais recentes (por data de atualização) em todos os caches
   function podar(maximo = MAX_OBRAS) {
@@ -68,6 +71,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
     if (Object.keys(vozes.value || {}).length > manter.size) vozes.value = filtrar(vozes.value)
     if (Object.keys(destaques.value || {}).length > manter.size) destaques.value = filtrar(destaques.value)
     if (Object.keys(semIdentificar.value || {}).length > manter.size) semIdentificar.value = filtrar(semIdentificar.value)
+    if (Object.keys(conferencias.value || {}).length > manter.size) conferencias.value = filtrar(conferencias.value)
     const tents = Object.entries(tentativas.value || {})
     if (tents.length > MAX_TENTATIVAS) {
       tentativas.value = Object.fromEntries(tents.sort((a, b) => Number(b[1]?.em || 0) - Number(a[1]?.em || 0)).slice(0, MAX_TENTATIVAS))
@@ -84,7 +88,8 @@ export const useDublagensStore = defineStore('dublagens', () => {
     if (valido && !forcar) return dados.value[chave]
 
     try {
-      const { atores, fonte, autoImport, ficha, revisao, vozesAdicionais, destaque, porIdentificar } = await dadosObra.carregarDublagens(chave)
+      const { atores, fonte, autoImport, ficha, revisao, vozesAdicionais, destaque, porIdentificar, completude, dublanetConferido } = await dadosObra.carregarDublagens(chave)
+      conferencias.value = { ...conferencias.value, [chave]: { completude: completude || null, dublanetConferido: dublanetConferido || 0 } }
       semIdentificar.value = { ...semIdentificar.value, [chave]: porIdentificar?.length ? porIdentificar : null }
       destaques.value = { ...destaques.value, [chave]: destaque?.length ? destaque : null }
       revisoes.value = { ...revisoes.value, [chave]: revisao }
@@ -177,6 +182,26 @@ export const useDublagensStore = defineStore('dublagens', () => {
     return salvarVozesAdicionais(chave, semAVoz(vozesDe(chave), pessoa), obra)
   }
   const revisaoDe = (chave) => (chave ? revisoes.value?.[chave] || null : null)
+  /* ─── completude e DubLanet (admin; components/titulo/CompletudeDublagem.vue) ─── */
+  const conferenciaDe = (chave) => conferencias.value?.[chave] || { completude: null, dublanetConferido: 0 }
+  // grava só quando o que a lista da Auditoria usa mudou (utils/completudeDublagem.js → completudeMudou)
+  async function salvarCompletude(chave, completude) {
+    if (!chave || !completude || !completudeMudou(conferenciaDe(chave).completude, completude)) return false
+    conferencias.value = { ...conferencias.value, [chave]: { ...conferenciaDe(chave), completude } }
+    try {
+      return await dadosObra.salvarCompletude(chave, completude)
+    } catch (erro) {
+      console.warn('[Must Watch] Não foi possível guardar a completude:', erro?.message || erro)
+      return false
+    }
+  }
+  async function marcarDublanetConferido(chave, conferido = true) {
+    const quando = conferido ? Date.now() : 0
+    const ok = await dadosObra.marcarDublanetConferido(chave, quando)
+    if (ok) conferencias.value = { ...conferencias.value, [chave]: { ...conferenciaDe(chave), dublanetConferido: quando } }
+    return ok
+  }
+
   async function marcarConferida(chave) {
     const ok = await dadosObra.marcarRevisao(chave, 'conferida')
     if (ok) revisoes.value = { ...revisoes.value, [chave]: { status: 'conferida', em: Date.now() } }
@@ -588,6 +613,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
     dados, carregar, esquecer, apagarObra, excluirDublador, fonteDe, revisaoDe, marcarConferida, fichaDe, salvarFicha, consertarVersoes,
     vozesDe, destaqueDe, salvarDestaque, salvarVozesAdicionais, tirarVozAdicional, vincularVozAoAtor, dubladoresDe, personagemDe, comPersonagemDublado, temDublagem,
     precisaAutoImportar, marcarTentativa, tentativaDe,
+    conferenciaDe, salvarCompletude, marcarDublanetConferido,
     definir, definirLote, obrasDublada, carregarDadosDublador, carregarPerfilDublador, salvarPerfilDublador, dubladoresDoAtor,
   }
 })

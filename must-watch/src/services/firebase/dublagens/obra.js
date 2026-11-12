@@ -64,7 +64,7 @@ export async function salvarDestaqueDublagemFirebase(chave, ids = []) {
 }
 
 export async function carregarDublagensFirebase(chave) {
-  const vazio = { atores: {}, porIdentificar: [], fonte: null, autoImport: null, ficha: null, revisao: null, vozesAdicionais: [], destaque: [] }
+  const vazio = { atores: {}, porIdentificar: [], fonte: null, autoImport: null, ficha: null, revisao: null, vozesAdicionais: [], destaque: [], completude: null, dublanetConferido: 0 }
   if (!firebaseConfigurado || !chave) return vazio
 
   // a página do título já trouxe a dublagem no HTML (functions/previaLink.js): sem leitura
@@ -126,6 +126,54 @@ function lerDocumentoDublagem(dados) {
     destaque: Array.isArray(dados.destaque) ? destaqueParaGravar(dados.destaque) : [],
     // conferida por você ou importada sozinha (lista "Para conferir" da Auditoria)
     revisao: REVISOES.includes(dados.revisao?.status) ? { status: dados.revisao.status, em: Number(dados.revisao.em) || 0 } : null,
+    // o quanto está completa (utils/completudeDublagem.js) e quando o admin conferiu no DubLanet
+    completude: dados.completude && typeof dados.completude === 'object' ? dados.completude : null,
+    dublanetConferido: Number(dados.dublanetConferido) || 0,
+  }
+}
+
+/* admin: guarda o quanto a dublagem está completa (só quando muda; a Auditoria lista as incompletas) */
+export async function salvarCompletudeFirebase(chave, completude) {
+  if (!firebaseConfigurado || !chave || !completude) return false
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return false
+  const { doc, setDoc } = contexto.firestore
+  await setDoc(doc(contexto.db, 'dublagens', String(chave)), { chave: String(chave), completude }, { merge: true })
+  return true
+}
+
+/* admin: "conferi no DubLanet" (quando) — ou desfaz (0) */
+export async function marcarDublanetConferidoFirebase(chave, quando = Date.now()) {
+  if (!firebaseConfigurado || !chave) return false
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return false
+  const { doc, setDoc, deleteField } = contexto.firestore
+  await setDoc(doc(contexto.db, 'dublagens', String(chave)), { chave: String(chave), dublanetConferido: quando || deleteField() }, { merge: true })
+  return true
+}
+
+/* Auditoria → "Dublagens incompletas": as marcadas como incompletas (consulta por um campo; sem índice composto) */
+export async function listarIncompletasFirebase(limite = 100) {
+  if (!firebaseConfigurado) return { itens: [], total: 0 }
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return { itens: [], total: 0 }
+  const { collection, getCount, getDocs, limit, query, where } = contexto.firestore
+  const consulta = query(collection(contexto.db, 'dublagens'), where('completude.i', '==', true))
+  const [snap, contagem] = await Promise.all([getDocs(query(consulta, limit(limite))), getCount(consulta)])
+  return {
+    total: contagem.data().count,
+    itens: snap.docs.map((d) => {
+      const dados = d.data() || {}
+      const chave = String(dados.chave || d.id)
+      const [tipo, id] = chave.split(':')
+      const c = dados.completude || {}
+      return {
+        chave, tipo, id: Number(id) || id, titulo: c.titulo || dados.fonte?.titulo || chave,
+        com: Number(c.c) || 0, total: Number(c.t) || 0, em: Number(c.em) || 0,
+        dublanetConferido: Number(dados.dublanetConferido) || 0,
+        fonte: dados.fonte?.nome || null,
+      }
+    }),
   }
 }
 

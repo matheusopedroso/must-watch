@@ -55,6 +55,7 @@ import AmbienteCena from '@/components/AmbienteCena.vue'
 import { useRecentesStore } from '@/stores/recentes'
 import { idDaPessoa } from '@/utils/pessoaLocal'
 import LinhaDublagem from '@/components/banner/LinhaDublagem.vue'
+const CompletudeDublagem = defineAsyncComponent(() => import('@/components/titulo/CompletudeDublagem.vue'))
 import { linhaDaDublagem } from '@/utils/linhaDublagem'
 
 /* modais que a maioria nunca abre: baixam no primeiro uso (useJaAbriu), não com a página */
@@ -339,6 +340,8 @@ const montarLegenda = useJaAbriu(editandoLegenda)
             <DadosTitulo :midia="midia" :carregando="carregandoNotas" />
             <!-- a dublagem à vista: estúdio, direção e vozes (utils/linhaDublagem.js) -->
             <LinhaDublagem :linha="linhaDublagem" @ver-vozes="abrirElencoDublado" />
+            <!-- admin: o quanto a dublagem está completa e o DubLanet (utils/completudeDublagem.js) -->
+            <CompletudeDublagem v-if="ehAdmin && midia?.completo" :midia="midia" />
 
           </div>
 

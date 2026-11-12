@@ -17,6 +17,7 @@ import ConferirVinculosWiki from '@/components/admin/ConferirVinculosWiki.vue'
 import PaginasAlteradasWiki from '@/components/admin/PaginasAlteradasWiki.vue'
 import LigarPaginaAoTitulo from '@/components/admin/LigarPaginaAoTitulo.vue'
 import ParaConferir from '@/components/admin/ParaConferir.vue'
+import DublagensIncompletas from '@/components/admin/DublagensIncompletas.vue'
 import PendenciasImportacao from '@/components/admin/PendenciasImportacao.vue'
 import VersoesTrocadas from '@/components/admin/VersoesTrocadas.vue'
 import { contarProblemasDublagem, listarProblemasDublagem, resolverProblemasDublagem } from '@/repositorios/auditoria'
@@ -193,6 +194,7 @@ const rotaDoTitulo = (chave) => {
     <h2 class="grupo-titulo m-t-default">Outras conferências</h2>
     <!-- importadas sozinhas, ainda não conferidas (o selo "Conferida" depende disso) -->
     <ParaConferir />
+    <DublagensIncompletas />
     <!-- linhas da ficha sem ator no elenco do TMDB: a rotina grava quando o ator aparecer -->
     <PendenciasImportacao />
     <!-- dublagem que veio da página de outra versão (remake de mesmo nome): ano da página ≠ ano da obra -->

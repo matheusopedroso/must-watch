@@ -24,6 +24,17 @@ export const soLinkDublanet = (texto) => Boolean(idDoTopicoDublanet(texto)) && !
 export const urlDoTopicoDublanet = (tid) => `${BASE}/showthread.php?tid=${Number(tid)}`
 export const urlArquivoDublanet = (tid) => `${BASE}/archive/index.php?thread-${Number(tid)}.html`
 
+/*
+ * A busca do fórum pelos títulos dos tópicos da Dublapédia (filmes, animações, animes, séries,
+ * novelas): o "Buscar no DubLanet" do admin no título. O fórum aceita a busca pelo endereço.
+ */
+const FORUNS_DUBLAPEDIA = [32, 33, 34, 35, 36, 45]
+export function urlBuscaDublanet(texto) {
+  const q = new URLSearchParams({ action: 'do_search', keywords: String(texto || '').trim(), postthread: '2' })
+  for (const f of FORUNS_DUBLAPEDIA) q.append('forums[]', String(f))
+  return `${BASE}/search.php?${q.toString()}`
+}
+
 /* a fonte gravada na obra (crédito com link, como a da wiki) */
 export const fonteDublanet = (tid, titulo = '') => ({ nome: DUBLANET_NOME, url: urlDoTopicoDublanet(tid), titulo: titulo || null })
 

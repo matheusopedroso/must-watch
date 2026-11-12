@@ -17,4 +17,7 @@ export {
   listarParaConferirFirebase as listarParaConferir,
   lerDublagensEmPaginasFirebase as lerDublagensEmPaginas,
   gravarPersonagensDaObraFirebase as gravarPersonagensDaObra,
+  salvarCompletudeFirebase as salvarCompletude,
+  marcarDublanetConferidoFirebase as marcarDublanetConferido,
+  listarIncompletasFirebase as listarIncompletas,
 } from '@/services/firebase/dublagens/obra.js'
