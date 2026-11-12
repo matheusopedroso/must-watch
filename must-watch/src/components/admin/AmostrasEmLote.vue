@@ -39,10 +39,16 @@ const estado = useLocalStorage('mustwatch:amostras-wiki', estadoInicial(), { mer
 const vistos = useLocalStorage('mustwatch:amostras-wiki-vistos', {}) // id → { status, em }
 const registro = useLocalStorage('mustwatch:amostras-wiki-registro', [])
 
+// a versão do leitor das páginas (services/dublagemWiki/perfis.js → amostrasDaPaginaWiki): ao
+// melhorar a leitura, quem ficou "sem amostra" com a versão anterior volta para a fila
+// 2: o campo "demo", vários campos na mesma linha e a tabela "Amostras de Dublagem"
+const LEITOR_WIKI = 2
+
 // sem página ou sem amostra: a wiki pode ganhar depois — tenta de novo em 60 dias
 function podePular(id) {
   const v = vistos.value[id]
   if (!v?.status || v.status === 'erro') return false
+  if (v.status === 'sem-amostra' && v.leitor !== LEITOR_WIKI) return false
   if (v.status === 'sem-pagina' || v.status === 'sem-amostra') return Date.now() - Number(v.em || 0) < 60 * DIA
   return true
 }
@@ -76,7 +82,7 @@ async function listar() {
 
 function anotar(d, r) {
   registro.value = [{ id: d.id, nome: d.nome, status: r.status, n: r.novas?.length || 0, url: r.url || null, mensagem: r.mensagem || '', em: Date.now() }, ...registro.value].slice(0, 100)
-  if (r.status !== 'erro') vistos.value = { ...vistos.value, [d.id]: { status: r.status, em: Date.now() } }
+  if (r.status !== 'erro') vistos.value = { ...vistos.value, [d.id]: { status: r.status, em: Date.now(), leitor: LEITOR_WIKI } }
   const t = estado.value.totais
   t.processados++
   if (r.status === 'puxado') { t.puxados++; t.audios += r.novas.length }

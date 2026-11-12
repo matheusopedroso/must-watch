@@ -92,20 +92,33 @@ function lerAbertura(wiki) {
 
 /*
  * As amostras de voz do quadro da página ("Amostras de Voz": demo_voz_natural, demo_voz_caricata,
- * demo_voz_caricata_2…) → [{ rotulo: 'Voz caricata 2', arquivo: 'Xuxinha (2ª voz).ogg' }], na ordem
+ * demo_voz_caricata_2…, ou só demo) → [{ rotulo: 'Voz caricata 2', arquivo: 'Xuxinha (2ª voz).ogg' }], na ordem
  * da página. Só arquivos de áudio. Quem traz para o app: ModalAmostrasVoz.vue ("Puxar da wiki").
  */
 const AUDIO_WIKI = /\.(ogg|oga|mp3|wav|m4a|flac|opus)$/i
 export function amostrasDaPaginaWiki(texto) {
   const saida = []
   const vistos = new Set()
-  for (const m of String(texto || '').matchAll(/\|\s*(demo_voz[a-z0-9_]*)\s*=([^\n]*)/gi)) {
+  // o valor fica num lookahead: vários campos na mesma linha ("|demo_voz_natural=|demo=x.mp3}}")
+  // continuam achados um a um. "demo" sozinho também vale (páginas mais antigas).
+  for (const m of String(texto || '').matchAll(/\|\s*(demo(?:_voz[a-z0-9_]*)?)\s*=(?=([^\n]*))/gi)) {
     const arquivo = cortarProximoCampo(m[2]).replace(/^\s*\[\[(?:Arquivo|File|Media|Mídia):/i, '').replace(/[|\]].*$/, '').replace(/\}\}.*$/, '').trim() // o último campo fecha o quadro: "x.mp3}}"
     if (!AUDIO_WIKI.test(arquivo) || vistos.has(arquivo)) continue
     vistos.add(arquivo)
-    const partes = m[1].toLowerCase().replace(/^demo_voz_?/, '').split('_').filter(Boolean)
+    const partes = m[1].toLowerCase().replace(/^demo(_voz)?_?/, '').split('_').filter(Boolean)
     const rotulo = partes.length ? `Voz ${partes.join(' ')}` : 'Amostra de voz'
     saida.push({ rotulo, arquivo })
+  }
+  // sem nada no quadro: os áudios da tabela "Amostras de Dublagem" ([[Arquivo:Fulano (Personagem).ogg]])
+  if (!saida.length) {
+    for (const m of String(texto || '').matchAll(/\[\[\s*(?:Arquivo|File|Media|Mídia)\s*:\s*([^\]|]+)/gi)) {
+      const arquivo = m[1].trim()
+      if (!AUDIO_WIKI.test(arquivo) || vistos.has(arquivo)) continue
+      vistos.add(arquivo)
+      // "Roberto_Macedo_(Relojeiro).ogg" → "Relojeiro"; sem parênteses, o nome do arquivo
+      const nome = arquivo.replace(AUDIO_WIKI, '').replace(/_/g, ' ')
+      saida.push({ rotulo: nome.match(/\(([^)]+)\)\s*$/)?.[1] || nome, arquivo })
+    }
   }
   return saida
 }

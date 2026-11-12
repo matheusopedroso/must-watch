@@ -128,3 +128,20 @@ test('puxar da wiki: até 2 por dublador, sem repetir o arquivo', () => {
   assert.equal(amostrasDaWikiQueFaltam(Array.from({ length: 9 }, (_, i) => ({ v: `v${i}` })), wiki).length, 1)
   assert.deepEqual(amostrasDaWikiQueFaltam(null, null), [])
 })
+
+test('amostras da wiki: o campo "demo" sozinho e vários campos na mesma linha (página da Marly Ribeiro)', () => {
+  const linha = "|anos ativo=32 anos<br>{{Idade|0|0|2025}}<small>(2ª passagem)</small>|demo_voz_natural=|demo=MarlyRibeiro(mp3cut.net).mp3}}"
+  assert.deepEqual(amostrasDaPaginaWiki(linha), [{ rotulo: 'Amostra de voz', arquivo: 'MarlyRibeiro(mp3cut.net).mp3' }])
+  // "demonstração" ou "demolição" em outro campo não é amostra
+  assert.deepEqual(amostrasDaPaginaWiki('|demolicao=x.mp3\n|demo_voz_jovem=a.ogg'), [{ rotulo: 'Voz jovem', arquivo: 'a.ogg' }])
+})
+
+test('amostras da wiki: Roberto Macedo (campos na mesma linha) e a tabela "Amostras de Dublagem" quando o quadro não tem', () => {
+  const quadro = '|anos ativo=36 anos|demo=Bob Patchett Audio.mp3|demo_voz_natural=|demo_voz_caricata=Pontovoz1.ogg}}'
+  const tabela = "==Amostras de Dublagem==\n|[[Arquivo:Roberto_Macedo_(Escalador_Suíço).ogg]]\n|[[Arquivo:Roberto_Macedo_(Relojeiro).ogg]]\n[[Arquivo:Foto.jpg|thumb]]"
+  assert.deepEqual(amostrasDaPaginaWiki(quadro + '\n' + tabela).map((a) => a.arquivo), ['Bob Patchett Audio.mp3', 'Pontovoz1.ogg'])
+  assert.deepEqual(amostrasDaPaginaWiki(tabela), [
+    { rotulo: 'Escalador Suíço', arquivo: 'Roberto_Macedo_(Escalador_Suíço).ogg' },
+    { rotulo: 'Relojeiro', arquivo: 'Roberto_Macedo_(Relojeiro).ogg' },
+  ])
+})
