@@ -186,10 +186,12 @@ export async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = 
 
   const infobox = ehWiki ? lerInfoboxObra(wikitexto) : null
   // ficha da dublagem (direção, tradução, mídia): do infobox da wiki ou da ficha colada
-  // ficha colada: uma versão (estúdio só quando a ficha cita um)
+  // ficha colada: uma versão, com todos os estúdios que ela cita ("Voice Brazil / Gigavoxx" — antes,
+  // com mais de um, a ficha ficava sem estúdio). O estúdio de cada dublador continua vindo das
+  // temporadas ou da escolha no modal.
   const ficha = ehWiki
     ? normalizarFicha(lerFichaDublagem(wikitexto))
-    : normalizarFicha({ versoes: [{ ...lido.ficha, estudio: lido.estudios.length === 1 ? lido.estudios[0] : '' }] })
+    : normalizarFicha({ versoes: [{ ...lido.ficha, estudio: lido.estudios.join(' / ') }] })
   // "Por identificar" na wiki: os atores do elenco que ainda não têm dublador (e não ganham um
   // nesta importação) ficam marcados — a aba Elenco mostra "dublador não identificado"
   const comDublador = new Set(linhas.filter((l) => l.ator).map((l) => String(l.ator.id)))
