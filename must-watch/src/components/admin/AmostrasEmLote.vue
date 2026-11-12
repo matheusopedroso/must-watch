@@ -80,20 +80,53 @@ async function listar() {
   }
 }
 
-function anotar(d, r) {
-  registro.value = [{ id: d.id, nome: d.nome, status: r.status, n: r.novas?.length || 0, url: r.url || null, mensagem: r.mensagem || '', em: Date.now() }, ...registro.value].slice(0, 100)
-  if (r.status !== 'erro') vistos.value = { ...vistos.value, [d.id]: { status: r.status, em: Date.now(), leitor: LEITOR_WIKI } }
+// soma (sinal 1) ou desfaz (sinal -1) um resultado nos totais
+function contar({ status, n = 0 }, sinal = 1) {
   const t = estado.value.totais
-  t.processados++
-  if (r.status === 'puxado') { t.puxados++; t.audios += r.novas.length }
-  else if (r.status === 'ja-tem') t.jaTem++
-  else if (r.status === 'sem-pagina' || r.status === 'sem-amostra') t.semAmostra++
-  else t.erros++
+  if (status === 'puxado') { t.puxados += sinal; t.audios += sinal * n }
+  else if (status === 'ja-tem') t.jaTem += sinal
+  else if (status === 'sem-pagina' || status === 'sem-amostra') t.semAmostra += sinal
+  else t.erros += sinal
+}
+
+const linhaDe = (d, r) => ({ id: d.id, nome: d.nome, status: r.status, n: r.novas?.length || 0, url: r.url || null, mensagem: r.mensagem || '', em: Date.now() })
+
+function anotar(d, r) {
+  registro.value = [linhaDe(d, r), ...registro.value].slice(0, 100)
+  if (r.status !== 'erro') vistos.value = { ...vistos.value, [d.id]: { status: r.status, em: Date.now(), leitor: LEITOR_WIKI } }
+  estado.value.totais.processados++
+  contar(linhaDe(d, r))
+}
+
+/*
+ * "Tentar de novo" numa linha do registro (sem amostra, sem página ou erro): processa só esse
+ * dublador agora, troca a linha pelo resultado novo e acerta os totais (sem contar 2 vezes).
+ */
+const tentandoDeNovo = ref('')
+const podeTentarDeNovo = (linha) => ['sem-amostra', 'sem-pagina', 'erro'].includes(linha.status)
+async function tentarDeNovo(linha) {
+  if (rodando.value || tentandoDeNovo.value) return
+  tentandoDeNovo.value = linha.id
+  const d = { id: linha.id, nome: linha.nome }
+  let r
+  try {
+    r = await processar(d, [d.id])
+  } catch (erro) {
+    r = { status: 'erro', novas: [], mensagem: erro?.message || String(erro) }
+  } finally {
+    tentandoDeNovo.value = ''
+  }
+  const nova = linhaDe(d, r)
+  contar(linha, -1)
+  contar(nova)
+  registro.value = registro.value.map((x) => (x === linha || (x.id === linha.id && x.em === linha.em) ? nova : x))
+  if (r.status !== 'erro') vistos.value = { ...vistos.value, [d.id]: { status: r.status, em: Date.now(), leitor: LEITOR_WIKI } }
+  if (r.status === 'puxado') ui.avisar(`${d.nome}: ${nova.n === 1 ? '1 áudio' : `${nova.n} áudios`} ✓`)
 }
 
 // um dublador: quem já tem áudio é pulado sem ir à wiki (o cadastro já vem no lote de leitura)
-async function processar(d) {
-  await pessoas.carregarVarios(estado.value.fila.slice(0, LOTE_LEITURA).map((x) => x.id))
+async function processar(d, ids = estado.value.fila.slice(0, LOTE_LEITURA).map((x) => x.id)) {
+  await pessoas.carregarVarios(ids)
   const complemento = pessoas.complementoDe(d.id)
   const amostras = complemento?.amostras || []
   if (amostras.some(ehAudio)) return { status: 'ja-tem', novas: [] }
@@ -209,6 +242,12 @@ onBeforeUnmount(() => { parar = true })
           <RouterLink :to="{ name: 'ator', params: { id: r.id } }">{{ r.nome }}</RouterLink>
           <small v-if="r.n"> · {{ r.n === 1 ? '1 áudio' : `${r.n} áudios` }}</small>
           <small v-if="r.mensagem"> · {{ r.mensagem }}</small>
+          <template v-if="podeTentarDeNovo(r)">
+            ·
+            <button class="link" type="button" :disabled="rodando || Boolean(tentandoDeNovo)" @click="tentarDeNovo(r)">
+              {{ tentandoDeNovo === r.id ? 'Tentando…' : 'Tentar de novo' }}
+            </button>
+          </template>
         </span>
         <a v-if="r.url" class="wiki" :href="r.url" target="_blank" rel="noopener" title="Abrir na wiki">wiki</a>
         <span v-else></span>
