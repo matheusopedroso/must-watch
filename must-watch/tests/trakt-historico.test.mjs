@@ -124,3 +124,22 @@ test('juntar reproduções: as gravadas + as da busca nova', () => {
   assert.deepEqual(juntarReproducoes([5, 1], [9, 5], null), [1, 5, 9])
   assert.deepEqual(juntarReproducoes(undefined, []), [])
 })
+
+test('watched: os episódios da série só da coleção entram (o "Continuar" acha o próximo), sem trocar os do histórico', () => {
+  const agrupado = agruparHistorico([
+    { type: 'episode', watched_at: '2026-10-01T20:00:00.000Z', show: { title: 'Arquivo X', ids: { tmdb: 4087 } }, episode: { season: 2, number: 7 } },
+  ])
+  completarComWatched(agrupado, {
+    seriesWatched: [
+      { last_watched_at: '2020-05-01T00:00:00.000Z', show: { title: 'The Office', year: 2005, ids: { tmdb: 2316 } },
+        seasons: [{ number: 1, episodes: [{ number: 1, last_watched_at: '2020-04-01T00:00:00.000Z' }, { number: 2 }] }] },
+      { last_watched_at: '2015-01-01T00:00:00.000Z', show: { title: 'Arquivo X', ids: { tmdb: 4087 } },
+        seasons: [{ number: 2, episodes: [{ number: 7, last_watched_at: '2015-01-01T00:00:00.000Z' }, { number: 6, last_watched_at: '2015-01-01T00:00:00.000Z' }] }] },
+    ],
+  })
+  assert.equal(agrupado.episodios.get(chaveEpisodio(2316, 1, 1)), ms('2020-04-01T00:00:00.000Z'))
+  assert.equal(agrupado.episodios.get(chaveEpisodio(2316, 1, 2)), ms('2020-05-01T00:00:00.000Z'), 'sem data no episódio: a da série')
+  assert.equal(agrupado.episodios.get(chaveEpisodio(4087, 2, 7)), ms('2026-10-01T20:00:00.000Z'), 'a data do histórico manda')
+  assert.equal(agrupado.episodios.get(chaveEpisodio(4087, 2, 6)), ms('2015-01-01T00:00:00.000Z'), 'o que faltava entra')
+  assert.equal(agrupado.series.get(4087).quando, ms('2026-10-01T20:00:00.000Z'), 'a série do histórico não muda')
+})

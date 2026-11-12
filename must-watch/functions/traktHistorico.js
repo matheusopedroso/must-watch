@@ -115,7 +115,7 @@ function agruparHistorico(entradas) {
  * só ACRESCENTA o que faltou. Nunca o contrário — era a data imprecisa dele que embaralhava
  * a lista.
  */
-function completarComWatched({ filmes, series }, { filmesWatched = [], seriesWatched = [] } = {}) {
+function completarComWatched({ filmes, series, episodios = new Map() }, { filmesWatched = [], seriesWatched = [] } = {}) {
   let acrescentados = 0
 
   for (const linha of filmesWatched) {
@@ -135,7 +135,23 @@ function completarComWatched({ filmes, series }, { filmesWatched = [], seriesWat
   for (const linha of seriesWatched) {
     const id = Number(linha?.show?.ids?.tmdb || 0)
     const quando = timestampMs(linha?.last_watched_at)
-    if (!id || !quando || series.has(id)) continue
+    if (!id || !quando) continue
+    /*
+     * Os episódios da coleção (seasons[].episodes[], cada um com a data dele): sem eles, a série
+     * importada de outro serviço aparecia no "Continuar assistindo" só como "Série · 2005", sem
+     * o próximo episódio. Também só acrescenta: o episódio que o histórico trouxe mantém a data.
+     */
+    for (const t of Array.isArray(linha?.seasons) ? linha.seasons : []) {
+      const temporada = Number(t?.number)
+      if (!Number.isFinite(temporada)) continue
+      for (const e of Array.isArray(t?.episodes) ? t.episodes : []) {
+        const numero = Number(e?.number || 0)
+        const quandoEp = timestampMs(e?.last_watched_at) || quando
+        const chave = chaveEpisodio(id, temporada, numero)
+        if (numero && !episodios.has(chave)) episodios.set(chave, quandoEp)
+      }
+    }
+    if (series.has(id)) continue
     series.set(id, {
       titulo: linha?.show?.title || `Série ${id}`,
       ano: Number(linha?.show?.year || 0) || null,

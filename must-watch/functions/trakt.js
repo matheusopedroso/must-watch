@@ -357,10 +357,11 @@ async function lerExistentes(colecao, ids, completo) {
  */
 /*
  * VERSAO_HISTORICO: sobe quando a leitura passa a guardar algo novo do que já foi visto (2: todas
- * as reproduções de cada filme, nov/2026). Quem está numa versão anterior relê o histórico inteiro
- * uma vez, na próxima sincronização — só os filmes vistos mais de uma vez ganham gravação.
+ * as reproduções de cada filme, nov/2026; 3: os episódios das séries que só existem no /sync/watched,
+ * nov/2026). Quem está numa versão anterior relê o histórico inteiro uma vez, na próxima
+ * sincronização — só o que faltava ganha gravação.
  */
-const VERSAO_HISTORICO = 2
+const VERSAO_HISTORICO = 3
 
 async function sincronizarHistorico(uid, { forcar: forcarPedido = false, chaveTmdb = '' } = {}) {
   const vazio = { filmesImportados: 0, seriesImportadas: 0, episodiosImportados: 0 }
