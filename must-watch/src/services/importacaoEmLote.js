@@ -42,11 +42,22 @@ const limparTituloPagina = (t) => String(t || '').replace(/\s*\([^)]*\)\s*$/, ''
  *   { status: 'importado', titulo, chave, tipo, id, atores }
  *   { status: 'ja-tem' | 'nada-novo' | 'sem-correspondencia' | 'sem-tabela', titulo?, chave? }
  */
-export async function importarPaginaDaWiki(tituloPagina, tipo, { dublagens, estudios }) {
+export async function importarPaginaDaWiki(tituloPagina, tipo, contexto) {
   const pagina = await obterWikitexto(tituloPagina)
   if (!pagina.wikitexto) return { status: 'sem-tabela' }
   // sem tabela de elenco não adianta procurar no TMDB
   if (!interpretarWikitexto(pagina.wikitexto).linhas.length) return { status: 'sem-tabela' }
+  // categoria com séries e filmes misturados ("Desenhos animados", utils/importacaoLote.js): tenta
+  // como série e, sem correspondência, como filme — a página é lida uma vez só
+  let resultado = { status: 'sem-correspondencia' }
+  for (const t of tipo === 'ambos' ? ['serie', 'filme'] : [tipo]) {
+    resultado = await importarComoTipo(pagina, t, contexto)
+    if (resultado.status !== 'sem-correspondencia') return resultado
+  }
+  return resultado
+}
+
+async function importarComoTipo(pagina, tipo, { dublagens, estudios }) {
   const { tituloOriginal, ano } = lerInfoboxObra(pagina.wikitexto)
   const titulos = [...new Set([tituloOriginal, limparTituloPagina(pagina.titulo)].filter(Boolean))]
   const ids = await candidatosTmdb(tipo, titulos, ano)

@@ -4,13 +4,29 @@
  * retomar do banco. Nada aqui consulta nem grava. Testes em tests/importacao-lote.test.mjs.
  */
 
+/*
+ * As categorias da Dublagem Wiki, com o nome EXATO (a wiki diferencia maiúsculas depois da 1ª
+ * letra: "Séries animadas" tinha 1 página; "Séries Animadas", 1.587). As páginas das
+ * subcategorias não aparecem na categoria-mãe: Novelas, Minisséries, Dramas Coreanos e
+ * Telefilmes são subcategorias de Séries/Filmes e entram à parte. Página repetida entre
+ * categorias é pulada pelo banco ("puladas"). tipo 'ambos': séries e filmes misturados
+ * (services/importacaoEmLote.js tenta como série e depois como filme).
+ * Tamanhos em nov/2026: Filmes 6.388 · Séries 1.793 · Desenhos animados 2.215 · Séries Animadas
+ * 1.587 · Filmes Animados 1.158 · Séries de anime 739 · Novelas 430 · Filmes de anime 292 ·
+ * Dramas Coreanos 228 · Minisséries 132 · Telefilmes 74.
+ */
 export const CATEGORIAS = [
   { nome: 'Filmes', tipo: 'filme' },
   { nome: 'Séries', tipo: 'serie' },
   { nome: 'Séries de anime', tipo: 'serie' },
   { nome: 'Filmes de anime', tipo: 'filme' },
-  { nome: 'Séries animadas', tipo: 'serie' },
-  { nome: 'Filmes de animação', tipo: 'filme' },
+  { nome: 'Séries Animadas', tipo: 'serie' },
+  { nome: 'Filmes Animados', tipo: 'filme' },
+  { nome: 'Desenhos animados', tipo: 'ambos' },
+  { nome: 'Novelas', tipo: 'serie' },
+  { nome: 'Minisséries', tipo: 'serie' },
+  { nome: 'Dramas Coreanos', tipo: 'serie' },
+  { nome: 'Telefilmes', tipo: 'filme' },
 ]
 export const categoriaPorNome = (nome) => CATEGORIAS.find((c) => c.nome === nome) || CATEGORIAS[0]
 

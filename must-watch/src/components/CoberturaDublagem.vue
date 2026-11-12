@@ -7,6 +7,7 @@
  */
 import { computed, onMounted, ref } from 'vue'
 import { carregarCobertura } from '@/repositorios/indices'
+import { CATEGORIAS } from '@/utils/importacaoLote'
 import { contarPaginasDasCategorias } from '@/services/dublagemWiki/api'
 import { ROTULO_ORIGEM } from '@/utils/origemDublagem'
 import { useUiStore } from '@/stores/ui'
@@ -19,8 +20,8 @@ const carregando = ref(true)
 const consultandoWiki = ref(false)
 const wiki = ref(null) // { 'Filmes': n, ... } páginas de obra por categoria da wiki
 
-// mesmas categorias da importação em lote
-const CATEGORIAS_WIKI = ['Filmes', 'Séries', 'Séries de anime', 'Filmes de anime', 'Séries animadas', 'Filmes de animação']
+// as mesmas categorias da importação em lote (utils/importacaoLote.js)
+const CATEGORIAS_WIKI = CATEGORIAS.map((c) => c.nome)
 
 onMounted(async () => {
   try {
