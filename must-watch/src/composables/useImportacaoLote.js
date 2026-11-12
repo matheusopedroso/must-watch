@@ -14,6 +14,8 @@ import { listarProblemasDublagem } from '@/repositorios/auditoria'
 import { importarPaginaDaWiki } from '@/services/importacaoEmLote'
 import { idAuditoriaPagina, registrarProblemaDublagem, resolverProblemaDublagem } from '@/services/auditoriaDublagens'
 import { criarImportacaoLote } from '@/composables/motorImportacaoLote'
+import { listarNovidades, tipoDaNovidade } from '@/services/novidadesWiki'
+import { categoriaPorNome } from '@/utils/importacaoLote'
 import { gravacoesDeHoje } from '@/services/contadorGravacoes'
 import { usoDoDia } from '@/services/contadorFirestore'
 
@@ -23,8 +25,9 @@ export function useImportacaoLote() {
   const ui = useUiStore()
 
   const lote = criarImportacaoLote({
-    listarPaginas: listarPaginasDaCategoria,
-    importarPagina: (pagina, tipo) => importarPaginaDaWiki(pagina, tipo, { dublagens, estudios }),
+    // "Novidades da wiki": as páginas criadas/editadas desde a última vez (services/novidadesWiki.js)
+    listarPaginas: (categoria, ...resto) => (categoriaPorNome(categoria).novidades ? listarNovidades(categoria, ...resto) : listarPaginasDaCategoria(categoria, ...resto)),
+    importarPagina: async (pagina, tipo) => importarPaginaDaWiki(pagina, tipo === 'pelaCategoria' ? await tipoDaNovidade(pagina) : tipo, { dublagens, estudios }),
     urlDaPagina,
     paginasJaImportadas: paginasJaImportadas,
     carregarProgresso: carregarProgressoLote,

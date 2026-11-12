@@ -154,6 +154,10 @@ export function criarImportacaoLote(deps) {
         const ate = quandoRenova()
         if (!(await esperarAte(ate, `Agendado: começa às ${hora(ate)}, quando a franquia de gravações renova. Deixe a aba aberta e o computador acordado.`))) return
       }
+      // "Novidades da wiki" já lida até o fim: começa uma leitura nova (só o que mudou desde então)
+      if (categoriaAtual.value.repetir && estado.value.terminou && !estado.value.fila.length) {
+        estado.value = { ...estado.value, continuar: null, terminou: false }
+      }
       while (!parar) {
         // perto do limite grátis de hoje: espera renovar e continua sozinho
         gravacoes.value = gravacoesHoje()
@@ -192,7 +196,9 @@ export function criarImportacaoLote(deps) {
       rodando.value = false
       esperando.value = 0
       salvarProgresso()
-      if (estado.value.terminou && !estado.value.fila.length) atual.value = 'Categoria concluída ✓'
+      if (estado.value.terminou && !estado.value.fila.length) {
+        atual.value = categoriaAtual.value.novidades ? 'Novidades em dia ✓ Na próxima vez, lê só o que mudar a partir de agora.' : 'Categoria concluída ✓'
+      }
       else if (parar) atual.value = 'Pausado.'
     }
   }

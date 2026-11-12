@@ -242,7 +242,7 @@ test('franquia: perto do limite de LEITURAS também pausa e continua depois', as
 test('categorias da wiki: nomes exatos, sem repetir, e tipo conhecido', () => {
   const nomes = CATEGORIAS.map((c) => c.nome)
   assert.equal(new Set(nomes).size, nomes.length)
-  for (const c of CATEGORIAS) assert.ok(['filme', 'serie', 'ambos'].includes(c.tipo), c.nome)
+  for (const c of CATEGORIAS) assert.ok(['filme', 'serie', 'ambos', 'pelaCategoria'].includes(c.tipo), c.nome)
   // os nomes errados de antes (1 página e categoria inexistente)
   assert.ok(!nomes.includes('Séries animadas') && !nomes.includes('Filmes de animação'))
   assert.ok(nomes.includes('Séries Animadas') && nomes.includes('Filmes Animados') && nomes.includes('Desenhos animados'))

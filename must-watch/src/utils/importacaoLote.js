@@ -16,6 +16,10 @@
  * Dramas Coreanos 228 · Minisséries 132 · Telefilmes 74.
  */
 export const CATEGORIAS = [
+  // não é uma categoria: as páginas criadas ou editadas na wiki desde a última vez, de qualquer
+  // uma das categorias abaixo (services/novidadesWiki.js); o tipo sai das categorias de cada página.
+  // Ao terminar, começa de novo sozinho na próxima vez, a partir de onde parou.
+  { nome: 'Novidades da wiki', tipo: 'pelaCategoria', novidades: true, repetir: true },
   { nome: 'Filmes', tipo: 'filme' },
   { nome: 'Séries', tipo: 'serie' },
   { nome: 'Séries de anime', tipo: 'serie' },
@@ -29,6 +33,8 @@ export const CATEGORIAS = [
   { nome: 'Telefilmes', tipo: 'filme' },
 ]
 export const categoriaPorNome = (nome) => CATEGORIAS.find((c) => c.nome === nome) || CATEGORIAS[0]
+/* as categorias de verdade da wiki (sem as Novidades): a Cobertura conta as páginas delas */
+export const CATEGORIAS_DA_WIKI = CATEGORIAS.filter((c) => !c.novidades)
 
 export const PAUSA_ENTRE_PAGINAS = 1200 // ms — não sobrecarrega a wiki nem o TMDB
 export const SALVAR_A_CADA = 10 // páginas (além de a cada bloco e ao pausar)

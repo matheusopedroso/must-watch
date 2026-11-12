@@ -15,6 +15,7 @@ import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { useUiStore } from '@/stores/ui'
 import ConferirVinculosWiki from '@/components/admin/ConferirVinculosWiki.vue'
 import PaginasAlteradasWiki from '@/components/admin/PaginasAlteradasWiki.vue'
+import LigarPaginaAoTitulo from '@/components/admin/LigarPaginaAoTitulo.vue'
 import ParaConferir from '@/components/admin/ParaConferir.vue'
 import PendenciasImportacao from '@/components/admin/PendenciasImportacao.vue'
 import VersoesTrocadas from '@/components/admin/VersoesTrocadas.vue'
@@ -179,6 +180,8 @@ const rotaDoTitulo = (chave) => {
               <a v-if="item.url" class="link" :href="item.url" target="_blank" rel="noopener">Ver na wiki</a>
               <button class="link" type="button" @click="resolver(item)">Resolvido</button>
             </div>
+            <!-- não casou com o TMDB: escolher o título à mão e importar a página nele -->
+            <LigarPaginaAoTitulo v-if="item.motivo === 'sem-correspondencia' && item.pagina && !item.chave" :pagina="item.pagina" />
           </li>
         </ul>
         <button v-if="!fim" class="btn-secundario pequeno justify-self-start" type="button" :disabled="carregando" @click="carregar({ maisUm: true })">

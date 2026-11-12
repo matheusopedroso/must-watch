@@ -308,3 +308,41 @@ export async function urlDaImagemWiki(arquivo) {
   )
   return resultado.url || null
 }
+
+/*
+ * As páginas criadas ou editadas na wiki desde `desde` (ms), as mais novas primeiro, uma vez cada
+ * (só a última edição): o "Novidades da wiki" do lote (services/novidadesWiki.js). A wiki guarda
+ * as mudanças recentes por cerca de 90 dias. → { paginas: [{ titulo, pageid, em }], continuar }
+ */
+export async function mudancasRecentes({ desde, continuar = null } = {}) {
+  const params = {
+    action: 'query', list: 'recentchanges', rcnamespace: '0', rctype: 'new|edit', rctoponly: '1',
+    rcprop: 'title|ids|timestamp', rclimit: '500', rcend: new Date(desde).toISOString(),
+  }
+  if (continuar) params.rccontinue = continuar
+  const dados = await chamarApiJsonp(params, 20000)
+  const paginas = (dados?.query?.recentchanges || []).map((m) => ({ titulo: String(m.title), pageid: numeroWiki(m.pageid), em: Date.parse(m.timestamp) || null }))
+  return { paginas, continuar: dados?.continue?.rccontinue || null }
+}
+
+/* As categorias de várias páginas (até 50 numa consulta) → Map(título → ['Filmes', …]) */
+export async function categoriasDasPaginas(titulos = []) {
+  const lista = [...new Set(titulos.filter(Boolean))].slice(0, 50)
+  const mapa = new Map(lista.map((t) => [t, []]))
+  if (!lista.length) return mapa
+  let continuar = null
+  for (let volta = 0; volta < 10; volta++) {
+    const params = { action: 'query', prop: 'categories', cllimit: 'max', titles: lista.join('|') }
+    if (continuar) Object.assign(params, continuar)
+    const dados = await chamarApiJsonp(params, 20000)
+    const nomes = new Map((dados?.query?.normalized || []).map((n) => [n.to, n.from]))
+    for (const p of Object.values(dados?.query?.pages || {})) {
+      const titulo = nomes.get(p.title) || p.title
+      const atuais = mapa.get(titulo) || []
+      mapa.set(titulo, [...atuais, ...(p.categories || []).map((c) => String(c.title).replace(/^(Categoria|Category):/i, ''))])
+    }
+    continuar = dados?.continue?.clcontinue ? { clcontinue: dados.continue.clcontinue, continue: dados.continue.continue } : null
+    if (!continuar) break
+  }
+  return mapa
+}

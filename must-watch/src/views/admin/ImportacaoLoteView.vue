@@ -18,15 +18,21 @@ import NomesPersonagens from '@/components/admin/NomesPersonagens.vue'
 import { useImportacaoLote } from '@/composables/useImportacaoLote'
 import { CATEGORIAS, LIMITE_VISTAS } from '@/utils/importacaoLote'
 import { proximaRenovacao } from '@/utils/franquiaDiaria'
-import { hora } from '@/utils/datas'
+import { dataHora, hora } from '@/utils/datas'
+import { desdeAtual } from '@/services/novidadesWiki'
 import { numero } from '@/utils/numeros'
 
 const {
-  estado, registro, rodando, esperando, gravacoes, limite, atual, retomadoDoBanco, buscandoErros, jaComecou, totalVistas,
+  estado, registro, rodando, esperando, gravacoes, limite, atual, retomadoDoBanco, buscandoErros, jaComecou, totalVistas, categoriaAtual,
   iniciar, pausar, trocarCategoria, recomecar, esquecerVistas, refazerErros, comecarAPartirDe,
 } = useImportacaoLote()
 
 const mil = (n) => `${numero(n / 1000, 1)} mil`
+// "Novidades da wiki": desde quando lê as mudanças (services/novidadesWiki.js); relido ao parar
+const desdeNovidades = computed(() => {
+  void rodando.value
+  return dataHora(desdeAtual())
+})
 // a hora em que a franquia renova, no relógio daqui (4h em Brasília; 5h fora do horário de verão dos EUA)
 const renova = computed(() => hora(proximaRenovacao()))
 
@@ -58,6 +64,10 @@ function usarTitulo() {
         >{{ c.nome }}</button>
       </div>
 
+      <p v-if="categoriaAtual.novidades" class="dica m-t-default">
+        Lê as páginas de filmes e séries criadas ou editadas na wiki desde <b>{{ desdeNovidades }}</b> e importa as que ainda não estão no app.
+        As já importadas que mudaram ficam na Auditoria → "Páginas que mudaram na wiki". Rode uma vez por semana: a wiki guarda as mudanças por uns 90 dias.
+      </p>
       <div class="acoes">
         <button v-if="!rodando" class="btn-principal" type="button" @click="iniciar()">
           {{ jaComecou ? 'Continuar' : 'Iniciar' }}
@@ -83,7 +93,7 @@ function usarTitulo() {
         <template v-else>Parou em <b>{{ estado.ultima }}</b>.</template>
         <template v-if="retomadoDoBanco"> (progresso recuperado do banco)</template>
       </p>
-      <div class="inicio d-flex gap-sx m-t-sx">
+      <div v-if="!categoriaAtual.novidades" class="inicio d-flex gap-sx m-t-sx">
         <input
           v-model="tituloInicio"
           class="campo"
