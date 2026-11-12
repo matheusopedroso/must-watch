@@ -242,21 +242,34 @@ onBeforeUnmount(() => { parar = true })
           <RouterLink :to="{ name: 'ator', params: { id: r.id } }">{{ r.nome }}</RouterLink>
           <small v-if="r.n"> · {{ r.n === 1 ? '1 áudio' : `${r.n} áudios` }}</small>
           <small v-if="r.mensagem"> · {{ r.mensagem }}</small>
-          <template v-if="podeTentarDeNovo(r)">
-            ·
-            <button class="link" type="button" :disabled="rodando || Boolean(tentandoDeNovo)" @click="tentarDeNovo(r)">
-              {{ tentandoDeNovo === r.id ? 'Tentando…' : 'Tentar de novo' }}
-            </button>
-          </template>
         </span>
-        <a v-if="r.url" class="wiki" :href="r.url" target="_blank" rel="noopener" title="Abrir na wiki">wiki</a>
-        <span v-else></span>
+        <!-- a 3ª coluna da linha (admin.css → .registro li): o tentar de novo ao lado do link da wiki -->
+        <span class="d-flex align-center gap-default">
+          <button
+            v-if="podeTentarDeNovo(r)"
+            class="tentar"
+            type="button"
+            :disabled="rodando || Boolean(tentandoDeNovo)"
+            :title="`Puxar as vozes de ${r.nome} de novo`"
+            @click="tentarDeNovo(r)"
+          >
+            {{ tentandoDeNovo === r.id ? 'Tentando…' : 'Tentar de novo' }}
+          </button>
+          <a v-if="r.url" class="wiki" :href="r.url" target="_blank" rel="noopener" title="Abrir na wiki">wiki</a>
+        </span>
       </li>
     </ul>
   </section>
 </template>
 
 <style scoped>
+/* o mesmo tom do link "wiki" da linha (admin.css → .wiki) */
+.tentar {
+  padding: 0; border: 0; background: none; cursor: pointer;
+  color: var(--gold); font: inherit; font-size: 0.6875rem; font-weight: 600; text-decoration: underline;
+}
+.tentar:hover:not(:disabled), .tentar:focus-visible { color: var(--cream); outline: none; }
+.tentar:disabled { color: var(--muted); cursor: default; text-decoration: none; }
 .completado .selo { border-color: rgba(var(--teal-rgb), 0.5); color: var(--teal); }
 .memoria.centro { margin: 0; text-align: center; }
 </style>
