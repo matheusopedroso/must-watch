@@ -341,7 +341,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
             <!-- a dublagem à vista: estúdio, direção e vozes (utils/linhaDublagem.js) -->
             <LinhaDublagem :linha="linhaDublagem" @ver-vozes="abrirElencoDublado" />
             <!-- admin: o quanto a dublagem está completa e o DubLanet (utils/completudeDublagem.js) -->
-            <CompletudeDublagem v-if="ehAdmin && midia?.completo" :midia="midia" />
+            <CompletudeDublagem v-if="ehAdmin && midia?.completo" :midia="midia" @importar-dublanet="(tid) => modais?.abrir('importar', null, { dublanet: tid })" />
 
           </div>
 

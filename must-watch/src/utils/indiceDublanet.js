@@ -1,0 +1,129 @@
+/*
+ * O índice dos tópicos da Dublapédia do DubLanet (título do tópico → número): o "tópico no
+ * DubLanet" do admin no título e no Importar dublagem, sem procurar o link à mão.
+ *   montado por scripts/indiceDublanet.mjs (GitHub Actions, .github/workflows/dublanet.yml), que
+ *   lê a versão simplificada das listas do fórum; gravado em indices/dublanet (+ partes);
+ *   lido pelo app em services/firebase/indiceDublanet.js (só admin, quando precisa).
+ * Só regra (app e script); testes em tests/indice-dublanet.test.mjs.
+ */
+import { paraComparar } from './texto.js'
+
+// as seções da Dublapédia → o tipo do título (animações e animes têm filmes e séries)
+export const FORUNS_DUBLANET = { 32: 'filme', 35: 'serie', 36: 'serie', 33: 'ambos', 34: 'ambos', 45: 'ambos' }
+export const VERSAO_INDICE_DUBLANET = 1
+const MAX_BYTES_PARTE = 850_000 // abaixo de 1 MB por documento do Firestore
+
+const ENTIDADES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', '#039': "'" }
+const decodificar = (t) => String(t || '')
+  .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+  .replace(/&([a-z]+|#039);/gi, (m, e) => ENTIDADES[e.toLowerCase()] ?? m)
+  .replace(/\s+/g, ' ').trim()
+
+/* uma página da lista do fórum (archive/index.php?forum-F-N.html) → [{ tid, titulo }] */
+export function topicosDaPagina(html) {
+  const vistos = new Set()
+  const saida = []
+  for (const m of String(html || '').matchAll(/thread-(\d{1,9})\.html"[^>]*>([^<]{1,300})</g)) {
+    const tid = Number(m[1])
+    if (vistos.has(tid)) continue
+    vistos.add(tid)
+    const titulo = decodificar(m[2])
+    if (titulo) saida.push({ tid, titulo })
+  }
+  return saida
+}
+
+/* quantas páginas a lista do fórum tem (os links "forum-F-N.html" da paginação) */
+export function paginasDoForum(html, forum) {
+  let ultima = 1
+  for (const m of String(html || '').matchAll(new RegExp(`forum-${Number(forum)}-(\\d+)\\.html`, 'g'))) ultima = Math.max(ultima, Number(m[1]))
+  return ultima
+}
+
+/* as entradas [[tid, titulo, forum]] em partes de até ~850 KB: [{ versao, dados: '[…]' }] */
+export function partesDoIndice(entradas, maxBytes = MAX_BYTES_PARTE) {
+  const partes = []
+  let atual = []
+  let tamanho = 2
+  for (const e of entradas) {
+    const t = JSON.stringify(e).length + 1
+    if (atual.length && tamanho + t > maxBytes) { partes.push(atual); atual = []; tamanho = 2 }
+    atual.push(e)
+    tamanho += t
+  }
+  if (atual.length) partes.push(atual)
+  return partes.map((p) => ({ versao: VERSAO_INDICE_DUBLANET, dados: JSON.stringify(p) }))
+}
+
+/* os documentos das partes → [[tid, titulo, forum]] (parte estragada é pulada) */
+export function entradasDoIndice(docs = []) {
+  return docs.flatMap((d) => {
+    try {
+      const lista = JSON.parse(d?.dados || '[]')
+      return Array.isArray(lista) ? lista.filter((e) => Array.isArray(e) && Number(e[0]) > 0 && e[1]) : []
+    } catch {
+      return []
+    }
+  })
+}
+
+/* junta a lista nova com a guardada (o mesmo tópico: fica o título novo) */
+export function juntarEntradas(guardadas = [], novas = []) {
+  const porTid = new Map(guardadas.map((e) => [Number(e[0]), e]))
+  for (const e of novas) porTid.set(Number(e[0]), e)
+  return [...porTid.values()].sort((a, b) => b[0] - a[0])
+}
+
+/*
+ * O título do tópico → { nomes, ano, versao }:
+ *   "Psicose (1998) - 1ª Dublagem"                      → ["psicose"], 1998, "1ª Dublagem"
+ *   "Não Alimente as Crianças (Please don't feed …)"     → ["nao alimente as criancas", "please dont feed …"]
+ *   "A Dupla Explosiva (Altrimenti ci Arrabbiamo / Watch Out, Were Mad)" → os 3 nomes
+ *   "Fuga Mortal (The Mongoose) - 2026"                 → ["fuga mortal", "the mongoose"], 2026
+ */
+export function lerTituloDoTopico(titulo) {
+  let texto = String(titulo || '').trim()
+  let versao = ''
+  let ano = null
+  const sufixo = texto.match(/\s+-\s+([^()]*)$/)
+  if (sufixo) {
+    const s = sufixo[1].trim()
+    if (/^(19|20)\d{2}$/.test(s)) ano = Number(s)
+    else versao = s
+    texto = texto.slice(0, sufixo.index).trim()
+  }
+  const nomes = []
+  for (const m of texto.matchAll(/\(([^()]*)\)/g)) {
+    const dentro = m[1].trim()
+    if (/^(19|20)\d{2}$/.test(dentro)) { ano = ano || Number(dentro); continue }
+    nomes.push(...dentro.split(/\s+\/\s+/))
+  }
+  const principal = texto.replace(/\([^()]*\)/g, ' ').trim()
+  return {
+    nomes: [...new Set([principal, ...nomes].map(paraComparar).filter(Boolean))],
+    ano,
+    versao,
+  }
+}
+
+/*
+ * Os tópicos de um título: o nome (em português ou o original) igual ao do tópico; o ano, quando
+ * os dois têm, precisa bater (±1); a seção precisa servir para o tipo. Os de versão ("1ª Dublagem")
+ * vêm juntos — quem escolhe é o admin. → [{ tid, titulo, versao }], no máximo `max`.
+ */
+export function topicosDoTitulo(entradas, { titulo, tituloOriginal, ano = null, tipo = 'filme' } = {}, max = 3) {
+  const alvos = new Set([titulo, tituloOriginal].map(paraComparar).filter(Boolean))
+  if (!alvos.size) return []
+  const anoAlvo = Number(String(ano || '').slice(0, 4)) || null
+  const achados = []
+  for (const [tid, tituloTopico, forum] of entradas || []) {
+    const tipoForum = FORUNS_DUBLANET[forum]
+    if (tipoForum && tipoForum !== 'ambos' && tipoForum !== tipo) continue
+    const lido = lerTituloDoTopico(tituloTopico)
+    if (!lido.nomes.some((n) => alvos.has(n))) continue
+    if (anoAlvo && lido.ano && Math.abs(lido.ano - anoAlvo) > 1) continue
+    // o ano batendo vem primeiro; depois o tópico mais novo
+    achados.push({ tid: Number(tid), titulo: tituloTopico, versao: lido.versao, nota: (anoAlvo && lido.ano ? 2 : 0) + (lido.versao ? 0 : 1) })
+  }
+  return achados.sort((a, b) => b.nota - a.nota || b.tid - a.tid).slice(0, max).map(({ tid, titulo: t, versao }) => ({ tid, titulo: t, versao }))
+}

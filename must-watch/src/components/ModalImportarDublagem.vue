@@ -5,7 +5,8 @@ import FotoPessoa from '@/components/FotoPessoa.vue'
 import ModalBase from '@/components/ModalBase.vue'
 import SeletorEstudio from '@/components/SeletorEstudio.vue'
 import { WIKI_NOME } from '@/utils/fontes'
-import { fonteDublanet, idDoTopicoDublanet, soLinkDublanet } from '@/utils/fichaDublanet'
+import { fonteDublanet, idDoTopicoDublanet, soLinkDublanet, urlDoTopicoDublanet } from '@/utils/fichaDublanet'
+import { useTopicosDublanet } from '@/composables/useTopicosDublanet'
 import { buscarPaginasWiki, fonteDaPagina, obterWikitexto } from '@/services/dublagemWiki/api'
 import { elencoParaEscolher, entradasDaImportacao, escolherAtor, estudiosUsados, listaDaPendencia, montarLinhas, vozesDaPrevia } from '@/services/importarDublagem'
 import { pessoaDaVoz } from '@/utils/vozesAdicionais'
@@ -25,6 +26,7 @@ const props = defineProps({
   aberto: { type: Boolean, default: false },
   midia: { type: Object, default: null },
   pagina: { type: String, default: '' }, // abre direto nesta página (reimportar), sem a busca
+  dublanet: { type: Number, default: null }, // abre direto neste tópico do DubLanet (lê a ficha)
 })
 const emit = defineEmits(['fechar', 'concluido'])
 
@@ -152,7 +154,11 @@ watch(() => props.aberto, (v) => {
   fonte.value = null
   termo.value = props.midia?.titulo || ''
   if (props.pagina) escolherPagina({ titulo: props.pagina })
-  else buscarPaginas(true)
+  else if (props.dublanet) usarTopicoDublanet(props.dublanet)
+  else {
+    buscarPaginas(true)
+    procurarTopicos() // a sugestão do DubLanet ao lado da busca da wiki (utils/indiceDublanet.js)
+  }
 }, { immediate: true })
 
 async function buscarPaginas(inicial = false) {
@@ -223,6 +229,14 @@ async function usarTextoColado() {
     processando.value = false
   }
 }
+
+/* o tópico do DubLanet (do índice ou do topo do título): o mesmo caminho do link colado */
+function usarTopicoDublanet(tid) {
+  modoColar.value = true
+  textoColado.value = urlDoTopicoDublanet(tid)
+  return usarTextoColado()
+}
+const { topicos: topicosDublanet, procurar: procurarTopicos } = useTopicosDublanet(computed(() => props.midia))
 
 const ehSerie = computed(() => props.midia?.tipo === 'serie')
 
@@ -372,6 +386,14 @@ const avisoPendentes = (n) => `${n} ${n === 1 ? 'fica pendente' : 'ficam pendent
           />
           <button class="btn-principal" type="button" :disabled="buscando" @click="buscarPaginas()">
             {{ buscando ? 'Buscando…' : 'Buscar' }}
+          </button>
+        </div>
+
+        <!-- os tópicos do DubLanet deste título (o índice do GitHub Actions) -->
+        <div v-if="topicosDublanet.length" class="paginas">
+          <button v-for="t in topicosDublanet" :key="t.tid" class="pagina" type="button" :disabled="processando" @click="usarTopicoDublanet(t.tid)">
+            <span>DubLanet: {{ t.titulo }}</span>
+            <IconeApp nome="seta-direita" />
           </button>
         </div>
 

@@ -6,6 +6,7 @@
  *  - sugerir dublador/estúdio (quem tem convite).
  * A página abre pelo método exposto: modais.value.abrir('vendo' | 'editar' | 'sugerir' | 'importar' | 'estudios', ator?)
  *   reimportar uma página já conhecida: modais.value.abrir('importar', null, { pagina: 'Título da página' })
+ *   importar um tópico do DubLanet: modais.value.abrir('importar', null, { dublanet: 43616 })
  *   com o filtro de estúdio do Elenco: modais.value.abrir('vendo', ator, { estudio: 'Megassom' }) (só os dele)
  *   com um outro papel buscado no Elenco: modais.value.abrir('vendo', ator, { papel: 'Gonbe' }) (vem em cima)
  */
@@ -40,6 +41,7 @@ const atorDublagem = ref(null)  // editando (admin)
 const atorSugerindo = ref(null) // sugestão (usuário)
 const importando = ref(false)
 const paginaImportar = ref('') // Importar dublagem direto nesta página (Auditoria → Páginas que mudaram)
+const topicoImportar = ref(null) // … ou direto neste tópico do DubLanet (o topo do título, admin)
 const estudiosEmLote = ref(false)
 // cada modal entra na página na primeira vez que abre (e o código dele só baixa aí)
 const montarVendo = useJaAbriu(atorVendo)
@@ -53,11 +55,11 @@ const dubladoresDe = (p) => dublagens.dubladoresDe(props.midia?.chave, p?.id)
 const versoesDaFicha = computed(() => versoesParaExibir(dublagens.fichaDe(props.midia?.chave)?.versoes || [])
   .map((v) => ({ id: v.id, rotulo: v.rotulo, estudio: v.estudio, ano: v.ano })))
 
-function abrir(tipo, ator = null, { pagina = '', estudio = '', papel = '' } = {}) {
+function abrir(tipo, ator = null, { pagina = '', estudio = '', papel = '', dublanet = null } = {}) {
   if (tipo === 'vendo') { estudioVendo.value = estudio || ''; papelVendo.value = papel || ''; atorVendo.value = ator }
   else if (tipo === 'editar') atorDublagem.value = ator
   else if (tipo === 'sugerir') atorSugerindo.value = ator
-  else if (tipo === 'importar') { paginaImportar.value = pagina; importando.value = true }
+  else if (tipo === 'importar') { paginaImportar.value = pagina; topicoImportar.value = dublanet; importando.value = true }
   else if (tipo === 'estudios') estudiosEmLote.value = true
 }
 defineExpose({ abrir })
@@ -133,6 +135,7 @@ function aoAplicarEstudios({ total, estudio, aviso }) {
     :aberto="importando"
     :midia="midia"
     :pagina="paginaImportar"
+    :dublanet="topicoImportar"
     @concluido="aoImportar"
     @fechar="importando = false"
   />

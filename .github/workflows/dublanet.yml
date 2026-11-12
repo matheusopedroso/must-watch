@@ -1,0 +1,63 @@
+# O índice dos tópicos da Dublapédia do DubLanet (scripts/indiceDublanet.mjs → indices/dublanet):
+# o "tópico no DubLanet" do admin no título e no Importar dublagem (utils/indiceDublanet.js).
+#
+# Toda segunda de madrugada: as primeiras páginas de cada seção (tópicos novos e atualizados),
+# juntadas ao índice guardado. "Run workflow" com "completo": todas as ~660 páginas (~10 min) —
+# rodar uma vez para montar o índice, e de vez em quando para limpar o que saiu do fórum.
+# Segredo: FIREBASE_SERVICE_ACCOUNT (o mesmo do deploy).
+name: Índice do DubLanet
+
+on:
+  schedule:
+    - cron: '41 5 * * 1' # segunda, 02:41 em Brasília
+  workflow_dispatch:
+    inputs:
+      completo:
+        description: 'Ler todas as páginas (montar o índice do zero)'
+        type: boolean
+        default: true
+      simular:
+        description: 'Só simular (não grava nada)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dublanet
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: must-watch
+
+jobs:
+  indice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: must-watch/functions/package-lock.json
+
+      - name: Instalar dependências
+        run: cd functions && npm ci --omit=dev
+
+      - uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: Montar o índice
+        env:
+          COMPLETO: ${{ github.event_name == 'workflow_dispatch' && inputs.completo }}
+          SIMULAR: ${{ inputs.simular }}
+        run: |
+          args=""
+          if [ "$COMPLETO" = "true" ]; then args="$args --completo"; fi
+          if [ "$SIMULAR" = "true" ]; then args="$args --simular"; fi
+          node --import ./tests/registrar.mjs scripts/indiceDublanet.mjs $args

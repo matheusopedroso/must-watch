@@ -9,12 +9,15 @@ import { computed, watch } from 'vue'
 import { useDublagensStore } from '@/stores/dublagens'
 import { useUiStore } from '@/stores/ui'
 import { completudeDaDublagem, completudeParaGravar } from '@/utils/completudeDublagem'
-import { urlBuscaDublanet, DUBLANET_NOME } from '@/utils/fichaDublanet'
+import { urlBuscaDublanet, urlDoTopicoDublanet, DUBLANET_NOME } from '@/utils/fichaDublanet'
+import { useTopicosDublanet } from '@/composables/useTopicosDublanet'
 import { dataNumerica } from '@/utils/datas'
 
 const props = defineProps({
-  midia: { type: Object, required: true }, // { chave, titulo, tituloOriginal, elenco }
+  midia: { type: Object, required: true }, // { chave, titulo, tituloOriginal, data, tipo, elenco }
 })
+// "Importar": abre o Importar dublagem já no tópico (DetalhesView → modais.abrir('importar', …, { dublanet }))
+const emit = defineEmits(['importar-dublanet'])
 
 const dublagens = useDublagensStore()
 const ui = useUiStore()
@@ -35,6 +38,10 @@ const buscas = computed(() => {
   const original = String(props.midia?.tituloOriginal || '').trim()
   return [pt && { rotulo: 'Buscar no DubLanet', url: urlBuscaDublanet(pt) }, original && original !== pt && { rotulo: 'pelo original', url: urlBuscaDublanet(original) }].filter(Boolean)
 })
+// o tópico certo pelo índice (GitHub Actions, utils/indiceDublanet.js): só quando falta gente
+const { topicos, procurar } = useTopicosDublanet(computed(() => props.midia))
+watch(() => medida.value?.faltam.length, (n) => { if (n) procurar() }, { immediate: true })
+
 const quemFalta = computed(() => (medida.value?.faltam || []).map((a) => `${a.nome}${a.personagem ? ` (${a.personagem})` : ''}`).join(', '))
 
 // guarda a medida na obra quando muda (a lista "Dublagens incompletas" da Auditoria)
@@ -55,7 +62,14 @@ async function alternarConferido() {
       Dublagem {{ medida.com }} de {{ medida.total }} do elenco principal<template v-if="medida.incompleta"> · Incompleta</template>
     </span>
     <template v-if="medida.faltam.length">
-      <a v-for="b in buscas" :key="b.url" class="acao" :href="b.url" target="_blank" rel="noopener">{{ b.rotulo }}</a>
+      <!-- o tópico achado no índice: o link direto e "Importar"; sem ele, a busca do fórum -->
+      <template v-if="topicos.length">
+        <span v-for="t in topicos" :key="t.tid" class="d-inline-flex align-center gap-sx">
+          <a class="acao" :href="urlDoTopicoDublanet(t.tid)" target="_blank" rel="noopener" :title="t.titulo">DubLanet: {{ t.titulo }}</a>
+          <button class="acao destaque" type="button" @click="emit('importar-dublanet', t.tid)">Importar</button>
+        </span>
+      </template>
+      <a v-for="b in topicos.length ? [] : buscas" :key="b.url" class="acao" :href="b.url" target="_blank" rel="noopener">{{ b.rotulo }}</a>
       <span v-if="veioDoDublanet" class="nota">já veio do DubLanet</span>
       <button v-else class="acao" type="button" :title="conferido ? 'Desmarcar' : 'Marca que você já conferiu este título no DubLanet'" @click="alternarConferido">
         {{ conferido ? `Conferido no DubLanet em ${dataNumerica(conferido)} ✓` : 'Conferi no DubLanet' }}
@@ -71,5 +85,6 @@ async function alternarConferido() {
 .acao { padding: 0; border: 0; background: none; color: var(--cream); font: inherit; text-decoration: underline; text-decoration-color: rgba(var(--cream-rgb), 0.32); text-underline-offset: 3px; cursor: pointer; }
 .acao:hover, .acao:focus-visible { color: var(--gold); outline: none; }
 .nota { color: var(--muted); }
+.acao.destaque { color: var(--gold); }
 @media (max-width: 560px) { .completude { justify-content: center; } }
 </style>
