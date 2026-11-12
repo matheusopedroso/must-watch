@@ -12,6 +12,8 @@ const { editorAtivoRequired } = require('./editores')
 let db // o Firestore, que chega pelo registrar
 
 const DUBLAGEM_WIKI_API = 'https://dublagem.fandom.com/api.php'
+// o tanto de um áudio que vem para o app: o começo basta (o corte é de 20 s; 4 MB ≈ 23 s de wav estéreo em CD, minutos de mp3)
+const LIMITE_AUDIO = 4 * 1024 * 1024
 
 async function consultarDublagemWiki(params) {
   const url = new URL(DUBLAGEM_WIKI_API)
@@ -91,8 +93,10 @@ function registrar(exports, { db: banco, REGION_OPTIONS }) {
      * O áudio de uma amostra de voz (quadro "Amostras de Voz" da página do dublador): o servidor de
      * arquivos da Fandom não libera o navegador de outro site (CORS) e recusa quem não vem da própria
      * wiki, então só o admin baixa por aqui, com a wiki como origem. Só arquivos de áudio da Dublagem
-     * Wiki, até 3 MB. → { base64, tipo }; quem converte para mp3 e guarda é o app
-     * (components/pessoa/ModalAmostrasVoz.vue → "Puxar da Dublagem Wiki").
+     * Wiki. Arquivo grande (wav longo, mp3 de vários minutos) não é recusado: vem só o começo, até
+     * LIMITE_AUDIO — o app corta os primeiros segundos mesmo (utils/amostrasVoz.js → MAX_DURACAO_WIKI),
+     * e mp3/ogg/wav cortados no meio ainda tocam até onde chegaram.
+     * → { base64, tipo, parcial }; quem converte para mp3 e guarda é o app (services/amostrasDaWiki.js).
      */
     if (acao === 'audio') {
       adminRequired(request)
@@ -102,11 +106,15 @@ function registrar(exports, { db: banco, REGION_OPTIONS }) {
       const info = Object.values(dados?.query?.pages || {})[0]?.imageinfo?.[0]
       const url = info?.url ? new URL(info.url) : null
       if (!url || url.hostname !== 'static.wikia.nocookie.net' || !url.pathname.startsWith('/dublagem/')) throw new HttpsError('not-found', 'O arquivo não está na wiki.')
-      if (Number(info.size) > 3 * 1024 * 1024) throw new HttpsError('invalid-argument', 'Áudio grande demais (até 3 MB).')
+      const grande = Number(info.size) > LIMITE_AUDIO
       let resposta
       try {
         resposta = await fetch(url, {
-          headers: { 'user-agent': USER_AGENT, referer: 'https://dublagem.fandom.com/', accept: 'audio/*,application/ogg,*/*' },
+          headers: {
+            'user-agent': USER_AGENT, referer: 'https://dublagem.fandom.com/', accept: 'audio/*,application/ogg,*/*',
+            // só o começo do arquivo grande (a Fandom aceita o pedido por partes: responde 206)
+            ...(grande ? { range: `bytes=0-${LIMITE_AUDIO - 1}` } : {}),
+          },
           signal: AbortSignal.timeout(20_000),
         })
       } catch (erro) {
@@ -118,9 +126,8 @@ function registrar(exports, { db: banco, REGION_OPTIONS }) {
         console.error('[dublagemWiki] áudio recusado', resposta.status, tipo, resposta.headers.get('cf-ray'))
         throw new HttpsError('unavailable', `A wiki respondeu ${resposta.status} ao baixar o áudio.`)
       }
-      const bytes = Buffer.from(await resposta.arrayBuffer())
-      if (bytes.length > 3 * 1024 * 1024) throw new HttpsError('invalid-argument', 'Áudio grande demais (até 3 MB).')
-      return { base64: bytes.toString('base64'), tipo }
+      const bytes = await lerAte(resposta, LIMITE_AUDIO)
+      return { base64: bytes.toString('base64'), tipo, parcial: grande || bytes.length >= LIMITE_AUDIO }
     }
 
     if (acao === 'categoria') {
@@ -142,6 +149,22 @@ function registrar(exports, { db: banco, REGION_OPTIONS }) {
 
     throw new HttpsError('invalid-argument', 'Ação desconhecida.')
   })
+}
+
+/* o corpo da resposta até `limite` bytes (se o servidor ignorar o pedido por partes, para de ler ali) */
+async function lerAte(resposta, limite) {
+  if (!resposta.body?.getReader) return Buffer.from(await resposta.arrayBuffer()).subarray(0, limite)
+  const leitor = resposta.body.getReader()
+  const pedacos = []
+  let total = 0
+  while (total < limite) {
+    const { done, value } = await leitor.read()
+    if (done) break
+    pedacos.push(Buffer.from(value))
+    total += value.length
+  }
+  leitor.cancel().catch(() => {})
+  return Buffer.concat(pedacos).subarray(0, limite)
 }
 
 module.exports = { registrar }
