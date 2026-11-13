@@ -73,7 +73,7 @@ test('complemento: divergências wiki × DubLanet (quem já tem voz e outro nome
     { situacao: 'novo', ator: { nome: 'X' }, existentes: [], novos: [{ nome: 'Y' }] },
   ] }
   const d = divergenciasDoTopico(resultado)
-  assert.deepEqual(d, [{ ator: 'Matt Bomer', cadastrado: [{ id: null, nome: 'Marcelo Garcia' }], dublanet: [{ id: null, nome: 'Fulano' }] }])
+  assert.deepEqual(d, [{ ator: 'Matt Bomer', personagem: '', cadastrado: [{ id: null, nome: 'Marcelo Garcia' }], dublanet: [{ id: null, nome: 'Fulano' }] }])
   assert.equal(textoDasDivergencias(d), 'Matt Bomer: Marcelo Garcia × DubLanet Fulano')
 })
 
