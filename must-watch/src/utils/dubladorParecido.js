@@ -8,12 +8,36 @@
  *   - nome igual sempre vale; com uma letra de diferença, só nome com 8+ letras (nome e sobrenome)
  *   - "Márcio"/"Márcia", "Fernando"/"Fernanda": a/o no fim de uma palavra é outra pessoa
  *   - desativado (homônimo marcado por você) nunca é escolhido
+ * Apelido entre aspas: 'Patrícia "Patt" Souza' é a mesma pessoa que "Patt Souza" e que "Patrícia
+ * Souza" (variantesDoNome) — a wiki e o DubLanet escrevem de jeitos diferentes.
  * Só regra; testes em tests/dublador-parecido.test.mjs.
  */
 import { semAcentoMinusculo } from '@/utils/texto'
 export const normalizarParaComparar = (nome) => semAcentoMinusculo(nome).replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 
 const MINIMO_PARA_LETRA = 8
+
+/*
+ * Os jeitos de escrever um nome com apelido entre aspas (normalizados), além do nome inteiro:
+ *   'Patrícia "Patt" Souza' → ['patricia patt souza', 'patricia souza', 'patt souza']
+ * Sem apelido: só o nome. As aspas podem ser " “ ” ' ‘ ’.
+ */
+const APELIDO = /^(.*?)\s*["“”'‘’]([^"“”'‘’]{2,30})["“”'‘’]\s*(.*)$/
+export function variantesDoNome(nome) {
+  const inteiro = normalizarParaComparar(nome)
+  const m = String(nome || '').match(APELIDO)
+  if (!m) return inteiro ? [inteiro] : []
+  const [, antes, apelido, depois] = m
+  return [...new Set([inteiro, normalizarParaComparar(`${antes} ${depois}`), normalizarParaComparar(`${apelido} ${depois}`)]
+    .filter((v) => v && v.includes(' ')))] // só nome e sobrenome: "Patt" sozinho não identifica ninguém
+}
+const temApelido = (nome) => APELIDO.test(String(nome || ''))
+/* dois nomes com uma variante em comum (um deles com apelido entre aspas) */
+export const mesmoPeloApelido = (a, b) => {
+  if (!temApelido(a) && !temApelido(b)) return false
+  const va = new Set(variantesDoNome(a))
+  return variantesDoNome(b).some((v) => va.has(v))
+}
 
 /*
  * a e b diferem em no máximo uma letra (troca, sobra ou falta)? → { igual, diferenca: [x, y, posicao] | null } ou null
@@ -65,19 +89,28 @@ export function dubladorDoApp(nome, lista = [], desativado = () => false) {
   const alvo = normalizarParaComparar(nome)
   if (!alvo) return null
   const nomes = nomesDaLista(lista)
+  const alvoTemApelido = temApelido(nome)
+  const variantesAlvo = new Set(variantesDoNome(nome))
   let igual = null
   let parecido = null
+  let peloApelido = null
   for (let i = 0; i < lista.length; i++) {
     const d = lista[i]
     const outro = nomes[i]
-    if (!outro || Math.abs(outro.length - alvo.length) > 1 || desativado(d.id)) continue
+    if (!outro || desativado(d.id)) continue
+    // apelido entre aspas de um dos lados ('Patrícia "Patt" Souza' × "Patt Souza")
+    if ((alvoTemApelido || temApelido(d.nome)) && outro !== alvo && variantesDoNome(d.nome).some((v) => variantesAlvo.has(v))) {
+      if (!peloApelido || (d.obras || 0) > (peloApelido.obras || 0)) peloApelido = d
+      continue
+    }
+    if (Math.abs(outro.length - alvo.length) > 1) continue
     if (outro === alvo) {
       if (!igual || (d.obras || 0) > (igual.obras || 0)) igual = d
     } else if (parecidosNormalizados(alvo, outro) && (!parecido || (d.obras || 0) > (parecido.obras || 0))) {
       parecido = d
     }
   }
-  return igual || parecido
+  return igual || peloApelido || parecido
 }
 
 /*
@@ -93,6 +126,23 @@ export function duplicadosParecidos(lista = [], desativado = () => false) {
     porTamanho.get(x.n.length).push(x)
   }
   const alvos = new Map()
+  const escolher = (x, y) => {
+    if (y.d.id === x.d.id || (y.d.obras || 0) <= (x.d.obras || 0)) return
+    const atual = alvos.get(x.d.id)
+    if (!atual || (y.d.obras || 0) > (atual.obras || 0)) alvos.set(x.d.id, y.d)
+  }
+  // apelido entre aspas: quem tem uma variante em comum ('Patrícia "Patt" Souza' × "Patt Souza")
+  const porVariante = new Map()
+  for (const x of itens) {
+    for (const v of temApelido(x.d.nome) ? variantesDoNome(x.d.nome) : [x.n]) {
+      if (!porVariante.has(v)) porVariante.set(v, [])
+      porVariante.get(v).push(x)
+    }
+  }
+  for (const grupo of porVariante.values()) {
+    if (grupo.length < 2 || !grupo.some((x) => temApelido(x.d.nome))) continue
+    for (const x of grupo) for (const y of grupo) escolher(x, y)
+  }
   for (const x of itens) {
     for (const t of [x.n.length - 1, x.n.length, x.n.length + 1]) {
       for (const y of porTamanho.get(t) || []) {

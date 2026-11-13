@@ -64,3 +64,28 @@ test('duplicadosDeNomeIgual: só os pares de nome igual são seguros para juntar
   const seguros = duplicadosDeNomeIgual(LISTA, alvos)
   assert.deepEqual(seguros.map((p) => [p.dublador.id, p.alvo.id]), [['mw-mauro-ramos', '123']]) // "Mauro Rams" fica de fora
 })
+
+test('apelido entre aspas: \'Patrícia "Patt" Souza\' é a mesma pessoa que "Patt Souza"', async () => {
+  const { variantesDoNome, mesmoPeloApelido, dubladorDoApp, duplicadosParecidos } = await import('@/utils/dubladorParecido')
+  assert.deepEqual(variantesDoNome('Patrícia "Patt" Souza'), ['patricia patt souza', 'patricia souza', 'patt souza'])
+  assert.deepEqual(variantesDoNome('Patt Souza'), ['patt souza'])
+  assert.deepEqual(variantesDoNome('Ana “Aninha” Lima'), ['ana aninha lima', 'ana lima', 'aninha lima'])
+  assert.equal(mesmoPeloApelido('Patrícia "Patt" Souza', 'Patt Souza'), true)
+  assert.equal(mesmoPeloApelido('Patrícia "Patt" Souza', 'Patrícia Souza'), true)
+  assert.equal(mesmoPeloApelido('Patrícia "Patt" Souza', 'Patrícia Lima'), false)
+  assert.equal(mesmoPeloApelido('Patt Souza', 'Patt Souza'), false, 'sem apelido: as outras regras decidem')
+  // a importação: o nome com apelido vai para quem já está no app
+  const lista = [{ id: 'mw-patt-souza', nome: 'Patt Souza', obras: 30 }, { id: 9, nome: 'Patrícia Lima', obras: 50 }]
+  assert.equal(dubladorDoApp('Patrícia "Patt" Souza', lista)?.id, 'mw-patt-souza')
+  assert.equal(dubladorDoApp('Patt Souza', [{ id: 1, nome: 'Patrícia "Patt" Souza', obras: 3 }])?.id, 1)
+  // "Parecidos": o duplicado com apelido aponta para o de mais títulos
+  const alvos = duplicadosParecidos([{ id: 'a', nome: 'Patt Souza', obras: 30 }, { id: 'b', nome: 'Patrícia "Patt" Souza', obras: 1 }])
+  assert.equal(alvos.get('b')?.id, 'a')
+  assert.equal(alvos.has('a'), false)
+})
+
+test('importação: mesmoDublador reconhece o apelido entre aspas', async () => {
+  const { mesmoDublador } = await import('@/utils/listaImportacao')
+  assert.equal(mesmoDublador({ nome: 'Patt Souza' }, { nome: 'Patrícia "Patt" Souza' }), true)
+  assert.equal(mesmoDublador({ nome: 'Patt Souza' }, { nome: 'Karen Ramalho' }), false)
+})

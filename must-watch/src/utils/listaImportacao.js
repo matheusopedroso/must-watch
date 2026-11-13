@@ -4,6 +4,7 @@
  * services/importarDublagem.js lê a página e monta as linhas; testes em tests/importacao-soma-versao.test.mjs.
  *   linha: { ator, existentes: [...], dubladores: [...lidos], novos: [...lidos que não estavam], origem }
  */
+import { mesmoPeloApelido } from '@/utils/dubladorParecido'
 import { normalizarNome } from '@/services/dublagemWiki/marcacao'
 import { juntarFichas, normalizarFicha } from '@/utils/fichaDublagem'
 import { trocarIdsDasVersoes, versoesDoDublador } from '@/utils/versoesDublagem'
@@ -26,8 +27,9 @@ const atorDaLinha = (l) => {
   return personagemBr ? { ...l.ator, personagemBr } : l.ator
 }
 
+// o mesmo id, o mesmo nome, ou o mesmo com apelido entre aspas ('Patrícia "Patt" Souza' × "Patt Souza")
 export const mesmoDublador = (a, b) =>
-  (a.id && b.id && Number(a.id) === Number(b.id)) || normalizarNome(a.nome) === normalizarNome(b.nome)
+  (a.id && b.id && Number(a.id) === Number(b.id)) || normalizarNome(a.nome) === normalizarNome(b.nome) || mesmoPeloApelido(a.nome, b.nome)
 
 export const unirTemporadas = (a, b) => [...new Set([...(a || []), ...(b || [])])].sort((x, y) => x - y)
 
