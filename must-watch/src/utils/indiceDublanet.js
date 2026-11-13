@@ -89,7 +89,9 @@ export function lerTituloDoTopico(titulo) {
   if (sufixo) {
     const s = sufixo[1].trim()
     if (/^(19|20)\d{2}$/.test(s)) ano = Number(s)
-    else versao = s
+    // só é versão o que fala de dublagem ("1ª Dublagem", "Redublagem", "Versão Netflix");
+    // "Série Limitada", "Minissérie", "Especial" descrevem a obra
+    else if (/dublage|vers[aã]o/i.test(s)) versao = s
     texto = texto.slice(0, sufixo.index).trim()
   }
   const nomes = []
@@ -130,11 +132,14 @@ export function topicosDoTitulo(entradas, { titulo, tituloOriginal, ano = null, 
 
 /*
  * A importação automática do título (composables/useImportacaoAutomatica.js), quando a wiki não
- * tem a dublagem: só um tópico sem dúvida — um único casando e sem versão no nome ("1ª Dublagem":
- * há mais de uma dublagem, quem escolhe é o admin). → o tópico, ou null
+ * tem a dublagem: os tópicos que valem ler. Algum com versão no nome ("1ª Dublagem": há mais de
+ * uma dublagem) → nenhum, quem escolhe é o admin. Até MAX_TOPICOS_AUTOMATICO de mesmo nome
+ * ("Manhunt" e "Último Ato (Manhunt)") são lidos e o elenco decide (services/importarDublagem.js).
  */
-export function topicoParaAutomatico(topicos = []) {
-  return topicos.length === 1 && !topicos[0].versao ? topicos[0] : null
+export const MAX_TOPICOS_AUTOMATICO = 3
+export function topicosParaAutomatico(topicos = []) {
+  if (!topicos.length || topicos.some((t) => t.versao)) return []
+  return topicos.slice(0, MAX_TOPICOS_AUTOMATICO)
 }
 
 /*

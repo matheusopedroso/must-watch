@@ -23,9 +23,9 @@ const tentadosNaSessao = new Set()
  */
 function avisoSemImportar(achado, doDublanet) {
   if (!doDublanet) return achado ? 'Dublagem da wiki já estava cadastrada' : 'Nenhuma dublagem certa na wiki para este título'
-  if (doDublanet.motivo === 'varios-topicos') {
-    return 'O DubLanet tem mais de uma dublagem ou tópico para este título: escolha no Importar dublagem'
-  }
+  if (doDublanet.motivo === 'varias-versoes') return 'O DubLanet tem mais de uma dublagem para este título: escolha no Importar dublagem'
+  if (doDublanet.motivo === 'varios-topicos') return 'Mais de um tópico do DubLanet bate com este título: escolha no Importar dublagem'
+  if (doDublanet.motivo === 'nenhum-bateu') return 'Os tópicos do DubLanet com este nome não bateram com o elenco: confira no Importar dublagem'
   if (doDublanet.motivo === 'erro') return `Nada certo na wiki, e não deu para ler o DubLanet agora (${doDublanet.mensagem})`
   if (doDublanet.topico) return 'O tópico do DubLanet não bateu com o elenco do TMDB: confira no Importar dublagem'
   return 'Nenhuma dublagem na wiki nem no DubLanet para este título'

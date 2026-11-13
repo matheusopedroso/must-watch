@@ -367,10 +367,19 @@ export async function encontrarTopicoAutomatico(midia, existentesDe, personagemD
   const topicos = indice.topicosDoTitulo(await carregarIndiceDublanet(), {
     titulo: midia?.titulo, tituloOriginal: midia?.tituloOriginal, ano: midia?.data || midia?.ano, tipo: midia?.tipo,
   }, 5)
-  const topico = indice.topicoParaAutomatico(topicos)
-  if (!topico) return { motivo: topicos.length ? 'varios-topicos' : 'sem-topico', topicos }
-  const lido = await buscarFichaDublanet(topico.tid)
-  const resultado = await montarLinhas(lido.ficha, midia, existentesDe, { origem: 'dublanet', personagemDe })
-  const seguras = indice.linhasSegurasDoTopico(resultado, topico.anoBate, linhasSeguras)
-  return { fonte: fonteDublanet(topico.tid, lido.titulo || topico.titulo), topico, resultado, seguras }
+  const paraLer = indice.topicosParaAutomatico(topicos)
+  if (!paraLer.length) return { motivo: topicos.length ? 'varias-versoes' : 'sem-topico', topicos }
+  // cada tópico de mesmo nome é lido; o elenco decide. Mais de um com elenco que bate: dúvida.
+  const bons = []
+  let ultimo = null
+  for (const topico of paraLer) {
+    const lido = await buscarFichaDublanet(topico.tid)
+    const resultado = await montarLinhas(lido.ficha, midia, existentesDe, { origem: 'dublanet', personagemDe })
+    const seguras = indice.linhasSegurasDoTopico(resultado, topico.anoBate, linhasSeguras)
+    ultimo = { fonte: fonteDublanet(topico.tid, lido.titulo || topico.titulo), topico, resultado, seguras }
+    if (seguras.length) bons.push(ultimo)
+  }
+  if (bons.length === 1) return bons[0]
+  if (bons.length > 1) return { motivo: 'varios-topicos', topicos: bons.map((b) => b.topico) }
+  return paraLer.length === 1 ? ultimo : { motivo: 'nenhum-bateu', topicos: paraLer }
 }

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { topicosDaPagina, paginasDoForum, partesDoIndice, entradasDoIndice, juntarEntradas, lerTituloDoTopico, topicosDoTitulo, topicoParaAutomatico, linhasSegurasDoTopico } from '@/utils/indiceDublanet'
+import { topicosDaPagina, paginasDoForum, partesDoIndice, entradasDoIndice, juntarEntradas, lerTituloDoTopico, topicosDoTitulo, topicosParaAutomatico, linhasSegurasDoTopico } from '@/utils/indiceDublanet'
 import { linhasSeguras } from '@/utils/correspondenciaWiki'
 
 const LISTA = `<ol><li><a href="index.php?thread-599.html">Superman III</a></li>
@@ -47,10 +47,14 @@ test('DubLanet: os tópicos de um título (nome, ano e seção)', () => {
 })
 
 test('automática: só um tópico sem versão; sem o ano no tópico, 2+ atores casados pelo nome', () => {
-  assert.equal(topicoParaAutomatico([{ tid: 1, versao: '' }]).tid, 1)
-  assert.equal(topicoParaAutomatico([{ tid: 1, versao: '1ª Dublagem' }]), null, 'há mais de uma dublagem: o admin escolhe')
-  assert.equal(topicoParaAutomatico([{ tid: 1, versao: '' }, { tid: 2, versao: '' }]), null)
-  assert.equal(topicoParaAutomatico([]), null)
+  assert.deepEqual(topicosParaAutomatico([{ tid: 1, versao: '' }]).map((t) => t.tid), [1])
+  assert.deepEqual(topicosParaAutomatico([{ tid: 1, versao: '' }, { tid: 2, versao: '1ª Dublagem' }]), [], 'há mais de uma dublagem: o admin escolhe')
+  assert.deepEqual(topicosParaAutomatico([{ tid: 1, versao: '' }, { tid: 2, versao: '' }]).map((t) => t.tid), [1, 2], 'mesmo nome: o elenco decide')
+  assert.deepEqual(topicosParaAutomatico([]), [])
+  // "Série Limitada" descreve a obra, não é versão da dublagem (Manhunt)
+  assert.equal(lerTituloDoTopico('Último Ato (Manhunt) - Série Limitada').versao, '')
+  assert.deepEqual(lerTituloDoTopico('Último Ato (Manhunt) - Série Limitada').nomes, ['ultimo ato', 'manhunt'])
+  assert.equal(lerTituloDoTopico('Os Simpsons - Redublagem').versao, 'Redublagem')
 
   const linha = (como, situacao = 'novo') => ({ como, situacao, jeito: 'igual' })
   const umPorNome = { linhas: [linha('nome'), linha('personagem')] }
