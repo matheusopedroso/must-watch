@@ -20,7 +20,7 @@ import { useDubladoresStore } from '@/stores/dubladores'
 import { useUiStore } from '@/stores/ui'
 import { useAcoesDublador } from '@/composables/useAcoesDublador'
 import { idDoTopicoDublanet } from '@/utils/fichaDublanet'
-import { decisaoDaDivergencia } from '@/utils/indiceDublanet'
+import { decisaoDaDivergencia, itensDoTextoDaDivergencia } from '@/utils/indiceDublanet'
 import { pessoaDaBusca } from '@/utils/pessoasDaBusca'
 
 const props = defineProps({ chave: { type: String, required: true } })
@@ -47,12 +47,25 @@ const aberto = ref(false)
 
 // quantas dublagens cada um tem: a lista de dubladores (o índice, guardado no aparelho o dia)
 const porId = ref(new Map())
+const porNome = ref(new Map())
+const chaveDoNome = (n) => String(n || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
 async function abrir() {
   aberto.value = true
   const lista = await dubladores.carregar().catch(() => [])
   porId.value = new Map((lista || []).map((d) => [String(d.id), d]))
+  // o de mais dublagens ganha quando dois têm o mesmo nome
+  const nomes = new Map()
+  for (const d of lista || []) {
+    const k = chaveDoNome(d.nome)
+    if (!nomes.has(k) || (Number(d.obras) || 0) > (Number(nomes.get(k).obras) || 0)) nomes.set(k, d)
+  }
+  porNome.value = nomes
 }
-const itens = computed(() => (diferente.value?.itens || []).map((item) => ({ item, ...decisaoDaDivergencia(item, (id) => porId.value.get(id)) })))
+// avisos antigos guardaram só o texto: os itens saem dele, com as pessoas achadas pelo nome
+const itensBrutos = computed(() => (diferente.value?.itens?.length
+  ? diferente.value.itens
+  : itensDoTextoDaDivergencia(diferente.value?.texto, (nome) => porNome.value.get(chaveDoNome(nome)))))
+const itens = computed(() => itensBrutos.value.map((item) => ({ item, ...decisaoDaDivergencia(item, (id) => porId.value.get(id)) })))
 const contagem = (lado) => (lado.noApp ? `${lado.obras} ${lado.obras === 1 ? 'dublagem' : 'dublagens'}` : 'não está no app')
 
 const resolvendo = ref('')
@@ -79,7 +92,8 @@ async function mesmaPessoa({ item, alvo, origem }) {
     const pessoa = pessoaDaBusca(destino)
     await salvarApelidoDublagem(normalizarNome(origem.nome), { id: pessoa.id, local: pessoa.local, nome: pessoa.nome })
     // tira o ator do aviso; sem nenhum, o aviso sai
-    const resto = (diferente.value?.itens || []).filter((i) => i !== item)
+    // (um aviso antigo é regravado já com os itens)
+    const resto = itensBrutos.value.filter((i) => i.ator !== item.ator)
     await dublagens.marcarDublanetDiferente(props.chave, resto.length ? { ...diferente.value, n: resto.length, itens: resto } : null)
     if (!resto.length) aberto.value = false
     ui.avisar(`${origem.nome} = ${alvo.nome} ✓`)

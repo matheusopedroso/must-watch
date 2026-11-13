@@ -99,3 +99,14 @@ test('"Mesma pessoa": fica quem tem mais dublagens; quem não está no app nunca
   const fora = decisaoDaDivergencia({ ...item, dublanet: [{ id: null, nome: 'Gabriela Milani' }] }, (id) => lista.get(id))
   assert.deepEqual([fora.alvo.nome, fora.origem.noApp], ['Gaby Milani', false], 'fora do app: só se ensina o nome')
 })
+
+test('itensDoTextoDaDivergencia: o aviso antigo (só texto) volta a itens, com as pessoas achadas pelo nome', async () => {
+  const { itensDoTextoDaDivergencia } = await import('@/utils/indiceDublanet')
+  const app = { 'gaby milani': { id: '123', nome: 'Gaby Milani' } }
+  const itens = itensDoTextoDaDivergencia('Taylor Russell: Gaby Milani × DubLanet Gabriela Milani; Ator X: ? × DubLanet A / B', (n) => app[n.toLowerCase()])
+  assert.deepEqual(itens, [
+    { ator: 'Taylor Russell', personagem: '', cadastrado: [{ id: '123', nome: 'Gaby Milani' }], dublanet: [{ id: null, nome: 'Gabriela Milani' }] },
+    { ator: 'Ator X', personagem: '', cadastrado: [], dublanet: [{ id: null, nome: 'A' }, { id: null, nome: 'B' }] },
+  ])
+  assert.deepEqual(itensDoTextoDaDivergencia('texto qualquer'), [])
+})

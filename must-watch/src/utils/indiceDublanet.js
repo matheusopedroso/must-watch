@@ -165,6 +165,23 @@ const nomes = (lado) => lado.map((d) => d.nome).join(' / ')
 export const textoDasDivergencias = (lista = []) => lista
   .map((d) => `${d.ator}: ${nomes(d.cadastrado) || '?'} × DubLanet ${nomes(d.dublanet)}`).join('; ').slice(0, 900)
 
+/*
+ * Avisos anotados antes de guardar os itens (só o texto acima): de volta aos itens, achando cada
+ * pessoa pelo nome na lista de dubladores (doNome(nome) → { id, nome } | null). Quem não for achado
+ * fica sem id (o cartão mostra "não está no app").
+ *   "Taylor Russell: Gaby Milani × DubLanet Gabriela Milani" → [{ ator, personagem: '', cadastrado, dublanet }]
+ */
+export function itensDoTextoDaDivergencia(texto = '', doNome = () => null) {
+  const lado = (s) => String(s || '').split(' / ').map((n) => n.trim()).filter((n) => n && n !== '?')
+    .map((nome) => {
+      const achado = doNome(nome)
+      return { id: achado?.id ? String(achado.id) : null, nome }
+    })
+  return String(texto).split(';').map((t) => t.trim()).map((t) => t.match(/^(.+?):\s*(.*?)\s*×\s*DubLanet\s+(.+)$/))
+    .filter(Boolean)
+    .map(([, ator, cad, dub]) => ({ ator: ator.trim(), personagem: '', cadastrado: lado(cad), dublanet: lado(dub) }))
+}
+
 export const MINIMO_POR_NOME_SEM_ANO = 2
 export function linhasSegurasDoTopico(resultado, anoBate, linhasSeguras) {
   const seguras = linhasSeguras(resultado, anoBate)
