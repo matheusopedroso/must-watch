@@ -17,6 +17,20 @@ const tentadosNaSessao = new Set()
  * baixada quando roda — e só roda para o admin: a página do título não carrega nada disso.
  * Devolve { importandoAuto, situacaoAuto, importarAutomaticamente }.
  */
+/*
+ * Por que a automática não importou — o DubLanet com o motivo dele (o admin sabe se vale abrir o
+ * Importar dublagem): doDublanet é o retorno de encontrarTopicoAutomatico (ou null: nem tentou).
+ */
+function avisoSemImportar(achado, doDublanet) {
+  if (!doDublanet) return achado ? 'Dublagem da wiki já estava cadastrada' : 'Nenhuma dublagem certa na wiki para este título'
+  if (doDublanet.motivo === 'varios-topicos') {
+    return 'O DubLanet tem mais de uma dublagem ou tópico para este título: escolha no Importar dublagem'
+  }
+  if (doDublanet.motivo === 'erro') return `Nada certo na wiki, e não deu para ler o DubLanet agora (${doDublanet.mensagem})`
+  if (doDublanet.topico) return 'O tópico do DubLanet não bateu com o elenco do TMDB: confira no Importar dublagem'
+  return 'Nenhuma dublagem na wiki nem no DubLanet para este título'
+}
+
 export function useImportacaoAutomatica(midia, ehAdmin) {
   const dublagens = useDublagensStore()
   const estudiosStore = useEstudiosStore()
@@ -69,11 +83,14 @@ export function useImportacaoAutomatica(midia, ehAdmin) {
       let seguras = achado ? linhasSeguras(achado.resultado, achado.anoBate) : []
       // 2ª tentativa: a obra sem nenhuma dublagem e nada seguro na wiki → o DubLanet, só com um
       // tópico sem dúvida (utils/indiceDublanet.js); falhar aqui não derruba a tentativa da wiki
+      let doDublanet = null
       if (!seguras.length && !dublagens.temDublagem(c)) {
-        const doDublanet = await encontrarTopicoAutomatico(obra, existentesDe).catch((erro) => {
+        if (midia.value?.chave === c) ui.avisar('Nada certo na wiki. Procurando no DubLanet…')
+        doDublanet = await encontrarTopicoAutomatico(obra, existentesDe).catch((erro) => {
           console.warn('[Must Watch] DubLanet na importação automática:', erro?.message || erro)
-          return null
+          return { motivo: 'erro', mensagem: erro?.message || String(erro) }
         })
+        console.info('[Must Watch] DubLanet na importação automática:', doDublanet?.motivo || `${doDublanet?.seguras?.length || 0} linhas seguras`, doDublanet?.topicos || doDublanet?.topico || '')
         if (doDublanet?.seguras?.length) {
           achado = { pagina: doDublanet.fonte, resultado: doDublanet.resultado }
           seguras = doDublanet.seguras
@@ -93,9 +110,7 @@ export function useImportacaoAutomatica(midia, ehAdmin) {
             url: achado?.pagina?.url || null,
           })
         }
-        if (midia.value?.chave === c) {
-          ui.avisar(achado ? 'Dublagem da wiki já estava cadastrada' : 'Nenhuma dublagem certa na wiki nem no DubLanet para este título')
-        }
+        if (midia.value?.chave === c) ui.avisar(avisoSemImportar(achado, doDublanet))
         return
       }
 
