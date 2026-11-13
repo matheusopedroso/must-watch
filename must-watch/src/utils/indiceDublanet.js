@@ -150,15 +150,20 @@ export function topicosParaAutomatico(topicos = []) {
 /*
  * Wiki × DubLanet: o ator que já tem voz e para quem o tópico traz outro nome (situacao 'soma' da
  * prévia). Não grava: vai para a Auditoria (motivo 'divergencia') com os dois lados.
- * → [{ ator, cadastrado: ['Nome'], dublanet: ['Nome'] }]
+ * Cada lado com o id da pessoa no app (o TMDB, ou "mw-…"; null se ainda não existe): o "Mesma
+ * pessoa" do alerta do título junta os dois (components/titulo/AlertaDublanet.vue).
+ * → [{ ator, personagem, cadastrado: [{ id, nome }], dublanet: [{ id, nome }] }]
  */
+const ladoDa = (d) => ({ id: d?.id ? String(d.id) : (d?.local || null), nome: String(d?.nome || '').trim() })
 export function divergenciasDoTopico(resultado) {
   return (resultado?.linhas || [])
     .filter((l) => l.situacao === 'soma' && l.ator && l.novos?.length)
-    .map((l) => ({ ator: l.ator.nome, cadastrado: (l.existentes || []).map((d) => d.nome).filter(Boolean), dublanet: l.novos.map((d) => d.nome).filter(Boolean) }))
+    .map((l) => ({ ator: l.ator.nome, personagem: l.ator.personagem || '', cadastrado: (l.existentes || []).map(ladoDa).filter((d) => d.nome), dublanet: l.novos.map(ladoDa).filter((d) => d.nome) }))
+    .slice(0, 20)
 }
+const nomes = (lado) => lado.map((d) => d.nome).join(' / ')
 export const textoDasDivergencias = (lista = []) => lista
-  .map((d) => `${d.ator}: ${d.cadastrado.join(' / ') || '?'} × DubLanet ${d.dublanet.join(' / ')}`).join('; ').slice(0, 900)
+  .map((d) => `${d.ator}: ${nomes(d.cadastrado) || '?'} × DubLanet ${nomes(d.dublanet)}`).join('; ').slice(0, 900)
 
 export const MINIMO_POR_NOME_SEM_ANO = 2
 export function linhasSegurasDoTopico(resultado, anoBate, linhasSeguras) {
@@ -166,4 +171,22 @@ export function linhasSegurasDoTopico(resultado, anoBate, linhasSeguras) {
   if (anoBate) return seguras
   const porNome = (resultado?.linhas || []).filter((l) => l.como === 'nome').length
   return porNome >= MINIMO_POR_NOME_SEM_ANO ? seguras : []
+}
+
+/*
+ * "Mesma pessoa" no alerta do título: os dois lados de uma divergência com quantas dublagens cada
+ * um tem (porId: id → { id, nome, obras } da lista de dubladores) e quem fica — o de mais
+ * dublagens; quem não está no app (0) nunca é o destino. → { lados: [cad, dub], alvo, origem }
+ *   origem.noApp: a outra pessoa existe e tem dublagens a passar (senão só se ensina o nome)
+ */
+export function decisaoDaDivergencia(item, porId = () => null) {
+  const lado = (d) => {
+    const doApp = d?.id ? porId(String(d.id)) : null
+    return { id: d?.id || null, nome: d?.nome || '', obras: Number(doApp?.obras) || 0, noApp: Boolean(doApp), item: doApp }
+  }
+  const cadastrado = lado(item?.cadastrado?.[0])
+  const dublanet = lado(item?.dublanet?.[0])
+  const alvo = dublanet.noApp && dublanet.obras > cadastrado.obras ? dublanet : cadastrado
+  const origem = alvo === cadastrado ? dublanet : cadastrado
+  return { lados: [cadastrado, dublanet], alvo, origem }
 }

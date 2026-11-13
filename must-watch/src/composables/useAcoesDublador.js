@@ -176,5 +176,5 @@ export function useAcoesDublador({ nomeDe = (d) => d.nome, alvoDe = () => null }
   }
   const escolher = (acao, d) => (d ? ACOES[acao]?.(d) : undefined)
 
-  return { escolher, juntarVarios, completando, gerandoDescricao, sincronizando, marcando, excluindo, juntando, juntandoVarios }
+  return { escolher, juntarVarios, juntarSemPerguntar, completando, gerandoDescricao, sincronizando, marcando, excluindo, juntando, juntandoVarios }
 }

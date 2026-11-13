@@ -73,7 +73,7 @@ test('complemento: divergências wiki × DubLanet (quem já tem voz e outro nome
     { situacao: 'novo', ator: { nome: 'X' }, existentes: [], novos: [{ nome: 'Y' }] },
   ] }
   const d = divergenciasDoTopico(resultado)
-  assert.deepEqual(d, [{ ator: 'Matt Bomer', cadastrado: ['Marcelo Garcia'], dublanet: ['Fulano'] }])
+  assert.deepEqual(d, [{ ator: 'Matt Bomer', cadastrado: [{ id: null, nome: 'Marcelo Garcia' }], dublanet: [{ id: null, nome: 'Fulano' }] }])
   assert.equal(textoDasDivergencias(d), 'Matt Bomer: Marcelo Garcia × DubLanet Fulano')
 })
 
@@ -86,4 +86,16 @@ test('lote: os totais e o registro com o complemento do DubLanet', async () => {
   const e = entradaDoRegistro('Página', { status: 'importado', atores: 10, dublanet: 3, dublanetUrl: 'u', divergencias: 1 }, 1)
   assert.deepEqual([e.dublanet, e.dublanetUrl, e.divergencias], [3, 'u', 1])
   assert.equal('dublanet' in entradaDoRegistro('P', { status: 'importado', atores: 1 }, 1), false)
+})
+
+test('"Mesma pessoa": fica quem tem mais dublagens; quem não está no app nunca é o destino', async () => {
+  const { decisaoDaDivergencia } = await import('@/utils/indiceDublanet')
+  const item = { ator: 'Taylor Russell', cadastrado: [{ id: 'mw-gaby-milani', nome: 'Gaby Milani' }], dublanet: [{ id: 'mw-gabriela-milani', nome: 'Gabriela Milani' }] }
+  const lista = new Map([['mw-gaby-milani', { id: 'mw-gaby-milani', nome: 'Gaby Milani', obras: 12 }], ['mw-gabriela-milani', { id: 'mw-gabriela-milani', nome: 'Gabriela Milani', obras: 3 }]])
+  const d = decisaoDaDivergencia(item, (id) => lista.get(id))
+  assert.deepEqual([d.alvo.nome, d.origem.nome, d.lados[0].obras, d.lados[1].obras], ['Gaby Milani', 'Gabriela Milani', 12, 3])
+  lista.get('mw-gabriela-milani').obras = 40
+  assert.equal(decisaoDaDivergencia(item, (id) => lista.get(id)).alvo.nome, 'Gabriela Milani', 'a de mais dublagens fica')
+  const fora = decisaoDaDivergencia({ ...item, dublanet: [{ id: null, nome: 'Gabriela Milani' }] }, (id) => lista.get(id))
+  assert.deepEqual([fora.alvo.nome, fora.origem.noApp], ['Gaby Milani', false], 'fora do app: só se ensina o nome')
 })

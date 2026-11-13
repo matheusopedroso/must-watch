@@ -140,7 +140,7 @@ async function completarComDublanetDepois(midia, { dublagens, estudios }) {
   const divergencias = divergenciasDoTopico(r.resultado)
   if (divergencias.length) {
     // no título (admin): "Tem dados diferentes no DubLanet" (components/titulo/CompletudeDublagem.vue)
-    await dublagens.marcarDublanetDiferente(chave, { n: divergencias.length, url: r.fonte?.url || null, texto: textoDasDivergencias(divergencias) })
+    await dublagens.marcarDublanetDiferente(chave, { n: divergencias.length, url: r.fonte?.url || null, texto: textoDasDivergencias(divergencias), itens: divergencias })
     await auditoria.registrarProblemaDublagem({
       id: `${auditoria.idAuditoriaObra(chave)}:dublanet`, motivo: 'divergencia', origem: 'lote', titulo: midia.titulo, chave,
       url: r.fonte?.url || null, mensagem: textoDasDivergencias(divergencias),
