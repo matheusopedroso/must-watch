@@ -110,3 +110,16 @@ test('itensDoTextoDaDivergencia: o aviso antigo (só texto) volta a itens, com a
   ])
   assert.deepEqual(itensDoTextoDaDivergencia('texto qualquer'), [])
 })
+
+test('divergenciasDoTopico: o par marcado "São pessoas diferentes" não volta como divergência', async () => {
+  const { divergenciasDoTopico, chaveDoParDaDivergencia } = await import('@/utils/indiceDublanet')
+  const resultado = { linhas: [
+    { situacao: 'soma', ator: { nome: 'Taylor Russell', personagem: 'Kate' }, existentes: [{ id: '111', nome: 'Gaby Milani' }], novos: [{ id: null, nome: 'Gabriela Milani' }] },
+    { situacao: 'soma', ator: { nome: 'Outro' }, existentes: [{ id: '5', nome: 'A B' }], novos: [{ id: '6', nome: 'C D' }] },
+  ] }
+  const todas = divergenciasDoTopico(resultado)
+  assert.equal(todas.length, 2)
+  assert.equal(chaveDoParDaDivergencia(todas[0]), '111|nome:gabriela milani')
+  const pares = { [chaveDoParDaDivergencia(todas[0])]: true, '5|6': true }
+  assert.deepEqual(divergenciasDoTopico(resultado, pares), [])
+})

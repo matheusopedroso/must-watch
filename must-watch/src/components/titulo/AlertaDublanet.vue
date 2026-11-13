@@ -20,7 +20,7 @@ import { useDubladoresStore } from '@/stores/dubladores'
 import { useUiStore } from '@/stores/ui'
 import { useAcoesDublador } from '@/composables/useAcoesDublador'
 import { idDoTopicoDublanet } from '@/utils/fichaDublanet'
-import { decisaoDaDivergencia, itensDoTextoDaDivergencia } from '@/utils/indiceDublanet'
+import { chaveDoParDaDivergencia, decisaoDaDivergencia, itensDoTextoDaDivergencia } from '@/utils/indiceDublanet'
 import { pessoaDaBusca } from '@/utils/pessoasDaBusca'
 
 const props = defineProps({ chave: { type: String, required: true } })
@@ -91,12 +91,33 @@ async function mesmaPessoa({ item, alvo, origem }) {
     const [{ salvarApelidoDublagem }, { normalizarNome }] = await Promise.all([import('@/repositorios/pessoas'), import('@/services/dublagemWiki/marcacao')])
     const pessoa = pessoaDaBusca(destino)
     await salvarApelidoDublagem(normalizarNome(origem.nome), { id: pessoa.id, local: pessoa.local, nome: pessoa.nome })
-    // tira o ator do aviso; sem nenhum, o aviso sai
-    // (um aviso antigo é regravado já com os itens)
-    const resto = itensBrutos.value.filter((i) => i.ator !== item.ator)
-    await dublagens.marcarDublanetDiferente(props.chave, resto.length ? { ...diferente.value, n: resto.length, itens: resto } : null)
-    if (!resto.length) aberto.value = false
+    await tirarDoAviso(item)
     ui.avisar(`${origem.nome} = ${alvo.nome} ✓`)
+  } finally {
+    resolvendo.value = ''
+  }
+}
+
+// tira o ator do aviso; sem nenhum, o aviso sai (um aviso antigo é regravado já com os itens)
+async function tirarDoAviso(item) {
+  const resto = itensBrutos.value.filter((i) => i.ator !== item.ator)
+  await dublagens.marcarDublanetDiferente(props.chave, resto.length ? { ...diferente.value, n: resto.length, itens: resto } : null)
+  if (!resto.length) aberto.value = false
+}
+
+/*
+ * "São pessoas diferentes": nada muda no cadastro; o par fica guardado (indices/naoMesmaPessoa, o
+ * mesmo do "Não é …" de Dubladores) e o lote não aponta mais essa divergência em nenhum título.
+ */
+async function pessoasDiferentes({ item, lados: [cad, dub] }) {
+  if (resolvendo.value) return
+  resolvendo.value = item.ator
+  try {
+    const [a, b] = chaveDoParDaDivergencia(item).split('|')
+    const { marcarNaoMesmaPessoa } = await import('@/repositorios/pessoas')
+    if (!(await marcarNaoMesmaPessoa(a, b).catch(() => false))) { ui.avisar('Não deu para gravar agora.'); return }
+    await tirarDoAviso(item)
+    ui.avisar(`${cad.nome} e ${dub.nome}: pessoas diferentes ✓`)
   } finally {
     resolvendo.value = ''
   }
@@ -136,10 +157,12 @@ async function conferido() {
             :pessoa="{ id: lado.id, nome: lado.nome, foto: lado.item?.foto || null, soNoApp: !lado.id || String(lado.id).startsWith('mw-'), personagem: `${i ? 'No DubLanet' : 'Cadastrado aqui'} · ${contagem(lado)}` }"
             @abrir="abrirPessoa(lado)"
           />
-          <div class="d-flex justify-end">
-            <button class="btn-secundario pequeno" type="button" :disabled="Boolean(resolvendo)" :title="`Juntar em ${d.alvo.nome}`" @click="mesmaPessoa(d)">
-              {{ resolvendo === d.item.ator ? 'Juntando…' : `Mesma pessoa: fica ${d.alvo.nome}` }}
-            </button>
+          <div class="acoes d-flex flex-wrap align-center justify-end gap-default">
+            <span v-if="resolvendo === d.item.ator" class="txt-color-muted">Gravando…</span>
+            <template v-else>
+              <button class="link-modal" type="button" :disabled="Boolean(resolvendo)" title="Nada muda no cadastro; o lote não aponta mais esse par" @click="pessoasDiferentes(d)">São pessoas diferentes</button>
+              <button class="btn-secundario pequeno" type="button" :disabled="Boolean(resolvendo)" :title="`Juntar em ${d.alvo.nome}`" @click="mesmaPessoa(d)">Mesma pessoa: fica {{ d.alvo.nome }}</button>
+            </template>
           </div>
         </section>
         <p v-for="t in itens.length ? [] : linhasDeTexto" :key="t" class="diferenca p-default radius-default m-0">{{ t }}</p>
@@ -170,6 +193,6 @@ async function conferido() {
   .alerta-dublanet { flex-wrap: wrap; }
   .botoes { width: 100%; }
   .botoes > * { flex: 1; }
-  .diferenca .btn-secundario { width: 100%; }
+  .diferenca .acoes { justify-content: space-between; }
 }
 </style>

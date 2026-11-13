@@ -137,7 +137,9 @@ async function completarComDublanetDepois(midia, { dublagens, estudios }) {
   ])
   const r = await encontrarTopicoAutomatico(midia, (atorId) => dublagens.dubladoresDe(chave, atorId), (atorId) => dublagens.personagemDe(chave, atorId))
   if (!r?.resultado) return { dublanet: 0 }
-  const divergencias = divergenciasDoTopico(r.resultado)
+  // os pares que você já disse serem pessoas diferentes não viram aviso (1 leitura por sessão)
+  const pares = await import('@/repositorios/pessoas').then((m) => m.carregarNaoMesmaPessoa()).catch(() => ({}))
+  const divergencias = divergenciasDoTopico(r.resultado, pares)
   if (divergencias.length) {
     // no título (admin): "Tem dados diferentes no DubLanet" (components/titulo/CompletudeDublagem.vue)
     await dublagens.marcarDublanetDiferente(chave, { n: divergencias.length, url: r.fonte?.url || null, texto: textoDasDivergencias(divergencias), itens: divergencias })

@@ -7,6 +7,7 @@
  * Só regra (app e script); testes em tests/indice-dublanet.test.mjs.
  */
 import { paraComparar } from './texto.js'
+import { chaveDoPar, normalizarParaComparar } from './dubladorParecido.js'
 
 // as seções da Dublapédia → o tipo do título (animações e animes têm filmes e séries)
 export const FORUNS_DUBLANET = { 32: 'filme', 35: 'serie', 36: 'serie', 33: 'ambos', 34: 'ambos', 45: 'ambos' }
@@ -155,12 +156,22 @@ export function topicosParaAutomatico(topicos = []) {
  * → [{ ator, personagem, cadastrado: [{ id, nome }], dublanet: [{ id, nome }] }]
  */
 const ladoDa = (d) => ({ id: d?.id ? String(d.id) : (d?.local || null), nome: String(d?.nome || '').trim() })
-export function divergenciasDoTopico(resultado) {
+// pares: { chaveDoParDaDivergencia: true } — os marcados "São pessoas diferentes" (indices/naoMesmaPessoa)
+// não voltam como divergência em nenhum título
+export function divergenciasDoTopico(resultado, pares = {}) {
   return (resultado?.linhas || [])
     .filter((l) => l.situacao === 'soma' && l.ator && l.novos?.length)
     .map((l) => ({ ator: l.ator.nome, personagem: l.ator.personagem || '', cadastrado: (l.existentes || []).map(ladoDa).filter((d) => d.nome), dublanet: l.novos.map(ladoDa).filter((d) => d.nome) }))
+    .filter((item) => !pares[chaveDoParDaDivergencia(item)])
     .slice(0, 20)
 }
+
+/*
+ * O par de uma divergência (o primeiro de cada lado), na mesma chave do "Não é …" de Dubladores:
+ * pelo id; quem não está no app entra pelo nome ("nome:gabriela milani").
+ */
+const ladoDoPar = (d) => (d?.id ? String(d.id) : `nome:${normalizarParaComparar(d?.nome)}`)
+export const chaveDoParDaDivergencia = (item) => chaveDoPar(ladoDoPar(item?.cadastrado?.[0]), ladoDoPar(item?.dublanet?.[0]))
 const nomes = (lado) => lado.map((d) => d.nome).join(' / ')
 export const textoDasDivergencias = (lista = []) => lista
   .map((d) => `${d.ator}: ${nomes(d.cadastrado) || '?'} × DubLanet ${nomes(d.dublanet)}`).join('; ').slice(0, 900)

@@ -12,7 +12,7 @@
  * Souza" (variantesDoNome) — a wiki e o DubLanet escrevem de jeitos diferentes.
  * Só regra; testes em tests/dublador-parecido.test.mjs.
  */
-import { semAcentoMinusculo } from '@/utils/texto'
+import { semAcentoMinusculo } from './texto.js'
 export const normalizarParaComparar = (nome) => semAcentoMinusculo(nome).replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 
 const MINIMO_PARA_LETRA = 8
