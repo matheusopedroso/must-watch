@@ -21,4 +21,6 @@ export {
   carregarIndiceBuscaDubladoresFirebase as carregarIndiceBuscaDubladores,
   carregarApelidosDublagemFirebase as carregarApelidosDublagem,
   salvarApelidoDublagemFirebase as salvarApelidoDublagem,
+  carregarNaoMesmaPessoaFirebase as carregarNaoMesmaPessoa,
+  marcarNaoMesmaPessoaFirebase as marcarNaoMesmaPessoa,
 } from '@/services/firebase/pessoas.js'

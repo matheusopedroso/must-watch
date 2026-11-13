@@ -24,11 +24,12 @@ import { irPara, rotaPessoa } from '@/utils/rotasPessoa'
 import { useContaStore } from '@/stores/conta'
 import { useDubladoresStore } from '@/stores/dubladores'
 import { usePessoasStore } from '@/stores/pessoas'
+import { useUiStore } from '@/stores/ui'
 import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
 import { useAcoesDublador } from '@/composables/useAcoesDublador'
 import { ehIdLocal } from '@/utils/pessoaLocal'
 import { naoEhNomeDePessoa } from '@/utils/nomeDePessoa'
-import { duplicadosDeNomeIgual, duplicadosParecidos } from '@/utils/dubladorParecido'
+import { chaveDoPar, duplicadosDeNomeIgual, duplicadosParecidos } from '@/utils/dubladorParecido'
 import {
   FILTROS_ADMIN, FILTROS_DUBLADORES, ORDENS_DUBLADORES, apareceNaLista, linhaDoPersonagem, opcoesDoDublador, ordenarDubladores,
   prioridadeNaBusca, resumoDoDublador as resumo, resumoDoParecido, vozesDosPersonagens,
@@ -51,14 +52,22 @@ const router = useRouter()
 const conta = useContaStore()
 const dubladores = useDubladoresStore()
 const pessoas = usePessoasStore()
+const ui = useUiStore()
 const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
 
 const carregando = ref(false)
 const filtro = ref('todos') // todos | memoria; admin: + semTmdb | desativados | suspeitos | parecidos
 const filtros = computed(() => (ehAdmin.value ? FILTROS_ADMIN : FILTROS_DUBLADORES))
 // "Parecidos": cada um → o parecido com mais títulos; só calcula com o filtro aberto
+// os pares marcados "Não é a mesma pessoa" (indices/naoMesmaPessoa): 1 leitura, só com o filtro aberto
+const naoMesma = ref({})
+watch(() => ehAdmin.value && filtro.value === 'parecidos', async (aberto) => {
+  if (!aberto) return
+  const { carregarNaoMesmaPessoa } = await import('@/repositorios/pessoas')
+  naoMesma.value = await carregarNaoMesmaPessoa().catch(() => ({}))
+})
 const parecidos = computed(() => (ehAdmin.value && filtro.value === 'parecidos'
-  ? duplicadosParecidos(dubladores.itens, (id) => pessoas.estaDesativada(id))
+  ? duplicadosParecidos(dubladores.itens, (id) => pessoas.estaDesativada(id), (a, b) => Boolean(naoMesma.value[chaveDoPar(a, b)]))
   : new Map()))
 
 // nome e foto corrigidos à mão (pessoas/) ganham do índice
@@ -157,7 +166,16 @@ const opcoesMenu = computed(() => {
 const { escolher: agir, juntarVarios, completando, sincronizando, marcando, excluindo, juntando, juntandoVarios } = useAcoesDublador({ nomeDe, alvoDe: (d) => parecidos.value.get(d.id) })
 // "Juntar os de nome igual": só os pares seguros (mesmo nome); os de 1 letra seguem um a um
 const seguros = computed(() => (filtro.value === 'parecidos' ? duplicadosDeNomeIgual(dubladores.itens, parecidos.value) : []))
-const escolher = (acao) => agir(acao, dubladorMenu.value)
+/* "Não é …": o par sai do filtro de vez (e o cartão sai da lista, se não tiver outro parecido) */
+async function naoEhAMesma(d) {
+  const alvo = d && parecidos.value.get(d.id)
+  if (!alvo) return
+  const { marcarNaoMesmaPessoa } = await import('@/repositorios/pessoas')
+  const ok = await marcarNaoMesmaPessoa(d.id, alvo.id).catch(() => false)
+  if (ok) naoMesma.value = { ...naoMesma.value, [chaveDoPar(d.id, alvo.id)]: true }
+  ui.avisar(ok ? `${nomeDe(d)} e ${alvo.nome}: pessoas diferentes ✓` : 'Não deu para gravar agora')
+}
+const escolher = (acao) => (acao === 'nao-mesma' ? naoEhAMesma(dubladorMenu.value) : agir(acao, dubladorMenu.value))
 </script>
 
 <template>
@@ -191,7 +209,7 @@ const escolher = (acao) => agir(acao, dubladorMenu.value)
       <button class="btn-principal pequeno" type="button" :disabled="Boolean(juntandoVarios)" @click="juntarVarios(seguros)">
         {{ juntandoVarios ? `Juntando… faltam ${juntandoVarios}` : `Juntar os de nome igual (${seguros.length})` }}
       </button>
-      <small class="txt-color-muted">Os de uma letra de diferença ficam para conferir um a um, pelo "⋮".</small>
+      <small class="txt-color-muted">Os de uma letra de diferença (e "Gaby" × "Gabriela") ficam para conferir um a um, pelo "⋮": "Juntar" ou "Não é…".</small>
     </div>
 
     <!-- primeira carga: esqueleto no formato dos retratos -->

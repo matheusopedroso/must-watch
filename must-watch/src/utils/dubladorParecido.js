@@ -17,6 +17,9 @@ export const normalizarParaComparar = (nome) => semAcentoMinusculo(nome).replace
 
 const MINIMO_PARA_LETRA = 8
 
+/* um par de dubladores, na mesma ordem dos dois lados ("Não é a mesma pessoa": indices/naoMesmaPessoa) */
+export const chaveDoPar = (a, b) => [String(a), String(b)].sort().join('|')
+
 /*
  * Os jeitos de escrever um nome com apelido entre aspas (normalizados), além do nome inteiro:
  *   'Patrícia "Patt" Souza' → ['patricia patt souza', 'patricia souza', 'patt souza']
@@ -118,7 +121,8 @@ export function dubladorDoApp(nome, lista = [], desativado = () => false) {
  * (é para lá que as dublagens deveriam ir). → Map(id → alvo)
  * Compara só nomes de tamanho vizinho (agrupados pelo tamanho), não todos com todos.
  */
-export function duplicadosParecidos(lista = [], desativado = () => false) {
+// naoMesma(idA, idB): o par que você já marcou como pessoas diferentes nunca volta
+export function duplicadosParecidos(lista = [], desativado = () => false, naoMesma = () => false) {
   const porTamanho = new Map()
   const itens = lista.filter((d) => d?.nome && !desativado(d.id)).map((d) => ({ d, n: normalizarParaComparar(d.nome) }))
   for (const x of itens) {
@@ -127,7 +131,7 @@ export function duplicadosParecidos(lista = [], desativado = () => false) {
   }
   const alvos = new Map()
   const escolher = (x, y) => {
-    if (y.d.id === x.d.id || (y.d.obras || 0) <= (x.d.obras || 0)) return
+    if (y.d.id === x.d.id || (y.d.obras || 0) <= (x.d.obras || 0) || naoMesma(x.d.id, y.d.id)) return
     const atual = alvos.get(x.d.id)
     if (!atual || (y.d.obras || 0) > (atual.obras || 0)) alvos.set(x.d.id, y.d)
   }
@@ -146,10 +150,7 @@ export function duplicadosParecidos(lista = [], desativado = () => false) {
   for (const x of itens) {
     for (const t of [x.n.length - 1, x.n.length, x.n.length + 1]) {
       for (const y of porTamanho.get(t) || []) {
-        if (y.d.id === x.d.id || (y.d.obras || 0) <= (x.d.obras || 0)) continue
-        if (!parecidosNormalizados(x.n, y.n)) continue
-        const atual = alvos.get(x.d.id)
-        if (!atual || (y.d.obras || 0) > (atual.obras || 0)) alvos.set(x.d.id, y.d)
+        if (parecidosNormalizados(x.n, y.n)) escolher(x, y)
       }
     }
   }

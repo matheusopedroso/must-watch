@@ -1,3 +1,4 @@
+import { chaveDoPar } from '@/utils/dubladorParecido'
 import { cacheDiario } from '@/utils/cacheDiario'
 import { chamarFuncaoFirebase, firebaseConfigurado, obterContextoFirestore } from './base.js'
 import { limparAmostras } from '@/utils/amostrasVoz'
@@ -580,3 +581,30 @@ export async function salvarApelidoDublagemFirebase(chaveNome, pessoa) {
   return true
 }
 
+
+/*
+ * "Não é a mesma pessoa" (filtro Parecidos de Dubladores): os pares que você já conferiu e são
+ * pessoas diferentes, para não voltarem à lista. Um documento só (indices/naoMesmaPessoa →
+ * pares: { "idA|idB": true }), lido uma vez por sessão; só o admin lê e grava.
+ */
+let naoMesmaPessoa = null
+export async function carregarNaoMesmaPessoaFirebase() {
+  if (naoMesmaPessoa) return naoMesmaPessoa
+  if (!firebaseConfigurado) return {}
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return {}
+  const { doc, getDoc } = contexto.firestore
+  const snap = await getDoc(doc(contexto.db, 'indices', 'naoMesmaPessoa'))
+  naoMesmaPessoa = (snap.exists() && snap.data()?.pares) || {}
+  return naoMesmaPessoa
+}
+export async function marcarNaoMesmaPessoaFirebase(a, b) {
+  if (!firebaseConfigurado || !a || !b) return false
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return false
+  const { doc, setDoc } = contexto.firestore
+  const chave = chaveDoPar(a, b)
+  await setDoc(doc(contexto.db, 'indices', 'naoMesmaPessoa'), { pares: { [chave]: true }, atualizadoEm: Date.now() }, { merge: true })
+  naoMesmaPessoa = { ...(naoMesmaPessoa || {}), [chave]: true }
+  return true
+}

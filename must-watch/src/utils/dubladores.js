@@ -49,6 +49,13 @@ export function opcoesDoDublador(d, { semTmdb = false, temBiografia = false, jun
       rotulo: `Juntar com ${juntarCom.nome}`,
       descricao: `${detalheDoDublador(d)} passa para ${juntarCom.nome} (${detalheDoDublador(juntarCom)}) e este cadastro sai da lista`,
     },
+    // conferiu e são duas pessoas: o par sai do filtro Parecidos de vez
+    juntarCom && {
+      id: 'nao-mesma',
+      icone: 'fechar',
+      rotulo: `Não é ${juntarCom.nome}`,
+      descricao: 'São pessoas diferentes: o par não aparece mais em Parecidos (nada é apagado)',
+    },
     { id: 'wiki', icone: 'wiki', rotulo: 'Completar pela wiki', descricao: 'Preenche só o que falta (foto, biografia, datas) pela página com o mesmo nome' },
     {
       id: 'descricao',

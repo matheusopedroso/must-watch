@@ -120,3 +120,15 @@ test('duplicadosParecidos: o mesmo nome escrito de outro jeito também aparece (
   assert.equal(alvos.has('c'), false, 'a/o no fim é outra pessoa')
   assert.deepEqual(duplicadosDeNomeIgual(lista, alvos), [], 'não entra no "juntar de uma vez"')
 })
+
+test('"Não é a mesma pessoa": o par marcado sai do filtro Parecidos e o menu oferece a opção', async () => {
+  const { duplicadosParecidos, chaveDoPar } = await import('@/utils/dubladorParecido')
+  const { opcoesDoDublador } = await import('@/utils/dubladores')
+  const lista = [{ id: 'a', nome: 'Gaby Milani', obras: 12 }, { id: 'b', nome: 'Gabriela Milani', obras: 3 }, { id: 'c', nome: 'Mauro Ramos', obras: 9 }, { id: 'd', nome: 'Mauro Rams', obras: 1 }]
+  assert.equal(chaveDoPar('b', 'a'), chaveDoPar('a', 'b'))
+  const marcados = { [chaveDoPar('a', 'b')]: true, [chaveDoPar('c', 'd')]: true }
+  const alvos = duplicadosParecidos(lista, () => false, (x, y) => Boolean(marcados[chaveDoPar(x, y)]))
+  assert.equal(alvos.size, 0, 'nem o de nome encurtado, nem o de uma letra')
+  const opcoes = opcoesDoDublador({ id: 'b', nome: 'Gabriela Milani', obras: 3, estudios: [], titulos: [] }, { juntarCom: lista[0] })
+  assert.deepEqual(opcoes.slice(0, 2).map((o) => o.id), ['juntar', 'nao-mesma'])
+})
