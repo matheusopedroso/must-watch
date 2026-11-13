@@ -105,3 +105,18 @@ test('mesmaPessoaProvavel: outro jeito de escrever o mesmo nome (só sugestão n
   assert.equal(sugestaoDeMesmaPessoa('Gabriela Milani', lista, (id) => id === '2').id, '1', 'desativado nunca')
   assert.equal(sugestaoDeMesmaPessoa('Pedro Alcântara', lista), null)
 })
+
+test('duplicadosParecidos: o mesmo nome escrito de outro jeito também aparece (para conferir um a um)', async () => {
+  const { duplicadosParecidos, duplicadosDeNomeIgual } = await import('@/utils/dubladorParecido')
+  const lista = [
+    { id: 'a', nome: 'Gaby Milani', obras: 12 },
+    { id: 'b', nome: 'Gabriela Milani', obras: 3 },
+    { id: 'c', nome: 'Márcia Simões', obras: 5 },
+    { id: 'd', nome: 'Márcio Simões', obras: 9 },
+  ]
+  const alvos = duplicadosParecidos(lista)
+  assert.equal(alvos.get('b')?.id, 'a', 'Gabriela → Gaby (mais títulos)')
+  assert.equal(alvos.has('a'), false, 'quem tem mais fica')
+  assert.equal(alvos.has('c'), false, 'a/o no fim é outra pessoa')
+  assert.deepEqual(duplicadosDeNomeIgual(lista, alvos), [], 'não entra no "juntar de uma vez"')
+})

@@ -153,6 +153,24 @@ export function duplicadosParecidos(lista = [], desativado = () => false) {
       }
     }
   }
+  // por último, o mesmo nome escrito de outro jeito ("Gabriela Milani" × "Gaby Milani", nome do
+  // meio a mais): só para quem não achou par acima, e comparando só quem tem o mesmo sobrenome.
+  // Nunca entra no "Juntar os de nome igual" (duplicadosDeNomeIgual): é para conferir um a um
+  const porSobrenome = new Map()
+  for (const x of itens) {
+    const s = x.n.slice(x.n.lastIndexOf(' ') + 1)
+    if (!x.n.includes(' ') || s.length < MINIMO_SOBRENOME) continue
+    if (!porSobrenome.has(s)) porSobrenome.set(s, [])
+    porSobrenome.get(s).push(x)
+  }
+  const jaTinham = new Set(alvos.keys())
+  for (const grupo of porSobrenome.values()) {
+    if (grupo.length < 2) continue
+    for (const x of grupo) {
+      if (jaTinham.has(x.d.id)) continue
+      for (const y of grupo) if (mesmaPessoaProvavelNormalizados(x.n, y.n)) escolher(x, y)
+    }
+  }
   return alvos
 }
 
