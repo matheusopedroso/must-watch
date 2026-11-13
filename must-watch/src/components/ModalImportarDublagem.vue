@@ -142,27 +142,9 @@ const textoImportar = computed(() => {
 })
 const nadaNovo = computed(() => etapa.value === 'previa' && !linhas.value.some((l) => l.situacao === 'novo' || l.situacao === 'soma'))
 
-// os tópicos do DubLanet do título (utils/indiceDublanet.js): declarado antes do watch imediato abaixo, que já os procura
+// os tópicos do DubLanet do título (utils/indiceDublanet.js)
 const { topicos: topicosDublanet, procurar: procurarTopicos } = useTopicosDublanet(computed(() => props.midia))
 
-// immediate: o modal baixa no primeiro uso e já monta aberto (sem isso, a 1ª abertura vinha sem a busca)
-watch(() => props.aberto, (v) => {
-  if (!v) return
-  etapa.value = 'busca'
-  erro.value = ''
-  modoColar.value = false
-  textoColado.value = ''
-  paginas.value = []
-  linhas.value = []
-  fonte.value = null
-  termo.value = props.midia?.titulo || ''
-  if (props.pagina) escolherPagina({ titulo: props.pagina })
-  else if (props.dublanet) usarTopicoDublanet(props.dublanet)
-  else {
-    buscarPaginas(true)
-    procurarTopicos() // a sugestão do DubLanet ao lado da busca da wiki (utils/indiceDublanet.js)
-  }
-}, { immediate: true })
 
 async function buscarPaginas(inicial = false) {
   erro.value = ''
@@ -366,6 +348,28 @@ async function importar() {
 }
 
 const avisoPendentes = (n) => `${n} ${n === 1 ? 'fica pendente' : 'ficam pendentes'} até o ator aparecer no TMDB`
+
+// immediate: o modal baixa no primeiro uso e já monta aberto (sem isso, a 1ª abertura vinha sem a busca).
+// Fica no FIM do setup: o immediate roda na hora e chama funções que usam refs declaradas acima
+// (aberto direto no tópico do DubLanet → usarTextoColado → respostasDublanet); no meio do setup,
+// "Cannot access … before initialization".
+watch(() => props.aberto, (v) => {
+  if (!v) return
+  etapa.value = 'busca'
+  erro.value = ''
+  modoColar.value = false
+  textoColado.value = ''
+  paginas.value = []
+  linhas.value = []
+  fonte.value = null
+  termo.value = props.midia?.titulo || ''
+  if (props.pagina) escolherPagina({ titulo: props.pagina })
+  else if (props.dublanet) usarTopicoDublanet(props.dublanet)
+  else {
+    buscarPaginas(true)
+    procurarTopicos() // a sugestão do DubLanet ao lado da busca da wiki (utils/indiceDublanet.js)
+  }
+}, { immediate: true })
 </script>
 
 <template>
