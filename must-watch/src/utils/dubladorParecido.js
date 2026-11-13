@@ -166,3 +166,47 @@ export function duplicadosDeNomeIgual(lista = [], alvos = new Map()) {
     .filter((d) => alvos.has(d.id) && normalizarParaComparar(d.nome) === normalizarParaComparar(alvos.get(d.id).nome))
     .map((d) => ({ dublador: d, alvo: alvos.get(d.id) }))
 }
+
+/*
+ * Prévia do Importar: o nome não casou com ninguém (nem igual, nem apelido, nem uma letra) e ia
+ * virar pessoa nova — mas talvez seja só outro jeito de escrever alguém do app. Não troca sozinho:
+ * a prévia SUGERE ("É Gaby Milani?") e você decide. → o de mais títulos, ou null.
+ *   "Gabriela Milani" × "Gaby Milani"        (mesmo sobrenome, o primeiro nome começa igual: 3+ letras)
+ *   "Ana Lúcia Menezes" × "Ana Menezes"      (um nome tem todas as palavras do outro, e as pontas batem)
+ * Travas: sobrenome igual com 4+ letras; dois nomes no mínimo; desativado nunca.
+ */
+const PREFIXO_DO_PRIMEIRO_NOME = 3
+const MINIMO_SOBRENOME = 4
+function mesmaPessoaProvavelNormalizados(a, b) {
+  if (!a || !b || a === b) return false
+  const pa = a.split(' ')
+  const pb = b.split(' ')
+  if (pa.length < 2 || pb.length < 2) return false
+  const sobrenome = pa[pa.length - 1]
+  if (sobrenome !== pb[pb.length - 1] || sobrenome.length < MINIMO_SOBRENOME) return false
+  // nome do meio a mais ou a menos: "Ana Lúcia Menezes" × "Ana Menezes"
+  const [curto, longo] = pa.length <= pb.length ? [pa, pb] : [pb, pa]
+  if (curto[0] === longo[0] && curto.every((p) => longo.includes(p))) return true
+  // primeiro nome encurtado: "Gaby" × "Gabriela", "Rafa" × "Rafael" (com o resto igual)
+  if (pa.length !== pb.length || pa.slice(1).join(' ') !== pb.slice(1).join(' ')) return false
+  const [x, y] = [pa[0], pb[0]]
+  // "Márcio" × "Márcia", "Fernando" × "Fernanda": só a última letra muda → outra pessoa
+  if (x.length === y.length && x.slice(0, -1) === y.slice(0, -1)) return false
+  let comum = 0
+  while (comum < x.length && comum < y.length && x[comum] === y[comum]) comum++
+  return comum >= PREFIXO_DO_PRIMEIRO_NOME && x[0] === y[0]
+}
+export const mesmaPessoaProvavel = (nomeA, nomeB) => mesmaPessoaProvavelNormalizados(normalizarParaComparar(nomeA), normalizarParaComparar(nomeB))
+
+export function sugestaoDeMesmaPessoa(nome, lista = [], desativado = () => false) {
+  const alvo = normalizarParaComparar(nome)
+  if (!alvo) return null
+  const nomes = nomesDaLista(lista)
+  let melhor = null
+  for (let i = 0; i < lista.length; i++) {
+    const d = lista[i]
+    if (!nomes[i] || desativado(d.id) || !(Number(d.obras) > 0)) continue
+    if (mesmaPessoaProvavelNormalizados(alvo, nomes[i]) && (!melhor || (d.obras || 0) > (melhor.obras || 0))) melhor = d
+  }
+  return melhor
+}

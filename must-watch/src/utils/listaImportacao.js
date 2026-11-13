@@ -68,7 +68,8 @@ export function listaFinal(linha, estudioPadrao = null, { mapa = null, unica = n
       }
     }),
     // novos levam a origem da importação; os existentes mantêm a deles
-    ...linha.novos.map((d) => ({ ...d, estudio: estudioDe(d), temporadas: d.temporadas || [], versoes: daImportacao(d), origem: linha.origem || 'wiki' })),
+    // (a sugestão "É Gaby Milani?" é só da prévia: não grava)
+    ...linha.novos.map(({ sugestao, ...d }) => ({ ...d, estudio: estudioDe(d), temporadas: d.temporadas || [], versoes: daImportacao(d), origem: linha.origem || 'wiki' })),
   ]
 }
 

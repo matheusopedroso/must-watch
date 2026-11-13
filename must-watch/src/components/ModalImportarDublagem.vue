@@ -21,6 +21,7 @@ import { rotuloDoCasamento } from '@/utils/correspondenciaWiki'
 import { useUiStore } from '@/stores/ui'
 import { buscarNomesLatinos, nomeLatinoDe, nomeParaExibir } from '@/services/nomesLatinos'
 import CampoSelect from '@/components/campos/CampoSelect.vue'
+import { mesmoDublador } from '@/utils/listaImportacao'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },
@@ -98,6 +99,32 @@ async function escolher(l, valor) {
 }
 
 /* as escolhas à mão desta importação, para a próxima lembrar (só o admin grava na obra) */
+/*
+ * "É Gaby Milani?": o nome da ficha ia virar pessoa nova, mas parece alguém do app escrito de outro
+ * jeito (utils/dubladorParecido.js → sugestaoDeMesmaPessoa). Aceitar troca a voz da linha por essa
+ * pessoa e, ao importar, o nome fica aprendido: a próxima importação já vai direto para ela.
+ */
+const aprendidos = new Map() // nome da ficha → { id, local, nome }
+function usarSugestao(l, d) {
+  const s = d.sugestao
+  if (!s) return
+  const original = d.corrigidoDe || d.nome
+  Object.assign(d, { id: s.id, local: s.local || null, nome: s.nome, foto: s.foto || d.foto || null, corrigidoDe: original, sugestao: null })
+  aprendidos.set(original, { id: s.id || null, local: s.local || null, nome: s.nome })
+  // já era a voz cadastrada deste ator: não entra de novo (a linha só completa o que faltar)
+  if (l.existentes?.some((e) => mesmoDublador(e, d))) l.novos = (l.novos || []).filter((x) => x !== d)
+}
+async function aprenderNomes() {
+  if (!aprendidos.size) return
+  try {
+    const [{ salvarApelidoDublagem }, { normalizarNome }] = await Promise.all([import('@/repositorios/pessoas'), import('@/services/dublagemWiki/marcacao')])
+    await Promise.all([...aprendidos].map(([nome, pessoa]) => salvarApelidoDublagem(normalizarNome(nome), pessoa)))
+  } catch (erro) {
+    console.warn('[Must Watch] O nome não ficou aprendido para a próxima importação:', erro?.message || erro)
+  }
+  aprendidos.clear()
+}
+
 async function lembrarEscolhas() {
   if (!guardaPendencias.value) return
   const mapa = Object.fromEntries(selecionadas.value
@@ -336,7 +363,7 @@ async function importar() {
   )
 
   const ok = r === true || Boolean(r?.ok)
-  if (ok) await lembrarEscolhas()
+  if (ok) await Promise.all([lembrarEscolhas(), aprenderNomes()])
   const guardadas = ok ? await guardarPendencias(padrao) : 0
   salvando.value = false
   // reimportou: esta edição da página já foi vista (Auditoria → Páginas que mudaram)
@@ -493,6 +520,13 @@ watch(() => props.aberto, (v) => {
               Voz:
               <template v-for="(d, i) in l.dubladores" :key="d.nome">
                 <b>{{ d.nome }}</b><small v-if="!d.id && l.ator"> (sem TMDB)</small><small v-if="d.corrigidoDe" class="corrigido"> · na wiki: “{{ d.corrigidoDe }}”</small>
+                <button
+                  v-if="d.sugestao"
+                  class="sugestao"
+                  type="button"
+                  :title="`Ia entrar como pessoa nova. Se for ${d.sugestao.nome}, a voz vai para ela e o nome fica aprendido`"
+                  @click.prevent.stop="usarSugestao(l, d)"
+                >É {{ d.sugestao.nome }}? ({{ d.sugestao.obras }} {{ d.sugestao.obras === 1 ? 'dublagem' : 'dublagens' }})</button>
                 <small v-if="d.estudio || estudio || d.temporadas?.length || d.observacao">
                   · {{ [ehSerie ? rotuloTemporadas(d.temporadas) : '', d.estudio || estudio, d.observacao].filter(Boolean).join(' · ') }}
                 </small><template v-if="i < l.dubladores.length - 1">; </template>
@@ -571,6 +605,8 @@ watch(() => props.aberto, (v) => {
 </template>
 
 <style scoped>
+.previa-voz .sugestao { display: block; padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 0.75rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; } /* "É Gaby Milani?" */
+.previa-voz .sugestao:hover, .previa-voz .sugestao:focus-visible { color: var(--cream); outline: none; }
 .previa-voz .corrigido { color: var(--gold); } /* o nome da wiki era outro (dublador parecido do app) */
 .linha-busca { display: flex; gap: 8px; }
 .area { border-radius: 14px; resize: vertical; font-family: ui-monospace, monospace; font-size: 0.7188rem; }

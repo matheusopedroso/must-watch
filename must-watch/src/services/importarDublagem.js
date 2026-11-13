@@ -19,7 +19,7 @@ import { lerFichaDublagem, lerInfoboxObra } from '@/services/dublagemWiki/infobo
 import { normalizarNome } from '@/services/dublagemWiki/marcacao'
 import { lembrarNomeLatino } from '@/services/nomesLatinos'
 import { nomeLatino } from '@/utils/nomeLatino'
-import { dubladorDoApp } from '@/utils/dubladorParecido'
+import { dubladorDoApp, sugestaoDeMesmaPessoa } from '@/utils/dubladorParecido'
 import { pessoaDaBusca } from '@/utils/pessoasDaBusca'
 import { idDaPendencia } from '@/utils/pendenciasDublagem'
 import { atorLocalDaLinha, ehIdLocal } from '@/utils/pessoaLocal'
@@ -95,11 +95,20 @@ async function dubladorNoTmdb({ nome: nomeLido, estudio, estudios, temporadas, o
       if (await confirmarDublador(p.id)) { base = { id: p.id, nome: p.nome, foto: p.foto }; break }
     }
   }
-  // 4) sem confirmação: pessoa do app (sem TMDB)
+  // 4) sem confirmação: pessoa do app (sem TMDB) — e, se alguém do app parece a mesma pessoa
+  //    escrita de outro jeito ("Gabriela Milani" × "Gaby Milani"), a prévia sugere (não troca sozinha)
+  let sugestao = null
+  if (!base) {
+    const provavel = sugestaoDeMesmaPessoa(nome, doApp, (id) => Boolean(desativadas[String(id)]))
+    if (provavel) {
+      const p = pessoaDaBusca(provavel)
+      sugestao = { id: p.id, local: p.local, nome: p.nome, foto: p.foto, obras: Number(provavel.obras) || 0 }
+    }
+  }
   base ||= { id: null, nome, foto: null }
   // a prévia mostra quando o nome da wiki era outro ("escrito Mauro Rams na wiki")
   const corrigidoDe = normalizarNome(base.nome) !== normalizarNome(nomeLido) ? nomeLido : null
-  return { ...base, corrigidoDe, estudio: estudio || null, estudios: estudios || null, temporadas: (temporadas || []).filter((t) => validas.includes(t)), observacao: observacao || null, papel: papel || null, imagem: imagem || null, versoes: versoes || [] }
+  return { ...base, corrigidoDe, sugestao, estudio: estudio || null, estudios: estudios || null, temporadas: (temporadas || []).filter((t) => validas.includes(t)), observacao: observacao || null, papel: papel || null, imagem: imagem || null, versoes: versoes || [] }
 }
 
 const totalDeTemporadas = (midia) => Math.max(0, ...(midia?.tipo === 'serie' ? numerosTemporadas(midia) : []))

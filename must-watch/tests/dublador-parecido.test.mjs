@@ -89,3 +89,19 @@ test('importação: mesmoDublador reconhece o apelido entre aspas', async () => 
   assert.equal(mesmoDublador({ nome: 'Patt Souza' }, { nome: 'Patrícia "Patt" Souza' }), true)
   assert.equal(mesmoDublador({ nome: 'Patt Souza' }, { nome: 'Karen Ramalho' }), false)
 })
+
+test('mesmaPessoaProvavel: outro jeito de escrever o mesmo nome (só sugestão na prévia)', async () => {
+  const { mesmaPessoaProvavel, sugestaoDeMesmaPessoa } = await import('@/utils/dubladorParecido')
+  assert.ok(mesmaPessoaProvavel('Gabriela Milani', 'Gaby Milani'), 'primeiro nome encurtado')
+  assert.ok(mesmaPessoaProvavel('Rafael Schubert', 'Rafa Schubert'))
+  assert.ok(mesmaPessoaProvavel('Ana Lúcia Menezes', 'Ana Menezes'), 'nome do meio')
+  assert.ok(!mesmaPessoaProvavel('Márcio Simões', 'Márcia Simões'), 'a/o no fim é outra pessoa')
+  assert.ok(!mesmaPessoaProvavel('Gabriela Milani', 'Gabriela Milani'), 'igual já casa antes')
+  assert.ok(!mesmaPessoaProvavel('Gabriela Milani', 'Fernanda Milani'), 'outro primeiro nome')
+  assert.ok(!mesmaPessoaProvavel('Gabriela Sá', 'Gaby Sá'), 'sobrenome curto demais')
+  assert.ok(!mesmaPessoaProvavel('Gabriela', 'Gaby'), 'só o primeiro nome não identifica')
+  const lista = [{ id: '1', nome: 'Gaby Milani', obras: 12 }, { id: '2', nome: 'Gabi Milani', obras: 30 }, { id: '3', nome: 'Gabe Milani', obras: 0 }]
+  assert.equal(sugestaoDeMesmaPessoa('Gabriela Milani', lista).id, '2', 'o de mais títulos')
+  assert.equal(sugestaoDeMesmaPessoa('Gabriela Milani', lista, (id) => id === '2').id, '1', 'desativado nunca')
+  assert.equal(sugestaoDeMesmaPessoa('Pedro Alcântara', lista), null)
+})
