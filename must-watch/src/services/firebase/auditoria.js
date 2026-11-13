@@ -13,7 +13,7 @@
 import { firebaseConfigurado, obterContextoFirestore } from './base.js'
 
 const COLECAO = 'auditoriaDublagens'
-export const GRUPO_DO_MOTIVO = { erro: 'erro', 'sem-pagina': 'sem-dublagem', 'sem-tabela': 'sem-dublagem', 'sem-correspondencia': 'sem-dublagem' }
+export const GRUPO_DO_MOTIVO = { erro: 'erro', divergencia: 'erro', 'sem-pagina': 'sem-dublagem', 'sem-tabela': 'sem-dublagem', 'sem-correspondencia': 'sem-dublagem' }
 
 export const idAuditoriaObra = (chave) => (chave ? `obra:${chave}` : null)
 export const idAuditoriaPagina = (pagina) => (pagina ? `wiki:${encodeURIComponent(String(pagina)).slice(0, 400)}` : null)

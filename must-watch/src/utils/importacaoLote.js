@@ -116,9 +116,14 @@ export function paginasNoBanco(pendentes, pageids, noBanco, links) {
 /* ─── resultados ───────────────────────────────────────────────────────────── */
 
 /* soma um resultado nos totais (devolve os totais novos) */
-export function somarResultado(totais, { status, atores } = {}) {
+export function somarResultado(totais, { status, atores, dublanet } = {}) {
   const t = { ...totais, processadas: totais.processadas + 1 }
-  if (status === 'importado') { t.importadas++; t.atores += atores || 0 }
+  if (status === 'importado') {
+    t.importadas++
+    t.atores += atores || 0
+    // o complemento do DubLanet (services/importacaoEmLote.js): títulos e atores que vieram de lá
+    if (dublanet) { t.dublanetTitulos = (t.dublanetTitulos || 0) + 1; t.dublanetAtores = (t.dublanetAtores || 0) + dublanet }
+  }
   else if (status === 'ja-tem' || status === 'nada-novo') t.jaTinham++
   else if (status === 'erro') t.erros++
   else t.semCorrespondencia++
@@ -127,8 +132,13 @@ export function somarResultado(totais, { status, atores } = {}) {
 
 /* a linha enxuta de "Últimas páginas": só o que a lista mostra */
 export function entradaDoRegistro(pagina, resultado, agora = Date.now()) {
-  const { status, titulo, chave, tipo, id, atores, mensagem } = resultado
-  return { pagina, status, titulo, chave, tipo, id, atores, mensagem: mensagem ? String(mensagem).slice(0, 160) : undefined, em: agora }
+  const { status, titulo, chave, tipo, id, atores, mensagem, dublanet, dublanetUrl, divergencias, dublanetErro } = resultado
+  return {
+    pagina, status, titulo, chave, tipo, id, atores, mensagem: mensagem ? String(mensagem).slice(0, 160) : undefined, em: agora,
+    // o complemento do DubLanet: "+N do DubLanet", o tópico e as divergências mandadas à Auditoria
+    ...(dublanet ? { dublanet } : {}), ...(dublanetUrl ? { dublanetUrl } : {}), ...(divergencias ? { divergencias } : {}),
+    ...(dublanetErro ? { dublanetErro: String(dublanetErro).slice(0, 120) } : {}),
+  }
 }
 
 /* ─── retomar ──────────────────────────────────────────────────────────────── */

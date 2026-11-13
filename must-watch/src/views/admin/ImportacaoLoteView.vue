@@ -23,7 +23,7 @@ import { desdeAtual } from '@/services/novidadesWiki'
 import { numero } from '@/utils/numeros'
 
 const {
-  estado, registro, rodando, esperando, gravacoes, limite, atual, retomadoDoBanco, buscandoErros, jaComecou, totalVistas, categoriaAtual,
+  estado, registro, rodando, esperando, gravacoes, limite, atual, retomadoDoBanco, buscandoErros, jaComecou, totalVistas, categoriaAtual, completarDublanet,
   iniciar, pausar, trocarCategoria, recomecar, esquecerVistas, refazerErros, comecarAPartirDe,
 } = useImportacaoLote()
 
@@ -68,6 +68,11 @@ function usarTitulo() {
         Lê as páginas de filmes e séries criadas ou editadas na wiki desde <b>{{ desdeNovidades }}</b> e importa as que ainda não estão no app.
         As já importadas que mudaram ficam na Auditoria → "Páginas que mudaram na wiki". Rode uma vez por semana: a wiki guarda as mudanças por uns 90 dias.
       </p>
+      <!-- o complemento do DubLanet (services/importacaoEmLote.js): só os atores que a wiki deixou sem voz -->
+      <label class="d-flex align-center gap-sx m-t-default dica">
+        <input v-model="completarDublanet" type="checkbox" :disabled="rodando" />
+        <span><b>Completar com o DubLanet</b>: depois da wiki, os atores do elenco principal ainda sem voz vêm do tópico do DubLanet (nada da wiki é trocado; quando os dois discordam, vai para a Auditoria).</span>
+      </label>
       <div class="acoes">
         <button v-if="!rodando" class="btn-principal" type="button" @click="iniciar()">
           {{ jaComecou ? 'Continuar' : 'Iniciar' }}

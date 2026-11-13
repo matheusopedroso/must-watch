@@ -64,7 +64,7 @@ export async function salvarDestaqueDublagemFirebase(chave, ids = []) {
 }
 
 export async function carregarDublagensFirebase(chave) {
-  const vazio = { atores: {}, porIdentificar: [], fonte: null, autoImport: null, ficha: null, revisao: null, vozesAdicionais: [], destaque: [], completude: null, dublanetConferido: 0 }
+  const vazio = { atores: {}, porIdentificar: [], fonte: null, autoImport: null, ficha: null, revisao: null, vozesAdicionais: [], destaque: [], completude: null, dublanetConferido: 0, dublanetDiferente: null }
   if (!firebaseConfigurado || !chave) return vazio
 
   // a página do título já trouxe a dublagem no HTML (functions/previaLink.js): sem leitura
@@ -129,7 +129,20 @@ function lerDocumentoDublagem(dados) {
     // o quanto está completa (utils/completudeDublagem.js) e quando o admin conferiu no DubLanet
     completude: dados.completude && typeof dados.completude === 'object' ? dados.completude : null,
     dublanetConferido: Number(dados.dublanetConferido) || 0,
+    // o DubLanet traz outro dublador para quem já tem voz (o lote anota; o admin vê no título)
+    dublanetDiferente: dados.dublanetDiferente?.n ? { n: Number(dados.dublanetDiferente.n), url: dados.dublanetDiferente.url || null, texto: String(dados.dublanetDiferente.texto || '') } : null,
   }
+}
+
+/* admin (o lote): "o DubLanet tem dados diferentes" — { n, url, texto }, ou null para apagar */
+export async function marcarDublanetDiferenteFirebase(chave, valor) {
+  if (!firebaseConfigurado || !chave) return false
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return false
+  const { doc, setDoc, deleteField } = contexto.firestore
+  const dado = valor?.n ? { n: valor.n, url: valor.url || null, texto: String(valor.texto || '').slice(0, 900), em: Date.now() } : deleteField()
+  await setDoc(doc(contexto.db, 'dublagens', String(chave)), { chave: String(chave), dublanetDiferente: dado }, { merge: true })
+  return true
 }
 
 /* admin: guarda o quanto a dublagem está completa (só quando muda; a Auditoria lista as incompletas) */

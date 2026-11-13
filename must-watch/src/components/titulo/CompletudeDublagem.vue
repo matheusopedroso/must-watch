@@ -31,6 +31,11 @@ const medida = computed(() => {
 const conferencia = computed(() => dublagens.conferenciaDe(chave.value))
 const veioDoDublanet = computed(() => dublagens.fonteDe?.(chave.value)?.nome === DUBLANET_NOME)
 const conferido = computed(() => conferencia.value.dublanetConferido || 0)
+// o lote achou atores com outro dublador no tópico (services/importacaoEmLote.js)
+const diferente = computed(() => conferencia.value.dublanetDiferente || null)
+async function resolverDiferenca() {
+  await dublagens.marcarDublanetDiferente(chave.value, null)
+}
 
 // o nome da busca: o título em português; o original, quando é outro
 const buscas = computed(() => {
@@ -61,6 +66,12 @@ async function alternarConferido() {
     <span class="selo" :class="{ incompleta: medida.incompleta }" :title="quemFalta ? `Sem voz: ${quemFalta}` : 'Todo o elenco principal com voz'">
       Dublagem {{ medida.com }} de {{ medida.total }} do elenco principal<template v-if="medida.incompleta"> · Incompleta</template>
     </span>
+    <span v-if="diferente" class="d-inline-flex align-center gap-sx">
+      <a class="selo diferente" :href="diferente.url" target="_blank" rel="noopener" :title="diferente.texto">
+        Tem dados diferentes no DubLanet ({{ diferente.n }})
+      </a>
+      <button class="acao" type="button" title="Já conferi: tirar o aviso" @click="resolverDiferenca">Conferido</button>
+    </span>
     <template v-if="medida.faltam.length">
       <!-- o tópico achado no índice: o link direto e "Importar"; sem ele, a busca do fórum -->
       <template v-if="topicos.length">
@@ -86,5 +97,6 @@ async function alternarConferido() {
 .acao:hover, .acao:focus-visible { color: var(--gold); outline: none; }
 .nota { color: var(--muted); }
 .acao.destaque { color: var(--gold); }
+.selo.diferente { border-color: rgba(var(--erro-rgb), 0.55); color: var(--erro); text-decoration: none; }
 @media (max-width: 560px) { .completude { justify-content: center; } }
 </style>

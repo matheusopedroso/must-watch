@@ -35,11 +35,13 @@ const MOTIVOS = {
   'sem-pagina': 'Sem página na wiki',
   'sem-tabela': 'Página sem elenco de dublagem',
   'sem-correspondencia': 'Não casou com o TMDB',
+  divergencia: 'Wiki e DubLanet discordam',
 }
 const DICAS = {
   'sem-pagina': 'Nenhuma página da Dublagem Wiki foi encontrada para este título.',
   'sem-tabela': 'A página existe, mas não tem a tabela de elenco com os dubladores.',
   'sem-correspondencia': 'A página foi lida, mas não deu para ligar com segurança ao título certo do TMDB (ou a nenhum ator do elenco).',
+  divergencia: 'O lote completou com o DubLanet e achou atores com outro dublador lá. Nada foi trocado: confira no título qual está certo.',
 }
 
 const grupo = useAbaNaUrl({ validas: GRUPOS.map((g) => g.id), padrao: 'erro' })

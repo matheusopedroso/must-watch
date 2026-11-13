@@ -64,3 +64,26 @@ test('automática: só um tópico sem versão; sem o ano no tópico, 2+ atores c
   assert.equal(linhasSegurasDoTopico(doisPorNome, false, linhasSeguras).length, 2, 'sem o ano: só os casados pelo nome')
   assert.deepEqual(topicosDoTitulo([[5, 'Shrek (2001)', 33]], { titulo: 'Shrek', ano: 2001 })[0].anoBate, true)
 })
+
+test('complemento: divergências wiki × DubLanet (quem já tem voz e outro nome no tópico)', async () => {
+  const { divergenciasDoTopico, textoDasDivergencias } = await import('@/utils/indiceDublanet')
+  const resultado = { linhas: [
+    { situacao: 'soma', ator: { nome: 'Matt Bomer' }, existentes: [{ nome: 'Marcelo Garcia' }], novos: [{ nome: 'Fulano' }] },
+    { situacao: 'igual', ator: { nome: 'Tim DeKay' }, existentes: [{ nome: 'Ricardo Schnetzer' }], novos: [] },
+    { situacao: 'novo', ator: { nome: 'X' }, existentes: [], novos: [{ nome: 'Y' }] },
+  ] }
+  const d = divergenciasDoTopico(resultado)
+  assert.deepEqual(d, [{ ator: 'Matt Bomer', cadastrado: ['Marcelo Garcia'], dublanet: ['Fulano'] }])
+  assert.equal(textoDasDivergencias(d), 'Matt Bomer: Marcelo Garcia × DubLanet Fulano')
+})
+
+test('lote: os totais e o registro com o complemento do DubLanet', async () => {
+  const { somarResultado, entradaDoRegistro, totaisIniciais } = await import('@/utils/importacaoLote')
+  const t0 = typeof totaisIniciais === 'function' ? totaisIniciais() : { processadas: 0, importadas: 0, atores: 0, jaTinham: 0, erros: 0, semCorrespondencia: 0 }
+  const t = somarResultado(somarResultado(t0, { status: 'importado', atores: 10, dublanet: 3 }), { status: 'importado', atores: 5 })
+  assert.equal(t.dublanetTitulos, 1)
+  assert.equal(t.dublanetAtores, 3)
+  const e = entradaDoRegistro('Página', { status: 'importado', atores: 10, dublanet: 3, dublanetUrl: 'u', divergencias: 1 }, 1)
+  assert.deepEqual([e.dublanet, e.dublanetUrl, e.divergencias], [3, 'u', 1])
+  assert.equal('dublanet' in entradaDoRegistro('P', { status: 'importado', atores: 1 }, 1), false)
+})

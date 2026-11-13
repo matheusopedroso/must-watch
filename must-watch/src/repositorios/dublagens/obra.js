@@ -19,5 +19,6 @@ export {
   gravarPersonagensDaObraFirebase as gravarPersonagensDaObra,
   salvarCompletudeFirebase as salvarCompletude,
   marcarDublanetConferidoFirebase as marcarDublanetConferido,
+  marcarDublanetDiferenteFirebase as marcarDublanetDiferente,
   listarIncompletasFirebase as listarIncompletas,
 } from '@/services/firebase/dublagens/obra.js'

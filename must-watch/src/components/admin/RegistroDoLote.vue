@@ -16,6 +16,9 @@ defineProps({ registro: { type: Array, required: true } })
           <RouterLink v-if="r.chave" :to="{ name: 'detalhes', params: { tipo: r.tipo, id: r.id } }">{{ r.titulo || r.pagina }}</RouterLink>
           <template v-else>{{ r.pagina }}</template>
           <small v-if="r.status === 'importado'"> · {{ r.atores }} {{ r.atores === 1 ? 'ator' : 'atores' }}</small>
+          <small v-if="r.dublanet"> · <a :href="r.dublanetUrl" target="_blank" rel="noopener">+{{ r.dublanet }} do DubLanet</a></small>
+          <small v-if="r.divergencias"> · {{ r.divergencias }} {{ r.divergencias === 1 ? 'divergência' : 'divergências' }} na Auditoria</small>
+          <small v-if="r.dublanetErro"> · DubLanet: {{ r.dublanetErro }}</small>
           <small v-if="r.mensagem"> · {{ r.mensagem }}</small>
         </span>
         <a class="wiki" :href="urlDaPagina(r.pagina)" target="_blank" rel="noopener" title="Abrir na wiki">wiki</a>

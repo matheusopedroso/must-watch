@@ -88,8 +88,8 @@ export const useDublagensStore = defineStore('dublagens', () => {
     if (valido && !forcar) return dados.value[chave]
 
     try {
-      const { atores, fonte, autoImport, ficha, revisao, vozesAdicionais, destaque, porIdentificar, completude, dublanetConferido } = await dadosObra.carregarDublagens(chave)
-      conferencias.value = { ...conferencias.value, [chave]: { completude: completude || null, dublanetConferido: dublanetConferido || 0 } }
+      const { atores, fonte, autoImport, ficha, revisao, vozesAdicionais, destaque, porIdentificar, completude, dublanetConferido, dublanetDiferente } = await dadosObra.carregarDublagens(chave)
+      conferencias.value = { ...conferencias.value, [chave]: { completude: completude || null, dublanetConferido: dublanetConferido || 0, dublanetDiferente: dublanetDiferente || null } }
       semIdentificar.value = { ...semIdentificar.value, [chave]: porIdentificar?.length ? porIdentificar : null }
       destaques.value = { ...destaques.value, [chave]: destaque?.length ? destaque : null }
       revisoes.value = { ...revisoes.value, [chave]: revisao }
@@ -183,7 +183,16 @@ export const useDublagensStore = defineStore('dublagens', () => {
   }
   const revisaoDe = (chave) => (chave ? revisoes.value?.[chave] || null : null)
   /* ─── completude e DubLanet (admin; components/titulo/CompletudeDublagem.vue) ─── */
-  const conferenciaDe = (chave) => conferencias.value?.[chave] || { completude: null, dublanetConferido: 0 }
+  const conferenciaDe = (chave) => conferencias.value?.[chave] || { completude: null, dublanetConferido: 0, dublanetDiferente: null }
+  // o lote achou atores com outro dublador no DubLanet (null: apaga a anotação)
+  async function marcarDublanetDiferente(chave, valor) {
+    try {
+      await dadosObra.marcarDublanetDiferente(chave, valor)
+      conferencias.value = { ...conferencias.value, [chave]: { ...conferenciaDe(chave), dublanetDiferente: valor?.n ? valor : null } }
+    } catch (erro) {
+      console.warn('[Must Watch] Não foi possível anotar a diferença do DubLanet:', erro?.message || erro)
+    }
+  }
   // grava só quando o que a lista da Auditoria usa mudou (utils/completudeDublagem.js → completudeMudou)
   async function salvarCompletude(chave, completude) {
     if (!chave || !completude || !completudeMudou(conferenciaDe(chave).completude, completude)) return false
@@ -613,7 +622,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
     dados, carregar, esquecer, apagarObra, excluirDublador, fonteDe, revisaoDe, marcarConferida, fichaDe, salvarFicha, consertarVersoes,
     vozesDe, destaqueDe, salvarDestaque, salvarVozesAdicionais, tirarVozAdicional, vincularVozAoAtor, dubladoresDe, personagemDe, comPersonagemDublado, temDublagem,
     precisaAutoImportar, marcarTentativa, tentativaDe,
-    conferenciaDe, salvarCompletude, marcarDublanetConferido,
+    conferenciaDe, salvarCompletude, marcarDublanetConferido, marcarDublanetDiferente,
     definir, definirLote, obrasDublada, carregarDadosDublador, carregarPerfilDublador, salvarPerfilDublador, dubladoresDoAtor,
   }
 })

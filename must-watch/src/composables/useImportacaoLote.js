@@ -5,6 +5,7 @@
  * navegador o perdeu; ao sair, termina a página atual e para.
  */
 import { onBeforeUnmount, onMounted } from 'vue'
+import { useLocalStorage } from '@vueuse/core'
 import { useDublagensStore } from '@/stores/dublagens'
 import { useEstudiosStore } from '@/stores/estudios'
 import { useUiStore } from '@/stores/ui'
@@ -24,10 +25,14 @@ export function useImportacaoLote() {
   const estudios = useEstudiosStore()
   const ui = useUiStore()
 
+  // "Completar com o DubLanet" (chip da tela): depois da wiki, os atores ainda sem voz pelo tópico
+  // do DubLanet (services/importacaoEmLote.js). Ligado por padrão; fica neste navegador.
+  const completarDublanet = useLocalStorage('mustwatch:lote-completar-dublanet', true)
+
   const lote = criarImportacaoLote({
     // "Novidades da wiki": as páginas criadas/editadas desde a última vez (services/novidadesWiki.js)
     listarPaginas: (categoria, ...resto) => (categoriaPorNome(categoria).novidades ? listarNovidades(categoria, ...resto) : listarPaginasDaCategoria(categoria, ...resto)),
-    importarPagina: async (pagina, tipo) => importarPaginaDaWiki(pagina, tipo === 'pelaCategoria' ? await tipoDaNovidade(pagina) : tipo, { dublagens, estudios }),
+    importarPagina: async (pagina, tipo) => importarPaginaDaWiki(pagina, tipo === 'pelaCategoria' ? await tipoDaNovidade(pagina) : tipo, { dublagens, estudios, completarComDublanet: () => completarDublanet.value }),
     urlDaPagina,
     paginasJaImportadas: paginasJaImportadas,
     carregarProgresso: carregarProgressoLote,
@@ -44,5 +49,5 @@ export function useImportacaoLote() {
 
   onMounted(lote.retomarDoBanco)
   onBeforeUnmount(lote.interromper)
-  return lote
+  return { ...lote, completarDublanet }
 }

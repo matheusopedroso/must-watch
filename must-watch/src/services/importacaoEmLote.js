@@ -16,6 +16,7 @@ import { lerInfoboxObra } from '@/services/dublagemWiki/infobox'
 import { interpretarWikitexto } from '@/services/dublagemWiki/interpretar'
 import { casadosNaPagina, entradasDaImportacao, estudiosUsados, linhasSeguras, montarLinhas } from '@/services/importarDublagem'
 import { avaliarPagina } from '@/utils/correspondenciaWiki'
+import { completudeDaDublagem } from '@/utils/completudeDublagem'
 
 // Candidatos no TMDB: título original e título da página, com e sem ano
 async function candidatosTmdb(tipo, titulos, ano) {
@@ -57,7 +58,7 @@ export async function importarPaginaDaWiki(tituloPagina, tipo, contexto) {
   return resultado
 }
 
-async function importarComoTipo(pagina, tipo, { dublagens, estudios }) {
+async function importarComoTipo(pagina, tipo, { dublagens, estudios, completarComDublanet }) {
   const { tituloOriginal, ano } = lerInfoboxObra(pagina.wikitexto)
   const titulos = [...new Set([tituloOriginal, limparTituloPagina(pagina.titulo)].filter(Boolean))]
   const ids = await candidatosTmdb(tipo, titulos, ano)
@@ -109,5 +110,47 @@ async function importarComoTipo(pagina, tipo, { dublagens, estudios }) {
     },
   )
   if (!ok) throw new Error('A gravação foi recusada')
-  return { status: 'importado', ...base, atores: seguras.length }
+  const resultadoWiki = { status: 'importado', ...base, atores: seguras.length }
+  // "Completar com o DubLanet" (chip da tela): falhar aqui não desfaz a importação da wiki
+  if (!completarComDublanet?.()) return resultadoWiki
+  try {
+    return { ...resultadoWiki, ...(await completarComDublanetDepois(midia, { dublagens, estudios })) }
+  } catch (erro) {
+    console.warn('[Must Watch] Complemento do DubLanet falhou:', erro?.message || erro)
+    return { ...resultadoWiki, dublanetErro: erro?.message || String(erro) }
+  }
+}
+
+/*
+ * O complemento do DubLanet, depois da wiki: só se ainda falta voz no elenco principal
+ * (utils/completudeDublagem.js); o tópico pelas mesmas regras da automática (services/
+ * importarDublagem.js → encontrarTopicoAutomatico) e só os atores ainda sem voz — o que a wiki
+ * gravou nunca é trocado; quem tem voz e outro nome no tópico vai para a Auditoria ('divergencia').
+ * Sem fonte nem ficha nova: a obra continua "da wiki". → { dublanet: N, dublanetUrl?, divergencias? }
+ */
+async function completarComDublanetDepois(midia, { dublagens, estudios }) {
+  const chave = midia.chave
+  const comVoz = (atorId) => dublagens.dubladoresDe(chave, atorId).length > 0
+  if (!completudeDaDublagem(midia.elenco || [], comVoz).faltam.length) return { dublanet: 0 }
+  const [{ encontrarTopicoAutomatico }, { divergenciasDoTopico, textoDasDivergencias }, auditoria] = await Promise.all([
+    import('@/services/importarDublagem'), import('@/utils/indiceDublanet'), import('@/services/auditoriaDublagens'),
+  ])
+  const r = await encontrarTopicoAutomatico(midia, (atorId) => dublagens.dubladoresDe(chave, atorId), (atorId) => dublagens.personagemDe(chave, atorId))
+  if (!r?.resultado) return { dublanet: 0 }
+  const divergencias = divergenciasDoTopico(r.resultado)
+  if (divergencias.length) {
+    // no título (admin): "Tem dados diferentes no DubLanet" (components/titulo/CompletudeDublagem.vue)
+    await dublagens.marcarDublanetDiferente(chave, { n: divergencias.length, url: r.fonte?.url || null, texto: textoDasDivergencias(divergencias) })
+    await auditoria.registrarProblemaDublagem({
+      id: `${auditoria.idAuditoriaObra(chave)}:dublanet`, motivo: 'divergencia', origem: 'lote', titulo: midia.titulo, chave,
+      url: r.fonte?.url || null, mensagem: textoDasDivergencias(divergencias),
+    })
+  }
+  if (!r.seguras?.length) return { dublanet: 0, dublanetUrl: r.fonte?.url, divergencias: divergencias.length }
+  const padrao = r.resultado.estudios.length === 1 ? r.resultado.estudios[0] : null
+  for (const nome of estudiosUsados(r.seguras, padrao)) await estudios.adicionar(nome)
+  const { entradas } = entradasDaImportacao(r.seguras, padrao, null, dublagens.fichaDe(chave))
+  const ok = await dublagens.definirLote(chave, entradas, midia, { revisao: 'automatica' })
+  if (!ok) throw new Error('a gravação do DubLanet foi recusada')
+  return { dublanet: r.seguras.length, dublanetUrl: r.fonte?.url, divergencias: divergencias.length }
 }

@@ -147,6 +147,19 @@ export function topicosParaAutomatico(topicos = []) {
  * linhasSeguras) e, se o ano não está no tópico, pelo menos 2 atores casados pelo NOME — um filme
  * de mesmo nome teria outro elenco. linhasSeguras entra como parâmetro (a regra fica num lugar só).
  */
+/*
+ * Wiki × DubLanet: o ator que já tem voz e para quem o tópico traz outro nome (situacao 'soma' da
+ * prévia). Não grava: vai para a Auditoria (motivo 'divergencia') com os dois lados.
+ * → [{ ator, cadastrado: ['Nome'], dublanet: ['Nome'] }]
+ */
+export function divergenciasDoTopico(resultado) {
+  return (resultado?.linhas || [])
+    .filter((l) => l.situacao === 'soma' && l.ator && l.novos?.length)
+    .map((l) => ({ ator: l.ator.nome, cadastrado: (l.existentes || []).map((d) => d.nome).filter(Boolean), dublanet: l.novos.map((d) => d.nome).filter(Boolean) }))
+}
+export const textoDasDivergencias = (lista = []) => lista
+  .map((d) => `${d.ator}: ${d.cadastrado.join(' / ') || '?'} × DubLanet ${d.dublanet.join(' / ')}`).join('; ').slice(0, 900)
+
 export const MINIMO_POR_NOME_SEM_ANO = 2
 export function linhasSegurasDoTopico(resultado, anoBate, linhasSeguras) {
   const seguras = linhasSeguras(resultado, anoBate)
