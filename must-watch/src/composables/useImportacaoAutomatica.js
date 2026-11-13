@@ -3,6 +3,7 @@ import { useDublagensStore } from '@/stores/dublagens'
 import { useEstudiosStore } from '@/stores/estudios'
 import { useUiStore } from '@/stores/ui'
 import { dataNumerica } from '@/utils/datas'
+import { DUBLANET_NOME } from '@/utils/fichaDublanet'
 
 // obras já tentadas nesta aba do navegador (evita repetir ao voltar para o mesmo título)
 const tentadosNaSessao = new Set()
@@ -27,12 +28,12 @@ export function useImportacaoAutomatica(midia, ehAdmin) {
   const situacaoAuto = computed(() => {
     const c = midia.value?.chave
     if (!c) return null
-    if (importandoAuto.value === c) return { tipo: 'buscando', texto: 'Procurando a dublagem na Dublagem Wiki…' }
+    if (importandoAuto.value === c) return { tipo: 'buscando', texto: 'Procurando a dublagem na Dublagem Wiki e no DubLanet…' }
     const t = dublagens.tentativaDe(c)
     if (!t?.status) return dublagens.temDublagem(c) ? null : { tipo: 'pendente', texto: 'Importação automática ainda não rodou para este título.' }
     const data = dataNumerica(t.em)
-    if (t.status === 'importado') return { tipo: 'ok', texto: `Importado automaticamente da Dublagem Wiki em ${data}.` }
-    if (t.status === 'sem-pagina') return { tipo: 'aviso', texto: `Nenhuma página confiável na wiki (${data}). Nova tentativa em 30 dias — ou use Importar dublagem.` }
+    if (t.status === 'importado') return { tipo: 'ok', texto: `Importado automaticamente ${dublagens.fonteDe?.(c)?.nome === DUBLANET_NOME ? 'do DubLanet' : 'da Dublagem Wiki'} em ${data}.` }
+    if (t.status === 'sem-pagina') return { tipo: 'aviso', texto: `Nem a wiki nem o DubLanet tinham uma dublagem certa para este título (${data}). Nova tentativa em 30 dias — ou use Importar dublagem.` }
     if (t.status === 'erro') return { tipo: 'erro', texto: `A última tentativa falhou (${data}). Tenta de novo amanhã — ou use Importar dublagem.` }
     return null
   })
@@ -56,16 +57,28 @@ export function useImportacaoAutomatica(midia, ehAdmin) {
     ui.avisar('Procurando a dublagem na Dublagem Wiki…')
     let auditoria = null
     try {
-      const [{ encontrarPaginaAutomatica, entradasDaImportacao, estudiosUsados, linhasSeguras }, modAuditoria] = await Promise.all([
+      const [{ encontrarPaginaAutomatica, encontrarTopicoAutomatico, entradasDaImportacao, estudiosUsados, linhasSeguras }, modAuditoria] = await Promise.all([
         import('@/services/importarDublagem'),
         import('@/services/auditoriaDublagens'),
       ])
       auditoria = modAuditoria
       const { idAuditoriaObra, registrarProblemaDublagem, resolverProblemaDublagem } = auditoria
       const existentesDe = (atorId) => dublagens.dubladoresDe(c, atorId)
-      const achado = await encontrarPaginaAutomatica(obra, existentesDe)
+      let achado = await encontrarPaginaAutomatica(obra, existentesDe)
       // só grava o que é seguro (services/importarDublagem.js → linhasSeguras)
-      const seguras = achado ? linhasSeguras(achado.resultado, achado.anoBate) : []
+      let seguras = achado ? linhasSeguras(achado.resultado, achado.anoBate) : []
+      // 2ª tentativa: a obra sem nenhuma dublagem e nada seguro na wiki → o DubLanet, só com um
+      // tópico sem dúvida (utils/indiceDublanet.js); falhar aqui não derruba a tentativa da wiki
+      if (!seguras.length && !dublagens.temDublagem(c)) {
+        const doDublanet = await encontrarTopicoAutomatico(obra, existentesDe).catch((erro) => {
+          console.warn('[Must Watch] DubLanet na importação automática:', erro?.message || erro)
+          return null
+        })
+        if (doDublanet?.seguras?.length) {
+          achado = { pagina: doDublanet.fonte, resultado: doDublanet.resultado }
+          seguras = doDublanet.seguras
+        }
+      }
       if (!seguras.length) {
         await dublagens.marcarTentativa(c, 'sem-pagina', achado?.pagina?.url || null)
         // auditoria: sem página na wiki, ou página achada sem nenhum ator do elenco reconhecido
@@ -81,7 +94,7 @@ export function useImportacaoAutomatica(midia, ehAdmin) {
           })
         }
         if (midia.value?.chave === c) {
-          ui.avisar(achado ? 'Dublagem da wiki já estava cadastrada' : 'Nenhuma dublagem encontrada na wiki para este título')
+          ui.avisar(achado ? 'Dublagem da wiki já estava cadastrada' : 'Nenhuma dublagem certa na wiki nem no DubLanet para este título')
         }
         return
       }
@@ -101,7 +114,8 @@ export function useImportacaoAutomatica(midia, ehAdmin) {
       if (!ok) throw new Error('gravação recusada')
       resolverProblemaDublagem({ chave: c, pagina: achado.pagina.titulo })
       if (midia.value?.chave === c) {
-        ui.avisar(`Dublagem importada automaticamente: ${seguras.length} ${seguras.length === 1 ? 'ator' : 'atores'} ✓`)
+        const de = achado.pagina?.nome === DUBLANET_NOME ? ' do DubLanet' : ''
+        ui.avisar(`Dublagem importada automaticamente${de}: ${seguras.length} ${seguras.length === 1 ? 'ator' : 'atores'} ✓`)
       }
     } catch (erro) {
       console.warn('[Must Watch] Importação automática da dublagem falhou:', erro?.message || erro, erro)

@@ -123,7 +123,29 @@ export function topicosDoTitulo(entradas, { titulo, tituloOriginal, ano = null, 
     if (!lido.nomes.some((n) => alvos.has(n))) continue
     if (anoAlvo && lido.ano && Math.abs(lido.ano - anoAlvo) > 1) continue
     // o ano batendo vem primeiro; depois o tópico mais novo
-    achados.push({ tid: Number(tid), titulo: tituloTopico, versao: lido.versao, nota: (anoAlvo && lido.ano ? 2 : 0) + (lido.versao ? 0 : 1) })
+    achados.push({ tid: Number(tid), titulo: tituloTopico, versao: lido.versao, anoBate: Boolean(anoAlvo && lido.ano), nota: (anoAlvo && lido.ano ? 2 : 0) + (lido.versao ? 0 : 1) })
   }
-  return achados.sort((a, b) => b.nota - a.nota || b.tid - a.tid).slice(0, max).map(({ tid, titulo: t, versao }) => ({ tid, titulo: t, versao }))
+  return achados.sort((a, b) => b.nota - a.nota || b.tid - a.tid).slice(0, max).map(({ tid, titulo: t, versao, anoBate }) => ({ tid, titulo: t, versao, anoBate }))
+}
+
+/*
+ * A importação automática do título (composables/useImportacaoAutomatica.js), quando a wiki não
+ * tem a dublagem: só um tópico sem dúvida — um único casando e sem versão no nome ("1ª Dublagem":
+ * há mais de uma dublagem, quem escolhe é o admin). → o tópico, ou null
+ */
+export function topicoParaAutomatico(topicos = []) {
+  return topicos.length === 1 && !topicos[0].versao ? topicos[0] : null
+}
+
+/*
+ * As linhas que a automática grava do tópico: as seguras da wiki (utils/correspondenciaWiki.js →
+ * linhasSeguras) e, se o ano não está no tópico, pelo menos 2 atores casados pelo NOME — um filme
+ * de mesmo nome teria outro elenco. linhasSeguras entra como parâmetro (a regra fica num lugar só).
+ */
+export const MINIMO_POR_NOME_SEM_ANO = 2
+export function linhasSegurasDoTopico(resultado, anoBate, linhasSeguras) {
+  const seguras = linhasSeguras(resultado, anoBate)
+  if (anoBate) return seguras
+  const porNome = (resultado?.linhas || []).filter((l) => l.como === 'nome').length
+  return porNome >= MINIMO_POR_NOME_SEM_ANO ? seguras : []
 }

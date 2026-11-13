@@ -12,6 +12,7 @@ import { papelDe } from '@/utils/papelDublador'
 import { corrigirNome } from '@/utils/corrigirNome'
 import { buscarPaginasWiki, fonteDaPagina, obterWikitexto, paginasQueExistem, urlDaPagina } from '@/services/dublagemWiki/api'
 import { tituloDaPaginaWiki } from '@/utils/fontes'
+import { fonteDublanet } from '@/utils/fichaDublanet'
 import { interpretarTextoSimples, pareceWikitexto } from '@/services/dublagemWiki/textoSimples'
 import { interpretarWikitexto } from '@/services/dublagemWiki/interpretar'
 import { lerFichaDublagem, lerInfoboxObra } from '@/services/dublagemWiki/infobox'
@@ -353,3 +354,23 @@ export async function encontrarPaginaAutomatica(midia, existentesDe, personagemD
 
 // o que a importação automática (e em lote) pode gravar sozinha: regra em utils/correspondenciaWiki.js
 export { linhasSeguras }
+
+/*
+ * A 2ª tentativa da importação automática, quando a wiki não tem a dublagem: o tópico do DubLanet
+ * pelo índice (utils/indiceDublanet.js), só se for um único e sem versão; lê a ficha (pelo servidor)
+ * e casa como no Importar dublagem. → { fonte, topico, resultado, seguras } ou { motivo }
+ */
+export async function encontrarTopicoAutomatico(midia, existentesDe, personagemDe) {
+  const [{ carregarIndiceDublanet }, { buscarFichaDublanet }, indice] = await Promise.all([
+    import('@/repositorios/indiceDublanet'), import('@/repositorios/dublanet'), import('@/utils/indiceDublanet'),
+  ])
+  const topicos = indice.topicosDoTitulo(await carregarIndiceDublanet(), {
+    titulo: midia?.titulo, tituloOriginal: midia?.tituloOriginal, ano: midia?.data || midia?.ano, tipo: midia?.tipo,
+  }, 5)
+  const topico = indice.topicoParaAutomatico(topicos)
+  if (!topico) return { motivo: topicos.length ? 'varios-topicos' : 'sem-topico', topicos }
+  const lido = await buscarFichaDublanet(topico.tid)
+  const resultado = await montarLinhas(lido.ficha, midia, existentesDe, { origem: 'dublanet', personagemDe })
+  const seguras = indice.linhasSegurasDoTopico(resultado, topico.anoBate, linhasSeguras)
+  return { fonte: fonteDublanet(topico.tid, lido.titulo || topico.titulo), topico, resultado, seguras }
+}

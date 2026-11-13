@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { topicosDaPagina, paginasDoForum, partesDoIndice, entradasDoIndice, juntarEntradas, lerTituloDoTopico, topicosDoTitulo } from '@/utils/indiceDublanet'
+import { topicosDaPagina, paginasDoForum, partesDoIndice, entradasDoIndice, juntarEntradas, lerTituloDoTopico, topicosDoTitulo, topicoParaAutomatico, linhasSegurasDoTopico } from '@/utils/indiceDublanet'
+import { linhasSeguras } from '@/utils/correspondenciaWiki'
 
 const LISTA = `<ol><li><a href="index.php?thread-599.html">Superman III</a></li>
 <li><a href="index.php?thread-53139.html">EDtv - 1ª Dublagem</a></li>
@@ -43,4 +44,19 @@ test('DubLanet: os tópicos de um título (nome, ano e seção)', () => {
   assert.deepEqual(topicosDoTitulo(entradas, { titulo: 'Friends', tipo: 'serie' }).map((t) => t.tid), [20], 'seção de filmes não serve para série')
   assert.deepEqual(topicosDoTitulo(entradas, { titulo: 'Sherk', tituloOriginal: 'Shrek', tipo: 'filme' }).map((t) => t.tid), [30], 'pelo original, em animações')
   assert.deepEqual(topicosDoTitulo(entradas, { titulo: '' }), [])
+})
+
+test('automática: só um tópico sem versão; sem o ano no tópico, 2+ atores casados pelo nome', () => {
+  assert.equal(topicoParaAutomatico([{ tid: 1, versao: '' }]).tid, 1)
+  assert.equal(topicoParaAutomatico([{ tid: 1, versao: '1ª Dublagem' }]), null, 'há mais de uma dublagem: o admin escolhe')
+  assert.equal(topicoParaAutomatico([{ tid: 1, versao: '' }, { tid: 2, versao: '' }]), null)
+  assert.equal(topicoParaAutomatico([]), null)
+
+  const linha = (como, situacao = 'novo') => ({ como, situacao, jeito: 'igual' })
+  const umPorNome = { linhas: [linha('nome'), linha('personagem')] }
+  const doisPorNome = { linhas: [linha('nome'), linha('nome'), linha('personagem')] }
+  assert.equal(linhasSegurasDoTopico(umPorNome, true, linhasSeguras).length, 2, 'com o ano: a regra da wiki')
+  assert.equal(linhasSegurasDoTopico(umPorNome, false, linhasSeguras).length, 0, 'sem o ano e 1 só pelo nome: nada')
+  assert.equal(linhasSegurasDoTopico(doisPorNome, false, linhasSeguras).length, 2, 'sem o ano: só os casados pelo nome')
+  assert.deepEqual(topicosDoTitulo([[5, 'Shrek (2001)', 33]], { titulo: 'Shrek', ano: 2001 })[0].anoBate, true)
 })
