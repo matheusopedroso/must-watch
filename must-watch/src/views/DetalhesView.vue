@@ -56,6 +56,7 @@ import { useRecentesStore } from '@/stores/recentes'
 import { idDaPessoa } from '@/utils/pessoaLocal'
 import LinhaDublagem from '@/components/banner/LinhaDublagem.vue'
 const CompletudeDublagem = defineAsyncComponent(() => import('@/components/titulo/CompletudeDublagem.vue'))
+const AlertaDublanet = defineAsyncComponent(() => import('@/components/titulo/AlertaDublanet.vue'))
 import { linhaDaDublagem } from '@/utils/linhaDublagem'
 
 /* modais que a maioria nunca abre: baixam no primeiro uso (useJaAbriu), não com a página */
@@ -418,6 +419,8 @@ const montarLegenda = useJaAbriu(editandoLegenda)
           <PlanoMaratona v-if="midia.tipo === 'serie'" class="m-b-md" :midia="midia" @editar="maratonaAberta = true" />
           <!-- voltando à série depois de um tempo: os últimos que você viu e quem é quem -->
           <OndeParei v-if="midia.tipo === 'serie'" class="m-b-md" :serie-id="midia.id" :serie-chave="chave" com-continuar />
+          <!-- admin: o DubLanet traz outro dublador para quem já tem voz (o lote anota) -->
+          <AlertaDublanet v-if="ehAdmin" :chave="chave" @importar-dublanet="(tid) => modais?.abrir('importar', null, { dublanet: tid })" />
           <div ref="abasTitulo" class="ancora-abas" aria-hidden="true"></div>
           <Abas v-model="aba" :abas="ABAS" variante="capsula" rotulo="Detalhes do título" />
 
