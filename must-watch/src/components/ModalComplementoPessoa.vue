@@ -76,10 +76,13 @@ const resumoTmdb = (campo) => resumoDoCampo(campo, doTmdb(campo))
 
 const linkPareceImagem = computed(() => pareceLinkDeImagem(form.value.foto))
 const fotoTmdb = computed(() => doTmdb('foto'))
+// o link colado passa por imagem(): a foto da wiki vai pela ponte /img/wiki, como no resto do app
+// (o servidor da Fandom recusa o navegador que vem de outro site; antes, a prévia dava "não carregou"
+// e, salva, a foto aparecia normal)
 const fotoExibida = computed(() => {
-  if (fonteEfetiva('foto') === 'meu' && linkPareceImagem.value) return form.value.foto
+  if (fonteEfetiva('foto') === 'meu' && linkPareceImagem.value) return imagem(form.value.foto)
   if (fotoTmdb.value) return imagem(fotoTmdb.value, 'm')
-  return linkPareceImagem.value ? form.value.foto : null
+  return linkPareceImagem.value ? imagem(form.value.foto) : null
 })
 
 // situação: com data de falecimento (efetiva), vira "Falecido" — a não ser que você escolha "Meu"
