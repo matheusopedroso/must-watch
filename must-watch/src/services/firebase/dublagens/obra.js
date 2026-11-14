@@ -131,7 +131,7 @@ function lerDocumentoDublagem(dados) {
     dublanetConferido: Number(dados.dublanetConferido) || 0,
     // o DubLanet traz outro dublador para quem já tem voz (o lote anota; o admin vê no título)
     dublanetDiferente: dados.dublanetDiferente?.n
-      ? { n: Number(dados.dublanetDiferente.n), url: dados.dublanetDiferente.url || null, texto: String(dados.dublanetDiferente.texto || ''), itens: itensDaDiferenca(dados.dublanetDiferente.itens) }
+      ? { n: Number(dados.dublanetDiferente.n), url: dados.dublanetDiferente.url || null, texto: String(dados.dublanetDiferente.texto || ''), itens: itensDaDiferenca(dados.dublanetDiferente.itens), topico: topicoLimpo(dados.dublanetDiferente.topico) }
       : null,
   }
 }
@@ -140,16 +140,18 @@ function lerDocumentoDublagem(dados) {
 const ladoLimpo = (lado) => (Array.isArray(lado) ? lado : []).filter((d) => d?.nome).slice(0, 4).map((d) => ({ id: d.id ? String(d.id).slice(0, 80) : null, nome: String(d.nome).slice(0, 120) }))
 function itensDaDiferenca(itens) {
   return (Array.isArray(itens) ? itens : []).filter((i) => i?.ator).slice(0, 20)
-    .map((i) => ({ ator: String(i.ator).slice(0, 120), personagem: String(i.personagem || '').slice(0, 120), cadastrado: ladoLimpo(i.cadastrado), dublanet: ladoLimpo(i.dublanet) }))
+    .map((i) => ({ ator: String(i.ator).slice(0, 120), atorId: i.atorId ? String(i.atorId).slice(0, 40) : null, personagem: String(i.personagem || '').slice(0, 120), cadastrado: ladoLimpo(i.cadastrado), dublanet: ladoLimpo(i.dublanet) }))
 }
+// o tópico de onde veio a divergência: { titulo, forum } (o modal mostra "Kim Possible · Animações Ocidentais")
+const topicoLimpo = (t) => (t?.titulo ? { titulo: String(t.titulo).slice(0, 200), forum: Number(t.forum) || null } : null)
 
-/* admin (o lote): "o DubLanet tem dados diferentes" — { n, url, texto, itens }, ou null para apagar */
+/* admin (o lote): "o DubLanet tem dados diferentes" — { n, url, texto, itens, topico }, ou null para apagar */
 export async function marcarDublanetDiferenteFirebase(chave, valor) {
   if (!firebaseConfigurado || !chave) return false
   const contexto = await obterContextoFirestore()
   if (!contexto) return false
   const { doc, setDoc, deleteField } = contexto.firestore
-  const dado = valor?.n ? { n: valor.n, url: valor.url || null, texto: String(valor.texto || '').slice(0, 900), itens: itensDaDiferenca(valor.itens), em: Date.now() } : deleteField()
+  const dado = valor?.n ? { n: valor.n, url: valor.url || null, texto: String(valor.texto || '').slice(0, 900), itens: itensDaDiferenca(valor.itens), topico: topicoLimpo(valor.topico), em: Date.now() } : deleteField()
   await setDoc(doc(contexto.db, 'dublagens', String(chave)), { chave: String(chave), dublanetDiferente: dado }, { merge: true })
   return true
 }

@@ -22,7 +22,7 @@ import { useDubladoresStore } from '@/stores/dubladores'
 import { useUiStore } from '@/stores/ui'
 import { useAcoesDublador } from '@/composables/useAcoesDublador'
 import { idDoTopicoDublanet } from '@/utils/fichaDublanet'
-import { chaveDoParDaDivergencia, decisaoDaDivergencia, itensDoTextoDaDivergencia, listaEscolhidaDaDivergencia } from '@/utils/indiceDublanet'
+import { chaveDoParDaDivergencia, decisaoDaDivergencia, itensDoTextoDaDivergencia, listaEscolhidaDaDivergencia, topicoDoAviso } from '@/utils/indiceDublanet'
 import { mesmaPessoaProvavel, mesmoPeloApelido, nomesParecidos } from '@/utils/dubladorParecido'
 import { mesmoDublador } from '@/utils/listaImportacao'
 import { pessoaDaBusca } from '@/utils/pessoasDaBusca'
@@ -57,8 +57,15 @@ const aberto = ref(false)
 const porId = ref(new Map())
 const porNome = ref(new Map())
 const chaveDoNome = (n) => String(n || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
+// de onde veio: "Kim Possible · Animações Ocidentais" — um tópico de outra produção fica óbvio.
+// Avisos antigos não guardaram o tópico: o índice do DubLanet (1 vez por sessão) dá o nome
+const entradasDoIndice = ref([])
+const deOnde = computed(() => topicoDoAviso(diferente.value, entradasDoIndice.value))
 async function abrir() {
   aberto.value = true
+  if (!diferente.value?.topico?.titulo && diferente.value?.url) {
+    import('@/repositorios/indiceDublanet').then((m) => m.carregarIndiceDublanet()).then((e) => { entradasDoIndice.value = e || [] }).catch(() => {})
+  }
   const lista = await dubladores.carregar().catch(() => [])
   porId.value = new Map((lista || []).map((d) => [String(d.id), d]))
   // o de mais dublagens ganha quando dois têm o mesmo nome
@@ -177,6 +184,11 @@ async function conferido() {
     <ModalBase :aberto="aberto" rotulo="Diferenças no DubLanet" largura="560px" @fechar="aberto = false">
       <h2 class="titulo-modal">Diferenças no DubLanet</h2>
       <p class="descricao-modal">O tópico traz outro nome para quem já tem voz aqui. Nada foi trocado.</p>
+      <p v-if="deOnde" class="de-onde d-flex align-center justify-center gap-sx m-0 m-t-sx">
+        <span class="txt-color-muted">Do tópico</span>
+        <a v-if="diferente.url" :href="diferente.url" target="_blank" rel="noopener">{{ deOnde }}</a>
+        <strong v-else>{{ deOnde }}</strong>
+      </p>
       <!-- cada ator: o personagem em cima e as duas pessoas embaixo, uma por linha (o cartão da aba Elenco) -->
       <div class="diferencas d-grid gap-default m-t-default">
         <section v-for="d in itens" :key="d.item.ator" class="diferenca d-grid gap-sx p-default radius-default">
@@ -234,6 +246,8 @@ async function conferido() {
 .link-modal:hover, .link-modal:focus-visible { color: var(--cream); outline: none; }
 .escolhido { border-color: rgba(var(--selecao-rgb), 0.6); }
 .escolher { flex-shrink: 0; }
+.de-onde { flex-wrap: wrap; font-size: 0.8125rem; text-align: center; }
+.de-onde a { color: var(--gold); font-weight: 700; }
 /* celular: a mensagem numa linha, os dois botões embaixo, dividindo a largura */
 @media (max-width: 560px) {
   .alerta-dublanet { flex-wrap: wrap; }

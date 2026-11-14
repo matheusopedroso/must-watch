@@ -151,3 +151,12 @@ test('escolherTopicoLido: o tópico do título já completo ganha do desenho de 
   assert.equal(escolherTopicoLido([desenho]).lido, desenho)
   assert.equal(escolherTopicoLido([{ topico: {}, seguras: [], resultado: { linhas: [soma] } }]).motivo, 'nenhum-bateu')
 })
+
+test('topicoDoAviso: de onde veio a divergência (o gravado, ou o índice nos avisos antigos)', async () => {
+  const { topicoDoAviso } = await import('@/utils/indiceDublanet')
+  assert.equal(topicoDoAviso({ topico: { titulo: 'Kim Possible', forum: 33 } }), 'Kim Possible · Animações Ocidentais')
+  const entradas = [[1426, 'Kim Possible', 33], [26349, 'Kim Possible - 2019', 32]]
+  assert.equal(topicoDoAviso({ url: 'https://www.dublanet.com.br/comunidade/showthread.php?tid=1426' }, entradas), 'Kim Possible · Animações Ocidentais')
+  assert.equal(topicoDoAviso({ url: 'https://www.dublanet.com.br/comunidade/archive/index.php?thread-26349.html' }, entradas), 'Kim Possible - 2019 · Filmes')
+  assert.equal(topicoDoAviso({ url: 'x' }, entradas), '')
+})

@@ -11,6 +11,24 @@ import { chaveDoPar, normalizarParaComparar } from './dubladorParecido.js'
 
 // as seções da Dublapédia → o tipo do título (animações e animes têm filmes e séries)
 export const FORUNS_DUBLANET = { 32: 'filme', 35: 'serie', 36: 'serie', 33: 'ambos', 34: 'ambos', 45: 'ambos' }
+// a seção de cada fórum, como o DubLanet chama (o modal de Diferenças mostra de onde veio o tópico)
+export const SECOES_DUBLANET = { 32: 'Filmes', 35: 'Seriados e Minisséries', 36: 'Novelas', 33: 'Animações Ocidentais', 34: 'Animes', 45: 'Animações Brasileiras' }
+
+/*
+ * De onde veio a divergência: "Kim Possible · Animações Ocidentais". topico: { titulo, forum } (o
+ * gravado com o aviso) ou, nos avisos antigos, o tid procurado nas entradas do índice.
+ */
+export function topicoDoAviso(aviso, entradas = []) {
+  let { titulo, forum } = aviso?.topico || {}
+  if (!titulo) {
+    const tid = Number(String(aviso?.url || '').match(/tid=(\d+)|thread-(\d+)/)?.slice(1).find(Boolean)) || null
+    const achado = tid ? (entradas || []).find(([t]) => Number(t) === tid) : null
+    if (achado) [, titulo, forum] = achado
+  }
+  if (!titulo) return ''
+  const secao = SECOES_DUBLANET[forum]
+  return secao ? `${titulo} · ${secao}` : String(titulo)
+}
 export const VERSAO_INDICE_DUBLANET = 1
 const MAX_BYTES_PARTE = 850_000 // abaixo de 1 MB por documento do Firestore
 
@@ -126,9 +144,9 @@ export function topicosDoTitulo(entradas, { titulo, tituloOriginal, ano = null, 
     if (!lido.nomes.some((n) => alvos.has(n))) continue
     if (anoAlvo && lido.ano && Math.abs(lido.ano - anoAlvo) > 1) continue
     // o ano batendo vem primeiro; depois o tópico mais novo
-    achados.push({ tid: Number(tid), titulo: tituloTopico, versao: lido.versao, anoBate: Boolean(anoAlvo && lido.ano), nota: (anoAlvo && lido.ano ? 2 : 0) + (lido.versao ? 0 : 1) })
+    achados.push({ tid: Number(tid), titulo: tituloTopico, forum: Number(forum) || null, versao: lido.versao, anoBate: Boolean(anoAlvo && lido.ano), nota: (anoAlvo && lido.ano ? 2 : 0) + (lido.versao ? 0 : 1) })
   }
-  return achados.sort((a, b) => b.nota - a.nota || b.tid - a.tid).slice(0, max).map(({ tid, titulo: t, versao, anoBate }) => ({ tid, titulo: t, versao, anoBate }))
+  return achados.sort((a, b) => b.nota - a.nota || b.tid - a.tid).slice(0, max).map(({ tid, titulo: t, forum, versao, anoBate }) => ({ tid, titulo: t, forum, versao, anoBate }))
 }
 
 /*
