@@ -161,7 +161,7 @@ const ladoDa = (d) => ({ id: d?.id ? String(d.id) : (d?.local || null), nome: St
 export function divergenciasDoTopico(resultado, pares = {}) {
   return (resultado?.linhas || [])
     .filter((l) => l.situacao === 'soma' && l.ator && l.novos?.length)
-    .map((l) => ({ ator: l.ator.nome, personagem: l.ator.personagem || '', cadastrado: (l.existentes || []).map(ladoDa).filter((d) => d.nome), dublanet: l.novos.map(ladoDa).filter((d) => d.nome) }))
+    .map((l) => ({ ator: l.ator.nome, atorId: l.ator.id ? String(l.ator.id) : null, personagem: l.ator.personagem || '', cadastrado: (l.existentes || []).map(ladoDa).filter((d) => d.nome), dublanet: l.novos.map(ladoDa).filter((d) => d.nome) }))
     .filter((item) => !pares[chaveDoParDaDivergencia(item)])
     .slice(0, 20)
 }
@@ -191,6 +191,32 @@ export function itensDoTextoDaDivergencia(texto = '', doNome = () => null) {
   return String(texto).split(';').map((t) => t.trim()).map((t) => t.match(/^(.+?):\s*(.*?)\s*×\s*DubLanet\s+(.+)$/))
     .filter(Boolean)
     .map(([, ator, cad, dub]) => ({ ator: ator.trim(), personagem: '', cadastrado: lado(cad), dublanet: lado(dub) }))
+}
+
+/*
+ * Diferenças → "esta é a voz certa": você marca no modal quem fica com o personagem — a de aqui,
+ * a do DubLanet ou as duas (outra versão da dublagem). → a lista nova do ator, ou null (nada marcado).
+ *   atual: a lista gravada do ator · escolha: { cadastrado: bool, dublanet: bool }
+ *   mesmo(a, b): a mesma pessoa (utils/listaImportacao.js → mesmoDublador)
+ * Só a do DubLanet: entra no lugar da de aqui, herdando o resto (estúdio, versão, temporadas).
+ * As duas: a do DubLanet entra junto, só com o nome (o estúdio dela o tópico não garante).
+ */
+const IDENTIDADE = ['id', 'nome', 'foto', 'local', 'obras']
+export function listaEscolhidaDaDivergencia(atual = [], item = {}, escolha = {}, mesmo = (a, b) => a.nome === b.nome) {
+  if (!escolha.cadastrado && !escolha.dublanet) return null
+  const daqui = (d) => (item.cadastrado || []).some((c) => mesmo(d, c))
+  const tirados = escolha.cadastrado ? [] : atual.filter(daqui)
+  const fica = escolha.cadastrado ? [...atual] : atual.filter((d) => !daqui(d))
+  if (escolha.dublanet) {
+    const herda = !escolha.cadastrado && tirados[0]
+      ? Object.fromEntries(Object.entries(tirados[0]).filter(([k]) => !IDENTIDADE.includes(k)))
+      : {}
+    for (const d of item.dublanet || []) {
+      if (fica.some((x) => mesmo(x, d))) continue
+      fica.push({ ...herda, id: d.id || null, nome: d.nome })
+    }
+  }
+  return fica
 }
 
 export const MINIMO_POR_NOME_SEM_ANO = 2

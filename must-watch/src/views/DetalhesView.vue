@@ -420,7 +420,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
           <!-- voltando à série depois de um tempo: os últimos que você viu e quem é quem -->
           <OndeParei v-if="midia.tipo === 'serie'" class="m-b-md" :serie-id="midia.id" :serie-chave="chave" com-continuar />
           <!-- admin: o DubLanet traz outro dublador para quem já tem voz (o lote anota) -->
-          <AlertaDublanet v-if="ehAdmin" :chave="chave" @importar-dublanet="(tid) => modais?.abrir('importar', null, { dublanet: tid })" />
+          <AlertaDublanet v-if="ehAdmin" :chave="chave" :midia="midia" :elenco="elencoCompleto" @importar-dublanet="(tid) => modais?.abrir('importar', null, { dublanet: tid })" />
           <div ref="abasTitulo" class="ancora-abas" aria-hidden="true"></div>
           <Abas v-model="aba" :abas="ABAS" variante="capsula" rotulo="Detalhes do título" />
 

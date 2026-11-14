@@ -5,8 +5,10 @@
  * Uma linha só: a mensagem e, no outro extremo, "Diferenças" (o modal) e "Importar" (o Importar
  * dublagem já no tópico: a prévia põe os dois lado a lado).
  *
- * No modal, cada ator com os dois nomes e quantas dublagens cada um tem; "Mesma pessoa" ("Gaby
- * Milani" × "Gabriela Milani") resolve ali mesmo: a de menos dublagens passa para a de mais
+ * No modal, cada ator com os dois nomes e quantas dublagens cada um tem. O botão de cada cartão marca
+ * a voz certa — uma ou as duas (outra versão) — e "Salvar" grava no título (utils/indiceDublanet.js →
+ * listaEscolhidaDaDivergencia) e guarda o par como pessoas diferentes (o lote não aponta de novo).
+ * Quando os nomes parecem a mesma pessoa, "Mesma pessoa" ("Gaby Milani" × "Gabriela Milani") resolve ali mesmo: a de menos dublagens passa para a de mais
  * (a mesma junção dos "Parecidos" de Dubladores) e o nome fica aprendido — a próxima importação
  * já manda para a pessoa certa (indices/apelidosDublagem). Regra: utils/indiceDublanet.js.
  */
@@ -20,10 +22,16 @@ import { useDubladoresStore } from '@/stores/dubladores'
 import { useUiStore } from '@/stores/ui'
 import { useAcoesDublador } from '@/composables/useAcoesDublador'
 import { idDoTopicoDublanet } from '@/utils/fichaDublanet'
-import { chaveDoParDaDivergencia, decisaoDaDivergencia, itensDoTextoDaDivergencia } from '@/utils/indiceDublanet'
+import { chaveDoParDaDivergencia, decisaoDaDivergencia, itensDoTextoDaDivergencia, listaEscolhidaDaDivergencia } from '@/utils/indiceDublanet'
+import { mesmaPessoaProvavel, mesmoPeloApelido, nomesParecidos } from '@/utils/dubladorParecido'
+import { mesmoDublador } from '@/utils/listaImportacao'
 import { pessoaDaBusca } from '@/utils/pessoasDaBusca'
 
-const props = defineProps({ chave: { type: String, required: true } })
+const props = defineProps({
+  chave: { type: String, required: true },
+  midia: { type: Object, default: null },
+  elenco: { type: Array, default: () => [] }, // o elenco completo (principal, secundário e os do app): quem é o ator de cada diferença
+})
 const emit = defineEmits(['importar-dublanet'])
 
 const dublagens = useDublagensStore()
@@ -66,6 +74,9 @@ const itensBrutos = computed(() => (diferente.value?.itens?.length
   ? diferente.value.itens
   : itensDoTextoDaDivergencia(diferente.value?.texto, (nome) => porNome.value.get(chaveDoNome(nome)))))
 const itens = computed(() => itensBrutos.value.map((item) => ({ item, ...decisaoDaDivergencia(item, (id) => porId.value.get(id)) })))
+// "Mesma pessoa" só quando os nomes parecem a mesma pessoa (Mariana × Alexandre nunca)
+const pareceMesma = ({ lados: [cad, dub] }) => Boolean(cad && dub) &&
+  (mesmaPessoaProvavel(cad.nome, dub.nome) || mesmoPeloApelido(cad.nome, dub.nome) || nomesParecidos(cad.nome, dub.nome))
 const contagem = (lado) => (lado.noApp ? `${lado.obras} ${lado.obras === 1 ? 'dublagem' : 'dublagens'}` : 'não está no app')
 
 const resolvendo = ref('')
@@ -105,19 +116,38 @@ async function tirarDoAviso(item) {
   if (!resto.length) aberto.value = false
 }
 
-/*
- * "São pessoas diferentes": nada muda no cadastro; o par fica guardado (indices/naoMesmaPessoa, o
- * mesmo do "Não é …" de Dubladores) e o lote não aponta mais essa divergência em nenhum título.
- */
-async function pessoasDiferentes({ item, lados: [cad, dub] }) {
-  if (resolvendo.value) return
+/* a voz certa de cada ator: { [ator]: { cadastrado: bool, dublanet: bool } } */
+const escolhas = ref({})
+const LADOS = ['cadastrado', 'dublanet']
+const marcado = (d, i) => Boolean(escolhas.value[d.item.ator]?.[LADOS[i]])
+const algumMarcado = (d) => LADOS.some((_, i) => marcado(d, i))
+function marcar(d, i) {
+  const atual = escolhas.value[d.item.ator] || {}
+  escolhas.value = { ...escolhas.value, [d.item.ator]: { ...atual, [LADOS[i]]: !atual[LADOS[i]] } }
+}
+// o ator da diferença no elenco: pelo id (avisos novos) ou pelo nome (os antigos)
+const atorDoItem = (item) => props.elenco.find((a) => (item.atorId ? String(a.id) === String(item.atorId) : a.nome === item.ator)) || null
+
+async function salvarEscolha({ item, lados: [cad, dub] }) {
+  const escolha = escolhas.value[item.ator] || {}
+  if (resolvendo.value || !(escolha.cadastrado || escolha.dublanet)) return
+  const ator = atorDoItem(item)
+  if (!ator && escolha.dublanet) { ui.avisar(`${item.ator} não está no elenco daqui: use "Importar e comparar".`); return }
   resolvendo.value = item.ator
   try {
+    // só a de aqui: nada muda no título (o DubLanet é que errou)
+    if (escolha.dublanet) {
+      const lista = listaEscolhidaDaDivergencia(dublagens.dubladoresDe(props.chave, ator.id), item, escolha, mesmoDublador)
+      const r = await dublagens.definir(props.chave, ator, lista, props.midia)
+      if (!(r === true || r?.ok)) { ui.avisar(r?.aviso || 'Não deu para salvar agora.'); return }
+    }
+    // duas pessoas: o lote não aponta mais esse par (indices/naoMesmaPessoa)
     const [a, b] = chaveDoParDaDivergencia(item).split('|')
     const { marcarNaoMesmaPessoa } = await import('@/repositorios/pessoas')
-    if (!(await marcarNaoMesmaPessoa(a, b).catch(() => false))) { ui.avisar('Não deu para gravar agora.'); return }
+    await marcarNaoMesmaPessoa(a, b).catch(() => false)
     await tirarDoAviso(item)
-    ui.avisar(`${cad.nome} e ${dub.nome}: pessoas diferentes ✓`)
+    ui.avisar(escolha.cadastrado && escolha.dublanet ? `${item.ator}: ${cad.nome} e ${dub.nome} ✓`
+      : `${item.ator}: ${escolha.dublanet ? dub.nome : cad.nome} ✓`)
   } finally {
     resolvendo.value = ''
   }
@@ -151,17 +181,31 @@ async function conferido() {
       <div class="diferencas d-grid gap-default m-t-default">
         <section v-for="d in itens" :key="d.item.ator" class="diferenca d-grid gap-sx p-default radius-default">
           <h3 class="m-0">{{ d.item.personagem || d.item.ator }}<small v-if="d.item.personagem" class="txt-color-muted"> · {{ d.item.ator }}</small></h3>
+          <!-- o cartão abre a página; o botão dele marca a voz certa (uma ou as duas) -->
           <CartaoPessoa
             v-for="(lado, i) in d.lados"
             :key="i"
+            :class="{ escolhido: marcado(d, i) }"
             :pessoa="{ id: lado.id, nome: lado.nome, foto: lado.item?.foto || null, soNoApp: !lado.id || String(lado.id).startsWith('mw-'), personagem: `${i ? 'No DubLanet' : 'Cadastrado aqui'} · ${contagem(lado)}` }"
             @abrir="abrirPessoa(lado)"
-          />
+          >
+            <template #acoes>
+              <button
+                class="escolher pequeno"
+                :class="marcado(d, i) ? 'btn-principal' : 'btn-secundario'"
+                type="button"
+                :aria-pressed="marcado(d, i)"
+                :title="`${lado.nome} dubla ${d.item.personagem || d.item.ator} neste título`"
+                @click.stop="marcar(d, i)"
+              >{{ marcado(d, i) ? '✓ Esta voz' : 'Esta voz' }}</button>
+            </template>
+          </CartaoPessoa>
           <div class="acoes d-flex flex-wrap align-center justify-end gap-default">
             <span v-if="resolvendo === d.item.ator" class="txt-color-muted">Gravando…</span>
             <template v-else>
-              <button class="link-modal" type="button" :disabled="Boolean(resolvendo)" title="Nada muda no cadastro; o lote não aponta mais esse par" @click="pessoasDiferentes(d)">São pessoas diferentes</button>
-              <button class="btn-secundario pequeno" type="button" :disabled="Boolean(resolvendo)" :title="`Juntar em ${d.alvo.nome}`" @click="mesmaPessoa(d)">Mesma pessoa: fica {{ d.alvo.nome }}</button>
+              <button v-if="pareceMesma(d)" class="link-modal" type="button" :disabled="Boolean(resolvendo)" :title="`Juntar em ${d.alvo.nome}`" @click="mesmaPessoa(d)">Mesma pessoa: fica {{ d.alvo.nome }}</button>
+              <small v-if="!algumMarcado(d)" class="txt-color-muted">Marque a voz certa: uma ou as duas</small>
+              <button v-else class="btn-principal pequeno" type="button" :disabled="Boolean(resolvendo)" @click="salvarEscolha(d)">Salvar</button>
             </template>
           </div>
         </section>
@@ -188,6 +232,8 @@ async function conferido() {
 .diferenca h3 { font-family: var(--ui); font-size: 0.875rem; }
 .link-modal { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 0.8125rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .link-modal:hover, .link-modal:focus-visible { color: var(--cream); outline: none; }
+.escolhido { border-color: rgba(var(--selecao-rgb), 0.6); }
+.escolher { flex-shrink: 0; }
 /* celular: a mensagem numa linha, os dois botões embaixo, dividindo a largura */
 @media (max-width: 560px) {
   .alerta-dublanet { flex-wrap: wrap; }

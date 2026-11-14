@@ -68,12 +68,12 @@ test('automática: só um tópico sem versão; sem o ano no tópico, 2+ atores c
 test('complemento: divergências wiki × DubLanet (quem já tem voz e outro nome no tópico)', async () => {
   const { divergenciasDoTopico, textoDasDivergencias } = await import('@/utils/indiceDublanet')
   const resultado = { linhas: [
-    { situacao: 'soma', ator: { nome: 'Matt Bomer' }, existentes: [{ nome: 'Marcelo Garcia' }], novos: [{ nome: 'Fulano' }] },
+    { situacao: 'soma', ator: { id: 5, nome: 'Matt Bomer' }, existentes: [{ nome: 'Marcelo Garcia' }], novos: [{ nome: 'Fulano' }] },
     { situacao: 'igual', ator: { nome: 'Tim DeKay' }, existentes: [{ nome: 'Ricardo Schnetzer' }], novos: [] },
     { situacao: 'novo', ator: { nome: 'X' }, existentes: [], novos: [{ nome: 'Y' }] },
   ] }
   const d = divergenciasDoTopico(resultado)
-  assert.deepEqual(d, [{ ator: 'Matt Bomer', personagem: '', cadastrado: [{ id: null, nome: 'Marcelo Garcia' }], dublanet: [{ id: null, nome: 'Fulano' }] }])
+  assert.deepEqual(d, [{ ator: 'Matt Bomer', atorId: '5', personagem: '', cadastrado: [{ id: null, nome: 'Marcelo Garcia' }], dublanet: [{ id: null, nome: 'Fulano' }] }])
   assert.equal(textoDasDivergencias(d), 'Matt Bomer: Marcelo Garcia × DubLanet Fulano')
 })
 
@@ -122,4 +122,19 @@ test('divergenciasDoTopico: o par marcado "São pessoas diferentes" não volta c
   assert.equal(chaveDoParDaDivergencia(todas[0]), '111|nome:gabriela milani')
   const pares = { [chaveDoParDaDivergencia(todas[0])]: true, '5|6': true }
   assert.deepEqual(divergenciasDoTopico(resultado, pares), [])
+})
+
+test('listaEscolhidaDaDivergencia: a de aqui, a do DubLanet ou as duas', async () => {
+  const { listaEscolhidaDaDivergencia } = await import('@/utils/indiceDublanet')
+  const atual = [{ id: '1', nome: 'Luiza Porto', estudio: 'Delart', versao: 'v1' }, { id: '9', nome: 'Outra Voz', estudio: 'Delart' }]
+  const item = { ator: 'Taylor Ortega', cadastrado: [{ id: '1', nome: 'Luiza Porto' }], dublanet: [{ id: '2', nome: 'Izabel Lira' }] }
+  assert.equal(listaEscolhidaDaDivergencia(atual, item, {}), null)
+  assert.deepEqual(listaEscolhidaDaDivergencia(atual, item, { cadastrado: true }), atual)
+  assert.deepEqual(listaEscolhidaDaDivergencia(atual, item, { dublanet: true }), [
+    { id: '9', nome: 'Outra Voz', estudio: 'Delart' },
+    { estudio: 'Delart', versao: 'v1', id: '2', nome: 'Izabel Lira' },
+  ], 'troca herdando estúdio e versão')
+  assert.deepEqual(listaEscolhidaDaDivergencia(atual, item, { cadastrado: true, dublanet: true }), [...atual, { id: '2', nome: 'Izabel Lira' }])
+  const novo = { ...item, dublanet: [{ id: null, nome: 'Nome Novo' }] }
+  assert.equal(listaEscolhidaDaDivergencia(atual, novo, { dublanet: true })[1].id, null, 'quem não está no app entra só pelo nome')
 })
