@@ -139,7 +139,7 @@ async function completarComDublanetDepois(midia, { dublagens, estudios }) {
   if (!r?.resultado) return { dublanet: 0 }
   // os pares que você já disse serem pessoas diferentes não viram aviso (1 leitura por sessão)
   const pares = await import('@/repositorios/pessoas').then((m) => m.carregarNaoMesmaPessoa()).catch(() => ({}))
-  const divergencias = divergenciasDoTopico(r.resultado, pares)
+  const divergencias = divergenciasDoTopico(r.resultado, pares, r.topico?.anoBate)
   if (divergencias.length) {
     // no título (admin): "Tem dados diferentes no DubLanet" (components/titulo/CompletudeDublagem.vue)
     await dublagens.marcarDublanetDiferente(chave, {

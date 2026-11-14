@@ -375,6 +375,7 @@ export async function encontrarTopicoAutomatico(midia, existentesDe, personagemD
   ])
   const topicos = indice.topicosDoTitulo(await carregarIndiceDublanet(), {
     titulo: midia?.titulo, tituloOriginal: midia?.tituloOriginal, ano: midia?.data || midia?.ano, tipo: midia?.tipo,
+    animacao: indice.ehAnimacao(midia),
   }, 5)
   const paraLer = indice.topicosParaAutomatico(topicos)
   if (!paraLer.length) return { motivo: topicos.length ? 'varias-versoes' : 'sem-topico', topicos }

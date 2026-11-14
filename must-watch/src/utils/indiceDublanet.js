@@ -130,9 +130,16 @@ export function lerTituloDoTopico(titulo) {
 /*
  * Os tópicos de um título: o nome (em português ou o original) igual ao do tópico; o ano, quando
  * os dois têm, precisa bater (±1); a seção precisa servir para o tipo. Os de versão ("1ª Dublagem")
- * vêm juntos — quem escolhe é o admin. → [{ tid, titulo, versao }], no máximo `max`.
+ * vêm juntos — quem escolhe é o admin. → [{ tid, titulo, forum, versao, anoBate }], no máximo `max`.
+ * animacao (o gênero Animação do TMDB; null = não sei): o título de carne e osso não olha as seções
+ * de animação/anime ("Kim Possible" 2019 × o desenho); o animado prefere elas.
  */
-export function topicosDoTitulo(entradas, { titulo, tituloOriginal, ano = null, tipo = 'filme' } = {}, max = 3) {
+export const FORUNS_ANIMACAO = new Set([33, 34, 45])
+export const GENERO_ANIMACAO = 16 // TMDB, filmes e séries
+export const ehAnimacao = (midia) => (Array.isArray(midia?.generoIds) && midia.generoIds.length
+  ? midia.generoIds.map(Number).includes(GENERO_ANIMACAO)
+  : null)
+export function topicosDoTitulo(entradas, { titulo, tituloOriginal, ano = null, tipo = 'filme', animacao = null } = {}, max = 3) {
   const alvos = new Set([titulo, tituloOriginal].map(paraComparar).filter(Boolean))
   if (!alvos.size) return []
   const anoAlvo = Number(String(ano || '').slice(0, 4)) || null
@@ -140,11 +147,13 @@ export function topicosDoTitulo(entradas, { titulo, tituloOriginal, ano = null, 
   for (const [tid, tituloTopico, forum] of entradas || []) {
     const tipoForum = FORUNS_DUBLANET[forum]
     if (tipoForum && tipoForum !== 'ambos' && tipoForum !== tipo) continue
+    const deAnimacao = FORUNS_ANIMACAO.has(Number(forum))
+    if (animacao === false && deAnimacao) continue
     const lido = lerTituloDoTopico(tituloTopico)
     if (!lido.nomes.some((n) => alvos.has(n))) continue
     if (anoAlvo && lido.ano && Math.abs(lido.ano - anoAlvo) > 1) continue
     // o ano batendo vem primeiro; depois o tópico mais novo
-    achados.push({ tid: Number(tid), titulo: tituloTopico, forum: Number(forum) || null, versao: lido.versao, anoBate: Boolean(anoAlvo && lido.ano), nota: (anoAlvo && lido.ano ? 2 : 0) + (lido.versao ? 0 : 1) })
+    achados.push({ tid: Number(tid), titulo: tituloTopico, forum: Number(forum) || null, versao: lido.versao, anoBate: Boolean(anoAlvo && lido.ano), nota: (anoAlvo && lido.ano ? 4 : 0) + (animacao && deAnimacao ? 2 : 0) + (lido.versao ? 0 : 1) })
   }
   return achados.sort((a, b) => b.nota - a.nota || b.tid - a.tid).slice(0, max).map(({ tid, titulo: t, forum, versao, anoBate }) => ({ tid, titulo: t, forum, versao, anoBate }))
 }
@@ -177,7 +186,13 @@ export function escolherTopicoLido(lidos = []) {
   const comAno = batem.filter((l) => l.topico?.anoBate)
   const candidatos = comAno.length ? comAno : batem
   if (candidatos.length === 1) return { lido: candidatos[0] }
-  if (candidatos.length > 1) return { motivo: 'varios-topicos' }
+  if (candidatos.length > 1) {
+    // desempate: o de atores casados pelo nome bem à frente (2+ e o dobro do segundo)
+    const [a, b] = [...candidatos].sort((x, y) => atoresPeloNome(y.resultado) - atoresPeloNome(x.resultado))
+    const na = atoresPeloNome(a.resultado)
+    if (na >= MINIMO_POR_NOME_SEM_ANO && na >= 2 * atoresPeloNome(b.resultado)) return { lido: a }
+    return { motivo: 'varios-topicos' }
+  }
   return { motivo: 'nenhum-bateu' }
 }
 
@@ -196,9 +211,16 @@ export function escolherTopicoLido(lidos = []) {
 const ladoDa = (d) => ({ id: d?.id ? String(d.id) : (d?.local || null), nome: String(d?.nome || '').trim() })
 // pares: { chaveDoParDaDivergencia: true } — os marcados "São pessoas diferentes" (indices/naoMesmaPessoa)
 // não voltam como divergência em nenhum título
-export function divergenciasDoTopico(resultado, pares = {}) {
+// Só o ator casado pelo NOME (ou o que você já escolheu): o mesmo personagem em outra produção
+// ("Shego" no filme e no desenho) não é prova de nada. E só de tópico confirmado — o ano bate ou
+// 2+ atores casam pelo nome —, senão o tópico pode ser de outra produção.
+const CASOU_FORTE = new Set(['nome', 'escolha'])
+export const atoresPeloNome = (resultado) => (resultado?.linhas || []).filter((l) => l.como === 'nome').length
+export const topicoConfirmado = (resultado, anoBate) => Boolean(anoBate) || atoresPeloNome(resultado) >= MINIMO_POR_NOME_SEM_ANO
+export function divergenciasDoTopico(resultado, pares = {}, anoBate = true) {
+  if (!topicoConfirmado(resultado, anoBate)) return []
   return (resultado?.linhas || [])
-    .filter((l) => l.situacao === 'soma' && l.ator && l.novos?.length)
+    .filter((l) => l.situacao === 'soma' && l.ator && l.novos?.length && CASOU_FORTE.has(l.como))
     .map((l) => ({ ator: l.ator.nome, atorId: l.ator.id ? String(l.ator.id) : null, personagem: l.ator.personagem || '', cadastrado: (l.existentes || []).map(ladoDa).filter((d) => d.nome), dublanet: l.novos.map(ladoDa).filter((d) => d.nome) }))
     .filter((item) => !pares[chaveDoParDaDivergencia(item)])
     .slice(0, 20)

@@ -68,7 +68,7 @@ test('automática: só um tópico sem versão; sem o ano no tópico, 2+ atores c
 test('complemento: divergências wiki × DubLanet (quem já tem voz e outro nome no tópico)', async () => {
   const { divergenciasDoTopico, textoDasDivergencias } = await import('@/utils/indiceDublanet')
   const resultado = { linhas: [
-    { situacao: 'soma', ator: { id: 5, nome: 'Matt Bomer' }, existentes: [{ nome: 'Marcelo Garcia' }], novos: [{ nome: 'Fulano' }] },
+    { situacao: 'soma', como: 'nome', ator: { id: 5, nome: 'Matt Bomer' }, existentes: [{ nome: 'Marcelo Garcia' }], novos: [{ nome: 'Fulano' }] },
     { situacao: 'igual', ator: { nome: 'Tim DeKay' }, existentes: [{ nome: 'Ricardo Schnetzer' }], novos: [] },
     { situacao: 'novo', ator: { nome: 'X' }, existentes: [], novos: [{ nome: 'Y' }] },
   ] }
@@ -114,8 +114,8 @@ test('itensDoTextoDaDivergencia: o aviso antigo (só texto) volta a itens, com a
 test('divergenciasDoTopico: o par marcado "São pessoas diferentes" não volta como divergência', async () => {
   const { divergenciasDoTopico, chaveDoParDaDivergencia } = await import('@/utils/indiceDublanet')
   const resultado = { linhas: [
-    { situacao: 'soma', ator: { nome: 'Taylor Russell', personagem: 'Kate' }, existentes: [{ id: '111', nome: 'Gaby Milani' }], novos: [{ id: null, nome: 'Gabriela Milani' }] },
-    { situacao: 'soma', ator: { nome: 'Outro' }, existentes: [{ id: '5', nome: 'A B' }], novos: [{ id: '6', nome: 'C D' }] },
+    { situacao: 'soma', como: 'nome', ator: { nome: 'Taylor Russell', personagem: 'Kate' }, existentes: [{ id: '111', nome: 'Gaby Milani' }], novos: [{ id: null, nome: 'Gabriela Milani' }] },
+    { situacao: 'soma', como: 'nome', ator: { nome: 'Outro' }, existentes: [{ id: '5', nome: 'A B' }], novos: [{ id: '6', nome: 'C D' }] },
   ] }
   const todas = divergenciasDoTopico(resultado)
   assert.equal(todas.length, 2)
@@ -159,4 +159,30 @@ test('topicoDoAviso: de onde veio a divergência (o gravado, ou o índice nos av
   assert.equal(topicoDoAviso({ url: 'https://www.dublanet.com.br/comunidade/showthread.php?tid=1426' }, entradas), 'Kim Possible · Animações Ocidentais')
   assert.equal(topicoDoAviso({ url: 'https://www.dublanet.com.br/comunidade/archive/index.php?thread-26349.html' }, entradas), 'Kim Possible - 2019 · Filmes')
   assert.equal(topicoDoAviso({ url: 'x' }, entradas), '')
+})
+
+test('compatibilidade: animação × carne e osso, só divergência de ator casado pelo nome, desempate pelos nomes', async () => {
+  const { topicosDoTitulo, ehAnimacao, divergenciasDoTopico, escolherTopicoLido } = await import('@/utils/indiceDublanet')
+  const entradas = [[1426, 'Kim Possible', 33], [26349, 'Kim Possible - 2019', 32]]
+  const kim = { titulo: 'Kim Possible', ano: '2019-02-15', tipo: 'filme' }
+  assert.equal(ehAnimacao({ generoIds: [35, 10751] }), false)
+  assert.equal(ehAnimacao({ generoIds: [16] }), true)
+  assert.equal(ehAnimacao({}), null, 'sem gêneros: não sabe (não filtra)')
+  assert.deepEqual(topicosDoTitulo(entradas, { ...kim, animacao: false }).map((t) => t.tid), [26349], 'o desenho nem entra')
+  assert.deepEqual(topicosDoTitulo(entradas, { ...kim, animacao: null }).map((t) => t.tid), [26349, 1426], 'sem saber, os dois (o ano primeiro)')
+  const animado = [[100, 'Moana', 32], [200, 'Moana', 33]]
+  assert.equal(topicosDoTitulo(animado, { titulo: 'Moana', tipo: 'filme', animacao: true })[0].tid, 200, 'o animado prefere a seção de animação')
+
+  // só o ator casado pelo nome vira divergência; personagem igual em outra produção, não
+  const soma = (como, ator) => ({ situacao: 'soma', como, ator: { nome: ator }, existentes: [{ nome: 'A' }], novos: [{ nome: 'B' }] })
+  const resultado = { linhas: [soma('personagem', 'Sadie Stanley'), soma('nome', 'Patton Oswalt'), soma('nome', 'Connie Ray')] }
+  assert.deepEqual(divergenciasDoTopico(resultado).map((d) => d.ator), ['Patton Oswalt', 'Connie Ray'])
+  // tópico sem ano e com 1 ator só pelo nome: não confirmado, nada de aviso
+  assert.deepEqual(divergenciasDoTopico({ linhas: [soma('nome', 'Patton Oswalt')] }, {}, false), [])
+
+  // desempate: dois tópicos batem, um com muito mais atores pelo nome
+  const linhas = (n) => Array.from({ length: n }, () => ({ situacao: 'igual', como: 'nome' }))
+  const forte = { topico: { anoBate: false }, seguras: [], resultado: { linhas: linhas(6) } }
+  const fraco = { topico: { anoBate: false }, seguras: [], resultado: { linhas: [{ situacao: 'igual', como: 'personagem' }, ...linhas(1)] } }
+  assert.equal(escolherTopicoLido([fraco, forte]).lido, forte)
 })
