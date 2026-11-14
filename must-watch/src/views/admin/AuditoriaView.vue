@@ -13,6 +13,7 @@ import CampoSelect from '@/components/campos/CampoSelect.vue'
 import { computed, onMounted, ref } from 'vue'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { useUiStore } from '@/stores/ui'
+import { useDublagensStore } from '@/stores/dublagens'
 import ConferirVinculosWiki from '@/components/admin/ConferirVinculosWiki.vue'
 import PaginasAlteradasWiki from '@/components/admin/PaginasAlteradasWiki.vue'
 import LigarPaginaAoTitulo from '@/components/admin/LigarPaginaAoTitulo.vue'
@@ -118,6 +119,51 @@ async function resolverVisiveis() {
   }
 }
 
+/*
+ * "Reconferir divergências": os títulos com aviso do DubLanet passam de novo pelas regras de hoje
+ * (services/importacaoEmLote.js → reconferirDivergencia). O aviso falso sai daqui e do título; o
+ * verdadeiro fica, regravado. Lê todas as páginas do grupo antes (50 por vez) para achar todos.
+ */
+const dublagens = useDublagensStore()
+const reconferindo = ref(null) // { feitos, total } durante
+async function reconferirDivergencias() {
+  if (reconferindo.value) return
+  reconferindo.value = { feitos: 0, total: 0 }
+  try {
+    const todos = [...itens.value]
+    for (let fimDoGrupo = fim.value; !fimDoGrupo;) {
+      const pagina = await listarProblemasDublagem('erro', { depoisDe: todos[todos.length - 1]?.ultimaEm })
+      todos.push(...pagina.itens)
+      fimDoGrupo = pagina.fim
+    }
+    const lista = todos.filter((i) => i.motivo === 'divergencia' && i.chave)
+    if (!lista.length) { ui.avisar('Nenhuma divergência para reconferir'); return }
+    reconferindo.value = { feitos: 0, total: lista.length }
+    const { reconferirDivergencia } = await import('@/services/importacaoEmLote')
+    let sairam = 0
+    let falharam = 0
+    for (const item of lista) {
+      try {
+        const { n } = await reconferirDivergencia(item.chave, { dublagens })
+        if (!n) {
+          await resolverProblemasDublagem([item.id])
+          itens.value = itens.value.filter((i) => i.id !== item.id)
+          sairam++
+        }
+      } catch {
+        falharam++ // fica como estava; dá para tentar de novo
+      }
+      reconferindo.value = { ...reconferindo.value, feitos: reconferindo.value.feitos + 1 }
+    }
+    ui.avisar(`${sairam} ${sairam === 1 ? 'aviso falso saiu' : 'avisos falsos saíram'}, ${lista.length - sairam - falharam} ${lista.length - sairam - falharam === 1 ? 'continua' : 'continuam'}${falharam ? ` · ${falharam} não deu para conferir agora` : ''}`)
+    contarProblemasDublagem().then((t) => { totais.value = t })
+  } catch (erro) {
+    ui.avisar(`Não foi possível reconferir (${erro?.message || erro})`)
+  } finally {
+    reconferindo.value = null
+  }
+}
+
 // "filme:603" -> rota da página do título
 const rotaDoTitulo = (chave) => {
   const [tipo, id] = String(chave || '').split(':')
@@ -147,7 +193,15 @@ const rotaDoTitulo = (chave) => {
           type="button"
           @click="trocarGrupo(g.id)"
         >{{ g.rotulo }} · {{ totais[g.id] ?? '…' }}</button>
-        <button class="btn-secundario pequeno m-l-auto" type="button" :disabled="carregando" @click="atualizar">{{ carregando ? 'Carregando…' : 'Atualizar' }}</button>
+        <button
+          v-if="grupo === 'erro'"
+          class="btn-secundario pequeno m-l-auto"
+          type="button"
+          :disabled="Boolean(reconferindo) || carregando"
+          title="Passa os títulos com divergência do DubLanet pelas regras de hoje: o aviso falso sai sozinho"
+          @click="reconferirDivergencias"
+        >{{ reconferindo ? `Reconferindo ${reconferindo.feitos} de ${reconferindo.total || '…'}` : 'Reconferir divergências' }}</button>
+        <button class="btn-secundario pequeno" :class="{ 'm-l-auto': grupo !== 'erro' }" type="button" :disabled="carregando" @click="atualizar">{{ carregando ? 'Carregando…' : 'Atualizar' }}</button>
       </div>
       <div class="barra-filtros">
         <input v-model="busca" class="busca" type="search" placeholder="Buscar por título, página ou mensagem" aria-label="Buscar na auditoria" />

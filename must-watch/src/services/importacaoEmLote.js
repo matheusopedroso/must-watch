@@ -128,6 +128,51 @@ async function importarComoTipo(pagina, tipo, { dublagens, estudios, completarCo
  * gravou nunca é trocado; quem tem voz e outro nome no tópico vai para a Auditoria ('divergencia').
  * Sem fonte nem ficha nova: a obra continua "da wiki". → { dublanet: N, dublanetUrl?, divergencias? }
  */
+/*
+ * As divergências do tópico escolhido → o aviso no título ("Tem dados diferentes no DubLanet",
+ * components/titulo/AlertaDublanet.vue) e a Auditoria ('divergencia'). Sem nenhuma (ou sem tópico
+ * confirmado), só limpa se `limpar` (a reconferência). → quantas ficaram
+ */
+async function anotarDivergencias(midia, r, { dublagens, divergenciasDoTopico, textoDasDivergencias, auditoria, limpar = false }) {
+  const chave = midia.chave
+  // os pares que você já disse serem pessoas diferentes não viram aviso (1 leitura por sessão)
+  const pares = r?.resultado ? await import('@/repositorios/pessoas').then((m) => m.carregarNaoMesmaPessoa()).catch(() => ({})) : {}
+  const divergencias = r?.resultado ? divergenciasDoTopico(r.resultado, pares, r.topico?.anoBate) : []
+  if (!divergencias.length) {
+    if (limpar) await dublagens.marcarDublanetDiferente(chave, null)
+    return 0
+  }
+  await dublagens.marcarDublanetDiferente(chave, {
+    n: divergencias.length, url: r.fonte?.url || null, texto: textoDasDivergencias(divergencias), itens: divergencias,
+    topico: { titulo: r.fonte?.titulo || r.topico?.titulo || null, forum: r.topico?.forum || null },
+  })
+  await auditoria.registrarProblemaDublagem({
+    id: `${auditoria.idAuditoriaObra(chave)}:dublanet`, motivo: 'divergencia', origem: 'lote', titulo: midia.titulo, chave,
+    url: r.fonte?.url || null, mensagem: textoDasDivergencias(divergencias),
+  })
+  return divergencias.length
+}
+
+/*
+ * Auditoria → "Reconferir divergências": o título que já tem aviso passa de novo pelas regras de
+ * hoje (o tópico certo, só ator casado pelo nome, tópico confirmado). Some o aviso falso (o do
+ * desenho de mesmo nome); o verdadeiro é regravado já com o tópico e os itens novos. Não grava
+ * dublagem nenhuma. Custo: o TMDB, o tópico (1 a 3) e 1 gravação; o índice do DubLanet e os pares
+ * "pessoas diferentes" uma vez por sessão.
+ *   chave: "filme:520720" → { n } (0 = o aviso saiu)
+ */
+export async function reconferirDivergencia(chave, { dublagens }) {
+  const [tipo, id] = String(chave || '').split(':')
+  if (!tipo || !id) return { n: 0 }
+  const midia = await detalhes(tipo, id, { comNotas: false })
+  await dublagens.carregar(midia.chave)
+  const [{ encontrarTopicoAutomatico }, { divergenciasDoTopico, textoDasDivergencias }, auditoria] = await Promise.all([
+    import('@/services/importarDublagem'), import('@/utils/indiceDublanet'), import('@/services/auditoriaDublagens'),
+  ])
+  const r = await encontrarTopicoAutomatico(midia, (atorId) => dublagens.dubladoresDe(midia.chave, atorId), (atorId) => dublagens.personagemDe(midia.chave, atorId))
+  return { n: await anotarDivergencias(midia, r, { dublagens, divergenciasDoTopico, textoDasDivergencias, auditoria, limpar: true }) }
+}
+
 async function completarComDublanetDepois(midia, { dublagens, estudios }) {
   const chave = midia.chave
   const comVoz = (atorId) => dublagens.dubladoresDe(chave, atorId).length > 0
@@ -137,20 +182,7 @@ async function completarComDublanetDepois(midia, { dublagens, estudios }) {
   ])
   const r = await encontrarTopicoAutomatico(midia, (atorId) => dublagens.dubladoresDe(chave, atorId), (atorId) => dublagens.personagemDe(chave, atorId))
   if (!r?.resultado) return { dublanet: 0 }
-  // os pares que você já disse serem pessoas diferentes não viram aviso (1 leitura por sessão)
-  const pares = await import('@/repositorios/pessoas').then((m) => m.carregarNaoMesmaPessoa()).catch(() => ({}))
-  const divergencias = divergenciasDoTopico(r.resultado, pares, r.topico?.anoBate)
-  if (divergencias.length) {
-    // no título (admin): "Tem dados diferentes no DubLanet" (components/titulo/CompletudeDublagem.vue)
-    await dublagens.marcarDublanetDiferente(chave, {
-      n: divergencias.length, url: r.fonte?.url || null, texto: textoDasDivergencias(divergencias), itens: divergencias,
-      topico: { titulo: r.fonte?.titulo || r.topico?.titulo || null, forum: r.topico?.forum || null },
-    })
-    await auditoria.registrarProblemaDublagem({
-      id: `${auditoria.idAuditoriaObra(chave)}:dublanet`, motivo: 'divergencia', origem: 'lote', titulo: midia.titulo, chave,
-      url: r.fonte?.url || null, mensagem: textoDasDivergencias(divergencias),
-    })
-  }
+  const divergencias = await anotarDivergencias(midia, r, { dublagens, divergenciasDoTopico, textoDasDivergencias, auditoria })
   if (!r.seguras?.length) return { dublanet: 0, dublanetUrl: r.fonte?.url, divergencias: divergencias.length }
   const padrao = r.resultado.estudios.length === 1 ? r.resultado.estudios[0] : null
   for (const nome of estudiosUsados(r.seguras, padrao)) await estudios.adicionar(nome)
