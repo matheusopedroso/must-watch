@@ -144,6 +144,26 @@ export function topicosParaAutomatico(topicos = []) {
 }
 
 /*
+ * Entre os tópicos lidos de mesmo nome, qual é o do título. O elenco decide, contando o que BATE:
+ * as linhas novas seguras E as que já estão cadastradas com o mesmo dublador ('igual'). Sem
+ * contar as iguais, o tópico certo de um título já completo ("Kim Possible - 2019") não trazia
+ * nada e perdia para o desenho de mesmo nome ("Kim Possible"), que só trazia diferenças.
+ *   lidos: [{ topico: { anoBate }, seguras: [], resultado: { linhas } }]
+ * → { lido } | { motivo: 'varios-topicos' | 'nenhum-bateu' }
+ * O ano no tópico batendo com o do título ganha; depois, um só que bata.
+ */
+export const linhasQueBatem = (lido) =>
+  (lido?.seguras?.length || 0) + (lido?.resultado?.linhas || []).filter((l) => l.situacao === 'igual').length
+export function escolherTopicoLido(lidos = []) {
+  const batem = lidos.filter((l) => linhasQueBatem(l) > 0)
+  const comAno = batem.filter((l) => l.topico?.anoBate)
+  const candidatos = comAno.length ? comAno : batem
+  if (candidatos.length === 1) return { lido: candidatos[0] }
+  if (candidatos.length > 1) return { motivo: 'varios-topicos' }
+  return { motivo: 'nenhum-bateu' }
+}
+
+/*
  * As linhas que a automática grava do tópico: as seguras da wiki (utils/correspondenciaWiki.js →
  * linhasSeguras) e, se o ano não está no tópico, pelo menos 2 atores casados pelo NOME — um filme
  * de mesmo nome teria outro elenco. linhasSeguras entra como parâmetro (a regra fica num lugar só).

@@ -138,3 +138,16 @@ test('listaEscolhidaDaDivergencia: a de aqui, a do DubLanet ou as duas', async (
   const novo = { ...item, dublanet: [{ id: null, nome: 'Nome Novo' }] }
   assert.equal(listaEscolhidaDaDivergencia(atual, novo, { dublanet: true })[1].id, null, 'quem não está no app entra só pelo nome')
 })
+
+test('escolherTopicoLido: o tópico do título já completo ganha do desenho de mesmo nome (Kim Possible)', async () => {
+  const { escolherTopicoLido } = await import('@/utils/indiceDublanet')
+  const igual = { situacao: 'igual' }
+  const soma = { situacao: 'soma' }
+  const filme2019 = { topico: { tid: 26349, anoBate: true }, seguras: [], resultado: { linhas: [igual, igual, igual, igual] } }
+  const desenho = { topico: { tid: 1426, anoBate: false }, seguras: [{}], resultado: { linhas: [soma, soma, soma, { situacao: 'novo' }] } }
+  assert.equal(escolherTopicoLido([filme2019, desenho]).lido, filme2019, 'o ano bate e o elenco já cadastrado confirma')
+  const semAno = { ...filme2019, topico: { tid: 26349, anoBate: false } }
+  assert.equal(escolherTopicoLido([semAno, desenho]).motivo, 'varios-topicos', 'sem ano, os dois batem em algo: dúvida')
+  assert.equal(escolherTopicoLido([desenho]).lido, desenho)
+  assert.equal(escolherTopicoLido([{ topico: {}, seguras: [], resultado: { linhas: [soma] } }]).motivo, 'nenhum-bateu')
+})
