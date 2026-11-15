@@ -12,6 +12,7 @@
  *   /img/t/p/<tamanho>/<arquivo>          → image.tmdb.org
  *   /img/wiki/<wiki>/images/a/ab/<arquivo> → static.wikia.nocookie.net (só ?cb= e ?path-prefix=)
  *   /img/fs/pessoas/<id>.webp              → o Storage do projeto, pelo Admin SDK (nada de URL de fora)
+ *   /img/fs/personagens/<hash>.webp        (o rosto do personagem, copiado da wiki)
  *   /img/fs/previas/ator/<id>.jpg
  *
  * ─── Por que isso não vira dinheiro ───────────────────────────────────────────
@@ -52,7 +53,8 @@ const CAMINHO_WIKI = /^\/[a-z0-9-]{2,40}\/images\/[0-9a-f]\/[0-9a-f]{2}\/[^/?#\\
 const PARAMETROS_WIKI = { cb: /^\d{1,20}$/, 'path-prefix': /^[a-z-]{2,10}$/ }
 
 /* ─── o Storage do projeto (só as pastas de imagem com leitura aberta) ─── */
-const CAMINHO_STORAGE = /^(pessoas\/[A-Za-z0-9._%-]{1,120}\.webp|previas\/ator\/[A-Za-z0-9._%-]{1,120}\.jpg)$/
+// personagens/: o rosto do personagem copiado da wiki (o mosaico da voz, Divulgação → Mosaico)
+const CAMINHO_STORAGE = /^(pessoas\/[A-Za-z0-9._%-]{1,120}\.webp|personagens\/[A-Za-z0-9._%-]{1,120}\.webp|previas\/ator\/[A-Za-z0-9._%-]{1,120}\.jpg)$/
 
 /*
  * De onde vem a imagem pedida → { tipo: 'tmdb', caminho } | { tipo: 'wiki', url } | { tipo: 'fs', objeto } | null

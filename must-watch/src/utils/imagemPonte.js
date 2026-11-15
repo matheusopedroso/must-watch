@@ -25,7 +25,7 @@ export function caminhoPelaPonte(url, origem) {
       const m = /^\/v0\/b\/[^/]+\/o\/([^/]+)$/.exec(u.pathname)
       if (!m) return null
       const objeto = decodeURIComponent(m[1])
-      if (!/^(pessoas\/[^/]+\.webp|previas\/ator\/[^/]+\.jpg)$/.test(objeto)) return null
+      if (!/^((pessoas|personagens)\/[^/]+\.webp|previas\/ator\/[^/]+\.jpg)$/.test(objeto)) return null
       const v = u.searchParams.get('v')
       return `${origem}/img/fs/${objeto.split('/').map(encodeURIComponent).join('/')}${v ? `?v=${encodeURIComponent(v)}` : ''}`
     }

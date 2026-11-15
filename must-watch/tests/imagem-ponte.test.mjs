@@ -47,6 +47,7 @@ test('wiki e Storage também passam pela ponte (o canvas não recebe CORS deles)
     { tipo: 'wiki', url: 'https://static.wikia.nocookie.net/dublagem/images/0/0b/Foto%20(2).png/revision/latest/scale-to-width-down/300' })
   assert.deepEqual(origemDaImagem('/img/fs/pessoas/1234.webp'), { tipo: 'fs', objeto: 'pessoas/1234.webp' })
   assert.deepEqual(origemDaImagem('/img/fs/previas/ator/mw-glauco.jpg'), { tipo: 'fs', objeto: 'previas/ator/mw-glauco.jpg' })
+  assert.deepEqual(origemDaImagem('/img/fs/personagens/c72e63fba412c507a035.webp'), { tipo: 'fs', objeto: 'personagens/c72e63fba412c507a035.webp' })
   assert.deepEqual(origemDaImagem('/img/t/p/w342/abc123DEF456.jpg'), { tipo: 'tmdb', caminho: '/t/p/w342/abc123DEF456.jpg' })
   for (const recusado of [
     '/img/wiki/dublagem/images/a/ab/../../x.jpg',
@@ -66,6 +67,7 @@ test('o app troca o endereço de cada origem pelo da ponte; o resto vai direto',
   assert.equal(caminhoPelaPonte('https://image.tmdb.org/t/p/w342/abc123DEF456.jpg', O), `${O}/img/t/p/w342/abc123DEF456.jpg`)
   assert.equal(caminhoPelaPonte('https://static.wikia.nocookie.net/dublagem/images/a/ab/Glauco.jpg/revision/latest?cb=123&x=1', O), `${O}/img/wiki/dublagem/images/a/ab/Glauco.jpg/revision/latest?cb=123`)
   assert.equal(caminhoPelaPonte('https://firebasestorage.googleapis.com/v0/b/mw.appspot.com/o/pessoas%2F4321.webp?alt=media&token=abc&v=99', O), `${O}/img/fs/pessoas/4321.webp?v=99`)
+  assert.equal(caminhoPelaPonte('https://firebasestorage.googleapis.com/v0/b/mw.appspot.com/o/personagens%2Fc72e63fba412c507a035.webp?alt=media&token=abc', O), `${O}/img/fs/personagens/c72e63fba412c507a035.webp`)
   assert.equal(caminhoPelaPonte('https://firebasestorage.googleapis.com/v0/b/mw.appspot.com/o/outra%2Fx.webp?alt=media', O), null)
   assert.equal(caminhoPelaPonte('https://exemplo.com/foto.jpg', O), null)
   assert.equal(caminhoPelaPonte(`${O}/must-watch-logo-600.png`, O), null)

@@ -3,6 +3,7 @@
  * Admin → Divulgação: tudo o que traz gente para o beta, numa área só (antes eram três telas).
  *   Cartões        imagens para postar e o cartão de convite com QR (GeradorCartoes)
  *   Carrossel      um post de Instagram em vários slides, com a legenda (GeradorCarrossel)
+ *   Mosaico        "as vozes de …": a foto da voz e os rostos dos personagens dela (GeradorMosaico)
  *   Vídeos         vídeo vertical para TikTok/Reels, gravado no navegador, com a legenda (GeradorVideo)
  *   Convites       gerar códigos, com canal (ConvitesAdmin)
  *   Lista de espera quem pediu convite; convidar com um toque (ListaEspera)
@@ -18,13 +19,14 @@ import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 // cada aba é baixada só quando é aberta
 const GeradorCartoes = defineAsyncComponent(() => import('@/components/admin/divulgacao/GeradorCartoes.vue'))
 const GeradorCarrossel = defineAsyncComponent(() => import('@/components/admin/divulgacao/GeradorCarrossel.vue'))
+const GeradorMosaico = defineAsyncComponent(() => import('@/components/admin/divulgacao/GeradorMosaico.vue'))
 const GeradorVideo = defineAsyncComponent(() => import('@/components/admin/divulgacao/GeradorVideo.vue'))
 const ConvitesAdmin = defineAsyncComponent(() => import('@/components/admin/divulgacao/ConvitesAdmin.vue'))
 const ListaEspera = defineAsyncComponent(() => import('@/components/admin/divulgacao/ListaEspera.vue'))
 const ResumoPorCanal = defineAsyncComponent(() => import('@/components/admin/divulgacao/ResumoPorCanal.vue'))
 const ContatosDivulgacao = defineAsyncComponent(() => import('@/components/admin/divulgacao/ContatosDivulgacao.vue'))
 
-const ABAS_IDS = ['cartoes', 'carrossel', 'videos', 'convites', 'lista', 'canais', 'contatos']
+const ABAS_IDS = ['cartoes', 'carrossel', 'mosaico', 'videos', 'convites', 'lista', 'canais', 'contatos']
 const aba = useAbaNaUrl({ validas: ABAS_IDS, padrao: 'cartoes' })
 
 // o número de quem espera convite (contado pelo AdminLayout; a lista o mantém em dia)
@@ -32,6 +34,7 @@ const pendentes = inject('pendentesAdmin', null)
 const ABAS = computed(() => [
   { id: 'cartoes', rotulo: 'Cartões' },
   { id: 'carrossel', rotulo: 'Carrossel' },
+  { id: 'mosaico', rotulo: 'Mosaico' },
   { id: 'videos', rotulo: 'Vídeos' },
   { id: 'convites', rotulo: 'Convites' },
   { id: 'lista', rotulo: 'Lista de espera', total: pendentes?.value?.['lista-espera'] || null },
@@ -48,6 +51,7 @@ const ABAS = computed(() => [
 
     <GeradorCartoes v-if="aba === 'cartoes'" />
     <GeradorCarrossel v-else-if="aba === 'carrossel'" />
+    <GeradorMosaico v-else-if="aba === 'mosaico'" />
     <GeradorVideo v-else-if="aba === 'videos'" />
     <ConvitesAdmin v-else-if="aba === 'convites'" />
     <ListaEspera v-else-if="aba === 'lista'" />

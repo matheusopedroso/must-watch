@@ -1,0 +1,65 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import {
+  BLOCO_DA_FOTO, FORMATOS_MOSAICO, MARGEM_MOSAICO, escolhaInicialDoMosaico, gradeDoMosaico, nomeDoArquivoDoMosaico, pecasDoMosaico,
+} from '@/utils/mosaicoVoz'
+
+test('pecasDoMosaico: o rosto do personagem primeiro, depois o ator, depois o pôster; sem repetir', () => {
+  const obras = [
+    { chave: 'filme:1', titulo: 'X-Men', personagem: 'Magneto', atorFoto: 'ator1.jpg', poster: 'p1.jpg' },
+    { chave: 'serie:2', titulo: 'Dinossauros', personagem: 'Dino da Silva Sauro', personagemImagem: 'dino.png', poster: 'p2.jpg' },
+    { chave: 'filme:3', titulo: 'Toy Story 2', personagem: 'Mineiro', poster: 'p3.jpg' },
+    { chave: 'filme:1', titulo: 'X-Men', personagem: 'Magneto', atorFoto: 'ator1.jpg' }, // repetido
+    { chave: 'filme:4', titulo: 'Sem imagem', personagem: 'Fulano' },
+    { chave: 'filme:5', titulo: 'Self', personagem: 'Self' },
+  ]
+  const pecas = pecasDoMosaico(obras)
+  assert.deepEqual(pecas.map((p) => [p.personagem, p.tipo]), [['Dino da Silva Sauro', 'personagem'], ['Magneto', 'ator'], ['Mineiro', 'poster']])
+  assert.equal(pecas[0].imagem, 'dino.png')
+})
+
+test('gradeDoMosaico: o bloco da foto no canto, os quadros sem sobrepor e dentro da imagem', () => {
+  for (const [formato, f] of Object.entries(FORMATOS_MOSAICO)) {
+    const g = gradeDoMosaico(formato)
+    assert.ok(g.capacidade > 20, `${formato}: ${g.capacidade} quadros`)
+    const todos = gradeDoMosaico(formato, 999)
+    assert.equal(todos.quadros.length, g.capacidade)
+    const fim = (q) => [q.x + g.celula, q.y + g.celula]
+    for (const q of todos.quadros) {
+      const [xf, yf] = fim(q)
+      assert.ok(q.x >= MARGEM_MOSAICO - 1 && xf <= f.largura - MARGEM_MOSAICO + 1, `${formato}: x dentro`)
+      assert.ok(yf <= f.altura, `${formato}: y dentro`)
+      const dentroDaFoto = q.x < todos.foto.x + todos.foto.lado && q.y < todos.foto.y + todos.foto.lado
+      assert.ok(!dentroDaFoto, `${formato}: quadro fora do bloco da foto`)
+    }
+    assert.equal(new Set(todos.quadros.map((q) => `${q.x},${q.y}`)).size, todos.quadros.length, 'sem repetir casa')
+  }
+})
+
+test('gradeDoMosaico: poucos quadros encolhem a grade (mínimo o bloco da foto) e centram a última linha', () => {
+  const g = gradeDoMosaico('quadrado', 5)
+  assert.equal(g.linhas, BLOCO_DA_FOTO)
+  assert.equal(g.quadros.length, 5)
+  const cheia = gradeDoMosaico('quadrado', 13) // 12 ao lado da foto + 1 na linha de baixo
+  assert.equal(cheia.linhas, 4)
+  const ultima = cheia.quadros.at(-1)
+  assert.ok(ultima.x > cheia.foto.x + cheia.foto.lado / 2, 'o único da última linha fica centrado')
+})
+
+test('escolhaInicialDoMosaico e nome do arquivo', () => {
+  const pecas = Array.from({ length: 60 }, (_, i) => ({ id: `p${i}` }))
+  assert.equal(escolhaInicialDoMosaico(pecas, 'quadrado').length, gradeDoMosaico('quadrado').capacidade)
+  assert.equal(nomeDoArquivoDoMosaico('José Santa Cruz', 'feed'), 'mosaico-jose-santa-cruz-feed.png')
+})
+
+test('pecasDoMosaico: um quadro por personagem, com a melhor imagem entre as obras (Hagrid dos 8 filmes)', () => {
+  const obras = [
+    { chave: 'filme:1', titulo: 'Harry Potter 1', personagem: 'Rubeus Hagrid', atorFoto: 'coltrane.jpg' },
+    { chave: 'filme:2', titulo: 'Harry Potter 2', personagem: 'Rubeus Hagrid', atorFoto: 'coltrane.jpg' },
+    { chave: 'filme:3', titulo: 'Harry Potter 3', personagem: 'Rubeus Hagrid', personagemImagem: 'hagrid.png' },
+    { chave: 'filme:4', titulo: 'X-Men', personagem: 'Magneto', atorFoto: 'mckellen.jpg' },
+    { chave: 'filme:5', titulo: 'X-Men 2', personagem: 'Magneto', atorFoto: 'mckellen-2.jpg' },
+  ]
+  const pecas = pecasDoMosaico(obras)
+  assert.deepEqual(pecas.map((p) => [p.personagem, p.imagem]), [['Rubeus Hagrid', 'hagrid.png'], ['Magneto', 'mckellen.jpg']])
+})
