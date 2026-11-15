@@ -145,3 +145,20 @@ test('amostras da wiki: Roberto Macedo (campos na mesma linha) e a tabela "Amost
     { rotulo: 'Relojeiro', arquivo: 'Roberto_Macedo_(Relojeiro).ogg' },
   ])
 })
+
+test('tipoDeVoz: áudio, só YouTube ou nenhuma (o índice do filtro Com voz / Sem voz)', async () => {
+  const { tipoDeVoz } = await import('@/utils/amostrasVoz')
+  assert.equal(tipoDeVoz([{ v: 'abc', i: 0 }, { c: 'amostras/1/a.mp3' }]), 'a')
+  assert.equal(tipoDeVoz([{ v: 'abc', i: 0 }]), 'y')
+  assert.equal(tipoDeVoz([]), null)
+  assert.equal(tipoDeVoz(undefined), null)
+})
+
+test('apareceNaLista: filtros Com voz / Sem voz (desativado fica de fora)', async () => {
+  const { apareceNaLista } = await import('@/utils/dubladores')
+  const base = { ehAdmin: true, desativado: false, semTmdb: false }
+  assert.equal(apareceNaLista({ ...base, filtro: 'comVoz', temVoz: true }), true)
+  assert.equal(apareceNaLista({ ...base, filtro: 'comVoz', temVoz: false }), false)
+  assert.equal(apareceNaLista({ ...base, filtro: 'semVoz', temVoz: false }), true)
+  assert.equal(apareceNaLista({ ...base, filtro: 'semVoz', temVoz: false, desativado: true }), false)
+})

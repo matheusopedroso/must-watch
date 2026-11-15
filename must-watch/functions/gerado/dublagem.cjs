@@ -863,6 +863,11 @@ var MAX_INICIO = 21600;
 var MAX_LEGENDA = 80;
 var inteiro = (n) => Number.isFinite(Number(n)) ? Math.floor(Number(n)) : null;
 var ehAudio = (a) => Boolean(a?.c);
+var tipoDeVoz = (amostras = []) => {
+	const lista = Array.isArray(amostras) ? amostras : [];
+	if (lista.some(ehAudio)) return "a";
+	return lista.length ? "y" : null;
+};
 var pessoaDoCaminho = (c) => String(c || "").match(CAMINHO_AUDIO)?.[1] || null;
 function limparAudio(a) {
 	const c = String(a.c || "");
@@ -3619,6 +3624,7 @@ exports.slugEstudio = slugEstudio;
 exports.slugPersonagem = slugPersonagem;
 exports.soSomou = soSomou;
 exports.textoDoPeriodo = textoDoPeriodo;
+exports.tipoDeVoz = tipoDeVoz;
 exports.tituloDaColecao = tituloDaColecao;
 exports.tituloDaObra = tituloDaObra;
 exports.tituloDaPessoa = tituloDaPessoa;

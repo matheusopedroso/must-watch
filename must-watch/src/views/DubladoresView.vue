@@ -17,8 +17,9 @@
  */
 import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { watchDebounced } from '@vueuse/core'
-import { buscarPersonagens } from '@/repositorios/indices'
+import { useLocalStorage, watchDebounced } from '@vueuse/core'
+import { buscarPersonagens, carregarIndiceAmostrasVoz, montarIndiceAmostrasVoz } from '@/repositorios/indices'
+import { ehAudio } from '@/utils/amostrasVoz'
 import { useEstadoNaUrl } from '@/composables/useEstadoNaUrl'
 import { irPara, rotaPessoa } from '@/utils/rotasPessoa'
 import { useContaStore } from '@/stores/conta'
@@ -70,6 +71,48 @@ const parecidos = computed(() => (ehAdmin.value && filtro.value === 'parecidos'
   ? duplicadosParecidos(dubladores.itens, (id) => pessoas.estaDesativada(id), (a, b) => Boolean(naoMesma.value[chaveDoPar(a, b)]))
   : new Map()))
 
+/*
+ * "Com voz" / "Sem voz" (admin): quem já tem áudio, pelo índice indices/amostrasVoz (1 leitura, só
+ * com o filtro aberto; a função que grava as amostras o mantém). O que você subiu nesta sessão já
+ * conta pelo cadastro em memória. No "Sem voz", a linha diz o que o lote "Vozes da Dublagem Wiki"
+ * viu neste aparelho: sem amostra na wiki = é com você.
+ */
+const indiceVozes = ref(null) // { ids, completo, atualizadoEm } | null (não lido) | false (não existe)
+const montandoVozes = ref(false)
+const filtroDeVoz = computed(() => ehAdmin.value && ['comVoz', 'semVoz'].includes(filtro.value))
+watch(filtroDeVoz, async (aberto) => {
+  if (!aberto || indiceVozes.value) return
+  indiceVozes.value = (await carregarIndiceAmostrasVoz().catch(() => null)) || false
+})
+async function montarVozes() {
+  if (montandoVozes.value) return
+  montandoVozes.value = true
+  try {
+    const r = await montarIndiceAmostrasVoz()
+    if (r) indiceVozes.value = r
+    ui.avisar(r ? `Lista de vozes montada ✓ (${plural(Object.keys(r.ids).length, 'dublador', 'dubladores')} com amostra · ${r.leituras} leituras)` : 'Não foi possível montar agora')
+  } catch (erro) {
+    ui.avisar(`Não foi possível montar agora (${erro?.message || erro})`)
+  } finally {
+    montandoVozes.value = false
+  }
+}
+const tipoDeVozDe = (d) => {
+  if (pessoas.complementoDe(d.id)?.amostras?.some(ehAudio)) return 'a'
+  return indiceVozes.value?.ids?.[d.id] || null
+}
+const vistosDaWiki = useLocalStorage('mustwatch:amostras-wiki-vistos', {}) // o lote (AmostrasEmLote.vue)
+const linhaDaVoz = (d) => {
+  if (tipoDeVozDe(d) === 'y') return 'Só YouTube'
+  return vistosDaWiki.value[d.id]?.status === 'sem-amostra' ? 'Sem amostra na wiki' : ''
+}
+const contagemDeVozes = computed(() => {
+  if (!filtroDeVoz.value || !indiceVozes.value) return null
+  let com = 0
+  for (const d of dubladores.itens) if (!pessoas.estaDesativada(d.id) && tipoDeVozDe(d) === 'a') com++
+  return { com, sem: dubladores.itens.filter((d) => !pessoas.estaDesativada(d.id)).length - com }
+})
+
 // nome e foto corrigidos à mão (pessoas/) ganham do índice
 const nomeDe = (d) => pessoas.complementoDe(d.id)?.nome || d.nome
 const fotoDe = (d) => pessoas.fotoFinal(d.id, d.foto)
@@ -89,6 +132,7 @@ const vozesDaBusca = shallowRef(new Map())
 /* a linha embaixo do nome: o principal título (no filtro Parecidos, com quem parece; na busca por personagem, o papel) */
 const linhaDe = (d) => {
   if (filtro.value === 'parecidos') return resumoDoParecido(parecidos.value.get(d.id))
+  if (filtro.value === 'semVoz') return [linhaDaVoz(d), d.titulos[0]].filter(Boolean).join(' · ')
   return linhaDoPersonagem(vozesDaBusca.value.get(String(d.id))) || d.titulos[0] || ''
 }
 const listaDubladores = useListaPesquisavel(lista, {
@@ -100,6 +144,7 @@ const listaDubladores = useListaPesquisavel(lista, {
     suspeito: filtro.value === 'suspeitos' && naoEhNomeDePessoa(d.nome),
     parecido: parecidos.value.has(d.id),
     falecido: Boolean(d.falecido),
+    temVoz: filtroDeVoz.value && tipoDeVozDe(d) === 'a',
   }),
   incluir: (d) => vozesDaBusca.value.has(String(d.id)),
   prioridade: (d, palavras) => prioridadeNaBusca(d, palavras, vozesDaBusca.value),
@@ -212,6 +257,18 @@ const escolher = (acao) => (acao === 'nao-mesma' ? naoEhAMesma(dubladorMenu.valu
       <small class="txt-color-muted">Os de uma letra de diferença (e "Gaby" × "Gabriela") ficam para conferir um a um, pelo "⋮": "Juntar" ou "Não é…".</small>
     </div>
 
+    <div v-if="filtroDeVoz" class="d-flex flex-wrap align-center gap-sx m-b-default">
+      <template v-if="indiceVozes === null"><small class="txt-color-muted">Carregando a lista de vozes…</small></template>
+      <template v-else-if="indiceVozes === false">
+        <button class="btn-principal pequeno" type="button" :disabled="montandoVozes" @click="montarVozes">{{ montandoVozes ? 'Montando…' : 'Montar a lista de vozes' }}</button>
+        <small class="txt-color-muted">Uma vez só: lê só quem já tem amostra. Depois, cada áudio salvo atualiza a lista sozinho.</small>
+      </template>
+      <template v-else>
+        <small v-if="contagemDeVozes" class="txt-color-muted">{{ contagemDeVozes.com }} com voz · {{ contagemDeVozes.sem }} sem voz<template v-if="filtro === 'semVoz'"> · os de mais títulos primeiro</template></small>
+        <button class="link-recontar" type="button" :disabled="montandoVozes" title="Lê de novo quem tem amostra (só esses)" @click="montarVozes">{{ montandoVozes ? 'Recontando…' : 'Recontar' }}</button>
+      </template>
+    </div>
+
     <!-- primeira carga: esqueleto no formato dos retratos -->
     <div v-if="carregando && !lista.length" class="grade-colunas" :style="colunas" aria-busy="true">
       <div v-for="n in 12" :key="n" class="d-grid gap-sx">
@@ -268,6 +325,7 @@ const escolher = (acao) => (acao === 'nao-mesma' ? naoEhAMesma(dubladorMenu.valu
 
 <style scoped>
 .dubladores { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); margin: 0 auto 48px; }
+.link-recontar { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 0.8125rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .voz { position: relative; min-width: 0; list-style: none; }
 .entrada .voz { animation: subir 0.25s ease both; }
 /* o "⋮" do admin no canto da foto (o "N títulos" fica no outro canto) */

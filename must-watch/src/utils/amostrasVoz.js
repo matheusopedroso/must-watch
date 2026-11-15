@@ -53,6 +53,15 @@ const inteiro = (n) => (Number.isFinite(Number(n)) ? Math.floor(Number(n)) : nul
 
 export const ehAudio = (a) => Boolean(a?.c)
 /*
+ * O que entra no índice de vozes (indices/amostrasVoz → ids: { [pessoaId]: tipo }), para o filtro
+ * "Com voz" / "Sem voz" de Dubladores: 'a' = tem áudio, 'y' = só YouTube, null = nenhuma (sai).
+ */
+export const tipoDeVoz = (amostras = []) => {
+  const lista = Array.isArray(amostras) ? amostras : []
+  if (lista.some(ehAudio)) return 'a'
+  return lista.length ? 'y' : null
+}
+/*
  * Quais amostras da wiki ainda puxar: as que não estão na lista (pelo arquivo, a.w), até
  * MAX_DA_WIKI vindas da wiki por dublador e sem passar de MAX_AMOSTRAS. daWiki: [{ arquivo, rotulo }]
  */

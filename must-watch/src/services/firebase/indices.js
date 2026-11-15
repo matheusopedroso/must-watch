@@ -2,6 +2,7 @@ import { firebaseConfigurado, obterContextoFirestore } from './base.js'
 import { apagarCopia, modoTesteAtivo } from '@/services/modoTeste'
 import { chaveCurta, lerObrasDubladas, lerVozes, montarVozesDasObras, partesNecessarias } from '@/utils/vozes'
 import { cacheDiario } from '@/utils/cacheDiario'
+import { tipoDeVoz } from '@/utils/amostrasVoz'
 import { chaveDeNome, creditosDoNome, parteDoNome } from '@/utils/creditosFicha'
 import { contagensDoIndice, montarIndiceEstudios } from '@/utils/indiceEstudios'
 
@@ -68,6 +69,31 @@ export const carregarVinculosWikiFirebase = () => lerIndice('vinculosWiki')
 
 /* Admin → Dublagens: a fila do "Completar versões pela wiki" (rotina de domingo; functions/estudiosVersoes.js) */
 export const carregarVersoesPendentesFirebase = () => lerIndice('versoesPendentes')
+
+/*
+ * Admin → Dubladores → "Com voz" / "Sem voz": quem tem amostra de voz (indices/amostrasVoz →
+ * ids: { [pessoaId]: 'a' (áudio) | 'y' (só YouTube) }). A função salvarAmostrasVoz mantém o índice
+ * a cada gravação; a montagem (montarIndiceAmostrasVoz) só lê as pessoas QUE TÊM amostra
+ * (orderBy no campo deixa de fora quem não tem: centenas de leituras, não milhares) e grava 1 vez.
+ */
+export const carregarIndiceAmostrasVozFirebase = () => lerIndice('amostrasVoz')
+export async function montarIndiceAmostrasVozFirebase() {
+  if (!firebaseConfigurado) return null
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return null
+  const { collection, query, orderBy, getDocs, doc, setDoc } = contexto.firestore
+  // se o Firestore recusar ordenar por um campo de lista (pede índice), lê o cadastro inteiro (1 vez)
+  const snap = await getDocs(query(collection(contexto.db, 'pessoas'), orderBy('amostras')))
+    .catch(() => getDocs(collection(contexto.db, 'pessoas')))
+  const ids = {}
+  for (const d of snap.docs) {
+    const tipo = tipoDeVoz(d.data()?.amostras)
+    if (tipo) ids[d.id] = tipo
+  }
+  const dados = { ids, completo: true, atualizadoEm: Date.now(), leituras: snap.size }
+  await setDoc(doc(contexto.db, 'indices', 'amostrasVoz'), dados)
+  return dados
+}
 
 // um documento de indices/ gravado pelo servidor (1 leitura; null se ainda não existe)
 async function lerIndice(id) {

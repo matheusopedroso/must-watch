@@ -6,6 +6,8 @@
 export {
   gerarIndicesDeLeituraFirebase as gerarIndicesDeLeitura,
   carregarDemandaDublagemFirebase as carregarDemandaDublagem,
+  carregarIndiceAmostrasVozFirebase as carregarIndiceAmostrasVoz,
+  montarIndiceAmostrasVozFirebase as montarIndiceAmostrasVoz,
   carregarVinculosWikiFirebase as carregarVinculosWiki,
   carregarVersoesPendentesFirebase as carregarVersoesPendentes,
   carregarVozesDasObrasFirebase as carregarVozesDasObras,

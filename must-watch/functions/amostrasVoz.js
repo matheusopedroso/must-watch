@@ -11,7 +11,7 @@
  * na pasta de outra pessoa não entra.
  * 1 leitura (o documento da pessoa) + 1 gravação por chamada (+ 1 e 1 do editor).
  */
-const { limparAmostras, soSomou, audiosQueSairam, MAX_AMOSTRAS } = require('./gerado/dublagem.cjs')
+const { limparAmostras, soSomou, audiosQueSairam, tipoDeVoz, MAX_AMOSTRAS } = require('./gerado/dublagem.cjs')
 const { editorAtivoRequired } = require('./editores')
 
 const MAX_NOVAS_EDITOR = 3
@@ -49,6 +49,12 @@ function registrar(exports, { db, REGION_OPTIONS }) {
       if (erro) throw new HttpsError('permission-denied', erro)
     }
     await ref.set({ amostras: amostras.length ? amostras : FieldValue.delete(), atualizadoEm: Date.now() }, { merge: true })
+    // o índice do filtro "Com voz" / "Sem voz" de Dubladores (1 gravação, só quando o tipo muda)
+    const tipo = tipoDeVoz(amostras)
+    if (tipo !== tipoDeVoz(antes)) {
+      await db.doc('indices/amostrasVoz').set({ ids: { [pessoaId]: tipo || FieldValue.delete() }, atualizadoEm: Date.now() }, { merge: true })
+        .catch((e) => console.warn('[amostrasVoz] índice de vozes:', e?.message || e))
+    }
     // o áudio que saiu da lista sai do Storage (falhar aqui não desfaz a lista: fica só o arquivo)
     const sairam = audiosQueSairam(antes, amostras)
     if (sairam.length) {

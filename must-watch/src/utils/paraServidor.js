@@ -21,7 +21,7 @@ export { fundoDoEspecial } from './especiais'
 // o nome do episódio quando o português é só "Episódio 4" (functions/calendario.js e notificacoes.js)
 export { nomeGenerico, nomeDoEpisodio, algumGenerico } from './nomeEpisodio'
 // amostras de voz do dublador (functions/amostrasVoz.js): a lista gravada e o "editor só soma"
-export { limparAmostras, soSomou, audiosQueSairam, MAX_AMOSTRAS } from './amostrasVoz'
+export { limparAmostras, soSomou, audiosQueSairam, tipoDeVoz, MAX_AMOSTRAS } from './amostrasVoz'
 export { compactarIndiceDublador, entradaParaGravar } from './indiceCompacto'
 export { montarIndiceBusca, dividirIndiceBusca, idParteBusca, marcaDeFalecimento } from './indiceBusca'
 // "Voz oficial de" (dubladores/{id}.vozOficial; rotina de domingo, functions/vozOficial.js)
