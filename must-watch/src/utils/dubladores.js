@@ -62,6 +62,8 @@ export function opcoesDoDublador(d, { semTmdb = false, temBiografia = false, jun
       rotulo: `Não é ${juntarCom.nome}`,
       descricao: 'São pessoas diferentes: o par não aparece mais em Parecidos (nada é apagado)',
     },
+    // as amostras de voz sem sair da lista (o mesmo modal da página: subir áudio, YouTube ou puxar da wiki)
+    { id: 'voz', icone: 'microfone', rotulo: 'Subir áudio', descricao: 'Abre as amostras de voz: arquivo, YouTube ou puxar da Dublagem Wiki' },
     { id: 'wiki', icone: 'wiki', rotulo: 'Completar pela wiki', descricao: 'Preenche só o que falta (foto, biografia, datas) pela página com o mesmo nome' },
     {
       id: 'descricao',

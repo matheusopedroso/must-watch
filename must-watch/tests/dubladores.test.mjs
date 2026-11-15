@@ -25,11 +25,11 @@ test('textos do cartão', () => {
 
 test('menu: sem TMDB não sincroniza nem tem "não é dublador"; descrição diz se substitui', () => {
   const d = { id: '7', obras: 3 }
-  assert.deepEqual(opcoesDoDublador(d).map((o) => o.id), ['wiki', 'descricao', 'sincronizar', 'nao-dublador', 'excluir'])
+  assert.deepEqual(opcoesDoDublador(d).map((o) => o.id), ['voz', 'wiki', 'descricao', 'sincronizar', 'nao-dublador', 'excluir'])
   const local = opcoesDoDublador(d, { semTmdb: true })
-  assert.deepEqual(local.map((o) => o.id), ['wiki', 'descricao', 'sincronizar', 'excluir'])
+  assert.deepEqual(local.map((o) => o.id), ['voz', 'wiki', 'descricao', 'sincronizar', 'excluir'])
   assert.equal(local.find((o) => o.id === 'sincronizar').desativado, true)
-  assert.match(opcoesDoDublador(d, { temBiografia: true })[1].descricao, /^Substitui/)
+  assert.match(opcoesDoDublador(d, { temBiografia: true }).find((o) => o.id === 'descricao').descricao, /^Substitui/)
   assert.match(opcoesDoDublador(d).at(-1).descricao, /3 títulos/)
   assert.deepEqual(opcoesDoDublador(null), [])
 })

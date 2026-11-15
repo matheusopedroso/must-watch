@@ -15,7 +15,7 @@
  * (o índice de personagens da Busca: a parte das 2 primeiras letras, guardada na sessão).
  * Ordem com busca: o nome bate → dubla o personagem → título ou estúdio.
  */
-import { computed, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, defineAsyncComponent, onMounted, ref, shallowRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useLocalStorage, watchDebounced } from '@vueuse/core'
 import { buscarPersonagens, carregarIndiceAmostrasVoz, montarIndiceAmostrasVoz } from '@/repositorios/indices'
@@ -220,7 +220,24 @@ async function naoEhAMesma(d) {
   if (ok) naoMesma.value = { ...naoMesma.value, [chaveDoPar(d.id, alvo.id)]: true }
   ui.avisar(ok ? `${nomeDe(d)} e ${alvo.nome}: pessoas diferentes ✓` : 'Não deu para gravar agora')
 }
-const escolher = (acao) => (acao === 'nao-mesma' ? naoEhAMesma(dubladorMenu.value) : agir(acao, dubladorMenu.value))
+/*
+ * "Subir áudio": o modal de amostras da página da pessoa, aberto aqui (só baixa ao abrir). Lê o
+ * cadastro dela antes (1 leitura, ou nenhuma se já veio com a página da grade).
+ */
+const ModalAmostrasVoz = defineAsyncComponent(() => import('@/components/pessoa/ModalAmostrasVoz.vue'))
+const vozAberta = ref(null) // o dublador
+async function abrirVoz(d) {
+  if (!d) return
+  await pessoas.carregar(d.id).catch(() => null)
+  vozAberta.value = d
+}
+const amostrasDaVoz = computed(() => (vozAberta.value ? pessoas.complementoDe(vozAberta.value.id)?.amostras || [] : []))
+
+const escolher = (acao) => {
+  if (acao === 'nao-mesma') return naoEhAMesma(dubladorMenu.value)
+  if (acao === 'voz') return abrirVoz(dubladorMenu.value)
+  return agir(acao, dubladorMenu.value)
+}
 </script>
 
 <template>
@@ -314,6 +331,16 @@ const escolher = (acao) => (acao === 'nao-mesma' ? naoEhAMesma(dubladorMenu.valu
       :opcoes="opcoesMenu"
       @escolher="escolher"
       @fechar="dubladorMenu = null"
+    />
+    <ModalAmostrasVoz
+      v-if="vozAberta"
+      :aberto="Boolean(vozAberta)"
+      :pessoa-id="vozAberta.id"
+      :nome="nomeDe(vozAberta)"
+      :amostras="amostrasDaVoz"
+      pode-adicionar
+      pode-tirar
+      @fechar="vozAberta = null"
     />
     <ModalAcoes :aberto="ordensAbertas" titulo="Ordenar" subtitulo="Dubladores" :opcoes="opcoesDeOrdem" @escolher="ordem = $event" @fechar="ordensAbertas = false" />
 
