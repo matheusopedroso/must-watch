@@ -29,7 +29,7 @@ test('gradeDoMosaico: o bloco da foto no canto, os quadros sem sobrepor e dentro
       const [xf, yf] = fim(q)
       assert.ok(q.x >= MARGEM_MOSAICO - 1 && xf <= f.largura - MARGEM_MOSAICO + 1, `${formato}: x dentro`)
       assert.ok(yf <= f.altura, `${formato}: y dentro`)
-      const dentroDaFoto = q.x < todos.foto.x + todos.foto.lado && q.y < todos.foto.y + todos.foto.lado
+      const dentroDaFoto = q.x < todos.foto.x + todos.foto.largura && q.y < todos.foto.y + todos.foto.altura
       assert.ok(!dentroDaFoto, `${formato}: quadro fora do bloco da foto`)
     }
     assert.equal(new Set(todos.quadros.map((q) => `${q.x},${q.y}`)).size, todos.quadros.length, 'sem repetir casa')
@@ -38,12 +38,12 @@ test('gradeDoMosaico: o bloco da foto no canto, os quadros sem sobrepor e dentro
 
 test('gradeDoMosaico: poucos quadros encolhem a grade (mínimo o bloco da foto) e centram a última linha', () => {
   const g = gradeDoMosaico('quadrado', 5)
-  assert.equal(g.linhas, BLOCO_DA_FOTO)
+  assert.equal(g.linhas, BLOCO_DA_FOTO.linhas)
   assert.equal(g.quadros.length, 5)
-  const cheia = gradeDoMosaico('quadrado', 13) // 12 ao lado da foto + 1 na linha de baixo
+  const cheia = gradeDoMosaico('quadrado', 10) // 9 ao lado da foto (3 colunas × 3 linhas) + 1 na linha de baixo
   assert.equal(cheia.linhas, 4)
   const ultima = cheia.quadros.at(-1)
-  assert.ok(ultima.x > cheia.foto.x + cheia.foto.lado / 2, 'o único da última linha fica centrado')
+  assert.ok(ultima.x > cheia.foto.x + cheia.foto.largura / 3, 'o único da última linha fica centrado')
 })
 
 test('escolhaInicialDoMosaico e nome do arquivo', () => {

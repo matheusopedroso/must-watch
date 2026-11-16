@@ -3,7 +3,7 @@
  * devolve o PNG. Onde cada peça vai e quais quadros entram: utils/mosaicoVoz.js.
  *
  * Fundo escuro com um brilho da cor no canto da foto; no canto de cima, a foto da voz como um
- * quadro grande (3×3), com o aro na cor e o nome por cima, embaixo, em caixa alta sobre um véu
+ * quadro grande (4 × 3), com o aro na cor e o nome por cima, embaixo, em caixa alta sobre um véu
  * escuro; os quadros com cantos arredondados; no rodapé, o
  * endereço à esquerda e o logo à direita. As imagens passam pela ponte (services/cartaoImagem.js:
  * TMDB, wiki e Storage não mandam CORS); a que falhar vira um quadro com as iniciais do personagem.
@@ -42,7 +42,8 @@ export function desenharMosaico(ctx, { formato, nome, cor, pecas }, im) {
   // fundo: escuro, com o brilho da cor atrás da foto
   ctx.fillStyle = FUNDO
   ctx.fillRect(0, 0, L, A)
-  const brilho = ctx.createRadialGradient(g.foto.x + g.foto.lado / 2, g.foto.y + g.foto.lado / 2, 0, g.foto.x + g.foto.lado / 2, g.foto.y + g.foto.lado / 2, L * 0.75)
+  const [bx, by] = [g.foto.x + g.foto.largura / 2, g.foto.y + g.foto.altura / 2]
+  const brilho = ctx.createRadialGradient(bx, by, 0, bx, by, L * 0.75)
   brilho.addColorStop(0, corComAlfa(cor, 0.22))
   brilho.addColorStop(1, corComAlfa(cor, 0))
   ctx.fillStyle = brilho
@@ -74,31 +75,31 @@ export function desenharMosaico(ctx, { formato, nome, cor, pecas }, im) {
     ctx.stroke()
   })
 
-  // a foto da voz: um quadro grande (o bloco 3×3), com o nome por cima, embaixo
-  const { x, y, lado } = g.foto
+  // a foto da voz: um quadro grande (o bloco 4 × 3), com o nome por cima, embaixo
+  const { x, y, largura: lw, altura: lh } = g.foto
   const raio = RAIO * 1.5
   ctx.save()
-  retanguloArredondado(ctx, x, y, lado, lado, raio)
+  retanguloArredondado(ctx, x, y, lw, lh, raio)
   ctx.clip()
   ctx.fillStyle = QUADRO
-  ctx.fillRect(x, y, lado, lado)
-  if (im.foto) desenharCobrindo(ctx, im.foto, x, y, lado, lado)
+  ctx.fillRect(x, y, lw, lh)
+  if (im.foto) desenharCobrindo(ctx, im.foto, x, y, lw, lh)
   // o véu de baixo, para o nome ler bem em qualquer foto
-  const veu = ctx.createLinearGradient(0, y + lado * 0.45, 0, y + lado)
+  const veu = ctx.createLinearGradient(0, y + lh * 0.45, 0, y + lh)
   veu.addColorStop(0, 'rgba(10, 8, 6, 0)')
   veu.addColorStop(1, 'rgba(10, 8, 6, 0.9)')
   ctx.fillStyle = veu
-  ctx.fillRect(x, y, lado, lado)
+  ctx.fillRect(x, y, lw, lh)
   const recuo = 24
-  const { tamanho, linhas } = nomeQueCabe(ctx, String(nome || '').toLocaleUpperCase('pt-BR'), lado - recuo * 2)
+  const { tamanho, linhas } = nomeQueCabe(ctx, String(nome || '').toLocaleUpperCase('pt-BR'), lw - recuo * 2)
   const alturaLinha = Math.round(tamanho * 1.08)
   ctx.font = `900 ${tamanho}px ${FONTE_TITULO}`
   ctx.fillStyle = cor
-  linhas.forEach((l, i) => ctx.fillText(l, x + recuo, y + lado - recuo - (linhas.length - 1 - i) * alturaLinha))
+  linhas.forEach((l, i) => ctx.fillText(l, x + recuo, y + lh - recuo - (linhas.length - 1 - i) * alturaLinha))
   ctx.restore()
   ctx.strokeStyle = cor
   ctx.lineWidth = 4
-  retanguloArredondado(ctx, x + 2, y + 2, lado - 4, lado - 4, raio)
+  retanguloArredondado(ctx, x + 2, y + 2, lw - 4, lh - 4, raio)
   ctx.stroke()
 
   // rodapé: o endereço e o logo

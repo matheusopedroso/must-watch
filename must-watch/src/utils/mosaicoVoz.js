@@ -1,6 +1,6 @@
 /*
  * O mosaico de uma voz (Admin → Divulgação → Mosaico): a foto do dublador num quadro grande
- * (3×3) com o nome por cima, num canto, e a grade com os rostos dos personagens que ele dublou ocupando o resto —
+ * (4 de largura × 3 de altura) com o nome por cima, num canto, e a grade com os rostos dos personagens que ele dublou ocupando o resto —
  * o formato dos posts "as vozes de …". O desenho fica em services/mosaicoVoz.js; aqui, só o que
  * entra e onde cada quadro vai (testável sem canvas). Testes em tests/mosaico-voz.test.mjs.
  *
@@ -20,7 +20,8 @@ export const FORMATOS_MOSAICO = {
 export const MARGEM_MOSAICO = 48
 export const ESPACO_MOSAICO = 12
 export const RODAPE_MOSAICO = 104 // o endereço e o logo, embaixo
-export const BLOCO_DA_FOTO = 3 // a foto e o nome ocupam 3×3 quadros no canto de cima
+// a foto e o nome ocupam 4 quadros de largura × 3 de altura no canto de cima
+export const BLOCO_DA_FOTO = { colunas: 4, linhas: 3 }
 
 const ORDEM_DO_TIPO = { personagem: 0, ator: 1, poster: 2 }
 
@@ -53,10 +54,10 @@ export function pecasDoMosaico(obras = []) {
 
 /*
  * Onde cada quadro vai. A grade tem `colunas` fixas por formato; o canto de cima à esquerda
- * (BLOCO_DA_FOTO × BLOCO_DA_FOTO) é da foto e do nome; o resto, linha a linha, dos quadros.
+ * (BLOCO_DA_FOTO: 4 × 3) é da foto e do nome; o resto, linha a linha, dos quadros.
  * Com poucos quadros a grade encolhe (menos linhas) e fica centrada na altura que sobra acima
  * do rodapé; a última linha incompleta fica centrada.
- * → { celula, colunas, linhas, capacidade, foto: { x, y, lado }, quadros: [{ x, y }] }
+ * → { celula, colunas, linhas, capacidade, foto: { x, y, largura, altura }, quadros: [{ x, y }] }
  */
 export function gradeDoMosaico(formato = 'quadrado', n = Infinity) {
   const f = FORMATOS_MOSAICO[formato] || FORMATOS_MOSAICO.quadrado
@@ -64,11 +65,11 @@ export function gradeDoMosaico(formato = 'quadrado', n = Infinity) {
   const celula = Math.floor((f.largura - MARGEM_MOSAICO * 2 - ESPACO_MOSAICO * (colunas - 1)) / colunas)
   const passo = celula + ESPACO_MOSAICO
   const alturaUtil = f.altura - MARGEM_MOSAICO - RODAPE_MOSAICO
-  const maxLinhas = Math.max(BLOCO_DA_FOTO, Math.floor((alturaUtil + ESPACO_MOSAICO) / passo))
-  const bloco = BLOCO_DA_FOTO * BLOCO_DA_FOTO
+  const maxLinhas = Math.max(BLOCO_DA_FOTO.linhas, Math.floor((alturaUtil + ESPACO_MOSAICO) / passo))
+  const bloco = BLOCO_DA_FOTO.colunas * BLOCO_DA_FOTO.linhas
   const capacidade = maxLinhas * colunas - bloco
   const total = Math.max(0, Math.min(Number(n) || 0, capacidade))
-  const linhas = Math.max(BLOCO_DA_FOTO, Math.ceil((total + bloco) / colunas))
+  const linhas = Math.max(BLOCO_DA_FOTO.linhas, Math.ceil((total + bloco) / colunas))
   const alturaGrade = linhas * passo - ESPACO_MOSAICO
   const y0 = MARGEM_MOSAICO + Math.max(0, Math.floor((alturaUtil - alturaGrade) / 2))
   const x0 = MARGEM_MOSAICO + Math.floor((f.largura - MARGEM_MOSAICO * 2 - (colunas * passo - ESPACO_MOSAICO)) / 2)
@@ -78,7 +79,7 @@ export function gradeDoMosaico(formato = 'quadrado', n = Infinity) {
   for (let l = 0; l < linhas; l++) {
     const daLinha = []
     for (let c = 0; c < colunas; c++) {
-      if (l < BLOCO_DA_FOTO && c < BLOCO_DA_FOTO) continue
+      if (l < BLOCO_DA_FOTO.linhas && c < BLOCO_DA_FOTO.colunas) continue
       daLinha.push(c)
     }
     casas.push(daLinha)
@@ -88,7 +89,7 @@ export function gradeDoMosaico(formato = 'quadrado', n = Infinity) {
     const livres = casas[l]
     const usar = Math.min(livres.length, total - quadros.length)
     // a última linha incompleta (abaixo do bloco) fica centrada
-    const desvio = l >= BLOCO_DA_FOTO && usar < livres.length ? ((livres.length - usar) * passo) / 2 : 0
+    const desvio = l >= BLOCO_DA_FOTO.linhas && usar < livres.length ? ((livres.length - usar) * passo) / 2 : 0
     for (let i = 0; i < usar; i++) quadros.push({ x: Math.round(x0 + livres[i] * passo + desvio), y: y0 + l * passo })
   }
   return {
@@ -96,7 +97,7 @@ export function gradeDoMosaico(formato = 'quadrado', n = Infinity) {
     colunas,
     linhas,
     capacidade,
-    foto: { x: x0, y: y0, lado: BLOCO_DA_FOTO * passo - ESPACO_MOSAICO },
+    foto: { x: x0, y: y0, largura: BLOCO_DA_FOTO.colunas * passo - ESPACO_MOSAICO, altura: BLOCO_DA_FOTO.linhas * passo - ESPACO_MOSAICO },
     quadros,
   }
 }
