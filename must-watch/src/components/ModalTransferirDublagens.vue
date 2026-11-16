@@ -1,4 +1,5 @@
 <script setup>
+import { idDaPessoa } from '@/utils/pessoaLocal'
 /*
  * Transfere dublagens de uma pessoa (a da página) para outra, em lote — e as obras em que ela fez
  * vozes adicionais (utils/vozesAdicionais.js), que vão junto na mesma lista.
@@ -142,7 +143,7 @@ function confirmar() {
     <!-- 1. Pessoa certa -->
     <label class="rotulo">Transferir para</label>
     <div v-if="destino" class="pessoa escolhida">
-      <FotoPessoa :foto="destino.fotoExibir || destino.foto" :tamanho="40" />
+      <FotoPessoa :foto="destino.fotoExibir || destino.foto" :pessoa-id="idDaPessoa(destino)" :alt="destino.nome" :tamanho="40" />
       <span class="nome">
         {{ destino.nome }}
         <small>{{ destino.id ? `TMDB #${destino.id}` : 'sem TMDB · pessoa do app' }}</small>
@@ -161,7 +162,7 @@ function confirmar() {
       <p v-if="erro || erroBusca" class="msg-erro" role="alert">{{ erro || erroBusca }}</p>
       <div v-if="!modoLocal && resultados.length" class="lista-pessoas">
         <button v-for="p in resultados" :key="p.local || `tmdb-${p.id}`" class="pessoa" type="button" @click="escolher(p)">
-          <FotoPessoa :foto="p.fotoExibir" :tamanho="40" />
+          <FotoPessoa :foto="p.fotoExibir" :pessoa-id="idDaPessoa(p)" :alt="p.nome" :tamanho="40" />
           <span class="nome">{{ p.nome }} <small>{{ p.local ? 'pessoa do app · sem TMDB' : `TMDB #${p.id}` }}{{ p.obras ? ` · ${p.obras} ${p.obras === 1 ? 'título' : 'títulos'}` : '' }}</small></span>
         </button>
       </div>
@@ -172,7 +173,7 @@ function confirmar() {
         ← Buscar novamente no TMDB
       </button>
       <button v-if="modoLocal && texto.trim().length >= 3" class="pessoa pessoa-local" type="button" @click="escolherLocal">
-        <FotoPessoa :tamanho="40" />
+        <FotoPessoa sem-cadastro :tamanho="40" />
         <span class="nome">Usar “{{ texto.trim() }}” <small>pessoa do app · sem TMDB</small></span>
       </button>
     </template>

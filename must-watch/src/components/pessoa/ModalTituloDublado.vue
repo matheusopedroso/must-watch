@@ -53,7 +53,7 @@ watch(() => props.titulo, (t) => {
           :disabled="!a.id"
           @click="emit('abrir-pessoa', a.id)"
         >
-          <FotoPessoa :foto="fotoAtor(a)" :alt="a.nome" :tamanho="46" />
+          <FotoPessoa :foto="fotoAtor(a)" :pessoa-id="a.id" :alt="a.nome" :tamanho="46" />
           <div class="voz-modal-info">
             <strong>{{ a.nome }}</strong>
             <!-- o personagem leva à página dele (o clique não abre o ator da linha) -->
@@ -66,7 +66,7 @@ watch(() => props.titulo, (t) => {
           </div>
           <!-- o rosto do personagem ao lado do papel (quando a ficha da wiki tem a imagem) -->
           <span class="d-flex align-center gap-sx">
-            <FotoPessoa v-if="a.personagemImagem" class="voz-modal-personagem" :foto="a.personagemImagem" :alt="a.personagem || ''" :title="a.personagem || null" :tamanho="40" />
+            <FotoPessoa v-if="a.personagemImagem" class="voz-modal-personagem" sem-cadastro :foto="a.personagemImagem" :alt="a.personagem || ''" :title="a.personagem || null" :tamanho="40" />
             <IconeApp nome="seta-direita" v-if="a.id" class="voz-modal-seta" />
           </span>
         </button>

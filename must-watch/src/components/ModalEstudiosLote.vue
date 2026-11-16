@@ -131,7 +131,7 @@ async function aplicar() {
           :class="{ marcada: marcados.has(l.chave) }"
         >
           <input type="checkbox" :checked="marcados.has(l.chave)" @change="alternar(l.chave)" />
-          <FotoPessoa :foto="fotoDe(l.dublador)" :tamanho="40" />
+          <FotoPessoa :foto="fotoDe(l.dublador)" :pessoa-id="idDaPessoa(l.dublador)" :alt="l.dublador?.nome" :tamanho="40" />
           <div class="previa-info">
             <strong>{{ l.dublador.nome }}</strong>
             <span>{{ [l.ator.personagem, nomeParaExibir(l.ator)].filter(Boolean).join(' · ') }}</span>

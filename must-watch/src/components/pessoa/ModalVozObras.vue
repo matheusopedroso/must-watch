@@ -52,7 +52,7 @@ const emit = defineEmits(['fechar', 'abrir-obra', 'abrir-pessoa'])
             <span v-if="o.observacao" class="voz-modal-obs">{{ o.observacao }}</span>
           </div>
           <span class="d-flex align-center gap-sx">
-            <FotoPessoa v-if="o.personagemImagem" class="voz-modal-personagem" :foto="o.personagemImagem" :alt="o.personagem || ''" :title="o.personagem || null" :tamanho="40" />
+            <FotoPessoa v-if="o.personagemImagem" class="voz-modal-personagem" sem-cadastro :foto="o.personagemImagem" :alt="o.personagem || ''" :title="o.personagem || null" :tamanho="40" />
             <IconeApp nome="seta-direita" class="voz-modal-seta" />
           </span>
         </button>

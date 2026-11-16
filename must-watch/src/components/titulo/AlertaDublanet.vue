@@ -198,7 +198,7 @@ async function conferido() {
             v-for="(lado, i) in d.lados"
             :key="i"
             :class="{ escolhido: marcado(d, i) }"
-            :pessoa="{ id: lado.id, nome: lado.nome, foto: lado.item?.foto || null, soNoApp: !lado.id || String(lado.id).startsWith('mw-'), personagem: `${i ? 'No DubLanet' : 'Cadastrado aqui'} · ${contagem(lado)}` }"
+            :pessoa="{ id: lado.id, nome: lado.nome, foto: lado.item?.foto || null, soNoApp: !lado.id, personagem: `${i ? 'No DubLanet' : 'Cadastrado aqui'} · ${contagem(lado)}` }"
             @abrir="abrirPessoa(lado)"
           >
             <template #acoes>

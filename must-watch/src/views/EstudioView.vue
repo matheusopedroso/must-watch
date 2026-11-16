@@ -480,7 +480,7 @@ function compartilhar() {
     <ModalBase :aberto="Boolean(dubladorAberto)" :camada="250" rotulo="Títulos do dublador" @fechar="dubladorAberto = null">
       <template v-if="dubladorAberto">
         <div class="voz-modal-topo">
-          <FotoPessoa :foto="fotoDe(dubladorAberto)" :alt="dubladorAberto.nome" :tamanho="64" />
+          <FotoPessoa :foto="fotoDe(dubladorAberto)" :pessoa-id="idDaPessoa(dubladorAberto)" :alt="dubladorAberto.nome" :tamanho="64" />
           <div>
             <h2 class="voz-modal-nome">{{ dubladorAberto.nome }}</h2>
             <p class="voz-modal-sub">

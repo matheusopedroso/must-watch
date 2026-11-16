@@ -51,7 +51,7 @@ watch(() => [props.aberto, props.lista], ([aberto, lista]) => {
         :disabled="!idDaPessoa(d)"
         @click="emit('abrir', d)"
       >
-        <FotoPessoa :foto="fotoDe(d)" :alt="d.nome" :tamanho="46" />
+        <FotoPessoa :foto="fotoDe(d)" :pessoa-id="idDaPessoa(d)" :alt="d.nome" :tamanho="46" />
         <div class="info">
           <strong>{{ d.nome }}</strong>
           <span v-if="d.atores?.length" class="extra">{{ d.atores.join(' · ') }}</span>

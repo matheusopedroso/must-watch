@@ -108,7 +108,7 @@ async function enviar() {
     <!-- Dublador: busca uma pessoa (TMDB ou cadastro local) ou usa o nome digitado -->
     <template v-if="tipo === 'dublador'">
       <div v-if="escolhido" class="escolhido">
-        <FotoPessoa :foto="fotoDe(escolhido)" :tamanho="34" />
+        <FotoPessoa :foto="fotoDe(escolhido)" :pessoa-id="idDaPessoa(escolhido)" :alt="escolhido.nome" :tamanho="34" />
         <strong>{{ escolhido.nome }}</strong>
         <button class="trocar" type="button" @click="escolhido = null">Trocar</button>
       </div>
@@ -126,7 +126,7 @@ async function enviar() {
         />
         <div v-if="resultados.length || texto.trim().length >= 3" class="resultados">
           <button v-for="p in resultados" :key="idDaPessoa(p) || p.nome" class="resultado" type="button" :disabled="jaCadastrado(p)" @click="escolher(p)">
-            <FotoPessoa :foto="fotoDe(p)" :tamanho="34" />
+            <FotoPessoa :foto="fotoDe(p)" :pessoa-id="idDaPessoa(p)" :alt="p.nome" :tamanho="34" />
             <span>{{ p.nome }}<small v-if="jaCadastrado(p)"> · já cadastrado</small></span>
           </button>
           <p v-if="buscando" class="dica">Buscando…</p>
@@ -149,7 +149,7 @@ async function enviar() {
           type="button"
           @click="atualEscolhido = i"
         >
-          <FotoPessoa :foto="fotoDe(d)" :tamanho="34" />
+          <FotoPessoa :foto="fotoDe(d)" :pessoa-id="idDaPessoa(d)" :alt="d.nome" :tamanho="34" />
           <span>{{ d.nome }}<small> · {{ d.estudio || 'sem estúdio' }}</small></span>
         </button>
       </div>

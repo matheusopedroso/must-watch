@@ -172,7 +172,7 @@ function salvar() {
     <div v-if="lista.length" class="lista">
       <div v-for="(d, i) in lista" :key="i" class="item" :class="{ trocando: trocando === i }">
         <div class="item-linha">
-          <FotoPessoa :foto="fotoDe(d)" :tamanho="40" />
+          <FotoPessoa :foto="fotoDe(d)" :pessoa-id="idDaPessoa(d)" :alt="d.nome" :tamanho="40" />
           <span class="nome">
             {{ d.nome }}
             <small class="origem">
@@ -266,7 +266,7 @@ function salvar() {
            não é alcançável pelo teclado nem anunciado direito -->
       <div v-for="p in resultados" :key="p.local || `tmdb-${p.id}`" class="resultado-linha">
         <button class="resultado" :class="{ 'com-desativar': !jaNaLista(p) }" type="button" :disabled="jaNaLista(p)" @click="adicionar(p)">
-          <FotoPessoa :foto="fotoDe(p)" :tamanho="40" />
+          <FotoPessoa :foto="fotoDe(p)" :pessoa-id="idDaPessoa(p)" :alt="p.nome" :tamanho="40" />
           <span class="nome">
             {{ p.nome }}
             <small class="origem">{{ p.local ? 'pessoa do app · sem TMDB' : `TMDB #${p.id}` }}{{ p.obras ? ` · ${p.obras} ${p.obras === 1 ? 'título' : 'títulos'}` : '' }}</small>

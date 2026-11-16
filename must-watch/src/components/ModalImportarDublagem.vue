@@ -507,7 +507,7 @@ watch(() => props.aberto, (v) => {
             type="checkbox"
             :disabled="l.situacao === 'sem-ator' || l.situacao === 'igual'"
           />
-          <FotoPessoa :foto="l.ator?.foto" :tamanho="40" />
+          <FotoPessoa :foto="l.ator?.foto" :pessoa-id="l.ator?.soNoApp ? null : l.ator?.id" :alt="l.ator?.nome" :tamanho="40" />
           <div class="previa-info">
             <strong>{{ l.ator ? nomeParaExibir(l.ator) : l.linha.original }}</strong>
             <span>{{ l.linha.personagem }}</span>

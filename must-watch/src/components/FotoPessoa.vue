@@ -15,11 +15,17 @@ import { ehIdLocal } from '@/utils/pessoaLocal'
 // `pessoa-id`: a foto local (o complemento: a enviada pelo admin ou copiada da wiki) entra sem a tela
 // precisar pedir — quem não tem foto, ou é pessoa só do app (id "mw-…"), tem o complemento lido no
 // lote do momento (stores/pessoas.js → pedirComplemento). Pessoa do TMDB com foto não gera leitura.
+//
+// REGRA (tests/fotos-de-pessoa.test.mjs barra quem esquecer): toda foto de pessoa passa `pessoa-id`.
+// Sem ele, a foto do cadastro (a de quem não tem no TMDB) nunca aparece e a tela mostra só as
+// iniciais. A imagem que NÃO é de um cadastro de pessoa (o rosto de um personagem, um espaço vazio)
+// declara isso com `sem-cadastro`.
 const props = defineProps({
   foto: { type: String, default: '' }, // caminho do TMDB ou link completo
   alt: { type: String, default: '' },
   tamanho: { type: Number, default: null },
   pessoaId: { type: [String, Number], default: null },
+  semCadastro: { type: Boolean, default: false }, // só declara (a regra acima): não é foto de pessoa
 })
 const pessoas = usePessoasStore()
 const temId = computed(() => props.pessoaId !== null && props.pessoaId !== '')

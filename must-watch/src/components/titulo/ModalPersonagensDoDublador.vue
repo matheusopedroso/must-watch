@@ -34,7 +34,7 @@ const emit = defineEmits(['fechar', 'abrir-ator', 'abrir-dublador'])
           @click="emit('abrir-ator', p)"
         >
           <!-- a foto do personagem (da wiki), quando há; senão, a do ator original -->
-          <FotoPessoa :foto="p.imagem || p.foto" :alt="p.personagem || p.ator" :tamanho="44" />
+          <FotoPessoa sem-cadastro :foto="p.imagem || p.foto" :alt="p.personagem || p.ator" :tamanho="44" />
           <span class="info">
             <span class="nome">{{ p.personagem || p.ator }}</span>
             <span v-if="p.personagem && p.ator" class="ator">{{ p.ator }}</span>

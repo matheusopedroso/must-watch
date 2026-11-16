@@ -141,7 +141,7 @@ async function puxarDaWiki(d) {
             class="item clicavel"
             @click="emit('abrir', d)"
           >
-            <FotoPessoa :foto="fotoDe(d)" :tamanho="44" />
+            <FotoPessoa :foto="fotoDe(d)" :pessoa-id="idDaPessoa(d)" :alt="d.nome" :tamanho="44" />
             <div class="info">
               <!-- o nome é o botão que abre o dublador (teclado e leitor de tela); a linha toda abre no clique.
                    A linha não é um "botão": tem os botões do estúdio e do "ouvir" dentro -->

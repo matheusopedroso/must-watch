@@ -1,0 +1,39 @@
+# Must Watch — regras do projeto
+
+App Vue 3 + Pinia + Firebase (Firestore, Auth, Storage, Functions, Hosting). Antes de mexer, siga
+estas regras: elas vêm de problemas que já aconteceram.
+
+## Fotos de pessoa (dublador, ator): sempre a foto, nunca só o nome
+
+- Toda `<FotoPessoa>` passa `pessoa-id` (normalmente `idDaPessoa(d)`, de `utils/pessoaLocal.js`).
+  Sem o id, a foto do **cadastro** (`pessoas/{id}`: a enviada pelo admin ou a copiada da wiki — a
+  única de quem não tem foto no TMDB) não aparece e a tela mostra só as iniciais.
+- Imagem que não é de um cadastro de pessoa (rosto de personagem, espaço vazio) declara
+  `sem-cadastro`.
+- `tests/fotos-de-pessoa.test.mjs` barra quem esquecer.
+- Foto de voz fora da `<FotoPessoa>` (canvas da Divulgação, `<img>` próprio, mosaicos): use
+  `services/fotosDasVozes.js` (`comFotosFinais`, `fotoFinalDaVoz`) ou `pessoas.carregarVarios(ids)`
+  e depois `pessoas.fotoFinal(id, fotoTmdb)`. Caminho do TMDB (`/abc.jpg`) vira endereço com
+  `imagem(foto, 'm')` antes de ir para um canvas.
+
+## Estilo
+
+- Espaçamentos em múltiplos de 8px (4px só em caso extremo).
+- Use as classes utilitárias de `src/assets/tokens.scss` (`d-flex`, `d-grid`, `gap-*`, `p-*`, `m-*`,
+  `radius-*`, `justify-*`, `align-*`, `txt-color-muted`…) antes de escrever CSS. `radius-full` é 50%
+  (para círculos); barra/pílula usa `border-radius` próprio.
+- Números e datas pelos formatadores do app (`utils/numeros.js`, `utils/datas.js`), não
+  `toLocaleString` direto (há teste que barra).
+
+## Firestore
+
+- Poucas leituras e gravações: índices em um documento, cache do dia no aparelho (`cacheDiario`),
+  ler só ao abrir a tela que precisa. Consultas ao TMDB podem ser feitas quando precisar.
+- Regras em `firestore.rules`: `indices/{doc}` só abre para todos os da lista; os demais, só com acesso.
+
+## Antes de entregar
+
+- `npm run lint`, `TZ=America/Sao_Paulo npm test`, `npm run build` (e `npm run build:funcoes` se mexer
+  em `functions/` ou em `src/utils/paraServidor.js`).
+- Push no main não publica: a publicação é a rotina diária (04:07, 05:37, 07:17 de Brasília) ou o
+  disparo manual do workflow `ci.yml` (com `functions=true` quando as funções mudaram).

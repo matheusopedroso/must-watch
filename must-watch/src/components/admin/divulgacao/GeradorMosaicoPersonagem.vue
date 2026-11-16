@@ -8,7 +8,8 @@
  *
  * Busca: o índice de personagens (o mesmo da busca de Dubladores, em cache do dia), juntando o
  * mesmo personagem de todas as obras. A imagem grande: o rosto dele na wiki (vem do índice das
- * vozes: até 4 leituras, só ao escolher), os pôsteres das obras, ou um link colado.
+ * vozes: até 4 leituras, só ao escolher), os pôsteres das obras, ou um link colado. As fotos das
+ * vozes vêm do cadastro delas (pessoas/: 1 leitura por voz, guardada no aparelho), e só sem ele, do TMDB.
  * ?personagem=Nome já abre a busca com esse nome.
  */
 import { computed, onMounted, ref, watch } from 'vue'
@@ -71,6 +72,11 @@ async function escolher(g) {
   linkColado.value = ''
   try {
     await dubladores.carregar().catch(() => [])
+    // a foto de cada voz pode estar no cadastro dela (pessoas/): a de quem não tem no TMDB (subida à
+    // mão, puxada da wiki) e a escolhida para ficar no lugar da do TMDB. Lê os cadastros das vozes
+    // de uma vez (os já lidos ficam guardados no aparelho e não contam de novo)
+    await pessoas.carregarVarios([...g.vozes])
+    if (personagem.value !== g) return
     pecas.value = pecasDoPersonagem(g, fotoDe)
     imagens.value = imagensDoPersonagem(g, [])
     imagemEscolhida.value = imagens.value[0]?.imagem || ''

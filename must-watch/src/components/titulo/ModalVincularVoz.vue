@@ -14,7 +14,6 @@ import IconeApp from '@/components/IconeApp.vue'
 import ModalBase from '@/components/ModalBase.vue'
 import { normalizarBusca } from '@/composables/useListaPesquisavel'
 import { useDublagensStore } from '@/stores/dublagens'
-import { usePessoasStore } from '@/stores/pessoas'
 import { useUiStore } from '@/stores/ui'
 import { buscarNomesLatinos, nomeLatinoDe } from '@/services/nomesLatinos'
 
@@ -25,7 +24,6 @@ const props = defineProps({
 const emit = defineEmits(['fechar'])
 
 const dublagens = useDublagensStore()
-const pessoas = usePessoasStore()
 const ui = useUiStore()
 
 const busca = ref('')
@@ -68,7 +66,7 @@ async function vincular(ator) {
   <ModalBase :aberto="Boolean(voz)" :camada="260" rotulo="Vincular a um personagem" @fechar="emit('fechar')">
     <template v-if="voz">
       <div class="voz-modal-topo">
-        <FotoPessoa :foto="voz.cartao?.foto || ''" :alt="voz.nome" :tamanho="56" />
+        <FotoPessoa :foto="voz.cartao?.foto || ''" :pessoa-id="voz.cartao?.id" :alt="voz.nome" :tamanho="56" />
         <div>
           <h2 class="voz-modal-nome">{{ voz.nome }}</h2>
           <p class="voz-modal-sub">Quem {{ voz.nome.split(' ')[0] }} dubla neste título?</p>
@@ -86,7 +84,7 @@ async function vincular(ator) {
           :disabled="Boolean(salvando)"
           @click="vincular(a)"
         >
-          <FotoPessoa :foto="pessoas.fotoFinal(a.id, a.foto)" :alt="a.nome" :tamanho="46" />
+          <FotoPessoa :foto="a.foto" :pessoa-id="a.id" :alt="a.nome" :tamanho="46" />
           <div class="voz-modal-info">
             <strong>{{ a.nomeLatino || a.nome }}<small v-if="a.nomeLatino" class="nome-original txt-color-muted">{{ a.nome }}</small></strong>
             <span v-if="a.personagem">como {{ a.personagem }}</span>
