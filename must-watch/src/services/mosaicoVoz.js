@@ -34,6 +34,24 @@ function nomeQueCabe(ctx, nome, largura) {
   return { tamanho: 24, linhas: quebrarEmLinhas(nome, largura, (t) => ctx.measureText(t).width, 2) }
 }
 
+// o rótulo de um quadro: até 2 linhas, no pé, em creme sobre um véu escuro
+function desenharRotulo(ctx, texto, x, y, lado) {
+  const tamanho = Math.max(14, Math.round(lado * 0.105))
+  const recuo = Math.round(lado * 0.07)
+  ctx.font = `700 ${tamanho}px ${FONTE_UI}`
+  const linhas = quebrarEmLinhas(texto, lado - recuo * 2, (t) => ctx.measureText(t).width, 2)
+  const alturaLinha = Math.round(tamanho * 1.15)
+  const alturaVeu = linhas.length * alturaLinha + recuo * 2.4
+  const veu = ctx.createLinearGradient(0, y + lado - alturaVeu, 0, y + lado)
+  veu.addColorStop(0, 'rgba(10, 8, 6, 0)')
+  veu.addColorStop(0.45, 'rgba(10, 8, 6, 0.72)')
+  veu.addColorStop(1, 'rgba(10, 8, 6, 0.92)')
+  ctx.fillStyle = veu
+  ctx.fillRect(x, y + lado - alturaVeu, lado, alturaVeu)
+  ctx.fillStyle = CREME
+  linhas.forEach((l, i) => ctx.fillText(l, x + recuo, y + lado - recuo - (linhas.length - 1 - i) * alturaLinha))
+}
+
 export function desenharMosaico(ctx, { formato, nome, cor, pecas }, im) {
   const f = FORMATOS_MOSAICO[formato] || FORMATOS_MOSAICO.quadrado
   const { largura: L, altura: A } = f
@@ -68,6 +86,8 @@ export function desenharMosaico(ctx, { formato, nome, cor, pecas }, im) {
       ctx.textAlign = 'left'
       ctx.textBaseline = 'alphabetic'
     }
+    // o nome pequeno dentro do quadro (o mosaico do personagem: as vozes), sobre um véu embaixo
+    if (p?.rotulo) desenharRotulo(ctx, p.rotulo, q.x, q.y, g.celula)
     ctx.restore()
     ctx.strokeStyle = 'rgba(244, 237, 224, 0.08)'
     ctx.lineWidth = 2

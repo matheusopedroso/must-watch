@@ -37,9 +37,9 @@ test('gradeDoMosaico: o bloco da foto no canto, os quadros sem sobrepor e dentro
 })
 
 test('gradeDoMosaico: poucos quadros encolhem a grade (mínimo o bloco da foto) e centram a última linha', () => {
-  const g = gradeDoMosaico('quadrado', 5)
-  assert.equal(g.linhas, BLOCO_DA_FOTO.linhas)
-  assert.equal(g.quadros.length, 5)
+  const g = gradeDoMosaico('quadrado', 12)
+  assert.equal(g.quadros.length, 12)
+  assert.ok(g.celula > gradeDoMosaico('quadrado').celula, 'com menos quadros, quadros maiores')
   const cheia = gradeDoMosaico('quadrado', 17) // 16 ao lado da foto (4 colunas × 4 linhas) + 1 na linha de baixo
   assert.equal(cheia.linhas, BLOCO_DA_FOTO.linhas + 1)
   const ultima = cheia.quadros.at(-1)
@@ -49,7 +49,7 @@ test('gradeDoMosaico: poucos quadros encolhem a grade (mínimo o bloco da foto) 
 test('escolhaInicialDoMosaico e nome do arquivo', () => {
   const pecas = Array.from({ length: 60 }, (_, i) => ({ id: `p${i}` }))
   assert.equal(escolhaInicialDoMosaico(pecas, 'quadrado').length, gradeDoMosaico('quadrado').capacidade)
-  assert.equal(nomeDoArquivoDoMosaico('José Santa Cruz', 'feed'), 'mosaico-jose-santa-cruz-feed.png')
+  assert.equal(nomeDoArquivoDoMosaico('José Santa Cruz', 'feed'), 'mosaico-jose-santa-cruz-feed')
 })
 
 test('pecasDoMosaico: um quadro por personagem, com a melhor imagem entre as obras (Hagrid dos 8 filmes)', () => {
@@ -78,4 +78,25 @@ test('legendaDoMosaico: a voz, alguns personagens, a pergunta, a chamada e as ha
   assert.match(l, /#dublagembrasileira/)
   assert.match(l, /#josesantacruz #familiadinossauros #xmen #toystory2 #mustwatch$/, 'a voz e as obras, sem repetir')
   assert.ok(legendaDoMosaico({ nome: 'X', pecas: Array.from({ length: 400 }, () => ({ personagem: 'P'.repeat(40), titulo: 'T' })) }).length <= MAX_LEGENDA)
+})
+
+test('gradeDoMosaico compacta (até 8): o destaque em retrato à esquerda e as vozes em até 2 colunas', () => {
+  for (const [n, colunas, linhas] of [[8, 2, 4], [4, 2, 2], [2, 1, 2], [6, 2, 3], [5, 2, 3], [1, 1, 1]]) {
+    for (const formato of ['quadrado', 'feed', 'story']) {
+      const f = FORMATOS_MOSAICO[formato]
+      const g = gradeDoMosaico(formato, n)
+      assert.equal(g.quadros.length, n)
+      const xs = new Set(g.quadros.map((q) => q.x))
+      const ys = new Set(g.quadros.map((q) => q.y))
+      assert.equal(ys.size, linhas, `${formato} ${n}: ${linhas} linhas`)
+      assert.ok(xs.size <= colunas + (n % 2 && colunas === 2 ? 1 : 0), `${formato} ${n}: até ${colunas} colunas`)
+      // o destaque: em retrato, da altura das linhas, à esquerda de todos
+      assert.ok(Math.abs(g.foto.largura / g.foto.altura - 0.75) < 0.01, 'retrato 3:4')
+      assert.equal(g.foto.altura, linhas * g.celula + (linhas - 1) * 12)
+      for (const q of g.quadros) {
+        assert.ok(q.x >= g.foto.x + g.foto.largura, 'à direita do destaque')
+        assert.ok(q.x + g.celula <= f.largura - MARGEM_MOSAICO + 1 && q.y + g.celula <= f.altura, 'dentro da imagem')
+      }
+    }
+  }
 })

@@ -227,7 +227,7 @@ export async function carregarCreditosFichaFirebase(nome) {
  */
 const cachePersonagens = cacheDiario('mustwatch:personagens')
 const partesPersonagens = new Map() // "atualizadoEm:parte" → promessa do documento
-export async function buscarPersonagensFirebase(texto) {
+export async function buscarPersonagensFirebase(texto, max = undefined) {
   if (!firebaseConfigurado) return []
   const { juntarPartes, parteDaBusca, personagensDaBusca } = await import('@/utils/personagens')
   let principal = cachePersonagens.ler()
@@ -249,7 +249,7 @@ export async function buscarPersonagensFirebase(texto) {
     }
     partesPersonagens.set(chave, lerParte().catch((erro) => { partesPersonagens.delete(chave); throw erro }))
   }
-  return personagensDaBusca(await partesPersonagens.get(chave), texto)
+  return personagensDaBusca(await partesPersonagens.get(chave), texto, max)
 }
 
 /* Página Redublagens: indices/redublagens (rotina de domingo, functions/redublagens.js), 1 leitura por aparelho por dia */

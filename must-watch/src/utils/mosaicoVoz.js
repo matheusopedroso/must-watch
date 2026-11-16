@@ -53,40 +53,102 @@ export function pecasDoMosaico(obras = []) {
 }
 
 /*
- * Onde cada quadro vai. A grade tem `colunas` fixas por formato; o canto de cima à esquerda
- * (BLOCO_DA_FOTO: 3 × 4, retrato) é da foto e do nome; o resto, linha a linha, dos quadros.
- * Com poucos quadros a grade encolhe (menos linhas) e fica centrada na altura que sobra acima
- * do rodapé; a última linha incompleta fica centrada.
+ * Quantas colunas e de que tamanho, para `n` quadros. A grade cheia (as `colunas` do formato) é para
+ * muitos quadros; com poucos (o personagem de 4 dubladores, a voz de 6 personagens), os quadros
+ * crescem: das colunas mínimas (o bloco da foto + 1) até as do formato, fica a de quadro MAIOR
+ * que não deixe casa vazia além de uma linha incompleta, cabendo na largura e na altura.
+ * → { colunas, celula }
+ */
+function arranjoPara(f, n) {
+  const larguraUtil = f.largura - MARGEM_MOSAICO * 2
+  const alturaUtil = f.altura - MARGEM_MOSAICO - RODAPE_MOSAICO
+  const bloco = BLOCO_DA_FOTO.colunas * BLOCO_DA_FOTO.linhas
+  const padrao = { colunas: f.colunas, celula: Math.floor((larguraUtil - ESPACO_MOSAICO * (f.colunas - 1)) / f.colunas) }
+  if (!Number.isFinite(n)) return padrao
+  let melhor = null
+  for (let colunas = BLOCO_DA_FOTO.colunas + 1; colunas <= f.colunas; colunas++) {
+    const linhas = Math.max(BLOCO_DA_FOTO.linhas, Math.ceil((n + bloco) / colunas))
+    const vazias = linhas * colunas - bloco - n
+    if (vazias >= colunas) continue // sobra mais que uma linha incompleta
+    const celula = Math.floor(Math.min(
+      (larguraUtil - ESPACO_MOSAICO * (colunas - 1)) / colunas,
+      (alturaUtil - ESPACO_MOSAICO * (linhas - 1)) / linhas,
+    ))
+    if (!melhor || celula > melhor.celula) melhor = { colunas, celula }
+  }
+  // nenhum arranjo sem buraco (n pequeno demais para as colunas mínimas): o de colunas mínimas
+  if (!melhor) {
+    const colunas = BLOCO_DA_FOTO.colunas + 1
+    const celula = Math.floor(Math.min((larguraUtil - ESPACO_MOSAICO * (colunas - 1)) / colunas, (alturaUtil - ESPACO_MOSAICO * (BLOCO_DA_FOTO.linhas - 1)) / BLOCO_DA_FOTO.linhas))
+    melhor = { colunas, celula }
+  }
+  return melhor.celula > padrao.celula ? melhor : padrao
+}
+
+/*
+ * Poucos quadros (até MAX_COMPACTO): o destaque à esquerda, em retrato (3:4), da altura das
+ * linhas; à direita, os quadros em até 2 colunas (1 coluna com 1 ou 2, cada um numa linha):
+ *   8 → DESTAQUE ▢▢ ×4 linhas · 4 → DESTAQUE ▢▢ ×2 · 2 → DESTAQUE ▢ ×2 (quadros grandes)
+ * O quadro fica do maior tamanho que cabe na largura e na altura; tudo centrado acima do rodapé.
+ */
+export const MAX_COMPACTO = 8
+const PROPORCAO_DA_FOTO = BLOCO_DA_FOTO.colunas / BLOCO_DA_FOTO.linhas // 3:4, retrato
+function gradeCompacta(f, total, capacidade) {
+  const g = ESPACO_MOSAICO
+  const larguraUtil = f.largura - MARGEM_MOSAICO * 2
+  const alturaUtil = f.altura - MARGEM_MOSAICO - RODAPE_MOSAICO
+  const colunas = total <= 2 ? 1 : 2
+  const linhas = Math.ceil(total / colunas)
+  // largura: o destaque (3/4 da altura das linhas) + o espaço + as colunas de quadros
+  const pelaLargura = (larguraUtil - PROPORCAO_DA_FOTO * (linhas - 1) * g - g - (colunas - 1) * g) / (PROPORCAO_DA_FOTO * linhas + colunas)
+  const pelaAltura = (alturaUtil - (linhas - 1) * g) / linhas
+  const celula = Math.floor(Math.min(pelaLargura, pelaAltura))
+  const altura = linhas * celula + (linhas - 1) * g
+  const largura = Math.round(altura * PROPORCAO_DA_FOTO)
+  const larguraTotal = largura + g + colunas * celula + (colunas - 1) * g
+  const x0 = MARGEM_MOSAICO + Math.floor((larguraUtil - larguraTotal) / 2)
+  const y0 = MARGEM_MOSAICO + Math.max(0, Math.floor((alturaUtil - altura) / 2))
+  const xq = x0 + largura + g
+  const quadros = []
+  for (let i = 0; i < total; i++) {
+    const l = Math.floor(i / colunas)
+    const c = i % colunas
+    // a última linha com um só (número ímpar): centrado na largura das 2 colunas
+    const sozinho = colunas === 2 && l === linhas - 1 && total % 2 === 1
+    quadros.push({ x: Math.round(xq + (sozinho ? (celula + g) / 2 : c * (celula + g))), y: y0 + l * (celula + g) })
+  }
+  return { celula, colunas: colunas + BLOCO_DA_FOTO.colunas, linhas, capacidade, foto: { x: x0, y: y0, largura, altura }, quadros }
+}
+
+/*
+ * Onde cada quadro vai. O canto de cima à esquerda (BLOCO_DA_FOTO: 3 × 4, retrato) é da foto e do
+ * nome; o resto, linha a linha, dos quadros. As colunas e o tamanho do quadro se adaptam à
+ * quantidade (arranjoPara); a grade fica centrada no espaço acima do rodapé, e a última linha
+ * incompleta (abaixo do bloco) também. `capacidade` é sempre a da grade cheia do formato.
  * → { celula, colunas, linhas, capacidade, foto: { x, y, largura, altura }, quadros: [{ x, y }] }
  */
 export function gradeDoMosaico(formato = 'quadrado', n = Infinity) {
   const f = FORMATOS_MOSAICO[formato] || FORMATOS_MOSAICO.quadrado
-  const colunas = f.colunas
-  const celula = Math.floor((f.largura - MARGEM_MOSAICO * 2 - ESPACO_MOSAICO * (colunas - 1)) / colunas)
-  const passo = celula + ESPACO_MOSAICO
   const alturaUtil = f.altura - MARGEM_MOSAICO - RODAPE_MOSAICO
-  const maxLinhas = Math.max(BLOCO_DA_FOTO.linhas, Math.floor((alturaUtil + ESPACO_MOSAICO) / passo))
   const bloco = BLOCO_DA_FOTO.colunas * BLOCO_DA_FOTO.linhas
-  const capacidade = maxLinhas * colunas - bloco
-  const total = Math.max(0, Math.min(Number(n) || 0, capacidade))
+  // a capacidade: a grade cheia, com as colunas do formato
+  const celulaCheia = Math.floor((f.largura - MARGEM_MOSAICO * 2 - ESPACO_MOSAICO * (f.colunas - 1)) / f.colunas)
+  const maxLinhas = Math.max(BLOCO_DA_FOTO.linhas, Math.floor((alturaUtil + ESPACO_MOSAICO) / (celulaCheia + ESPACO_MOSAICO)))
+  const capacidade = maxLinhas * f.colunas - bloco
+  const total = Math.max(0, Math.min(Number.isFinite(n) ? Number(n) || 0 : capacidade, capacidade))
+  if (total > 0 && total <= MAX_COMPACTO) return gradeCompacta(f, total, capacidade)
+
+  const { colunas, celula } = arranjoPara(f, Number.isFinite(n) ? total : Infinity)
+  const passo = celula + ESPACO_MOSAICO
   const linhas = Math.max(BLOCO_DA_FOTO.linhas, Math.ceil((total + bloco) / colunas))
   const alturaGrade = linhas * passo - ESPACO_MOSAICO
   const y0 = MARGEM_MOSAICO + Math.max(0, Math.floor((alturaUtil - alturaGrade) / 2))
   const x0 = MARGEM_MOSAICO + Math.floor((f.largura - MARGEM_MOSAICO * 2 - (colunas * passo - ESPACO_MOSAICO)) / 2)
 
-  // as casas livres, linha a linha (as do bloco da foto ficam de fora)
-  const casas = []
-  for (let l = 0; l < linhas; l++) {
-    const daLinha = []
-    for (let c = 0; c < colunas; c++) {
-      if (l < BLOCO_DA_FOTO.linhas && c < BLOCO_DA_FOTO.colunas) continue
-      daLinha.push(c)
-    }
-    casas.push(daLinha)
-  }
   const quadros = []
   for (let l = 0; l < linhas && quadros.length < total; l++) {
-    const livres = casas[l]
+    const livres = []
+    for (let c = 0; c < colunas; c++) if (!(l < BLOCO_DA_FOTO.linhas && c < BLOCO_DA_FOTO.colunas)) livres.push(c)
     const usar = Math.min(livres.length, total - quadros.length)
     // a última linha incompleta (abaixo do bloco) fica centrada
     const desvio = l >= BLOCO_DA_FOTO.linhas && usar < livres.length ? ((livres.length - usar) * passo) / 2 : 0
@@ -106,8 +168,9 @@ export function gradeDoMosaico(formato = 'quadrado', n = Infinity) {
 export const escolhaInicialDoMosaico = (pecas = [], formato = 'quadrado') =>
   pecas.slice(0, gradeDoMosaico(formato).capacidade).map((p) => p.id)
 
+// sem a extensão: o baixar (useArquivoImagem) põe a do tipo da imagem
 export const nomeDoArquivoDoMosaico = (nome = '', formato = 'quadrado') =>
-  `mosaico-${String(nome || 'voz').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-${formato}.png`
+  `mosaico-${String(nome || 'voz').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-${formato}`
 
 /*
  * A legenda do post (TikTok, Instagram, X…): a voz, alguns personagens com a obra, a pergunta
