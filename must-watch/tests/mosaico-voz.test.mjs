@@ -40,8 +40,8 @@ test('gradeDoMosaico: poucos quadros encolhem a grade (mínimo o bloco da foto) 
   const g = gradeDoMosaico('quadrado', 5)
   assert.equal(g.linhas, BLOCO_DA_FOTO.linhas)
   assert.equal(g.quadros.length, 5)
-  const cheia = gradeDoMosaico('quadrado', 10) // 9 ao lado da foto (3 colunas × 3 linhas) + 1 na linha de baixo
-  assert.equal(cheia.linhas, 4)
+  const cheia = gradeDoMosaico('quadrado', 17) // 16 ao lado da foto (4 colunas × 4 linhas) + 1 na linha de baixo
+  assert.equal(cheia.linhas, BLOCO_DA_FOTO.linhas + 1)
   const ultima = cheia.quadros.at(-1)
   assert.ok(ultima.x > cheia.foto.x + cheia.foto.largura / 3, 'o único da última linha fica centrado')
 })

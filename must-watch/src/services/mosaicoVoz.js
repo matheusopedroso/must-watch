@@ -3,7 +3,7 @@
  * devolve o PNG. Onde cada peça vai e quais quadros entram: utils/mosaicoVoz.js.
  *
  * Fundo escuro com um brilho da cor no canto da foto; no canto de cima, a foto da voz como um
- * quadro grande (4 × 3), com o aro na cor e o nome por cima, embaixo, em caixa alta sobre um véu
+ * quadro grande em retrato (3 × 4), com o aro na cor e o nome por cima, embaixo, em caixa alta sobre um véu
  * escuro; os quadros com cantos arredondados; no rodapé, o
  * endereço à esquerda e o logo à direita. As imagens passam pela ponte (services/cartaoImagem.js:
  * TMDB, wiki e Storage não mandam CORS); a que falhar vira um quadro com as iniciais do personagem.
@@ -75,7 +75,7 @@ export function desenharMosaico(ctx, { formato, nome, cor, pecas }, im) {
     ctx.stroke()
   })
 
-  // a foto da voz: um quadro grande (o bloco 4 × 3), com o nome por cima, embaixo
+  // a foto da voz: um quadro grande (o bloco em retrato, 3 × 4), com o nome por cima, embaixo
   const { x, y, largura: lw, altura: lh } = g.foto
   const raio = RAIO * 1.5
   ctx.save()

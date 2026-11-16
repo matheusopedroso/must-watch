@@ -1,6 +1,6 @@
 /*
  * O mosaico de uma voz (Admin → Divulgação → Mosaico): a foto do dublador num quadro grande
- * (4 de largura × 3 de altura) com o nome por cima, num canto, e a grade com os rostos dos personagens que ele dublou ocupando o resto —
+ * (retrato: 3 de largura × 4 de altura) com o nome por cima, num canto, e a grade com os rostos dos personagens que ele dublou ocupando o resto —
  * o formato dos posts "as vozes de …". O desenho fica em services/mosaicoVoz.js; aqui, só o que
  * entra e onde cada quadro vai (testável sem canvas). Testes em tests/mosaico-voz.test.mjs.
  *
@@ -20,8 +20,8 @@ export const FORMATOS_MOSAICO = {
 export const MARGEM_MOSAICO = 48
 export const ESPACO_MOSAICO = 12
 export const RODAPE_MOSAICO = 104 // o endereço e o logo, embaixo
-// a foto e o nome ocupam 4 quadros de largura × 3 de altura no canto de cima
-export const BLOCO_DA_FOTO = { colunas: 4, linhas: 3 }
+// a foto e o nome ocupam, em retrato, 3 quadros de largura × 4 de altura no canto de cima
+export const BLOCO_DA_FOTO = { colunas: 3, linhas: 4 }
 
 const ORDEM_DO_TIPO = { personagem: 0, ator: 1, poster: 2 }
 
@@ -54,7 +54,7 @@ export function pecasDoMosaico(obras = []) {
 
 /*
  * Onde cada quadro vai. A grade tem `colunas` fixas por formato; o canto de cima à esquerda
- * (BLOCO_DA_FOTO: 4 × 3) é da foto e do nome; o resto, linha a linha, dos quadros.
+ * (BLOCO_DA_FOTO: 3 × 4, retrato) é da foto e do nome; o resto, linha a linha, dos quadros.
  * Com poucos quadros a grade encolhe (menos linhas) e fica centrada na altura que sobra acima
  * do rodapé; a última linha incompleta fica centrada.
  * → { celula, colunas, linhas, capacidade, foto: { x, y, largura, altura }, quadros: [{ x, y }] }
