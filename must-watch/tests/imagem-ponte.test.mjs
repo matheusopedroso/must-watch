@@ -73,3 +73,12 @@ test('o app troca o endereço de cada origem pelo da ponte; o resto vai direto',
   assert.equal(caminhoPelaPonte(`${O}/must-watch-logo-600.png`, O), null)
   assert.equal(caminhoPelaPonte('não é url', O), null)
 })
+
+test('urlCompletaDoTmdb: o caminho curto do TMDB vira o endereço; o resto passa intacto', async () => {
+  const { urlCompletaDoTmdb } = await import('@/utils/imagemPonte')
+  assert.equal(urlCompletaDoTmdb('/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg'), 'https://image.tmdb.org/t/p/w500/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg')
+  assert.equal(urlCompletaDoTmdb('/must-watch-logo-600.png'), '/must-watch-logo-600.png', 'o logo do app')
+  assert.equal(urlCompletaDoTmdb('/img/fs/pessoas/1.webp'), '/img/fs/pessoas/1.webp')
+  assert.equal(urlCompletaDoTmdb('https://image.tmdb.org/t/p/w185/abc.jpg'), 'https://image.tmdb.org/t/p/w185/abc.jpg')
+  assert.equal(urlCompletaDoTmdb(null), null)
+})

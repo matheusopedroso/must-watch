@@ -34,3 +34,14 @@ export function caminhoPelaPonte(url, origem) {
     return null
   }
 }
+
+/*
+ * O caminho curto do TMDB ("/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg", como os índices guardam pôster e
+ * foto) → o endereço completo, para quem carrega a imagem direto (os desenhos em canvas). Sem isto,
+ * o caminho era pedido ao próprio site e a imagem não carregava (a capa no mosaico de personagem).
+ * Só o padrão do TMDB (20+ letras e números, sem hífen): o logo do app ("/must-watch-logo-600.png")
+ * e os demais arquivos do site passam intactos. Tamanho padrão: w500 (o dos pôsteres de detalhe).
+ */
+const CAMINHO_TMDB = /^\/[A-Za-z0-9]{20,}\.(jpe?g|png|webp|svg)$/i
+export const urlCompletaDoTmdb = (url, largura = 'w500') =>
+  (typeof url === 'string' && CAMINHO_TMDB.test(url) ? `https://image.tmdb.org/t/p/${largura}${url}` : url)

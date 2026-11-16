@@ -13,8 +13,10 @@ estas regras: elas vêm de problemas que já aconteceram.
 - `tests/fotos-de-pessoa.test.mjs` barra quem esquecer.
 - Foto de voz fora da `<FotoPessoa>` (canvas da Divulgação, `<img>` próprio, mosaicos): use
   `services/fotosDasVozes.js` (`comFotosFinais`, `fotoFinalDaVoz`) ou `pessoas.carregarVarios(ids)`
-  e depois `pessoas.fotoFinal(id, fotoTmdb)`. Caminho do TMDB (`/abc.jpg`) vira endereço com
-  `imagem(foto, 'm')` antes de ir para um canvas.
+  e depois `pessoas.fotoFinal(id, fotoTmdb)`.
+- Imagem em canvas: sempre por `carregarImagem` (`services/cartaoImagem.js`). Ele já aceita o caminho
+  curto do TMDB (`/abc.jpg`, como os índices guardam pôster e foto) e passa pela ponte `/img`
+  (TMDB, wiki e Storage não mandam CORS). Nada de `new Image()` com o endereço cru.
 
 ## Estilo
 

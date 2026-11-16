@@ -23,7 +23,7 @@
  */
 import { DOMINIO } from '@/utils/dominio'
 import { TAMANHOS, quebrarEmLinhas } from '@/utils/cartaoCompartilhar'
-import { caminhoPelaPonte } from '@/utils/imagemPonte'
+import { caminhoPelaPonte, urlCompletaDoTmdb } from '@/utils/imagemPonte'
 
 // "Archivo Variable": a fonte do app (main.js, @fontsource-variable/archivo), com o 800 de verdade
 export const FONTE_TITULO = '"Archivo Black", "Archivo Variable", "Archivo", system-ui, sans-serif'
@@ -59,8 +59,10 @@ async function porFetch(url, cache = 'default') {
 export const urlPelaPonte = (url) => (typeof window === 'undefined' ? null : caminhoPelaPonte(url, window.location.origin))
 
 /* null quando não dá — quem desenha trata a ausência, não quebra */
-export async function carregarImagem(url) {
-  if (!url) return null
+export async function carregarImagem(endereco) {
+  if (!endereco) return null
+  // o caminho curto do TMDB ("/abc.jpg", como os índices guardam) vira o endereço completo
+  const url = urlCompletaDoTmdb(endereco)
   const ponte = urlPelaPonte(url)
 
   /*
