@@ -2,14 +2,15 @@
  * Desenha o mosaico de uma voz (Admin → Divulgação → Mosaico) num canvas de tamanho fixo e
  * devolve o PNG. Onde cada peça vai e quais quadros entram: utils/mosaicoVoz.js.
  *
- * Fundo escuro com um brilho da cor no canto da foto; no canto de cima, a foto redonda com o aro
- * na cor e o nome embaixo, em caixa alta; os quadros com cantos arredondados; no rodapé, o
+ * Fundo escuro com um brilho da cor no canto da foto; no canto de cima, a foto da voz como um
+ * quadro grande (3×3), com o aro na cor e o nome por cima, embaixo, em caixa alta sobre um véu
+ * escuro; os quadros com cantos arredondados; no rodapé, o
  * endereço à esquerda e o logo à direita. As imagens passam pela ponte (services/cartaoImagem.js:
  * TMDB, wiki e Storage não mandam CORS); a que falhar vira um quadro com as iniciais do personagem.
  */
 import {
   CREME, FONTE_TITULO, FONTE_UI, LOGO_APP, carregarImagem, corComAlfa, desenharCobrindo, desenharEmPngNoTamanho, esperarFontes,
-  fotoRedonda, retanguloArredondado,
+  retanguloArredondado,
 } from '@/services/cartaoImagem'
 import { quebrarEmLinhas } from '@/utils/cartaoCompartilhar'
 import { DOMINIO } from '@/utils/dominio'
@@ -21,16 +22,16 @@ const RAIO = 16
 
 const iniciais = (t) => String(t || '').split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase()
 
-// o nome no maior tamanho (de 52 até 30) em que cabe em até 2 linhas na largura do bloco
+// o nome no maior tamanho (de 40 até 24) em que cabe em até 2 linhas na largura dada
 function nomeQueCabe(ctx, nome, largura) {
-  for (let tamanho = 52; tamanho >= 30; tamanho -= 2) {
+  for (let tamanho = 40; tamanho >= 24; tamanho -= 2) {
     ctx.font = `900 ${tamanho}px ${FONTE_TITULO}`
     const linhas = quebrarEmLinhas(nome, largura, (t) => ctx.measureText(t).width, 2)
     const cabe = linhas.every((l) => ctx.measureText(l).width <= largura)
     if (cabe) return { tamanho, linhas }
   }
-  ctx.font = `900 30px ${FONTE_TITULO}`
-  return { tamanho: 30, linhas: quebrarEmLinhas(nome, largura, (t) => ctx.measureText(t).width, 2) }
+  ctx.font = `900 24px ${FONTE_TITULO}`
+  return { tamanho: 24, linhas: quebrarEmLinhas(nome, largura, (t) => ctx.measureText(t).width, 2) }
 }
 
 export function desenharMosaico(ctx, { formato, nome, cor, pecas }, im) {
@@ -73,19 +74,32 @@ export function desenharMosaico(ctx, { formato, nome, cor, pecas }, im) {
     ctx.stroke()
   })
 
-  // a foto e o nome, no bloco do canto
-  const { tamanho, linhas } = nomeQueCabe(ctx, String(nome || '').toLocaleUpperCase('pt-BR'), g.foto.lado)
+  // a foto da voz: um quadro grande (o bloco 3×3), com o nome por cima, embaixo
+  const { x, y, lado } = g.foto
+  const raio = RAIO * 1.5
+  ctx.save()
+  retanguloArredondado(ctx, x, y, lado, lado, raio)
+  ctx.clip()
+  ctx.fillStyle = QUADRO
+  ctx.fillRect(x, y, lado, lado)
+  if (im.foto) desenharCobrindo(ctx, im.foto, x, y, lado, lado)
+  // o véu de baixo, para o nome ler bem em qualquer foto
+  const veu = ctx.createLinearGradient(0, y + lado * 0.45, 0, y + lado)
+  veu.addColorStop(0, 'rgba(10, 8, 6, 0)')
+  veu.addColorStop(1, 'rgba(10, 8, 6, 0.9)')
+  ctx.fillStyle = veu
+  ctx.fillRect(x, y, lado, lado)
+  const recuo = 24
+  const { tamanho, linhas } = nomeQueCabe(ctx, String(nome || '').toLocaleUpperCase('pt-BR'), lado - recuo * 2)
   const alturaLinha = Math.round(tamanho * 1.08)
-  const alturaNome = linhas.length * alturaLinha
-  const diametro = Math.min(Math.round(g.foto.lado * 0.82), g.foto.lado - alturaNome - 24)
-  const cx = g.foto.x + g.foto.lado / 2
-  const cy = g.foto.y + diametro / 2 + 4
-  fotoRedonda(ctx, im.foto, cx, cy, diametro / 2, cor, 8)
   ctx.font = `900 ${tamanho}px ${FONTE_TITULO}`
   ctx.fillStyle = cor
-  ctx.textAlign = 'center'
-  linhas.forEach((l, i) => ctx.fillText(l, cx, cy + diametro / 2 + 24 + tamanho * 0.86 + i * alturaLinha))
-  ctx.textAlign = 'left'
+  linhas.forEach((l, i) => ctx.fillText(l, x + recuo, y + lado - recuo - (linhas.length - 1 - i) * alturaLinha))
+  ctx.restore()
+  ctx.strokeStyle = cor
+  ctx.lineWidth = 4
+  retanguloArredondado(ctx, x + 2, y + 2, lado - 4, lado - 4, raio)
+  ctx.stroke()
 
   // rodapé: o endereço e o logo
   const alturaLogo = 56

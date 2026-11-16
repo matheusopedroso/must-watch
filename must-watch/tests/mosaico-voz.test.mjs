@@ -63,3 +63,19 @@ test('pecasDoMosaico: um quadro por personagem, com a melhor imagem entre as obr
   const pecas = pecasDoMosaico(obras)
   assert.deepEqual(pecas.map((p) => [p.personagem, p.imagem]), [['Rubeus Hagrid', 'hagrid.png'], ['Magneto', 'mckellen.jpg']])
 })
+
+test('legendaDoMosaico: a voz, alguns personagens, a pergunta, a chamada e as hashtags', async () => {
+  const { legendaDoMosaico, MAX_LEGENDA } = await import('@/utils/mosaicoVoz')
+  const pecas = [
+    { personagem: 'Dino da Silva Sauro', titulo: 'Família Dinossauros' },
+    { personagem: 'Magneto', titulo: 'X-Men' },
+    { personagem: 'Mineiro', titulo: 'Toy Story 2' },
+    { personagem: 'Rafiki', titulo: 'X-Men' },
+  ]
+  const l = legendaDoMosaico({ nome: 'José Santa Cruz', pecas })
+  assert.match(l, /As vozes de José Santa Cruz/)
+  assert.match(l, /Dino da Silva Sauro \(Família Dinossauros\), Magneto \(X-Men\)/)
+  assert.match(l, /#dublagembrasileira/)
+  assert.match(l, /#josesantacruz #familiadinossauros #xmen #toystory2 #mustwatch$/, 'a voz e as obras, sem repetir')
+  assert.ok(legendaDoMosaico({ nome: 'X', pecas: Array.from({ length: 400 }, () => ({ personagem: 'P'.repeat(40), titulo: 'T' })) }).length <= MAX_LEGENDA)
+})

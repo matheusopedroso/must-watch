@@ -12,12 +12,16 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useArquivoImagem } from '@/composables/useArquivoImagem'
 import { useDubladoresStore } from '@/stores/dubladores'
+import { useUiStore } from '@/stores/ui'
 import { imagem } from '@/services/tmdb/imagens'
 import { CORES, buscarVozes } from '@/utils/cartaoDivulgacao'
-import { FORMATOS_MOSAICO, escolhaInicialDoMosaico, gradeDoMosaico, nomeDoArquivoDoMosaico, pecasDoMosaico } from '@/utils/mosaicoVoz'
+import {
+  FORMATOS_MOSAICO, MAX_LEGENDA, escolhaInicialDoMosaico, gradeDoMosaico, legendaDoMosaico, nomeDoArquivoDoMosaico, pecasDoMosaico,
+} from '@/utils/mosaicoVoz'
 
 const route = useRoute()
 const dubladores = useDubladoresStore()
+const ui = useUiStore()
 
 const formato = ref('quadrado')
 const cor = ref(CORES[0].cor)
@@ -113,6 +117,22 @@ watch([formato, cor, voz, usadas], () => {
 }, { deep: true })
 onBeforeUnmount(() => { clearTimeout(relogio); soltar() })
 
+/* a legenda do post: sugerida pela voz e pelos personagens do mosaico; dá para editar antes de copiar */
+const legendaEditada = ref(null)
+const legenda = computed({
+  get: () => legendaEditada.value ?? (voz.value ? legendaDoMosaico({ nome: voz.value.nome, pecas: usadas.value }) : ''),
+  set: (v) => { legendaEditada.value = v },
+})
+watch(voz, () => { legendaEditada.value = null }) // outra voz, outra legenda
+async function copiarLegenda() {
+  try {
+    await navigator.clipboard.writeText(legenda.value)
+    ui.avisar('Legenda copiada ✓')
+  } catch {
+    ui.avisar('Não foi possível copiar: selecione o texto e copie')
+  }
+}
+
 const arquivo = useArquivoImagem(previa, () => nomeDoArquivoDoMosaico(voz.value?.nome, formato.value))
 const proporcao = computed(() => `${FORMATOS_MOSAICO[formato.value].largura} / ${FORMATOS_MOSAICO[formato.value].altura}`)
 const ROTULO_DO_TIPO = { personagem: 'rosto do personagem (wiki)', ator: 'foto do ator original', poster: 'pôster da obra' }
@@ -192,6 +212,16 @@ const ROTULO_DO_TIPO = { personagem: 'rosto do personagem (wiki)', ator: 'foto d
         </div>
       </section>
     </div>
+
+    <section v-if="voz" class="cartao d-grid gap-sx m-t-default">
+      <span class="legenda txt-color-muted rotulo-caps">Legenda sugerida (TikTok, Instagram e redes)</span>
+      <textarea v-model="legenda" class="campo w-full" rows="9" :maxlength="MAX_LEGENDA"></textarea>
+      <div class="d-flex flex-wrap align-center gap-sx">
+        <button class="btn-secundario" type="button" @click="copiarLegenda">Copiar legenda</button>
+        <button v-if="legendaEditada !== null" class="btn-secundario" type="button" @click="legendaEditada = null">Voltar à sugerida</button>
+        <small class="txt-color-muted m-l-auto">{{ legenda.length }} de {{ MAX_LEGENDA }}</small>
+      </div>
+    </section>
   </div>
 </template>
 
@@ -215,4 +245,5 @@ const ROTULO_DO_TIPO = { personagem: 'rosto do personagem (wiki)', ator: 'foto d
   position: absolute; inset: auto 16px 16px; margin: 0;
   background: rgba(var(--veu-rgb), 0.8); color: var(--cream); font-size: 0.75rem; line-height: 1.5;
 }
+textarea.campo { font-size: 0.8125rem; }
 </style>

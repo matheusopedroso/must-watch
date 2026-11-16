@@ -1,6 +1,6 @@
 /*
- * O mosaico de uma voz (Admin → Divulgação → Mosaico): a foto redonda do dublador com o nome
- * embaixo, num canto, e a grade com os rostos dos personagens que ele dublou ocupando o resto —
+ * O mosaico de uma voz (Admin → Divulgação → Mosaico): a foto do dublador num quadro grande
+ * (3×3) com o nome por cima, num canto, e a grade com os rostos dos personagens que ele dublou ocupando o resto —
  * o formato dos posts "as vozes de …". O desenho fica em services/mosaicoVoz.js; aqui, só o que
  * entra e onde cada quadro vai (testável sem canvas). Testes em tests/mosaico-voz.test.mjs.
  *
@@ -10,6 +10,7 @@
  *   poster      o pôster da obra (último caso: animação sem a imagem da wiki)
  */
 import { ordenarPorDestaque, personagemDeDestaque } from '@/utils/personagem'
+import { soLetrasENumeros } from '@/utils/texto'
 
 export const FORMATOS_MOSAICO = {
   quadrado: { rotulo: 'Quadrado (1:1)', largura: 1080, altura: 1080, colunas: 7 },
@@ -106,3 +107,30 @@ export const escolhaInicialDoMosaico = (pecas = [], formato = 'quadrado') =>
 
 export const nomeDoArquivoDoMosaico = (nome = '', formato = 'quadrado') =>
   `mosaico-${String(nome || 'voz').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-${formato}.png`
+
+/*
+ * A legenda do post (TikTok, Instagram, X…): a voz, alguns personagens com a obra, a pergunta
+ * que puxa comentário, a chamada do app e as hashtags (as fixas da dublagem, a da voz e as das
+ * obras mais conhecidas do mosaico). pecas: as que estão no mosaico, na ordem dele.
+ * Fica abaixo de 2.200 caracteres (o limite do Instagram).
+ */
+export const MAX_LEGENDA = 2200
+const TAGS_FIXAS = ['#dublagem', '#dublagembrasileira', '#dubladores', '#vozesdadublagem', '#dublador']
+export function legendaDoMosaico({ nome = '', pecas = [] } = {}) {
+  const voz = String(nome || '').trim() || 'esta voz'
+  const exemplos = pecas.slice(0, 6).map((p) => (p.titulo ? `${p.personagem} (${p.titulo})` : p.personagem))
+  const partes = [`🎙️ As vozes de ${voz}`]
+  if (exemplos.length) partes.push(`${exemplos.join(', ')}${pecas.length > exemplos.length ? ` e mais ${pecas.length - exemplos.length} personagens` : ''}: tudo na mesma voz.`)
+  partes.push('Quantos desses você reconhece? Conta aqui nos comentários qual é o seu favorito 👇')
+  partes.push('No Must Watch você descobre quem dublou cada personagem e recebe aviso quando a sua voz favorita dubla algo novo. Link na bio.')
+  // as obras dos personagens mais conhecidos (sem repetir), até 3
+  const obras = []
+  for (const p of pecas) {
+    const tag = soLetrasENumeros(p.titulo)
+    if (tag && tag.length <= 30 && !obras.includes(tag)) obras.push(tag)
+    if (obras.length === 3) break
+  }
+  const tagVoz = soLetrasENumeros(voz)
+  const tags = [...TAGS_FIXAS, ...(tagVoz ? [`#${tagVoz}`] : []), ...obras.map((t) => `#${t}`), '#mustwatch']
+  return `${partes.join('\n\n')}\n\n${tags.join(' ')}`.slice(0, MAX_LEGENDA)
+}
