@@ -6,6 +6,7 @@
  * cobertura da dublagem e as ações de dublagem do admin. Os modais continuam na página:
  * aqui só se avisa o que abrir (emits).
  */
+import { numero, plural } from '@/utils/numeros'
 import IconeApp from '@/components/IconeApp.vue'
 import BuscaLista from '@/components/BuscaLista.vue'
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
@@ -217,9 +218,10 @@ watchDebounced(elencoAtual, (lista) => {
       <div class="elenco-cabecalho">
         <div>
           <div class="section-kicker">{{ midia.tipo === 'serie' ? 'Pessoas na série' : 'Pessoas no filme' }}</div>
-          <h2>{{ totalAbaElenco }} {{ buscandoElenco ? (totalAbaElenco === 1 ? 'resultado' : 'resultados') : 'nomes' }}</h2>
-          <small v-if="coberturaElenco.com" class="cobertura-elenco">
-            {{ coberturaElenco.com }} de {{ coberturaElenco.total }} com dublador
+          <!-- o total do elenco (cada aba já mostra o dela no botão); buscando, os resultados -->
+          <h2>{{ buscandoElenco ? plural(totalAbaElenco, 'resultado', 'resultados') : plural(coberturaElenco.total, 'pessoa', 'pessoas') }}</h2>
+          <small v-if="coberturaElenco.com && !buscandoElenco" class="cobertura-elenco">
+            {{ numero(coberturaElenco.com) }} com dublador
           </small>
         </div>
       </div>
