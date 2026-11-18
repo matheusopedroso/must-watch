@@ -6,6 +6,7 @@
  * uma dublagem na ficha, escolhe qual. Tocar numa voz a adiciona (com "Personagem em Título" na
  * linha de baixo do retrato); "Adicionar todas" põe as que faltam (emite a lista de uma vez).
  */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed, ref } from 'vue'
 import CampoBusca from './CampoBusca.vue'
 import { imagem } from '@/services/tmdb/imagens'
@@ -85,7 +86,7 @@ async function buscarTitulos(texto) {
         </button>
       </div>
       <p v-if="carregando" class="aviso m-0" aria-busy="true">Buscando as vozes…</p>
-      <p v-else-if="!vozes.length" class="aviso m-0">Sem dublagem cadastrada para este título.</p>
+      <EstadoVazio v-else-if="!vozes.length" compacto texto="Sem dublagem cadastrada para este título." />
       <ul v-else class="grade-vozes lista-limpa d-grid gap-sx m-0">
         <li v-for="v in vozes" :key="v.id">
           <button class="voz d-flex align-center gap-sx p-sx radius-sx" type="button" :disabled="jaTem(v) || cheio" @click="emit('escolher', v)">

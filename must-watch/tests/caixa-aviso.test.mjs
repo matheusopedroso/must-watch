@@ -26,3 +26,11 @@ test('quem usa <CaixaAviso> importa o componente', () => {
   }).map((f) => relative(RAIZ, f))
   assert.deepEqual(sem, [])
 })
+
+test('quem usa <EstadoVazio> importa o componente', () => {
+  const sem = vues(RAIZ).filter((f) => {
+    const s = readFileSync(f, 'utf8')
+    return s.includes('<EstadoVazio') && !s.includes("import EstadoVazio from '@/components/EstadoVazio.vue'") && !f.endsWith('EstadoVazio.vue')
+  }).map((f) => relative(RAIZ, f))
+  assert.deepEqual(sem, [])
+})

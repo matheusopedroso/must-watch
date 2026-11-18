@@ -7,6 +7,7 @@
  * em mais de uma situação, os chips No ar | Agendados | Rascunhos filtram a lista (na URL: ?situacao=).
  * Custo ao abrir: 1 leitura por página especial + o índice do tema (para saber o mapa atual).
  */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import EditorEspecial from '@/components/admin/especiais/EditorEspecial.vue'
@@ -91,10 +92,10 @@ function duplicar(especial) {
       </p>
 
       <p v-if="esp.carregando.value" class="texto" aria-busy="true">Carregando…</p>
-      <p v-else-if="!esp.lista.value.length" class="texto">Nenhum especial ainda.</p>
+      <EstadoVazio v-else-if="!esp.lista.value.length" compacto texto="Nenhum especial ainda." />
       <template v-else>
       <FiltroStatus v-if="comFiltro" v-model="filtro" class="flex-wrap" :opcoes="opcoesFiltro" rotulo="Filtrar por situação" />
-      <p v-if="!visiveis.length" class="texto">Nenhum especial nessa situação agora.</p>
+      <EstadoVazio v-if="!visiveis.length" compacto texto="Nenhum especial nessa situação agora." />
       <ul v-else class="lista-limpa d-grid m-0">
         <li v-for="e in visiveis" :key="e.slug" class="item d-flex align-center gap-sx p-bl-sx">
           <img v-if="capaDe(e)" class="cena radius-sx" :src="imagem(capaDe(e), 'c')" alt="" loading="lazy" />

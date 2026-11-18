@@ -4,6 +4,7 @@
  * 1 leitura dos índices (dubladores + pessoas), textos montados no navegador,
  * prévia com seleção e gravação em lote. Biografias escritas à mão nunca entram.
  */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed, ref } from 'vue'
 import { listarDubladoresParaDescricao, salvarBiografiasEmLote } from '@/repositorios/pessoas'
 import { descricaoDublador } from '@/utils/gerarDescricao'
@@ -117,7 +118,7 @@ const rotuloAtual = (d) => (!d.biografia ? 'sem biografia' : d.origemBiografia =
           <button class="pilula" type="button" @click="marcarTodos(false)">Nenhum</button>
         </span>
       </div>
-      <p v-if="!candidatos.length" class="texto">Ninguém para gerar com esses filtros.</p>
+      <EstadoVazio v-if="!candidatos.length" compacto texto="Ninguém para gerar com esses filtros." />
       <ul v-else class="lista">
         <li v-for="d in candidatos.slice(0, mostrar)" :key="d.id" class="item" :class="{ marcado: marcados.has(d.id) }">
           <label class="linha">

@@ -117,7 +117,8 @@ border-radius: 8px;
 .item-seta { color: var(--muted); font-size: 1.5rem; line-height: 1; padding: 0 4px; }
 
 .vazio { color: var(--muted); font-size: 0.75rem; margin: 16px 0 0; }
-.estado { width: min(600px, calc(100% - 32px)); margin: 144px auto 0; text-align: center; }
+/* o estado da página inteira (carregando/erro); o compacto (dentro de uma aba) fica com o dele */
+.estado:not(.estado-compacto) { width: min(600px, calc(100% - 32px)); margin: 144px auto 0; text-align: center; }
 .carregando { width: min(1040px, calc(100% - 32px)); margin: 120px auto 0; }
 .carregando .linha { height: 15px; border-radius: 8px; margin: 0 auto 8px; background: rgba(var(--cream-rgb), 0.06); }
 .carregando .linha.destaque { width: min(220px, 45vw); height: min(330px, 56vw); border-radius: 16px; margin-bottom: 32px; }

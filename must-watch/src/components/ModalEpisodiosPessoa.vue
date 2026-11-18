@@ -4,6 +4,7 @@
   Carrega por aba: primeiro descobre em quais temporadas ela aparece (rápido),
   abre a primeira e só busca as outras quando você toca na aba.
 */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { dataCurta as formatarData } from '@/utils/midia'
 import { computed, ref, watch, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
@@ -142,7 +143,7 @@ function abrirEpisodio(ep) {
         <div class="modal-episodios-corpo">
           <div v-if="carregandoAbas" class="modal-episodios-carregando">Procurando as temporadas…</div>
           <div v-else-if="erroAbas" class="modal-episodios-vazio">Não foi possível carregar esta participação.</div>
-          <div v-else-if="!abas.length" class="modal-episodios-vazio">Nenhum episódio encontrado para essa pessoa.</div>
+          <EstadoVazio v-else-if="!abas.length" compacto texto="Nenhum episódio encontrado para essa pessoa." />
           <template v-else>
             <!-- as abas do app (Abas.vue): muitas temporadas rolam de lado com setas e esmaecimento,
                  e a aberta vem para a vista — antes a fileira era cortada na borda do modal -->
@@ -171,7 +172,7 @@ function abrirEpisodio(ep) {
                 <span v-if="ep.personagem" class="modal-episodio-personagem">{{ ep.personagem }}</span>
               </button>
             </div>
-            <div v-else class="modal-episodios-vazio">Nenhum episódio desta temporada foi encontrado nos créditos.</div>
+            <EstadoVazio v-else compacto texto="Nenhum episódio desta temporada foi encontrado nos créditos." />
           </template>
         </div>
       </section>

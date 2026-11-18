@@ -9,6 +9,7 @@
  * "Resolvido" apaga à mão (ex.: título que não tem dublagem mesmo).
  * Leitura: 50 por vez + contagem por grupo (consulta de contagem, barata).
  */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import CampoSelect from '@/components/campos/CampoSelect.vue'
 import { computed, onMounted, ref } from 'vue'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
@@ -216,7 +217,7 @@ const rotaDoTitulo = (chave) => {
       </div>
 
       <p v-if="carregando && !itens.length" class="vazio-lista">Carregando…</p>
-      <p v-else-if="!itens.length" class="vazio-lista">Nada por aqui ✓</p>
+      <EstadoVazio v-else-if="!itens.length" compacto texto="Nada por aqui ✓" />
       <template v-else>
         <div class="d-flex flex-wrap align-center gap-sx p-i-default">
           <span class="carregados">{{ visiveis.length }} de {{ itens.length }} carregados</span>

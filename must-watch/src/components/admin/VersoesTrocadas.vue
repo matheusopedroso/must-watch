@@ -7,6 +7,7 @@
  * "Consertar" relê a obra e devolve o estúdio como versão própria (stores/dublagens.js →
  * consertarVersoes). As consertadas ficam anotadas neste aparelho até a próxima lista.
  */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useLocalStorage } from '@vueuse/core'
@@ -79,7 +80,7 @@ async function consertar(obra) {
       <p class="dica">
         {{ plural(pendentes.length, 'obra para consertar', 'obras para consertar') }}<template v-if="quando"> (lista de {{ quando }})</template>
       </p>
-      <p v-if="!pendentes.length" class="tudo-certo">Nenhuma versão trocada ✓</p>
+      <EstadoVazio v-if="!pendentes.length" compacto texto="Nenhuma versão trocada ✓" />
       <ul v-else class="d-grid gap-sx lista-limpa">
         <li v-for="o in pendentes" :key="o.c" class="item-alerta d-flex flex-wrap align-center justify-between gap-sx p-default radius-default">
           <span class="d-grid">

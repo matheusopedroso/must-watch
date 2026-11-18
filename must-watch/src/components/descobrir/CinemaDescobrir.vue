@@ -5,6 +5,7 @@
  * (services/tmdb/descoberta.js). São 2 + SEMANAS_EM_BREVE consultas, todas em cache, e nenhuma por
  * filme (no cinema não há "onde assistir"). "Com dublagem" filtra na tela (prop `filtrar`).
  */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed, onMounted, ref } from 'vue'
 import DiaDescobrir from '@/components/descobrir/DiaDescobrir.vue'
 import { estreiasNosCinemas } from '@/services/tmdb/descoberta'
@@ -46,9 +47,8 @@ const vazio = computed(() => !props.esperando && blocos.value.every((b) => b.est
 
 <template>
   <DiaDescobrir v-for="dia in dias" :key="dia.chave" :dia="dia" @tentar="carregar(blocos.find((b) => b.id === dia.chave))" />
-  <p v-if="vazio" class="vazio">Nenhum filme {{ comDublagem ? 'com dublagem no app ' : '' }}nos cinemas nestas semanas.</p>
+  <EstadoVazio v-if="vazio" compacto><template #texto>Nenhum filme {{ comDublagem ? 'com dublagem no app ' : '' }}nos cinemas nestas semanas.</template></EstadoVazio>
 </template>
 
 <style scoped>
-.vazio { margin: 32px 0; color: var(--muted); text-align: center; font-size: 0.8125rem; }
 </style>

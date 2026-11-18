@@ -6,6 +6,7 @@
  * cobertura da dublagem e as ações de dublagem do admin. Os modais continuam na página:
  * aqui só se avisa o que abrir (emits).
  */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { numero, plural } from '@/utils/numeros'
 import IconeApp from '@/components/IconeApp.vue'
 import BuscaLista from '@/components/BuscaLista.vue'
@@ -305,9 +306,9 @@ watchDebounced(elencoAtual, (lista) => {
         <VozesAdicionais :chave="midia.chave" :obra="midia" :eh-admin="ehAdmin" :filtro="termoElenco" :estudio="estudio" />
       </template>
 
-      <p v-if="buscandoElenco && !resultadosElenco.length && !vozesEncontradas" class="vazio">
-        Ninguém no elenco com “{{ buscaElenco.trim() }}”.
-      </p>
+      <EstadoVazio v-if="buscandoElenco && !resultadosElenco.length && !vozesEncontradas" compacto>
+        <template #texto>Ninguém no elenco com “{{ buscaElenco.trim() }}”.</template>
+      </EstadoVazio>
 
       <div v-if="!buscandoElenco && abaElenco === 'demais' && restanteSecundario" class="elenco-mais-wrap">
         <button class="btn-secundario pequeno" type="button" @click="qtdSecundario += 20">
@@ -315,7 +316,7 @@ watchDebounced(elencoAtual, (lista) => {
         </button>
       </div>
     </div>
-    <p v-else class="vazio">Elenco não disponível.</p>
+    <EstadoVazio v-else compacto texto="Elenco não disponível." />
   </section>
 
   <!-- admin: ações de dublagem num botão flutuante (em vez de botões no cabeçalho) -->
@@ -344,7 +345,6 @@ watchDebounced(elencoAtual, (lista) => {
 </template>
 
 <style scoped>
-.vazio { margin: 16px 0 0; }
 .direcao { color: var(--muted); font-size: 0.8125rem; }
 .elenco-secao { margin-top: 8px; }
 .elenco-cabecalho { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 16px; margin-bottom: 16px; }

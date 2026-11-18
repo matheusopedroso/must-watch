@@ -6,6 +6,7 @@
  *   <ElencoTemporada v-model:busca="…" :carregando :total :visiveis :aproximado :restantes
  *     :com-foto="comFotoLocal" :dubladores-de="dubladoresNaTemporada" @abrir @ver-dubladores @mais />
  */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import BuscaLista from '@/components/BuscaLista.vue'
 import CartaoPessoa from '@/components/CartaoPessoa.vue'
 
@@ -39,7 +40,7 @@ const emit = defineEmits(['abrir', 'ver-dubladores', 'mais'])
           @ver-dubladores="emit('ver-dubladores', $event)"
         />
       </div>
-      <p v-else class="vazio-caixa">Ninguém encontrado para essa busca.</p>
+      <EstadoVazio v-else compacto texto="Ninguém encontrado para essa busca." />
       <div v-if="restantes > 0" class="flex-center-x m-t-sm">
         <button class="btn-secundario pequeno" type="button" @click="emit('mais')">
           Carregar mais ({{ restantes }})

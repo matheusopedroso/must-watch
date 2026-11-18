@@ -10,6 +10,7 @@
  * utils/detalhesPessoa.js; os modais são da página, aqui só se avisa o que abrir.
  * A biografia fica no topo (components/pessoa/BiografiaPessoa.vue).
  */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import '@/assets/components/_ficha-tecnica.scss' // só nas telas que usam (fora do CSS da primeira abertura)
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -299,7 +300,7 @@ const vazia = computed(() => !props.fichaCarregando && !props.carregandoDublagem
     </section>
     </template>
 
-    <p v-if="vazia" class="vazio">Ainda não há detalhes sobre {{ pessoa.nome }}.</p>
+    <EstadoVazio v-if="vazia" compacto><template #texto>Ainda não há detalhes sobre {{ pessoa.nome }}.</template></EstadoVazio>
   </section>
 </template>
 

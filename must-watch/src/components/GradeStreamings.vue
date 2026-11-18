@@ -4,6 +4,7 @@
  * lista e a seleção são do composables/useEscolhaStreamings.js (modal "Meus streamings" e
  * passo das boas-vindas).
  */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { imagem } from '@/services/tmdb/imagens'
 
 defineProps({
@@ -23,7 +24,7 @@ const emit = defineEmits(['alternar'])
     <div v-for="n in 12" :key="n" class="item esqueleto" />
   </div>
   <p v-else-if="!provedores.length" class="vazio txt-color-muted txt-align-center p-t-default p-b-default">Não deu para carregar a lista agora. Tente de novo em instantes.</p>
-  <p v-else-if="!visiveis.length" class="vazio txt-color-muted txt-align-center p-t-default p-b-default">Nenhum serviço com esse nome.</p>
+  <EstadoVazio v-else-if="!visiveis.length" compacto texto="Nenhum serviço com esse nome." />
   <div v-else class="grade">
     <button
       v-for="p in visiveis"

@@ -79,7 +79,7 @@ function deixar(d) {
         </button>
       </li>
     </ul>
-    <p v-else class="vazio-busca txt-color-muted">Nenhuma voz encontrada para essa busca.</p>
+    <EstadoVazio v-else compacto texto="Nenhuma voz encontrada para essa busca." />
 
     <div v-if="lista.restantes.value" class="mais d-flex justify-center">
       <BotaoCarregarMais :restantes="lista.restantes.value" @carregar="lista.carregarMais()" />
@@ -115,5 +115,4 @@ function deixar(d) {
 .deixar svg { width: 16px; height: 16px; }
 .busca { width: min(320px, 100%); }
 .busca :deep(.busca-lista) { margin: 0; }
-.vazio-busca { padding-top: 32px; font-size: 0.8125rem; text-align: center; }
 </style>

@@ -7,6 +7,7 @@
  *   logo  → a store de estúdios grava só o logo (sem a edição completa, que poderia renomear)
  * "Procurar" lê só os documentos com imagem da wiki; a cópia roda no navegador, 3 por vez.
  */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { carregarPessoasComFotoDaWiki } from '@/repositorios/pessoas'
@@ -98,7 +99,7 @@ const rotaDe = (p) => (p.tipo === 'logo' ? rotaEstudio(p.id) : rotaPessoa(p.id))
       </button>
       <button v-if="ocupado === 'copiar'" class="btn-secundario pequeno" type="button" @click="pararCopia">Parar</button>
     </div>
-    <p v-if="pendentes && !pendentes.length" class="vazio-lista">Nenhuma imagem da wiki: todas já estão no Storage.</p>
+    <EstadoVazio v-if="pendentes && !pendentes.length" compacto texto="Nenhuma imagem da wiki: todas já estão no Storage." />
     <template v-if="falhas.length">
       <p class="texto m-0">Não deu para copiar (o arquivo pode ter sido apagado na wiki). Abra e troque a imagem:</p>
       <ul class="lista-densa">

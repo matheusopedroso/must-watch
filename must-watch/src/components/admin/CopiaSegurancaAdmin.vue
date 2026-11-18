@@ -5,6 +5,7 @@
  * semanas. Aqui lista e baixa (Storage) e mostra a última tentativa, com o erro se falhou
  * (indices/copiaSeguranca, 1 leitura); "Gerar agora" lê as coleções inteiras (~10 mil leituras).
  */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { ref } from 'vue'
 import { gerarCopiaAgora, linkDaCopia, listarCopias, ultimaTentativaCopia } from '@/repositorios/copiaSeguranca'
 import { tamanhoDoArquivo, textoDoResumo } from '@/utils/copiaSeguranca'
@@ -74,7 +75,7 @@ async function gerar() {
       <template v-if="tentativa.ok">gravada ✓<template v-if="tentativa.leituras"> · {{ numero(tentativa.leituras) }} leituras</template></template>
       <template v-else>falhou: {{ tentativa.erro }}</template>
     </p>
-    <p v-if="copias && !copias.length" class="vazio-lista">Nenhuma cópia ainda: a primeira sai no próximo domingo (ou em "Gerar agora").</p>
+    <EstadoVazio v-if="copias && !copias.length" compacto><template #texto>Nenhuma cópia ainda: a primeira sai no próximo domingo (ou em "Gerar agora").</template></EstadoVazio>
     <ul v-else-if="copias" class="lista-densa">
       <li v-for="c in copias" :key="c.data" class="d-flex flex-wrap align-center gap-sx">
         <span class="d-grid">

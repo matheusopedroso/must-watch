@@ -4,6 +4,7 @@
  * (ex.: a importação separou os dubladores, mas a página não informava o estúdio).
  * Grava tudo num lote só (dublagens/{obra} + índices), mexendo apenas no campo estudio.
  */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import CaixaAviso from '@/components/CaixaAviso.vue'
 import { computed, ref, watch } from 'vue'
 import FotoPessoa from '@/components/FotoPessoa.vue'
@@ -146,7 +147,7 @@ async function aplicar() {
         </label>
       </div>
     </template>
-    <p v-else class="aviso">Esta obra ainda não tem dubladores cadastrados.</p>
+    <EstadoVazio v-else compacto texto="Esta obra ainda não tem dubladores cadastrados." />
 
     <CaixaAviso v-if="erro" class="m-t-default" tipo="erro">{{ erro }}</CaixaAviso>
 

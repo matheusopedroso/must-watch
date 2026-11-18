@@ -7,6 +7,7 @@
  *   Tirar   o título sai da automática (regra.excluir); "Devolver" o traz de volta
  * Os que já estão à mão aparecem marcados.
  */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed, ref, watch } from 'vue'
 import { useDebounceFn } from '@vueuse/core'
 import IconeApp from '@/components/IconeApp.vue'
@@ -56,7 +57,7 @@ const valendo = computed(() => resultados.value.filter((m) => !excluidos.value.h
   <div class="d-grid gap-sx">
     <p v-if="!regraTemFiltro(regra)" class="vazio m-0">Escolha uma palavra-chave ou um gênero para ver os títulos.</p>
     <p v-else-if="carregando && !resultados.length" class="vazio m-0" aria-busy="true">Buscando no TMDB…</p>
-    <p v-else-if="!resultados.length" class="vazio m-0">Nada com essa regra. Tente outra palavra ou menos gêneros.</p>
+    <EstadoVazio v-else-if="!resultados.length" compacto texto="Nada com essa regra. Tente outra palavra ou menos gêneros." />
     <template v-else>
       <p class="vazio m-0">
         {{ valendo }} {{ valendo === 1 ? 'título entra' : 'títulos entram' }} pela automática, depois dos escolhidos à mão (numa faixa, até 20 no total; em grade, até 40).

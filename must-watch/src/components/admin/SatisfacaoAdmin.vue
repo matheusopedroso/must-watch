@@ -3,6 +3,7 @@
  * Admin → Painel → Uso: a pergunta de satisfação (utils/satisfacao.js). O NPS, quantos deram cada
  * nota e os comentários (com o foco de quem respondeu). Lê satisfacao/ só ao tocar em "Ver".
  */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed, ref } from 'vue'
 import { useUiStore } from '@/stores/ui'
 import { NOTAS, categoria, resumoSatisfacao } from '@/utils/satisfacao'
@@ -54,7 +55,7 @@ async function ver() {
         </li>
       </ul>
     </div>
-    <p v-else-if="resumo" class="dica">Ninguém respondeu ainda.</p>
+    <EstadoVazio v-else-if="resumo" compacto texto="Ninguém respondeu ainda." />
 
     <div class="acoes">
       <button class="btn-secundario" type="button" :disabled="carregando" @click="ver">

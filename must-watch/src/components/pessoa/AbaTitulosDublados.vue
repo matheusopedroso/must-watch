@@ -6,6 +6,7 @@
  * títulos com o rosto dos personagens no pôster: com 300+ títulos, eles se perdiam na grade) e
  * "Carregar mais" (de 48 em 48; com `infinita`, sozinho). Tocar abre quem ela dublou no título (emite `abrir`).
  */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed, ref, watch } from 'vue'
 import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
 import BuscaLista from '@/components/BuscaLista.vue'
@@ -83,7 +84,7 @@ const seloDe = (t) => (t.atores?.length > 1 ? `${t.atores.length} personagens` :
         <template #sobre><PilhaPersonagens class="pilha-no-poster" :personagens="personagensDoTitulo(t)" /></template>
       </RetratoVoz>
     </div>
-    <p v-else class="vazio">Nenhum título encontrado{{ lista.busca.value ? ' para essa busca' : '' }}.</p>
+    <EstadoVazio v-else compacto><template #texto>Nenhum título encontrado{{ lista.busca.value ? ' para essa busca' : '' }}.</template></EstadoVazio>
 
     <BotaoCarregarMais v-if="lista.restantes.value > 0" :restantes="lista.restantes.value" :automatico="infinita" @carregar="lista.carregarMais()" />
   </section>

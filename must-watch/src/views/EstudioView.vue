@@ -8,6 +8,7 @@
  * Quem carrega é useEstudio (o mesmo nas duas); admin, useAdminEstudio; o modal de dubladores de um
  * título, useDubladoresDaObra; as fotos, useFotosDubladores; as regras, utils/estudio.js.
  */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import '@/assets/paginas/pessoaPagina.scss' // o CSS das páginas de pessoa (fora do CSS da primeira abertura)
 import '@/assets/components/_voz-modal.scss' // só nas telas que usam (fora do CSS da primeira abertura)
 import { computed, ref, watch, watchEffect } from 'vue'
@@ -311,7 +312,7 @@ function compartilhar() {
           :total="obras.length"
           @ver-tudo="verTudoDe('titulos')"
         />
-        <p v-else class="vazio">Nenhum título cadastrado para este estúdio ainda.</p>
+        <EstadoVazio v-else compacto texto="Nenhum título cadastrado para este estúdio ainda." />
 
         <!-- os personagens mais marcantes dublados aqui, com o rosto; tocar abre a página do personagem -->
         <section v-if="personagensDaFaixa.length >= 3" class="bloco-pessoa" aria-labelledby="estudio-personagens-titulo">
@@ -438,7 +439,7 @@ function compartilhar() {
               @click="dubladorAberto = d"
             />
           </div>
-          <p v-else class="vazio">Nenhum dublador encontrado para essa busca.</p>
+          <EstadoVazio v-else compacto texto="Nenhum dublador encontrado para essa busca." />
 
           <BotaoCarregarMais v-if="listaDubladores.restantes.value > 0" :restantes="listaDubladores.restantes.value" :automatico="true" @carregar="listaDubladores.carregarMais()" />
         </section>

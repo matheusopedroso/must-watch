@@ -5,6 +5,7 @@
  * num nome abre o gerador de mensagem dele (o modelo da etapa já vem marcado). Regras:
  * agendaDoDia em utils/contatosDivulgacao.js; sem leitura nenhuma (usa a lista já carregada).
  */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed } from 'vue'
 import { agendaDoDia, diasDesde } from '@/utils/contatosDivulgacao'
 
@@ -28,7 +29,7 @@ const grupos = computed(() => GRUPOS.map((g) => ({ ...g, itens: agenda.value[g.i
       <h2 class="m-0">Hoje</h2>
       <span v-if="agenda.total" class="selo">{{ agenda.total }} {{ agenda.total === 1 ? 'coisa' : 'coisas' }} para fazer</span>
     </div>
-    <p v-if="!agenda.total" class="texto">Nada pendente: ninguém esperando follow-up nem convite, e a fila "Começar por aqui" já foi abordada.</p>
+    <EstadoVazio v-if="!agenda.total" compacto><template #texto>Nada pendente: ninguém esperando follow-up nem convite, e a fila "Começar por aqui" já foi abordada.</template></EstadoVazio>
     <div v-else class="grupos d-grid gap-default">
       <div v-for="g in grupos" :key="g.id" class="d-grid gap-sx">
         <span class="rotulo">{{ g.titulo }} ({{ g.itens.length }})</span>

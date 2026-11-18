@@ -4,6 +4,7 @@
  * Percorre o "populares" do TMDB página a página (20 por vez) e esconde o que já tem dubladores —
  * cada página custa 1 consulta ao TMDB + 1 leitura agrupada no Firestore.
  */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed, ref, watch } from 'vue'
 import ItemFila from './ItemFila.vue'
 import { obrasComDublagem } from '@/repositorios/dublagens/importacao'
@@ -67,7 +68,7 @@ const podeMais = computed(() => pagina.value < Math.min(totalPaginas.value, 50))
     <ol v-if="faltando.length" class="fila">
       <li v-for="(m, i) in faltando" :key="m.chave"><ItemFila :midia="m" :posicao="i + 1" /></li>
     </ol>
-    <p v-else-if="!carregando" class="texto">Nada pendente entre os mais populares. ✓</p>
+    <EstadoVazio v-else-if="!carregando" compacto texto="Nada pendente entre os mais populares. ✓" />
 
     <p v-if="carregando" class="texto">Verificando…</p>
     <button v-else-if="podeMais" class="btn-secundario" type="button" @click="carregarMais()">Carregar mais</button>

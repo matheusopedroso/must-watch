@@ -5,6 +5,7 @@
  * Abre com a última contagem (indices/demandaDublagem, 1 leitura); "Contar agora" chama a função
  * demandaDeDublagem (lê listas, histórico e acompanhamento de todo mundo; o custo aparece na tela).
  */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed, onMounted, ref } from 'vue'
 import ItemFila from './ItemFila.vue'
 import { chamarFuncaoFirebase } from '@/services/firebase/base'
@@ -57,8 +58,8 @@ const quando = computed(() => (doc.value?.atualizadoEm ? formatarData(doc.value.
         <ItemFila :midia="m" :posicao="i + 1"><template #info> · {{ sinaisDaDemanda(m) }}</template></ItemFila>
       </li>
     </ol>
-    <p v-else-if="!carregando && doc" class="texto">Nenhum {{ tipo === 'serie' ? 'série' : 'filme' }} sem dublagem nas listas dos testadores. ✓</p>
-    <p v-else-if="!carregando" class="texto">Ainda não houve contagem. Toque em "Contar agora".</p>
+    <EstadoVazio v-else-if="!carregando && doc" compacto><template #texto>Nenhum {{ tipo === 'serie' ? 'série' : 'filme' }} sem dublagem nas listas dos testadores. ✓</template></EstadoVazio>
+    <EstadoVazio v-else-if="!carregando" compacto><template #texto>Ainda não houve contagem. Toque em "Contar agora".</template></EstadoVazio>
 
     <div class="acoes">
       <button class="btn-secundario" type="button" :disabled="contando" @click="contar">{{ contando ? 'Contando…' : 'Contar agora' }}</button>

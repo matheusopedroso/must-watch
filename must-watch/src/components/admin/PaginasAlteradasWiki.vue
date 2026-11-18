@@ -7,6 +7,7 @@
  * foi escrito à mão é apagado). Reimportada ou dispensada, a edição fica guardada no aparelho e a
  * obra só volta se a página mudar de novo. Regras: utils/paginasAlteradas.js.
  */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useLocalStorage } from '@vueuse/core'
@@ -93,7 +94,7 @@ const resumo = computed(() => {
 
     <div v-if="resultado" class="d-grid gap-default">
       <p class="dica">{{ resumo }}</p>
-      <p v-if="!pendentes.length" class="tudo-certo">Nenhuma página com mudança para conferir ✓</p>
+      <EstadoVazio v-if="!pendentes.length" compacto texto="Nenhuma página com mudança para conferir ✓" />
       <template v-else>
         <p class="dica">{{ plural(pendentes.length, 'página mudou', 'páginas mudaram') }} desde a importação<template v-if="resultado.cortadas"> (e mais {{ resultado.cortadas }} que não couberam: confira de novo depois de tratar estas)</template></p>
         <ul class="lista d-grid gap-sx lista-limpa">

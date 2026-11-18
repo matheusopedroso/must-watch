@@ -6,6 +6,7 @@
  * sozinho). Tocar abre a página do personagem (views/PersonagemView.vue).
  *   personagens: utils/personagensDaObra.js → personagensDoDublador (os com foto primeiro)
  */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
@@ -61,7 +62,7 @@ const abrir = (p) => { const r = rotaPersonagem(p.obra, p.nomeNaObra); if (r) ro
         @click="abrir(p)"
       />
     </div>
-    <p v-else class="vazio">Nenhum personagem encontrado{{ lista.busca.value ? ' para essa busca' : '' }}.</p>
+    <EstadoVazio v-else compacto><template #texto>Nenhum personagem encontrado{{ lista.busca.value ? ' para essa busca' : '' }}.</template></EstadoVazio>
 
     <BotaoCarregarMais v-if="lista.restantes.value > 0" :restantes="lista.restantes.value" :automatico="infinita" @carregar="lista.carregarMais()" />
   </section>

@@ -5,6 +5,7 @@
  * Leituras: 1 consulta da fila + 1 da dublagem da obra ao aceitar (com cache).
  * Triagem: J/K anda, X marca, A aceita, R recusa; marcadas vão de uma vez (useTriagem).
  */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed, inject, onMounted, ref, watch } from 'vue'
 import CabecalhoTriagem from '@/components/admin/CabecalhoTriagem.vue'
 import { useTriagem } from '@/composables/useTriagem'
@@ -151,7 +152,7 @@ async function lote(qual) {
     </div>
 
     <p v-if="carregando && !itens.length" class="vazio-lista">Carregando…</p>
-    <p v-else-if="!visiveis.length" class="vazio-lista">Nenhuma sugestão pendente ✓</p>
+    <EstadoVazio v-else-if="!visiveis.length" compacto texto="Nenhuma sugestão pendente ✓" />
     <template v-else>
       <CabecalhoTriagem :triagem="triagem" :total="visiveis.length" :acoes="ACOES_LOTE" @acao="lote" />
       <ul class="lista-densa">

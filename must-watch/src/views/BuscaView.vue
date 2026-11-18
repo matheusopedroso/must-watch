@@ -311,7 +311,7 @@ const exemplo = computed(() => {
       <h2 class="busca-secao">Títulos de {{ termoSelecionado.nome }}</h2>
       <GradeMidias v-if="!carregandoTermo && obrasTermoVisiveis.length" formato-fixo="poster" densidade-fixa="padrao" :midias="obrasTermoVisiveis" />
       <GradeMidias v-else-if="carregandoTermo" densidade-fixa="padrao" :esqueletos="6" />
-      <p v-else class="aviso-filtro">Nenhum título desse tipo para este termo.</p>
+      <EstadoVazio v-else compacto texto="Nenhum título desse tipo para este termo." />
     </section>
 
     <section

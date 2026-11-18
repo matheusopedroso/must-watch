@@ -9,6 +9,7 @@
  * A primeira linha é a mais importante: a versão da função publicada. Se vier "desconhecida",
  * a função no ar ainda é a antiga e qualquer outra conclusão daqui é inútil.
  */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed, ref } from 'vue'
 import { chamarFuncaoFirebase } from '@/services/firebase/base'
 import { useUiStore } from '@/stores/ui'
@@ -86,7 +87,7 @@ async function rodar() {
               <strong>{{ i + 1 }}. {{ l.titulo }}</strong>
               <small>Trakt: {{ quando(l.traktEm) }}</small>
             </span>
-            <span class="estado" :class="conferir(l).estado">{{ conferir(l).texto }}</span>
+            <span class="conferencia" :class="conferir(l).estado">{{ conferir(l).texto }}</span>
           </li>
         </ul>
         <p v-if="!dados.historico?.length" class="vazio">
@@ -101,10 +102,10 @@ async function rodar() {
               <strong>{{ l.titulo }}</strong>
               <small>pausado em {{ quando(l.pausadoEm) }}</small>
             </span>
-            <span class="estado">{{ l.progresso }}%</span>
+            <span class="conferencia">{{ l.progresso }}%</span>
           </li>
         </ul>
-        <p v-else class="vazio">Nada pausado no Trakt agora — então a faixa não teria porcentagem para mostrar.</p>
+        <EstadoVazio v-else compacto texto="Nada pausado no Trakt agora — então a faixa não teria porcentagem para mostrar." />
       </template>
     </template>
   </section>
@@ -128,9 +129,9 @@ async function rodar() {
 .item { border: 1px solid rgba(var(--cream-rgb), 0.08); background: rgba(var(--cream-rgb), 0.03); }
 .item strong { font-family: var(--ui); font-size: 0.8125rem; }
 .item small { color: var(--muted); font-size: var(--texto-min); }
-.estado { flex: 0 0 auto; color: var(--muted); font-size: var(--texto-min); font-weight: 700; text-align: right; }
-.estado.ok { color: var(--teal); }
-.estado.erro { color: var(--erro); }
-.estado.faltando { color: var(--gold); }
+.conferencia { flex: 0 0 auto; color: var(--muted); font-size: var(--texto-min); font-weight: 700; text-align: right; }
+.conferencia.ok { color: var(--teal); }
+.conferencia.erro { color: var(--erro); }
+.conferencia.faltando { color: var(--gold); }
 .vazio { margin: 0; color: var(--muted); font-size: 0.75rem; line-height: 1.55; }
 </style>

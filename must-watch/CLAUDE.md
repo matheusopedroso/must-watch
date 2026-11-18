@@ -26,6 +26,8 @@ estas regras: elas vêm de problemas que já aconteceram.
   (para círculos); barra/pílula usa `border-radius` próprio.
 - Aviso dentro da tela (atenção, erro, informação, sucesso): `<CaixaAviso tipo="atencao" titulo="…">texto</CaixaAviso>`
   (`components/CaixaAviso.vue`), não um `<p>` solto. O que some sozinho é o toast (`ui.avisar`).
+- "Nada aqui" (lista vazia, busca sem resultado, "Nada pendente ✓"): `<EstadoVazio>` — de página inteira, ou
+  `compacto` dentro de modal, aba ou lista.
 - Rodapé de modal: `.rodape-modal` (`assets/components/_modal.scss`); tamanho do modal: `tamanho` do ModalBase (p, m, g, gg).
 - Números e datas pelos formatadores do app (`utils/numeros.js`, `utils/datas.js`), não
   `toLocaleString` direto (há teste que barra).

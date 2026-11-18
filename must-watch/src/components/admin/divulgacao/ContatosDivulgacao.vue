@@ -16,6 +16,7 @@
  * Regras: utils/contatosDivulgacao.js. Gravação: services/firebase/contatosDivulgacao.js
  * (1 consulta ao abrir, 1 gravação por mudança). Lista vazia: "Importar sugestões" (src/dados/contatosIniciais.js).
  */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useUiStore } from '@/stores/ui'
@@ -327,7 +328,7 @@ const ultimoContato = (c) => {
 
     <section v-if="carregando && !contatos.length" class="cartao"><p class="texto">Carregando…</p></section>
     <section v-else-if="!contatos.length" class="cartao">
-      <p class="texto">Nenhum contato ainda. Comece pelas sugestões da pesquisa (28 dubladores ativos nas redes e 4 canais/podcasts) ou adicione o seu.</p>
+      <EstadoVazio compacto texto="Nenhum contato ainda. Comece pelas sugestões da pesquisa (28 dubladores ativos nas redes e 4 canais/podcasts) ou adicione o seu." />
       <button class="btn-principal" type="button" :disabled="ocupado === 'importar'" @click="importarSugestoes">
         {{ ocupado === 'importar' ? 'Importando…' : 'Importar sugestões' }}
       </button>

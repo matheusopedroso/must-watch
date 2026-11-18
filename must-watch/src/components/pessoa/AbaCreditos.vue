@@ -7,6 +7,7 @@
  * "N episódios" embaixo, que abre quais foram. Conteúdo adulto (só em Atuação, quando não liberado
  * nos Ajustes): borrado — o primeiro toque revela, o segundo abre.
  */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed, ref, watch } from 'vue'
 import { useConfigStore } from '@/stores/config'
 import { useUiStore } from '@/stores/ui'
@@ -109,7 +110,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
         >{{ obra.episodios }} {{ obra.episodios === 1 ? 'episódio' : 'episódios' }}</button>
       </div>
     </div>
-    <p v-else class="vazio">Nenhum título encontrado{{ lista.busca.value ? ' para essa busca' : ' para este filtro' }}.</p>
+    <EstadoVazio v-else compacto><template #texto>Nenhum título encontrado{{ lista.busca.value ? ' para essa busca' : ' para este filtro' }}.</template></EstadoVazio>
 
     <BotaoCarregarMais v-if="lista.restantes.value > 0" :restantes="lista.restantes.value" :automatico="infinita" @carregar="lista.carregarMais()" />
   </section>

@@ -7,6 +7,7 @@
  * A ordem muda arrastando pela alça (ou com as setas ↑ ↓ nela: composables/useReordenar.js).
  * 1 leitura ao abrir (o catálogo); cada mudança, 1 gravação.
  */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import IconeApp from '@/components/IconeApp.vue'
@@ -53,7 +54,7 @@ const jaTem = (r) => Boolean(col.catalogo.value[`tmdb-${r.id}`])
       </p>
 
       <p v-if="col.carregando.value" class="texto" aria-busy="true">Carregando…</p>
-      <p v-else-if="!col.emOrdem.value.length" class="texto">Nenhuma coleção ainda.</p>
+      <EstadoVazio v-else-if="!col.emOrdem.value.length" compacto texto="Nenhuma coleção ainda." />
       <ul v-else ref="listaColecoes" class="lista-limpa d-grid m-0">
         <li v-for="(e, i) in col.emOrdem.value" :key="e.slug" class="item d-flex align-center gap-sx p-bl-sx">
           <button
@@ -95,7 +96,7 @@ const jaTem = (r) => Boolean(col.catalogo.value[`tmdb-${r.id}`])
         <input v-model="busca" class="campo compacto" type="search" placeholder="Harry Potter, Hellraiser…" aria-label="Buscar franquia no TMDB" />
         <button class="btn-secundario" type="submit" :disabled="buscando">{{ buscando ? 'Buscando…' : 'Buscar' }}</button>
       </form>
-      <p v-if="buscou && !buscando && !resultados.length" class="texto">Nenhuma franquia com esse nome.</p>
+      <EstadoVazio v-if="buscou && !buscando && !resultados.length" compacto texto="Nenhuma franquia com esse nome." />
       <ul v-if="resultados.length" class="lista-limpa d-grid m-0">
         <li v-for="r in resultados" :key="r.id" class="item d-flex align-center gap-sx p-bl-sx">
           <img v-if="r.fundo" class="cena radius-sx" :src="imagem(r.fundo, 'c')" alt="" loading="lazy" />

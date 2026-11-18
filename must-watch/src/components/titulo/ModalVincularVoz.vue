@@ -6,6 +6,7 @@
  * marcar "também fez outras vozes"). Uso raro: o modal só é baixado quando abre.
  * Regra da lista em utils/vozesAdicionais.js → listaComAVoz.
  */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import '@/assets/components/_voz-modal.scss' // só nas telas que usam (fora do CSS da primeira abertura)
 import { computed, ref, watch } from 'vue'
 import BuscaLista from '@/components/BuscaLista.vue'
@@ -94,7 +95,7 @@ async function vincular(ator) {
           <IconeApp v-else nome="seta-direita" class="voz-modal-seta" />
         </button>
       </div>
-      <p v-else class="voz-modal-sub">Ninguém no elenco com “{{ busca.trim() }}”.</p>
+      <EstadoVazio v-else compacto><template #texto>Ninguém no elenco com “{{ busca.trim() }}”.</template></EstadoVazio>
 
       <label class="d-flex align-center gap-sx m-t-default voz-modal-sub">
         <input v-model="manter" type="checkbox" />

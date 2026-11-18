@@ -7,6 +7,7 @@
  * máximo 1 leitura por aparelho por dia), a seção já aparece em esqueleto, do mesmo tamanho: o
  * que vem embaixo não é empurrado quando as vozes chegam.
  */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import AvatarVoz from '@/components/AvatarVoz.vue'
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import ModalBase from '@/components/ModalBase.vue'
@@ -401,7 +402,7 @@ function abrir(d) {
       <label><span class="rotulo-campo">Mídia</span><input v-model="formVersoes[abaEdicao].midia" class="campo" type="text" maxlength="300" placeholder="Ex.: Cinema / TV (Globo) / Netflix" /></label>
       <button class="pilula remover-versao" type="button" @click="removerVersao(abaEdicao)">Remover esta dublagem</button>
     </template>
-    <p v-else class="modal-desc">Nenhuma dublagem. Use “+ Dublagem” para adicionar.</p>
+    <EstadoVazio v-else compacto texto="Nenhuma dublagem. Use “+ Dublagem” para adicionar." />
     <div class="modal-acoes">
       <button class="btn-secundario" type="button" @click="editandoFicha = false">Cancelar</button>
       <button class="btn-principal" type="button" :aria-busy="salvandoFicha" :disabled="salvandoFicha" @click="salvarFicha">

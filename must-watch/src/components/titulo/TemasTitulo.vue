@@ -10,6 +10,7 @@
  * com cache: services/tmdb/listas.js); quem não rola até aqui, ou não tem o plano, não gasta nada.
  * Títulos abertos antes desta versão (sem palavrasChave no cache) mostram os temas de antes.
  */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed, ref, watch } from 'vue'
 import { useIntersectionObserver } from '@vueuse/core'
 import { obrasDaPalavraChave } from '@/services/tmdb/listas'
@@ -102,7 +103,7 @@ watch(() => props.midia.chave, () => {
           <div v-for="n in 7" :key="n" class="esqueleto esq-cartao" :class="formato" aria-hidden="true"></div>
         </template>
       </TrilhoComSetas>
-      <p v-else class="txt-color-muted vazio">Nenhum outro título com este tema por enquanto.</p>
+      <EstadoVazio v-else compacto texto="Nenhum outro título com este tema por enquanto." />
     </div>
   </section>
 </template>
@@ -111,6 +112,5 @@ watch(() => props.midia.chave, () => {
 .titulo-secao { margin-bottom: 0; }
 .esq-cartao { aspect-ratio: 2 / 3; border-radius: var(--raio-sx); }
 .esq-cartao.cena { aspect-ratio: 16 / 9; }
-.vazio { margin: 0; font-size: 0.8125rem; }
 .cadeado { width: 12px; height: 12px; opacity: 0.7; }
 </style>

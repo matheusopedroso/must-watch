@@ -1,4 +1,5 @@
 <script setup>
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import CaixaAviso from '@/components/CaixaAviso.vue'
 import { separarPapel } from '@/utils/papelDublador'
 import IconeApp from '@/components/IconeApp.vue'
@@ -243,7 +244,7 @@ function salvar() {
         </div>
       </div>
     </div>
-    <p v-else class="aviso">Nenhum dublador cadastrado.</p>
+    <EstadoVazio v-else compacto texto="Nenhum dublador cadastrado." />
 
     <CaixaAviso v-if="trocando !== null" class="m-b-default" tipo="atencao">
       <div class="d-flex flex-wrap align-center justify-between gap-sx">

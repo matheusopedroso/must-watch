@@ -12,6 +12,7 @@
  * A lista grava pelo servidor (stores/pessoas.js → salvarAmostras → functions/amostrasVoz.js).
  * O modal só é baixado ao abrir. Regras em utils/amostrasVoz.js.
  */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import CaixaAviso from '@/components/CaixaAviso.vue'
 import { computed, onBeforeUnmount, reactive, ref, shallowRef, watch } from 'vue'
 import IconeApp from '@/components/IconeApp.vue'
@@ -278,7 +279,7 @@ const ROTULO_BOTAO = { preparando: 'Preparando o áudio…', enviando: 'Enviando
         </button>
       </li>
     </ul>
-    <p v-else class="descricao-modal">Ainda não há amostras de voz.</p>
+    <EstadoVazio v-else compacto texto="Ainda não há amostras de voz." />
     <!-- crédito: o arquivo de cada amostra que veio da wiki -->
     <p v-if="amostras.some((a) => a.w)" class="credito-fonte m-t-sx">
       Amostras marcadas: <template v-for="(a, n) in amostras.filter((x) => x.w)" :key="a.c"><template v-if="n">, </template><a :href="linkDoArquivoWiki(a.w)" target="_blank" rel="noopener">{{ a.t || a.w }}</a></template> — Dublagem Wiki.

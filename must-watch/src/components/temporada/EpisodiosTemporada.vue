@@ -5,6 +5,7 @@
  * em duas colunas nas telas largas. Cada episódio tem o id `${ancora}-${numero}`: é por ele que a
  * página rola até um episódio (?episodio=N e o "Ir para o próximo").
  */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import CartaoEpisodio from '@/components/temporada/CartaoEpisodio.vue'
 
 defineProps({
@@ -46,7 +47,7 @@ const emit = defineEmits(['ir-para', 'abrir', 'alternar', 'reagir', 'revelar'])
         @revelar="emit('revelar', episodio)"
       />
     </div>
-    <p v-else class="vazio-caixa">Nenhum episódio disponível para esta temporada.</p>
+    <EstadoVazio v-else compacto texto="Nenhum episódio disponível para esta temporada." />
   </section>
 </template>
 

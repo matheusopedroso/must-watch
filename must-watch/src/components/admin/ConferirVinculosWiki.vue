@@ -7,6 +7,7 @@
  * Regras: utils/vinculosWiki.js. Corrigir: abrir o título (aba Elenco), apagar a dublagem e
  * importar de novo (a importação já escolhe pela regra nova, com o ano).
  */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useLocalStorage } from '@vueuse/core'
@@ -72,7 +73,7 @@ const quando = computed(() => dataNumerica(atualizadoEm))
         <template v-if="resumo.semAnoObra"> · {{ resumo.semAnoObra }} sem o ano da obra</template>
         <template v-if="resumo.semAnoPagina"> · {{ resumo.semAnoPagina }} páginas sem ano</template>
       </p>
-      <p v-if="!resumo.suspeitos.length" class="tudo-certo">Nenhum vínculo com o ano errado ✓</p>
+      <EstadoVazio v-if="!resumo.suspeitos.length" compacto texto="Nenhum vínculo com o ano errado ✓" />
       <ul v-else class="suspeitos d-grid gap-sx lista-limpa">
         <li v-for="v in resumo.suspeitos" :key="v.chave" class="item-alerta d-flex flex-wrap align-center justify-between gap-sx p-default radius-default">
           <span class="d-grid">

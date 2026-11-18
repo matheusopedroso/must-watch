@@ -27,6 +27,18 @@
    (sem isto ficava encostado à esquerda) */
 .estado > :is(.btn-principal, .btn-secundario) { display: flex; width: fit-content; margin: 16px auto 0; }
 
+/* o compacto (EstadoVazio compacto): o "nada aqui" dentro de modal, aba ou lista */
+.estado.estado-compacto {
+  grid-column: 1 / -1; /* numa grade de cartões, a linha inteira */
+  margin: 8px 0 0;
+  padding: 16px;
+  border: 1px dashed rgba(var(--cream-rgb), 0.12);
+  border-radius: var(--raio-sx);
+}
+.estado.estado-compacto h2 { font-size: 1rem; }
+.estado.estado-compacto p { max-width: 56ch; font-size: var(--texto-min); line-height: 1.55; }
+.estado.estado-compacto > :is(.btn-principal, .btn-secundario) { margin-top: 8px; }
+
 /* mensagem de lista vazia ("Nenhum título encontrado…"); margens ficam com cada tela */
 .vazio { color: var(--muted); font-size: 0.75rem; }
 

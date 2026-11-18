@@ -11,6 +11,7 @@
  *              deixa a mensagem pronta.
  * Mesmo e-mail em mais de um pedido aparece marcado. Regras: utils/listaEspera.js. 1 consulta.
  */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed, inject, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import AvatarVoz from '@/components/AvatarVoz.vue'
@@ -134,7 +135,7 @@ async function copiarMensagem(p) {
     </section>
 
     <section class="cartao">
-      <p v-if="!carregando && !lista.length" class="texto">Ninguém na lista agora.</p>
+      <EstadoVazio v-if="!carregando && !lista.length" compacto texto="Ninguém na lista agora." />
       <ul v-else class="itens d-grid gap-sx lista-limpa">
         <li v-for="p in lista" :key="p.id" class="item" :class="{ feito: p.status === 'convidado' || p.status === 'aprovado' }">
           <span class="foto radius-full">

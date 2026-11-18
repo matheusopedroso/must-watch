@@ -1,4 +1,5 @@
 <script setup>
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import IconeApp from '@/components/IconeApp.vue'
 import ModalBase from '@/components/ModalBase.vue'
 import FotoPessoa from '@/components/FotoPessoa.vue'
@@ -61,7 +62,7 @@ watch(() => [props.aberto, props.lista], ([aberto, lista]) => {
         <IconeApp nome="seta-direita" v-if="idDaPessoa(d)" class="seta" />
       </button>
     </div>
-    <p v-else class="vazio">Nenhum dublador cadastrado para este trabalho.</p>
+    <EstadoVazio v-else compacto texto="Nenhum dublador cadastrado para este trabalho." />
 
     <CreditoDublagem :url="fonte?.url || ''" />
   </ModalBase>
