@@ -24,6 +24,9 @@
   &.aberto { border-color: var(--gold); box-shadow: 0 0 0 4px rgba(var(--gold-rgb), 0.16); }
 }
 .campo-gatilho-texto { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+// o complemento da opção ("Só LOCAL"): depois do texto, sem cortar (quem corta é o texto)
+.campo-gatilho-complemento { flex: 0 0 auto; white-space: nowrap; color: var(--gold); font-weight: 700; }
+.lista-pop-complemento { color: var(--gold); font-weight: 700; }
 .campo-gatilho-icone { width: 20px; height: 20px; flex: 0 0 auto; color: var(--gold); }
 .campo-gatilho-seta { width: 16px; height: 16px; flex: 0 0 auto; color: var(--muted); transition: transform 0.2s; }
 .campo-gatilho.aberto .campo-gatilho-seta { transform: rotate(180deg); }

@@ -545,7 +545,7 @@ watch(() => props.aberto, (v) => {
               :rotulo="`Quem é ${l.linha.original} no elenco?`"
               :opcoes="[
                 { valor: '', rotulo: l.como === 'escolha' ? 'Nenhum (deixar sem ator)' : 'Quem é no elenco? Escolher…' },
-                ...(guardaPendencias ? [{ valor: 'local', rotulo: 'Só LOCAL' }] : []),
+                ...(guardaPendencias ? [{ valor: 'local', rotulo: l.linha.original, complemento: 'Só LOCAL' }] : []),
                 ...elencoEscolhivel.map((p) => ({ valor: String(p.id), rotulo: rotuloDoAtor(p) })),
               ]"
               :model-value="l.como === 'escolha' ? (l.ator?.soNoApp ? 'local' : String(l.ator?.id)) : ''"

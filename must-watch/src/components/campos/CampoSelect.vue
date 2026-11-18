@@ -4,7 +4,9 @@
  * branca no Windows, diferente em cada navegador).
  *
  *   <CampoSelect v-model="tema" :opcoes="[{ valor: 'natal', rotulo: 'Natal' }, …]" rotulo="Tema" />
- *   opcoes       [{ valor, rotulo, descricao?, desativada? }] — o valor pode ser número ou texto
+ *   opcoes       [{ valor, rotulo, descricao?, complemento?, desativada? }] — o valor pode ser número ou texto
+ *                complemento: o que vem depois do rótulo e nunca é cortado ("Fulano · Só LOCAL": o nome
+ *                longo corta com …, o "Só LOCAL" fica sempre à vista)
  *   chave-valor / chave-rotulo  quando a lista usa outros nomes: :opcoes="TEMAS" chave-valor="id" chave-rotulo="nome"
  *   rotulo       o nome do campo (leitor de tela e o título da folha no celular)
  *   placeholder  o texto sem nada escolhido
@@ -36,6 +38,7 @@ const itens = computed(() => props.opcoes.map((o) => ({
   valor: o[props.chaveValor],
   rotulo: String(o[props.chaveRotulo] ?? ''),
   descricao: o.descricao || '',
+  complemento: o.complemento || '',
   desativada: Boolean(o.desativada),
 })))
 
@@ -115,7 +118,7 @@ function tecladoNaLista(e) {
       class="campo campo-gatilho campo-select d-flex align-center gap-sx"
       :class="[classeCampo, { compacto, vazio: !escolhida, aberto }]"
       :disabled="desativado"
-      :aria-label="`${rotulo}: ${escolhida?.rotulo || 'nada escolhido'}`"
+      :aria-label="`${rotulo}: ${escolhida ? [escolhida.rotulo, escolhida.complemento].filter(Boolean).join(' · ') : 'nada escolhido'}`"
       aria-haspopup="listbox"
       :aria-expanded="aberto"
       @click="aberto ? fechar() : abrir()"
@@ -123,6 +126,7 @@ function tecladoNaLista(e) {
     >
       <IconeApp v-if="icone" :nome="icone" class="campo-gatilho-icone" />
       <span class="campo-gatilho-texto">{{ escolhida?.rotulo || placeholder }}</span>
+      <span v-if="escolhida?.complemento" class="campo-gatilho-complemento">· {{ escolhida.complemento }}</span>
       <IconeApp nome="seta-baixo" class="campo-gatilho-seta" />
     </button>
 
@@ -152,7 +156,7 @@ function tecladoNaLista(e) {
             @pointerenter="podeEscolher(i) && (ativa = i)"
             @click="escolher(i)"
           >
-            <span>{{ o.rotulo }}<small v-if="o.descricao">{{ o.descricao }}</small></span>
+            <span>{{ o.rotulo }}<b v-if="o.complemento" class="lista-pop-complemento"> · {{ o.complemento }}</b><small v-if="o.descricao">{{ o.descricao }}</small></span>
             <IconeApp v-if="o.valor === modelo" nome="visto" class="lista-pop-marca" />
           </li>
         </ul>
