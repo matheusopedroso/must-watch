@@ -2,7 +2,8 @@
 /*
  * Uma linha da prévia do "Importar dublagem", em dois níveis:
  *   topo: [✓] [foto] ator + personagem ................ [como achou] [situação]
- *   pé:   Voz: dublador (estúdio) ................................ Já cadastrado: …
+ *   pé:   Voz: dublador (estúdio) · Voz: …
+ *         Já cadastrado: (voz) (voz) … — numa linha própria, as pílulas quebram de linha
  * O bloco de escolher o ator (quando o TMDB não tem) entra no slot, embaixo do pé.
  */
 import FotoPessoa from '@/components/FotoPessoa.vue'
@@ -57,9 +58,11 @@ const detalhe = (d) => [props.ehSerie ? rotuloTemporadas(d.temporadas) : '', d.e
           @click.prevent.stop="emit('usar-sugestao', d)"
         >É {{ d.sugestao.nome }}? ({{ d.sugestao.obras }} {{ d.sugestao.obras === 1 ? 'dublagem' : 'dublagens' }})</button>
       </template>
-      <span v-if="l.situacao === 'soma'" class="pilula atual m-l-auto">
-        Já cadastrado: <b>{{ l.existentes.map((d) => d.nome).join(', ') }}</b>
-      </span>
+      <!-- o que já está na obra: uma pílula por voz, que quebram de linha quando não cabem -->
+      <div v-if="l.situacao === 'soma'" class="ja-cadastrado d-flex flex-wrap align-center gap-sx w-full">
+        <span class="ja-rotulo">Já cadastrado:</span>
+        <b v-for="d in l.existentes" :key="d.nome" class="pilula atual">{{ d.nome }}</b>
+      </div>
     </div>
 
     <div v-if="$slots.default" class="item-escolha p-sx">
@@ -109,8 +112,9 @@ const detalhe = (d) => [props.ehSerie ? rotuloTemporadas(d.temporadas) : '', d.e
   line-height: 1.45;
   b { color: var(--cream); }
   .corrigido { color: var(--gold); } // o nome da wiki era outro (dublador parecido do app)
-  &.atual { background: rgba(var(--gold-rgb), 0.1); color: var(--gold-escuro); b { color: var(--gold); } }
+  &.atual { background: rgba(var(--gold-rgb), 0.1); color: var(--gold); }
 }
+.ja-rotulo { color: var(--gold-escuro); font-size: var(--texto-min); font-weight: 700; }
 .sugestao { // "É Gaby Milani?"
   padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 0.75rem; font-weight: 700;
   text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
