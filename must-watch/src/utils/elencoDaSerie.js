@@ -6,7 +6,9 @@
  *
  * Regra: os primeiros creditados (order ≤ 5) vêm na frente, na ordem dos créditos — desde que
  * tenham feito ao menos 20% dos episódios de quem mais fez (o protagonista que só fez o piloto
- * não passa na frente); o resto segue pelo número de episódios, como antes.
+ * não passa na frente); o resto segue pelo número de episódios, como antes, e no empate (as
+ * centenas de participações de 1 episódio numa série longa) o mais famoso primeiro (popularity do
+ * TMDB): Aubrey Plaza antes de um figurante.
  * Testes em tests/elenco-da-serie.test.mjs.
  */
 export const ORDEM_DESTAQUE = 5
@@ -20,6 +22,7 @@ export function ordenarElencoDaSerie(cast = []) {
   const maximo = Math.max(0, ...lista.map(episodiosDe))
   const ehDestaque = (p) => Number.isFinite(p?.order) && p.order <= ORDEM_DESTAQUE && episodiosDe(p) >= maximo * FRACAO_MINIMA
   const destaque = lista.filter(ehDestaque).sort((a, b) => a.order - b.order)
-  const resto = lista.filter((p) => !ehDestaque(p)).sort((a, b) => episodiosDe(b) - episodiosDe(a))
+  const resto = lista.filter((p) => !ehDestaque(p))
+    .sort((a, b) => episodiosDe(b) - episodiosDe(a) || Number(b?.popularity || 0) - Number(a?.popularity || 0))
   return [...destaque, ...resto]
 }

@@ -23,3 +23,13 @@ test('creditado que fez poucos episódios (Sean Bean em GoT) não passa na frent
   assert.deepEqual(ordenarElencoDaSerie(semOrdem).map((x) => x.name), ['B', 'A'])
   assert.deepEqual(ordenarElencoDaSerie(null), [])
 })
+
+test('participações com os mesmos episódios: o mais famoso primeiro (Aubrey Plaza antes do figurante)', () => {
+  const cast = [
+    { id: 1, name: 'Tina Fey', order: 0, total_episode_count: 138, popularity: 20 },
+    { id: 2, name: 'Figurante', total_episode_count: 1, popularity: 0.6 },
+    { id: 3, name: 'Aubrey Plaza', total_episode_count: 1, popularity: 45 },
+    { id: 4, name: 'Recorrente', total_episode_count: 12, popularity: 1 },
+  ]
+  assert.deepEqual(ordenarElencoDaSerie(cast).map((p) => p.id), [1, 4, 3, 2])
+})

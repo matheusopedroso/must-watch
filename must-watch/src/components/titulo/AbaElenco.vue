@@ -85,7 +85,13 @@ const comNome = (p) => dublagens.comPersonagemDublado(props.midia.chave, p)
 // entram no fim dos principais: têm voz
 const idsDoElenco = computed(() => [...(props.midia.elenco || []), ...(props.midia.elencoSecundario || [])].map((p) => p.id))
 const todoPrincipal = computed(() => [...(props.midia.elenco || []), ...dublagens.atoresLocais(props.midia.chave, idsDoElenco.value)].map(comNome))
-const todoSecundario = computed(() => (props.midia.elencoSecundario || []).map(comNome))
+// demais atores: quem tem dublagem no app primeiro (é o que se procura aqui), depois a ordem do
+// TMDB (mais episódios, e no empate o mais famoso: utils/elencoDaSerie.js). "Carregar mais" puxa 20 por vez
+const todoSecundario = computed(() => {
+  const lista = (props.midia.elencoSecundario || []).map(comNome)
+  const comVoz = lista.filter((p) => dubladoresDe(p).length)
+  return comVoz.length ? [...comVoz, ...lista.filter((p) => !dubladoresDe(p).length)] : lista
+})
 
 /*
  * Filtro de estúdio: só com mais de um estúdio na dublagem. Escolhido um, ficam os atores com
