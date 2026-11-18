@@ -24,6 +24,9 @@ estas regras: elas vêm de problemas que já aconteceram.
 - Use as classes utilitárias de `src/assets/tokens.scss` (`d-flex`, `d-grid`, `gap-*`, `p-*`, `m-*`,
   `radius-*`, `justify-*`, `align-*`, `txt-color-muted`…) antes de escrever CSS. `radius-full` é 50%
   (para círculos); barra/pílula usa `border-radius` próprio.
+- Aviso dentro da tela (atenção, erro, informação, sucesso): `<CaixaAviso tipo="atencao" titulo="…">texto</CaixaAviso>`
+  (`components/CaixaAviso.vue`), não um `<p>` solto. O que some sozinho é o toast (`ui.avisar`).
+- Rodapé de modal: `.rodape-modal` (`assets/components/_modal.scss`); tamanho do modal: `tamanho` do ModalBase (p, m, g, gg).
 - Números e datas pelos formatadores do app (`utils/numeros.js`, `utils/datas.js`), não
   `toLocaleString` direto (há teste que barra).
 

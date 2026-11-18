@@ -1,5 +1,6 @@
 <script setup>
 import IconeApp from '@/components/IconeApp.vue'
+import CaixaAviso from '@/components/CaixaAviso.vue'
 import { computed, ref, watch } from 'vue'
 import ModalBase from '@/components/ModalBase.vue'
 import SeletorEstudio from '@/components/SeletorEstudio.vue'
@@ -185,7 +186,6 @@ const nadaNovo = computed(() => etapa.value === 'previa' && !linhas.value.some((
 
 // os tópicos do DubLanet do título (utils/indiceDublanet.js)
 const { topicos: topicosDublanet, procurar: procurarTopicos } = useTopicosDublanet(computed(() => props.midia))
-
 
 async function buscarPaginas(inicial = false) {
   erro.value = ''
@@ -506,10 +506,8 @@ watch(() => props.aberto, (v) => {
         </div>
       </details>
 
-      <p v-if="nadaNovo" class="aviso">Nada novo nesta página: tudo o que ela traz já está cadastrado.</p>
-      <p v-if="limite" class="aviso aviso-limite d-flex gap-sx" :class="{ passou: limite.passou }" role="status">
-        <IconeApp nome="atencao" class="icon-default" />{{ limite.texto }}
-      </p>
+      <CaixaAviso v-if="nadaNovo" class="m-t-default" titulo="Nada novo nesta página">Tudo o que ela traz já está cadastrado.</CaixaAviso>
+      <CaixaAviso v-if="limite" class="m-t-default" :tipo="limite.passou ? 'erro' : 'atencao'" :titulo="limite.titulo">{{ limite.texto }}</CaixaAviso>
 
       <div class="previa-topo">
         <span>{{ selecionadas.length }} de {{ linhas.length - iguais }} selecionados</span>
@@ -635,7 +633,4 @@ svg { width: 16px; height: 16px; flex: 0 0 auto; stroke: var(--muted); stroke-wi
 /* o campo divide a linha com o botão */
 .campo:not(.area) { flex: 1; min-width: 0; }
 .resposta-dublanet { white-space: pre-line; }
-.aviso-limite { align-items: flex-start; color: var(--gold); line-height: 1.5; }
-.aviso-limite svg { flex: 0 0 auto; stroke: currentColor; margin-top: 2px; }
-.aviso-limite.passou { color: var(--erro); }
 </style>

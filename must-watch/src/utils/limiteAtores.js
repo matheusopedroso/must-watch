@@ -14,13 +14,13 @@ export function atoresDepoisDaImportacao(atuais = [], entram = [], saem = []) {
   return ids.size
 }
 
-/* → null | { passou, texto } */
+/* → null | { passou, titulo, texto } */
 export function avisoDoLimite(total, max = MAX_ATORES_POR_OBRA) {
   if (total > max) {
-    return { passou: true, texto: `Com esta importação a obra ficaria com ${total} atores com dublagem, e o limite é ${max}. Desmarque ${total - max} para importar.` }
+    return { passou: true, titulo: 'Passa do limite de atores', texto: `Com esta importação a obra ficaria com ${total} atores com dublagem, e o banco aceita até ${max}. Desmarque ${total - max} para importar.` }
   }
   if (total > max - FOLGA_DO_AVISO) {
-    return { passou: false, texto: `A obra fica com ${total} de ${max} atores com dublagem (o limite do banco). Perto do fim: prefira os personagens que importam.` }
+    return { passou: false, titulo: 'Perto do limite de atores', texto: `A obra fica com ${total} de ${max} atores com dublagem, o máximo que o banco aceita. Prefira os personagens que importam.` }
   }
   return null
 }

@@ -71,6 +71,8 @@ export const ICONES = {
   ocultar: '<path d="M3 3l18 18" /><path d="M10.6 5.1A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4" /><path d="M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7c1.8 0 3.4-.5 4.8-1.3" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />',
   wiki: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Z" /><path d="M4 19a2 2 0 0 1 2-2h13" /><path d="M9 7h6" /><path d="M9 11h4" />',
   reportar: '<path d="M5 21V4" /><path d="M5 4h11l-2 4 2 4H5" />',
+  info: '<circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" />',
+  erro: '<circle cx="12" cy="12" r="9" /><path d="m9 9 6 6M15 9l-6 6" />',
   atencao: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /><path d="M12 9v4M12 17h.01" />',
   apoiar: '<path d="M12 20s-7-4.5-9.3-8.7C1.3 8.4 2.7 5 5.8 5c1.9 0 3.2 1.1 4 2.4h4.4C15 6.1 16.3 5 18.2 5c3.1 0 4.5 3.4 3.1 6.3C19 15.5 12 20 12 20Z" />',
   compartilhar: '<path d="M12 15V3M8 7l4-4 4 4" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />',
