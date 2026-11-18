@@ -6,6 +6,7 @@
  * O bloco de escolher o ator (quando o TMDB não tem) entra no slot, embaixo do pé.
  */
 import FotoPessoa from '@/components/FotoPessoa.vue'
+import IconeApp from '@/components/IconeApp.vue'
 import { rotuloDoCasamento } from '@/utils/correspondenciaWiki'
 import { nomeParaExibir } from '@/services/nomesLatinos'
 import { rotuloTemporadas } from '@/utils/temporadas'
@@ -36,7 +37,9 @@ const detalhe = (d) => [props.ehSerie ? rotuloTemporadas(d.temporadas) : '', d.e
       </div>
       <div class="item-tags d-flex flex-wrap align-center gap-sx">
         <!-- como achou o ator: o "parecido" (uma letra de diferença) pede uma olhada antes de gravar -->
-        <span v-if="casamento" class="selo casamento" :class="{ conferir: casamento.conferir }">{{ casamento.texto }}</span>
+        <span v-if="casamento" class="selo casamento d-flex align-center gap-sx" :class="{ conferir: casamento.conferir }" :title="casamento.texto">
+          <IconeApp v-if="casamento.conferir" nome="atencao" class="icon-sx" /><span class="cortar">{{ casamento.texto }}</span>
+        </span>
         <span class="selo">{{ situacao }}</span>
       </div>
     </div>
@@ -84,14 +87,14 @@ const detalhe = (d) => [props.ehSerie ? rotuloTemporadas(d.temporadas) : '', d.e
 // topo: check, foto, quem (2 linhas), as tags (como achou + situação)
 .item-topo {
   display: grid;
-  grid-template-columns: auto 40px minmax(0, 1fr) auto;
+  grid-template-columns: auto 40px minmax(144px, 1fr) minmax(0, auto); // o nome nunca some por causa de uma tag longa
   align-items: center;
   gap: 8px;
 }
 .item-quem { gap: 4px; min-width: 0; }
 .item-quem strong { font-size: 0.8125rem; }
 .item-quem span { font-size: var(--texto-min); }
-.item-tags { justify-content: flex-end; }
+.item-tags { justify-content: flex-end; min-width: 0; max-width: 320px; }
 .cortar { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 // pé: as pílulas da voz (e o que já está cadastrado, à direita)
@@ -121,12 +124,13 @@ const detalhe = (d) => [props.ehSerie ? rotuloTemporadas(d.temporadas) : '', d.e
 .novo .selo { border-color: rgba(var(--teal-rgb), 0.5); color: var(--teal); }
 .soma .selo { border-color: rgba(var(--gold-rgb), 0.5); color: var(--gold); }
 // a tag de como achou o ator: neutra, cheia (a situação é só contorno)
-.selo.casamento { border-color: transparent; background: rgba(var(--cream-rgb), 0.06); color: var(--muted); }
+.selo.casamento { min-width: 0; max-width: 100%; border-color: transparent; background: rgba(var(--cream-rgb), 0.06); color: var(--muted); }
+.selo.casamento svg { flex: 0 0 auto; }
 .selo.casamento.conferir { background: rgba(var(--gold-rgb), 0.14); color: var(--gold); }
 
 // celular: as tags uma embaixo da outra, à direita
 @media (max-width: 520px) {
-  .item-topo { grid-template-columns: auto 36px minmax(0, 1fr) auto; }
+  .item-topo { grid-template-columns: auto 36px minmax(96px, 1fr) minmax(0, auto); }
   .item-tags { flex-direction: column; align-items: flex-end; }
 }
 </style>
