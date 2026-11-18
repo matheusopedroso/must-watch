@@ -91,7 +91,7 @@ function salvar() {
 </script>
 
 <template>
-  <ModalBase :aberto="aberto" rotulo="Editar perfil" largura="560px" @fechar="emit('fechar')">
+  <ModalBase :aberto="aberto" rotulo="Editar perfil" tamanho="m" @fechar="emit('fechar')">
     <h2 class="titulo">Editar perfil</h2>
     <p class="desc">Só você vê isto — menos o nome e a foto, que aparecem nas listas que você publicar.</p>
 

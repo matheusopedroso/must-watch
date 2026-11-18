@@ -39,7 +39,7 @@ const linkImdb = () => (props.midia?.imdb ? `https://www.imdb.com/title/${props.
 </script>
 
 <template>
-  <ModalBase :aberto="aberto" :camada="280" largura="560px" rotulo="Prêmios" @fechar="emit('fechar')">
+  <ModalBase :aberto="aberto" :camada="280" tamanho="m" rotulo="Prêmios" @fechar="emit('fechar')">
     <h2 class="modal-titulo">Prêmios</h2>
     <p class="modal-desc">{{ midia.titulo }}<template v-if="midia.premios"> · {{ midia.premios }}</template></p>
 

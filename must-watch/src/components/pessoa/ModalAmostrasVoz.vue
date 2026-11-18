@@ -226,7 +226,7 @@ const ROTULO_BOTAO = { preparando: 'Preparando o áudio…', enviando: 'Enviando
 </script>
 
 <template>
-  <ModalBase :aberto="aberto" :camada="260" rotulo="Amostras de voz" largura="560px" @fechar="emit('fechar')">
+  <ModalBase :aberto="aberto" :camada="260" rotulo="Amostras de voz" tamanho="m" @fechar="emit('fechar')">
     <h2 class="titulo-modal">Amostras de voz</h2>
     <p class="descricao-modal">Trechos com a voz de <b>{{ nome }}</b>.</p>
 

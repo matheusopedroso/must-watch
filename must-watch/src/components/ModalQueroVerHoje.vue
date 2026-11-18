@@ -58,7 +58,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 </script>
 
 <template>
-  <ModalBase :aberto="aberto" rotulo="O que eu quero ver hoje?" largura="560px" @fechar="emit('fechar')">
+  <ModalBase :aberto="aberto" rotulo="O que eu quero ver hoje?" tamanho="m" @fechar="emit('fechar')">
     <h2 class="titulo titulo-modal">O que eu quero ver hoje?</h2>
     <!-- com a resposta na tela a explicação vira ruído: o espaço é das escolhas -->
     <p v-if="!mostrandoResultado" class="desc">

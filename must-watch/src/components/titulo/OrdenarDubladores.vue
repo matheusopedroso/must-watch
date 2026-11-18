@@ -38,7 +38,7 @@ const arrasto = useArrastoEntreListas({ aoSoltar: (id, _lista, indice) => mover(
 </script>
 
 <template>
-  <ModalBase :aberto="aberto" :camada="300" largura="560px" rotulo="Ordenar os dubladores" @fechar="emit('fechar')">
+  <ModalBase :aberto="aberto" :camada="300" tamanho="m" rotulo="Ordenar os dubladores" @fechar="emit('fechar')">
     <h2 class="modal-titulo">Ordenar os dubladores</h2>
     <p class="modal-desc">Arraste (ou use as setas). Os {{ visiveis }} primeiros aparecem na página; o resto, em “Ver todos”.</p>
 

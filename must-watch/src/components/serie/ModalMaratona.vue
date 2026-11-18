@@ -89,7 +89,7 @@ async function apagar() {
 </script>
 
 <template>
-  <ModalBase :aberto="aberto" rotulo="Plano de maratona" largura="560px" @fechar="emit('fechar')">
+  <ModalBase :aberto="aberto" rotulo="Plano de maratona" tamanho="m" @fechar="emit('fechar')">
     <div class="d-grid gap-default">
       <header class="d-grid gap-sx">
         <h2 class="titulo m-0">Plano de maratona</h2>

@@ -313,7 +313,7 @@ function abrir(d) {
     @fechar="comparando = false"
   />
 
-  <ModalBase :aberto="vendoFicha" :camada="280" largura="680px" rotulo="Ficha da dublagem" @fechar="vendoFicha = false">
+  <ModalBase :aberto="vendoFicha" :camada="280" tamanho="g" rotulo="Ficha da dublagem" @fechar="vendoFicha = false">
     <h2 class="modal-titulo">Ficha da dublagem</h2>
     <p class="modal-desc">{{ versoes.length > 1 ? `${versoes.length} dublagens` : resumo }}</p>
     <div v-if="versoes.length > 1" class="abas-ficha" role="tablist">
@@ -370,7 +370,7 @@ function abrir(d) {
   />
 
   <!-- edição (admin): uma aba por dublagem, com adicionar e remover -->
-  <ModalBase :aberto="editandoFicha" :camada="300" largura="680px" rotulo="Editar ficha da dublagem" @fechar="editandoFicha = false">
+  <ModalBase :aberto="editandoFicha" :camada="300" tamanho="g" rotulo="Editar ficha da dublagem" @fechar="editandoFicha = false">
     <h2 class="modal-titulo">Ficha da dublagem</h2>
     <p class="modal-desc">Uma aba para cada dublagem (estúdio). Deixe em branco o que não souber.</p>
     <div class="puxar-wiki">

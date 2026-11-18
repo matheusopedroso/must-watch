@@ -39,7 +39,10 @@ const props = defineProps({
   aberto: { type: Boolean, default: false },
   camada: { type: Number, default: 200 }, // z-index: modais abertos por cima usam um número maior
   rotulo: { type: String, default: '' },
-  largura: { type: String, default: '' }, // largura máxima (ex.: '680px'); padrão 480px
+  // a largura: um dos tamanhos do app (p 400 · padrão 480 · m 560 · g 720 · gg 880) ou, para um caso
+  // fora deles, `largura` com a medida (ex.: '960px'), que ganha do tamanho
+  tamanho: { type: String, default: '', validator: (t) => ['', 'p', 'm', 'g', 'gg'].includes(t) },
+  largura: { type: String, default: '' },
 })
 const emit = defineEmits(['fechar'])
 const id = `modal-${++sequencia}`
@@ -129,7 +132,7 @@ useEventListener(document, 'keydown', (e) => {
         <div
           ref="folha"
           class="folha"
-          :class="{ arrastando: arraste > 0 }"
+          :class="[tamanho && `folha-${tamanho}`, { arrastando: arraste > 0 }]"
           role="dialog"
           tabindex="-1"
           aria-modal="true"
@@ -161,6 +164,11 @@ useEventListener(document, 'keydown', (e) => {
   -webkit-backdrop-filter: blur(6px);
 }
 .folha:focus { outline: none; } /* foco programático no diálogo (não é um alvo do Tab) */
+/* os tamanhos (prop `tamanho`); o padrão, 480px, fica na .folha */
+.folha.folha-p { max-width: 400px; }
+.folha.folha-m { max-width: 560px; }
+.folha.folha-g { max-width: 720px; }
+.folha.folha-gg { max-width: 880px; }
 .folha {
   position: relative;
   width: 100%;

@@ -29,7 +29,7 @@ const plano = computed(() => nomeDoPlano(exige(ui.planoPedido) || 'pro'))
 </script>
 
 <template>
-  <ModalBase :aberto="Boolean(ui.planoPedido)" :camada="320" :rotulo="`Must Watch ${plano}`" largura="400px" @fechar="ui.fecharPlano()">
+  <ModalBase :aberto="Boolean(ui.planoPedido)" :camada="320" :rotulo="`Must Watch ${plano}`" tamanho="p" @fechar="ui.fecharPlano()">
     <div class="d-flex d-flex-col align-center gap-default txt-align-center p-t-default">
       <span class="cadeado flex-center radius-full" aria-hidden="true">
         <IconeApp nome="cadeado" />

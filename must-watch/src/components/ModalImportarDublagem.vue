@@ -1,7 +1,6 @@
 <script setup>
 import IconeApp from '@/components/IconeApp.vue'
 import { computed, ref, watch } from 'vue'
-import FotoPessoa from '@/components/FotoPessoa.vue'
 import ModalBase from '@/components/ModalBase.vue'
 import SeletorEstudio from '@/components/SeletorEstudio.vue'
 import { WIKI_NOME } from '@/utils/fontes'
@@ -15,12 +14,11 @@ import { useContaStore } from '@/stores/conta'
 import { registrarEdicaoVista } from '@/utils/paginasAlteradas'
 import { useDublagensStore } from '@/stores/dublagens'
 import { useEstudiosStore } from '@/stores/estudios'
-import { rotuloTemporadas } from '@/utils/temporadas'
 import { montarCasoImportacao } from '@/utils/casoImportacao'
-import { rotuloDoCasamento } from '@/utils/correspondenciaWiki'
 import { useUiStore } from '@/stores/ui'
-import { buscarNomesLatinos, nomeLatinoDe, nomeParaExibir } from '@/services/nomesLatinos'
+import { buscarNomesLatinos, nomeLatinoDe } from '@/services/nomesLatinos'
 import CampoSelect from '@/components/campos/CampoSelect.vue'
+import LinhaImportacao from '@/components/importar/LinhaImportacao.vue'
 import { mesmoDublador } from '@/utils/listaImportacao'
 
 const props = defineProps({
@@ -400,7 +398,7 @@ watch(() => props.aberto, (v) => {
 </script>
 
 <template>
-  <ModalBase :aberto="aberto" :camada="260" rotulo="Importar dublagem" @fechar="emit('fechar')">
+  <ModalBase :aberto="aberto" :camada="260" tamanho="g" rotulo="Importar dublagem" @fechar="emit('fechar')">
     <h2 class="titulo-modal">Importar dublagem</h2>
     <p class="descricao-modal">
       Dados de <b>{{ WIKI_NOME }}</b> para <i>{{ midia?.titulo }}</i>. Nada é salvo antes da sua confirmação.
@@ -496,50 +494,20 @@ watch(() => props.aberto, (v) => {
       </div>
 
       <div class="previa">
-        <label
+        <LinhaImportacao
           v-for="l in linhas"
           :key="l.id"
-          class="previa-item"
-          :class="[l.situacao, { marcada: l.marcada, conferir: rotuloDoCasamento(l)?.conferir }]"
+          :linha="l"
+          :situacao="ROTULO_SITUACAO[l.situacao]"
+          :estudio="estudio"
+          :eh-serie="ehSerie"
+          @update:marcada="l.marcada = $event"
+          @usar-sugestao="usarSugestao(l, $event)"
         >
-          <input
-            v-model="l.marcada"
-            type="checkbox"
-            :disabled="l.situacao === 'sem-ator' || l.situacao === 'igual'"
-          />
-          <FotoPessoa :foto="l.ator?.foto" :pessoa-id="l.ator?.soNoApp ? null : l.ator?.id" :alt="l.ator?.nome" :tamanho="40" />
-          <div class="previa-info">
-            <strong>{{ l.ator ? nomeParaExibir(l.ator) : l.linha.original }}</strong>
-            <span>{{ l.linha.personagem }}</span>
-            <!-- como achou o ator: o "parecido" (uma letra de diferença) pede uma olhada antes de gravar -->
-            <span
-              v-if="l.ator && rotuloDoCasamento(l)"
-              :class="rotuloDoCasamento(l).conferir ? 'txt-color-primary txt-weight-bold' : 'txt-color-muted'"
-            >{{ rotuloDoCasamento(l).texto }}</span>
-            <span class="previa-voz">
-              Voz:
-              <template v-for="(d, i) in l.dubladores" :key="d.nome">
-                <b>{{ d.nome }}</b><small v-if="!d.id && l.ator"> (sem TMDB)</small><small v-if="d.corrigidoDe" class="corrigido"> · na wiki: “{{ d.corrigidoDe }}”</small>
-                <button
-                  v-if="d.sugestao"
-                  class="sugestao"
-                  type="button"
-                  :title="`Ia entrar como pessoa nova. Se for ${d.sugestao.nome}, a voz vai para ela e o nome fica aprendido`"
-                  @click.prevent.stop="usarSugestao(l, d)"
-                >É {{ d.sugestao.nome }}? ({{ d.sugestao.obras }} {{ d.sugestao.obras === 1 ? 'dublagem' : 'dublagens' }})</button>
-                <small v-if="d.estudio || estudio || d.temporadas?.length || d.observacao">
-                  · {{ [ehSerie ? rotuloTemporadas(d.temporadas) : '', d.estudio || estudio, d.observacao].filter(Boolean).join(' · ') }}
-                </small><template v-if="i < l.dubladores.length - 1">; </template>
-              </template>
-            </span>
-            <span v-if="l.situacao === 'soma'" class="previa-atual">
-              Já cadastrado: {{ l.existentes.map((d) => d.nome).join(', ') }}
-            </span>
-          </div>
-          <span class="selo">{{ ROTULO_SITUACAO[l.situacao] }}</span>
           <!-- sem ator no elenco do TMDB: escolher à mão, ou deixar pendente (a rotina grava quando aparecer) -->
           <!-- "Só LOCAL" (admin): o TMDB não tem esse ator; entra só no Must Watch, com o nome e o personagem da wiki -->
-          <div v-if="podeEscolher(l) && (guardaPendencias || elencoEscolhivel.length)" class="previa-escolha d-grid gap-sx" @click="naoMarcar">
+          <template v-if="podeEscolher(l) && (guardaPendencias || elencoEscolhivel.length)" #default>
+            <div class="previa-escolha d-grid gap-sx" @click="naoMarcar">
             <CampoSelect
               compacto
               :rotulo="`Quem é ${l.linha.original} no elenco?`"
@@ -557,8 +525,9 @@ watch(() => props.aberto, (v) => {
               {{ guardaPendencias ? 'Não está no elenco do TMDB: escolha "Só LOCAL" ou deixe pendente (entra sozinho quando aparecer).' : 'Não está no elenco do TMDB: escolha o ator para importar.' }}
               <a v-if="elencoNoTmdb" :href="elencoNoTmdb" target="_blank" rel="noopener">Completar no TMDB ↗</a>
             </small>
-          </div>
-        </label>
+            </div>
+          </template>
+        </LinhaImportacao>
       </div>
 
       <!-- vozes adicionais ("Outras vozes"): o admin escolhe quais entram (aba "Vozes adicionais" do Elenco) -->
@@ -605,9 +574,6 @@ watch(() => props.aberto, (v) => {
 </template>
 
 <style scoped>
-.previa-voz .sugestao { display: block; padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 0.75rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; } /* "É Gaby Milani?" */
-.previa-voz .sugestao:hover, .previa-voz .sugestao:focus-visible { color: var(--cream); outline: none; }
-.previa-voz .corrigido { color: var(--gold); } /* o nome da wiki era outro (dublador parecido do app) */
 .linha-busca { display: flex; gap: 8px; }
 .area { border-radius: 14px; resize: vertical; font-family: ui-monospace, monospace; font-size: 0.7188rem; }
 .linha-busca .btn-principal { flex: 0 0 auto; }
@@ -632,11 +598,6 @@ svg { width: 16px; height: 16px; flex: 0 0 auto; stroke: var(--muted); stroke-wi
 .fonte svg { stroke: var(--gold); width: 14px; height: 14px; }
 .aviso-estudio { margin: 8px 4px 0; line-height: 1.5; }
 .rotulo { display: block; color: var(--muted); font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; }
-.previa-item.sem-ator, .previa-item.igual { opacity: 0.55; cursor: default; }
-/* com o bloco de escolha: legível (não apagada) e tracejada, porque ainda falta decidir */
-.previa-item.sem-ator:has(.previa-escolha) { opacity: 1; border-style: dashed; cursor: default; }
-/* embaixo da linha, da foto até o fim (no celular, a linha toda) */
-.previa-escolha { grid-column: 2 / -1; min-width: 0; }
 .previa-pendente { font-size: 0.7188rem; line-height: 1.5; }
 .previa-pendente a { color: var(--gold); white-space: nowrap; text-underline-offset: 3px; }
 .escolher-ator {
@@ -644,27 +605,7 @@ svg { width: 16px; height: 16px; flex: 0 0 auto; stroke: var(--muted); stroke-wi
   background: rgba(var(--ink-rgb), 0.9); color: var(--cream); font: inherit; font-size: 0.8125rem; text-overflow: ellipsis; cursor: pointer;
 }
 .escolher-ator:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-/* casou por um personagem parecido: a borda chama a atenção mesmo desmarcada */
-.previa-item.conferir { border-style: dashed; border-color: rgba(var(--gold-rgb), 0.7); }
-.previa-info .previa-voz { white-space: normal; line-height: 1.45; }
-.previa-voz b { color: var(--cream); }
-.previa-voz small { color: var(--muted); }
-.previa-atual { color: var(--gold-escuro) !important; }
-.selo {
-  padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(var(--cream-rgb), 0.14);
-  color: var(--muted); font-size: 0.6875rem; font-weight: 700; white-space: nowrap;
-}
-.novo .selo { border-color: rgba(var(--teal-rgb), 0.5); color: var(--teal); }
-.soma .selo { border-color: rgba(var(--gold-rgb), 0.5); color: var(--gold); }
 .acoes { display: grid; grid-template-columns: auto 1fr; gap: 8px; margin-top: 16px; }
-/* última coluna: selo de situação */
-.previa-item { grid-template-columns: auto 40px minmax(0, 1fr) auto; }
-
-@media (max-width: 520px) {
-  .previa-item { grid-template-columns: auto 36px minmax(0, 1fr); }
-  .selo { grid-column: 3; justify-self: start; }
-  .previa-escolha { grid-column: 1 / -1; }
-}
 
 /* o campo divide a linha com o botão */
 .campo:not(.area) { flex: 1; min-width: 0; }

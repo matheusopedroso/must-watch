@@ -30,7 +30,7 @@ const limpar = () => { rascunho.value = { ...RESPOSTAS_PADRAO, generos: [] } }
 </script>
 
 <template>
-  <ModalBase :aberto="aberto" rotulo="O que você quer ver?" largura="560px" @fechar="emit('fechar')">
+  <ModalBase :aberto="aberto" rotulo="O que você quer ver?" tamanho="m" @fechar="emit('fechar')">
     <h2 class="titulo m-0">O que você quer ver?</h2>
     <p class="desc">Escolha o que quiser — o que ficar em branco vale qualquer um.</p>
 

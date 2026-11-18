@@ -36,7 +36,7 @@ function abrir(d) {
 </script>
 
 <template>
-  <ModalBase :aberto="aberto" :camada="280" largura="880px" rotulo="Comparar dublagens" @fechar="emit('fechar')">
+  <ModalBase :aberto="aberto" :camada="280" tamanho="gg" rotulo="Comparar dublagens" @fechar="emit('fechar')">
     <h2 class="modal-titulo">Comparar dublagens</h2>
     <p class="modal-desc">{{ titulo }} · {{ tabela.colunas.length }} dublagens<template v-if="resumo"> · {{ resumo }}</template></p>
 

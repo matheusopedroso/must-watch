@@ -102,7 +102,7 @@ async function atualizar(pagina = '') {
 </script>
 
 <template>
-  <ModalBase :aberto="aberto" :camada="260" rotulo="Perfil profissional" largura="560px" @fechar="emit('fechar')">
+  <ModalBase :aberto="aberto" :camada="260" rotulo="Perfil profissional" tamanho="m" @fechar="emit('fechar')">
     <h2 class="titulo-modal">Perfil profissional</h2>
     <p class="descricao-modal"><b>{{ nome }}</b> na dublagem.</p>
 

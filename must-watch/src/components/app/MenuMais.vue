@@ -39,7 +39,7 @@ function sortear() {
 </script>
 
 <template>
-  <ModalBase :aberto="aberto" rotulo="Mais" largura="560px" @fechar="emit('fechar')">
+  <ModalBase :aberto="aberto" rotulo="Mais" tamanho="m" @fechar="emit('fechar')">
     <h2 class="titulo m-0">Mais</h2>
 
     <div class="d-grid gap-sx m-t-default">

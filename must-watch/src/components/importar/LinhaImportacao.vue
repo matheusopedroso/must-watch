@@ -1,0 +1,133 @@
+<script setup>
+/*
+ * Uma linha da prévia do "Importar dublagem", em dois níveis:
+ *   topo: [✓] [foto] ator + personagem · como achou o ator ............ [situação]
+ *   pé:   Voz: dublador (estúdio) ................................ Já cadastrado: …
+ * O bloco de escolher o ator (quando o TMDB não tem) entra no slot, embaixo do pé.
+ */
+import FotoPessoa from '@/components/FotoPessoa.vue'
+import { rotuloDoCasamento } from '@/utils/correspondenciaWiki'
+import { nomeParaExibir } from '@/services/nomesLatinos'
+import { rotuloTemporadas } from '@/utils/temporadas'
+import { computed } from 'vue'
+
+const props = defineProps({
+  linha: { type: Object, required: true },
+  situacao: { type: String, default: '' }, // o rótulo do selo ("Novo", "Já cadastrado"…)
+  estudio: { type: String, default: '' }, // o estúdio padrão da importação
+  ehSerie: { type: Boolean, default: false },
+})
+const emit = defineEmits(['update:marcada', 'usar-sugestao'])
+
+const l = computed(() => props.linha)
+const casamento = computed(() => (l.value.ator ? rotuloDoCasamento(l.value) : null))
+const bloqueada = computed(() => l.value.situacao === 'sem-ator' || l.value.situacao === 'igual')
+const detalhe = (d) => [props.ehSerie ? rotuloTemporadas(d.temporadas) : '', d.estudio || props.estudio, d.observacao].filter(Boolean).join(' · ')
+</script>
+
+<template>
+  <label class="item-importacao" :class="[l.situacao, { marcada: l.marcada, conferir: casamento?.conferir }]">
+    <div class="item-topo p-sx">
+      <input :checked="l.marcada" type="checkbox" :disabled="bloqueada" @change="emit('update:marcada', $event.target.checked)" />
+      <FotoPessoa :foto="l.ator?.foto" :pessoa-id="l.ator?.soNoApp ? null : l.ator?.id" :alt="l.ator?.nome" :tamanho="40" />
+      <div class="item-quem d-grid">
+        <strong class="cortar">{{ l.ator ? nomeParaExibir(l.ator) : l.linha.original }}</strong>
+        <span class="cortar txt-color-muted">{{ l.linha.personagem }}</span>
+      </div>
+      <!-- como achou o ator: o "parecido" (uma letra de diferença) pede uma olhada antes de gravar -->
+      <span v-if="casamento" class="item-casamento cortar" :class="casamento.conferir ? 'txt-color-primary txt-weight-bold' : 'txt-color-muted'">
+        {{ casamento.texto }}
+      </span>
+      <span class="selo">{{ situacao }}</span>
+    </div>
+
+    <div class="item-pe d-flex flex-wrap align-center gap-sx p-sx">
+      <span v-for="d in l.dubladores" :key="d.nome" class="pilula">
+        Voz: <b>{{ d.nome }}</b><small v-if="!d.id && l.ator"> (sem TMDB)</small><small v-if="d.corrigidoDe" class="corrigido"> · na wiki: “{{ d.corrigidoDe }}”</small><small v-if="detalhe(d)"> · {{ detalhe(d) }}</small>
+      </span>
+      <template v-for="d in l.dubladores" :key="`s-${d.nome}`">
+        <button
+          v-if="d.sugestao"
+          class="sugestao"
+          type="button"
+          :title="`Ia entrar como pessoa nova. Se for ${d.sugestao.nome}, a voz vai para ela e o nome fica aprendido`"
+          @click.prevent.stop="emit('usar-sugestao', d)"
+        >É {{ d.sugestao.nome }}? ({{ d.sugestao.obras }} {{ d.sugestao.obras === 1 ? 'dublagem' : 'dublagens' }})</button>
+      </template>
+      <span v-if="l.situacao === 'soma'" class="pilula atual m-l-auto">
+        Já cadastrado: <b>{{ l.existentes.map((d) => d.nome).join(', ') }}</b>
+      </span>
+    </div>
+
+    <div v-if="$slots.default" class="item-escolha p-sx">
+      <slot />
+    </div>
+  </label>
+</template>
+
+<style scoped lang="scss">
+.item-importacao {
+  display: block;
+  border: 1px solid rgba(var(--cream-rgb), 0.08);
+  border-radius: 12px;
+  background: rgba(var(--cream-rgb), 0.03);
+  cursor: pointer;
+
+  &.marcada { border-color: rgba(var(--selecao-rgb), 0.46); background: rgba(var(--selecao-rgb), 0.06); }
+  &.sem-ator, &.igual { opacity: 0.55; cursor: default; }
+  // com o bloco de escolha: legível e tracejada, porque ainda falta decidir
+  &.sem-ator:has(.item-escolha) { opacity: 1; border-style: dashed; }
+  // casou por um nome parecido: a borda chama a atenção mesmo desmarcada
+  &.conferir { border-style: dashed; border-color: rgba(var(--gold-rgb), 0.7); }
+}
+
+// topo: check, foto, quem (2 linhas), como achou, selo
+.item-topo {
+  display: grid;
+  grid-template-columns: auto 40px minmax(0, max-content) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.item-quem { gap: 4px; min-width: 0; }
+.item-quem strong { font-size: 0.8125rem; }
+.item-quem span, .item-casamento { font-size: var(--texto-min); }
+.item-casamento { grid-column: 4; }
+.item-casamento::before { content: '· '; }
+.selo { grid-column: 5; }
+.cortar { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+// pé: as pílulas da voz (e o que já está cadastrado, à direita)
+.item-pe, .item-escolha { border-top: 1px solid rgba(var(--cream-rgb), 0.08); }
+.pilula {
+  max-width: 100%;
+  padding: 4px 8px;
+  border-radius: var(--raio-pilula);
+  background: rgba(var(--cream-rgb), 0.06);
+  color: var(--muted);
+  font-size: var(--texto-min);
+  line-height: 1.45;
+  b { color: var(--cream); }
+  .corrigido { color: var(--gold); } // o nome da wiki era outro (dublador parecido do app)
+  &.atual { background: rgba(var(--gold-rgb), 0.1); color: var(--gold-escuro); b { color: var(--gold); } }
+}
+.sugestao { // "É Gaby Milani?"
+  padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 0.75rem; font-weight: 700;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+  &:hover, &:focus-visible { color: var(--cream); outline: none; }
+}
+
+.selo {
+  padding: 4px 8px; border-radius: var(--raio-pilula); border: 1px solid rgba(var(--cream-rgb), 0.14);
+  color: var(--muted); font-size: 0.6875rem; font-weight: 700; white-space: nowrap;
+}
+.novo .selo { border-color: rgba(var(--teal-rgb), 0.5); color: var(--teal); }
+.soma .selo { border-color: rgba(var(--gold-rgb), 0.5); color: var(--gold); }
+
+// celular: o "como achou" desce para baixo do personagem
+@media (max-width: 520px) {
+  .item-topo { grid-template-columns: auto 36px minmax(0, 1fr) auto; }
+  .selo { grid-column: 4; grid-row: 1; }
+  .item-casamento { grid-column: 3 / -1; grid-row: 2; margin-top: -4px; }
+  .item-casamento::before { content: none; }
+}
+</style>

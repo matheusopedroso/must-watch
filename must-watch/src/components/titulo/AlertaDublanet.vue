@@ -181,7 +181,7 @@ async function conferido() {
       <button v-if="tid" class="btn-principal pequeno" type="button" @click="importar">Importar</button>
     </div>
 
-    <ModalBase :aberto="aberto" rotulo="Diferenças no DubLanet" largura="560px" @fechar="aberto = false">
+    <ModalBase :aberto="aberto" rotulo="Diferenças no DubLanet" tamanho="m" @fechar="aberto = false">
       <h2 class="titulo-modal">Diferenças no DubLanet</h2>
       <p class="descricao-modal">O tópico traz outro nome para quem já tem voz aqui. Nada foi trocado.</p>
       <p v-if="deOnde" class="de-onde d-flex align-center justify-center gap-sx m-0 m-t-sx">

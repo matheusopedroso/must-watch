@@ -18,7 +18,7 @@ const emit = defineEmits(['fechar'])
 </script>
 
 <template>
-  <ModalBase :aberto="aberto" :rotulo="rotulo" largura="560px" @fechar="emit('fechar')">
+  <ModalBase :aberto="aberto" :rotulo="rotulo" tamanho="m" @fechar="emit('fechar')">
     <h2 class="titulo-modal">{{ rotulo }}</h2>
     <p class="descricao-modal"><b>{{ titulo }}</b></p>
     <slot />
