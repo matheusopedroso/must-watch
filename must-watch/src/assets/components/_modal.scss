@@ -93,3 +93,27 @@
   background: var(--ink);
   border-top: 1px solid rgba(var(--cream-rgb), 0.08);
 }
+
+/*
+ * Rodapé do modal: uma ação extra à esquerda (link, aviso) e os botões à direita, do tamanho do texto.
+ *   <div class="rodape-modal">
+ *     <div class="rodape-modal-extra">…</div>            (opcional)
+ *     <div class="rodape-modal-botoes"><button class="btn-secundario">Voltar</button><button class="btn-principal">Salvar</button></div>
+ *   </div>
+ * No celular (folha que sobe de baixo), os botões ocupam a linha: o principal fica com o resto.
+ */
+.rodape-modal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(var(--cream-rgb), 0.08);
+}
+.rodape-modal-extra { flex: 1 1 240px; min-width: 0; }
+.rodape-modal-botoes { display: flex; gap: 8px; margin-left: auto; }
+@media (max-width: 719px) {
+  .rodape-modal-botoes { display: grid; grid-template-columns: auto 1fr; width: 100%; margin-left: 0; }
+}

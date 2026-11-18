@@ -551,23 +551,24 @@ watch(() => props.aberto, (v) => {
         {{ adicionais.length }} {{ adicionais.length === 1 ? 'voz adicional' : 'vozes adicionais' }} na página: só o admin importa.
       </p>
 
-      <!-- o que não veio certo: o caso vai para o admin, com o texto da página -->
-      <div class="caso m-t-default">
-        <button v-if="!casoAberto" class="link-caso" type="button" @click="casoAberto = true">Algo errado nesta página? Mandar o caso</button>
-        <div v-else class="d-grid gap-sx">
-          <textarea v-model="notaCaso" class="campo nota-caso" rows="2" maxlength="500" placeholder="O que está errado? (opcional)"></textarea>
-          <div class="d-flex gap-sx">
-            <button class="btn-secundario" type="button" :disabled="enviandoCaso" @click="casoAberto = false">Cancelar</button>
-            <button class="btn-secundario" type="button" :disabled="enviandoCaso" @click="mandarCaso">{{ enviandoCaso ? 'Enviando…' : 'Enviar caso' }}</button>
+      <div class="rodape-modal">
+        <!-- o que não veio certo: o caso vai para o admin, com o texto da página -->
+        <div class="caso rodape-modal-extra">
+          <button v-if="!casoAberto" class="link-caso" type="button" @click="casoAberto = true">Algo errado nesta página? Mandar o caso</button>
+          <div v-else class="d-grid gap-sx">
+            <textarea v-model="notaCaso" class="campo nota-caso" rows="2" maxlength="500" placeholder="O que está errado? (opcional)"></textarea>
+            <div class="d-flex gap-sx">
+              <button class="btn-secundario" type="button" :disabled="enviandoCaso" @click="casoAberto = false">Cancelar</button>
+              <button class="btn-secundario" type="button" :disabled="enviandoCaso" @click="mandarCaso">{{ enviandoCaso ? 'Enviando…' : 'Enviar caso' }}</button>
+            </div>
           </div>
         </div>
-      </div>
-
-      <div class="acoes">
-        <button class="btn-secundario" type="button" :disabled="salvando" @click="etapa = 'busca'">Voltar</button>
-        <button class="btn-principal" type="button" :aria-busy="salvando" :disabled="salvando || buscandoVozes || (!selecionadas.length && !pendentes.length && !vozesEscolhidas.length)" @click="importar">
-          {{ textoImportar }}
-        </button>
+        <div class="rodape-modal-botoes">
+          <button class="btn-secundario" type="button" :disabled="salvando" @click="etapa = 'busca'">Voltar</button>
+          <button class="btn-principal" type="button" :aria-busy="salvando" :disabled="salvando || buscandoVozes || (!selecionadas.length && !pendentes.length && !vozesEscolhidas.length)" @click="importar">
+            {{ textoImportar }}
+          </button>
+        </div>
       </div>
     </template>
   </ModalBase>
@@ -605,7 +606,6 @@ svg { width: 16px; height: 16px; flex: 0 0 auto; stroke: var(--muted); stroke-wi
   background: rgba(var(--ink-rgb), 0.9); color: var(--cream); font: inherit; font-size: 0.8125rem; text-overflow: ellipsis; cursor: pointer;
 }
 .escolher-ator:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.acoes { display: grid; grid-template-columns: auto 1fr; gap: 8px; margin-top: 16px; }
 
 /* o campo divide a linha com o botão */
 .campo:not(.area) { flex: 1; min-width: 0; }
