@@ -215,8 +215,11 @@ const linhaDublagem = computed(() => {
     vozes: vozes.size,
   })
 })
-const elencoCompleto = computed(() => [...(midia.value?.elenco || []), ...(midia.value?.elencoSecundario || []), ...dublagens.atoresLocais(midia.value?.chave)]
-  .map((p) => dublagens.comPersonagemDublado(midia.value?.chave, p)))
+const elencoCompleto = computed(() => {
+  const doTmdb = [...(midia.value?.elenco || []), ...(midia.value?.elencoSecundario || [])]
+  return [...doTmdb, ...dublagens.atoresLocais(midia.value?.chave, doTmdb.map((p) => p.id))]
+    .map((p) => dublagens.comPersonagemDublado(midia.value?.chave, p))
+})
 // episódios de um ator na série (o modal busca e organiza por temporada)
 function abrirEpisodiosPessoa(pessoa) {
   if (midia.value?.tipo !== 'serie' || !pessoa?.id || !pessoa?.episodios) return

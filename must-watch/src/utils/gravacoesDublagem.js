@@ -151,9 +151,12 @@ export function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras 
     const chaveIndice = chaveIndiceDublagem(chave, atorId)
 
     // o ator só do Must Watch leva o nome e o personagem na obra (não há elenco do TMDB para lembrar)
+    // e o do TMDB fora do elenco da obra (achado pelo nome): nome e foto, para o elenco da página
     const doAtorLocal = atorLocal
       ? { local: true, nome: textoDublagem(ator.nome, 120), ...(personagem ? { personagem } : {}) }
-      : {}
+      : ator.foraDoElenco
+        ? { foraDoElenco: true, nome: textoDublagem(ator.nome, 120), ...(ator.foto ? { foto: textoDublagem(ator.foto, 200) } : {}), ...(personagem ? { personagem } : {}) }
+        : {}
     atores[String(atorId)] = limpa.length ? { lista: limpa, ...(personagemBr ? { personagem: personagemBr } : {}), ...doAtorLocal, atualizadoEm: agora } : deleteField()
 
     // sai do índice de quem deixou a lista (TMDB ou id local)

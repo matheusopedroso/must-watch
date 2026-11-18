@@ -81,8 +81,10 @@ const qtdSecundario = ref(20)
 // o personagem com o nome da dublagem brasileira quando a ficha tem ("Ash Ketchum" no lugar do
 // "Satoshi" do TMDB; o original fica na dica e na busca): utils/personagemDublado.js
 const comNome = (p) => dublagens.comPersonagemDublado(props.midia.chave, p)
-// os atores só do Must Watch (a wiki lista, o TMDB não tem) entram no fim dos principais: têm voz
-const todoPrincipal = computed(() => [...(props.midia.elenco || []), ...dublagens.atoresLocais(props.midia.chave)].map(comNome))
+// os atores que o elenco do TMDB não tem (só do Must Watch, ou do TMDB fora do elenco da obra)
+// entram no fim dos principais: têm voz
+const idsDoElenco = computed(() => [...(props.midia.elenco || []), ...(props.midia.elencoSecundario || [])].map((p) => p.id))
+const todoPrincipal = computed(() => [...(props.midia.elenco || []), ...dublagens.atoresLocais(props.midia.chave, idsDoElenco.value)].map(comNome))
 const todoSecundario = computed(() => (props.midia.elencoSecundario || []).map(comNome))
 
 /*

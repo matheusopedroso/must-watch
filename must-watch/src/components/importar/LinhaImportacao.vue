@@ -41,6 +41,7 @@ const detalhe = (d) => [props.ehSerie ? rotuloTemporadas(d.temporadas) : '', d.e
         <span v-if="casamento" class="selo casamento d-flex align-center gap-sx" :class="{ conferir: casamento.conferir }" :title="casamento.texto">
           <IconeApp v-if="casamento.conferir" nome="atencao" class="icon-sx" /><span class="cortar">{{ casamento.texto }}</span>
         </span>
+        <span v-if="l.substitui?.length" class="selo casamento conferir" title="Estava gravado só no Must Watch; a voz passa para o ator do TMDB">Troca o Só LOCAL</span>
         <span class="selo">{{ situacao }}</span>
       </div>
     </div>

@@ -22,7 +22,7 @@ import { nomeLatino } from '@/utils/nomeLatino'
 import { dubladorDoApp, sugestaoDeMesmaPessoa } from '@/utils/dubladorParecido'
 import { pessoaDaBusca } from '@/utils/pessoasDaBusca'
 import { idDaPendencia } from '@/utils/pendenciasDublagem'
-import { atorLocalDaLinha, ehIdLocal } from '@/utils/pessoaLocal'
+import { atorLocalDaLinha, ehIdLocal, idLocalDe } from '@/utils/pessoaLocal'
 export { atorLocalDaLinha }
 import { avaliarPagina, casarLinha, comoCasou, linhasSeguras, completarNomesDoElenco as completarNomes, ordenarCandidatas, tituloDaPagina, titulosProvaveis } from '@/utils/correspondenciaWiki'
 
@@ -159,15 +159,35 @@ async function resolverImagensDosPersonagens(linhas = []) {
 }
 
 /*
+ * A linha que não casou com ninguém do elenco do título: o nome do ator procurado entre as pessoas
+ * do TMDB (1 consulta por linha, em cache). Só nome de pessoa (2 palavras ou mais: a ficha que
+ * traz só o personagem à esquerda, "Homer: Carlos", não procura) e só o nome igual.
+ * → { ator, como, jeito } ou {}
+ */
+async function atorForaDoElenco(linha) {
+  const nome = String(linha?.original || '').trim()
+  if (nome.split(/\s+/).length < 2) return {}
+  const alvo = normalizarNome(nome)
+  const iguais = (await buscarAtores(nome)).filter((p) => normalizarNome(p.nome) === alvo)
+  if (!iguais.length) return {}
+  const p = iguais[0] // a busca do TMDB vem por popularidade: o mais conhecido primeiro
+  const ator = { id: p.id, nome: p.nome, foto: p.foto, personagem: linha.personagem || '', foraDoElenco: true }
+  return { ator, como: 'nome', jeito: iguais.length > 1 ? 'homonimo' : 'fora-do-elenco', noTmdb: null }
+}
+
+/*
  * Lê o wikitexto (ou uma ficha em texto simples, "Ator: Dublador") e monta as linhas da prévia.
  * existentesDe(atorId) devolve os dubladores já cadastrados para o ator.
  * escolhas: { [idDaPendencia]: atorId } — o ator que o admin escolheu à mão numa importação
  * anterior para a linha que não casou (dublagens/{obra}.escolhas; escolherAtor, abaixo).
  * Cada linha: { id, linha, ator, dubladores, existentes, novos, situacao, marcada }
  * porIdentificar: [atorId] — os que a wiki diz "Por identificar" (sem dublador ainda)
+ * foraDoElenco: a linha sem ninguém do elenco procura o nome entre as pessoas do TMDB (só a prévia
+ *   do modal, que você confere; a escolha do tópico e o lote não: atores famosos de outra obra
+ *   fariam um tópico errado parecer certo)
  *   situacao: novo | soma (completa o atual) | igual | sem-ator
  */
-export async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = {}, origem: origemDaFicha = 'ficha', personagemDe = () => null } = {}) {
+export async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = {}, origem: origemDaFicha = 'ficha', personagemDe = () => null, foraDoElenco = false } = {}) {
   const validas = midia?.tipo === 'serie' ? numerosTemporadas(midia) : []
   const ehWiki = pareceWikitexto(wikitexto)
   const lido = ehWiki
@@ -191,6 +211,9 @@ export async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = 
       const escolhido = ehIdLocal(lembrada) ? atorLocalDaLinha(linha) : elenco.find((p) => String(p.id) === lembrada)
       if (escolhido) casou = { ator: escolhido, como: 'escolha', jeito: 'lembrada', noTmdb: null }
     }
+    // nem no elenco nem escolhido: o nome da ficha procurado entre as pessoas do TMDB (o ator que o
+    // TMDB não creditou nesta obra). Nome igual → liga a ele; mais de um com o nome → pede conferência
+    if (!casou.ator && foraDoElenco) casou = await atorForaDoElenco(linha)
     return linhaDaPrevia({ id: i, linha, origem, ...casou }, { validas, existentesDe, personagemDe })
   }))
 
@@ -221,7 +244,14 @@ async function linhaDaPrevia({ id, linha, origem, ator = null, como = null, jeit
   const dubladores = ator
     ? await dubladoresNoTmdb(linha, validas)
     : unicos(linha.dubladores.map((d) => ({ id: null, nome: corrigirNome(d.nome), foto: null, estudio: d.estudio || null, estudios: d.estudios || null, temporadas: [], observacao: d.observacao || null, papel: d.papel || null, imagem: d.imagem || null, versoes: d.versoes || [] })))
-  const existentes = ator ? existentesDe(ator.id) : []
+  // o ator agora está no elenco do TMDB, mas uma importação anterior o gravou "só no Must Watch"
+  // (mw-nome: o elenco da série vinha cortado): a voz passa para o ator do TMDB e o local sai
+  const substitui = ator && !ehIdLocal(ator.id)
+    ? [...new Set([linha.original, ator.nome].filter(Boolean).map(idLocalDe))].filter((id) => id && existentesDe(id).length)
+    : []
+  const doLocal = substitui.flatMap((id) => existentesDe(id))
+  const doAtor = ator ? existentesDe(ator.id) : []
+  const existentes = [...doAtor, ...doLocal.filter((d, i) => !doAtor.some((e) => mesmoDublador(e, d)) && doLocal.findIndex((x) => mesmoDublador(x, d)) === i)]
 
   const novos = dubladores.filter((d) => !existentes.some((e) => mesmoDublador(e, d)))
   // quem já está cadastrado mas ganharia estúdio ou temporadas vindos da wiki
@@ -239,8 +269,11 @@ async function linhaDaPrevia({ id, linha, origem, ator = null, como = null, jeit
   // gravado ("Ash Ketchum" para o "Satoshi" do TMDB): a linha completa a atual
   const nomeNovo = ator ? nomeDaFicha(linha, ator) : null
   if (situacao === 'igual' && nomeNovo && nomeNovo !== personagemDe(ator.id)) situacao = 'soma'
+  // trocar o local pelo do TMDB é sempre uma mudança
+  if (substitui.length && situacao === 'igual') situacao = 'soma'
 
-  return { id, linha, ator, como, jeito, noTmdb, dubladores, existentes, novos, situacao, origem, marcada: situacao === 'novo' || situacao === 'soma' }
+  // homônimo no TMDB (só fora do elenco): vem desmarcado, para você conferir antes
+  return { id, linha, ator, como, jeito, noTmdb, dubladores, existentes, novos, situacao, origem, substitui, marcada: (situacao === 'novo' || situacao === 'soma') && jeito !== 'homonimo' }
 }
 
 /*

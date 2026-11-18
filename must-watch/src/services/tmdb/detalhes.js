@@ -146,8 +146,11 @@ export async function detalhes(tipo, id, { comNotas = true } = {}) {
       : null,
   })
   m.elenco = castSerie.slice(0, 10).map(pessoaElenco)
-  // resto do elenco: já vem na mesma resposta; a tela só renderiza quando pedem
-  m.elencoSecundario = castSerie.slice(10, 200).map(pessoaElenco)
+  // resto do elenco: já vem na mesma resposta; a tela só renderiza quando pedem. Inteiro: série
+  // longa tem centenas de participações especiais (Um Maluco na TV: ~900) e o corte antigo, em
+  // 200, deixava de fora atores famosos de poucos episódios — a importação não os achava e eles
+  // viravam "Só LOCAL" (em minúsculas), e a aba Elenco não mostrava a dublagem deles
+  m.elencoSecundario = castSerie.slice(10, MAX_ELENCO).map(pessoaElenco)
   const crew = d.credits?.crew || []
   const crewSerie = ehSerie ? (d.aggregate_credits?.crew || crew) : crew
   const nomesUnicos = (lista) => [...new Map(
@@ -352,6 +355,9 @@ export { trailersDe } from '@/utils/trailers'
 import { paraComparar } from '@/utils/texto'
 import { dataDoDia, formatarData } from '@/utils/datas'
 import { milhoes, numero } from '@/utils/numeros'
+
+// teto do elenco guardado (só contra resposta absurda; uma série longa passa de 900 pessoas)
+const MAX_ELENCO = 3000
 
 /*
  * Notas externas pelo OMDb (IMDb, Rotten Tomatoes, Metacritic, prêmios), via a

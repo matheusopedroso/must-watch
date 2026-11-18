@@ -292,7 +292,7 @@ async function montarPrevia(wikitexto, fonteEscolhida, origem = 'ficha') {
   const escolhas = guardaPendencias.value
     ? await import('@/repositorios/dublagens/pendencias').then((m) => m.lerEscolhas(props.midia?.chave)).catch(() => ({}))
     : {}
-  const resultado = await montarLinhas(wikitexto, props.midia, existentesDe, { escolhas, origem, personagemDe })
+  const resultado = await montarLinhas(wikitexto, props.midia, existentesDe, { escolhas, origem, personagemDe, foraDoElenco: true })
   if (!resultado.linhas.length && !resultado.adicionais?.length) {
     erro.value = 'Não encontrei dubladores no texto. Na ficha, use uma linha por ator: "Ator: Dublador".'
     return
@@ -360,9 +360,11 @@ async function importar() {
 
   // tudo num lote só: cada documento é gravado uma única vez; a ficha soma à que a obra já tem
   const { entradas, ficha, vozesAdicionais } = entradasDaImportacao(selecionadas.value, padrao, fichaDublagem.value, dublagens.fichaDe(chave), opcoesVozes)
+  // o "Só LOCAL" antigo que virou o ator do TMDB: as vozes já foram para ele (existentes), o local sai
+  const locaisQueSaem = selecionadas.value.flatMap((l) => (l.substitui || []).map((id) => ({ ator: { id, nome: l.linha.original, personagem: l.linha.personagem || null }, lista: [] })))
   const r = await dublagens.definirLote(
     chave,
-    entradas,
+    [...entradas, ...locaisQueSaem],
     props.midia,
     // com a prévia na tela, quem importa confere: a dublagem já entra como conferida
     { ...(fonte.value ? { fonte: fonte.value } : {}), ...(ficha ? { ficha } : {}), ...(vozesAdicionais ? { vozesAdicionais } : {}), ...(porIdentificar.value.length ? { porIdentificar: porIdentificar.value } : {}), revisao: 'conferida' },

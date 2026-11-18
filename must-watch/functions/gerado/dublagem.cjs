@@ -506,6 +506,11 @@ function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras = {}, {
 			local: true,
 			nome: textoDublagem(ator.nome, 120),
 			...personagem ? { personagem } : {}
+		} : ator.foraDoElenco ? {
+			foraDoElenco: true,
+			nome: textoDublagem(ator.nome, 120),
+			...ator.foto ? { foto: textoDublagem(ator.foto, 200) } : {},
+			...personagem ? { personagem } : {}
 		} : {};
 		atores[String(atorId)] = limpa.length ? {
 			lista: limpa,

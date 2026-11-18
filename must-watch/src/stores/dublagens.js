@@ -600,13 +600,20 @@ export const useDublagensStore = defineStore('dublagens', () => {
   }
 
   /*
-   * Os atores só do Must Watch desta obra (a wiki lista, o TMDB não tem no elenco): entram no
-   * elenco da página depois dos do TMDB, sem foto e sem página própria.
+   * Os atores que a dublagem tem e o elenco do TMDB do título não: os só do Must Watch (mw-nome,
+   * sem foto e sem página) e os do TMDB fora do elenco da obra (a ficha cita, a busca de pessoas
+   * achou pelo nome: têm foto e página). Entram no elenco da página depois dos do TMDB.
+   * idsDoElenco: os ids já mostrados (não repete quem o TMDB passou a creditar).
    */
-  function atoresLocais(chave) {
+  const nomeDoIdLocal = (id) => id.replace(/^mw-/, '').replace(/-/g, ' ').replace(/(^|\s)\S/g, (c) => c.toUpperCase())
+  function atoresLocais(chave, idsDoElenco = null) {
+    const ja = idsDoElenco ? new Set([...idsDoElenco].map(String)) : null
     return Object.entries(dados.value?.[chave] || {})
-      .filter(([id, v]) => ehIdLocal(id) && listaDe(v).length)
-      .map(([id, v]) => ({ id, nome: v?.nome || id.replace(/^mw-/, '').replace(/-/g, ' '), personagem: v?.personagem || '', foto: null, soNoApp: true }))
+      .filter(([id, v]) => (ehIdLocal(id) || v?.foraDoElenco) && listaDe(v).length && !ja?.has(String(id)))
+      .map(([id, v]) => (ehIdLocal(id)
+        ? { id, nome: v?.nome || nomeDoIdLocal(id), personagem: v?.personagem || '', foto: null, soNoApp: true }
+        : { id: Number(id), nome: v?.nome || '', personagem: v?.personagem || '', foto: v?.foto || null, foraDoElenco: true }))
+      .filter((a) => a.nome)
   }
 
   // a wiki diz "Por identificar" e o ator ainda não tem dublador (a aba Elenco mostra)

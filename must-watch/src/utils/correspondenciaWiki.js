@@ -181,6 +181,8 @@ export function rotuloDoCasamento({ como, jeito, noTmdb } = {}) {
   if (como === 'nome') {
     if (jeito === 'outro-nome') return { texto: `Pelo outro nome:${tmdb}`, conferir: false }
     if (jeito === 'grafia') return { texto: `Nome escrito diferente:${tmdb}`, conferir: false }
+    if (jeito === 'fora-do-elenco') return { texto: 'No TMDB, fora do elenco do título', conferir: false }
+    if (jeito === 'homonimo') return { texto: 'Nome igual no TMDB (há homônimos), confira', conferir: true }
     return { texto: 'Pelo nome do ator', conferir: false }
   }
   if (como === 'escolha') {
