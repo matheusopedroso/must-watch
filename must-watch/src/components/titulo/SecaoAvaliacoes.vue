@@ -10,6 +10,7 @@
  * (página aberta) não vê a seção: as avaliações têm nome e foto de quem avaliou e ficam só para
  * quem está no beta. As regras da lista: utils/listaAvaliacoes.js; a da dublagem: utils/notaDublagem.js.
  */
+import Carregando from '@/components/Carregando.vue'
 import { computed, ref, watch } from 'vue'
 import { useIntersectionObserver } from '@vueuse/core'
 import { useAvaliacoesStore } from '@/stores/avaliacoes'
@@ -127,7 +128,7 @@ async function moderar(item) {
         Ver mais avaliações ({{ restantes }})
       </button>
     </template>
-    <p v-else-if="carregando" class="vazio m-t-default">Carregando avaliações…</p>
+    <Carregando v-else-if="carregando" texto="Carregando avaliações…" />
     <p v-else-if="carregada" class="vazio m-t-default">Ainda ninguém avaliou {{ rotulo === 'série' ? 'esta' : 'este' }} {{ rotulo }}. Seja o primeiro.</p>
   </section>
 </template>

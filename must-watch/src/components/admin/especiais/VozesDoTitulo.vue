@@ -6,6 +6,7 @@
  * uma dublagem na ficha, escolhe qual. Tocar numa voz a adiciona (com "Personagem em Título" na
  * linha de baixo do retrato); "Adicionar todas" põe as que faltam (emite a lista de uma vez).
  */
+import Carregando from '@/components/Carregando.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed, ref } from 'vue'
 import CampoBusca from './CampoBusca.vue'
@@ -85,7 +86,7 @@ async function buscarTitulos(texto) {
           Adicionar todas ({{ faltam.length }})
         </button>
       </div>
-      <p v-if="carregando" class="aviso m-0" aria-busy="true">Buscando as vozes…</p>
+      <Carregando v-if="carregando" texto="Buscando as vozes…" />
       <EstadoVazio v-else-if="!vozes.length" compacto texto="Sem dublagem cadastrada para este título." />
       <ul v-else class="grade-vozes lista-limpa d-grid gap-sx m-0">
         <li v-for="v in vozes" :key="v.id">
@@ -104,7 +105,6 @@ async function buscarTitulos(texto) {
 </template>
 
 <style scoped>
-.aviso { color: var(--muted); font-size: 0.75rem; }
 .poster { width: 32px; aspect-ratio: 2 / 3; object-fit: cover; }
 .grade-vozes { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 .voz { width: 100%; border: 1px solid rgba(var(--cream-rgb), 0.08); background: rgba(var(--cream-rgb), 0.03); color: var(--cream); font: inherit; font-size: 0.8125rem; text-align: left; cursor: pointer; }

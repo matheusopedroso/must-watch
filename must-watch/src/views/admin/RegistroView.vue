@@ -5,6 +5,7 @@
  * "Desfazer" devolve o item à fila, para corrigir um engano; aprovar e aceitar mudam a dublagem
  * e não voltam por aqui. Lê os 100 mais recentes ao abrir. Regras: utils/registroAdmin.js.
  */
+import Carregando from '@/components/Carregando.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed, onMounted, ref } from 'vue'
 import { desfazerAcaoAdmin, listarRegistroAdmin } from '@/repositorios/registroAdmin'
@@ -80,7 +81,7 @@ async function desfazer(r) {
       <button class="btn-secundario pequeno m-l-auto" type="button" :disabled="carregando" @click="carregar">{{ carregando ? 'Carregando…' : 'Atualizar' }}</button>
     </div>
 
-    <p v-if="carregando && !registros.length" class="vazio-lista">Carregando…</p>
+    <Carregando v-if="carregando && !registros.length" texto="Carregando…" />
     <EstadoVazio v-else-if="!visiveis.length" compacto><template #texto>Nenhuma ação registrada{{ filtro ? ' nesta fila' : '' }} ainda.</template></EstadoVazio>
     <ul v-else class="lista-densa">
       <li v-for="r in visiveis" :key="r.id" class="item d-flex align-center gap-default" :class="{ desfeito: r.desfeitoEm }">

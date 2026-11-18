@@ -6,6 +6,7 @@
  * de quadradinhos; o app anota 1 dia por pessoa: services/firebase/uso.js), vistos e listas.
  * Lido ao abrir e no "Atualizar" (não fica guardado: são dados de pessoas).
  */
+import Carregando from '@/components/Carregando.vue'
 import CampoSelect from '@/components/campos/CampoSelect.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
@@ -105,7 +106,7 @@ async function definirEditor(p, mudanca) {
       </div>
     </div>
 
-    <p v-if="carregando && !pessoas.length" class="vazio-lista">Carregando…</p>
+    <Carregando v-if="carregando && !pessoas.length" texto="Carregando…" />
     <p v-else-if="!lista.length" class="vazio-lista">
       {{ pessoas.length ? 'Ninguém nessa situação ou com essa busca.' : 'Ninguém entrou por convite ainda.' }}
     </p>

@@ -6,6 +6,7 @@
  * de atraso, e não gasta leitura do banco. Lê ao abrir a Visão geral e no "Atualizar".
  * Contas e preços: utils/consumoFirestore.js (estimativa; a fatura é que manda).
  */
+import Carregando from '@/components/Carregando.vue'
 import { computed, onMounted, ref } from 'vue'
 import { lerConsumoFirestore } from '@/repositorios/consumoFirestore'
 import { hora } from '@/utils/datas'
@@ -55,7 +56,7 @@ const diasPagos = computed(() => (resumo.value?.porDia || []).filter((d) => d.cu
     </div>
 
     <p v-if="erro" class="vazio-lista">{{ erro }}</p>
-    <p v-else-if="!resumo" class="vazio-lista">Carregando…</p>
+    <Carregando v-else-if="!resumo" texto="Carregando…" />
     <div v-else class="grade-consumo d-grid gap-sx">
       <div class="cartao d-grid gap-default">
         <span class="rotulo">Hoje, contra a cota grátis</span>

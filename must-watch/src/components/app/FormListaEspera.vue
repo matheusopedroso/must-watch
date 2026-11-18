@@ -9,6 +9,7 @@
  * pessoa aprovada entrar sozinha. Grava em pedidosConvite/{uid} com google: true. O canal já vem
  * marcado quando ela chegou por um link com ?ref= (utils/listaEspera.js).
  */
+import Carregando from '@/components/Carregando.vue'
 import CaixaAviso from '@/components/CaixaAviso.vue'
 import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -63,7 +64,7 @@ async function enviar() {
 
 <template>
   <div class="lista-espera">
-    <p v-if="conferindo" class="texto-menor">Conferindo seu pedido…</p>
+    <Carregando v-if="conferindo" texto="Conferindo seu pedido…" />
 
     <!-- aprovado: o acesso está chegando (a tela segue sozinha) -->
     <div v-else-if="props.pedido?.status === 'aprovado'" class="pronto radius-default p-default" role="status">

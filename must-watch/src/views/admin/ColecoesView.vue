@@ -7,6 +7,7 @@
  * A ordem muda arrastando pela alça (ou com as setas ↑ ↓ nela: composables/useReordenar.js).
  * 1 leitura ao abrir (o catálogo); cada mudança, 1 gravação.
  */
+import Carregando from '@/components/Carregando.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import { onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -53,7 +54,7 @@ const jaTem = (r) => Boolean(col.catalogo.value[`tmdb-${r.id}`])
         uma temática), organize uma lista sua e use ⋮ → "Coleção do Must Watch".
       </p>
 
-      <p v-if="col.carregando.value" class="texto" aria-busy="true">Carregando…</p>
+      <Carregando v-if="col.carregando.value" texto="Carregando…" />
       <EstadoVazio v-else-if="!col.emOrdem.value.length" compacto texto="Nenhuma coleção ainda." />
       <ul v-else ref="listaColecoes" class="lista-limpa d-grid m-0">
         <li v-for="(e, i) in col.emOrdem.value" :key="e.slug" class="item d-flex align-center gap-sx p-bl-sx">

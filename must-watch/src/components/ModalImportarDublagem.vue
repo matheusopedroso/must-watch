@@ -1,4 +1,5 @@
 <script setup>
+import Carregando from '@/components/Carregando.vue'
 import IconeApp from '@/components/IconeApp.vue'
 import CaixaAviso from '@/components/CaixaAviso.vue'
 import { computed, ref, watch } from 'vue'
@@ -474,7 +475,7 @@ watch(() => props.aberto, (v) => {
         </button>
       </div>
 
-      <p v-if="processando" class="aviso">Lendo a página e procurando os dubladores no TMDB…</p>
+      <Carregando v-if="processando" texto="Lendo a página e procurando os dubladores no TMDB…" />
       <CaixaAviso v-if="erro" class="m-t-default" tipo="erro">{{ erro }}</CaixaAviso>
 
       <button class="alternar" type="button" @click="modoColar = !modoColar; erro = ''">
@@ -549,7 +550,7 @@ watch(() => props.aberto, (v) => {
               :desativado="escolhendo === l.id"
               @update:model-value="escolher(l, $event)"
             />
-            <small v-if="escolhendo === l.id" class="txt-color-muted">Procurando as vozes no TMDB…</small>
+            <Carregando v-if="escolhendo === l.id" em-linha texto="Procurando as vozes no TMDB…" />
             <small v-else-if="l.situacao === 'sem-ator'" class="previa-pendente txt-color-muted">
               {{ guardaPendencias ? 'Não está no elenco do TMDB: escolha "Só LOCAL" ou deixe pendente (entra sozinho quando aparecer).' : 'Não está no elenco do TMDB: escolha o ator para importar.' }}
               <a v-if="elencoNoTmdb" :href="elencoNoTmdb" target="_blank" rel="noopener">Completar no TMDB ↗</a>
@@ -562,7 +563,7 @@ watch(() => props.aberto, (v) => {
       <!-- vozes adicionais ("Outras vozes"): o admin escolhe quais entram (aba "Vozes adicionais" do Elenco) -->
       <section v-if="guardaPendencias && (vozesVisiveis.length || buscandoVozes)" class="d-grid gap-sx m-t-default" aria-labelledby="previa-vozes">
         <h3 id="previa-vozes" class="section-kicker m-0">Vozes adicionais · {{ vozesEscolhidas.length }} de {{ vozesNovas.length }}</h3>
-        <p v-if="buscandoVozes" class="aviso m-0">Procurando os dubladores…</p>
+        <Carregando v-if="buscandoVozes" texto="Procurando os dubladores…" />
         <div v-else class="d-flex flex-wrap gap-sx">
           <button
             v-for="v in vozesVisiveis"
@@ -618,7 +619,6 @@ button:disabled { opacity: 0.55; cursor: default; }
 }
 .pagina:hover:not(:disabled) { border-color: rgba(var(--gold-rgb), 0.46); background: rgba(var(--gold-rgb), 0.07); }
 svg { width: 16px; height: 16px; flex: 0 0 auto; stroke: var(--muted); stroke-width: 1.8; }
-.aviso { font-size: 0.75rem; color: var(--muted); margin: 16px 4px 0; }
 .alternar {
   display: block; width: 100%; margin-top: 16px; padding: 8px; border-radius: 999px;
   border: 1px dashed rgba(var(--gold-rgb), 0.5); background: none; color: var(--gold);

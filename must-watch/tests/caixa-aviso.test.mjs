@@ -34,3 +34,14 @@ test('quem usa <EstadoVazio> importa o componente', () => {
   }).map((f) => relative(RAIZ, f))
   assert.deepEqual(sem, [])
 })
+
+test('carregando é <Carregando texto="…">, não um <p> solto com "Carregando…"', () => {
+  const VERBO = /<(p|small|div)\b[^>]*>\s*(Buscando|Procurando|Carregando|Lendo|Conferindo|Verificando|Montando)\b[^<{]*…\s*<\/\1>/
+  const achados = vues(RAIZ).filter((f) => !/(BuscaAdmin|CampoBusca)\.vue$/.test(f) && VERBO.test(readFileSync(f, 'utf8'))).map((f) => relative(RAIZ, f))
+  assert.deepEqual(achados, [])
+  const sem = vues(RAIZ).filter((f) => {
+    const s = readFileSync(f, 'utf8')
+    return s.includes('<Carregando') && !s.includes("import Carregando from '@/components/Carregando.vue'") && !f.endsWith('Carregando.vue')
+  }).map((f) => relative(RAIZ, f))
+  assert.deepEqual(sem, [])
+})

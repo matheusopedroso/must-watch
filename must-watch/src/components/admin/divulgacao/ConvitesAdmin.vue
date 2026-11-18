@@ -5,6 +5,7 @@
  * Lê a coleção convites/ uma vez ao abrir (é pequena e só o admin acessa);
  * criar/desativar atualiza a lista local, sem ler de novo.
  */
+import Carregando from '@/components/Carregando.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import { onMounted, ref, computed } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -151,7 +152,7 @@ const ROTULOS = { ativo: 'ativo', esgotado: 'esgotado', expirado: 'expirado', de
 
     <section class="cartao">
       <h2>Códigos</h2>
-      <p v-if="carregando" class="texto">Carregando…</p>
+      <Carregando v-if="carregando" texto="Carregando…" />
       <EstadoVazio v-else-if="!convites.length" compacto texto="Nenhum convite ainda." />
       <ul v-else class="registro">
         <li v-for="c in convites" :key="c.codigo" :class="situacao(c)">

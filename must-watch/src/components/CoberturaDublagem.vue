@@ -5,6 +5,7 @@
  * dublagens/ (antes, cada clique lia a coleção inteira). A comparação com a wiki
  * consulta a API da wiki só ao pedir (não usa o Firestore).
  */
+import Carregando from '@/components/Carregando.vue'
 import { computed, onMounted, ref } from 'vue'
 import { carregarCobertura } from '@/repositorios/indices'
 import { CATEGORIAS_DA_WIKI } from '@/utils/importacaoLote'
@@ -70,7 +71,7 @@ const origens = computed(() => {
       Quanto da base já está cadastrado e de onde vieram os vínculos. Atualizado sozinho todo domingo{{ atualizado ? ` (último: ${atualizado})` : '' }}.
     </p>
 
-    <p v-if="carregando" class="texto">Carregando…</p>
+    <Carregando v-if="carregando" texto="Carregando…" />
     <p v-else-if="!dados" class="texto">Ainda sem números: eles são calculados na reconstrução semanal (domingo, 4h).</p>
 
     <template v-if="dados">

@@ -8,6 +8,7 @@
  * Quem é editor e o limite por dia: Admin → Testadores. Regras de texto: utils/editores.js.
  * Custo: 1 consulta dos pedidos + 1 das últimas 60 edições ao abrir.
  */
+import Carregando from '@/components/Carregando.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import CampoSelect from '@/components/campos/CampoSelect.vue'
 import { computed, inject, onMounted, ref, watch } from 'vue'
@@ -175,7 +176,7 @@ async function desfazer(e) {
         <h2 id="editores-pedidos" class="grupo-titulo">Pedidos<span v-if="pedidos.length" class="contagem">{{ pedidos.length }}</span></h2>
         <button class="btn-secundario pequeno m-l-auto" type="button" :disabled="carregando" @click="carregar">{{ carregando ? 'Carregando…' : 'Atualizar' }}</button>
       </div>
-      <p v-if="carregando && !pedidos.length" class="vazio-lista">Carregando…</p>
+      <Carregando v-if="carregando && !pedidos.length" texto="Carregando…" />
       <EstadoVazio v-else-if="!pedidos.length" compacto texto="Nenhum pedido esperando ✓" />
       <template v-else>
       <CabecalhoTriagem :triagem="triagem" :total="pedidos.length" :acoes="ACOES_LOTE" @acao="lote" />

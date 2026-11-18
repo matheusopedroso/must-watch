@@ -12,6 +12,7 @@
  * vozes vêm do cadastro delas (pessoas/: 1 leitura por voz, guardada no aparelho), e só sem ele, do TMDB.
  * ?personagem=Nome já abre a busca com esse nome.
  */
+import Carregando from '@/components/Carregando.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { watchDebounced } from '@vueuse/core'
@@ -129,7 +130,7 @@ const dicaDe = (p) => `${p.rotulo} · ${p.titulo}`
           <span class="legenda txt-color-muted rotulo-caps">Personagem</span>
           <input v-model="busca" class="campo w-full" type="search" :placeholder="personagem ? `${personagem.nome} · buscar outro` : 'Nome do personagem (3 letras ou mais)'" />
         </label>
-        <small v-if="buscando" class="txt-color-muted">Buscando…</small>
+        <Carregando v-if="buscando" em-linha texto="Buscando…" />
         <div v-else-if="grupos.length" class="d-flex flex-wrap gap-sx">
           <button v-for="g in grupos" :key="g.id" class="chip" type="button" @click="escolher(g)">
             {{ g.nome }} · {{ g.vozes.size }} {{ g.vozes.size === 1 ? 'voz' : 'vozes' }} · {{ g.obras.length }} {{ g.obras.length === 1 ? 'obra' : 'obras' }}

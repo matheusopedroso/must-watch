@@ -15,6 +15,7 @@
  * (o índice de personagens da Busca: a parte das 2 primeiras letras, guardada na sessão).
  * Ordem com busca: o nome bate → dubla o personagem → título ou estúdio.
  */
+import Carregando from '@/components/Carregando.vue'
 import { computed, defineAsyncComponent, onMounted, ref, shallowRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useLocalStorage, watchDebounced } from '@vueuse/core'
@@ -275,7 +276,7 @@ const escolher = (acao) => {
     </div>
 
     <div v-if="filtroDeVoz" class="d-flex flex-wrap align-center gap-sx m-b-default">
-      <template v-if="indiceVozes === null"><small class="txt-color-muted">Carregando a lista de vozes…</small></template>
+      <template v-if="indiceVozes === null"><Carregando em-linha texto="Carregando a lista de vozes…" /></template>
       <template v-else-if="indiceVozes === false">
         <button class="btn-principal pequeno" type="button" :disabled="montandoVozes" @click="montarVozes">{{ montandoVozes ? 'Montando…' : 'Montar a lista de vozes' }}</button>
         <small class="txt-color-muted">Uma vez só: lê só quem já tem amostra. Depois, cada áudio salvo atualiza a lista sozinho.</small>

@@ -7,6 +7,7 @@
  *   - estúdio: maior parte do resumo (o servidor divide sozinho quando cresce)
  *   - índice da Busca: indices/dubladoresBusca (sem fotos se passar de ~900 KB)
  */
+import Carregando from '@/components/Carregando.vue'
 import { computed, onMounted, ref } from 'vue'
 import { carregarSaude } from '@/repositorios/indices'
 import { dataHora } from '@/utils/datas'
@@ -56,7 +57,7 @@ const alerta = computed(() => linhas.value.some((l) => nivel(l.bytes) !== 'ok'))
       Os estúdios se dividem sozinhos; dublador e índice da Busca pedem ajuste quando passam de 50% (chega aviso no seu celular, se ligado em Tema e integrações). O dublador trava em 2000 obras.
     </p>
 
-    <p v-if="carregando" class="texto">Carregando…</p>
+    <Carregando v-if="carregando" texto="Carregando…" />
     <p v-else-if="!saude" class="texto">Ainda sem relatório: ele é gerado na reconstrução semanal dos estúdios (domingo, 4h).</p>
 
     <template v-else>

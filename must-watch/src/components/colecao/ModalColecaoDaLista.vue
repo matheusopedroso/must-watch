@@ -8,6 +8,7 @@
  * que está no formulário — sem gravar e sem consultar nada (as notas e os gêneros que a publicação
  * busca no TMDB ainda não aparecem).
  */
+import Carregando from '@/components/Carregando.vue'
 import { computed, reactive, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import ModalBase from '@/components/ModalBase.vue'
@@ -91,7 +92,7 @@ async function tirar() {
       <template v-if="existente"> Já está no ar: publicar de novo troca pelo que a lista tem hoje.</template>
     </p>
 
-    <p v-if="preparando" class="txt-color-muted txt-align-center m-0" aria-busy="true">Conferindo as coleções…</p>
+    <Carregando v-if="preparando" texto="Conferindo as coleções…" />
 
     <form v-else class="d-grid gap-default" @submit.prevent="publicar">
       <label class="d-grid gap-sx">

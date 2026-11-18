@@ -10,6 +10,7 @@
  * Estúdio ligado: quantos títulos e vozes ele tem vêm da lista de estúdios que o app já guarda por
  * 1 dia (stores/estudios.js) — sem leitura a mais no dia.
  */
+import Carregando from '@/components/Carregando.vue'
 import CaixaAviso from '@/components/CaixaAviso.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useUiStore } from '@/stores/ui'
@@ -156,7 +157,7 @@ async function obrasDoDublador(id) {
       <template v-if="contato.tipo === 'estudio'">A mensagem sai sem o link e sem os números. Use "editar" para ligar o estúdio do app.</template>
       <template v-else>A mensagem sai sem o link e sem os personagens. Use "editar" para ligar o dublador do app.</template>
     </CaixaAviso>
-    <div v-else-if="carregandoCarreira" class="detalhe">Lendo os personagens no app…</div>
+    <Carregando v-else-if="carregandoCarreira" texto="Lendo os personagens no app…" />
     <div v-else-if="carreira.length" class="d-grid gap-sx">
       <span class="rotulo">Personagens na mensagem ({{ escolhidos.length }}/{{ MAX_DESTAQUES }}) · {{ carreira.length }} títulos no app</span>
       <input

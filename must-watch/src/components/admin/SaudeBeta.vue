@@ -5,6 +5,7 @@
  * satisfação, e o aviso de documento perto do limite (leva à Base de dados). Vem do resumo que o servidor fecha todo dia às 6h (functions/resumoAdmin.js):
  * 1 leitura ao abrir; "Atualizar" recalcula na hora. Regras de exibição: utils/saudeBeta.js.
  */
+import Carregando from '@/components/Carregando.vue'
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { lerResumoAdmin, recalcularResumoAdmin } from '@/repositorios/resumoAdmin'
@@ -57,7 +58,7 @@ const documentos = computed(() => (resumo.value?.documentos || []).map((d) => `$
       </button>
     </div>
 
-    <p v-if="carregando" class="vazio-lista">Carregando…</p>
+    <Carregando v-if="carregando" texto="Carregando…" />
     <p v-else-if="!resumo" class="vazio-lista">O primeiro resumo sai amanhã às 6h. Toque em "Atualizar" para calcular agora.</p>
     <RouterLink v-if="documentos" :to="{ name: 'base-dados' }" class="cartao alerta-doc d-grid gap-sx">
       <strong>Documento perto do limite</strong>

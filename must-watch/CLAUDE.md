@@ -28,6 +28,8 @@ estas regras: elas vêm de problemas que já aconteceram.
   (`components/CaixaAviso.vue`), não um `<p>` solto. O que some sozinho é o toast (`ui.avisar`).
 - "Nada aqui" (lista vazia, busca sem resultado, "Nada pendente ✓"): `<EstadoVazio>` — de página inteira, ou
   `compacto` dentro de modal, aba ou lista.
+- Carregando sem nada para mostrar ainda: `<Carregando texto="Buscando…" />` (`em-linha` dentro de uma linha
+  ou embaixo de um campo). Lista que vai ganhar cartões usa o esqueleto; botão ocupado, `aria-busy`.
 - Rodapé de modal: `.rodape-modal` (`assets/components/_modal.scss`); tamanho do modal: `tamanho` do ModalBase (p, m, g, gg).
 - Números e datas pelos formatadores do app (`utils/numeros.js`, `utils/datas.js`), não
   `toLocaleString` direto (há teste que barra).

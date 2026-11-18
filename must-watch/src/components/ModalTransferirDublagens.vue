@@ -1,4 +1,5 @@
 <script setup>
+import Carregando from '@/components/Carregando.vue'
 import CaixaAviso from '@/components/CaixaAviso.vue'
 import { idDaPessoa } from '@/utils/pessoaLocal'
 /*
@@ -159,7 +160,7 @@ function confirmar() {
         :placeholder="modoLocal ? 'Nome da pessoa sem TMDB' : 'Nome ou id do TMDB da pessoa certa'"
         autocomplete="off"
       />
-      <p v-if="buscando" class="aviso">Buscando…</p>
+      <Carregando v-if="buscando" texto="Buscando…" />
       <CaixaAviso v-if="erro || erroBusca" class="m-t-default" tipo="erro">{{ erro || erroBusca }}</CaixaAviso>
       <div v-if="!modoLocal && resultados.length" class="lista-pessoas">
         <button v-for="p in resultados" :key="p.local || `tmdb-${p.id}`" class="pessoa" type="button" @click="escolher(p)">
@@ -214,7 +215,6 @@ function confirmar() {
 <style scoped>
 small { color: var(--muted); font-weight: 400; font-size: var(--texto-min); }
 .rotulo { display: block; margin: 0 4px 8px; color: var(--muted); font-size: var(--texto-min); letter-spacing: 0.1em; text-transform: uppercase; }
-.aviso { font-size: 0.75rem; color: var(--muted); margin: 8px 4px 0; }
 .lista-pessoas { display: grid; gap: 8px; margin-top: 8px; }
 .usar-local { display: block; width: 100%; margin: 8px 0 0; padding: 8px 4px; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: var(--texto-min); cursor: pointer; text-align: center; }
 .usar-local strong { color: var(--gold); font-weight: 600; }

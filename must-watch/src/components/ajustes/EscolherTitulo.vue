@@ -10,6 +10,7 @@
  * Busca só a partir de 3 letras e com 350 ms de pausa — a consulta ao TMDB é barata, mas uma
  * por tecla não serve para nada.
  */
+import Carregando from '@/components/Carregando.vue'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { buscar } from '@/services/tmdb/busca'
 import { imagem } from '@/services/tmdb/imagens'
@@ -122,7 +123,7 @@ const tirar = () => emit('update:modelValue', null)
       />
 
       <p v-if="texto.trim().length && texto.trim().length < MINIMO" class="dica">Escreva pelo menos {{ MINIMO }} letras.</p>
-      <p v-else-if="buscando" class="dica">Procurando…</p>
+      <Carregando v-else-if="buscando" texto="Procurando…" />
       <p v-else-if="erro" class="dica">{{ erro }}</p>
 
       <ul v-if="resultados.length" class="resultados d-grid gap-sx lista-limpa">

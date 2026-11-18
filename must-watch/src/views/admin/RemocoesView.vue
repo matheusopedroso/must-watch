@@ -5,6 +5,7 @@
  * e marca o pedido como resolvido ou arquivado. 1 consulta da fila.
  * Triagem: J/K anda, X marca, A resolve, R arquiva; marcados vão de uma vez (useTriagem).
  */
+import Carregando from '@/components/Carregando.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import { inject, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
@@ -84,7 +85,7 @@ const abrirPessoa = (p) => router.push({ name: 'ator', params: { id: p.pessoa.id
       <button class="btn-secundario pequeno m-l-auto" type="button" :disabled="carregando" @click="carregar">{{ carregando ? 'Carregando…' : 'Atualizar' }}</button>
     </div>
 
-    <p v-if="carregando && !itens.length" class="vazio-lista">Carregando…</p>
+    <Carregando v-if="carregando && !itens.length" texto="Carregando…" />
     <EstadoVazio v-else-if="!itens.length" compacto texto="Nenhum pedido pendente ✓" />
     <template v-else>
       <CabecalhoTriagem :triagem="triagem" :total="itens.length" :acoes="ACOES_LOTE" @acao="lote" />

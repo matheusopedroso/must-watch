@@ -1,4 +1,5 @@
 <script setup>
+import Carregando from '@/components/Carregando.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import IconeApp from '@/components/IconeApp.vue'
 import ModalBase from '@/components/ModalBase.vue'
@@ -42,7 +43,7 @@ watch(() => [props.aberto, props.lista], ([aberto, lista]) => {
       </div>
     </div>
 
-    <div v-if="carregando" class="carregando">Carregando dubladores…</div>
+    <Carregando v-if="carregando" texto="Carregando dubladores…" />
     <div v-else-if="lista.length" class="lista">
       <button
         v-for="d in lista"

@@ -7,6 +7,7 @@
  *   /previa/colecao   a coleção montada da lista (ModalColecaoDaLista.vue → "Ver no celular")
  * Aberta fora do iframe, fica no "Montando a prévia…".
  */
+import Carregando from '@/components/Carregando.vue'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import PaginaEspecial from '@/components/especial/PaginaEspecial.vue'
@@ -33,5 +34,5 @@ const colecao = useReceberPrevia('colecao')
     :numerada="colecao.numerada"
     :texto-ordem="colecao.numerada ? 'Na ordem para assistir' : ''"
   />
-  <p v-else class="txt-color-muted p-md m-0" aria-busy="true">Montando a prévia…</p>
+  <Carregando v-else texto="Montando a prévia…" />
 </template>

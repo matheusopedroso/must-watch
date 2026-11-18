@@ -7,6 +7,7 @@
  * em mais de uma situação, os chips No ar | Agendados | Rascunhos filtram a lista (na URL: ?situacao=).
  * Custo ao abrir: 1 leitura por página especial + o índice do tema (para saber o mapa atual).
  */
+import Carregando from '@/components/Carregando.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -91,7 +92,7 @@ function duplicar(especial) {
         Início leva ao especial enquanto ele estiver valendo.
       </p>
 
-      <p v-if="esp.carregando.value" class="texto" aria-busy="true">Carregando…</p>
+      <Carregando v-if="esp.carregando.value" texto="Carregando…" />
       <EstadoVazio v-else-if="!esp.lista.value.length" compacto texto="Nenhum especial ainda." />
       <template v-else>
       <FiltroStatus v-if="comFiltro" v-model="filtro" class="flex-wrap" :opcoes="opcoesFiltro" rotulo="Filtrar por situação" />

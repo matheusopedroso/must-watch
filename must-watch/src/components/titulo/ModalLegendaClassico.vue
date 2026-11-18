@@ -6,6 +6,7 @@
  * (services/firebase/legendas.js) e já vale para todo mundo, sem deploy.
  * Leitura e conversão da legenda: utils/legendas.js. Duas gravações ao salvar.
  */
+import Carregando from '@/components/Carregando.vue'
 import CaixaAviso from '@/components/CaixaAviso.vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import ModalBase from '@/components/ModalBase.vue'
@@ -141,7 +142,7 @@ async function remover() {
       <input ref="seletor" class="d-none" type="file" accept=".srt,.vtt,text/vtt,application/x-subrip" @change="escolher" />
       <button class="arquivo d-grid gap-sx p-default radius-default w-full" type="button" :disabled="salvando" @click="seletor?.click()">
         <strong>{{ nomeArquivo || (existente ? 'Trocar a legenda' : 'Escolher a legenda (.srt ou .vtt)') }}</strong>
-        <small v-if="carregando">Carregando a legenda salva…</small>
+        <Carregando v-if="carregando" em-linha texto="Carregando a legenda salva…" />
         <small v-else-if="falas.length">
           {{ falas.length }} falas · a última termina em {{ minutos(ultima) }}{{ nomeArquivo ? '' : ' · a que está no ar' }}
         </small>

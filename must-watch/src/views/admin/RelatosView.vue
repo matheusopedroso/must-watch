@@ -5,6 +5,7 @@
  * que a pessoa estava. Marcar como resolvido ou arquivar tira da fila. 1 consulta.
  * Triagem: J/K anda, X marca, A resolve, R arquiva; marcados vão de uma vez (useTriagem).
  */
+import Carregando from '@/components/Carregando.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed, inject, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
@@ -109,7 +110,7 @@ const abrirTela = (r) => { if (r.contexto?.rota) router.push(r.contexto.rota) }
       <button class="btn-secundario pequeno m-l-auto" type="button" :disabled="carregando" @click="carregar">{{ carregando ? 'Carregando…' : 'Atualizar' }}</button>
     </div>
 
-    <p v-if="carregando && !itens.length" class="vazio-lista">Carregando…</p>
+    <Carregando v-if="carregando && !itens.length" texto="Carregando…" />
     <EstadoVazio v-else-if="!visiveis.length" compacto><template #texto>Nenhum relato aberto{{ filtro ? ' deste tipo' : '' }} ✓</template></EstadoVazio>
     <template v-else>
     <CabecalhoTriagem :triagem="triagem" :total="visiveis.length" :acoes="ACOES_LOTE" @acao="lote" />

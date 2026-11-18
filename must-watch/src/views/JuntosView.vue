@@ -8,6 +8,7 @@
  * Custos: 1 leitura ao abrir, 1 gravação ao responder; onde ver, os detalhes do TMDB só dos
  * títulos que combinaram (em cache).
  */
+import Carregando from '@/components/Carregando.vue'
 import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import IconeApp from '@/components/IconeApp.vue'
@@ -200,7 +201,7 @@ async function mandarDeNovo() {
           </RouterLink>
           <div class="d-grid gap-sx">
             <RouterLink :to="{ name: 'detalhes', params: { tipo: o.tipo, id: o.id } }" class="juntos-nome txt-weight-bold">{{ o.titulo }}<small v-if="o.ano" class="txt-color-muted"> · {{ o.ano }}</small></RouterLink>
-            <p v-if="ondeDe[o.chave] === null || !(o.chave in ondeDe)" class="m-0 txt-color-muted" aria-busy="true">Procurando onde ver…</p>
+            <Carregando v-if="ondeDe[o.chave] === null || !(o.chave in ondeDe)" texto="Procurando onde ver…" />
             <ul v-else-if="ondeDe[o.chave].servicos.length" class="d-flex flex-wrap gap-sx m-0 p-0 juntos-onde">
               <li v-for="s in ondeDe[o.chave].servicos" :key="s.id" class="d-flex align-center gap-sx">
                 <img v-if="s.logo" :src="imagem(s.logo, 'p')" alt="" class="radius-sx" width="24" height="24" />

@@ -3,6 +3,7 @@
  * Sugestão de dublagem (usuários com acesso): o dublador de um ator nesta obra,
  * ou o estúdio de um dublador já cadastrado. Vai para a fila do admin (Painel → Sugestões).
  */
+import Carregando from '@/components/Carregando.vue'
 import CaixaAviso from '@/components/CaixaAviso.vue'
 import { computed, ref, watch } from 'vue'
 import FotoPessoa from '@/components/FotoPessoa.vue'
@@ -130,7 +131,7 @@ async function enviar() {
             <FotoPessoa :foto="fotoDe(p)" :pessoa-id="idDaPessoa(p)" :alt="p.nome" :tamanho="34" />
             <span>{{ p.nome }}<small v-if="jaCadastrado(p)"> · já cadastrado</small></span>
           </button>
-          <p v-if="buscando" class="dica">Buscando…</p>
+          <Carregando v-if="buscando" texto="Buscando…" />
           <button v-else-if="texto.trim().length >= 3" class="resultado manual" type="button" @click="usarNomeDigitado">
             Usar “{{ texto.trim() }}”
           </button>
@@ -191,6 +192,5 @@ async function enviar() {
 .escolhido { cursor: default; border-color: rgba(var(--selecao-rgb), 0.46); }
 .escolhido strong { flex: 1; }
 .trocar { border: none; background: none; color: var(--gold); font: inherit; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
-.dica { margin: 4px; color: var(--muted); font-size: 0.75rem; }
 .acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 </style>

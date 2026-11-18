@@ -1,4 +1,5 @@
 <script setup>
+import Carregando from '@/components/Carregando.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import CaixaAviso from '@/components/CaixaAviso.vue'
 import { separarPapel } from '@/utils/papelDublador'
@@ -263,7 +264,7 @@ function salvar() {
       @keydown.enter.prevent="adicionarManual"
     />
 
-    <p v-if="buscando" class="aviso">Buscando…</p>
+    <Carregando v-if="buscando" texto="Buscando…" />
 
     <div v-if="resultados.length" class="resultados">
       <!-- o "Desativar" fica ao lado (por cima do canto do cartão), não dentro: botão dentro de botão
@@ -349,7 +350,6 @@ svg { width: 18px; height: 18px; stroke: var(--muted); stroke-width: 1.8; }
 }
 .campo-observacao:focus { border-color: var(--gold); }
 .campo-observacao::placeholder { color: var(--muted); }
-.aviso { font-size: 0.75rem; color: var(--muted); margin: 0 8px 16px; }
 .manual {
   display: block; width: 100%; margin-top: 16px; padding: 16px; border-radius: 999px;
   border: 1px dashed rgba(var(--gold-rgb), 0.5); background: none; color: var(--gold);
