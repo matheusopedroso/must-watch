@@ -12,6 +12,7 @@ import IconeApp from '@/components/IconeApp.vue'
 import BuscaLista from '@/components/BuscaLista.vue'
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { watchDebounced } from '@vueuse/core'
+import { useRouter } from 'vue-router'
 import { useDublagensStore } from '@/stores/dublagens'
 import { usePessoasStore } from '@/stores/pessoas'
 import { useUiStore } from '@/stores/ui'
@@ -175,11 +176,13 @@ const totalAbaElenco = computed(() => {
 })
 
 /* botão flutuante (admin): importar, estúdios em lote, tentar a automática, apagar */
+const router = useRouter()
 const vendoAcoes = ref(false)
 const temDublagem = computed(() => dublagens.temDublagem(props.midia.chave))
 const acoesDublagem = computed(() => [
   { id: 'importar', icone: 'importar', rotulo: 'Importar dublagem', descricao: 'Da Dublagem Wiki ou de uma ficha colada' },
   temDublagem.value && { id: 'estudios-lote', icone: 'estudio', rotulo: 'Estúdios em lote', descricao: 'Definir o estúdio de vários dubladores' },
+  props.ehAdmin && temDublagem.value && { id: 'mosaico', icone: 'imagem', rotulo: 'Mosaico das vozes', descricao: 'Abrir o gerador da Divulgação com este título' },
   props.ehAdmin && ['erro', 'aviso', 'pendente'].includes(props.situacaoAuto?.tipo) && { id: 'auto-importar', icone: 'sincronizar', rotulo: 'Tentar importação automática', descricao: 'Buscar de novo na Dublagem Wiki' },
   temDublagem.value && (props.ehAdmin
     ? { id: 'apagar', icone: 'excluir', rotulo: 'Apagar dublagem', descricao: 'Remove todos os dubladores deste título' }
@@ -187,6 +190,8 @@ const acoesDublagem = computed(() => [
 ].filter(Boolean))
 function escolherAcao(id) {
   vendoAcoes.value = false
+  // o mosaico abre na Divulgação, já com o título (GeradorMosaicoObra: ?obra=)
+  if (id === 'mosaico') { router.push({ name: 'divulgacao', query: { aba: 'mosaico', mosaico: 'obra', obra: props.midia.chave } }); return }
   emit(id)
 }
 

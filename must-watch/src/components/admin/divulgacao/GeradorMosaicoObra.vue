@@ -7,8 +7,10 @@
  *   o comum aos mosaicos: composables/useMosaico.js · o título: EscolhaTitulo.vue (modo elenco)
  * Custo: 1 leitura (a dublagem da obra) + a ficha do TMDB; as fotos das vozes vêm do cadastro
  * delas (pessoas/: 1 leitura por voz, guardada no aparelho), e só sem ele, do TMDB.
+ * ?obra=serie:4608 já abre com o título (o botão "Mosaico" da página do título, só para o admin).
  */
 import { computed, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { useMosaico } from '@/composables/useMosaico'
 import { legendaDaObra, pecasDaObra } from '@/utils/mosaicoObra'
 import { nomeDoArquivoDoMosaico } from '@/utils/mosaicoVoz'
@@ -19,6 +21,10 @@ import MosaicoOpcoes from './mosaico/MosaicoOpcoes.vue'
 import MosaicoPecas from './mosaico/MosaicoPecas.vue'
 import MosaicoPrevia from './mosaico/MosaicoPrevia.vue'
 import MosaicoLegenda from './mosaico/MosaicoLegenda.vue'
+
+// ?obra=serie:4608 (o botão "Mosaico" da página do título) já abre com o título escolhido
+const consulta = useRoute().query
+const inicial = typeof consulta.obra === 'string' ? consulta.obra : ''
 
 // todas as vozes do elenco (o vídeo usa 6; aqui a grade decide quantas cabem)
 const MAX_VOZES = 200
@@ -66,7 +72,7 @@ const dicaDe = (p) => `${p.rotulo}${p.titulo ? ` · ${p.titulo}` : ''}`
       </p>
 
       <div class="grupos d-grid gap-default">
-        <EscolhaTitulo ref="escolha" v-model:obra="obra" modo="elenco" :max-vozes="MAX_VOZES" />
+        <EscolhaTitulo ref="escolha" v-model:obra="obra" modo="elenco" :max-vozes="MAX_VOZES" :inicial="inicial" />
         <template v-if="obra">
           <label class="d-grid gap-sx">
             <span class="legenda txt-color-muted rotulo-caps">Nome no mosaico</span>

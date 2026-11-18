@@ -7,9 +7,10 @@
  *   modo 'elenco'            quem dubla cada personagem numa dublagem (→ elencosDoTitulo); com mais
  *                            de uma, escolhe qual. Emite { titulo, ano, poster, animacao, elenco }
  *   maxVozes                 quantas vozes do elenco entram (o vídeo: 6; o mosaico da obra: todas)
+ *   inicial                  a chave do título ("serie:4608") para já abrir escolhido (o botão da página do título)
  * Custa 1 leitura do banco + a ficha do TMDB (em cache). Emite null enquanto não há o que mostrar.
  */
-import { computed, ref, shallowRef, watch } from 'vue'
+import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 import { buscar } from '@/services/tmdb/busca'
 import { detalhes } from '@/services/tmdb/detalhes'
 import { MAX_VOZES_DO_ELENCO, elencosDoTitulo, versoesDoCartao } from '@/utils/cartaoDivulgacao'
@@ -17,6 +18,7 @@ import { MAX_VOZES_DO_ELENCO, elencosDoTitulo, versoesDoCartao } from '@/utils/c
 const props = defineProps({
   modo: { type: String, default: 'versoes' },
   maxVozes: { type: Number, default: MAX_VOZES_DO_ELENCO },
+  inicial: { type: String, default: '' },
 })
 const emit = defineEmits(['update:obra'])
 
@@ -77,6 +79,19 @@ async function escolher(m) {
     carregando.value = false
   }
 }
+
+// veio da página do título: abre com ele (a ficha do TMDB fica em cache: escolher não consulta de novo)
+onMounted(async () => {
+  const [tipo, id] = String(props.inicial || '').split(':')
+  if (!['filme', 'serie'].includes(tipo) || !/^\d+$/.test(id || '')) return
+  carregando.value = true
+  try {
+    await escolher(await detalhes(tipo, Number(id), { comNotas: false }))
+  } catch (e) {
+    aviso.value = `Não foi possível abrir o título (${e?.message || e}).`
+    carregando.value = false
+  }
+})
 
 const elenco = computed(() => base.value?.elencos.find((e) => e.id === elencoId.value) || base.value?.elencos[0] || null)
 const semConteudo = computed(() => {
