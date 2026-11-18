@@ -165,6 +165,13 @@ const textoImportar = computed(() => {
   if (!selecionadas.value.length && vozesEscolhidas.value.length) return `Importar ${vozesEscolhidas.value.length} ${vozesEscolhidas.value.length === 1 ? 'voz adicional' : 'vozes adicionais'}`
   return `Importar ${selecionadas.value.length}`
 })
+// as linhas que não mudam nada (já cadastradas iguais) ficam escondidas: só aparecem a pedido
+const mostrarIguais = ref(false)
+const iguais = computed(() => linhas.value.filter((l) => l.situacao === 'igual').length)
+const linhasVisiveis = computed(() => (mostrarIguais.value ? linhas.value : linhas.value.filter((l) => l.situacao !== 'igual')))
+const vozesNovas = computed(() => vozes.value.filter((v) => !v.ja))
+const vozesVisiveis = computed(() => (mostrarIguais.value ? vozes.value : vozesNovas.value))
+const semMudanca = computed(() => iguais.value + vozes.value.length - vozesNovas.value.length) // linhas iguais + vozes adicionais que já estão
 const nadaNovo = computed(() => etapa.value === 'previa' && !linhas.value.some((l) => l.situacao === 'novo' || l.situacao === 'soma'))
 
 // os tópicos do DubLanet do título (utils/indiceDublanet.js)
@@ -299,6 +306,7 @@ async function montarPrevia(wikitexto, fonteEscolhida, origem = 'ficha') {
   fichaDublagem.value = resultado.ficha || null
   porIdentificar.value = resultado.porIdentificar || [] // a wiki diz "Por identificar": o ator fica marcado
   fonte.value = fonteEscolhida
+  mostrarIguais.value = false
   etapa.value = 'previa'
 }
 
@@ -490,12 +498,15 @@ watch(() => props.aberto, (v) => {
       <p v-if="nadaNovo" class="aviso">Nada novo nesta página: tudo o que ela traz já está cadastrado.</p>
 
       <div class="previa-topo">
-        <span>{{ selecionadas.length }} de {{ linhas.length }} selecionados</span>
+        <span>{{ selecionadas.length }} de {{ linhas.length - iguais }} selecionados</span>
+        <button v-if="semMudanca" class="link-caso" type="button" :aria-pressed="mostrarIguais" @click="mostrarIguais = !mostrarIguais">
+          {{ mostrarIguais ? 'Esconder' : 'Mostrar' }} {{ semMudanca }} sem mudança
+        </button>
       </div>
 
-      <div class="previa">
+      <div v-if="linhasVisiveis.length" class="previa">
         <LinhaImportacao
-          v-for="l in linhas"
+          v-for="l in linhasVisiveis"
           :key="l.id"
           :linha="l"
           :situacao="ROTULO_SITUACAO[l.situacao]"
@@ -531,12 +542,12 @@ watch(() => props.aberto, (v) => {
       </div>
 
       <!-- vozes adicionais ("Outras vozes"): o admin escolhe quais entram (aba "Vozes adicionais" do Elenco) -->
-      <section v-if="guardaPendencias && (vozes.length || buscandoVozes)" class="d-grid gap-sx m-t-default" aria-labelledby="previa-vozes">
-        <h3 id="previa-vozes" class="section-kicker m-0">Vozes adicionais · {{ vozesEscolhidas.length }} de {{ vozes.filter((v) => !v.ja).length }}</h3>
+      <section v-if="guardaPendencias && (vozesVisiveis.length || buscandoVozes)" class="d-grid gap-sx m-t-default" aria-labelledby="previa-vozes">
+        <h3 id="previa-vozes" class="section-kicker m-0">Vozes adicionais · {{ vozesEscolhidas.length }} de {{ vozesNovas.length }}</h3>
         <p v-if="buscandoVozes" class="aviso m-0">Procurando os dubladores…</p>
         <div v-else class="d-flex flex-wrap gap-sx">
           <button
-            v-for="v in vozes"
+            v-for="v in vozesVisiveis"
             :key="v.nome"
             class="chip"
             :class="{ ativo: v.marcada && !v.ja }"
