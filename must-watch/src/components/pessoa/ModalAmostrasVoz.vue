@@ -12,6 +12,7 @@
  * A lista grava pelo servidor (stores/pessoas.js → salvarAmostras → functions/amostrasVoz.js).
  * O modal só é baixado ao abrir. Regras em utils/amostrasVoz.js.
  */
+import CaixaAviso from '@/components/CaixaAviso.vue'
 import { computed, onBeforeUnmount, reactive, ref, shallowRef, watch } from 'vue'
 import IconeApp from '@/components/IconeApp.vue'
 import ModalBase from '@/components/ModalBase.vue'
@@ -333,7 +334,7 @@ const ROTULO_BOTAO = { preparando: 'Preparando o áudio…', enviando: 'Enviando
         </button>
       </div>
     </details>
-    <p v-if="erro" class="msg-erro" role="alert">{{ erro }}</p>
+    <CaixaAviso v-if="erro" class="m-t-default" tipo="erro">{{ erro }}</CaixaAviso>
   </ModalBase>
 </template>
 

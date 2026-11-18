@@ -7,6 +7,7 @@
  * (composables/useImportarLista.js). No fim, o resumo e os não achados, para conferir.
  * Regras de leitura: utils/importarLista.js.
  */
+import CaixaAviso from '@/components/CaixaAviso.vue'
 import CampoSelect from '@/components/campos/CampoSelect.vue'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
@@ -152,7 +153,7 @@ watch(() => props.aberto, (a) => { if (a && etapa.value !== 'parado' && !ocupado
           <span :style="{ width: `${etapa === 'gravando' ? 100 : pct}%` }"></span>
         </div>
       </div>
-      <p v-if="etapa === 'erro'" class="msg-erro" role="alert">{{ erro }}</p>
+      <CaixaAviso v-if="etapa === 'erro'" class="m-t-default" tipo="erro">{{ erro }}</CaixaAviso>
 
       <div class="acoes">
         <button class="btn-secundario" type="button" @click="fechar">{{ ocupado ? 'Cancelar' : 'Fechar' }}</button>

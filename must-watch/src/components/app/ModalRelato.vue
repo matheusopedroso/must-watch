@@ -4,6 +4,7 @@
  * escreve; a tela em que estava, a versão do app e o aparelho vão juntos sem ela digitar
  * (utils/relatos.js). Vai para Admin → Relatos. Montado no App.vue no primeiro uso.
  */
+import CaixaAviso from '@/components/CaixaAviso.vue'
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import ModalBase from '@/components/ModalBase.vue'
@@ -95,7 +96,7 @@ async function enviar() {
     <!-- o que vai junto, à vista: ninguém manda dado sem saber -->
     <p class="junto txt-color-muted">Vai junto: {{ contexto.tela || contexto.rota }} · versão {{ contexto.versao || '?' }} · {{ contexto.aparelho }}</p>
 
-    <p v-if="erro" class="msg-erro" role="alert">{{ erro }}</p>
+    <CaixaAviso v-if="erro" class="m-t-default" tipo="erro">{{ erro }}</CaixaAviso>
 
     <div class="d-flex justify-end gap-sx m-t-default">
       <button class="btn-secundario" type="button" :disabled="enviando" @click="ui.fecharRelato()">Cancelar</button>

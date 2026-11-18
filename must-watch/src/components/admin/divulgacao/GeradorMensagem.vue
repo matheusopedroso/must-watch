@@ -10,6 +10,7 @@
  * Estúdio ligado: quantos títulos e vozes ele tem vêm da lista de estúdios que o app já guarda por
  * 1 dia (stores/estudios.js) — sem leitura a mais no dia.
  */
+import CaixaAviso from '@/components/CaixaAviso.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useUiStore } from '@/stores/ui'
 import { useEstudiosStore } from '@/stores/estudios'
@@ -151,10 +152,10 @@ async function obrasDoDublador(id) {
       </div>
     </div>
 
-    <p v-if="semPagina" class="aviso">
-      <template v-if="contato.tipo === 'estudio'">Sem página ligada: a mensagem sai sem o link e sem os números. Use "editar" para ligar o estúdio do app.</template>
-      <template v-else>Sem página ligada: a mensagem sai sem o link e sem os personagens. Use "editar" para ligar o dublador do app.</template>
-    </p>
+    <CaixaAviso v-if="semPagina" tipo="atencao" titulo="Sem página ligada">
+      <template v-if="contato.tipo === 'estudio'">A mensagem sai sem o link e sem os números. Use "editar" para ligar o estúdio do app.</template>
+      <template v-else>A mensagem sai sem o link e sem os personagens. Use "editar" para ligar o dublador do app.</template>
+    </CaixaAviso>
     <div v-else-if="carregandoCarreira" class="detalhe">Lendo os personagens no app…</div>
     <div v-else-if="carreira.length" class="d-grid gap-sx">
       <span class="rotulo">Personagens na mensagem ({{ escolhidos.length }}/{{ MAX_DESTAQUES }}) · {{ carreira.length }} títulos no app</span>
@@ -171,12 +172,14 @@ async function obrasDoDublador(id) {
       </div>
     </div>
 
-    <div v-if="faltaConvite" class="d-flex flex-wrap align-center gap-sx aviso">
-      <span>Este modelo leva um convite (1 uso, 30 dias, abre na página dele).</span>
-      <button class="btn-secundario m-l-auto" type="button" :disabled="gerandoConvite" @click="gerarConvite">
-        {{ gerandoConvite ? 'Gerando…' : 'Gerar convite' }}
-      </button>
-    </div>
+    <CaixaAviso v-if="faltaConvite" titulo="Este modelo leva um convite">
+      <div class="d-flex flex-wrap align-center gap-sx">
+        <span>1 uso, 30 dias, abre na página dele.</span>
+        <button class="btn-secundario m-l-auto" type="button" :disabled="gerandoConvite" @click="gerarConvite">
+          {{ gerandoConvite ? 'Gerando…' : 'Gerar convite' }}
+        </button>
+      </div>
+    </CaixaAviso>
 
     <label class="d-flex align-center gap-sx detalhe">
       <input v-model="separarLinks" type="checkbox" />
@@ -223,7 +226,6 @@ async function obrasDoDublador(id) {
 .rotulo { color: var(--muted); font-size: var(--texto-min); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .detalhe { color: var(--muted); font-size: var(--texto-min); }
 .detalhe a { color: var(--gold); }
-.aviso { margin: 0; padding: 8px 16px; border-radius: var(--raio-sx); border: 1px dashed rgba(var(--gold-rgb), 0.45); color: rgba(var(--cream-rgb), 0.86); font-size: 0.75rem; }
 .texto-mensagem {
   width: 100%; min-width: 0; padding: 16px; border-radius: var(--raio-sx); border: 1px solid rgba(var(--cream-rgb), 0.14);
   background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font-family: var(--ui); font-size: 0.875rem; line-height: 1.55; outline: none; resize: vertical;

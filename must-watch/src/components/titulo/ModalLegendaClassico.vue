@@ -6,6 +6,7 @@
  * (services/firebase/legendas.js) e já vale para todo mundo, sem deploy.
  * Leitura e conversão da legenda: utils/legendas.js. Duas gravações ao salvar.
  */
+import CaixaAviso from '@/components/CaixaAviso.vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import ModalBase from '@/components/ModalBase.vue'
 import { useUiStore } from '@/stores/ui'
@@ -146,9 +147,9 @@ async function remover() {
         </small>
         <small v-else>Nenhuma legenda ainda.</small>
       </button>
-      <p v-if="foraDoCorte" class="aviso m-0">
-        A legenda passa do fim do filme: deve ser de outro corte (ou o atraso está grande demais).
-      </p>
+      <CaixaAviso v-if="foraDoCorte" tipo="atencao" titulo="A legenda passa do fim do filme">
+        Deve ser de outro corte (ou o atraso está grande demais).
+      </CaixaAviso>
 
       <template v-if="falas.length">
         <div class="tela radius-default overflow-hidden position-relative">
@@ -187,7 +188,6 @@ async function remover() {
   border: 1px dashed rgba(var(--gold-rgb), 0.5); background: rgba(var(--gold-rgb), 0.05);
 }
 .arquivo small { color: var(--muted); font-size: 0.75rem; }
-.aviso { color: var(--erro-vivo); font-size: 0.75rem; }
 .tela { aspect-ratio: 16 / 9; background: #000; }
 .tela video { position: absolute; inset: 0; width: 100%; height: 100%; }
 .valor { min-width: 64px; color: var(--cream); font-variant-numeric: tabular-nums; }

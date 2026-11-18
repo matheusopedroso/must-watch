@@ -3,6 +3,7 @@
   "Salvar em lista" (URL ?salvar=filme:123) ou "Nova lista" (URL ?salvar=nova).
   Abre por cima do modal de detalhes, se ele estiver aberto.
 */
+import CaixaAviso from '@/components/CaixaAviso.vue'
 import IconeApp from '@/components/IconeApp.vue'
 import { ref, computed, watch, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
@@ -149,7 +150,7 @@ function criar() {
           <span class="criar-texto">{{ midia ? 'Criar e salvar' : 'Criar lista' }}</span>
         </button>
       </form>
-      <p v-if="erro" class="msg-erro" role="alert">{{ erro }}</p>
+      <CaixaAviso v-if="erro" class="m-t-default" tipo="erro">{{ erro }}</CaixaAviso>
     </div>
   </ModalBase>
 </template>

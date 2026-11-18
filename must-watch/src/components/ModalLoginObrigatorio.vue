@@ -1,4 +1,5 @@
 <script setup>
+import CaixaAviso from '@/components/CaixaAviso.vue'
 import { computed, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import ModalBase from './ModalBase.vue'
@@ -71,7 +72,7 @@ watch(() => route.path, () => { if (ui.loginObrigatorio) fechar() })
         {{ conta.carregando ? 'Entrando…' : 'Entrar com Google' }}
       </button>
       <button class="cancelar" type="button" @click="fechar">Agora não</button>
-      <p v-if="conta.erro" class="msg-erro" role="alert">{{ conta.erro }}</p>
+      <CaixaAviso v-if="conta.erro" class="m-t-default" tipo="erro">{{ conta.erro }}</CaixaAviso>
     </div>
   </ModalBase>
 </template>

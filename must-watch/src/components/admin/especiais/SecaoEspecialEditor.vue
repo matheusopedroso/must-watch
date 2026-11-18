@@ -19,6 +19,7 @@
  * resumo ("4 à mão · automática ligada"): a página com muitas seções cabe na tela e é mais fácil
  * de reordenar. O que estava aberto (aba, busca) continua lá ao abrir de novo.
  */
+import CaixaAviso from '@/components/CaixaAviso.vue'
 import CampoSelect from '@/components/campos/CampoSelect.vue'
 import { computed, ref } from 'vue'
 import IconeApp from '@/components/IconeApp.vue'
@@ -276,7 +277,7 @@ const tirarVoz = (id) => atualizar({ vozes: vozes.value.filter((v) => v.id !== i
             {{ g.nome }}
           </button>
         </div>
-        <small v-if="semSeries" class="aviso">Esses gêneros não existem nas séries do TMDB: só entram filmes.</small>
+        <CaixaAviso v-if="semSeries">Esses gêneros não existem nas séries do TMDB: só entram filmes.</CaixaAviso>
       </div>
 
       <div class="d-grid gap-sx">

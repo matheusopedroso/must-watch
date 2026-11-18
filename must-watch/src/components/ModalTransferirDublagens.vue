@@ -1,4 +1,5 @@
 <script setup>
+import CaixaAviso from '@/components/CaixaAviso.vue'
 import { idDaPessoa } from '@/utils/pessoaLocal'
 /*
  * Transfere dublagens de uma pessoa (a da página) para outra, em lote — e as obras em que ela fez
@@ -159,7 +160,7 @@ function confirmar() {
         autocomplete="off"
       />
       <p v-if="buscando" class="aviso">Buscando…</p>
-      <p v-if="erro || erroBusca" class="msg-erro" role="alert">{{ erro || erroBusca }}</p>
+      <CaixaAviso v-if="erro || erroBusca" class="m-t-default" tipo="erro">{{ erro || erroBusca }}</CaixaAviso>
       <div v-if="!modoLocal && resultados.length" class="lista-pessoas">
         <button v-for="p in resultados" :key="p.local || `tmdb-${p.id}`" class="pessoa" type="button" @click="escolher(p)">
           <FotoPessoa :foto="p.fotoExibir" :pessoa-id="idDaPessoa(p)" :alt="p.nome" :tamanho="40" />

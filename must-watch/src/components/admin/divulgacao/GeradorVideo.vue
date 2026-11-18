@@ -11,6 +11,7 @@
  * Leituras: as mesmas dos Cartões (a voz ou o título escolhido; os pôsteres em alta, em cache).
  * ?roteiro=versoes abre no roteiro do título; ?voz={id} já abre com essa voz (Divulgação → Contatos).
  */
+import CaixaAviso from '@/components/CaixaAviso.vue'
 import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useArquivoImagem } from '@/composables/useArquivoImagem'
@@ -293,9 +294,9 @@ onBeforeUnmount(() => {
           <span :style="{ width: `${progresso * 100}%` }"></span>
         </div>
         <p v-if="gravando && forma?.via === 'tempo-real'" class="dica">Grava em tempo real: deixe esta aba aberta e à vista até terminar.</p>
-        <p v-if="formaVerificada && !forma" class="aviso-formato p-default radius-default">
-          Este navegador não grava vídeo do canvas. Use o Chrome ou o Edge no computador (ou o Chrome no Android).
-        </p>
+        <CaixaAviso v-if="formaVerificada && !forma" tipo="erro" titulo="Este navegador não grava o vídeo">
+          Use o Chrome ou o Edge no computador (ou o Chrome no Android).
+        </CaixaAviso>
 
         <div v-if="resultado" class="pronto d-grid gap-sx p-default radius-default">
           <strong>Vídeo pronto · {{ extensao }} · {{ tamanhoDoArquivo }}</strong>
@@ -370,7 +371,6 @@ textarea.campo { min-height: 160px; }
 .linha-tempo { flex: 1; min-width: 0; }
 .video-barra { --barra-fundo: 0.1; --barra-transicao: width 0.2s linear; }
 .pronto { border: 1px solid rgba(var(--teal-rgb), 0.5); background: rgba(var(--teal-rgb), 0.08); }
-.aviso-formato { margin: 0; border: 1px dashed rgba(var(--erro-rgb), 0.6); color: var(--erro); font-size: 0.75rem; }
 .marcadores { border: 1px solid rgba(var(--cream-rgb), 0.08); background: rgba(var(--cream-rgb), 0.03); }
 .marcadores summary { cursor: pointer; }
 .lista-marcadores { margin: 0; padding-left: 24px; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }

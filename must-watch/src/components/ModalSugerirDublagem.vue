@@ -3,6 +3,7 @@
  * Sugestão de dublagem (usuários com acesso): o dublador de um ator nesta obra,
  * ou o estúdio de um dublador já cadastrado. Vai para a fila do admin (Painel → Sugestões).
  */
+import CaixaAviso from '@/components/CaixaAviso.vue'
 import { computed, ref, watch } from 'vue'
 import FotoPessoa from '@/components/FotoPessoa.vue'
 import ModalBase from '@/components/ModalBase.vue'
@@ -161,7 +162,7 @@ async function enviar() {
     <label class="rotulo" for="obs-sugestao">Observação <small>(opcional: fonte, temporada…)</small></label>
     <textarea id="obs-sugestao" v-model="observacao" class="campo area" rows="2" maxlength="500"></textarea>
 
-    <p v-if="erro" class="msg-erro" role="alert">{{ erro }}</p>
+    <CaixaAviso v-if="erro" class="m-t-default" tipo="erro">{{ erro }}</CaixaAviso>
 
     <div class="acoes">
       <button class="btn-secundario medio" type="button" :disabled="enviando" @click="emit('fechar')">Cancelar</button>

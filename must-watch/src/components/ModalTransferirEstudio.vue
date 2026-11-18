@@ -3,6 +3,7 @@
  * Passa dublagens do estúdio da página para outro estúdio, em lote.
  * Uso típico: estúdio duplicado ("Dublavideo" x "Dublavídeo") ou nome errado da importação.
  */
+import CaixaAviso from '@/components/CaixaAviso.vue'
 import { computed, ref, watch } from 'vue'
 import ModalBase from '@/components/ModalBase.vue'
 import SeletorEstudio from '@/components/SeletorEstudio.vue'
@@ -59,7 +60,7 @@ function confirmar() {
 
     <label class="rotulo">Estúdio de destino</label>
     <SeletorEstudio v-model="destino" />
-    <p v-if="mesmoEstudio" class="msg-erro" role="alert">Escolha um estúdio diferente deste.</p>
+    <CaixaAviso v-if="mesmoEstudio" class="m-t-default" tipo="erro">Escolha um estúdio diferente deste.</CaixaAviso>
 
     <div class="previa-topo">
       <span>{{ marcadas.size }} de {{ obras.length }} títulos</span>

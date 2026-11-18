@@ -7,6 +7,7 @@
  *
  * v-model: { [chave da cena]: { nome, buffer, total, inicio, duracao } }
  */
+import CaixaAviso from '@/components/CaixaAviso.vue'
 import { markRaw, ref } from 'vue'
 import { MAX_TRECHO } from '@/utils/videoDivulgacao'
 import { useUiStore } from '@/stores/ui'
@@ -68,9 +69,9 @@ function mudarDuracao(chave, valor) {
       Um trecho por cena, do seu aparelho (áudio ou vídeo). Fica só no seu navegador. Até {{ MAX_TRECHO }} s por trecho:
       a cena espera o áudio terminar.
     </p>
-    <p v-if="semAudioNaGravacao && Object.keys(modelValue).length" class="aviso-audio p-default radius-default">
-      Este navegador grava o vídeo em tempo real e o áudio não entra. Use o Chrome ou o Edge atualizado.
-    </p>
+    <CaixaAviso v-if="semAudioNaGravacao && Object.keys(modelValue).length" tipo="atencao" titulo="O áudio não entra neste navegador">
+      Ele grava o vídeo em tempo real, sem o som. Use o Chrome ou o Edge atualizado.
+    </CaixaAviso>
     <ul class="lista d-grid gap-sx lista-limpa">
       <li v-for="c in cenas" :key="c.chave" class="trecho d-grid gap-sx p-default radius-default">
         <div class="d-flex align-center gap-sx">
@@ -124,6 +125,5 @@ function mudarDuracao(chave, valor) {
   width: 72px; min-height: 40px; padding: 0 8px; border-radius: var(--raio-sx); border: 1px solid rgba(var(--cream-rgb), 0.14);
   background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font: inherit; font-size: 0.8125rem; text-align: center;
 }
-.aviso-audio { margin: 0; border: 1px dashed rgba(var(--erro-rgb), 0.6); color: var(--erro); font-size: 0.75rem; }
 .btn-link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 0.75rem; text-decoration: underline; cursor: pointer; }
 </style>

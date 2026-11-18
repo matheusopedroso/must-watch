@@ -9,6 +9,7 @@
  * pessoa aprovada entrar sozinha. Grava em pedidosConvite/{uid} com google: true. O canal já vem
  * marcado quando ela chegou por um link com ?ref= (utils/listaEspera.js).
  */
+import CaixaAviso from '@/components/CaixaAviso.vue'
 import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useContaStore } from '@/stores/conta'
@@ -91,7 +92,7 @@ async function enviar() {
         </svg>
         {{ conta.carregando ? 'Abrindo o Google…' : 'Entrar com Google para pedir' }}
       </button>
-      <p v-if="conta.erro" class="msg-erro" role="alert">{{ conta.erro }}</p>
+      <CaixaAviso v-if="conta.erro" class="m-t-default" tipo="erro">{{ conta.erro }}</CaixaAviso>
     </div>
 
     <form v-else class="d-grid gap-sx" novalidate @submit.prevent="enviar">
@@ -107,7 +108,7 @@ async function enviar() {
         <span class="rotulo">Como conheceu o Must Watch?</span>
         <CampoSelect v-model="canal" rotulo="Como conheceu o Must Watch?" :opcoes="CANAIS" chave-valor="id" classe-campo="radius-default" />
       </label>
-      <p v-if="erro" class="msg-erro" role="alert">{{ erro }}</p>
+      <CaixaAviso v-if="erro" class="m-t-default" tipo="erro">{{ erro }}</CaixaAviso>
       <button class="btn-principal w-full m-t-sx" type="submit" :disabled="enviando">{{ enviando ? 'Enviando…' : 'Entrar na lista' }}</button>
     </form>
 

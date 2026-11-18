@@ -9,6 +9,7 @@
  * computador, aqui mesmo; no celular, numa moldura com a largura de um (usePreviaEmQuadro.js).
  * Quem salva é o composable (useEspeciaisAdmin.js); aqui só o formulário.
  */
+import CaixaAviso from '@/components/CaixaAviso.vue'
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import IconeApp from '@/components/IconeApp.vue'
@@ -164,7 +165,7 @@ const copiar = () => compartilhar({ titulo: especial.value.titulo, url: linkDoEs
           <span class="prefixo">/especial/</span>
           <input class="campo compacto" :value="especial.slug" maxlength="60" @input="mudarSlug($event.target.value)" />
         </span>
-        <small v-if="trocaEndereco" class="aviso">Trocar o endereço tira o antigo do ar: quem tiver o link antigo não abre mais.</small>
+        <CaixaAviso v-if="trocaEndereco" tipo="atencao">Trocar o endereço tira o antigo do ar: quem tiver o link antigo não abre mais.</CaixaAviso>
       </label>
       <label class="d-grid gap-sx">
         <span class="rotulo">Subtítulo</span>
@@ -229,7 +230,7 @@ const copiar = () => compartilhar({ titulo: especial.value.titulo, url: linkDoEs
             Um painel com os títulos da primeira seção de títulos, logo depois das Sugestões, para todo mundo (com as cores
             do tema do especial). Só um especial por vez: o mais recente salvo com o destaque ligado. Precisa estar no ar.
           </small>
-          <small v-if="!temSecaoDeTitulos" class="aviso alerta">Monte uma seção de títulos: é ela que aparece na Início.</small>
+          <CaixaAviso v-if="!temSecaoDeTitulos" tipo="atencao">Monte uma seção de títulos: é ela que aparece na Início.</CaixaAviso>
           <div class="d-flex flex-wrap align-center gap-sx">
             <span class="rotulo">Até (inclusive, opcional)</span>
             <CampoData class="campo-data-curto" compacto limpavel rotulo="Na Início até" placeholder="Sem fim" :min="hoje" :model-value="especial.naInicio.ate || ''" @update:model-value="atualizar({ naInicio: { ate: $event || null } })" />

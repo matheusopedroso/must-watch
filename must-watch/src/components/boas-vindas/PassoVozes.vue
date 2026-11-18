@@ -5,6 +5,7 @@
  * (indices/dublagemDestaques, já em cache do dia). A escolha da lista: utils/boasVindas.js.
  * Seguir: composables/useSeguirDublador.js (pede o Google a quem entrou só com o código).
  */
+import CaixaAviso from '@/components/CaixaAviso.vue'
 import { computed, onMounted, ref } from 'vue'
 import FotoPessoa from '@/components/FotoPessoa.vue'
 import { carregarDestaquesDublagem } from '@/repositorios/indices'
@@ -43,9 +44,9 @@ const sugestoes = computed(() => vozesParaSeguir({ doHistorico: doHistorico.valu
 
 <template>
   <div>
-    <p v-if="!conta.conectadoGoogle" class="aviso txt-color-muted p-default radius-default">
+    <CaixaAviso v-if="!conta.conectadoGoogle">
       Para seguir vozes é preciso entrar com o Google: ao tocar em "Seguir", o app pede.
-    </p>
+    </CaixaAviso>
 
     <ul v-if="carregando && !sugestoes.length" class="lista d-grid gap-sx lista-limpa" aria-busy="true">
       <li v-for="n in 5" :key="n" class="item esqueleto radius-default" />
@@ -76,13 +77,6 @@ const sugestoes = computed(() => vozesParaSeguir({ doHistorico: doHistorico.valu
 </template>
 
 <style scoped>
-.aviso {
-  margin: 0 0 16px;
-  font-size: 0.75rem;
-  line-height: 1.5;
-  background: rgba(var(--gold-rgb), 0.08);
-  border: 1px solid rgba(var(--gold-rgb), 0.24);
-}
 .item {
   min-height: 66px;
   padding: 8px 8px 8px 16px;

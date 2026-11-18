@@ -7,6 +7,7 @@
  * As regras (de onde vem cada campo, situação, origem da biografia, o que salvar) ficam em
  * utils/complementoPessoa.js; aqui, o formulário e as duas ajudas: a Dublagem Wiki e enviar foto.
  */
+import CaixaAviso from '@/components/CaixaAviso.vue'
 import IconeApp from '@/components/IconeApp.vue'
 import CampoDataOuAno from '@/components/CampoDataOuAno.vue'
 import { computed, ref, watch } from 'vue'
@@ -234,10 +235,10 @@ function salvar() {
           {{ buscandoWiki ? 'Buscando…' : 'Preencher pela wiki' }}
         </button>
       </div>
-      <p v-if="avisoWiki" class="wiki-aviso" :class="avisoWiki.tipo">
+      <CaixaAviso v-if="avisoWiki" class="wiki-aviso m-t-sx" :tipo="avisoWiki.tipo === 'erro' ? 'erro' : 'sucesso'">
         {{ avisoWiki.texto }}
         <a v-if="avisoWiki.url" :href="avisoWiki.url" target="_blank" rel="noopener">Ver página: {{ avisoWiki.titulo }}</a>
-      </p>
+      </CaixaAviso>
     </div>
 
     <!-- Nome: com TMDB, o seu fica de reserva até escolher "Meu" (escrever um nome diferente já escolhe) -->
@@ -384,9 +385,6 @@ function salvar() {
   font-family: var(--ui); font-size: 0.75rem; font-weight: 700; cursor: pointer; white-space: nowrap;
 }
 .wiki-botao:disabled { opacity: 0.55; cursor: default; }
-.wiki-aviso { margin: 8px 4px 0; font-size: var(--texto-min); line-height: 1.5; }
-.wiki-aviso.ok { color: var(--teal); }
-.wiki-aviso.erro { color: var(--erro); }
 .wiki-aviso a { display: block; margin-top: 4px; color: var(--gold); }
 .cabecalho-campo { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .cabecalho-campo .rotulo { margin-bottom: 0; }

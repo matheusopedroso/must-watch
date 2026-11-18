@@ -14,6 +14,7 @@
  * recurso sobe de plano. Não conto quantas contas perdem acesso porque isso exigiria varrer
  * os usuários do Auth a cada marcação — o aviso serve para você não fazer sem perceber.
  */
+import CaixaAviso from '@/components/CaixaAviso.vue'
 import { computed, ref, watch } from 'vue'
 import CartaoAjuste from '@/components/CartaoAjuste.vue'
 import Interruptor from '@/components/Interruptor.vue'
@@ -181,10 +182,9 @@ watch(versao, () => { if (salva.value) rascunho.value = copiar(matrizAtual()) })
       </table>
     </div>
 
-    <p v-if="perdas.length" class="aviso-perda m-t-default">
-      Quem já assina <strong>perde acesso</strong>:
+    <CaixaAviso v-if="perdas.length" class="m-t-default" tipo="erro" titulo="Quem já assina perde acesso">
       {{ perdas.map((p) => `${p.recurso} no ${p.plano}`).join('; ') }}.
-    </p>
+    </CaixaAviso>
     <p v-if="tortos.length" class="aj-nota m-t-sx">
       Um plano pago tem menos que um mais barato: {{ tortos.map((t) => `${t.recurso} falta no ${t.plano}`).join('; ') }}.
       Não é proibido, só costuma ser engano.
@@ -261,15 +261,5 @@ watch(versao, () => { if (salva.value) rascunho.value = copiar(matrizAtual()) })
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-}
-.aviso-perda {
-  margin: 0;
-  padding: 8px;
-  border: 1px solid rgba(var(--erro-rgb), 0.45);
-  border-radius: var(--raio-sx);
-  background: rgba(var(--erro-rgb), 0.08);
-  color: var(--erro);
-  font-size: 0.75rem;
-  line-height: 1.5;
 }
 </style>

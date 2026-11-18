@@ -3,6 +3,7 @@
  * Pedido de remoção ou correção na página de uma pessoa (foto, dados, outro).
  * Aberto a qualquer visitante; vai para Painel → Remoções.
  */
+import CaixaAviso from '@/components/CaixaAviso.vue'
 import { ref, watch } from 'vue'
 import { EMAIL_CONTATO, mailtoContato } from '@/utils/dominio'
 import ModalBase from '@/components/ModalBase.vue'
@@ -89,7 +90,7 @@ async function enviar() {
     <label class="rotulo" for="contato-remocao">Contato para retorno <small>(opcional: e-mail ou rede social)</small></label>
     <input id="contato-remocao" v-model="contato" class="campo" type="text" maxlength="200" autocomplete="email" />
 
-    <p v-if="erro" class="msg-erro" role="alert">{{ erro }}</p>
+    <CaixaAviso v-if="erro" class="m-t-default" tipo="erro">{{ erro }}</CaixaAviso>
 
     <div class="acoes">
       <button class="btn-secundario" type="button" :disabled="enviando" @click="emit('fechar')">Cancelar</button>

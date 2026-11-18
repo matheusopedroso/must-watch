@@ -9,6 +9,7 @@
  * 'notasImdbEpisodios', utils/planos.js): a Cloud Function notasImdbEpisodios (OMDb, uma semana de
  * cache no servidor), só quando a aba é escolhida. O servidor confere o plano de novo.
  */
+import CaixaAviso from '@/components/CaixaAviso.vue'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import ModalBase from '@/components/ModalBase.vue'
@@ -99,11 +100,11 @@ function abrirEpisodio(temporada, episodio) {
       </ul>
     </div>
 
-    <p v-if="erro" class="aviso">Não deu para carregar as notas agora. Tente de novo daqui a pouco.</p>
+    <CaixaAviso v-if="erro" tipo="erro">Não deu para carregar as notas agora. Tente de novo daqui a pouco.</CaixaAviso>
     <div v-else-if="carregando" class="esqueletos d-flex gap-sx" aria-busy="true" aria-label="Carregando as notas">
       <span v-for="n in 6" :key="n" class="esqueleto celula-esq" />
     </div>
-    <p v-else-if="vazio" class="aviso">{{ fonte === 'imdb' ? 'O IMDb ainda não tem nota para os episódios desta série.' : 'Os episódios ainda não têm votos suficientes para uma nota.' }}</p>
+    <CaixaAviso v-else-if="vazio">{{ fonte === 'imdb' ? 'O IMDb ainda não tem nota para os episódios desta série.' : 'Os episódios ainda não têm votos suficientes para uma nota.' }}</CaixaAviso>
 
     <!-- a grade: rola de lado quando há muitas temporadas -->
     <div v-else class="grade-rolagem">
@@ -161,7 +162,6 @@ function abrirEpisodio(temporada, episodio) {
 .fonte.ativa { background: var(--cream); color: var(--ink); }
 .legenda { list-style: none; color: var(--cream); font-size: 0.75rem; font-weight: 700; }
 .bolinha { display: block; width: 8px; height: 8px; }
-.aviso { margin: 0; padding: 32px 0; color: var(--muted); font-size: 0.8125rem; text-align: center; }
 .esqueletos { padding: 8px 0 16px 40px; }
 .celula-esq { width: 56px; height: 40px; border-radius: var(--raio-sx); }
 

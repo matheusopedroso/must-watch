@@ -475,7 +475,7 @@ watch(() => props.aberto, (v) => {
       </div>
 
       <p v-if="processando" class="aviso">Lendo a página e procurando os dubladores no TMDB…</p>
-      <p v-if="erro" class="msg-erro" role="alert">{{ erro }}</p>
+      <CaixaAviso v-if="erro" class="m-t-default" tipo="erro">{{ erro }}</CaixaAviso>
 
       <button class="alternar" type="button" @click="modoColar = !modoColar; erro = ''">
         {{ modoColar ? 'Buscar a página na wiki' : 'Colar uma ficha, o link do DubLanet ou o código da página' }}
@@ -491,20 +491,26 @@ watch(() => props.aberto, (v) => {
 
       <label class="rotulo">Estúdio padrão</label>
       <SeletorEstudio v-model="estudio" />
-      <p v-if="estudiosDaPagina.length > 1" class="aviso aviso-estudio">
-        A página cita {{ estudiosDaPagina.join(', ') }}. Quando a tabela separa os dubladores por estúdio,
-        cada um já vem com o seu; o estúdio padrão vale para quem ficou sem.
-      </p>
+      <CaixaAviso v-if="estudiosDaPagina.length > 1" class="m-t-sx" :titulo="`A página cita ${estudiosDaPagina.length} estúdios`">
+        {{ estudiosDaPagina.join(', ') }}. Quando a tabela separa os dubladores por estúdio, cada um já vem com o seu;
+        o estúdio padrão vale para quem ficou sem.
+      </CaixaAviso>
       <!-- DubLanet: as respostas do tópico costumam corrigir ou completar a ficha (não entram sozinhas) -->
-      <details v-if="respostasDublanet.length" class="aviso m-t-sx">
-        <summary class="cursor-pointer">
-          O tópico tem {{ respostasDublanet.length }} {{ respostasDublanet.length === 1 ? 'resposta' : 'respostas' }} depois da ficha (correções?). Confira antes de importar.
-        </summary>
-        <div v-for="(r, i) in respostasDublanet" :key="i" class="m-t-sx">
-          <strong>{{ r.autor || 'Resposta' }}</strong>
-          <p class="resposta-dublanet m-0">{{ r.texto }}</p>
-        </div>
-      </details>
+      <CaixaAviso
+        v-if="respostasDublanet.length"
+        class="m-t-sx"
+        tipo="atencao"
+        :titulo="`O tópico tem ${respostasDublanet.length} ${respostasDublanet.length === 1 ? 'resposta' : 'respostas'} depois da ficha`"
+      >
+        Costumam corrigir ou completar a ficha (não entram sozinhas). Confira antes de importar.
+        <details class="m-t-sx">
+          <summary class="cursor-pointer">Ver {{ respostasDublanet.length === 1 ? 'a resposta' : 'as respostas' }}</summary>
+          <div v-for="(r, i) in respostasDublanet" :key="i" class="m-t-sx">
+            <strong>{{ r.autor || 'Resposta' }}</strong>
+            <p class="resposta-dublanet m-0">{{ r.texto }}</p>
+          </div>
+        </details>
+      </CaixaAviso>
 
       <CaixaAviso v-if="nadaNovo" class="m-t-default" titulo="Nada novo nesta página">Tudo o que ela traz já está cadastrado.</CaixaAviso>
       <CaixaAviso v-if="limite" class="m-t-default" :tipo="limite.passou ? 'erro' : 'atencao'" :titulo="limite.titulo">{{ limite.texto }}</CaixaAviso>
@@ -570,9 +576,9 @@ watch(() => props.aberto, (v) => {
           >{{ v.nome }}<template v-if="v.ja"> ✓</template></button>
         </div>
       </section>
-      <p v-else-if="adicionais.length" class="aviso">
+      <CaixaAviso v-else-if="adicionais.length" class="m-t-default">
         {{ adicionais.length }} {{ adicionais.length === 1 ? 'voz adicional' : 'vozes adicionais' }} na página: só o admin importa.
-      </p>
+      </CaixaAviso>
 
       <div class="rodape-modal">
         <!-- o que não veio certo: o caso vai para o admin, com o texto da página -->
@@ -620,7 +626,6 @@ svg { width: 16px; height: 16px; flex: 0 0 auto; stroke: var(--muted); stroke-wi
 }
 .fonte { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 16px; color: var(--gold); font-size: 0.75rem; text-decoration: none; }
 .fonte svg { stroke: var(--gold); width: 14px; height: 14px; }
-.aviso-estudio { margin: 8px 4px 0; line-height: 1.5; }
 .rotulo { display: block; color: var(--muted); font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; }
 .previa-pendente { font-size: 0.7188rem; line-height: 1.5; }
 .previa-pendente a { color: var(--gold); white-space: nowrap; text-underline-offset: 3px; }

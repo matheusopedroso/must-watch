@@ -12,6 +12,7 @@
  * Gravação: muda e já vale — a Sessão do dia relê na hora (o store persiste com atraso,
  * como todo o resto das configurações). Nada de botão "salvar" para um campo só.
  */
+import CaixaAviso from '@/components/CaixaAviso.vue'
 import { computed } from 'vue'
 import ModalBase from '@/components/ModalBase.vue'
 import { CATALOGO_GENEROS, useConfigStore } from '@/stores/config'
@@ -61,10 +62,10 @@ const trocar = (indice, valor) => config.definirGeneroDoDia(indice, Number(valor
       </li>
     </ul>
 
-    <p v-if="repetidos.size" class="aviso m-t-sx">
+    <CaixaAviso v-if="repetidos.size" class="m-t-sx" tipo="atencao">
       Você repetiu {{ repetidos.size === 1 ? 'um gênero' : 'alguns gêneros' }} na semana — o que é permitido,
       só avisando para não ser engano.
-    </p>
+    </CaixaAviso>
 
     <div class="rodape d-flex align-center justify-between gap-default m-t-default">
       <button type="button" class="btn-link" :disabled="padrao" @click="config.restaurarAgenda()">
@@ -110,6 +111,5 @@ const trocar = (indice, valor) => config.definirGeneroDoDia(indice, Number(valor
   cursor: pointer;
 }
 .escolha:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
-.aviso { margin: 0; color: var(--muted); font-size: 0.75rem; line-height: 1.45; }
 .rodape { flex-wrap: wrap; }
 </style>

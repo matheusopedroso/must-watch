@@ -1,4 +1,5 @@
 <script setup>
+import CaixaAviso from '@/components/CaixaAviso.vue'
 import { separarPapel } from '@/utils/papelDublador'
 import IconeApp from '@/components/IconeApp.vue'
 import { ROTULO_ORIGEM } from '@/utils/origemDublagem'
@@ -244,10 +245,12 @@ function salvar() {
     </div>
     <p v-else class="aviso">Nenhum dublador cadastrado.</p>
 
-    <div v-if="trocando !== null" class="aviso-troca">
-      <span>Trocando <b>{{ lista[trocando]?.nome }}</b>: escolha a pessoa certa abaixo.</span>
-      <button type="button" @click="cancelarTroca">Cancelar</button>
-    </div>
+    <CaixaAviso v-if="trocando !== null" class="m-b-default" tipo="atencao">
+      <div class="d-flex flex-wrap align-center justify-between gap-sx">
+        <span>Trocando <b>{{ lista[trocando]?.nome }}</b>: escolha a pessoa certa abaixo.</span>
+        <button class="btn-secundario pequeno" type="button" @click="cancelarTroca">Cancelar</button>
+      </div>
+    </CaixaAviso>
 
     <input
       ref="campoBusca"
@@ -358,14 +361,4 @@ svg { width: 18px; height: 18px; stroke: var(--muted); stroke-width: 1.8; }
 .trocar:hover svg { stroke: var(--gold); }
 .item.trocando .trocar { border-color: var(--gold); }
 .item.trocando .trocar svg { stroke: var(--gold); }
-.aviso-troca {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;
-  padding: 8px 16px; border-radius: 12px; border: 1px solid rgba(var(--gold-rgb), 0.4);
-  background: rgba(var(--gold-rgb), 0.06); color: var(--gold); font-size: 0.75rem;
-}
-.aviso-troca b { color: var(--cream); }
-.aviso-troca button {
-  flex: 0 0 auto; border: 0; background: none; color: var(--muted); font: inherit; font-size: 0.7188rem;
-  text-decoration: underline; cursor: pointer;
-}
 </style>

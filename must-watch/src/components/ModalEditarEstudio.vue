@@ -1,4 +1,5 @@
 <script setup>
+import CaixaAviso from '@/components/CaixaAviso.vue'
 import { ref, watch } from 'vue'
 import ModalBase from '@/components/ModalBase.vue'
 import SeletorSituacao from '@/components/SeletorSituacao.vue'
@@ -116,10 +117,10 @@ function salvar() {
           {{ buscandoWiki ? 'Buscando…' : 'Preencher pela wiki' }}
         </button>
       </div>
-      <p v-if="avisoWiki" class="wiki-aviso" :class="avisoWiki.tipo">
+      <CaixaAviso v-if="avisoWiki" class="wiki-aviso m-t-sx" :tipo="avisoWiki.tipo === 'erro' ? 'erro' : 'sucesso'">
         {{ avisoWiki.texto }}
         <a v-if="avisoWiki.url" :href="avisoWiki.url" target="_blank" rel="noopener">Ver página: {{ avisoWiki.titulo }}</a>
-      </p>
+      </CaixaAviso>
     </div>
 
     <div class="campos">
@@ -191,9 +192,6 @@ function salvar() {
   font-family: var(--ui); font-size: 0.75rem; font-weight: 700; cursor: pointer; white-space: nowrap;
 }
 .wiki-botao:disabled { opacity: 0.55; cursor: default; }
-.wiki-aviso { margin: 8px 4px 0; font-size: 0.7188rem; line-height: 1.5; }
-.wiki-aviso.ok { color: var(--teal); }
-.wiki-aviso.erro { color: var(--erro); }
 .wiki-aviso a { display: block; margin-top: 4px; color: var(--gold); }
 @media (max-width: 520px) { .grade { grid-template-columns: minmax(0, 1fr); } }
 

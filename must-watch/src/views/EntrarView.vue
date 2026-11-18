@@ -11,6 +11,7 @@
  * (composables/useMeuPedidoConvite.js) — aprovado, ela entra sozinha; pendente, vê que está na lista.
  * /entrar?lista=1 e /convite/<canal> já abrem no formulário (o "Pedir convite" do /sobre, os posts).
  */
+import CaixaAviso from '@/components/CaixaAviso.vue'
 import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue'
 import { emAlta } from '@/services/tmdb/descoberta'
 import FundoPosteres from '@/components/app/FundoPosteres.vue'
@@ -150,11 +151,10 @@ async function entrarComGoogle() {
           {{ conta.conectadoGoogle ? `Conectado como ${conta.usuario?.email}` : 'Entrar com Google' }}
         </button>
 
-        <p v-if="semAcessoGoogle" class="aviso">
-          Esta conta Google ainda não tem acesso ao beta. Se você recebeu um código, digite acima:
-          o acesso fica ligado a esta conta. Sem código, peça na lista de espera com ela.
-        </p>
-        <p v-if="conta.erro" class="msg-erro" role="alert">{{ conta.erro }}</p>
+        <CaixaAviso v-if="semAcessoGoogle" class="m-t-default" tipo="atencao" titulo="Esta conta Google ainda não tem acesso ao beta">
+          Se você recebeu um código, digite acima: o acesso fica ligado a esta conta. Sem código, peça na lista de espera com ela.
+        </CaixaAviso>
+        <CaixaAviso v-if="conta.erro" class="m-t-default" tipo="erro">{{ conta.erro }}</CaixaAviso>
         <button v-if="mostrarCodigo" class="link-lista" type="button" @click="mostrarLista = true">Não tem convite? Entre na lista de espera</button>
       </template>
       <RouterLink class="link-sobre" :to="{ name: 'sobre' }">Conheça o projeto e como ajudar com a dublagem</RouterLink>
@@ -203,7 +203,6 @@ h1 {
 button:disabled { opacity: 0.5; cursor: default; }
 .ou { display: flex; align-items: center; gap: 8px; margin: 16px 0; color: var(--muted); font-size: 0.6875rem; }
 .ou::before, .ou::after { content: ''; flex: 1; height: 1px; background: rgba(var(--cream-rgb), 0.1); }
-.aviso { margin: 16px 0 0; color: var(--muted); font-size: 0.75rem; line-height: 1.5; }
 .link-lista {
   display: block; width: 100%; margin-top: 16px; padding: 8px; border: 0; background: none; cursor: pointer;
   color: var(--gold); font-family: var(--ui); font-size: 0.8125rem; font-weight: 700;
