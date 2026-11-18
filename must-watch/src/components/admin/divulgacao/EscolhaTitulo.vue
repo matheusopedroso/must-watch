@@ -6,15 +6,17 @@
  *                            precisa de 2 ou mais. Emite { titulo, ano, poster, animacao, versoes }
  *   modo 'elenco'            quem dubla cada personagem numa dublagem (→ elencosDoTitulo); com mais
  *                            de uma, escolhe qual. Emite { titulo, ano, poster, animacao, elenco }
+ *   maxVozes                 quantas vozes do elenco entram (o vídeo: 6; o mosaico da obra: todas)
  * Custa 1 leitura do banco + a ficha do TMDB (em cache). Emite null enquanto não há o que mostrar.
  */
 import { computed, ref, shallowRef, watch } from 'vue'
 import { buscar } from '@/services/tmdb/busca'
 import { detalhes } from '@/services/tmdb/detalhes'
-import { elencosDoTitulo, versoesDoCartao } from '@/utils/cartaoDivulgacao'
+import { MAX_VOZES_DO_ELENCO, elencosDoTitulo, versoesDoCartao } from '@/utils/cartaoDivulgacao'
 
 const props = defineProps({
   modo: { type: String, default: 'versoes' },
+  maxVozes: { type: Number, default: MAX_VOZES_DO_ELENCO },
 })
 const emit = defineEmits(['update:obra'])
 
@@ -65,7 +67,7 @@ async function escolher(m) {
       let i = 0
       return grupos.map((g) => ({ ...g, linhas: g.linhas.map(() => linhas[i++]) }))
     }
-    const [versoes, elencos] = await Promise.all([comFotos(versoesDoCartao(dados)), comFotos(elencosDoTitulo(dados))])
+    const [versoes, elencos] = await Promise.all([comFotos(versoesDoCartao(dados)), comFotos(elencosDoTitulo({ ...dados, max: props.maxVozes }))])
     base.value = { titulo: m.titulo, ano: m.ano || '', poster: m.poster || null, animacao, versoes, elencos, totalVersoes: dados.versoes.length }
     // a dublagem mais recente vem marcada (é a que está nos streamings, na maioria das vezes)
     elencoId.value = elencos.at(-1)?.id || ''
@@ -118,7 +120,7 @@ defineExpose({ faltando })
           :aria-pressed="elenco?.id === e.id" @click="elencoId = e.id"
         >{{ rotuloDoElenco(e, i) }}</button>
       </div>
-      <small class="dica">{{ elenco.linhas.length }} vozes: {{ elenco.linhas.map((l) => l.dublador).join(' · ') }}</small>
+      <small class="dica">{{ elenco.linhas.length }} {{ elenco.linhas.length === 1 ? 'personagem com voz' : 'personagens com voz' }}<template v-if="elenco.linhas.length <= 8">: {{ elenco.linhas.map((l) => l.dublador).join(' · ') }}</template></small>
     </template>
     <small v-else-if="obra?.versoes" class="dica">{{ obra.versoes.length }} dublagens: {{ obra.versoes.map((v) => v.estudio).join(' · ') }}</small>
   </div>

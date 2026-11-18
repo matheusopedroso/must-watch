@@ -1,5 +1,5 @@
 /*
- * O que os dois mosaicos de Divulgação têm em comum (o da voz e o do personagem): o formato e a
+ * O que os mosaicos de Divulgação têm em comum (o da voz, o do personagem e o da obra): o formato e a
  * cor, quais quadros entram (os primeiros que cabem já vêm marcados), a prévia refeita sozinha,
  * a legenda editável e o baixar/compartilhar. Cada gerador diz só o que é dele:
  *
