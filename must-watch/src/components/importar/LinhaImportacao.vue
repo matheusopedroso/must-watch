@@ -1,7 +1,7 @@
 <script setup>
 /*
  * Uma linha da prévia do "Importar dublagem", em dois níveis:
- *   topo: [✓] [foto] ator + personagem · como achou o ator ............ [situação]
+ *   topo: [✓] [foto] ator + personagem ................ [como achou] [situação]
  *   pé:   Voz: dublador (estúdio) ................................ Já cadastrado: …
  * O bloco de escolher o ator (quando o TMDB não tem) entra no slot, embaixo do pé.
  */
@@ -34,11 +34,11 @@ const detalhe = (d) => [props.ehSerie ? rotuloTemporadas(d.temporadas) : '', d.e
         <strong class="cortar">{{ l.ator ? nomeParaExibir(l.ator) : l.linha.original }}</strong>
         <span class="cortar txt-color-muted">{{ l.linha.personagem }}</span>
       </div>
-      <!-- como achou o ator: o "parecido" (uma letra de diferença) pede uma olhada antes de gravar -->
-      <span v-if="casamento" class="item-casamento cortar" :class="casamento.conferir ? 'txt-color-primary txt-weight-bold' : 'txt-color-muted'">
-        {{ casamento.texto }}
-      </span>
-      <span class="selo">{{ situacao }}</span>
+      <div class="item-tags d-flex flex-wrap align-center gap-sx">
+        <!-- como achou o ator: o "parecido" (uma letra de diferença) pede uma olhada antes de gravar -->
+        <span v-if="casamento" class="selo casamento" :class="{ conferir: casamento.conferir }">{{ casamento.texto }}</span>
+        <span class="selo">{{ situacao }}</span>
+      </div>
     </div>
 
     <div class="item-pe d-flex flex-wrap align-center gap-sx p-sx">
@@ -81,19 +81,17 @@ const detalhe = (d) => [props.ehSerie ? rotuloTemporadas(d.temporadas) : '', d.e
   &.conferir { border-style: dashed; border-color: rgba(var(--gold-rgb), 0.7); }
 }
 
-// topo: check, foto, quem (2 linhas), como achou, selo
+// topo: check, foto, quem (2 linhas), as tags (como achou + situação)
 .item-topo {
   display: grid;
-  grid-template-columns: auto 40px minmax(0, max-content) minmax(0, 1fr) auto;
+  grid-template-columns: auto 40px minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
 }
 .item-quem { gap: 4px; min-width: 0; }
 .item-quem strong { font-size: 0.8125rem; }
-.item-quem span, .item-casamento { font-size: var(--texto-min); }
-.item-casamento { grid-column: 4; }
-.item-casamento::before { content: '· '; }
-.selo { grid-column: 5; }
+.item-quem span { font-size: var(--texto-min); }
+.item-tags { justify-content: flex-end; }
 .cortar { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 // pé: as pílulas da voz (e o que já está cadastrado, à direita)
@@ -122,12 +120,13 @@ const detalhe = (d) => [props.ehSerie ? rotuloTemporadas(d.temporadas) : '', d.e
 }
 .novo .selo { border-color: rgba(var(--teal-rgb), 0.5); color: var(--teal); }
 .soma .selo { border-color: rgba(var(--gold-rgb), 0.5); color: var(--gold); }
+// a tag de como achou o ator: neutra, cheia (a situação é só contorno)
+.selo.casamento { border-color: transparent; background: rgba(var(--cream-rgb), 0.06); color: var(--muted); }
+.selo.casamento.conferir { background: rgba(var(--gold-rgb), 0.14); color: var(--gold); }
 
-// celular: o "como achou" desce para baixo do personagem
+// celular: as tags uma embaixo da outra, à direita
 @media (max-width: 520px) {
   .item-topo { grid-template-columns: auto 36px minmax(0, 1fr) auto; }
-  .selo { grid-column: 4; grid-row: 1; }
-  .item-casamento { grid-column: 3 / -1; grid-row: 2; margin-top: -4px; }
-  .item-casamento::before { content: none; }
+  .item-tags { flex-direction: column; align-items: flex-end; }
 }
 </style>
