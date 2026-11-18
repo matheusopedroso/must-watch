@@ -20,6 +20,7 @@ import { buscarNomesLatinos, nomeLatinoDe } from '@/services/nomesLatinos'
 import CampoSelect from '@/components/campos/CampoSelect.vue'
 import LinhaImportacao from '@/components/importar/LinhaImportacao.vue'
 import { mesmoDublador } from '@/utils/listaImportacao'
+import { atoresDepoisDaImportacao, avisoDoLimite } from '@/utils/limiteAtores'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },
@@ -164,6 +165,14 @@ const textoImportar = computed(() => {
   if (!selecionadas.value.length && pendentes.value.length) return `Guardar ${pendentes.value.length} pendente${pendentes.value.length === 1 ? '' : 's'}`
   if (!selecionadas.value.length && vozesEscolhidas.value.length) return `Importar ${vozesEscolhidas.value.length} ${vozesEscolhidas.value.length === 1 ? 'voz adicional' : 'vozes adicionais'}`
   return `Importar ${selecionadas.value.length}`
+})
+// o limite de atores por obra do banco (utils/limiteAtores.js): a prévia avisa antes de a gravação falhar
+const limite = computed(() => {
+  if (etapa.value !== 'previa') return null
+  const atuais = Object.keys(dublagens.dados?.[props.midia?.chave] || {})
+  const entram = selecionadas.value.map((l) => l.ator?.id).filter(Boolean)
+  const saem = selecionadas.value.flatMap((l) => l.substitui || [])
+  return avisoDoLimite(atoresDepoisDaImportacao(atuais, entram, saem))
 })
 // as linhas que não mudam nada (já cadastradas iguais) ficam escondidas: só aparecem a pedido
 const mostrarIguais = ref(false)
@@ -498,6 +507,9 @@ watch(() => props.aberto, (v) => {
       </details>
 
       <p v-if="nadaNovo" class="aviso">Nada novo nesta página: tudo o que ela traz já está cadastrado.</p>
+      <p v-if="limite" class="aviso aviso-limite d-flex gap-sx" :class="{ passou: limite.passou }" role="status">
+        <IconeApp nome="atencao" class="icon-default" />{{ limite.texto }}
+      </p>
 
       <div class="previa-topo">
         <span>{{ selecionadas.length }} de {{ linhas.length - iguais }} selecionados</span>
@@ -578,7 +590,7 @@ watch(() => props.aberto, (v) => {
         </div>
         <div class="rodape-modal-botoes">
           <button class="btn-secundario" type="button" :disabled="salvando" @click="etapa = 'busca'">Voltar</button>
-          <button class="btn-principal" type="button" :aria-busy="salvando" :disabled="salvando || buscandoVozes || (!selecionadas.length && !pendentes.length && !vozesEscolhidas.length)" @click="importar">
+          <button class="btn-principal" type="button" :aria-busy="salvando" :disabled="salvando || buscandoVozes || limite?.passou || (!selecionadas.length && !pendentes.length && !vozesEscolhidas.length)" @click="importar">
             {{ textoImportar }}
           </button>
         </div>
@@ -623,4 +635,7 @@ svg { width: 16px; height: 16px; flex: 0 0 auto; stroke: var(--muted); stroke-wi
 /* o campo divide a linha com o botão */
 .campo:not(.area) { flex: 1; min-width: 0; }
 .resposta-dublanet { white-space: pre-line; }
+.aviso-limite { align-items: flex-start; color: var(--gold); line-height: 1.5; }
+.aviso-limite svg { flex: 0 0 auto; stroke: currentColor; margin-top: 2px; }
+.aviso-limite.passou { color: var(--erro); }
 </style>
