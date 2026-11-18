@@ -10,7 +10,10 @@
   display: flex;
   align-items: center;
   width: 100%;
+  min-width: 0; // dentro de grid/flex, encolhe com o pai em vez de crescer até o texto
 }
+// o texto longo corta com "…" (campo-gatilho-texto) em vez de empurrar o campo para fora do cartão
+.campo-caixa > .campo-gatilho { flex: 1 1 auto; min-width: 0; }
 
 .campo.campo-gatilho {
   justify-content: flex-start;
