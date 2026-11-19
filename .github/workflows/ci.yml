@@ -164,7 +164,8 @@ jobs:
         env:
           FUNCTIONS: ${{ steps.functions.outputs.mudou }}
         run: |
-          alvos="hosting:mustwatch,firestore:rules,firestore:indexes"
+          # as regras do Storage vão junto (storage.rules: fotos, amostras de voz, imagens da agenda)
+          alvos="hosting:mustwatch,firestore:rules,firestore:indexes,storage"
           if [ "$FUNCTIONS" = "true" ]; then alvos="$alvos,functions"; fi
           echo "Publicando: $alvos"
           npx --yes firebase-tools@15 deploy --only "$alvos" --non-interactive
