@@ -58,3 +58,5 @@ export {
 } from './bolao'
 // o plano de maratona: o aviso do dia (functions/maratona.js)
 export { avisoDoDia, diaEm, horaEm } from './maratona'
+// a agenda de posts do TikTok (functions/agendaTikTok.js): o horário, o que dá para agendar e os textos
+export { instanteDoPost, podeAgendar, textosDoTikTok, horarioValido, ehDia, FUSO as FUSO_AGENDA } from './agendaPosts'

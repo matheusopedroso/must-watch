@@ -57,6 +57,17 @@ service firebase.storage {
       allow delete: if isAdmin();
     }
 
+    // As imagens dos posts da Agenda (Admin → Divulgação → Agenda): leitura aberta, porque quem
+    // baixa é o Zernio, para publicar no TikTok no horário. JPEG até 1080×1920, até 4 MB.
+    match /posts/{arquivo} {
+      allow read: if true;
+      allow write: if isAdmin()
+        && arquivo.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9-]{1,40}\\.jpg')
+        && request.resource.size < 4 * 1024 * 1024
+        && request.resource.contentType == 'image/jpeg';
+      allow delete: if isAdmin();
+    }
+
     // Cópia de segurança do cadastro (functions/copiaSeguranca.js): só o servidor grava,
     // só o admin lista e baixa (Admin → Integrações e testes → Cópia de segurança).
     match /backups/{caminho=**} {

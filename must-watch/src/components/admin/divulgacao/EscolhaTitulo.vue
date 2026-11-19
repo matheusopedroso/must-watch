@@ -9,11 +9,13 @@
  *   maxVozes                 quantas vozes do elenco entram (o vídeo: 6; o mosaico da obra: todas)
  *   inicial                  a chave do título ("serie:4608") para já abrir escolhido (o botão da página do título)
  * Custa 1 leitura do banco + a ficha do TMDB (em cache). Emite null enquanto não há o que mostrar.
+ * A montagem (a ficha, a dublagem, as fotos das vozes): services/dadosDosMosaicos.js → dadosDoTitulo.
  */
 import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 import { buscar } from '@/services/tmdb/busca'
 import { detalhes } from '@/services/tmdb/detalhes'
-import { MAX_VOZES_DO_ELENCO, elencosDoTitulo, versoesDoCartao } from '@/utils/cartaoDivulgacao'
+import { MAX_VOZES_DO_ELENCO } from '@/utils/cartaoDivulgacao'
+import { dadosDoTitulo } from '@/services/dadosDosMosaicos'
 
 const props = defineProps({
   modo: { type: String, default: 'versoes' },
@@ -53,24 +55,9 @@ async function escolher(m) {
   aviso.value = ''
   carregando.value = true
   try {
-    const { carregarDublagens } = await import('@/repositorios/dublagens/obra')
-    const [ficha, dublagem] = await Promise.all([detalhes(m.tipo, m.id, { comNotas: false }), carregarDublagens(m.chave)])
-    const dados = {
-      atores: dublagem.atores,
-      elenco: [...(ficha.elenco || []), ...(ficha.elencoSecundario || [])],
-      versoes: dublagem.ficha?.versoes || [],
-    }
-    // animação: a foto do ator no TMDB é a de quem fez a voz original, não do personagem (o vídeo usa o pôster)
-    const animacao = (ficha.generoIds || m.generoIds || []).map(Number).includes(16)
-    // a foto de cada dublador é a mesma das telas: a enviada ou a da wiki contam (services/fotosDasVozes.js)
-    const { comFotosFinais } = await import('@/services/fotosDasVozes')
-    const comFotos = async (grupos) => {
-      const linhas = await comFotosFinais(grupos.flatMap((g) => g.linhas))
-      let i = 0
-      return grupos.map((g) => ({ ...g, linhas: g.linhas.map(() => linhas[i++]) }))
-    }
-    const [versoes, elencos] = await Promise.all([comFotos(versoesDoCartao(dados)), comFotos(elencosDoTitulo({ ...dados, max: props.maxVozes }))])
-    base.value = { titulo: m.titulo, ano: m.ano || '', poster: m.poster || null, animacao, versoes, elencos, totalVersoes: dados.versoes.length }
+    const t = await dadosDoTitulo(m, { maxVozes: props.maxVozes })
+    base.value = t
+    const { elencos } = t
     // a dublagem mais recente vem marcada (é a que está nos streamings, na maioria das vezes)
     elencoId.value = elencos.at(-1)?.id || ''
   } catch (e) {

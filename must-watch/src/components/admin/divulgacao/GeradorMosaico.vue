@@ -14,7 +14,7 @@ import { useRoute } from 'vue-router'
 import { useMosaico } from '@/composables/useMosaico'
 import { useDubladoresStore } from '@/stores/dubladores'
 import { buscarVozes } from '@/utils/cartaoDivulgacao'
-import { legendaDoMosaico, nomeDoArquivoDoMosaico, pecasDoMosaico } from '@/utils/mosaicoVoz'
+import { legendaDoMosaico, nomeDoArquivoDoMosaico } from '@/utils/mosaicoVoz'
 import MosaicoOpcoes from './mosaico/MosaicoOpcoes.vue'
 import MosaicoPecas from './mosaico/MosaicoPecas.vue'
 import MosaicoPrevia from './mosaico/MosaicoPrevia.vue'
@@ -34,14 +34,10 @@ async function escolher(d) {
   busca.value = ''
   carregando.value = true
   try {
-    const [{ carregarPerfilEDublagensDoDublador }, { fotoFinalDaVoz }] = await Promise.all([
-      import('@/repositorios/dublagens/dubladores'), import('@/services/fotosDasVozes'),
-    ])
-    const { obras, perfil } = await carregarPerfilEDublagensDoDublador(String(d.id))
-    voz.value = { id: String(d.id), nome: perfil?.nome || d.nome || '', foto: d.foto || null }
-    pecas.value = pecasDoMosaico(obras)
-    const foto = await fotoFinalDaVoz(String(d.id), d.foto || null).catch(() => null)
-    if (foto && voz.value?.id === String(d.id)) voz.value = { ...voz.value, foto }
+    const { dadosDoMosaicoDeVoz } = await import('@/services/dadosDosMosaicos')
+    const r = await dadosDoMosaicoDeVoz(String(d.id), { nome: d.nome, foto: d.foto || null })
+    voz.value = r.voz
+    pecas.value = r.pecas
   } finally {
     carregando.value = false
   }

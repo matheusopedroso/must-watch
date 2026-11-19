@@ -3490,7 +3490,32 @@ function avisoDoDia(plano, faltam, hoje, vistosHoje = 0) {
 		link: `/episodio/${plano.serieId}/${primeiro.t}/${primeiro.e}`
 	};
 }
+var HORARIO_PADRAO = "19:00";
+var FUSO = "America/Sao_Paulo";
+var DESLOCAMENTO = "-03:00";
+var MAX_DESCRICAO_TIKTOK = 4e3;
+var ANTECEDENCIA_MINIMA = 9e5;
+var emUtc = (texto) => {
+	const [a, m, d] = String(texto || "").slice(0, 10).split("-").map(Number);
+	return a && m && d ? Date.UTC(a, m - 1, d) : NaN;
+};
+var ehDia = (texto) => /^\d{4}-\d{2}-\d{2}$/.test(String(texto || "")) && !Number.isNaN(emUtc(texto));
+var horarioValido = (h) => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(h || "")) ? h : HORARIO_PADRAO;
+var instanteDoPost = (dia, horario) => `${dia}T${horarioValido(horario)}:00${DESLOCAMENTO}`;
+function podeAgendar(post, dia, horario, agora = Date.now()) {
+	if (post?.estado !== "aprovado" || !post?.imagens?.length) return false;
+	return Date.parse(instanteDoPost(dia, horario)) - agora >= ANTECEDENCIA_MINIMA;
+}
+function textosDoTikTok(legenda = "") {
+	const texto = String(legenda || "").trim();
+	const primeira = (texto.split("\n").find((l) => l.trim()) || "").replace(/#\S+/g, "").trim();
+	return {
+		titulo: primeira.length > 90 ? `${primeira.slice(0, 89).trimEnd()}…` : primeira,
+		descricao: texto.slice(0, MAX_DESCRICAO_TIKTOK)
+	};
+}
 //#endregion
+exports.FUSO_AGENDA = FUSO;
 exports.LEMBRETE_ANTES_MS = LEMBRETE_ANTES_MS;
 exports.MAXIMO_PARTE_CREDITOS = MAXIMO_PARTE_CREDITOS;
 exports.MAXIMO_POR_ARQUIVO = MAXIMO_POR_ARQUIVO;
@@ -3543,6 +3568,7 @@ exports.descricaoDosDubladoresDoAtor = descricaoDosDubladoresDoAtor;
 exports.diaEm = diaEm;
 exports.dividirIndiceBusca = dividirIndiceBusca;
 exports.dublagemParaHtml = dublagemParaHtml;
+exports.ehDia = ehDia;
 exports.entradaParaGravar = entradaParaGravar;
 exports.enxugarDetalhes = enxugarDetalhes;
 exports.escaparHtml = escaparHtml;
@@ -3561,6 +3587,7 @@ exports.fundoDoEspecial = fundoDoEspecial;
 exports.gerarCodigoGrupo = gerarCodigoGrupo;
 exports.grafo = grafo;
 exports.horaEm = horaEm;
+exports.horarioValido = horarioValido;
 exports.htmlDaColecao = htmlDaColecao;
 exports.htmlDaObra = htmlDaObra;
 exports.htmlDaPessoa = htmlDaPessoa;
@@ -3575,6 +3602,7 @@ exports.idParteCreditos = idParteCreditos;
 exports.idValidoDublagem = idValidoDublagem;
 exports.imagemCompleta = imagemCompleta;
 exports.indiceDeMapas = indiceDeMapas;
+exports.instanteDoPost = instanteDoPost;
 exports.jaLancou = jaLancou;
 exports.lerCodigoGrupo = lerCodigoGrupo;
 exports.lerEdicao = lerEdicao;
@@ -3616,6 +3644,7 @@ exports.personagensDaVoz = personagensDaVoz;
 exports.pesoDoPersonagem = pesoDoPersonagem;
 exports.pessoasDaFicha = pessoasDaFicha;
 exports.planejarPendencias = planejarPendencias;
+exports.podeAgendar = podeAgendar;
 exports.precisaLembrete = precisaLembrete;
 exports.preloadDaFoto = preloadDaFoto;
 exports.preloadDoTopo = preloadDoTopo;
@@ -3629,6 +3658,7 @@ exports.slugEstudio = slugEstudio;
 exports.slugPersonagem = slugPersonagem;
 exports.soSomou = soSomou;
 exports.textoDoPeriodo = textoDoPeriodo;
+exports.textosDoTikTok = textosDoTikTok;
 exports.tipoDeVoz = tipoDeVoz;
 exports.tituloDaColecao = tituloDaColecao;
 exports.tituloDaObra = tituloDaObra;

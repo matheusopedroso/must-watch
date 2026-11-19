@@ -52,7 +52,7 @@ function desenharRotulo(ctx, texto, x, y, lado) {
   linhas.forEach((l, i) => ctx.fillText(l, x + recuo, y + lado - recuo - (linhas.length - 1 - i) * alturaLinha))
 }
 
-export function desenharMosaico(ctx, { formato, nome, cor, pecas }, im) {
+export function desenharMosaico(ctx, { formato, nome, cor, pecas, marca = true }, im) {
   const f = FORMATOS_MOSAICO[formato] || FORMATOS_MOSAICO.quadrado
   const { largura: L, altura: A } = f
   const g = gradeDoMosaico(formato, pecas.length)
@@ -122,7 +122,9 @@ export function desenharMosaico(ctx, { formato, nome, cor, pecas }, im) {
   retanguloArredondado(ctx, x + 2, y + 2, lw - 4, lh - 4, raio)
   ctx.stroke()
 
-  // rodapé: o endereço e o logo
+  // rodapé: o endereço e o logo. Sem marca (o post do TikTok pela API, que não aceita marca nem texto
+  // promocional na imagem: utils/agendaPosts.js): o espaço fica livre, embaixo da interface do TikTok
+  if (!marca) return
   const alturaLogo = 56
   const yRodape = A - MARGEM_MOSAICO - alturaLogo
   ctx.font = `700 30px ${FONTE_UI}`
@@ -141,11 +143,11 @@ export function desenharMosaico(ctx, { formato, nome, cor, pecas }, im) {
 }
 
 /*
- * { formato, nome, foto, cor, pecas, reserva } → { blob, url }. As imagens carregam em paralelo;
+ * { formato, nome, foto, cor, pecas, reserva, marca } → { blob, url }. marca: false tira o rodapé (endereço e logo). As imagens carregam em paralelo;
  * a que falhar cede o lugar ao próximo da reserva (os personagens não marcados, na ordem), para
  * não sair quadro vazio; sem reserva, fica o quadro com as iniciais. aoAndar(feitas, total).
  */
-export async function gerarMosaico({ formato = 'quadrado', nome = '', foto = null, cor = '#e9b649', pecas = [], reserva = [] }, { aoAndar = null } = {}) {
+export async function gerarMosaico({ formato = 'quadrado', nome = '', foto = null, cor = '#e9b649', pecas = [], reserva = [], marca = true }, { aoAndar = null } = {}) {
   const f = FORMATOS_MOSAICO[formato] || FORMATOS_MOSAICO.quadrado
   const usadas = pecas.slice(0, gradeDoMosaico(formato).capacidade)
   let feitas = 0
@@ -153,7 +155,7 @@ export async function gerarMosaico({ formato = 'quadrado', nome = '', foto = nul
   const andou = (img) => { feitas++; aoAndar?.(feitas, total); return img }
   const [, logo, fotoImg, ...imagens] = await Promise.all([
     esperarFontes(),
-    carregarImagem(LOGO_APP.url).then(andou),
+    (marca ? carregarImagem(LOGO_APP.url) : Promise.resolve(null)).then(andou),
     carregarImagem(foto).then(andou),
     ...usadas.map((p) => carregarImagem(p.imagem).then(andou)),
   ])
@@ -168,7 +170,7 @@ export async function gerarMosaico({ formato = 'quadrado', nome = '', foto = nul
     }
   }
   return desenharEmPngNoTamanho(
-    (ctx) => desenharMosaico(ctx, { formato, nome, cor, pecas: finais.map((x) => x.peca) }, { logo, foto: fotoImg, quadros: finais.map((x) => x.img) }),
+    (ctx) => desenharMosaico(ctx, { formato, nome, cor, marca, pecas: finais.map((x) => x.peca) }, { logo, foto: fotoImg, quadros: finais.map((x) => x.img) }),
     f,
   )
 }

@@ -1,0 +1,71 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import {
+  PADRAO_INICIAL, candidatosDoDia, diasDaSemana, embaralhar, hojeEmBrasilia, instanteDoPost, padraoValido, podeAgendar,
+  proximaSemana, resumoDaSemana, segundaDaSemana, somarDias, textosDoTikTok, tipoDoDia,
+} from '@/utils/agendaPosts'
+
+test('semana: de segunda a domingo, em qualquer dia dela', () => {
+  assert.equal(segundaDaSemana('2026-11-19'), '2026-11-16') // quinta
+  assert.equal(segundaDaSemana('2026-11-16'), '2026-11-16') // segunda
+  assert.equal(segundaDaSemana('2026-11-22'), '2026-11-16') // domingo
+  assert.deepEqual(diasDaSemana('2026-11-30'), ['2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06'])
+  assert.equal(somarDias('2026-12-31', 1), '2027-01-01')
+})
+
+test('hoje e a próxima semana em Brasília, não no fuso do servidor', () => {
+  const quintaTarde = Date.parse('2026-11-20T02:30:00Z') // 23:30 de quinta em Brasília; sexta em UTC
+  assert.equal(hojeEmBrasilia(quintaTarde), '2026-11-19')
+  assert.equal(proximaSemana(quintaTarde), '2026-11-23')
+})
+
+test('padrão: 7 dias (domingo a sábado), tipo desconhecido vira dia sem post', () => {
+  assert.deepEqual(padraoValido(null), PADRAO_INICIAL)
+  assert.deepEqual(padraoValido([]), PADRAO_INICIAL, 'vazio (nunca salvo): o inicial')
+  assert.deepEqual(padraoValido(['app', 'xyz', 'obra', null, null, null, 'dublador']), ['app', null, 'obra', null, null, null, 'dublador'])
+  assert.equal(tipoDoDia(PADRAO_INICIAL, '2026-11-23'), 'personagem') // segunda
+  assert.equal(tipoDoDia(PADRAO_INICIAL, '2026-11-29'), 'app') // domingo
+})
+
+test('horário: o instante com o fuso de Brasília, e só agenda aprovado com folga', () => {
+  assert.equal(instanteDoPost('2026-11-23', '19:00'), '2026-11-23T19:00:00-03:00')
+  assert.equal(instanteDoPost('2026-11-23', '25:99'), '2026-11-23T19:00:00-03:00', 'horário inválido volta ao padrão')
+  const post = { estado: 'aprovado', imagens: ['x.jpg'] }
+  const antes = Date.parse('2026-11-23T18:00:00-03:00')
+  assert.equal(podeAgendar(post, '2026-11-23', '19:00', antes), true)
+  assert.equal(podeAgendar(post, '2026-11-23', '19:00', Date.parse('2026-11-23T18:50:00-03:00')), false, 'menos de 15 min')
+  assert.equal(podeAgendar({ ...post, estado: 'rascunho' }, '2026-11-23', '19:00', antes), false)
+  assert.equal(podeAgendar({ estado: 'aprovado', imagens: [] }, '2026-11-23', '19:00', antes), false, 'sem imagem')
+})
+
+test('candidatos: fora os dos últimos 90 dias e os já escolhidos na semana', () => {
+  const c = Array.from({ length: 9 }, (_, i) => ({ id: `v${i}` }))
+  const ids = candidatosDoDia(c, { usados: { v0: '2026-10-01', v1: '2026-07-01' }, evitar: new Set(['v2']), dia: '2026-11-23' }).map((x) => x.id)
+  assert.ok(!ids.includes('v0'), 'usado há 53 dias')
+  assert.ok(ids.includes('v1'), 'usado há mais de 90 dias volta')
+  assert.ok(!ids.includes('v2'), 'já está na semana')
+  assert.equal(ids.length, 7)
+  // o terço de cima (os melhores) vem primeiro, embaralhado; o resto na ordem
+  assert.deepEqual(new Set(ids.slice(0, 3)), new Set(['v1', 'v3', 'v4']))
+  assert.deepEqual(ids.slice(3), ['v5', 'v6', 'v7', 'v8'])
+})
+
+test('embaralhar: a mesma semente dá a mesma ordem; outra semente, outra', () => {
+  const l = Array.from({ length: 20 }, (_, i) => i)
+  assert.deepEqual(embaralhar(l, '2026-11-23'), embaralhar(l, '2026-11-23'))
+  assert.notDeepEqual(embaralhar(l, '2026-11-23'), embaralhar(l, '2026-11-30'))
+  assert.deepEqual([...embaralhar(l, 'x')].sort((a, b) => a - b), l)
+})
+
+test('textos do TikTok: o título é a primeira linha sem hashtags (até 90); a descrição, a legenda (até 4000)', () => {
+  const { titulo, descricao } = textosDoTikTok('🎙️ As vozes de Guilherme Briggs #dublagem\n\n• Buzz\n\n#mustwatch')
+  assert.equal(titulo, '🎙️ As vozes de Guilherme Briggs')
+  assert.match(descricao, /#mustwatch$/)
+  assert.equal(textosDoTikTok('x'.repeat(200)).titulo.length, 90)
+  assert.equal(textosDoTikTok('y'.repeat(5000)).descricao.length, 4000)
+})
+
+test('resumo da semana por estado', () => {
+  assert.deepEqual(resumoDaSemana({ a: { estado: 'aprovado' }, b: { estado: 'aprovado' }, c: { estado: 'agendado' } }),
+    { rascunho: 0, aprovado: 2, agendado: 1, publicado: 0, erro: 0, pulado: 0 })
+})

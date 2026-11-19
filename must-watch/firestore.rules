@@ -472,6 +472,13 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
+    // Admin → Divulgação → Agenda: o padrão da semana (agendaPosts/config) e cada semana
+    // (agendaPosts/{segunda}: o post de cada dia). Só o admin; o agendamento no Zernio é do servidor
+    // (functions/agendaTikTok.js), e a chave da API fica em admin/zernio, que só o servidor lê.
+    match /agendaPosts/{docId} {
+      allow read, write: if isAdmin();
+    }
+
     match /pedidosConvite/{uid} {
       allow create: if request.auth != null && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['nome', 'email', 'canal', 'origem', 'status', 'criadoEm', 'foto', 'google'])

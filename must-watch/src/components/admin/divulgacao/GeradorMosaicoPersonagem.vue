@@ -18,9 +18,8 @@ import { useRoute } from 'vue-router'
 import { watchDebounced } from '@vueuse/core'
 import { useMosaico } from '@/composables/useMosaico'
 import { useDubladoresStore } from '@/stores/dubladores'
-import { usePessoasStore } from '@/stores/pessoas'
 import { imagem } from '@/services/tmdb/imagens'
-import { gruposDePersonagem, imagensDoPersonagem, legendaDoPersonagem, pecasDoPersonagem } from '@/utils/mosaicoPersonagem'
+import { legendaDoPersonagem } from '@/utils/mosaicoPersonagem'
 import { nomeDoArquivoDoMosaico } from '@/utils/mosaicoVoz'
 import { pareceLinkDeImagem } from '@/utils/complementoPessoa'
 import MosaicoOpcoes from './mosaico/MosaicoOpcoes.vue'
@@ -30,7 +29,6 @@ import MosaicoLegenda from './mosaico/MosaicoLegenda.vue'
 
 const route = useRoute()
 const dubladores = useDubladoresStore()
-const pessoas = usePessoasStore()
 
 /* a busca: o mesmo personagem de todas as obras, junto */
 const busca = ref(typeof route.query.personagem === 'string' ? route.query.personagem : '')
@@ -41,8 +39,8 @@ watchDebounced(busca, async (t) => {
   if (termo.length < 3) { grupos.value = []; return }
   buscando.value = true
   try {
-    const { buscarPersonagens } = await import('@/repositorios/indices')
-    grupos.value = gruposDePersonagem(await buscarPersonagens(termo, 200).catch(() => [])).slice(0, 8)
+    const { gruposDoPersonagem } = await import('@/services/dadosDosMosaicos')
+    grupos.value = await gruposDoPersonagem(termo)
   } finally {
     buscando.value = false
   }
@@ -56,14 +54,6 @@ const imagemEscolhida = ref('')
 const linkColado = ref('')
 const carregando = ref(false)
 
-// a foto de cada voz: a corrigida à mão (pessoas/) ganha da lista de dubladores. A da lista vem
-// como caminho do TMDB ("/abc.jpg"): vira o endereço completo, no tamanho médio, para o desenho
-const fotoDe = (id) => {
-  const item = dubladores.itens.find((d) => String(d.id) === String(id))
-  const foto = pessoas.fotoFinal?.(id, item?.foto || null) || item?.foto || null
-  return foto ? imagem(foto, 'm') : null
-}
-
 async function escolher(g) {
   busca.value = ''
   grupos.value = []
@@ -72,20 +62,12 @@ async function escolher(g) {
   nome.value = g.nome
   linkColado.value = ''
   try {
-    await dubladores.carregar().catch(() => [])
-    // a foto de cada voz pode estar no cadastro dela (pessoas/): a de quem não tem no TMDB (subida à
-    // mão, puxada da wiki) e a escolhida para ficar no lugar da do TMDB. Lê os cadastros das vozes
-    // de uma vez (os já lidos ficam guardados no aparelho e não contam de novo)
-    await pessoas.carregarVarios([...g.vozes])
+    // as vozes (com a foto do cadastro delas) e as imagens do quadro grande: services/dadosDosMosaicos.js
+    const { dadosDoMosaicoDePersonagem } = await import('@/services/dadosDosMosaicos')
+    const r = await dadosDoMosaicoDePersonagem(g)
     if (personagem.value !== g) return
-    pecas.value = pecasDoPersonagem(g, fotoDe)
-    imagens.value = imagensDoPersonagem(g, [])
-    imagemEscolhida.value = imagens.value[0]?.imagem || ''
-    // o rosto do personagem na wiki vem do índice das vozes: as 4 que mais o dublaram
-    const { carregarPerfilEDublagensDoDublador } = await import('@/repositorios/dublagens/dubladores')
-    const lidas = await Promise.all(pecas.value.slice(0, 4).map((p) => carregarPerfilEDublagensDoDublador(p.id).catch(() => ({ obras: [] }))))
-    if (personagem.value !== g) return
-    imagens.value = imagensDoPersonagem(g, lidas.flatMap((l) => l.obras || []))
+    pecas.value = r.pecas
+    imagens.value = r.imagens
     imagemEscolhida.value = imagens.value[0]?.imagem || ''
   } finally {
     carregando.value = false
