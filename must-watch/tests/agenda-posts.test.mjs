@@ -69,3 +69,11 @@ test('resumo da semana por estado', () => {
   assert.deepEqual(resumoDaSemana({ a: { estado: 'aprovado' }, b: { estado: 'aprovado' }, c: { estado: 'agendado' } }),
     { rascunho: 0, aprovado: 2, agendado: 1, publicado: 0, erro: 0, pulado: 0 })
 })
+
+test('candidatos: com milhares, só os 10 primeiros se revezam (a ordem de popularidade fica)', async () => {
+  const { TOPO_EMBARALHADO } = await import('@/utils/agendaPosts')
+  const c = Array.from({ length: 300 }, (_, i) => ({ id: `o${i}` }))
+  const ids = candidatosDoDia(c, { dia: '2026-11-23' }).map((x) => x.id)
+  assert.deepEqual(new Set(ids.slice(0, TOPO_EMBARALHADO)), new Set(c.slice(0, TOPO_EMBARALHADO).map((x) => x.id)))
+  assert.deepEqual(ids.slice(TOPO_EMBARALHADO), c.slice(TOPO_EMBARALHADO).map((x) => x.id))
+})

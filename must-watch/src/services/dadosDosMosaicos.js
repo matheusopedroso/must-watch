@@ -4,6 +4,8 @@
  * (que monta a semana sozinha) usam os mesmos. As regras puras ficam em utils/mosaicoVoz.js,
  * utils/mosaicoPersonagem.js e utils/mosaicoObra.js; aqui só o que lê o banco e o TMDB.
  *
+ * Os títulos mais populares no Brasil vêm primeiro (services/popularidade.js: um arquivo estático,
+ * sem leitura do banco).
  * Custos (as leituras de sempre de cada tela):
  *   voz         1 leitura (dubladores/{id}) + a foto do cadastro (pessoas/{id}, guardada no aparelho)
  *   personagem  o índice de personagens (a parte da busca, na memória da sessão) + 1 leitura por voz
@@ -16,15 +18,16 @@ import { MAX_VOZES_DO_ELENCO, elencosDoTitulo, versoesDoCartao } from '@/utils/c
 import { gruposDePersonagem, imagensDoPersonagem, pecasDoPersonagem } from '@/utils/mosaicoPersonagem'
 import { pecasDoMosaico } from '@/utils/mosaicoVoz'
 import { pecasDaObra } from '@/utils/mosaicoObra'
+import { carregarRankingPopular } from '@/services/popularidade'
 
 /* uma voz: { voz: { id, nome, foto }, pecas } (a foto é a das telas: a enviada ou a da wiki contam) */
 export async function dadosDoMosaicoDeVoz(id, { nome = '', foto = null } = {}) {
   const [{ carregarPerfilEDublagensDoDublador }, { fotoFinalDaVoz }] = await Promise.all([
     import('@/repositorios/dublagens/dubladores'), import('@/services/fotosDasVozes'),
   ])
-  const { obras, perfil } = await carregarPerfilEDublagensDoDublador(String(id))
+  const [{ obras, perfil }, ranking] = await Promise.all([carregarPerfilEDublagensDoDublador(String(id)), carregarRankingPopular()])
   const fotoFinal = await fotoFinalDaVoz(String(id), foto || null).catch(() => null)
-  return { voz: { id: String(id), nome: perfil?.nome || nome || '', foto: fotoFinal || foto || null }, pecas: pecasDoMosaico(obras) }
+  return { voz: { id: String(id), nome: perfil?.nome || nome || '', foto: fotoFinal || foto || null }, pecas: pecasDoMosaico(obras, ranking) }
 }
 
 /* o personagem pelo nome: os grupos (o mesmo personagem de todas as obras, junto), os mais dublados primeiro */
@@ -50,10 +53,11 @@ export async function dadosDoMosaicoDePersonagem(grupo) {
     const foto = pessoas.fotoFinal?.(id, item?.foto || null) || item?.foto || null
     return foto ? imagem(foto, 'm') : null
   }
-  const pecas = pecasDoPersonagem(grupo, fotoDe)
+  const ranking = await carregarRankingPopular()
+  const pecas = pecasDoPersonagem(grupo, fotoDe, ranking)
   const { carregarPerfilEDublagensDoDublador } = await import('@/repositorios/dublagens/dubladores')
   const lidas = await Promise.all(pecas.slice(0, 4).map((p) => carregarPerfilEDublagensDoDublador(p.id).catch(() => ({ obras: [] }))))
-  return { pecas, imagens: imagensDoPersonagem(grupo, lidas.flatMap((l) => l.obras || [])) }
+  return { pecas, imagens: imagensDoPersonagem(grupo, lidas.flatMap((l) => l.obras || []), ranking) }
 }
 
 /*

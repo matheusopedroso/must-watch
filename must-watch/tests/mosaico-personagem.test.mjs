@@ -44,3 +44,12 @@ test('legendaDoPersonagem: o personagem, as vozes com as obras, a pergunta e as 
   assert.match(l, /• Marco Antônio \(DuckTales, 1987; Fantasia 2000, 1999\)/)
   assert.match(l, /#patodonald #ducktales #fantasia2000 #mickey #mustwatch$/)
 })
+
+test('imagensDoPersonagem: os pôsteres do título mais popular primeiro (o rosto da wiki continua na frente)', async () => {
+  const { imagensDoPersonagem } = await import('@/utils/mosaicoPersonagem')
+  const { rankingDosPopulares } = await import('@/utils/popularidade')
+  const ranking = rankingDosPopulares({ titulos: [['f', 3, 'O popular']] })
+  const grupo = { id: 'buzz', obras: [{ chave: 'filme:1', titulo: 'Velho', poster: 'p1.jpg' }, { chave: 'filme:3', titulo: 'O popular', poster: 'p3.jpg' }] }
+  const rosto = [{ chave: 'filme:1', personagem: 'Buzz', personagemImagem: 'buzz.png', titulo: 'Velho' }]
+  assert.deepEqual(imagensDoPersonagem(grupo, rosto, ranking).map((i) => i.imagem), ['buzz.png', 'p3.jpg', 'p1.jpg'])
+})

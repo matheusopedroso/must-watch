@@ -8,8 +8,9 @@
  * De onde vem cada tipo (os melhores primeiro; utils/agendaPosts.js → candidatosDoDia embaralha o
  * terço de cima e tira o que saiu nos últimos 90 dias):
  *   dublador    as vozes em destaque da semana e as vozes com foto e mais obras
- *   obra        as obras dessas vozes em destaque (dublagens recentes) e as outras obras dubladas
- *   personagem  os personagens dessas obras (e os das vozes com mais obras), quando 3 vozes ou mais já o dublaram
+ *   obra        as obras dubladas, as mais populares no Brasil primeiro (utils/popularidade.js)
+ *   personagem  os personagens das obras das vozes em destaque (e das vozes com mais obras), dos títulos
+ *               mais populares primeiro, quando 3 vozes ou mais já o dublaram
  *   app         o carrossel da Divulgação: o app, os números e "Peça seu convite"
  * Um candidato que não rende (poucas vozes, sem foto) cede o lugar ao próximo.
  */
@@ -20,6 +21,7 @@ import { legendaDoPersonagem } from '@/utils/mosaicoPersonagem'
 import { legendaDaObra } from '@/utils/mosaicoObra'
 import { normalizarNome } from '@/utils/personagens'
 import { chaveLonga } from '@/utils/vozes'
+import { ordenarPorPopularidade } from '@/utils/popularidade'
 
 const MIN_QUADROS = 6 // menos que isso, o mosaico fica pobre: passa ao próximo candidato
 const MIN_VOZES_PERSONAGEM = 3
@@ -47,13 +49,14 @@ export async function fontesDaAgenda() {
     const { carregarPerfilEDublagensDoDublador } = await import('@/repositorios/dublagens/dubladores')
     const topo = [...(dubladores.itens || [])].sort((a, b) => Number(b.obras) - Number(a.obras)).slice(0, 3)
     const lidas = await Promise.all(topo.map((d) => carregarPerfilEDublagensDoDublador(String(d.id)).catch(() => ({ obras: [] }))))
-    personagensDasVozes = lidas.flatMap((l) => (l.obras || []).map((o) => o.personagem)).filter(Boolean)
+    personagensDasVozes = lidas.flatMap((l) => (l.obras || []).filter((o) => o.personagem).map((o) => ({ personagem: o.personagem, chave: o.chave })))
   }
-  return { destaques, obrasDubladas: [...(obrasDubladas || [])], dubladores: dubladores.itens || [], personagensDasVozes }
+  const { carregarRankingPopular } = await import('@/services/popularidade')
+  return { destaques, obrasDubladas: [...(obrasDubladas || [])], dubladores: dubladores.itens || [], personagensDasVozes, ranking: await carregarRankingPopular() }
 }
 
 /* os candidatos de cada tipo, os melhores primeiro: [{ id, ...o que a montagem precisa }] */
-export function candidatosDoTipo(tipo, { destaques = [], obrasDubladas = [], dubladores = [], personagensDasVozes = [] }) {
+export function candidatosDoTipo(tipo, { destaques = [], obrasDubladas = [], dubladores = [], personagensDasVozes = [], ranking = null }) {
   const unicos = (lista) => [...new Map(lista.filter((c) => c?.id).map((c) => [String(c.id), c])).values()]
   if (tipo === 'dublador') {
     const comFoto = dubladores.filter((d) => d.foto && Number(d.obras) >= 15).sort((a, b) => Number(b.obras) - Number(a.obras))
@@ -63,17 +66,25 @@ export function candidatosDoTipo(tipo, { destaques = [], obrasDubladas = [], dub
     ])
   }
   if (tipo === 'obra') {
-    return unicos([
+    // as obras dubladas mais populares no Brasil primeiro (fora da lista: as recentes das vozes em destaque, depois o resto)
+    return ordenarPorPopularidade(unicos([
       ...destaques.flatMap((v) => v.obras || []).map((o) => ({ id: o.chave, titulo: o.titulo })),
       // o índice guarda a chave curta ("f603"): a montagem pede a longa ("filme:603")
       ...obrasDubladas.map((curta) => ({ id: chaveLonga(curta) })).filter((c) => c.id),
-    ])
+    ]), ranking, (c) => c.id)
   }
   if (tipo === 'personagem') {
-    return unicos([...destaques.flatMap((v) => v.obras || []).map((o) => o.personagem), ...personagensDasVozes]
-      .map((p) => String(p || '').replace(/\s*\((voz|voice)\)\s*$/i, '').trim())
-      .filter((n) => n.length >= 3 && !/^(self|himself|herself|ele mesmo|ela mesma|narrador|narrator)$/i.test(n))
-      .map((nome) => ({ id: normalizarNome(nome), nome })))
+    // o personagem dos títulos mais populares primeiro (vale a obra mais popular em que ele aparece)
+    const origem = [...destaques.flatMap((v) => v.obras || []), ...personagensDasVozes]
+    const porNome = new Map()
+    for (const o of origem) {
+      const nome = String(o.personagem || '').replace(/\s*\((voz|voice)\)\s*$/i, '').trim()
+      if (nome.length < 3 || /^(self|himself|herself|ele mesmo|ela mesma|narrador|narrator)$/i.test(nome)) continue
+      const id = normalizarNome(nome)
+      const c = porNome.get(id) || porNome.set(id, { id, nome, chaves: [] }).get(id)
+      if (o.chave) c.chaves.push(String(o.chave))
+    }
+    return ordenarPorPopularidade([...porNome.values()], ranking, (c) => c.chaves)
   }
   return [{ id: 'app' }]
 }

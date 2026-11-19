@@ -100,3 +100,19 @@ test('gradeDoMosaico compacta (até 8): o destaque em retrato à esquerda e as v
     }
   }
 })
+
+test('pecasDoMosaico: com o ranking, os personagens dos títulos mais populares primeiro (vale a obra mais popular)', async () => {
+  const { rankingDosPopulares } = await import('@/utils/popularidade')
+  const ranking = rankingDosPopulares({ titulos: [['f', 671, 'Harry Potter 1'], ['f', 2, 'X-Men']] })
+  const obras = [
+    { chave: 'filme:9', titulo: 'Obscuro', personagem: 'Fulano', personagemImagem: 'fulano.png' },
+    { chave: 'filme:2', titulo: 'X-Men', personagem: 'Magneto', atorFoto: 'mckellen.jpg' },
+    { chave: 'filme:5', titulo: 'Toy Story 2', personagem: 'Mineiro', poster: 'p.jpg' },
+    { chave: 'filme:8', titulo: 'Spin-off', personagem: 'Rubeus Hagrid', personagemImagem: 'hagrid.png' },
+    { chave: 'filme:671', titulo: 'Harry Potter 1', personagem: 'Rubeus Hagrid', atorFoto: 'coltrane.jpg' },
+  ]
+  const pecas = pecasDoMosaico(obras, ranking)
+  assert.deepEqual(pecas.map((p) => p.personagem), ['Rubeus Hagrid', 'Magneto', 'Fulano', 'Mineiro'])
+  assert.equal(pecas[0].imagem, 'hagrid.png', 'a melhor imagem continua sendo a do rosto')
+  assert.deepEqual(pecasDoMosaico(obras).map((p) => p.personagem), ['Fulano', 'Rubeus Hagrid', 'Magneto', 'Mineiro'], 'sem ranking, como era')
+})

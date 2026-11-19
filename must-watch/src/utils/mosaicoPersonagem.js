@@ -10,6 +10,7 @@
 import { soLetrasENumeros } from '@/utils/texto'
 import { normalizarNome } from '@/utils/personagens'
 import { MAX_LEGENDA } from '@/utils/mosaicoVoz'
+import { ordenarPorPopularidade } from '@/utils/popularidade'
 
 /*
  * Os resultados da busca → um grupo por personagem (pelo nome normalizado): as obras dele e as vozes
@@ -36,7 +37,7 @@ export function gruposDePersonagem(resultados = []) {
  * (quem fez primeiro). fotoDe(id) → a foto da voz (sem foto, o quadro sai com as iniciais).
  *   → [{ id, personagem (o nome da voz: as iniciais), rotulo, titulo, imagem, tipo: 'voz', obras }]
  */
-export function pecasDoPersonagem(grupo, fotoDe = () => null) {
+export function pecasDoPersonagem(grupo, fotoDe = () => null, ranking = null) {
   if (!grupo) return []
   const porVoz = new Map()
   for (const o of grupo.obras) {
@@ -53,10 +54,10 @@ export function pecasDoPersonagem(grupo, fotoDe = () => null) {
       id: v.id,
       personagem: v.nome,
       rotulo: v.nome,
-      titulo: v.obras.map((o) => o.titulo).filter(Boolean).join(', '),
+      titulo: ordenarPorPopularidade(v.obras, ranking).map((o) => o.titulo).filter(Boolean).join(', '),
       imagem: fotoDe(v.id) || null,
       tipo: 'voz',
-      obras: v.obras,
+      obras: ordenarPorPopularidade(v.obras, ranking), // a legenda cita as mais populares
     }))
 }
 
@@ -65,7 +66,7 @@ export function pecasDoPersonagem(grupo, fotoDe = () => null) {
  * que vem do índice das vozes) e, depois, os pôsteres. obrasDasVozes: as obras (do índice de cada
  * voz) — só contam as do mesmo personagem. → [{ imagem, de }] sem repetir
  */
-export function imagensDoPersonagem(grupo, obrasDasVozes = []) {
+export function imagensDoPersonagem(grupo, obrasDasVozes = [], ranking = null) {
   if (!grupo) return []
   const chaves = new Set(grupo.obras.map((o) => o.chave))
   const vistas = new Set()
@@ -74,7 +75,8 @@ export function imagensDoPersonagem(grupo, obrasDasVozes = []) {
   for (const o of obrasDasVozes) {
     if (chaves.has(String(o?.chave)) && normalizarNome(o?.personagem) === grupo.id) por(o.personagemImagem, o.titulo || '')
   }
-  for (const o of grupo.obras) por(o.poster, o.titulo)
+  // os rostos da wiki primeiro (é o personagem); depois os pôsteres, do título mais popular ao menos
+  for (const o of ordenarPorPopularidade(grupo.obras, ranking)) por(o.poster, o.titulo)
   return lista
 }
 

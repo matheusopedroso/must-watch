@@ -33,6 +33,7 @@ export const FORMATO_TIKTOK = 'story' // 9:16, a tela inteira do TikTok
 export const MAX_DESCRICAO_TIKTOK = 4000
 export const MAX_TITULO_TIKTOK = 90
 export const ANTECEDENCIA_MINIMA = 15 * 60_000 // o Zernio precisa de folga para agendar
+export const TOPO_EMBARALHADO = 10 // os melhores candidatos que se revezam de uma semana para outra
 
 export const ESTADOS = {
   rascunho: { rotulo: 'Rascunho', tom: 'neutro' },
@@ -110,7 +111,8 @@ export function embaralhar(lista = [], semente = '') {
 /*
  * Os candidatos que podem entrar no dia: fora os usados nos últimos DIAS_SEM_REPETIR dias (usados:
  * { id: "2026-11-23" }) e os já escolhidos na semana (evitar: Set de ids). A ordem é a de quem chama
- * (os melhores primeiro), embaralhada só dentro do terço de cima, para não repetir sempre o primeiro.
+ * (os melhores primeiro), embaralhada só dentro do topo (o terço de cima, até 10), para não repetir
+ * sempre o primeiro sem desfazer a ordem.
  */
 export function candidatosDoDia(candidatos = [], { usados = {}, evitar = new Set(), dia, semente = dia, dias = DIAS_SEM_REPETIR } = {}) {
   const livres = candidatos.filter((c) => {
@@ -119,7 +121,8 @@ export function candidatosDoDia(candidatos = [], { usados = {}, evitar = new Set
     const quando = usados[id]
     return !quando || !dia || emUtc(dia) - emUtc(quando) >= dias * DIA
   })
-  const topo = Math.max(1, Math.ceil(livres.length / 3))
+  // só um topo pequeno varia: com milhares de obras, embaralhar um terço desfaria a ordem de popularidade
+  const topo = Math.max(1, Math.min(TOPO_EMBARALHADO, Math.ceil(livres.length / 3)))
   return [...embaralhar(livres.slice(0, topo), semente), ...livres.slice(topo)]
 }
 

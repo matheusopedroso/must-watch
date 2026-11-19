@@ -11,6 +11,7 @@
  */
 import { ordenarPorDestaque, personagemDeDestaque } from '@/utils/personagem'
 import { soLetrasENumeros } from '@/utils/texto'
+import { ordenarPorPopularidade } from '@/utils/popularidade'
 
 export const FORMATOS_MOSAICO = {
   quadrado: { rotulo: 'Quadrado (1:1)', largura: 1080, altura: 1080, colunas: 7 },
@@ -28,12 +29,15 @@ const ORDEM_DO_TIPO = { personagem: 0, ator: 1, poster: 2 }
 /*
  * As obras da voz → os quadros possíveis: UM por personagem (o Hagrid dos oito filmes é um quadro
  * só), com a melhor imagem que ele tem em qualquer das obras, e sem repetir imagem:
- * [{ id, chave, titulo, personagem, imagem, tipo }]. Os com rosto do personagem vêm primeiro;
- * dentro de cada tipo, os mais reconhecidos (utils/personagem.js → ordenarPorDestaque).
+ * [{ id, chave, titulo, personagem, imagem, tipo, chaves }]. Primeiro os dos títulos mais populares
+ * no Brasil, por faixa (ranking: utils/popularidade.js → FAIXAS; vale a obra mais popular do
+ * personagem); dentro da faixa, os com rosto do personagem primeiro e, dentro de cada tipo, os mais
+ * reconhecidos (utils/personagem.js → ordenarPorDestaque). Sem ranking, só essa segunda ordem.
  */
 const chaveDoPersonagem = (p) => p.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
-export function pecasDoMosaico(obras = []) {
+export function pecasDoMosaico(obras = [], ranking = null) {
   const melhores = new Map() // personagem → a peça com a melhor imagem
+  const chavesDoPersonagem = new Map() // personagem → as obras dele
   for (const o of obras || []) {
     const personagem = personagemDeDestaque(o?.personagem)
     if (!o?.chave || !personagem) continue
@@ -42,14 +46,17 @@ export function pecasDoMosaico(obras = []) {
         : o.poster ? ['poster', o.poster] : [null, null]
     if (!imagem) continue
     const id = chaveDoPersonagem(personagem)
+    // todas as obras do personagem contam para a popularidade (o Hagrid vale pelo filme mais visto)
+    const chaves = (chavesDoPersonagem.get(id) || chavesDoPersonagem.set(id, new Set()).get(id)).add(String(o.chave))
     const atual = melhores.get(id)
     if (atual && ORDEM_DO_TIPO[atual.tipo] <= ORDEM_DO_TIPO[tipo]) continue
-    melhores.set(id, { id, chave: String(o.chave), titulo: String(o.titulo || ''), personagem, imagem, tipo })
+    melhores.set(id, { id, chave: String(o.chave), titulo: String(o.titulo || ''), personagem, imagem, tipo, chaves })
   }
   const imagens = new Set()
   const lista = [...melhores.values()].filter((p) => !imagens.has(p.imagem) && imagens.add(p.imagem))
   const porTipo = (t) => ordenarPorDestaque(lista.filter((p) => p.tipo === t))
-  return Object.keys(ORDEM_DO_TIPO).flatMap(porTipo)
+  const porTipoEDestaque = Object.keys(ORDEM_DO_TIPO).flatMap(porTipo)
+  return ordenarPorPopularidade(porTipoEDestaque, ranking, (p) => [...p.chaves], { porFaixa: true }).map((p) => ({ ...p, chaves: [...p.chaves] }))
 }
 
 /*
