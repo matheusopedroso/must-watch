@@ -10,6 +10,7 @@
  * utils/detalhesPessoa.js; os modais são da página, aqui só se avisa o que abrir.
  * A biografia fica no topo (components/pessoa/BiografiaPessoa.vue).
  */
+import { useRankingPopular } from '@/composables/useRankingPopular'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import '@/assets/components/_ficha-tecnica.scss' // só nas telas que usam (fora do CSS da primeira abertura)
 import { computed } from 'vue'
@@ -100,7 +101,8 @@ const outrasCategorias = computed(() => props.categorias.filter((c) => !COM_FAIX
  * de "Quem mais dublou". A lista completa fica no "Ver tudo" (aba Personagens). Sem leitura.
  */
 const router = useRouter()
-const personagens = computed(() => personagensDoDublador(props.titulos))
+const rankingPopular = useRankingPopular() // os títulos mais populares primeiro (utils/popularidade.js)
+const personagens = computed(() => personagensDoDublador(props.titulos, rankingPopular.value))
 const mostrarPersonagens = computed(() => personagens.value.filter((p) => p.imagem).length >= 3)
 const abrirPersonagem = (p) => { const r = rotaPersonagem(p.obra, p.nomeNaObra); if (r) router.push(r) }
 // linha de baixo do cartão: o personagem, como na faixa "Com a voz de…" da Início

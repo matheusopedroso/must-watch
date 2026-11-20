@@ -9,6 +9,7 @@
  * à lista completa de cada categoria, com rolagem infinita (views/TrabalhosPessoaView.vue). Os
  * endereços antigos das abas (?secao=trabalhos&aba=…) abrem essa lista.
  */
+import { useRankingPopular } from '@/composables/useRankingPopular'
 import '@/assets/paginas/pessoaPagina.scss' // o CSS das páginas de pessoa (fora do CSS da primeira abertura)
 import { computed, defineAsyncComponent, ref, watch, watchEffect } from 'vue'
 import { seoPessoa } from '@/utils/seo'
@@ -148,7 +149,9 @@ function escolherMais(id) {
 // dublagem: grupos por dublador, por ator dublado e por obra (as abas e modais usam)
 const { vozes: vozesDoAtor, atoresDublados, titulos: titulosDublados } = useDublagemDaPessoa(dubladoresDoAtor, dublagens, vozesAdicionais)
 // os personagens que ele dublou: a faixa "Personagens" e a aba no "Ver tudo" (sem leitura: vêm dos títulos)
-const personagensDublados = computed(() => personagensDoDublador(titulosDublados.value))
+// na ordem dos títulos mais populares (o ranking chega depois: até lá, a ordem de antes)
+const rankingPopular = useRankingPopular()
+const personagensDublados = computed(() => personagensDoDublador(titulosDublados.value, rankingPopular.value))
 
 /* a imagem para postar (só de quem dubla): o modal e o desenho só baixam no primeiro clique */
 const ModalCartaoCompartilhar = defineAsyncComponent(() => import('@/components/ModalCartaoCompartilhar.vue'))

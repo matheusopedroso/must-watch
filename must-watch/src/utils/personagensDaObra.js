@@ -9,6 +9,7 @@
  * criança têm nomes diferentes; dois atores com o MESMO nome viram um só) junta atores e vozes.
  * Nenhuma leitura: só regra. Testes em tests/personagens-da-obra.test.mjs.
  */
+import { ordenarPorPopularidade } from './popularidade.js'
 import { gruposPorPapel } from './papelDublador.js' // relativo: o vite.config.js carrega esta cadeia (paginaServidor.js) sem o atalho @/
 import { paraSlug } from './texto.js'
 import { idDaPessoa } from './pessoaLocal.js'
@@ -93,7 +94,10 @@ export function outrosDosAtores(personagens = [], atual) {
  * Dragon Ball Daima, Z Kai e Super Hero) vira um só, com as obras juntas; "Son Goku / Son Gohan
  * (infância)" conta como Son Goku (o primeiro nome antes da barra). O nome mostrado é o mais curto;
  * a foto, a primeira de personagem que houver; a obra de destino, a primeira com foto (senão a
- * primeira). Os com foto primeiro, depois na ordem das obras.
+ * primeira). A ordem: os dos títulos mais populares no Brasil primeiro, por faixa (ranking:
+ * utils/popularidade.js; vale a obra mais popular do personagem); dentro da faixa, os com foto
+ * primeiro, depois na ordem das obras. Sem ranking (ainda carregando, ou sem a lista): só essa ordem.
+ * As obras de cada personagem também vêm da mais popular para a menos.
  * → [{ chave, nome, nomeNaObra, imagem, atorFoto, atorNome, voz, obra, obras: [obra] }]
  *   voz: papel de voz (o crédito do TMDB diz "(voz)": animação) — sem a foto do personagem, o card mostra
  *   o pôster da obra, não o rosto do dublador original (cardDoPersonagem)
@@ -101,7 +105,7 @@ export function outrosDosAtores(personagens = [], atual) {
  */
 const chaveDoPersonagem = (nome) => paraSlug(limparPersonagem(String(nome || '').split(/\s+\/\s+/)[0]).replace(/\s*\([^)]*\)\s*/g, ' '))
 
-export function personagensDoDublador(titulos = []) {
+export function personagensDoDublador(titulos = [], ranking = null) {
   const porPersonagem = new Map()
   for (const t of titulos || []) {
     for (const a of t?.atores || []) {
@@ -126,7 +130,9 @@ export function personagensDoDublador(titulos = []) {
     }
   }
   const lista = juntarParecidos([...porPersonagem.values()])
-  return [...lista.filter((p) => p.imagem), ...lista.filter((p) => !p.imagem)].map(({ atores: _atores, ...p }) => p)
+  const comFotoPrimeiro = [...lista.filter((p) => p.imagem), ...lista.filter((p) => !p.imagem)]
+  return ordenarPorPopularidade(comFotoPrimeiro, ranking, (p) => p.obras.map((o) => o.chave), { porFaixa: true })
+    .map(({ atores: _atores, ...p }) => ({ ...p, obras: ordenarPorPopularidade(p.obras, ranking) }))
 }
 
 /*

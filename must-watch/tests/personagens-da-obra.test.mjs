@@ -140,3 +140,19 @@ test('marcantesDoEstudio: variedade — no máximo 2 das mesmas obras', () => {
   for (const n of [4, 5]) { pares[`outro${n}`] = { o: `filme:${n}`, d: 'x', p: 'Outro', a: 'X' }; fotos.set(chaveFotoPersonagem(`filme:${n}`, 'Outro', 'X'), 'o.webp') }
   assert.deepEqual(marcantesDoEstudio({ obras, pares }, fotos).map((m) => m.n), ['Conan', 'Kogoro', 'Outro'])
 })
+
+test('personagensDoDublador: com o ranking, os dos títulos mais populares primeiro (por faixa; dentro dela, com foto antes)', async () => {
+  const { personagensDoDublador } = await import('@/utils/personagensDaObra')
+  const { rankingDosPopulares } = await import('@/utils/popularidade')
+  const ranking = rankingDosPopulares({ titulos: [['f', 862, 'Toy Story'], ['s', 1668, 'Friends']] })
+  const titulos = [
+    { chave: 'filme:9', tipo: 'filme', id: 9, titulo: 'Obscuro', atores: [{ id: 1, nome: 'A', personagem: 'Fulano', personagemImagem: 'f.png' }] },
+    { chave: 'serie:1668', tipo: 'serie', id: 1668, titulo: 'Friends', atores: [{ id: 2, nome: 'David Schwimmer', personagem: 'Ross Geller' }] },
+    { chave: 'filme:862', tipo: 'filme', id: 862, titulo: 'Toy Story', atores: [{ id: 3, nome: 'Tim Allen', personagem: 'Buzz Lightyear', personagemImagem: 'buzz.png' }] },
+    { chave: 'filme:777', tipo: 'filme', id: 777, titulo: 'Toy Story 5', atores: [{ id: 3, nome: 'Tim Allen', personagem: 'Buzz Lightyear', personagemImagem: 'buzz5.png' }] },
+  ]
+  const com = personagensDoDublador(titulos, ranking)
+  assert.deepEqual(com.map((p) => p.nome), ['Buzz Lightyear', 'Ross Geller', 'Fulano'])
+  assert.equal(com[0].obras[0].titulo, 'Toy Story', 'as obras do personagem: a mais popular primeiro')
+  assert.deepEqual(personagensDoDublador(titulos).map((p) => p.nome), ['Fulano', 'Buzz Lightyear', 'Ross Geller'], 'sem ranking, como era')
+})
