@@ -9,8 +9,8 @@
  */
 import { computed } from 'vue'
 import CaixaAviso from '@/components/CaixaAviso.vue'
-import Carregando from '@/components/Carregando.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
+import EsqueletoConsumo from '@/components/admin/consumo/EsqueletoConsumo.vue'
 import GraficoConsumo from '@/components/admin/consumo/GraficoConsumo.vue'
 import ResumoConsumo from '@/components/admin/consumo/ResumoConsumo.vue'
 import { useConsumoFirestore } from '@/composables/useConsumoFirestore'
@@ -63,7 +63,7 @@ const fracaoDisfarcada = computed(() => (previa.value?.amostra ? disfarcados.val
     </div>
 
     <CaixaAviso v-if="erro" tipo="erro" titulo="Não deu para ler o consumo">{{ erro }}</CaixaAviso>
-    <Carregando v-else-if="!resumo" texto="Lendo as métricas…" />
+    <EsqueletoConsumo v-else-if="!resumo" completo />
 
     <template v-else>
       <ResumoConsumo :resumo="resumo" />

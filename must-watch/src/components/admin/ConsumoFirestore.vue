@@ -5,8 +5,8 @@
  * caminho para a Análise (as horas, o mês, as funções e quem pede as páginas, em gráficos).
  * Vem das métricas oficiais (composables/useConsumoFirestore.js): não gasta leitura do banco.
  */
-import Carregando from '@/components/Carregando.vue'
 import CaixaAviso from '@/components/CaixaAviso.vue'
+import EsqueletoConsumo from '@/components/admin/consumo/EsqueletoConsumo.vue'
 import ResumoConsumo from '@/components/admin/consumo/ResumoConsumo.vue'
 import { useConsumoFirestore } from '@/composables/useConsumoFirestore'
 import { hora } from '@/utils/datas'
@@ -24,7 +24,7 @@ const { resumo, carregando, erro, lidoEm, atualizar } = useConsumoFirestore()
     </div>
 
     <CaixaAviso v-if="erro" tipo="erro">{{ erro }}</CaixaAviso>
-    <Carregando v-else-if="!resumo" texto="Carregando…" />
+    <EsqueletoConsumo v-else-if="!resumo" />
     <ResumoConsumo v-else :resumo="resumo" />
     <p v-if="resumo" class="consumo-tom m-0">
       O projeto inteiro (todos os usuários, rotinas e lotes), com poucos minutos de atraso. Estimativa pelos preços padrão;
