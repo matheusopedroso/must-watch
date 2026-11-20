@@ -147,6 +147,7 @@ const router = createRouter({
         { path: 'fila-dublagem', name: 'fila-dublagem', meta: { title: 'Fila de dublagem — Must Watch', subtitulo: 'o que importar primeiro' }, component: () => import('@/views/admin/FilaDublagemView.vue') },
         { path: 'especiais', name: 'admin-especiais', meta: { title: 'Especiais — Must Watch', subtitulo: 'páginas temáticas para divulgar' }, component: () => import('@/views/admin/EspeciaisView.vue') },
         { path: 'divulgacao', name: 'divulgacao', meta: { title: 'Divulgação — Must Watch', subtitulo: 'cartões, convites e lista de espera' }, component: () => import('@/views/admin/DivulgacaoView.vue') },
+        { path: 'analise', name: 'analise', meta: { title: 'Análise — Must Watch', subtitulo: 'de onde vem o consumo do Firestore' }, component: () => import('@/views/admin/AnaliseView.vue') },
         { path: 'desempenho', name: 'desempenho', meta: { title: 'Desempenho — Must Watch', subtitulo: 'o que os testadores sentem no aparelho' }, component: () => import('@/views/admin/DesempenhoView.vue') },
         // os endereços antigos de Convites e Lista de espera abrem as abas da Divulgação
         // com o nome antigo: uma aba aberta antes da mudança ainda navega por ele (era um erro no Sentry)

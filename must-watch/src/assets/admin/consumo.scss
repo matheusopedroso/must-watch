@@ -1,0 +1,26 @@
+/*
+ * O consumo do Firestore no Admin (Visão geral → resumo; Análise → gráficos e listas):
+ * components/admin/consumo/*.vue. Só o admin baixa (AdminLayout.vue).
+ */
+.admin {
+  .consumo-rotulo { color: var(--muted); font-family: var(--ui); font-size: 0.75rem; font-weight: 700; }
+  .consumo-numero { font-family: var(--display); font-size: 2rem; line-height: 1; }
+  .consumo-tom { color: var(--muted); font-size: var(--texto-min); }
+  .consumo-nome { font-family: var(--ui); font-size: 0.8125rem; font-weight: 700; }
+  .consumo-valor {
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    small { color: var(--muted); }
+    &.quase { color: var(--gold); }
+    &.passou { color: var(--erro); }
+  }
+  .consumo-link {
+    padding: 0; border: 0; background: none; color: var(--gold);
+    font: inherit; font-size: 0.75rem; text-decoration: underline; cursor: pointer;
+  }
+  .consumo-lista { list-style: none; }
+  .consumo-quebra { min-width: 0; overflow-wrap: anywhere; }
+  // a área de um gráfico: a altura vem daqui; o Chart.js ocupa a largura toda
+  .consumo-grafico { position: relative; height: 240px; }
+  .consumo-grafico.baixo { height: 176px; }
+}

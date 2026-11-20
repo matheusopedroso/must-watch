@@ -30,6 +30,7 @@
     "@mediabunny/aac-encoder": "1.61.3",
     "@sentry/vue": "^11.6.0",
     "@vueuse/core": "^15.0.0",
+    "chart.js": "^4.6.1",
     "firebase": "^12.19.0",
     "mediabunny": "1.61.3",
     "minisearch": "^7.2.0",

@@ -141,6 +141,7 @@ useEventListener(document, 'keydown', (e) => {
 </template>
 
 <style src="@/assets/admin.css"></style>
+<style lang="scss" src="@/assets/admin/consumo.scss"></style>
 <style scoped>
 /* menu lateral: fixo no computador, gaveta no celular */
 .lateral {

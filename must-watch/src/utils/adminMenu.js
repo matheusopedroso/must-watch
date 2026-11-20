@@ -48,6 +48,7 @@ export const MENU_ADMIN = [
   {
     titulo: 'Sistema',
     itens: [
+      { id: 'analise', rotulo: 'Análise', icone: 'analise', para: { name: 'analise' } },
       { id: 'desempenho', rotulo: 'Desempenho', icone: 'grafico', para: { name: 'desempenho' } },
       { id: 'registro', rotulo: 'Registro de ações', icone: 'relogio', para: { name: 'registro' } },
       { id: 'sistema', rotulo: 'Tema e integrações', icone: 'ajustes', para: { name: 'sistema' } },

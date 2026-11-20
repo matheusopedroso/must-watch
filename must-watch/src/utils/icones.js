@@ -88,6 +88,7 @@ export const ICONES = {
   envelope: '<rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" />',
   banco: '<path d="M4 5c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3Z" /><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5" /><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" />',
   grafico: '<path d="M3 3v18h18" /><path d="m7 15 4-4 3 3 5-6" />',
+  analise: '<path d="M3 3v18h18" /><path d="M8 17v-5" /><path d="M13 17V8" /><path d="M18 17v-9" />',
   // o pódio da Tier List (1º no meio, 2º e 3º dos lados)
   podio: '<path d="M9 20V8h6v12" /><path d="M3 20v-7h6M15 20v-4h6v4" /><path d="M2 20h20" /><path d="M12 3v2" />',
   ajustes: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1" /><circle cx="15" cy="6" r="2" /><circle cx="9" cy="12" r="2" /><circle cx="17" cy="18" r="2" />',
