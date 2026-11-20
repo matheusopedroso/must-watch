@@ -88,6 +88,9 @@ function tipoDoCaminho(caminho) {
 function nomeDoAgente(ua = '') {
   const robo = /([A-Za-z][A-Za-z0-9_.-]*(?:bot|crawler|spider|Spider|Bot|Crawler|fetcher|Fetcher|preview|Preview|externalhit|WhatsApp))/.exec(ua)
   if (robo) return robo[1]
+  // "(compatible; meta-webindexer/1.1 …)": o nome que o robô dá a si mesmo, mesmo sem "bot" no nome
+  const compativel = /compatible;\s*([A-Za-z][A-Za-z0-9_.-]+)\//.exec(ua)
+  if (compativel && !/^MSIE$/i.test(compativel[1])) return compativel[1]
   if (/WhatsApp/.test(ua)) return 'WhatsApp'
   if (/HeadlessChrome/.test(ua)) return 'HeadlessChrome'
   if (!ua) return '(sem user-agent)'

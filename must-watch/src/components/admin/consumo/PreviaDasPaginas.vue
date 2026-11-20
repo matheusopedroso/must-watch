@@ -9,11 +9,14 @@ import CaixaAviso from '@/components/CaixaAviso.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import GraficoConsumo from '@/components/admin/consumo/GraficoConsumo.vue'
 import { numero } from '@/utils/numeros'
+import { donoDoIp } from '@/utils/analiseProjeto'
 
 const props = defineProps({ previa: { type: Object, default: null } })
 
 const agentes = computed(() => props.previa?.agentes || [])
 const rotas = computed(() => props.previa?.rotas || [])
+// o IP com o dono provável (Google, Meta, Microsoft), pelas faixas conhecidas
+const ips = computed(() => (props.previa?.ips || []).map(([ip, n]) => ({ ip, n, dono: donoDoIp(ip) })))
 // quem diz ser navegador mas pede centenas de páginas por hora é robô disfarçado
 const disfarcados = computed(() => agentes.value.filter(([n]) => n.startsWith('navegador')).reduce((s, [, n]) => s + n, 0))
 const fracaoDisfarcada = computed(() => (props.previa?.amostra ? disfarcados.value / props.previa.amostra : 0))
@@ -33,11 +36,11 @@ const fracaoDisfarcada = computed(() => (props.previa?.amostra ? disfarcados.val
         numa hora: veja o IP e o user-agent abaixo.
       </CaixaAviso>
       <div class="consumo-grade-dupla d-grid gap-default">
-        <div class="d-grid gap-sx consumo-coluna">
+        <div class="consumo-painel d-grid gap-sx consumo-coluna">
           <span class="consumo-nome">Quem pede</span>
           <GraficoConsumo tipo="rosca" baixo :rotulos="agentes.map(([n]) => n)" :series="[{ valores: agentes.map(([, n]) => n) }]" descricao="Os pedidos da última hora por robô ou navegador" />
         </div>
-        <div class="d-grid gap-sx consumo-coluna">
+        <div class="consumo-painel d-grid gap-sx consumo-coluna">
           <span class="consumo-nome">Quais páginas</span>
           <GraficoConsumo
             deitado
@@ -49,20 +52,28 @@ const fracaoDisfarcada = computed(() => (props.previa?.amostra ? disfarcados.val
         </div>
       </div>
 
-      <div class="consumo-grade-dupla d-grid gap-default">
-        <div v-if="previa.ips?.length" class="d-grid gap-sx consumo-coluna">
+      <div class="grade-origem d-grid gap-default">
+        <div v-if="previa.ips?.length" class="consumo-painel d-grid gap-sx consumo-coluna">
           <span class="consumo-nome">De onde (IP)</span>
-          <ul class="consumo-lista d-grid gap-sx m-0 p-0">
-            <li v-for="[ip, n] in previa.ips" :key="ip" class="d-flex justify-between gap-sx">
-              <span class="consumo-tom consumo-quebra">{{ ip }}</span><span class="consumo-valor">{{ numero(n) }}</span>
-            </li>
-          </ul>
+          <table class="tabela-origem">
+            <thead>
+              <tr><th scope="col">IP</th><th scope="col">De quem</th><th scope="col">Pedidos</th></tr>
+            </thead>
+            <tbody>
+              <tr v-for="ip in ips" :key="ip.ip">
+                <td class="consumo-tom consumo-quebra">{{ ip.ip }}</td>
+                <td><span v-if="ip.dono" class="selo-dono">{{ ip.dono }}</span><span v-else class="consumo-tom">–</span></td>
+                <td class="consumo-valor">{{ numero(ip.n) }}</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-        <div v-if="previa.navegadores?.length" class="d-grid gap-sx consumo-coluna">
-          <span class="consumo-nome">Os navegadores, por inteiro</span>
+        <div v-if="previa.navegadores?.length" class="consumo-painel d-grid gap-sx consumo-coluna">
+          <span class="consumo-nome">Quem diz ser navegador, por inteiro</span>
           <ul class="consumo-lista d-grid gap-sx m-0 p-0">
-            <li v-for="[ua, n] in previa.navegadores" :key="ua" class="d-flex justify-between gap-sx">
-              <span class="consumo-tom consumo-quebra">{{ ua }}</span><span class="consumo-valor">{{ numero(n) }}</span>
+            <li v-for="[ua, n] in previa.navegadores" :key="ua" class="linha-agente d-flex gap-sx">
+              <span class="consumo-valor contagem">{{ numero(n) }}</span>
+              <span class="consumo-tom consumo-quebra">{{ ua }}</span>
             </li>
           </ul>
         </div>
@@ -78,3 +89,16 @@ const fracaoDisfarcada = computed(() => (props.previa?.amostra ? disfarcados.val
   </section>
 </template>
 
+<style scoped>
+/* o IP é curto: a coluna dele fica estreita e a dos user-agents (longos) ganha o resto */
+.grade-origem { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+@media (max-width: 860px) { .grade-origem { grid-template-columns: 1fr; } }
+.tabela-origem { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
+.tabela-origem th { color: var(--muted); font-family: var(--ui); font-size: 0.75rem; font-weight: 700; text-align: left; padding: 0 8px 8px 0; }
+.tabela-origem td { padding: 8px 8px 8px 0; border-top: 1px solid rgba(var(--cream-rgb), 0.06); }
+.tabela-origem th:last-child, .tabela-origem td:last-child { text-align: right; padding-right: 0; }
+.selo-dono { padding: 2px 8px; border-radius: var(--raio-pilula); background: rgba(var(--cream-rgb), 0.08); font-size: 0.75rem; }
+.linha-agente { align-items: baseline; padding-top: 8px; border-top: 1px solid rgba(var(--cream-rgb), 0.06); }
+.linha-agente:first-child { padding-top: 0; border-top: 0; }
+.contagem { flex: 0 0 48px; text-align: right; }
+</style>

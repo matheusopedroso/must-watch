@@ -56,3 +56,18 @@ export function resumoDoStorage(s = {}) {
     fracaoDownload: mes / COTA_STORAGE.downloadMes,
   }
 }
+
+/*
+ * De quem é o IP, pelas faixas conhecidas (aproximado: só para dar nome aos que mais aparecem na
+ * prévia das páginas). Google: o robô de busca e os buscadores de prévia dele; Meta: os robôs do
+ * Facebook/Instagram/WhatsApp; Microsoft: o Bing.
+ */
+const FAIXAS_DE_IP = [
+  ['Google', ['66.249.', '66.102.', '74.125.', '64.233.', '72.14.', '209.85.', '216.239.', '192.178.', '2001:4860:']],
+  ['Meta', ['31.13.', '57.141.', '66.220.', '69.63.', '69.171.', '157.240.', '173.252.', '2a03:2880:']],
+  ['Microsoft', ['40.77.', '157.55.', '207.46.', '52.167.', '13.66.']],
+]
+export function donoDoIp(ip = '') {
+  const texto = String(ip || '').toLowerCase()
+  return FAIXAS_DE_IP.find(([, prefixos]) => prefixos.some((p) => texto.startsWith(p)))?.[0] || ''
+}

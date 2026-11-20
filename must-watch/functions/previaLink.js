@@ -548,7 +548,7 @@ async function dadosDaColecao(rota, { chaveTmdb, db }) {
  * A lista é a mesma do robots.txt (tests/previa-link.test.mjs confere).
  */
 const ROBOS_BARRADOS = [
-  'Amazonbot', 'GPTBot', 'CCBot', 'ClaudeBot', 'Bytespider', 'meta-externalagent', 'PetalBot',
+  'Amazonbot', 'GPTBot', 'CCBot', 'ClaudeBot', 'Bytespider', 'meta-externalagent', 'meta-webindexer', 'PetalBot',
   'AhrefsBot', 'SemrushBot', 'MJ12bot', 'DotBot', 'DataForSeoBot', 'BLEXBot',
 ]
 const PADRAO_BARRADOS = new RegExp(ROBOS_BARRADOS.join('|'), 'i')

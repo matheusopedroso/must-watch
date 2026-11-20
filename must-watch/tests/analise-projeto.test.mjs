@@ -40,3 +40,12 @@ test('erros do registro: a mensagem sem os números que mudam junta os iguais', 
   assert.equal(mensagemDoRegistro({ httpRequest: { status: 504, requestMethod: 'GET', requestUrl: 'https://x.run.app/ator/1' } }), 'HTTP 504 GET /ator/1')
   assert.equal(chaveDaMensagem('Falhou o dublador 123'), chaveDaMensagem('Falhou o dublador 98765'))
 })
+
+test('dono do IP pelas faixas conhecidas', async () => {
+  const { donoDoIp } = await import('@/utils/analiseProjeto')
+  assert.equal(donoDoIp('74.125.215.101'), 'Google')
+  assert.equal(donoDoIp('192.178.15.98'), 'Google')
+  assert.equal(donoDoIp('57.141.0.12'), 'Meta')
+  assert.equal(donoDoIp('2a03:2880:f800::1'), 'Meta')
+  assert.equal(donoDoIp('187.10.2.3'), '')
+})

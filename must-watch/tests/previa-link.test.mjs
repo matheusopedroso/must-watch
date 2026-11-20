@@ -302,6 +302,9 @@ test('robôs barrados: os de coleta e SEO levam 403; Google, Bing e prévias de 
   // o Amazonbot como ele chega (com "Chrome/119" no meio)
   assert.equal(roboBarrado('Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Amazonbot/0.1; +https://developer.amazon.com/support/amazonbot) Chrome/119.0.6045.214 Safari/537.36'), true)
   assert.equal(roboBarrado('Mozilla/5.0 (compatible; AhrefsBot/7.0; +http://ahrefs.com/robot/)'), true)
+  // o indexador da Meta (busca da Meta AI) vem com cara de Chrome; a prévia de link do WhatsApp/Facebook é o facebookexternalhit, que passa
+  assert.equal(roboBarrado('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36 (compatible; meta-webindexer/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/web-crawlers))'), true)
+  assert.equal(roboBarrado('facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)'), false)
   for (const ua of [
     'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
     'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)',

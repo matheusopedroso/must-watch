@@ -10,6 +10,7 @@ User-agent: CCBot
 User-agent: ClaudeBot
 User-agent: Bytespider
 User-agent: meta-externalagent
+User-agent: meta-webindexer
 User-agent: PetalBot
 User-agent: AhrefsBot
 User-agent: SemrushBot

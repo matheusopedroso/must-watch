@@ -80,5 +80,6 @@ test('prévia: o tipo da página e o robô pelo user-agent (functions/consumoFir
   assert.equal(nomeDoAgente('Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'), 'Googlebot')
   assert.equal(nomeDoAgente('Mozilla/5.0 (compatible; bingbot/2.0)'), 'bingbot')
   assert.equal(nomeDoAgente('WhatsApp/2.23.20'), 'WhatsApp')
+  assert.equal(nomeDoAgente('Mozilla/5.0 (X11; Linux x86_64) Chrome/145.0.0.0 Safari/537.36 (compatible; meta-webindexer/1.1 (+https://developers.facebook.com/))'), 'meta-webindexer')
   assert.equal(nomeDoAgente('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Mobile/15E148'), 'navegador (celular)')
 })

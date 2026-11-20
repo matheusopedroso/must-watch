@@ -32,6 +32,8 @@
     .cheio.quase { background: rgb(var(--alerta-atencao-rgb)); }
     .cheio.passou { background: rgb(var(--alerta-erro-rgb)); }
   }
+  // um bloco dentro do cartão (separa os gráficos das listas)
+  .consumo-painel { padding: 16px; border-radius: var(--raio-sx); background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.06); }
   // duas colunas que viram uma no celular (os cartões lado a lado da Análise)
   .consumo-grade-dupla { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
   .consumo-coluna { align-content: start; }
