@@ -8,7 +8,8 @@
  *   entrada: { desde: ms }  (no máximo 35 dias atrás)
  *   saída:   { leituras: [[fimDaHora, n]], gravacoes: [...], exclusoes: [...], ate: ms,
  *              funcoes: [[nome, chamadas]],  (as funções que rodaram nas últimas 24 h, as mais chamadas primeiro)
- *              previa: { amostra, agentes: [[navegador, n]], rotas: [[tipo, n]], exemplos: [caminho] } }
+ *              previa: { amostra, agentes: [[navegador, n]], rotas: [[tipo, n]], ips: [[ip, n]],
+ *                        navegadores: [[user-agent inteiro, n]], exemplos: [caminho] } }
  *   previa: os últimos pedidos da prévia das páginas (o registro de pedidos do Cloud Run, a última
  *   hora, até 1000): QUEM pede (o user-agent) e O QUE pede (o tipo de página), para saber qual robô
  *   e qual página cortar.
@@ -121,18 +122,26 @@ async function pedidosDaPrevia({ projeto, token, agora }) {
   if (!r.ok) throw new Error(dados?.error?.message || `Logging ${r.status}`)
   const agentes = new Map()
   const rotas = new Map()
+  const ips = new Map()
+  const navegadores = new Map() // o user-agent inteiro de quem diz ser navegador (robô disfarçado aparece aqui)
   const exemplos = []
   const somar = (m, k) => m.set(k, (m.get(k) || 0) + 1)
   for (const e of dados.entries || []) {
     const h = e.httpRequest || {}
     let caminho = ''
     try { caminho = new URL(h.requestUrl).pathname } catch { caminho = String(h.requestUrl || '') }
-    somar(agentes, nomeDoAgente(h.userAgent))
+    const agente = nomeDoAgente(h.userAgent)
+    somar(agentes, agente)
+    if (agente.startsWith('navegador')) somar(navegadores, String(h.userAgent || '').slice(0, 160))
+    if (h.remoteIp) somar(ips, h.remoteIp)
     somar(rotas, tipoDoCaminho(caminho))
-    if (exemplos.length < 12) exemplos.push(`${h.status || ''} ${caminho} · ${String(h.userAgent || '').slice(0, 90)}`)
+    if (exemplos.length < 12) exemplos.push(`${h.status || ''} ${caminho} · ${h.remoteIp || ''} · ${String(h.userAgent || '').slice(0, 90)}`)
   }
   const ordem = (m) => [...m].sort((a, b) => b[1] - a[1]).slice(0, 10)
-  return { amostra: (dados.entries || []).length, agentes: ordem(agentes), rotas: ordem(rotas), exemplos }
+  return {
+    amostra: (dados.entries || []).length, agentes: ordem(agentes), rotas: ordem(rotas),
+    ips: ordem(ips), navegadores: ordem(navegadores).slice(0, 5), exemplos,
+  }
 }
 
 function registrar(exports, { REGION_OPTIONS }) {

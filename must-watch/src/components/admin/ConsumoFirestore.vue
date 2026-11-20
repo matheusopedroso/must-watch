@@ -51,6 +51,11 @@ const linhas = computed(() => TIPOS.map((t) => {
 }))
 const maiorHora = computed(() => Math.max(1, ...horas.value.map((h) => h.n)))
 const totalDasHoras = computed(() => horas.value.reduce((s, h) => s + h.n, 0))
+const blocosDaPrevia = computed(() => [
+  { titulo: 'Quem pede', itens: previa.value?.agentes || [] },
+  { titulo: 'Quais páginas', itens: previa.value?.rotas || [] },
+  { titulo: 'De onde (IP)', itens: previa.value?.ips || [] },
+].filter((b) => b.itens.length))
 const listaDeFuncoes = computed(() => (funcoes.value || []).slice(0, 8).map(([nome, n]) => ({ nome, n, descricao: descreverFuncao(nome) })))
 
 // os dias do mês que passaram da cota (o que de fato vira cobrança)
@@ -134,27 +139,31 @@ const diasPagos = computed(() => (resumo.value?.porDia || []).filter((d) => d.cu
         </ol>
       </div>
 
-      <div v-if="previa" class="cartao d-grid gap-sx">
+      <div v-if="previa" class="cartao cartao-previa d-grid gap-default">
         <span class="rotulo">Prévia das páginas: a última hora{{ previa.amostra ? ` · ${numero(previa.amostra)} pedidos` : '' }}</span>
         <p v-if="previa.erro" class="tom m-0">Sem o registro de pedidos: {{ previa.erro }}</p>
         <p v-else-if="!previa.amostra" class="tom m-0">Nenhum pedido na última hora.</p>
         <template v-else>
-          <div class="d-grid gap-sx">
-            <span class="nome-linha">Quem pede</span>
-            <div v-for="[nome, n] in previa.agentes" :key="nome" class="d-flex justify-between gap-sx">
-              <span class="tom">{{ nome }}</span><span class="valor-linha">{{ numero(n) }}</span>
+          <div class="colunas-previa d-grid gap-default">
+            <div v-for="bloco in blocosDaPrevia" :key="bloco.titulo" class="coluna-previa d-grid gap-sx">
+              <span class="nome-linha">{{ bloco.titulo }}</span>
+              <div v-for="[nome, n] in bloco.itens" :key="nome" class="d-flex justify-between gap-sx">
+                <span class="tom item-previa">{{ nome }}</span><span class="valor-linha">{{ numero(n) }}</span>
+              </div>
             </div>
           </div>
-          <div class="d-grid gap-sx">
-            <span class="nome-linha">Quais páginas</span>
-            <div v-for="[nome, n] in previa.rotas" :key="nome" class="d-flex justify-between gap-sx">
-              <span class="tom">{{ nome }}</span><span class="valor-linha">{{ numero(n) }}</span>
-            </div>
-          </div>
+          <details v-if="previa.navegadores?.length">
+            <summary class="tom">Os navegadores (robô disfarçado aparece aqui)</summary>
+            <ul class="lista-funcoes d-grid gap-sx m-0 p-0 m-t-sx">
+              <li v-for="[ua, n] in previa.navegadores" :key="ua" class="d-flex justify-between gap-sx">
+                <span class="tom item-previa">{{ ua }}</span><span class="valor-linha">{{ numero(n) }}</span>
+              </li>
+            </ul>
+          </details>
           <details>
             <summary class="tom">Os últimos pedidos</summary>
             <ul class="lista-funcoes d-grid gap-sx m-0 p-0 m-t-sx">
-              <li v-for="(e, i) in previa.exemplos" :key="i" class="tom exemplo-pedido">{{ e }}</li>
+              <li v-for="(e, i) in previa.exemplos" :key="i" class="tom item-previa">{{ e }}</li>
             </ul>
           </details>
         </template>
@@ -175,7 +184,10 @@ const diasPagos = computed(() => (resumo.value?.porDia || []).filter((d) => d.cu
 .horas { height: 96px; gap: 2px; }
 .barra-hora { flex: 1 1 0; min-width: 0; border-radius: 2px 2px 0 0; background: var(--teal); }
 .lista-funcoes { list-style: none; }
-.exemplo-pedido { overflow-wrap: anywhere; }
+.cartao-previa { grid-column: 1 / -1; } /* a linha toda: abre os detalhes sem apertar os outros */
+.colunas-previa { grid-template-columns: repeat(auto-fit, minmax(216px, 1fr)); }
+.coluna-previa { align-content: start; }
+.item-previa { min-width: 0; overflow-wrap: anywhere; }
 .rotulo { color: var(--muted); font-family: var(--ui); font-size: 0.75rem; font-weight: 700; }
 .numero { font-family: var(--display); font-size: 2rem; line-height: 1; }
 .tom, .nota { color: var(--muted); font-size: var(--texto-min); }
