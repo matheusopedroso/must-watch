@@ -69,3 +69,16 @@ test('leiturasPorHora: as últimas 24 h, hora a hora, cada ponto na hora em que 
   assert.match(descreverFuncao('previalink'), /robôs/)
   assert.equal(descreverFuncao('xyz'), '')
 })
+
+test('prévia: o tipo da página e o robô pelo user-agent (functions/consumoFirestore.js)', async () => {
+  const { createRequire } = await import('node:module')
+  const { tipoDoCaminho, nomeDoAgente } = createRequire(import.meta.url)('../functions/consumoFirestore.js')
+  assert.equal(tipoDoCaminho('/ator/123'), 'ator')
+  assert.equal(tipoDoCaminho('/ator/mw-fulano'), 'ator (só do app)')
+  assert.equal(tipoDoCaminho('/titulo/serie/4608'), 'título')
+  assert.equal(tipoDoCaminho('/personagem/filme/1/neo'), 'personagem')
+  assert.equal(nomeDoAgente('Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'), 'Googlebot')
+  assert.equal(nomeDoAgente('Mozilla/5.0 (compatible; bingbot/2.0)'), 'bingbot')
+  assert.equal(nomeDoAgente('WhatsApp/2.23.20'), 'WhatsApp')
+  assert.equal(nomeDoAgente('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Mobile/15E148'), 'navegador (celular)')
+})

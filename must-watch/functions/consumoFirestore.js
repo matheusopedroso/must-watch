@@ -7,7 +7,11 @@
  *
  *   entrada: { desde: ms }  (no máximo 35 dias atrás)
  *   saída:   { leituras: [[fimDaHora, n]], gravacoes: [...], exclusoes: [...], ate: ms,
- *              funcoes: [[nome, chamadas]] }  (as funções que rodaram nas últimas 24 h, as mais chamadas primeiro)
+ *              funcoes: [[nome, chamadas]],  (as funções que rodaram nas últimas 24 h, as mais chamadas primeiro)
+ *              previa: { amostra, agentes: [[navegador, n]], rotas: [[tipo, n]], exemplos: [caminho] } }
+ *   previa: os últimos pedidos da prévia das páginas (o registro de pedidos do Cloud Run, a última
+ *   hora, até 1000): QUEM pede (o user-agent) e O QUE pede (o tipo de página), para saber qual robô
+ *   e qual página cortar.
  *
  * As horas fechadas vêm alinhadas à hora cheia (ALIGN_SUM de 3600 s com o fim na hora cheia), e
  * o pedaço da hora atual num ponto à parte, para o "hoje" não perder os últimos minutos.
@@ -81,6 +85,56 @@ async function chamadasPorFuncao({ projeto, token, agora }) {
   return [...total].sort((a, b) => b[1] - a[1])
 }
 
+/* o tipo de página pelo caminho (o mesmo recorte da prévia: functions/previaLink.js → rotaDoCaminho) */
+function tipoDoCaminho(caminho) {
+  const c = String(caminho || '').split('?')[0]
+  if (/^\/ator\/mw-/.test(c)) return 'ator (só do app)'
+  const m = /^\/([a-z]+)(?:\/|$)/.exec(c)
+  if (!m) return c === '/' || c === '' ? 'início' : 'outra'
+  const t = m[1]
+  if (t === 'titulo') return /^\/titulo\/(filme|serie)\/\d+\/?$/.test(c) ? 'título' : 'título (outro caminho)'
+  return t
+}
+
+/* o user-agent em poucas palavras: o robô pelo nome, ou o navegador */
+function nomeDoAgente(ua = '') {
+  const robo = /([A-Za-z][A-Za-z0-9_.-]*(?:bot|crawler|spider|Spider|Bot|Crawler|fetcher|Fetcher|preview|Preview|externalhit|WhatsApp))/.exec(ua)
+  if (robo) return robo[1]
+  if (/WhatsApp/.test(ua)) return 'WhatsApp'
+  if (/HeadlessChrome/.test(ua)) return 'HeadlessChrome'
+  if (!ua) return '(sem user-agent)'
+  if (/Mobile|Android|iPhone/.test(ua)) return 'navegador (celular)'
+  return 'navegador (computador)'
+}
+
+async function pedidosDaPrevia({ projeto, token, agora }) {
+  const filtro = [
+    'resource.type="cloud_run_revision"', 'resource.labels.service_name="previalink"',
+    'httpRequest.requestUrl:*', `timestamp>="${new Date(agora - HORA).toISOString()}"`,
+  ].join(' AND ')
+  const r = await fetch('https://logging.googleapis.com/v2/entries:list', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ resourceNames: [`projects/${projeto}`], filter: filtro, orderBy: 'timestamp desc', pageSize: 1000 }),
+  })
+  const dados = await r.json().catch(() => ({}))
+  if (!r.ok) throw new Error(dados?.error?.message || `Logging ${r.status}`)
+  const agentes = new Map()
+  const rotas = new Map()
+  const exemplos = []
+  const somar = (m, k) => m.set(k, (m.get(k) || 0) + 1)
+  for (const e of dados.entries || []) {
+    const h = e.httpRequest || {}
+    let caminho = ''
+    try { caminho = new URL(h.requestUrl).pathname } catch { caminho = String(h.requestUrl || '') }
+    somar(agentes, nomeDoAgente(h.userAgent))
+    somar(rotas, tipoDoCaminho(caminho))
+    if (exemplos.length < 12) exemplos.push(`${h.status || ''} ${caminho} · ${String(h.userAgent || '').slice(0, 90)}`)
+  }
+  const ordem = (m) => [...m].sort((a, b) => b[1] - a[1]).slice(0, 10)
+  return { amostra: (dados.entries || []).length, agentes: ordem(agentes), rotas: ordem(rotas), exemplos }
+}
+
 function registrar(exports, { REGION_OPTIONS }) {
   const { onCall, HttpsError } = require('firebase-functions/v2/https')
   const { adminRequired } = require('./comum')
@@ -104,9 +158,10 @@ function registrar(exports, { REGION_OPTIONS }) {
         ? await serie({ projeto, token, metrica, inicio: horaCheia, fim: agora, periodo: Math.floor((agora - horaCheia) / 1000) })
         : []
       resultado[nome] = [...fechadas, ...resto].sort((a, b) => a[0] - b[0])
-    }), chamadasPorFuncao({ projeto, token, agora }).then((f) => { resultado.funcoes = f }).catch(() => { resultado.funcoes = null })])
+    }), chamadasPorFuncao({ projeto, token, agora }).then((f) => { resultado.funcoes = f }).catch(() => { resultado.funcoes = null }),
+    pedidosDaPrevia({ projeto, token, agora }).then((p) => { resultado.previa = p }).catch((e) => { resultado.previa = { erro: e.message } })])
     return resultado
   })
 }
 
-module.exports = { registrar }
+module.exports = { registrar, tipoDoCaminho, nomeDoAgente }

@@ -20,6 +20,7 @@ const ROTULOS = { leituras: 'Leituras', gravacoes: 'Gravações', exclusoes: 'Ex
 const resumo = ref(null)
 const horas = ref([]) // as leituras das últimas 24 h, hora a hora
 const funcoes = ref(null) // [[nome, chamadas]] nas últimas 24 h (null: sem a permissão)
+const previa = ref(null) // quem pede a prévia das páginas e quais páginas (a última hora)
 const carregando = ref(false)
 const erro = ref('')
 const lidoEm = ref(0)
@@ -33,6 +34,7 @@ async function atualizar() {
     resumo.value = resumoDoConsumo(pontos, pontos?.ate || agora)
     horas.value = leiturasPorHora(pontos?.leituras, pontos?.ate || agora)
     funcoes.value = Array.isArray(pontos?.funcoes) ? pontos.funcoes : null
+    previa.value = pontos?.previa || null
     lidoEm.value = agora
   } catch (e) {
     erro.value = e?.message || 'Não deu para ler o consumo agora.'
@@ -131,6 +133,32 @@ const diasPagos = computed(() => (resumo.value?.porDia || []).filter((d) => d.cu
           </li>
         </ol>
       </div>
+
+      <div v-if="previa" class="cartao d-grid gap-sx">
+        <span class="rotulo">Prévia das páginas: a última hora{{ previa.amostra ? ` · ${numero(previa.amostra)} pedidos` : '' }}</span>
+        <p v-if="previa.erro" class="tom m-0">Sem o registro de pedidos: {{ previa.erro }}</p>
+        <p v-else-if="!previa.amostra" class="tom m-0">Nenhum pedido na última hora.</p>
+        <template v-else>
+          <div class="d-grid gap-sx">
+            <span class="nome-linha">Quem pede</span>
+            <div v-for="[nome, n] in previa.agentes" :key="nome" class="d-flex justify-between gap-sx">
+              <span class="tom">{{ nome }}</span><span class="valor-linha">{{ numero(n) }}</span>
+            </div>
+          </div>
+          <div class="d-grid gap-sx">
+            <span class="nome-linha">Quais páginas</span>
+            <div v-for="[nome, n] in previa.rotas" :key="nome" class="d-flex justify-between gap-sx">
+              <span class="tom">{{ nome }}</span><span class="valor-linha">{{ numero(n) }}</span>
+            </div>
+          </div>
+          <details>
+            <summary class="tom">Os últimos pedidos</summary>
+            <ul class="lista-funcoes d-grid gap-sx m-0 p-0 m-t-sx">
+              <li v-for="(e, i) in previa.exemplos" :key="i" class="tom exemplo-pedido">{{ e }}</li>
+            </ul>
+          </details>
+        </template>
+      </div>
     </div>
     <p v-if="resumo" class="nota m-0">
       O projeto inteiro (todos os usuários, rotinas e lotes), com poucos minutos de atraso. Estimativa pelos preços padrão;
@@ -147,6 +175,7 @@ const diasPagos = computed(() => (resumo.value?.porDia || []).filter((d) => d.cu
 .horas { height: 96px; gap: 2px; }
 .barra-hora { flex: 1 1 0; min-width: 0; border-radius: 2px 2px 0 0; background: var(--teal); }
 .lista-funcoes { list-style: none; }
+.exemplo-pedido { overflow-wrap: anywhere; }
 .rotulo { color: var(--muted); font-family: var(--ui); font-size: 0.75rem; font-weight: 700; }
 .numero { font-family: var(--display); font-size: 2rem; line-height: 1; }
 .tom, .nota { color: var(--muted); font-size: var(--texto-min); }
