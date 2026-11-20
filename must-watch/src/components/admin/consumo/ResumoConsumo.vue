@@ -30,7 +30,7 @@ const diasPagos = computed(() => (props.resumo.porDia || []).filter((d) => d.cus
           <span class="consumo-nome">{{ l.rotulo }}</span>
           <span class="consumo-valor" :class="{ passou: l.passou, quase: l.quase }">{{ numero(l.n) }} <small>de {{ numero(l.cota) }}</small></span>
         </div>
-        <div class="trilho" role="img" :aria-label="`${l.rotulo}: ${numero(l.n)} de ${numero(l.cota)} grátis`">
+        <div class="consumo-trilho" role="img" :aria-label="`${l.rotulo}: ${numero(l.n)} de ${numero(l.cota)} grátis`">
           <span class="cheio" :class="{ passou: l.passou, quase: l.quase }" :style="{ width: `${l.pct}%` }" />
         </div>
       </div>
@@ -61,8 +61,4 @@ const diasPagos = computed(() => (props.resumo.porDia || []).filter((d) => d.cus
 .grade-consumo { grid-template-columns: repeat(auto-fit, minmax(176px, 1fr)); }
 .grade-consumo > :first-child { grid-column: span 2; }
 @media (max-width: 560px) { .grade-consumo > :first-child { grid-column: 1 / -1; } }
-.trilho { height: 8px; border-radius: 8px; overflow: hidden; background: rgba(var(--cream-rgb), 0.1); }
-.cheio { display: block; height: 100%; border-radius: 8px; background: var(--teal); transition: width 0.3s; }
-.cheio.quase { background: var(--gold); }
-.cheio.passou { background: var(--erro); }
 </style>

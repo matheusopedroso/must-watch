@@ -5,9 +5,8 @@
  * contas). Vem do Cloud Monitoring (as métricas oficiais, poucos minutos de atraso): não gasta
  * leitura do banco.
  *
- *   entrada: { desde: ms }  (no máximo 35 dias atrás)
+ *   entrada: { desde: ms, detalhe?: true }  (no máximo 35 dias atrás; detalhe: a prévia das páginas, só a Análise pede)
  *   saída:   { leituras: [[fimDaHora, n]], gravacoes: [...], exclusoes: [...], ate: ms,
- *              funcoes: [[nome, chamadas]],  (as funções que rodaram nas últimas 24 h, as mais chamadas primeiro)
  *              previa: { amostra, agentes: [[navegador, n]], rotas: [[tipo, n]], ips: [[ip, n]],
  *                        navegadores: [[user-agent inteiro, n]], exemplos: [caminho] } }
  *   previa: os últimos pedidos da prévia das páginas (o registro de pedidos do Cloud Run, a última
@@ -33,25 +32,24 @@ async function tokenDoGoogle() {
   return token
 }
 
-// as funções (2ª geração) são serviços do Cloud Run: as chamadas de cada uma, pelo nome do serviço
-const CHAMADAS = { metrica: 'run.googleapis.com/request_count', rotulo: 'resource.label.service_name', nome: (s) => s.resource?.labels?.service_name }
-const DIA = 24 * HORA
 
 /*
  * uma métrica num intervalo, somada em janelas de `periodo` segundos: todas as séries juntas, ou
- * uma por valor de `agruparPor` (então cada ponto leva o nome da série: [fim, n, nome])
+ * uma por valor de `agruparPor` (então cada ponto leva o nome da série: [fim, n, nome]).
+ * alinhar/reduzir: a conta do Monitoring (padrão: somar; o tempo de resposta usa percentil, o
+ * espaço ocupado a média); filtro: o que mais restringe (ex.: só as respostas 5xx).
  */
-async function serie({ projeto, token, metrica, inicio, fim, periodo, agruparPor = null, nome = null }) {
+async function serie({ projeto, token, metrica, inicio, fim, periodo, agruparPor = null, nome = null, alinhar = 'ALIGN_SUM', reduzir = 'REDUCE_SUM', filtro = '' }) {
   const pontos = []
   let pagina = ''
   do {
     const q = new URLSearchParams({
-      filter: `metric.type="${metrica}"`,
+      filter: `metric.type="${metrica}"${filtro ? ` AND ${filtro}` : ''}`,
       'interval.startTime': new Date(inicio).toISOString(),
       'interval.endTime': new Date(fim).toISOString(),
       'aggregation.alignmentPeriod': `${periodo}s`,
-      'aggregation.perSeriesAligner': 'ALIGN_SUM',
-      'aggregation.crossSeriesReducer': 'REDUCE_SUM',
+      'aggregation.perSeriesAligner': alinhar,
+      'aggregation.crossSeriesReducer': reduzir,
       ...(agruparPor ? { 'aggregation.groupByFields': agruparPor } : {}),
       ...(pagina ? { pageToken: pagina } : {}),
     })
@@ -73,17 +71,6 @@ async function serie({ projeto, token, metrica, inicio, fim, periodo, agruparPor
     pagina = dados.nextPageToken || ''
   } while (pagina)
   return pontos
-}
-
-/* as chamadas de cada função nas últimas 24 h: [[nome, n]], as mais chamadas primeiro (sem a permissão, null) */
-async function chamadasPorFuncao({ projeto, token, agora }) {
-  const pontos = await serie({
-    projeto, token, metrica: CHAMADAS.metrica, inicio: agora - DIA, fim: agora, periodo: DIA / 1000,
-    agruparPor: CHAMADAS.rotulo, nome: CHAMADAS.nome,
-  })
-  const total = new Map()
-  for (const [, n, nome] of pontos) if (nome) total.set(nome, (total.get(nome) || 0) + n)
-  return [...total].sort((a, b) => b[1] - a[1])
 }
 
 /* o tipo de página pelo caminho (o mesmo recorte da prévia: functions/previaLink.js → rotaDoCaminho) */
@@ -167,10 +154,14 @@ function registrar(exports, { REGION_OPTIONS }) {
         ? await serie({ projeto, token, metrica, inicio: horaCheia, fim: agora, periodo: Math.floor((agora - horaCheia) / 1000) })
         : []
       resultado[nome] = [...fechadas, ...resto].sort((a, b) => a[0] - b[0])
-    }), chamadasPorFuncao({ projeto, token, agora }).then((f) => { resultado.funcoes = f }).catch(() => { resultado.funcoes = null }),
-    pedidosDaPrevia({ projeto, token, agora }).then((p) => { resultado.previa = p }).catch((e) => { resultado.previa = { erro: e.message } })])
+    }),
+    // o detalhe (quem pede as páginas) só para a Análise: a Visão geral só mostra a cota.
+    // As funções (chamadas, erros, tempo) vêm de functions/analiseProjeto.js
+    ...(request.data?.detalhe ? [
+      pedidosDaPrevia({ projeto, token, agora }).then((p) => { resultado.previa = p }).catch((e) => { resultado.previa = { erro: e.message } }),
+    ] : [])])
     return resultado
   })
 }
 
-module.exports = { registrar, tipoDoCaminho, nomeDoAgente }
+module.exports = { registrar, tipoDoCaminho, nomeDoAgente, serie, tokenDoGoogle, projetoAtual: () => process.env.GCLOUD_PROJECT || process.env.GCP_PROJECT || JSON.parse(process.env.FIREBASE_CONFIG || '{}').projectId }

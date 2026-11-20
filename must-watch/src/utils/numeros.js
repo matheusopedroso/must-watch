@@ -49,5 +49,6 @@ export function milhoes(n = 0) {
 /* bytes → "640 KB" / "1,2 MB" (nunca "0 KB": um arquivo que existe tem pelo menos 1) */
 export function tamanho(bytes = 0) {
   const kb = valor(bytes) / 1024
+  if (kb >= 1024 * 1024) return `${numero(kb / 1024 / 1024, 1)} GB`
   return kb >= 1024 ? `${numero(kb / 1024, 1)} MB` : `${numero(Math.max(1, Math.round(kb)))} KB`
 }

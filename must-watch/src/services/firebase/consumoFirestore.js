@@ -5,4 +5,8 @@
  */
 import { chamarFuncaoFirebase } from './base.js'
 
-export const lerConsumoFirestoreFirebase = (desde) => chamarFuncaoFirebase('consumoFirestore', { desde })
+// detalhe: as funções mais chamadas e quem pede as páginas (só a Análise pede)
+export const lerConsumoFirestoreFirebase = (desde, { detalhe = false } = {}) => chamarFuncaoFirebase('consumoFirestore', { desde, detalhe })
+
+/* o resto da Análise: os erros, o tempo e o custo das funções e o Storage (functions/analiseProjeto.js) */
+export const lerAnaliseProjetoFirebase = () => chamarFuncaoFirebase('analiseProjeto', {})

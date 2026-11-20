@@ -29,7 +29,7 @@ defineProps({ completo: { type: Boolean, default: false } })
         <span class="esqueleto radius-sx titulo" />
         <span class="esqueleto radius-sx grafico" />
       </div>
-      <div class="grade-dupla d-grid gap-default">
+      <div class="consumo-grade-dupla d-grid gap-default">
         <div v-for="n in 2" :key="n" class="cartao d-grid gap-default">
           <span class="esqueleto radius-sx titulo" />
           <span class="esqueleto radius-sx grafico" />
@@ -37,7 +37,7 @@ defineProps({ completo: { type: Boolean, default: false } })
       </div>
       <div class="cartao d-grid gap-default">
         <span class="esqueleto radius-sx titulo" />
-        <div class="grade-dupla d-grid gap-default">
+        <div class="consumo-grade-dupla d-grid gap-default">
           <span class="esqueleto radius-sx grafico baixo" />
           <span class="esqueleto radius-sx grafico baixo" />
         </div>
@@ -51,7 +51,6 @@ defineProps({ completo: { type: Boolean, default: false } })
 .grade-esqueleto { grid-template-columns: repeat(auto-fit, minmax(176px, 1fr)); }
 .grade-esqueleto > :first-child { grid-column: span 2; }
 @media (max-width: 560px) { .grade-esqueleto > :first-child { grid-column: 1 / -1; } }
-.grade-dupla { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
 .linha { display: block; height: 8px; }
 .curta { width: 64px; } .media { width: 96px; } .rotulo { width: 136px; } .rotulo-cartao { width: 112px; } .rodape { width: 144px; }
 .trilho { display: block; height: 8px; border-radius: 8px; }

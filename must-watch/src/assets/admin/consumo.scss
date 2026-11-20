@@ -25,6 +25,16 @@
     background: linear-gradient(100deg, rgba(var(--cream-rgb), 0.06) 30%, rgba(var(--cream-rgb), 0.13) 50%, rgba(var(--cream-rgb), 0.06) 70%);
     background-size: 240% 100%;
   }
+  // a barra contra a cota (hoje no resumo; o Storage na Análise)
+  .consumo-trilho {
+    height: 8px; border-radius: 8px; overflow: hidden; background: rgba(var(--cream-rgb), 0.1);
+    .cheio { display: block; height: 100%; border-radius: 8px; background: var(--teal); transition: width 0.3s; }
+    .cheio.quase { background: var(--gold); }
+    .cheio.passou { background: var(--erro); }
+  }
+  // duas colunas que viram uma no celular (os cartões lado a lado da Análise)
+  .consumo-grade-dupla { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+  .consumo-coluna { align-content: start; }
   // a área de um gráfico: a altura vem daqui; o Chart.js ocupa a largura toda
   .consumo-grafico { position: relative; height: 240px; }
   .consumo-grafico.baixo { height: 176px; }

@@ -1,17 +1,17 @@
 /*
  * O consumo do Firestore do projeto inteiro (functions/consumoFirestore.js, pelo Cloud Monitoring:
  * não gasta leitura do banco), pronto para as telas: o resumo da cota (Visão geral e Análise) e o
- * detalhe da Análise (as horas, o mês, as funções e quem pede a prévia das páginas).
+ * detalhe da Análise (as horas, o mês e quem pede a prévia das páginas).
  * Lê ao montar e no atualizar(). Contas: utils/consumoFirestore.js.
  */
 import { onMounted, ref, shallowRef } from 'vue'
 import { lerConsumoFirestore } from '@/repositorios/consumoFirestore'
 import { inicioDoMesDaCota, leiturasPorHora, resumoDoConsumo } from '@/utils/consumoFirestore'
 
-export function useConsumoFirestore() {
+// detalhe: quem pede as páginas também (a Análise); sem ele, só a cota (a Visão geral)
+export function useConsumoFirestore({ detalhe = false } = {}) {
   const resumo = shallowRef(null) // { hoje, mes, porDia } (utils/consumoFirestore.js → resumoDoConsumo)
   const horas = shallowRef({ leituras: [], gravacoes: [] }) // as últimas 24 h, hora a hora
-  const funcoes = shallowRef(null) // [[nome, chamadas]] nas últimas 24 h (null: sem a permissão)
   const previa = shallowRef(null) // quem pede a prévia das páginas, quais páginas e de onde (a última hora)
   const carregando = ref(false)
   const erro = ref('')
@@ -23,11 +23,10 @@ export function useConsumoFirestore() {
     erro.value = ''
     try {
       const agora = Date.now()
-      const pontos = await lerConsumoFirestore(inicioDoMesDaCota(agora))
+      const pontos = await lerConsumoFirestore(inicioDoMesDaCota(agora), { detalhe })
       const ate = pontos?.ate || agora
       resumo.value = resumoDoConsumo(pontos, ate)
       horas.value = { leituras: leiturasPorHora(pontos?.leituras, ate), gravacoes: leiturasPorHora(pontos?.gravacoes, ate) }
-      funcoes.value = Array.isArray(pontos?.funcoes) ? pontos.funcoes : null
       previa.value = pontos?.previa || null
       lidoEm.value = agora
     } catch (e) {
@@ -38,5 +37,5 @@ export function useConsumoFirestore() {
   }
   onMounted(atualizar)
 
-  return { resumo, horas, funcoes, previa, carregando, erro, lidoEm, atualizar }
+  return { resumo, horas, previa, carregando, erro, lidoEm, atualizar }
 }

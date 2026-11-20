@@ -58,6 +58,7 @@ require('./demandaDublagem').registrar(exports, { db, REGION_OPTIONS })
 require('./copiaSeguranca').registrar(exports, { db, REGION_OPTIONS })
 require('./pendencias').registrar(exports, { db, REGION_OPTIONS })
 require('./consumoFirestore').registrar(exports, { REGION_OPTIONS }) // admin: leituras e gravações do projeto (Cloud Monitoring)
+require('./analiseProjeto').registrar(exports, { REGION_OPTIONS }) // admin: erros, tempo e custo das funções e o Storage (Admin → Análise)
 // admin: a agenda de posts do TikTok (Divulgação → Agenda), pelo Zernio
 require('./agendaTikTok').registrar(exports, { db, REGION_OPTIONS })
 // as notas do IMDb de cada episódio (plano pago), com a mesma chave do OMDb das notas acima
