@@ -25,7 +25,9 @@ estas regras: elas vêm de problemas que já aconteceram.
   `radius-*`, `justify-*`, `align-*`, `txt-color-muted`…) antes de escrever CSS. `radius-full` é 50%
   (para círculos); barra/pílula usa `border-radius` próprio.
 - Aviso dentro da tela (atenção, erro, informação, sucesso): `<CaixaAviso tipo="atencao" titulo="…">texto</CaixaAviso>`
-  (`components/CaixaAviso.vue`), não um `<p>` solto. O que some sozinho é o toast (`ui.avisar`).
+  (`components/CaixaAviso.vue`), não um `<p>` solto. O que some sozinho é o toast (`ui.avisar`). As cores
+  dos avisos são fixas (`--alerta-*-rgb` em `base/_variaveis.scss`): atenção âmbar, erro vermelho, sucesso
+  verde, info azul — nunca a cor do tema (`--gold`), que muda em Aparência.
 - "Nada aqui" (lista vazia, busca sem resultado, "Nada pendente ✓"): `<EstadoVazio>` — de página inteira, ou
   `compacto` dentro de modal, aba ou lista.
 - Carregando sem nada para mostrar ainda: `<Carregando texto="Buscando…" />` (`em-linha` dentro de uma linha

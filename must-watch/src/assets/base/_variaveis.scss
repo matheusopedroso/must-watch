@@ -44,6 +44,12 @@
   --erro-vivo: #ff8a8d; /* erro em texto pequeno dentro de modal (mais aceso que o --erro) */
   --ao-vivo-rgb: 229, 72, 77;
   --ao-vivo: rgb(var(--ao-vivo-rgb)); /* o ponto "ao vivo" da Pluto */
+  /* as cores dos avisos (CaixaAviso): FIXAS, não acompanham a cor do tema escolhida em Aparência —
+     atenção é sempre âmbar, erro vermelho, sucesso verde e informação azul, em qualquer tema */
+  --alerta-atencao-rgb: 233, 182, 73;
+  --alerta-erro-rgb: var(--erro-rgb);
+  --alerta-sucesso-rgb: var(--teal-rgb);
+  --alerta-info-rgb: 125, 168, 214;
   --perigo-rgb: 200, 90, 70; /* ação que apaga (botão de perigo, aviso de erro em cartão) */
   /* títulos: mesma família da interface (antes Bodoni Moda, contraste exagerado) */
   --display: 'Archivo Variable', 'Archivo', system-ui, -apple-system, sans-serif;

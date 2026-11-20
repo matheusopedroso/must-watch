@@ -36,9 +36,11 @@ const papel = computed(() => (props.tipo === 'erro' ? 'alert' : 'status'))
   background: rgba(var(--cor-rgb), 0.08);
   color: var(--cream);
 }
-.caixa-atencao { --cor-rgb: var(--gold-rgb); }
-.caixa-erro { --cor-rgb: var(--erro-rgb); }
-.caixa-sucesso { --cor-rgb: var(--teal-rgb); }
+// as cores fixas dos avisos (base/_variaveis.scss): não mudam com a cor do tema
+.caixa-info { --cor-rgb: var(--alerta-info-rgb); }
+.caixa-atencao { --cor-rgb: var(--alerta-atencao-rgb); }
+.caixa-erro { --cor-rgb: var(--alerta-erro-rgb); }
+.caixa-sucesso { --cor-rgb: var(--alerta-sucesso-rgb); }
 
 .caixa-icone { flex: 0 0 auto; color: rgb(var(--cor-rgb)); }
 .caixa-texto { gap: 4px; min-width: 0; }

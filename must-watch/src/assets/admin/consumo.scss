@@ -11,8 +11,8 @@
     font-size: 0.8125rem;
     font-variant-numeric: tabular-nums;
     small { color: var(--muted); }
-    &.quase { color: var(--gold); }
-    &.passou { color: var(--erro); }
+    &.quase { color: rgb(var(--alerta-atencao-rgb)); }
+    &.passou { color: rgb(var(--alerta-erro-rgb)); }
   }
   .consumo-link {
     padding: 0; border: 0; background: none; color: var(--gold);
@@ -29,8 +29,8 @@
   .consumo-trilho {
     height: 8px; border-radius: 8px; overflow: hidden; background: rgba(var(--cream-rgb), 0.1);
     .cheio { display: block; height: 100%; border-radius: 8px; background: var(--teal); transition: width 0.3s; }
-    .cheio.quase { background: var(--gold); }
-    .cheio.passou { background: var(--erro); }
+    .cheio.quase { background: rgb(var(--alerta-atencao-rgb)); }
+    .cheio.passou { background: rgb(var(--alerta-erro-rgb)); }
   }
   // duas colunas que viram uma no celular (os cartões lado a lado da Análise)
   .consumo-grade-dupla { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
