@@ -47,11 +47,6 @@ defineProps({ completo: { type: Boolean, default: false } })
 </template>
 
 <style scoped>
-/* dentro do cartão do admin (fundo já claro), o brilho precisa de mais contraste que o padrão */
-.cartao .esqueleto {
-  background: linear-gradient(100deg, rgba(var(--cream-rgb), 0.06) 30%, rgba(var(--cream-rgb), 0.13) 50%, rgba(var(--cream-rgb), 0.06) 70%);
-  background-size: 240% 100%;
-}
 /* as mesmas grades da tela pronta (ResumoConsumo.vue e AnaliseView.vue) */
 .grade-esqueleto { grid-template-columns: repeat(auto-fit, minmax(176px, 1fr)); }
 .grade-esqueleto > :first-child { grid-column: span 2; }

@@ -20,6 +20,11 @@
   }
   .consumo-lista { list-style: none; }
   .consumo-quebra { min-width: 0; overflow-wrap: anywhere; }
+  // o esqueleto dentro do cartão do admin (fundo já clareado): o mesmo brilho, com mais contraste
+  .cartao .esqueleto {
+    background: linear-gradient(100deg, rgba(var(--cream-rgb), 0.06) 30%, rgba(var(--cream-rgb), 0.13) 50%, rgba(var(--cream-rgb), 0.06) 70%);
+    background-size: 240% 100%;
+  }
   // a área de um gráfico: a altura vem daqui; o Chart.js ocupa a largura toda
   .consumo-grafico { position: relative; height: 240px; }
   .consumo-grafico.baixo { height: 176px; }
