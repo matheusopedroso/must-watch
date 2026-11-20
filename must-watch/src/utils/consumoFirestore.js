@@ -85,3 +85,32 @@ export const fracaoDaCota = (tipo, n) => (Number(n) || 0) / COTA_GRATIS[tipo]
 
 export const emDolar = (v) => `US$ ${decimal(Number(v) || 0, 2)}`
 export const emReais = (v) => `R$ ${decimal((Number(v) || 0) * DOLAR_APROXIMADO, 2)}`
+
+/*
+ * As leituras das últimas `horas` horas, hora a hora (para ver QUANDO o consumo acontece: espalhado
+ * pela madrugada é robô de busca; um pico às 5h30–6h20 são as rotinas):
+ *   → [{ inicio: ms, n }] da mais antiga para a mais nova, com as horas sem leitura em 0
+ */
+export function leiturasPorHora(pontos = [], agora = Date.now(), horas = 24) {
+  const HORA = 3600_000
+  const atual = Math.floor(agora / HORA) * HORA
+  const lista = Array.from({ length: horas }, (_, i) => ({ inicio: atual - (horas - 1 - i) * HORA, n: 0 }))
+  const primeira = lista[0].inicio
+  for (const [fim, n] of pontos || []) {
+    const inicio = Math.floor((Number(fim) - 1) / HORA) * HORA // o ponto vem no fim da hora
+    const i = (inicio - primeira) / HORA
+    if (i >= 0 && i < horas) lista[i].n += Number(n) || 0
+  }
+  return lista
+}
+
+/* o nome do serviço da função (o Cloud Run guarda em minúsculas) → o que ela faz, para o painel */
+export const FUNCOES_CONHECIDAS = {
+  previalink: 'Prévia das páginas (robôs de busca e links compartilhados)',
+  avisosespeciais: 'Avisos de especiais (a cada 15 min)',
+  avisosmaratona: 'Avisos da maratona (de hora em hora)',
+  plutograde: 'Grade da Pluto (a cada 3 h)',
+  espelharvinculos: 'Espelho dos vínculos (a cada dublador gravado)',
+  img: 'Ponte de imagens',
+}
+export const descreverFuncao = (nome) => FUNCOES_CONHECIDAS[String(nome || '').toLowerCase()] || ''

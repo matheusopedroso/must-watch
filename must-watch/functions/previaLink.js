@@ -603,6 +603,23 @@ function registrar(exports, { db, REGION_OPTIONS }) {
     }
   }
 
+  /*
+   * Os dados de cada página, na memória da instância por 6 h: o CDN guarda a página por região e
+   * é limpo a cada publicação do site, e os robôs de busca pedem a mesma página de vários lugares;
+   * com isto, o mesmo endereço não lê o banco de novo enquanto a instância estiver de pé.
+   */
+  const DADOS_VALEM = 6 * 3600_000
+  const MAX_DADOS = 3000
+  const dadosLidos = new Map()
+  async function dadosComCache(caminho, rota, opcoes) {
+    const guardado = dadosLidos.get(caminho)
+    if (guardado && Date.now() - guardado.em < DADOS_VALEM) return guardado.dados
+    const dados = await dadosDaRota(rota, opcoes)
+    if (dadosLidos.size >= MAX_DADOS) dadosLidos.delete(dadosLidos.keys().next().value) // o mais antigo sai
+    dadosLidos.set(caminho, { dados, em: Date.now() })
+    return dados
+  }
+
   exports.previaLink = onRequest({
     ...REGION_OPTIONS,
     secrets: [TMDB_KEY],
@@ -648,7 +665,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
     if (!rota) return res.status(200).send(html)
 
     try {
-      const dados = await dadosDaRota(rota, { chaveTmdb: TMDB_KEY.value(), db, previaPropria })
+      const dados = await dadosComCache(req.path, rota, { chaveTmdb: TMDB_KEY.value(), db, previaPropria })
       if (dados?.naoExiste) return naoExiste()
       if (!dados) return res.status(200).send(html)
       // o canônico próprio da página (o personagem achado pelo começo do nome) ou o caminho pedido

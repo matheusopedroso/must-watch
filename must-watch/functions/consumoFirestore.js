@@ -6,7 +6,8 @@
  * leitura do banco.
  *
  *   entrada: { desde: ms }  (no máximo 35 dias atrás)
- *   saída:   { leituras: [[fimDaHora, n]], gravacoes: [...], exclusoes: [...], ate: ms }
+ *   saída:   { leituras: [[fimDaHora, n]], gravacoes: [...], exclusoes: [...], ate: ms,
+ *              funcoes: [[nome, chamadas]] }  (as funções que rodaram nas últimas 24 h, as mais chamadas primeiro)
  *
  * As horas fechadas vêm alinhadas à hora cheia (ALIGN_SUM de 3600 s com o fim na hora cheia), e
  * o pedaço da hora atual num ponto à parte, para o "hoje" não perder os últimos minutos.
@@ -27,8 +28,15 @@ async function tokenDoGoogle() {
   return token
 }
 
-// uma métrica num intervalo, somada (todas as séries juntas) em janelas de `periodo` segundos
-async function serie({ projeto, token, metrica, inicio, fim, periodo }) {
+// as funções (2ª geração) são serviços do Cloud Run: as chamadas de cada uma, pelo nome do serviço
+const CHAMADAS = { metrica: 'run.googleapis.com/request_count', rotulo: 'resource.label.service_name', nome: (s) => s.resource?.labels?.service_name }
+const DIA = 24 * HORA
+
+/*
+ * uma métrica num intervalo, somada em janelas de `periodo` segundos: todas as séries juntas, ou
+ * uma por valor de `agruparPor` (então cada ponto leva o nome da série: [fim, n, nome])
+ */
+async function serie({ projeto, token, metrica, inicio, fim, periodo, agruparPor = null, nome = null }) {
   const pontos = []
   let pagina = ''
   do {
@@ -39,6 +47,7 @@ async function serie({ projeto, token, metrica, inicio, fim, periodo }) {
       'aggregation.alignmentPeriod': `${periodo}s`,
       'aggregation.perSeriesAligner': 'ALIGN_SUM',
       'aggregation.crossSeriesReducer': 'REDUCE_SUM',
+      ...(agruparPor ? { 'aggregation.groupByFields': agruparPor } : {}),
       ...(pagina ? { pageToken: pagina } : {}),
     })
     const r = await fetch(`https://monitoring.googleapis.com/v3/projects/${projeto}/timeSeries?${q}`, { headers: { Authorization: `Bearer ${token}` } })
@@ -52,12 +61,24 @@ async function serie({ projeto, token, metrica, inicio, fim, periodo }) {
     }
     for (const s of dados.timeSeries || []) {
       for (const p of s.points || []) {
-        pontos.push([Date.parse(p.interval.endTime), Number(p.value?.int64Value ?? p.value?.doubleValue ?? 0)])
+        const n = Number(p.value?.int64Value ?? p.value?.doubleValue ?? 0)
+        pontos.push(nome ? [Date.parse(p.interval.endTime), n, nome(s)] : [Date.parse(p.interval.endTime), n])
       }
     }
     pagina = dados.nextPageToken || ''
   } while (pagina)
   return pontos
+}
+
+/* as chamadas de cada função nas últimas 24 h: [[nome, n]], as mais chamadas primeiro (sem a permissão, null) */
+async function chamadasPorFuncao({ projeto, token, agora }) {
+  const pontos = await serie({
+    projeto, token, metrica: CHAMADAS.metrica, inicio: agora - DIA, fim: agora, periodo: DIA / 1000,
+    agruparPor: CHAMADAS.rotulo, nome: CHAMADAS.nome,
+  })
+  const total = new Map()
+  for (const [, n, nome] of pontos) if (nome) total.set(nome, (total.get(nome) || 0) + n)
+  return [...total].sort((a, b) => b[1] - a[1])
 }
 
 function registrar(exports, { REGION_OPTIONS }) {
@@ -76,14 +97,14 @@ function registrar(exports, { REGION_OPTIONS }) {
     const horaCheia = Math.floor(agora / HORA) * HORA
     const inicio = Math.floor(desde / HORA) * HORA
     const resultado = { ate: agora }
-    await Promise.all(Object.entries(METRICAS).map(async ([nome, metrica]) => {
+    await Promise.all([...Object.entries(METRICAS).map(async ([nome, metrica]) => {
       const fechadas = horaCheia > inicio ? await serie({ projeto, token, metrica, inicio, fim: horaCheia, periodo: 3600 }) : []
       // o pedaço da hora atual (precisa de 60 s ou mais para o Monitoring alinhar)
       const resto = agora - horaCheia >= 60_000
         ? await serie({ projeto, token, metrica, inicio: horaCheia, fim: agora, periodo: Math.floor((agora - horaCheia) / 1000) })
         : []
       resultado[nome] = [...fechadas, ...resto].sort((a, b) => a[0] - b[0])
-    }))
+    }), chamadasPorFuncao({ projeto, token, agora }).then((f) => { resultado.funcoes = f }).catch(() => { resultado.funcoes = null })])
     return resultado
   })
 }

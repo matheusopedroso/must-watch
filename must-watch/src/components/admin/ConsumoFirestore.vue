@@ -12,12 +12,14 @@ import { lerConsumoFirestore } from '@/repositorios/consumoFirestore'
 import { hora } from '@/utils/datas'
 import { numero } from '@/utils/numeros'
 import {
-  COTA_GRATIS, TIPOS, emDolar, emReais, fracaoDaCota, inicioDoMesDaCota, resumoDoConsumo,
+  COTA_GRATIS, TIPOS, descreverFuncao, emDolar, emReais, fracaoDaCota, inicioDoMesDaCota, leiturasPorHora, resumoDoConsumo,
 } from '@/utils/consumoFirestore'
 
 const ROTULOS = { leituras: 'Leituras', gravacoes: 'Gravações', exclusoes: 'Exclusões' }
 
 const resumo = ref(null)
+const horas = ref([]) // as leituras das últimas 24 h, hora a hora
+const funcoes = ref(null) // [[nome, chamadas]] nas últimas 24 h (null: sem a permissão)
 const carregando = ref(false)
 const erro = ref('')
 const lidoEm = ref(0)
@@ -29,6 +31,8 @@ async function atualizar() {
     const agora = Date.now()
     const pontos = await lerConsumoFirestore(inicioDoMesDaCota(agora))
     resumo.value = resumoDoConsumo(pontos, pontos?.ate || agora)
+    horas.value = leiturasPorHora(pontos?.leituras, pontos?.ate || agora)
+    funcoes.value = Array.isArray(pontos?.funcoes) ? pontos.funcoes : null
     lidoEm.value = agora
   } catch (e) {
     erro.value = e?.message || 'Não deu para ler o consumo agora.'
@@ -43,6 +47,10 @@ const linhas = computed(() => TIPOS.map((t) => {
   const f = fracaoDaCota(t, n)
   return { tipo: t, rotulo: ROTULOS[t], n, cota: COTA_GRATIS[t], pct: Math.min(100, Math.round(f * 100)), passou: f > 1, quase: f > 0.8 && f <= 1 }
 }))
+const maiorHora = computed(() => Math.max(1, ...horas.value.map((h) => h.n)))
+const totalDasHoras = computed(() => horas.value.reduce((s, h) => s + h.n, 0))
+const listaDeFuncoes = computed(() => (funcoes.value || []).slice(0, 8).map(([nome, n]) => ({ nome, n, descricao: descreverFuncao(nome) })))
+
 // os dias do mês que passaram da cota (o que de fato vira cobrança)
 const diasPagos = computed(() => (resumo.value?.porDia || []).filter((d) => d.custo > 0).length)
 </script>
@@ -90,6 +98,40 @@ const diasPagos = computed(() => (resumo.value?.porDia || []).filter((d) => d.cu
         <span class="tom">≈ {{ emReais(resumo.mes.projecao) }} no ritmo dos dias já fechados</span>
       </div>
     </div>
+    <div v-if="resumo" class="grade-diagnostico d-grid gap-sx">
+      <div class="cartao d-grid gap-sx">
+        <span class="rotulo">Leituras nas últimas 24 h · {{ numero(totalDasHoras) }}</span>
+        <div class="horas d-flex align-end" role="img" :aria-label="`Leituras por hora nas últimas 24 horas: ${numero(totalDasHoras)}`">
+          <span
+            v-for="h in horas"
+            :key="h.inicio"
+            class="barra-hora"
+            :style="{ height: `${Math.max(2, Math.round((h.n / maiorHora) * 100))}%` }"
+            :title="`${hora(h.inicio)}: ${numero(h.n)} leituras`"
+          />
+        </div>
+        <div class="d-flex justify-between">
+          <span class="tom">{{ horas[0] ? hora(horas[0].inicio) : '' }}</span>
+          <span class="tom">agora</span>
+        </div>
+        <span class="tom">Espalhado pela madrugada: robôs de busca. Pico entre 5h30 e 6h20: as rotinas diárias.</span>
+      </div>
+
+      <div class="cartao d-grid gap-sx">
+        <span class="rotulo">Funções mais chamadas (24 h)</span>
+        <p v-if="!funcoes" class="tom m-0">Sem a lista: a conta de serviço das funções precisa do papel "Monitoring Viewer".</p>
+        <p v-else-if="!listaDeFuncoes.length" class="tom m-0">Nenhuma função rodou.</p>
+        <ol v-else class="lista-funcoes d-grid gap-sx m-0 p-0">
+          <li v-for="f in listaDeFuncoes" :key="f.nome" class="d-flex align-center justify-between gap-sx">
+            <span class="d-grid">
+              <span class="nome-linha">{{ f.nome }}</span>
+              <span v-if="f.descricao" class="tom">{{ f.descricao }}</span>
+            </span>
+            <span class="valor-linha">{{ numero(f.n) }}</span>
+          </li>
+        </ol>
+      </div>
+    </div>
     <p v-if="resumo" class="nota m-0">
       O projeto inteiro (todos os usuários, rotinas e lotes), com poucos minutos de atraso. Estimativa pelos preços padrão;
       a fatura do Google Cloud é que manda. Dólar a R$ 5,40, só para a ordem de grandeza.
@@ -101,6 +143,10 @@ const diasPagos = computed(() => (resumo.value?.porDia || []).filter((d) => d.cu
 .grade-consumo { grid-template-columns: repeat(auto-fit, minmax(176px, 1fr)); }
 .grade-consumo > :first-child { grid-column: span 2; }
 @media (max-width: 560px) { .grade-consumo > :first-child { grid-column: 1 / -1; } }
+.grade-diagnostico { grid-template-columns: repeat(auto-fit, minmax(264px, 1fr)); }
+.horas { height: 96px; gap: 2px; }
+.barra-hora { flex: 1 1 0; min-width: 0; border-radius: 2px 2px 0 0; background: var(--teal); }
+.lista-funcoes { list-style: none; }
 .rotulo { color: var(--muted); font-family: var(--ui); font-size: 0.75rem; font-weight: 700; }
 .numero { font-family: var(--display); font-size: 2rem; line-height: 1; }
 .tom, .nota { color: var(--muted); font-size: var(--texto-min); }

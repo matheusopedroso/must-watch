@@ -48,3 +48,24 @@ test('resumoDoConsumo: sem pontos, tudo zero', () => {
   assert.equal(r.mes.custo, 0)
   assert.equal(r.mes.projecao, 0)
 })
+
+test('leiturasPorHora: as últimas 24 h, hora a hora, cada ponto na hora em que começou', async () => {
+  const { leiturasPorHora, descreverFuncao } = await import('@/utils/consumoFirestore')
+  const agora = Date.UTC(2026, 11, 20, 13, 37)
+  const atual = Date.UTC(2026, 11, 20, 13)
+  const pontos = [
+    [atual - 30 * H, 999], // fora das 24 h
+    [atual - 22 * H, 100], // fim da hora que começou 23 h antes: a primeira da lista
+    [atual, 40], // a hora 12h–13h
+    [agora, 7], // o pedaço da hora atual
+  ]
+  const l = leiturasPorHora(pontos, agora)
+  assert.equal(l.length, 24)
+  assert.equal(l[0].inicio, atual - 23 * H)
+  assert.equal(l[0].n, 100)
+  assert.equal(l[22].n, 40)
+  assert.equal(l[23].n, 7)
+  assert.equal(l.reduce((s, x) => s + x.n, 0), 147)
+  assert.match(descreverFuncao('previalink'), /robôs/)
+  assert.equal(descreverFuncao('xyz'), '')
+})
