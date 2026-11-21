@@ -59,6 +59,16 @@ const IGNORAR = [
   /has no method 'updateFrom'/i, // script injetado pelo navegador (sentry/scripts/views.js), não é nosso
 ]
 
+/*
+ * Quem abre o app é um robô? (navegador automatizado, ou o user-agent de robô de busca/indexador)
+ * O Google e outros abrem o app para ler a página; não vale mandar erro deles para o Sentry.
+ */
+export function ehRobo(nav = typeof navigator === 'undefined' ? null : navigator) {
+  if (!nav) return false
+  if (nav.webdriver) return true
+  return /bot\b|bot\/|crawler|spider|crawling|HeadlessChrome|Google-|Chrome-Lighthouse|meta-|facebookexternalhit|Bytespider|PetalBot|Yandex|Baidu|Applebot|DuckDuck/i.test(nav.userAgent || '')
+}
+
 /* scripts que não são nossos: extensão, tradutor da página, injeção de terceiro */
 const DENY = [/^chrome-extension:\/\//, /^moz-extension:\/\//, /^safari-extension:\/\//, /extensions\//i, /sentry\/scripts\//i]
 
@@ -93,7 +103,12 @@ function configuracao(app, router, { vueIntegration }) {
     ...(ambiente() === 'desenvolvimento' ? {} : { tunnel: '/erros' }),
     environment: ambiente(),
     release: __APP_RELEASE__, // igual ao que o build sobe de source map: a pilha vira legível
-    integrations: integracoes,
+    /*
+     * Sem a "sessão" do Sentry: ela manda um evento a cada página aberta (não só nos erros), e cada
+     * evento é uma chamada do túnel (functions/tunelErros.js). Com robôs abrindo o app milhares de
+     * vezes, eram 145 mil chamadas num dia. Os erros continuam chegando normalmente.
+     */
+    integrations: (padrao) => [...padrao.filter((i) => i.name !== 'BrowserSession'), ...integracoes],
     sendDefaultPii: false, // nada de IP nem dados do formulário
     ignoreErrors: IGNORAR,
     denyUrls: DENY,
@@ -132,6 +147,8 @@ const quandoOcioso = (fn) => quandoParado(fn, { limite: 5_000 })
  */
 export function iniciarSentry(app, router) {
   if (!DSN || sentry) return
+  // robô abrindo o app (o Google renderiza as páginas): erro dele não é erro de ninguém
+  if (ehRobo()) return
   ouvirCedo()
   quandoOcioso(async () => {
     try {

@@ -613,16 +613,31 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   const dadosLidos = new Map()
   /*
    * Freio: no máximo LEITURAS_POR_MINUTO páginas que leem o banco por minuto em cada instância
-   * (até 10 instâncias). Passou disso (um robô varrendo o site), a página sai sem os dados — o
+   * (até 4 instâncias). Passou disso (um robô varrendo o site), a página sai sem os dados — o
    * HTML do app, sem as tags — e com cache curto, para tentar de novo depois. Sem o freio, uma
    * varredura chegou a 570 mil leituras num dia.
    */
-  const LEITURAS_POR_MINUTO = 20
+  const LEITURAS_POR_MINUTO = 10
   const freio = { minuto: 0, n: 0 }
   const podeLerAgora = () => {
     const minuto = Math.floor(Date.now() / 60_000)
     if (freio.minuto !== minuto) { freio.minuto = minuto; freio.n = 0 }
     return ++freio.n <= LEITURAS_POR_MINUTO
+  }
+  /*
+   * Robô que varre o site: pelo user-agent, ou um "Chrome comum" vindo das faixas do Google (o
+   * Google abre as páginas com user-agent de navegador). Quando o freio puxa, ele leva 429 com
+   * Retry-After — o código que diz "vá mais devagar", e o Google obedece —, em vez de a página
+   * inteira (que ele baixaria e renderizaria, gastando o Hosting e as leituras do app).
+   */
+  const AGENTE_DE_ROBO = /bot\b|bot\/|crawler|spider|crawling|HeadlessChrome|Google-|meta-|Bytespider|Yandex|Baidu|Applebot/i
+  const IPS_DO_GOOGLE = ['66.249.', '66.102.', '74.125.', '64.233.', '72.14.', '209.85.', '216.239.', '192.178.', '2001:4860:']
+  function ehRoboVarrendo(req) {
+    const agente = req.get('user-agent') || ''
+    if (PREVIA_DE_LINK.test(agente)) return false
+    if (AGENTE_DE_ROBO.test(agente)) return true
+    const ip = String(req.get('fastly-client-ip') || req.get('x-forwarded-for') || '').split(',')[0].trim().toLowerCase()
+    return IPS_DO_GOOGLE.some((p) => ip.startsWith(p))
   }
   // a prévia de um link compartilhado (WhatsApp, Telegram, Discord, Facebook, X) nunca é freada
   const PREVIA_DE_LINK = /WhatsApp|TelegramBot|Discordbot|facebookexternalhit|Twitterbot|Slackbot|LinkedInBot|SkypeUriPreview|iMessage/i
@@ -641,7 +656,9 @@ function registrar(exports, { db, REGION_OPTIONS }) {
     secrets: [TMDB_KEY],
     memory: '512MiB', // as fichas grandes (elenco de série com centenas de pessoas) passavam dos 256
     timeoutSeconds: 20,
-    maxInstances: 10,
+    // 4 instâncias × 10 páginas novas por minuto: um robô varrendo o site não passa de ~40 por
+    // minuto (o resto leva 429); quase tudo que as pessoas abrem já vem do cache do CDN
+    maxInstances: 4,
   }, async (req, res) => {
     // robô barrado: nada de página. no-store para o CDN não guardar o 403 e mostrá-lo a uma pessoa
     if (roboBarrado(req.get('user-agent'))) {
@@ -684,7 +701,12 @@ function registrar(exports, { db, REGION_OPTIONS }) {
       const dados = await dadosComCache(req.path, rota, { chaveTmdb: TMDB_KEY.value(), db, previaPropria }, req.get('user-agent') || '')
       if (dados?.naoExiste) return naoExiste()
       if (dados?.freado) {
-        // o freio puxou: a página do app sem as tags, e o CDN só guarda por 10 min
+        // o freio puxou: robô leva 429 (volte depois); pessoa, a página do app sem as tags
+        if (ehRoboVarrendo(req)) {
+          res.set('Cache-Control', 'private, no-store')
+          res.set('Retry-After', '300')
+          return res.status(429).send('')
+        }
         res.set('Cache-Control', 'public, max-age=60, s-maxage=600')
         return res.status(200).send(html)
       }
