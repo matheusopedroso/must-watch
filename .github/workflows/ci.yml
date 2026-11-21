@@ -168,6 +168,8 @@ jobs:
           alvos="hosting:mustwatch,firestore:rules,firestore:indexes,storage"
           if [ "$FUNCTIONS" = "true" ]; then alvos="$alvos,functions"; fi
           echo "Publicando: $alvos"
+          # a conta que publica (para dar papéis no IAM quando uma permissão faltar)
+          echo "Conta de publicação: $(node -e "try{console.log(require(process.env.GOOGLE_APPLICATION_CREDENTIALS).client_email)}catch{console.log('?')}")"
           # se falhar, o motivo de cada função está no firebase-debug.log (o resumo da CLI não diz)
           npx --yes firebase-tools@15 deploy --only "$alvos" --non-interactive || {
             echo "::group::firebase-debug.log (os erros)"
