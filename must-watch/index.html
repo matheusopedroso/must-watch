@@ -101,6 +101,11 @@
       barra. Mesma chave e janela de 1 minuto de utils/recarregarAposDeploy.js.
     -->
     <!-- o tamanho do texto escolhido em Aparência, antes do app abrir (utils/aparencia.js → TAMANHOS_TEXTO) -->
+    <!-- endereço antigo do Firebase (*.web.app, *.firebaseapp.com), que não passa pelo Cloudflare:
+         quem não tem acesso salvo (visitante, robô) vai na hora para o mustwatch.com.br, antes de o app
+         ler qualquer coisa do banco. Quem já usa o app no antigo segue lá, com o aviso da mudança.
+         Os canais de teste (nome com "--") ficam de fora. -->
+    <script>(function(){var h=location.hostname;if(!/\.(web\.app|firebaseapp\.com)$/.test(h)||h.indexOf('--')>=0)return;try{if(localStorage.getItem('mustwatch:acesso')==='1')return}catch(x){}location.replace('https://mustwatch.com.br'+location.pathname+location.search+location.hash)})()</script>
     <script>try{var t={grande:'112.5%',maior:'125%'}[JSON.parse(localStorage.getItem('mustwatch:aparencia')||'{}').tamanhoTexto];if(t)document.documentElement.style.fontSize=t}catch(x){}</script>
     <script>addEventListener('error',function(e){var s=e.target;if(!s||s.tagName!=='SCRIPT'||s.src.indexOf('/assets/')<0)return;try{var k='mustwatch:recarregou-deploy',u=+sessionStorage.getItem(k)||0;if(Date.now()-u<6e4)return;sessionStorage.setItem(k,Date.now())}catch(x){return}var l=new URL(location.href);l.searchParams.set('v',Date.now());location.replace(l.href)},true)</script>
   </head>
