@@ -1,0 +1,12 @@
+# O Cloudflare Worker do Must Watch (cloudflare/borda.js). Publicado pelo CI (.github/workflows/ci.yml)
+# quando os segredos CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID existem no GitHub.
+name = "mustwatch-borda"
+main = "borda.js"
+compatibility_date = "2025-01-01"
+workers_dev = false
+
+# só estas rotas passam pelo Worker; o resto do site segue direto para o Firebase Hosting
+routes = [
+  { pattern = "mustwatch.com.br/erros", zone_name = "mustwatch.com.br" },
+  { pattern = "mustwatch.com.br/img/*", zone_name = "mustwatch.com.br" },
+]

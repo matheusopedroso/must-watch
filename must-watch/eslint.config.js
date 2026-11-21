@@ -65,6 +65,11 @@ export default [
     },
     rules: { 'no-useless-assignment': 'off' },
   },
+  // O Cloudflare Worker (cloudflare/borda.js): módulo ES com as APIs de service worker (fetch, Request, caches)
+  {
+    files: ['cloudflare/**/*.js'],
+    languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: globals.serviceworker },
+  },
   // Cloud Functions e scripts CommonJS (Node)
   {
     files: ['functions/**/*.js', 'scripts/**/*.cjs'],
