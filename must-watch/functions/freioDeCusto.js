@@ -86,7 +86,9 @@ function registrar(exports, { REGION_OPTIONS }) {
   const { adminRequired } = require('./comum')
   const ref = () => getFirestore().doc(CAMINHO.join('/'))
 
-  exports.freioDeCusto = onMessagePublished({ ...REGION_OPTIONS, topic: 'orcamento', memory: '256MiB', timeoutSeconds: 30 }, async (evento) => {
+  // false: o freio fica só à mão (se o gatilho do Pub/Sub não subir, a publicação inteira falha)
+  const GATILHO_DO_ORCAMENTO = true
+  if (GATILHO_DO_ORCAMENTO) exports.freioDeCusto = onMessagePublished({ ...REGION_OPTIONS, topic: 'orcamento', memory: '256MiB', timeoutSeconds: 30 }, async (evento) => {
     const aviso = lerAvisoDoOrcamento(evento.data?.message?.data)
     if (!aviso) return
     await getFirestore().runTransaction(async (t) => {

@@ -168,4 +168,10 @@ jobs:
           alvos="hosting:mustwatch,firestore:rules,firestore:indexes,storage"
           if [ "$FUNCTIONS" = "true" ]; then alvos="$alvos,functions"; fi
           echo "Publicando: $alvos"
-          npx --yes firebase-tools@15 deploy --only "$alvos" --non-interactive
+          # se falhar, o motivo de cada função está no firebase-debug.log (o resumo da CLI não diz)
+          npx --yes firebase-tools@15 deploy --only "$alvos" --non-interactive || {
+            echo "::group::firebase-debug.log (os erros)"
+            grep -iE "error|denied|permission|failed" firebase-debug.log | tail -40 || true
+            echo "::endgroup::"
+            exit 1
+          }
