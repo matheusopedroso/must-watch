@@ -49,7 +49,7 @@ export function resumoDoStorage(s = {}) {
   const bytes = Number(s?.bytes) || 0
   return {
     bytes,
-    objetos: s?.objetos === null || s?.objetos === undefined ? null : Number(s.objetos),
+    objetos: s?.objetos === null || s?.objetos === undefined ? null : Math.round(Number(s.objetos)), // a média do dia vem quebrada (55.898,78)
     fracaoEspaco: bytes / COTA_STORAGE.bytes,
     porDia,
     mes,
