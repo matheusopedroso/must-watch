@@ -19,6 +19,12 @@ const fracao = computed(() => fracaoDoLimite(freio.value))
 const pct = computed(() => Math.min(100, Math.round((fracao.value || 0) * 100)))
 const limiteMudou = computed(() => Number(limite.value) !== limiteDoFreio(freio.value))
 const PROJETO = 'filmtoday-1276'
+// a função que recebe o aviso (functions/freioDeCusto.js → freioDeCustoAviso), no endereço do Cloud Run do projeto
+const enderecoDoAviso = computed(() => `https://freiodecustoaviso-pbh6aee3pa-rj.a.run.app/?chave=${freio.value?.chave || ''}`)
+const copiado = ref(false)
+async function copiar() {
+  try { await navigator.clipboard.writeText(enderecoDoAviso.value); copiado.value = true; setTimeout(() => { copiado.value = false }, 2000) } catch { /* sem área de transferência: o texto está na tela */ }
+}
 </script>
 
 <template>
@@ -49,10 +55,19 @@ const PROJETO = 'filmtoday-1276'
         <span class="consumo-tom">Informado às {{ dataHora(freio.ultimo.em) }}. O Google manda o gasto algumas vezes por dia, com algumas horas de atraso.</span>
       </div>
       <CaixaAviso v-else tipo="info" titulo="Falta ligar o orçamento ao freio">
-        No Google Cloud: Faturamento → Orçamentos e alertas → abra o seu orçamento → em "Gerenciar notificações", marque
-        "Conectar um tópico do Pub/Sub a este orçamento" e escolha o projeto {{ PROJETO }} e o tópico "orcamento". Salve.
-        Em algumas horas o gasto do mês aparece aqui, e o freio liga sozinho ao passar do limite.
+        1) Faturamento → Orçamentos e alertas → o seu orçamento → "Gerenciar notificações": conecte o tópico
+        "orcamento" do projeto {{ PROJETO }}. 2) Pub/Sub → Tópicos → orcamento → Criar assinatura: tipo de entrega
+        <strong>Push</strong>, com o endereço abaixo. Em algumas horas o gasto do mês aparece aqui.
       </CaixaAviso>
+      <div v-if="!freio.ultimo" class="d-grid gap-sx">
+        <span class="consumo-nome">Endereço da assinatura push</span>
+        <div v-if="freio.chave" class="d-flex align-center gap-sx flex-wrap">
+          <code class="endereco-aviso consumo-quebra">{{ enderecoDoAviso }}</code>
+          <button class="btn-secundario pequeno" type="button" @click="copiar">{{ copiado ? 'Copiado ✓' : 'Copiar' }}</button>
+        </div>
+        <button v-else class="btn-secundario pequeno justify-self-start" type="button" :disabled="ocupado" @click="mexer('endereco')">Gerar o endereço</button>
+        <span class="consumo-tom">Leva uma chave secreta: só o seu orçamento consegue mandar o gasto.</span>
+      </div>
 
       <form class="d-flex align-end gap-sx flex-wrap" @submit.prevent="mexer('limite', Number(limite))">
         <label class="d-grid gap-sx">
@@ -77,4 +92,5 @@ const PROJETO = 'filmtoday-1276'
 .selo-freio.ligado { background: rgba(var(--alerta-erro-rgb), 0.16); color: rgb(var(--alerta-erro-rgb)); }
 .campo-limite { width: 160px; }
 .linha-freio { height: 96px; }
+.endereco-aviso { padding: 8px; border-radius: var(--raio-sx); background: rgba(var(--cream-rgb), 0.06); font-size: 0.75rem; }
 </style>

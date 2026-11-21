@@ -4,7 +4,8 @@
  *
  * Como liga:
  *   - sozinho: o orçamento do Google Cloud (Faturamento → Orçamentos) publica o gasto do mês no
- *     tópico Pub/Sub "orcamento" várias vezes por dia; freioDeCusto confere e, se o gasto passou do
+ *     tópico Pub/Sub "orcamento" várias vezes por dia; uma assinatura push entrega em
+ *     freioDeCustoAviso, que confere e, se o gasto passou do
  *     limite (admin/freio → limite, em R$), liga a chave. No mês seguinte ele desliga sozinho
  *     (só se foi ele que ligou).
  *   - à mão: Admin → Análise → "Freio de custo" (freioDeCustoAdmin).
@@ -79,25 +80,37 @@ function criarLeitorDoFreio(db, { validade = 5 * 60_000 } = {}) {
 }
 
 function registrar(exports, { REGION_OPTIONS }) {
-  const { onMessagePublished } = require('firebase-functions/v2/pubsub')
-  const { onCall, HttpsError } = require('firebase-functions/v2/https')
+  const { onCall, onRequest, HttpsError } = require('firebase-functions/v2/https')
   const { logger } = require('firebase-functions')
   const { getFirestore } = require('firebase-admin/firestore')
   const { adminRequired } = require('./comum')
   const ref = () => getFirestore().doc(CAMINHO.join('/'))
 
-  // false: o freio fica só à mão (se o gatilho do Pub/Sub não subir, a publicação inteira falha)
-  const GATILHO_DO_ORCAMENTO = true // github-deploy@ é Editor do Pub/Sub (2026-11-21); false se a publicação voltar a falhar no tópico
-  if (GATILHO_DO_ORCAMENTO) exports.freioDeCusto = onMessagePublished({ ...REGION_OPTIONS, topic: 'orcamento', memory: '256MiB', timeoutSeconds: 30 }, async (evento) => {
-    const aviso = lerAvisoDoOrcamento(evento.data?.message?.data)
-    if (!aviso) return
-    await getFirestore().runTransaction(async (t) => {
-      const doc = await t.get(ref())
-      const antes = doc.exists ? doc.data() : {}
-      const depois = decidir(antes, aviso)
-      if (depois.ativo !== Boolean(antes.ativo)) logger.warn(`Freio de custo ${depois.ativo ? 'LIGADO' : 'desligado'}: ${depois.motivo}`)
-      t.set(ref(), depois)
-    })
+  /*
+   * O aviso do orçamento chega por uma assinatura PUSH do tópico "orcamento" (criada à mão no
+   * console: Pub/Sub → orcamento → Criar assinatura → Push → o endereço que o Admin mostra).
+   * Não é um gatilho onMessagePublished porque a publicação precisaria criar o tópico, e a conta
+   * do CI não consegue (403 em pubsub.topics.create mesmo com o papel de Editor do Pub/Sub).
+   * A chave no endereço (?chave=, gerada no Admin, em admin/freio) impede que qualquer um mande aviso falso.
+   */
+  exports.freioDeCustoAviso = onRequest({ ...REGION_OPTIONS, memory: '256MiB', timeoutSeconds: 30, maxInstances: 1 }, async (req, res) => {
+    if (req.method !== 'POST') return res.status(405).send('')
+    const aviso = lerAvisoDoOrcamento(req.body?.message?.data)
+    try {
+      await getFirestore().runTransaction(async (t) => {
+        const doc = await t.get(ref())
+        const antes = doc.exists ? doc.data() : {}
+        if (!antes.chave || String(req.query.chave || '') !== antes.chave) throw Object.assign(new Error('chave'), { status: 403 })
+        if (!aviso) return
+        const depois = decidir(antes, aviso)
+        if (depois.ativo !== Boolean(antes.ativo)) logger.warn(`Freio de custo ${depois.ativo ? 'LIGADO' : 'desligado'}: ${depois.motivo}`)
+        t.set(ref(), depois)
+      })
+    } catch (e) {
+      // chave errada: 403 (o Pub/Sub tenta de novo, mas é aviso falso); falha nossa: 500 (ele tenta de novo)
+      return res.status(e.status || 500).send('')
+    }
+    return res.status(204).send('') // recebido: o Pub/Sub não manda de novo
   })
 
   exports.freioDeCustoAdmin = onCall({ ...REGION_OPTIONS, memory: '256MiB', timeoutSeconds: 30 }, async (request) => {
@@ -108,6 +121,15 @@ function registrar(exports, { REGION_OPTIONS }) {
       await ref().set({ ativo: true, automatico: false, desde: agora, motivo: 'Ligado à mão no Admin.' }, { merge: true })
     } else if (acao === 'desligar') {
       await ref().set({ ativo: false, automatico: false, desde: null, motivo: 'Desligado à mão no Admin.' }, { merge: true })
+    } else if (acao === 'endereco') {
+      // a chave do endereço do aviso (uma vez; depois devolve a mesma)
+      const doc = await ref().get()
+      let chave = doc.exists ? doc.data()?.chave : null
+      if (!chave) {
+        chave = require('node:crypto').randomBytes(18).toString('base64url')
+        await ref().set({ chave }, { merge: true })
+      }
+      return { ok: true, chave }
     } else if (acao === 'limite') {
       const n = Number(limite)
       if (!(n >= 1 && n <= 100_000)) throw new HttpsError('invalid-argument', 'O limite vai de R$ 1 a R$ 100.000.')
