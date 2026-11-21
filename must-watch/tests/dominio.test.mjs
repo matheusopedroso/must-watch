@@ -37,7 +37,11 @@ test('nenhum endereço antigo fixo no código (só em utils/dominio.js)', () => 
   arquivos.push('index.html')
   // fora dos comentários (lá ele é citado de propósito)
   const semComentarios = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\s\/\/ .*$/gm, '')
-  const comAntigo = arquivos.filter((a) => a !== 'src/utils/dominio.js' && semComentarios(readFileSync(new URL(a, raiz), 'utf8')).includes('mustwatch-app.web.app'))
+  // a exceção: a prévia busca o HTML base direto na origem do Firebase (sem passar pelo Cloudflare),
+  // só nessa constante — nunca como endereço público
+  const semOrigemDaPrevia = (a, t) => (a === 'functions/previaLink.js' ? t.replace("const ORIGEM = 'https://mustwatch-app.web.app'", '') : t)
+  const comAntigo = arquivos.filter((a) => a !== 'src/utils/dominio.js'
+    && semOrigemDaPrevia(a, semComentarios(readFileSync(new URL(a, raiz), 'utf8'))).includes('mustwatch-app.web.app'))
   assert.deepEqual(comAntigo, [])
   assert.match(readFileSync(new URL('functions/.env.filmtoday-1276', raiz), 'utf8'), /MUST_WATCH_ORIGIN=https:\/\/mustwatch\.com\.br/)
   assert.match(readFileSync(new URL('functions/previaLink.js', raiz), 'utf8'), /const SITE = 'https:\/\/mustwatch\.com\.br'/)
