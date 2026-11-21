@@ -16,10 +16,21 @@
  *   - o túnel do Sentry não repassa nada.
  * Não desliga o faturamento: login, rotinas e notificações seguem (desligar o faturamento quebraria o app).
  *
- * admin/freio: { ativo, automatico, desde, motivo, limite, ultimo: { custo, orcamento, moeda, inicio, em } }
+ * Dois limites (os dois em R$, o que vier primeiro liga):
+ *   limite     o total do mês (desliga sozinho no mês seguinte)
+ *   limiteDia  quanto o total subiu num só dia — pega a noite que dispara mesmo com o mês já alto
+ *              (desliga sozinho no dia seguinte)
+ * Ao ligar sozinho, avisa o admin no celular (functions/avisosAdmin.js, tipo "custo").
+ *
+ * admin/freio: { ativo, automatico, porDia, desde, motivo, limite, limiteDia, dia: { data, inicio },
+ *               ultimo: { custo, orcamento, moeda, inicio, em }, chave }
  * O app lê (firestore.rules: só o admin); só o servidor grava.
  */
 const LIMITE_PADRAO = 30 // R$ no mês, até o admin escolher outro
+const LIMITE_DIA_PADRAO = 10 // R$ num só dia: o gasto do mês subir isso desde o primeiro aviso do dia liga o freio
+
+/* o dia de hoje em Brasília ("2026-11-21") */
+const diaDeHoje = (agora = Date.now()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(agora))
 const CAMINHO = ['admin', 'freio']
 
 /* "R$ 145,77" (BRL vira R$) */
@@ -50,18 +61,30 @@ function lerAvisoDoOrcamento(dados) {
  */
 function decidir(estado = {}, aviso, agora = Date.now()) {
   const limite = Number(estado.limite) > 0 ? Number(estado.limite) : LIMITE_PADRAO
+  const limiteDia = Number(estado.limiteDia) > 0 ? Number(estado.limiteDia) : LIMITE_DIA_PADRAO
   const ultimo = { ...aviso, em: agora }
   const mesNovo = estado.ultimo?.inicio && aviso.inicio && estado.ultimo.inicio !== aviso.inicio
-  if (estado.ativo && estado.automatico && mesNovo && aviso.custo < limite) {
-    return { ...estado, ativo: false, automatico: false, desde: null, motivo: 'Mês novo: o freio automático desligou.', ultimo }
+  // o gasto do dia: quanto o total do mês subiu desde o primeiro aviso de hoje (no mês novo, recomeça)
+  const hoje = diaDeHoje(agora)
+  const diaNovo = estado.dia?.data !== hoje || mesNovo
+  const dia = diaNovo ? { data: hoje, inicio: mesNovo ? 0 : (estado.ultimo?.custo ?? aviso.custo) } : estado.dia
+  const gastoDoDia = Math.max(0, aviso.custo - dia.inicio)
+  const base = { ...estado, limite, limiteDia, ultimo, dia }
+
+  // ligado sozinho: desliga no mês novo (pelo limite do mês) ou no dia seguinte (pelo limite do dia)
+  if (estado.ativo && estado.automatico) {
+    const acabou = estado.porDia ? diaNovo && aviso.custo < limite : mesNovo && aviso.custo < limite
+    if (acabou) return { ...base, ativo: false, automatico: false, porDia: false, desde: null, motivo: `${estado.porDia ? 'Dia' : 'Mês'} novo: o freio automático desligou.` }
+    return base
   }
-  if (!estado.ativo && aviso.custo >= limite) {
-    return {
-      ...estado, limite, ativo: true, automatico: true, desde: agora, ultimo,
-      motivo: `O gasto do mês chegou a ${valor(aviso.custo, aviso.moeda)} (limite: ${valor(limite, aviso.moeda)}).`,
-    }
+  if (estado.ativo) return base // ligado à mão: só a mão desliga
+  if (aviso.custo >= limite) {
+    return { ...base, ativo: true, automatico: true, porDia: false, desde: agora, motivo: `O gasto do mês chegou a ${valor(aviso.custo, aviso.moeda)} (limite: ${valor(limite, aviso.moeda)}).` }
   }
-  return { ...estado, limite, ultimo }
+  if (gastoDoDia >= limiteDia) {
+    return { ...base, ativo: true, automatico: true, porDia: true, desde: agora, motivo: `Hoje o gasto subiu ${valor(gastoDoDia, aviso.moeda)} (limite do dia: ${valor(limiteDia, aviso.moeda)}).` }
+  }
+  return base
 }
 
 /* a chave, lida no máximo a cada 5 min por instância (1 leitura), para as funções que obedecem */
@@ -84,6 +107,7 @@ function registrar(exports, { REGION_OPTIONS }) {
   const { logger } = require('firebase-functions')
   const { getFirestore } = require('firebase-admin/firestore')
   const { adminRequired } = require('./comum')
+  const { avisarAdmins } = require('./avisosAdmin')
   const ref = () => getFirestore().doc(CAMINHO.join('/'))
 
   /*
@@ -96,6 +120,7 @@ function registrar(exports, { REGION_OPTIONS }) {
   exports.freioDeCustoAviso = onRequest({ ...REGION_OPTIONS, memory: '256MiB', timeoutSeconds: 30, maxInstances: 1 }, async (req, res) => {
     if (req.method !== 'POST') return res.status(405).send('')
     const aviso = lerAvisoDoOrcamento(req.body?.message?.data)
+    let ligouAgora = ''
     try {
       await getFirestore().runTransaction(async (t) => {
         const doc = await t.get(ref())
@@ -104,8 +129,15 @@ function registrar(exports, { REGION_OPTIONS }) {
         if (!aviso) return
         const depois = decidir(antes, aviso)
         if (depois.ativo !== Boolean(antes.ativo)) logger.warn(`Freio de custo ${depois.ativo ? 'LIGADO' : 'desligado'}: ${depois.motivo}`)
+        if (depois.ativo && !antes.ativo) ligouAgora = depois.motivo
         t.set(ref(), depois)
       })
+      // ligou: avisa o admin no celular (Admin → Integrações → Avisos para o admin → "Custo")
+      if (ligouAgora) {
+        await avisarAdmins(getFirestore(), 'custo', {
+          titulo: 'Freio de custo ligado', corpo: ligouAgora, link: '/admin/analise', tag: 'freio-de-custo',
+        }).catch((e) => logger.warn(`Aviso do freio falhou: ${e.message}`))
+      }
     } catch (e) {
       // chave errada: 403 (o Pub/Sub tenta de novo, mas é aviso falso); falha nossa: 500 (ele tenta de novo)
       return res.status(e.status || 500).send('')
@@ -133,7 +165,8 @@ function registrar(exports, { REGION_OPTIONS }) {
     } else if (acao === 'limite') {
       const n = Number(limite)
       if (!(n >= 1 && n <= 100_000)) throw new HttpsError('invalid-argument', 'O limite vai de R$ 1 a R$ 100.000.')
-      await ref().set({ limite: Math.round(n) }, { merge: true })
+      const campo = request.data?.porDia ? 'limiteDia' : 'limite'
+      await ref().set({ [campo]: Math.round(n) }, { merge: true })
     } else {
       throw new HttpsError('invalid-argument', 'Ação desconhecida.')
     }
@@ -141,4 +174,4 @@ function registrar(exports, { REGION_OPTIONS }) {
   })
 }
 
-module.exports = { registrar, lerAvisoDoOrcamento, decidir, criarLeitorDoFreio, LIMITE_PADRAO }
+module.exports = { registrar, lerAvisoDoOrcamento, decidir, criarLeitorDoFreio, LIMITE_PADRAO, LIMITE_DIA_PADRAO }

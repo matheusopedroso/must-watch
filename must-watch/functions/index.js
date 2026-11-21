@@ -10,6 +10,11 @@ const { defineSecret } = require('firebase-functions/params')
 const { REGION_OPTIONS } = require('./comum')
 
 initializeApp()
+/*
+ * Teto de instâncias para todas as funções (as que declaram o próprio maxInstances ficam com o
+ * delas): nenhuma escala sem limite num pico de robôs ou num laço. Para este app, 5 dá e sobra.
+ */
+require('firebase-functions/v2').setGlobalOptions({ maxInstances: 5 })
 const db = getFirestore()
 
 const OMDB_KEY = defineSecret('OMDB_KEY') // notas do título (omdb.js) e de cada episódio (notasEpisodios.js)

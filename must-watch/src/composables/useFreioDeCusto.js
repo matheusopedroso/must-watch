@@ -13,12 +13,16 @@ export function useFreioDeCusto() {
   async function ler() {
     try { freio.value = (await lerFreioDeCusto()) || {} } catch (e) { erro.value = e?.message || 'Não deu para ler o freio.' }
   }
-  async function mexer(acao, limite) {
+  // varias: [[acao, limite, porDia], …] em sequência (os dois limites de uma vez)
+  async function mexer(acao, limite, porDia = false) {
+    return mexerVarias([[acao, limite, porDia]])
+  }
+  async function mexerVarias(varias) {
     if (ocupado.value) return
     ocupado.value = true
     erro.value = ''
     try {
-      await mexerNoFreioDeCusto(acao, limite)
+      for (const [acao, limite, porDia] of varias) await mexerNoFreioDeCusto(acao, limite, porDia)
       await ler()
     } catch (e) {
       erro.value = e?.message || 'Não deu para mudar o freio.'
@@ -28,5 +32,5 @@ export function useFreioDeCusto() {
   }
   onMounted(ler)
 
-  return { freio, ocupado, erro, ler, mexer }
+  return { freio, ocupado, erro, ler, mexer, mexerVarias }
 }

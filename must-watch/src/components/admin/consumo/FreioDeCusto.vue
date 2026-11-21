@@ -9,15 +9,22 @@ import { computed, ref, watch } from 'vue'
 import CaixaAviso from '@/components/CaixaAviso.vue'
 import { useFreioDeCusto } from '@/composables/useFreioDeCusto'
 import { dataHora } from '@/utils/datas'
-import { fracaoDoLimite, limiteDoFreio, valorDoOrcamento } from '@/utils/freioDeCusto'
+import { fracaoDoLimite, limiteDoDia, limiteDoFreio, valorDoOrcamento } from '@/utils/freioDeCusto'
 
-const { freio, ocupado, erro, mexer } = useFreioDeCusto()
+const { freio, ocupado, erro, mexer, mexerVarias } = useFreioDeCusto()
 
 const limite = ref(null)
-watch(freio, (f) => { limite.value = limiteDoFreio(f) }, { immediate: true })
+const limiteDia = ref(null)
+watch(freio, (f) => { limite.value = limiteDoFreio(f); limiteDia.value = limiteDoDia(f) }, { immediate: true })
 const fracao = computed(() => fracaoDoLimite(freio.value))
 const pct = computed(() => Math.min(100, Math.round((fracao.value || 0) * 100)))
-const limiteMudou = computed(() => Number(limite.value) !== limiteDoFreio(freio.value))
+const mudouMes = computed(() => Number(limite.value) !== limiteDoFreio(freio.value))
+const mudouDia = computed(() => Number(limiteDia.value) !== limiteDoDia(freio.value))
+const limiteMudou = computed(() => mudouMes.value || mudouDia.value)
+const salvarLimites = () => mexerVarias([
+  ...(mudouMes.value ? [['limite', Number(limite.value), false]] : []),
+  ...(mudouDia.value ? [['limite', Number(limiteDia.value), true]] : []),
+])
 const PROJETO = 'filmtoday-1276'
 // a função que recebe o aviso (functions/freioDeCusto.js → freioDeCustoAviso), no endereço do Cloud Run do projeto
 const enderecoDoAviso = computed(() => `https://freiodecustoaviso-pbh6aee3pa-rj.a.run.app/?chave=${freio.value?.chave || ''}`)
@@ -39,7 +46,7 @@ async function copiar() {
         {{ freio.motivo }}<template v-if="freio.desde"> Desde {{ dataHora(freio.desde) }}.</template>
         Robôs recebem "volte depois" e as páginas saem sem a prévia (menos o link compartilhado no WhatsApp e afins);
         para as pessoas, o app funciona normal.
-        {{ freio.automatico ? 'Desliga sozinho no mês que vem.' : '' }}
+        {{ freio.automatico ? (freio.porDia ? 'Desliga sozinho amanhã.' : 'Desliga sozinho no mês que vem.') : '' }}
       </CaixaAviso>
 
       <div v-if="freio.ultimo" class="d-grid gap-sx">
@@ -69,12 +76,16 @@ async function copiar() {
         <span class="consumo-tom">Leva uma chave secreta: só o seu orçamento consegue mandar o gasto.</span>
       </div>
 
-      <form class="d-flex align-end gap-sx flex-wrap" @submit.prevent="mexer('limite', Number(limite))">
+      <form class="d-flex align-end gap-sx flex-wrap" @submit.prevent="salvarLimites">
         <label class="d-grid gap-sx">
-          <span class="consumo-nome">Liga sozinho a partir de (R$ no mês)</span>
+          <span class="consumo-nome">Liga sozinho: o mês passar de (R$)</span>
           <input v-model.number="limite" class="campo campo-limite" type="number" min="1" max="100000" step="1" inputmode="numeric" />
         </label>
-        <button class="btn-secundario pequeno" type="submit" :disabled="ocupado || !limiteMudou">Salvar limite</button>
+        <label class="d-grid gap-sx">
+          <span class="consumo-nome">ou subir num só dia (R$)</span>
+          <input v-model.number="limiteDia" class="campo campo-limite" type="number" min="1" max="100000" step="1" inputmode="numeric" />
+        </label>
+        <button class="btn-secundario pequeno" type="submit" :disabled="ocupado || !limiteMudou">Salvar limites</button>
         <button v-if="freio.ativo" class="btn-principal pequeno m-l-auto" type="button" :disabled="ocupado" @click="mexer('desligar')">Desligar o freio</button>
         <button v-else class="btn-secundario pequeno m-l-auto" type="button" :disabled="ocupado" @click="mexer('ligar')">Ligar agora</button>
       </form>

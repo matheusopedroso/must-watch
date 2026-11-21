@@ -19,8 +19,9 @@ const REGIAO_BANCO = 'southamerica-east1'
 const DOC_PREFERENCIAS = ['admin', 'avisos']
 // falecimentos: a rotina semanal do Wikidata (falecimentos.js) marcou ou pede conferência
 // documentos: a rotina de domingo (vinculos.js) achou um documento acima de 50% de 1 MB
-const TIPOS = ['relatos', 'editores', 'lista', 'falecimentos', 'documentos']
-const PADRAO = { relatos: true, editores: true, lista: true, falecimentos: true, documentos: true }
+// custo: o freio de custo ligou sozinho (freioDeCusto.js)
+const TIPOS = ['relatos', 'editores', 'lista', 'falecimentos', 'documentos', 'custo']
+const PADRAO = { relatos: true, editores: true, lista: true, falecimentos: true, documentos: true, custo: true }
 const LIMITE_DOC = 1_048_576
 const ALERTA_DOC = 0.5
 

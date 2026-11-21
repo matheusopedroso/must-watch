@@ -24,5 +24,5 @@ export async function lerFreioDeCustoFirebase() {
   return snap.exists() ? snap.data() : {}
 }
 
-/* acao: 'ligar' | 'desligar' | 'limite' (com limite, em R$) */
-export const mexerNoFreioDeCustoFirebase = (acao, limite) => chamarFuncaoFirebase('freioDeCustoAdmin', { acao, limite })
+/* acao: 'ligar' | 'desligar' | 'endereco' | 'limite' (com limite, em R$; porDia: o limite do dia) */
+export const mexerNoFreioDeCustoFirebase = (acao, limite, porDia = false) => chamarFuncaoFirebase('freioDeCustoAdmin', { acao, limite, porDia })

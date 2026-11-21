@@ -52,3 +52,31 @@ test('na tela: o limite, o valor e a fração gasta', async () => {
   assert.equal(fracaoDoLimite({ limite: 100, ultimo: { custo: 25 } }), 0.25)
   assert.equal(fracaoDoLimite({}), null)
 })
+
+test('limite do dia: liga quando o total do mês sobe demais num só dia, e desliga no dia seguinte', () => {
+  const { LIMITE_DIA_PADRAO } = createRequire(import.meta.url)('../functions/freioDeCusto.js')
+  const manha = Date.parse('2026-11-22T09:00:00-03:00')
+  const noite = Date.parse('2026-11-22T23:00:00-03:00')
+  const amanha = Date.parse('2026-11-23T09:00:00-03:00')
+  // o mês já está alto (146), com limite do mês 200: o primeiro aviso do dia vira a base
+  const base = decidir({ limite: 200, ultimo: aviso(146) }, aviso(146), manha)
+  assert.equal(base.dia.inicio, 146)
+  assert.equal(base.ativo, undefined)
+  // à noite, subiu 12 (> 10 do padrão): liga, pelo dia
+  const noiteRuim = decidir(base, aviso(146 + LIMITE_DIA_PADRAO + 2), noite)
+  assert.equal(noiteRuim.ativo, true)
+  assert.equal(noiteRuim.porDia, true)
+  assert.match(noiteRuim.motivo, /Hoje o gasto subiu R\$ 12,00/)
+  // no dia seguinte (mês abaixo do limite), desliga sozinho
+  const outroDia = decidir(noiteRuim, aviso(159), amanha)
+  assert.equal(outroDia.ativo, false)
+  // ligado à mão: o aviso não mexe
+  assert.equal(decidir({ ativo: true, automatico: false, limite: 30 }, aviso(1), amanha).ativo, true)
+})
+
+test('na tela: o limite do dia, igual ao do servidor', async () => {
+  const { LIMITE_DIA_PADRAO } = createRequire(import.meta.url)('../functions/freioDeCusto.js')
+  const tela = await import('@/utils/freioDeCusto')
+  assert.equal(tela.LIMITE_DIA_PADRAO, LIMITE_DIA_PADRAO)
+  assert.equal(tela.limiteDoDia({ limiteDia: 5 }), 5)
+})

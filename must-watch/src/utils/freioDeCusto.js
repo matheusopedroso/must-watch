@@ -6,6 +6,9 @@ import { decimal } from '@/utils/numeros'
 
 export const LIMITE_PADRAO = 30 // R$ (igual a functions/freioDeCusto.js)
 
+export const LIMITE_DIA_PADRAO = 10 // R$ num só dia (igual a functions/freioDeCusto.js)
+export const limiteDoDia = (freio) => (Number(freio?.limiteDia) > 0 ? Number(freio.limiteDia) : LIMITE_DIA_PADRAO)
+
 export const limiteDoFreio = (freio) => (Number(freio?.limite) > 0 ? Number(freio.limite) : LIMITE_PADRAO)
 
 /* "R$ 145,77" (a moeda da conta de faturamento; BRL vira R$) */
