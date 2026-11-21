@@ -87,7 +87,7 @@ function registrar(exports, { REGION_OPTIONS }) {
   const ref = () => getFirestore().doc(CAMINHO.join('/'))
 
   // false: o freio fica só à mão (se o gatilho do Pub/Sub não subir, a publicação inteira falha)
-  const GATILHO_DO_ORCAMENTO = false // true quando a conta do CI puder criar o tópico (Pub/Sub Editor)
+  const GATILHO_DO_ORCAMENTO = true // o tópico "orcamento" existe e a conta do CI é Editor do Pub/Sub (2026-11-21)
   if (GATILHO_DO_ORCAMENTO) exports.freioDeCusto = onMessagePublished({ ...REGION_OPTIONS, topic: 'orcamento', memory: '256MiB', timeoutSeconds: 30 }, async (evento) => {
     const aviso = lerAvisoDoOrcamento(evento.data?.message?.data)
     if (!aviso) return
