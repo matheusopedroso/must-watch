@@ -637,7 +637,8 @@ function registrar(exports, { db, REGION_OPTIONS }) {
     const agente = req.get('user-agent') || ''
     if (PREVIA_DE_LINK.test(agente)) return false
     if (AGENTE_DE_ROBO.test(agente)) return true
-    const ip = String(req.get('fastly-client-ip') || req.get('x-forwarded-for') || '').split(',')[0].trim().toLowerCase()
+    // atrás do Cloudflare, o IP de quem pediu vem no cf-connecting-ip (o fastly-client-ip seria o do Cloudflare)
+    const ip = String(req.get('cf-connecting-ip') || req.get('fastly-client-ip') || req.get('x-forwarded-for') || '').split(',')[0].trim().toLowerCase()
     return IPS_DO_GOOGLE.some((p) => ip.startsWith(p))
   }
   // a prévia de um link compartilhado (WhatsApp, Telegram, Discord, Facebook, X) nunca é freada
