@@ -36,6 +36,10 @@ Disallow: /planos
 Disallow: /boas-vindas
 Disallow: /busca
 Disallow: /erros
+# as páginas de personagem: centenas por obra, uma ligando às outras; os robôs (Google incluso)
+# percorriam todas e cada uma lê o banco (2026-11: 570 mil leituras num dia). O título já lista
+# os personagens e as vozes.
+Disallow: /personagem/
 Disallow: /img/
 
 Sitemap: https://mustwatch.com.br/sitemap.xml

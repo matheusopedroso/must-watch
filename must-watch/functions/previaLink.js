@@ -609,11 +609,27 @@ function registrar(exports, { db, REGION_OPTIONS }) {
    * com isto, o mesmo endereço não lê o banco de novo enquanto a instância estiver de pé.
    */
   const DADOS_VALEM = 6 * 3600_000
-  const MAX_DADOS = 3000
+  const MAX_DADOS = 300 // poucos: 3000 páginas guardadas estouravam a memória da instância (256 MiB)
   const dadosLidos = new Map()
-  async function dadosComCache(caminho, rota, opcoes) {
+  /*
+   * Freio: no máximo LEITURAS_POR_MINUTO páginas que leem o banco por minuto em cada instância
+   * (até 10 instâncias). Passou disso (um robô varrendo o site), a página sai sem os dados — o
+   * HTML do app, sem as tags — e com cache curto, para tentar de novo depois. Sem o freio, uma
+   * varredura chegou a 570 mil leituras num dia.
+   */
+  const LEITURAS_POR_MINUTO = 20
+  const freio = { minuto: 0, n: 0 }
+  const podeLerAgora = () => {
+    const minuto = Math.floor(Date.now() / 60_000)
+    if (freio.minuto !== minuto) { freio.minuto = minuto; freio.n = 0 }
+    return ++freio.n <= LEITURAS_POR_MINUTO
+  }
+  // a prévia de um link compartilhado (WhatsApp, Telegram, Discord, Facebook, X) nunca é freada
+  const PREVIA_DE_LINK = /WhatsApp|TelegramBot|Discordbot|facebookexternalhit|Twitterbot|Slackbot|LinkedInBot|SkypeUriPreview|iMessage/i
+  async function dadosComCache(caminho, rota, opcoes, agente = '') {
     const guardado = dadosLidos.get(caminho)
     if (guardado && Date.now() - guardado.em < DADOS_VALEM) return guardado.dados
+    if (!PREVIA_DE_LINK.test(agente) && !podeLerAgora()) return { freado: true }
     const dados = await dadosDaRota(rota, opcoes)
     if (dadosLidos.size >= MAX_DADOS) dadosLidos.delete(dadosLidos.keys().next().value) // o mais antigo sai
     dadosLidos.set(caminho, { dados, em: Date.now() })
@@ -623,7 +639,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   exports.previaLink = onRequest({
     ...REGION_OPTIONS,
     secrets: [TMDB_KEY],
-    memory: '256MiB',
+    memory: '512MiB', // as fichas grandes (elenco de série com centenas de pessoas) passavam dos 256
     timeoutSeconds: 20,
     maxInstances: 10,
   }, async (req, res) => {
@@ -665,8 +681,13 @@ function registrar(exports, { db, REGION_OPTIONS }) {
     if (!rota) return res.status(200).send(html)
 
     try {
-      const dados = await dadosComCache(req.path, rota, { chaveTmdb: TMDB_KEY.value(), db, previaPropria })
+      const dados = await dadosComCache(req.path, rota, { chaveTmdb: TMDB_KEY.value(), db, previaPropria }, req.get('user-agent') || '')
       if (dados?.naoExiste) return naoExiste()
+      if (dados?.freado) {
+        // o freio puxou: a página do app sem as tags, e o CDN só guarda por 10 min
+        res.set('Cache-Control', 'public, max-age=60, s-maxage=600')
+        return res.status(200).send(html)
+      }
       if (!dados) return res.status(200).send(html)
       // o canônico próprio da página (o personagem achado pelo começo do nome) ou o caminho pedido
       const tags = montarTags({ ...dados, url: `${SITE}${dados.canonico || req.path}` })
