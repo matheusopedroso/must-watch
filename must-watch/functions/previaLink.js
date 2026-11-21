@@ -45,6 +45,9 @@ const { descricaoDaVoz } = seo
 const TMDB_API = 'https://api.themoviedb.org/3'
 const IMAGEM = 'https://image.tmdb.org/t/p'
 const SITE = 'https://mustwatch.com.br' // o mesmo de src/utils/dominio.js
+// o HTML base vem direto do Firebase Hosting, sem passar pelo Cloudflare (as regras de robô de lá
+// não podem barrar a própria função, que pede de dentro do Google Cloud com user-agent "node")
+const ORIGEM = 'https://mustwatch-app.web.app'
 
 /* 1200x630 é o formato que as redes recortam; o w1280 do TMDB cai certinho nele */
 const bannerDe = (caminho) => (caminho ? `${IMAGEM}/w1280${caminho}` : '')
@@ -588,7 +591,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
 
   async function htmlBase() {
     try {
-      const r = await fetch(`${SITE}/app.html`, htmlCache.etag ? { headers: { 'If-None-Match': htmlCache.etag } } : undefined)
+      const r = await fetch(`${ORIGEM}/app.html`, htmlCache.etag ? { headers: { 'If-None-Match': htmlCache.etag } } : undefined)
       if (r.status === 304 && htmlCache.texto) return htmlCache.texto
       if (r.ok) {
         htmlCache = { texto: await r.text(), etag: r.headers?.get?.('etag') || '' }
