@@ -1,0 +1,80 @@
+<script setup>
+/*
+ * Admin → Análise → "Freio de custo": a chave de emergência (functions/freioDeCusto.js).
+ * Mostra se está ligada (e por quê), o último gasto do mês que o orçamento do Google Cloud
+ * informou, o limite que liga a chave sozinha, e os botões de ligar/desligar à mão.
+ * Sem aviso do orçamento ainda: o passo a passo para ligar o orçamento ao tópico "orcamento".
+ */
+import { computed, ref, watch } from 'vue'
+import CaixaAviso from '@/components/CaixaAviso.vue'
+import { useFreioDeCusto } from '@/composables/useFreioDeCusto'
+import { dataHora } from '@/utils/datas'
+import { fracaoDoLimite, limiteDoFreio, valorDoOrcamento } from '@/utils/freioDeCusto'
+
+const { freio, ocupado, erro, mexer } = useFreioDeCusto()
+
+const limite = ref(null)
+watch(freio, (f) => { limite.value = limiteDoFreio(f) }, { immediate: true })
+const fracao = computed(() => fracaoDoLimite(freio.value))
+const pct = computed(() => Math.min(100, Math.round((fracao.value || 0) * 100)))
+const limiteMudou = computed(() => Number(limite.value) !== limiteDoFreio(freio.value))
+const PROJETO = 'filmtoday-1276'
+</script>
+
+<template>
+  <section class="cartao d-grid gap-default" aria-labelledby="analise-freio">
+    <div class="d-flex align-center justify-between gap-sx flex-wrap">
+      <h2 id="analise-freio" class="m-0">Freio de custo</h2>
+      <span v-if="freio" class="selo-freio" :class="{ ligado: freio.ativo }">{{ freio.ativo ? 'Ligado' : 'Desligado' }}</span>
+    </div>
+
+    <template v-if="freio">
+      <CaixaAviso v-if="freio.ativo" tipo="erro" titulo="O freio está ligado">
+        {{ freio.motivo }}<template v-if="freio.desde"> Desde {{ dataHora(freio.desde) }}.</template>
+        Robôs recebem "volte depois" e as páginas saem sem a prévia (menos o link compartilhado no WhatsApp e afins);
+        para as pessoas, o app funciona normal.
+        {{ freio.automatico ? 'Desliga sozinho no mês que vem.' : '' }}
+      </CaixaAviso>
+
+      <div v-if="freio.ultimo" class="d-grid gap-sx">
+        <div class="d-flex align-center justify-between gap-sx">
+          <span class="consumo-nome">Gasto do mês (orçamento do Google Cloud)</span>
+          <span class="consumo-valor" :class="{ passou: fracao >= 1, quase: fracao >= 0.8 && fracao < 1 }">
+            {{ valorDoOrcamento(freio.ultimo.custo, freio.ultimo.moeda) }} <small>de {{ valorDoOrcamento(limiteDoFreio(freio), freio.ultimo.moeda) }}</small>
+          </span>
+        </div>
+        <div class="consumo-trilho" role="img" :aria-label="`Gasto do mês: ${pct}% do limite do freio`">
+          <span class="cheio" :class="{ passou: fracao >= 1, quase: fracao >= 0.8 && fracao < 1 }" :style="{ width: `${pct}%` }" />
+        </div>
+        <span class="consumo-tom">Informado às {{ dataHora(freio.ultimo.em) }}. O Google manda o gasto algumas vezes por dia, com algumas horas de atraso.</span>
+      </div>
+      <CaixaAviso v-else tipo="info" titulo="Falta ligar o orçamento ao freio">
+        No Google Cloud: Faturamento → Orçamentos e alertas → abra o seu orçamento → em "Gerenciar notificações", marque
+        "Conectar um tópico do Pub/Sub a este orçamento" e escolha o projeto {{ PROJETO }} e o tópico "orcamento". Salve.
+        Em algumas horas o gasto do mês aparece aqui, e o freio liga sozinho ao passar do limite.
+      </CaixaAviso>
+
+      <form class="d-flex align-end gap-sx flex-wrap" @submit.prevent="mexer('limite', Number(limite))">
+        <label class="d-grid gap-sx">
+          <span class="consumo-nome">Liga sozinho a partir de (R$ no mês)</span>
+          <input v-model.number="limite" class="campo campo-limite" type="number" min="1" max="100000" step="1" inputmode="numeric" />
+        </label>
+        <button class="btn-secundario pequeno" type="submit" :disabled="ocupado || !limiteMudou">Salvar limite</button>
+        <button v-if="freio.ativo" class="btn-principal pequeno m-l-auto" type="button" :disabled="ocupado" @click="mexer('desligar')">Desligar o freio</button>
+        <button v-else class="btn-secundario pequeno m-l-auto" type="button" :disabled="ocupado" @click="mexer('ligar')">Ligar agora</button>
+      </form>
+    </template>
+    <span v-else-if="!erro" class="esqueleto radius-sx d-block linha-freio" aria-busy="true" />
+    <CaixaAviso v-if="erro" tipo="erro">{{ erro }}</CaixaAviso>
+  </section>
+</template>
+
+<style scoped>
+.selo-freio {
+  padding: 4px 8px; border-radius: var(--raio-pilula); font-size: 0.75rem; font-weight: 700;
+  background: rgba(var(--alerta-sucesso-rgb), 0.16); color: rgb(var(--alerta-sucesso-rgb));
+}
+.selo-freio.ligado { background: rgba(var(--alerta-erro-rgb), 0.16); color: rgb(var(--alerta-erro-rgb)); }
+.campo-limite { width: 160px; }
+.linha-freio { height: 96px; }
+</style>

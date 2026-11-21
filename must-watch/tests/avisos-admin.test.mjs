@@ -34,10 +34,11 @@ test('limparPreferencias: só os tipos conhecidos e o ligado, em booleano', () =
   assert.deepEqual(limparPreferencias(), { ativo: true, relatos: true, editores: true, lista: true, falecimentos: true, documentos: true })
 })
 
-test('regras: de admin/ o app só lê o resumo; avisos e gravações ficam com o servidor', () => {
+test('regras: de admin/ o app só lê o resumo e o freio de custo; avisos, Zernio e gravações ficam com o servidor', () => {
   const regras = readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8')
   const bloco = regras.match(/match \/admin\/\{docId\} \{([^}]*)\}/)?.[1] || ''
-  assert.match(bloco, /allow get: if isAdmin\(\) && docId == 'resumo';/)
+  assert.match(bloco, /allow get: if isAdmin\(\) && docId in \['resumo', 'freio'\];/)
+  assert.doesNotMatch(bloco, /zernio/)
   assert.doesNotMatch(bloco, /allow (write|create|update|delete|list|read)/)
   assert.doesNotMatch(regras, /match \/\{document=\*\*\}/)
 })

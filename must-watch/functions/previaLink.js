@@ -618,6 +618,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
    * varredura chegou a 570 mil leituras num dia.
    */
   const LEITURAS_POR_MINUTO = 10
+  const freioLigado = require('./freioDeCusto').criarLeitorDoFreio(db)
   const freio = { minuto: 0, n: 0 }
   const podeLerAgora = () => {
     const minuto = Math.floor(Date.now() / 60_000)
@@ -665,6 +666,14 @@ function registrar(exports, { db, REGION_OPTIONS }) {
       res.set('Cache-Control', 'private, no-store')
       return res.status(403).send('')
     }
+    // o freio de custo ligado (functions/freioDeCusto.js): robô volta depois; pessoa recebe o app sem a prévia
+    // (a prévia de link compartilhado segue: ehRoboVarrendo nunca a inclui)
+    const freado = await freioLigado()
+    if (freado && ehRoboVarrendo(req)) {
+      res.set('Cache-Control', 'private, no-store')
+      res.set('Retry-After', '3600')
+      return res.status(429).send('')
+    }
     comCompactacao(req, res)
     let html = ''
     try {
@@ -696,6 +705,11 @@ function registrar(exports, { db, REGION_OPTIONS }) {
 
     const rota = rotaDoCaminho(req.path)
     if (!rota) return res.status(200).send(html)
+    // com o freio, só a prévia de link compartilhado (WhatsApp, Telegram…) ainda é montada: é rara e é o que importa
+    if (freado && !PREVIA_DE_LINK.test(req.get('user-agent') || '')) {
+      res.set('Cache-Control', 'public, max-age=60, s-maxage=600')
+      return res.status(200).send(html)
+    }
 
     try {
       const dados = await dadosComCache(req.path, rota, { chaveTmdb: TMDB_KEY.value(), db, previaPropria }, req.get('user-agent') || '')

@@ -11,6 +11,7 @@ import { computed } from 'vue'
 import CaixaAviso from '@/components/CaixaAviso.vue'
 import ErrosDoProjeto from '@/components/admin/consumo/ErrosDoProjeto.vue'
 import EsqueletoConsumo from '@/components/admin/consumo/EsqueletoConsumo.vue'
+import FreioDeCusto from '@/components/admin/consumo/FreioDeCusto.vue'
 import FuncoesDoProjeto from '@/components/admin/consumo/FuncoesDoProjeto.vue'
 import GraficoConsumo from '@/components/admin/consumo/GraficoConsumo.vue'
 import PreviaDasPaginas from '@/components/admin/consumo/PreviaDasPaginas.vue'
@@ -66,6 +67,7 @@ const porDia = computed(() => {
 
     <template v-else>
       <ResumoConsumo :resumo="resumo" />
+      <FreioDeCusto />
 
       <section class="cartao d-grid gap-default" aria-labelledby="analise-horas">
         <div class="d-flex align-center justify-between gap-sx flex-wrap">

@@ -452,7 +452,8 @@ service cloud.firestore {
     // admin/: só o servidor grava. O admin lê o resumo do beta (functions/resumoAdmin.js);
     // admin/avisos (quem recebe os avisos do admin) fica só com o servidor.
     match /admin/{docId} {
-      allow get: if isAdmin() && docId == 'resumo';
+      // resumo: o painel; freio: a chave de emergência do custo (functions/freioDeCusto.js, só o servidor grava)
+      allow get: if isAdmin() && docId in ['resumo', 'freio'];
     }
 
     match /satisfacao/{uid} {

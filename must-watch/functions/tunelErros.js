@@ -45,7 +45,9 @@ function conferir(corpo) {
   } catch { return { recusa: 400 } }
 }
 
-function registrar(exports, { REGION_OPTIONS }) {
+function registrar(exports, { db, REGION_OPTIONS }) {
+  // o freio de custo ligado (functions/freioDeCusto.js): o túnel aceita e não repassa nada
+  const freioLigado = db ? require('./freioDeCusto').criarLeitorDoFreio(db) : async () => false
   const { onRequest } = require('firebase-functions/v2/https')
   const { logger } = require('firebase-functions')
 
@@ -59,6 +61,7 @@ function registrar(exports, { REGION_OPTIONS }) {
     cors: false, // só chega por rewrite do Hosting, mesma origem
   }, async (req, res) => {
     if (req.method !== 'POST') return res.status(405).send('')
+    if (await freioLigado()) return res.status(200).send('')
 
     const corpo = req.rawBody
     const { destino, recusa } = conferir(corpo)

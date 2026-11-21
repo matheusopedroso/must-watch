@@ -5,4 +5,6 @@
 export {
   lerConsumoFirestoreFirebase as lerConsumoFirestore,
   lerAnaliseProjetoFirebase as lerAnaliseProjeto,
+  lerFreioDeCustoFirebase as lerFreioDeCusto,
+  mexerNoFreioDeCustoFirebase as mexerNoFreioDeCusto,
 } from '@/services/firebase/consumoFirestore.js'
