@@ -1,0 +1,46 @@
+# Diagnóstico (manual): lê os registros (Cloud Logging) de uma função do projeto, para descobrir
+# por que uma rotina não terminou — sem precisar abrir o console do Google Cloud.
+# Actions → Diagnóstico → Run workflow (a função e quantos dias).
+name: Diagnóstico
+
+on:
+  workflow_dispatch:
+    inputs:
+      funcao:
+        description: Nome da função (minúsculas, como no Cloud Run)
+        default: reconstruirestudiossemanal
+      dias:
+        description: Quantos dias para trás
+        default: '15'
+
+permissions:
+  contents: read
+
+jobs:
+  registros:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Registros da função
+        env:
+          FUNCAO: ${{ inputs.funcao }}
+          DIAS: ${{ inputs.dias }}
+        run: |
+          DESDE=$(date -u -d "-${DIAS} days" +%Y-%m-%dT%H:%M:%SZ)
+          echo "== ${FUNCAO} desde ${DESDE} (avisos e erros) =="
+          gcloud logging read "resource.labels.service_name=\"${FUNCAO}\" AND timestamp>=\"${DESDE}\" AND severity>=WARNING" \
+            --project filmtoday-1276 --limit 60 --order desc \
+            --format='value(timestamp,severity,textPayload,jsonPayload.message,httpRequest.status)' || true
+          echo
+          echo "== ${FUNCAO}: o resumo de cada execução =="
+          gcloud logging read "resource.labels.service_name=\"${FUNCAO}\" AND timestamp>=\"${DESDE}\" AND (textPayload:\"rotina semanal\" OR jsonPayload.message:\"rotina semanal\" OR textPayload:\"Memory limit\" OR textPayload:\"timeout\" OR textPayload:\"exceeded\")" \
+            --project filmtoday-1276 --limit 20 --order desc \
+            --format='value(timestamp,severity,textPayload,jsonPayload.message)' || true
+          echo
+          echo "== pedidos (status e duração) =="
+          gcloud logging read "resource.labels.service_name=\"${FUNCAO}\" AND timestamp>=\"${DESDE}\" AND httpRequest.status>0" \
+            --project filmtoday-1276 --limit 20 --order desc \
+            --format='value(timestamp,httpRequest.status,httpRequest.latency)' || true
