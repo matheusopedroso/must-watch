@@ -116,3 +116,10 @@ test('pecasDoMosaico: com o ranking, os personagens dos títulos mais populares 
   assert.equal(pecas[0].imagem, 'hagrid.png', 'a melhor imagem continua sendo a do rosto')
   assert.deepEqual(pecasDoMosaico(obras).map((p) => p.personagem), ['Fulano', 'Rubeus Hagrid', 'Magneto', 'Mineiro'], 'sem ranking, como era')
 })
+
+test('mosaico da voz: os personagens em destaque da página do dublador vêm primeiro', async () => {
+  const { pecasComDestaques } = await import('@/utils/mosaicoVoz')
+  const pecas = [{ id: 'charles magnussen' }, { id: 'quico' }, { id: 'buzz lightyear' }]
+  assert.deepEqual(pecasComDestaques(pecas, ['buzz-lightyear', 'quico']).map((p) => p.id), ['buzz lightyear', 'quico', 'charles magnussen'])
+  assert.equal(pecasComDestaques(pecas, []), pecas)
+})

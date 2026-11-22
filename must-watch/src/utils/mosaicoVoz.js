@@ -60,6 +60,20 @@ export function pecasDoMosaico(obras = [], ranking = null) {
 }
 
 /*
+ * Os personagens em destaque do dublador (escolhidos à mão na página dele: dubladores/{id}.personagensDestaque,
+ * com as chaves de utils/personagensDaObra.js) vêm primeiro, na ordem escolhida — e por isso entram na
+ * escolha inicial do mosaico. O resto segue como estava; trocar e reordenar no gerador continua livre.
+ * As chaves dos dois lados se escrevem diferente ("buzz-lightyear" × "buzz lightyear"): compara só letras e números.
+ */
+export function pecasComDestaques(pecas = [], destaques = []) {
+  const so = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+  const ordem = new Map((destaques || []).map((c, i) => [so(c), i]))
+  if (!ordem.size) return pecas
+  const fixas = pecas.filter((p) => ordem.has(so(p.id))).sort((a, b) => ordem.get(so(a.id)) - ordem.get(so(b.id)))
+  return [...fixas, ...pecas.filter((p) => !ordem.has(so(p.id)))]
+}
+
+/*
  * Quantas colunas e de que tamanho, para `n` quadros. A grade cheia (as `colunas` do formato) é para
  * muitos quadros; com poucos (o personagem de 4 dubladores, a voz de 6 personagens), os quadros
  * crescem: das colunas mínimas (o bloco da foto + 1) até as do formato, fica a de quadro MAIOR

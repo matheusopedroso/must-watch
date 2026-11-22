@@ -7,7 +7,7 @@
  * Os títulos mais populares no Brasil vêm primeiro (services/popularidade.js: um arquivo estático,
  * sem leitura do banco).
  * Custos (as leituras de sempre de cada tela):
- *   voz         1 leitura (dubladores/{id}) + a foto do cadastro (pessoas/{id}, guardada no aparelho)
+ *   voz         1 leitura (dubladores/{id}, que já traz os personagens em destaque) + a foto do cadastro (pessoas/{id}, guardada no aparelho)
  *   personagem  o índice de personagens (a parte da busca, na memória da sessão) + 1 leitura por voz
  *               (o cadastro, guardado no aparelho) + até 4 índices de voz (o rosto do personagem na wiki)
  *   obra        1 leitura (dublagens/{obra}) + a ficha do TMDB (em cache) + o cadastro das vozes
@@ -16,7 +16,7 @@ import { imagem } from '@/services/tmdb/imagens'
 import { detalhes } from '@/services/tmdb/detalhes'
 import { MAX_VOZES_DO_ELENCO, elencosDoTitulo, versoesDoCartao } from '@/utils/cartaoDivulgacao'
 import { gruposDePersonagem, imagensDoPersonagem, pecasDoPersonagem } from '@/utils/mosaicoPersonagem'
-import { pecasDoMosaico } from '@/utils/mosaicoVoz'
+import { pecasComDestaques, pecasDoMosaico } from '@/utils/mosaicoVoz'
 import { pecasDaObra } from '@/utils/mosaicoObra'
 import { carregarRankingPopular } from '@/services/popularidade'
 
@@ -27,7 +27,7 @@ export async function dadosDoMosaicoDeVoz(id, { nome = '', foto = null } = {}) {
   ])
   const [{ obras, perfil }, ranking] = await Promise.all([carregarPerfilEDublagensDoDublador(String(id)), carregarRankingPopular()])
   const fotoFinal = await fotoFinalDaVoz(String(id), foto || null).catch(() => null)
-  return { voz: { id: String(id), nome: perfil?.nome || nome || '', foto: fotoFinal || foto || null }, pecas: pecasDoMosaico(obras, ranking) }
+  return { voz: { id: String(id), nome: perfil?.nome || nome || '', foto: fotoFinal || foto || null }, pecas: pecasComDestaques(pecasDoMosaico(obras, ranking), perfil?.personagensDestaque) }
 }
 
 /* o personagem pelo nome: os grupos (o mesmo personagem de todas as obras, junto), os mais dublados primeiro */
