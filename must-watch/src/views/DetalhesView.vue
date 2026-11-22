@@ -329,7 +329,12 @@ const montarLegenda = useJaAbriu(editandoLegenda)
               <AssistirDominioPublico v-if="midia.titulo" :midia="midia" />
             </span>
             <h1 class="titulo-pagina" :class="{ 'com-logo': logo, 'titulo-longo': !logo && (midia.titulo || '').length > 40 }">
-              <img v-if="logo" class="logo-titulo" :src="imagem(logo, 'g')" :alt="midia.titulo" @error="logoFalhou" />
+              <!-- com a logo, o nome continua escrito por cima dela, transparente: dá para selecionar e
+                   copiar (e o leitor de tela lê o texto; por isso a imagem vai sem alt) -->
+              <span v-if="logo" class="logo-com-texto">
+                <img class="logo-titulo" :src="imagem(logo, 'g')" alt="" @error="logoFalhou" />
+                <span class="texto-da-logo">{{ midia.titulo }}</span>
+              </span>
               <template v-else>{{ midia.titulo }}</template>
             </h1>
             <p
@@ -607,9 +612,19 @@ h1.com-logo { line-height: 0; }
   animation: surgir-logo 0.35s ease both;
 }
 @keyframes surgir-logo { from { opacity: 0; } }
+/* o nome escrito sobre a logo: invisível, mas selecionável (arrastar ou tocar duas vezes copia o nome) */
+.logo-com-texto { position: relative; display: inline-block; max-width: 100%; vertical-align: bottom; }
+.logo-com-texto .logo-titulo { user-select: none; -webkit-user-drag: none; }
+.texto-da-logo {
+  position: absolute; inset: 0; display: flex; align-items: center;
+  color: transparent; font-size: 2rem; line-height: 1.1; overflow: hidden; overflow-wrap: anywhere;
+  user-select: text; cursor: text;
+}
+.texto-da-logo::selection { color: transparent; background: rgba(var(--selecao-rgb), 0.35); }
 /* celular: o topo é centralizado (_hero-celular.scss), a logo também */
 @media (max-width: 560px) {
   .logo-titulo { max-width: min(100%, 280px); max-height: 80px; margin-inline: auto; object-position: center bottom; }
+  .texto-da-logo { justify-content: center; font-size: 1.25rem; text-align: center; }
 }
 .original {
   color: var(--muted);
