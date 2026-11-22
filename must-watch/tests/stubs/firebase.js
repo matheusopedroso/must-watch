@@ -81,6 +81,7 @@ export async function gerarIndiceBuscaDubladoresFirebase() { return null }
 export async function carregarIndiceBuscaDubladoresFirebase() { return null }
 export async function carregarApelidosDublagemFirebase() { return null }
 export async function salvarApelidoDublagemFirebase() { return null }
+export async function removerApelidoDublagemFirebase() { return null }
 export async function carregarNaoMesmaPessoaFirebase() { return {} }
 export async function marcarNaoMesmaPessoaFirebase() { return false }
 

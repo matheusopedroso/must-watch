@@ -557,8 +557,11 @@ export async function carregarIndiceBuscaDubladoresFirebase() {
 
 /*
  * Apelidos da importação (indices/apelidosDublagem): "nome como vem na wiki" → pessoa certa.
- * Gravado quando o admin troca o dublador de um vínculo; a importação consulta antes do TMDB.
- *   pessoas: { nomeNormalizado: { id|null, local|null, nome } }
+ * Gravado quando o admin troca o dublador de um vínculo, e em Admin → Nomes dos dubladores
+ * (utils/nomesDubladores.js); a importação consulta antes de tudo.
+ *   pessoas: { nomeNormalizado: { id|null, local|null, nome, de?, separado? } }
+ *   de        o nome como veio, para a tela (a chave é normalizada)
+ *   separado  é OUTRA pessoa: não junta com o parecido de uma letra; segue para o TMDB pelo nome
  */
 export async function carregarApelidosDublagemFirebase() {
   if (!firebaseConfigurado) return {}
@@ -575,9 +578,27 @@ export async function salvarApelidoDublagemFirebase(chaveNome, pessoa) {
   if (!contexto) return false
   const { doc, setDoc } = contexto.firestore
   await setDoc(doc(contexto.db, 'indices', 'apelidosDublagem'), {
-    pessoas: { [chaveNome]: { id: pessoa.id || null, local: pessoa.local || null, nome: String(pessoa.nome).slice(0, 120) } },
+    pessoas: {
+      [chaveNome]: {
+        id: pessoa.id || null,
+        local: pessoa.local || null,
+        nome: String(pessoa.nome).slice(0, 120),
+        ...(pessoa.de ? { de: String(pessoa.de).slice(0, 120) } : {}),
+        ...(pessoa.separado ? { separado: true } : {}),
+      },
+    },
     atualizadoEm: Date.now(),
   }, { merge: true })
+  return true
+}
+
+/* tira uma correção (Admin → Nomes dos dubladores): a chave tem espaço, vai por FieldPath */
+export async function removerApelidoDublagemFirebase(chaveNome) {
+  if (!firebaseConfigurado || !chaveNome) return false
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return false
+  const { doc, updateDoc, FieldPath, deleteField } = contexto.firestore
+  await updateDoc(doc(contexto.db, 'indices', 'apelidosDublagem'), new FieldPath('pessoas', chaveNome), deleteField(), 'atualizadoEm', Date.now())
   return true
 }
 

@@ -24,7 +24,7 @@ const dica = computed(() => `Hoje neste navegador: ${numero(usoDoDia.value.leitu
     <span aria-hidden="true">·</span>
     <span><strong>{{ numeroRedondo(usoDoDia.gravacoes) }}</strong> gravações</span>
     <!-- "neste navegador" à vista: o total do projeto (pessoas e rotinas) é o da Análise, bem maior -->
-    <span>{{ compacto ? 'neste navegador' : `hoje neste navegador (renova às ${renova})` }}</span>
+    <span class="onde">{{ compacto ? 'neste navegador' : `hoje neste navegador (renova às ${renova})` }}</span>
   </p>
 </template>
 
@@ -32,5 +32,6 @@ const dica = computed(() => `Hoje neste navegador: ${numero(usoDoDia.value.leitu
 .uso-do-dia { color: var(--muted); font-size: 0.75rem; white-space: nowrap; }
 .uso-do-dia strong { color: var(--cream); }
 .uso-do-dia.pausando, .uso-do-dia.pausando strong { color: var(--erro); }
-@media (max-width: 560px) { .uso-do-dia.compacto { font-size: 0.6875rem; } }
+/* celular: o topo do admin não cabe o "neste navegador" (a dica ao tocar explica) */
+@media (max-width: 560px) { .uso-do-dia.compacto { font-size: 0.6875rem; } .uso-do-dia.compacto .onde { display: none; } }
 </style>

@@ -76,12 +76,14 @@ async function dubladorNoTmdb({ nome: nomeLido, estudio, estudios, temporadas, o
   ])
   let base = null
   // 1) você já corrigiu este nome antes: vai direto para a pessoa certa
+  //    (à parte: é outra pessoa — não junta com o parecido abaixo e procura no TMDB pelo nome)
   const apelido = aprendidos[alvo]
-  if (apelido?.nome) base = { id: apelido.id || null, local: apelido.local || null, nome: apelido.nome, foto: null }
+  const separado = apelido?.separado === true
+  if (apelido?.nome && !separado) base = { id: apelido.id || null, local: apelido.local || null, nome: apelido.nome, foto: null }
   // 2) já é dublador no app, com o nome igual ou com uma letra de diferença ("Mauro Rams"):
   //    vai para o que tem mais títulos, em vez de criar uma pessoa nova com o nome errado
   //    (utils/dubladorParecido.js; o TMDB nem é consultado)
-  if (!base) {
+  if (!base && !separado) {
     const doAppAchado = dubladorDoApp(nome, doApp, (id) => Boolean(desativadas[String(id)]))
     if (doAppAchado) {
       const p = pessoaDaBusca(doAppAchado)
@@ -98,7 +100,7 @@ async function dubladorNoTmdb({ nome: nomeLido, estudio, estudios, temporadas, o
   // 4) sem confirmação: pessoa do app (sem TMDB) — e, se alguém do app parece a mesma pessoa
   //    escrita de outro jeito ("Gabriela Milani" × "Gaby Milani"), a prévia sugere (não troca sozinha)
   let sugestao = null
-  if (!base) {
+  if (!base && !separado) {
     const provavel = sugestaoDeMesmaPessoa(nome, doApp, (id) => Boolean(desativadas[String(id)]))
     if (provavel) {
       const p = pessoaDaBusca(provavel)
