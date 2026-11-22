@@ -220,3 +220,20 @@ export function cardsDosMarcantes(marcantes = [], obraPorChave = new Map()) {
     return { chave: `${m.o}#${m.n}`, nome: m.n, nomeNaObra: m.k || m.n, imagem: m.i, obra, outras: Math.max(0, (Number(m.q) || 1) - 1) }
   }).filter(Boolean)
 }
+
+/*
+ * Os personagens em destaque de um dublador (escolhidos à mão pelo admin: o mais marcante nem
+ * sempre é o da obra mais popular). destaques: as chaves (p.chave), na ordem; vêm primeiro, nessa
+ * ordem; o resto segue na ordem automática. Chave que não existe mais (a obra saiu) é ignorada.
+ * Guardado em dubladores/{id}.personagensDestaque (services/firebase/dublagens/dubladores.js).
+ */
+export const MAX_DESTAQUES = 24
+export function comDestaques(personagens = [], destaques = []) {
+  const ordem = new Map((destaques || []).slice(0, MAX_DESTAQUES).map((c, i) => [String(c), i]))
+  if (!ordem.size) return personagens
+  const fixos = personagens.filter((p) => ordem.has(p.chave)).sort((a, b) => ordem.get(a.chave) - ordem.get(b.chave))
+  return [...fixos.map((p) => ({ ...p, destaque: true })), ...personagens.filter((p) => !ordem.has(p.chave))]
+}
+
+/* a lista que vai para o banco: só chaves de texto, sem repetir, no máximo MAX_DESTAQUES */
+export const destaquesValidos = (lista = []) => [...new Set((lista || []).map(String).filter(Boolean))].slice(0, MAX_DESTAQUES)

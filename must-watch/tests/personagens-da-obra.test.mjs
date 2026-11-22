@@ -156,3 +156,15 @@ test('personagensDoDublador: com o ranking, os dos títulos mais populares prime
   assert.equal(com[0].obras[0].titulo, 'Toy Story', 'as obras do personagem: a mais popular primeiro')
   assert.deepEqual(personagensDoDublador(titulos).map((p) => p.nome), ['Fulano', 'Buzz Lightyear', 'Ross Geller'], 'sem ranking, como era')
 })
+
+test('personagens em destaque: os escolhidos primeiro, na ordem escolhida; o resto segue', async () => {
+  const { comDestaques, destaquesValidos, MAX_DESTAQUES } = await import('@/utils/personagensDaObra')
+  const lista = ['a', 'b', 'c', 'd'].map((chave) => ({ chave }))
+  const r = comDestaques(lista, ['d', 'sumiu', 'b'])
+  assert.deepEqual(r.map((p) => p.chave), ['d', 'b', 'a', 'c'])
+  assert.equal(r[0].destaque, true)
+  assert.equal(r[2].destaque, undefined)
+  assert.equal(comDestaques(lista, []), lista, 'sem destaques: a mesma lista')
+  assert.deepEqual(destaquesValidos(['x', 'x', '', 'y']), ['x', 'y'])
+  assert.equal(destaquesValidos(Array.from({ length: 40 }, (_, i) => `p${i}`)).length, MAX_DESTAQUES)
+})

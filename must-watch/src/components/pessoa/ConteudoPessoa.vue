@@ -18,7 +18,7 @@ import { RouterLink } from 'vue-router'
 import { rotaEstudio } from '@/utils/rotasPessoa'
 import { slugEstudio } from '@/utils/nomeEstudio'
 import { conhecidoPor, dublagensRecentes, estudiosFrequentes, fichaDaPessoa, personagensDoTitulo } from '@/utils/detalhesPessoa'
-import { fotoDoCard, personagensDoDublador, rotaPersonagem } from '@/utils/personagensDaObra'
+import { comDestaques, fotoDoCard, personagensDoDublador, rotaPersonagem } from '@/utils/personagensDaObra'
 import { useRouter } from 'vue-router'
 import { redesDoPerfil } from '@/utils/perfilDublagem'
 import { plural } from '@/utils/midia'
@@ -50,6 +50,9 @@ const props = defineProps({
   // por" aparecia primeiro e era empurrado para baixo quando "Títulos dublados" chegava
   carregandoDublagem: { type: Boolean, default: false },
   categorias: { type: Array, default: () => [] }, // as de utils/pessoa.js → abasDaPessoa, com o total
+  // os personagens em destaque, escolhidos à mão (dubladores/{id}.personagensDestaque); o admin ordena
+  destaques: { type: Array, default: () => [] },
+  podeOrdenar: { type: Boolean, default: false },
 })
 
 /* "Na internet": só os sites conhecidos, na ordem abaixo (o endereço já foi conferido ao salvar) */
@@ -68,7 +71,7 @@ const linksDaPessoa = computed(() => {
   const ja = new Set(doWikidata.map((l) => l.id))
   return [...doWikidata, ...redesDoPerfil(props.perfilDublagem).filter((r) => !ja.has(r.id))]
 })
-const emit = defineEmits(['abrir-voz', 'ver-tudo', 'acao'])
+const emit = defineEmits(['abrir-voz', 'ver-tudo', 'acao', 'ordenar-personagens'])
 
 const LIMITE_VOZES = 20 // num trilho, como as faixas de títulos
 const LIMITE_FAIXA = 20
@@ -102,7 +105,7 @@ const outrasCategorias = computed(() => props.categorias.filter((c) => !COM_FAIX
  */
 const router = useRouter()
 const rankingPopular = useRankingPopular() // os títulos mais populares primeiro (utils/popularidade.js)
-const personagens = computed(() => personagensDoDublador(props.titulos, rankingPopular.value))
+const personagens = computed(() => comDestaques(personagensDoDublador(props.titulos, rankingPopular.value), props.destaques))
 const mostrarPersonagens = computed(() => personagens.value.filter((p) => p.imagem).length >= 3)
 const abrirPersonagem = (p) => { const r = rotaPersonagem(p.obra, p.nomeNaObra); if (r) router.push(r) }
 // linha de baixo do cartão: o personagem, como na faixa "Com a voz de…" da Início
@@ -180,6 +183,7 @@ const vazia = computed(() => !props.fichaCarregando && !props.carregandoDublagem
       <CabecalhoSecao id="pessoa-personagens" titulo="Personagens" :setas="false">
         <template #icone><span class="cabecalho-secao-icone" aria-hidden="true"><IconeApp nome="pessoa" /></span></template>
         <template #acao>
+          <button v-if="podeOrdenar" class="cabecalho-secao-link" type="button" @click="emit('ordenar-personagens', personagens)">Ordenar</button>
           <button class="cabecalho-secao-link" type="button" @click="emit('ver-tudo', 'personagens')">Ver tudo ({{ personagens.length }})</button>
         </template>
       </CabecalhoSecao>

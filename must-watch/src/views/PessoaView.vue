@@ -46,6 +46,8 @@ import ModalComplementoPessoa from '@/components/ModalComplementoPessoa.vue'
 import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import ModalAcoes from '@/components/ModalAcoes.vue'
 import ConteudoPessoa from '@/components/pessoa/ConteudoPessoa.vue'
+import { useDublagensStore } from '@/stores/dublagens'
+import { destaquesValidos } from '@/utils/personagensDaObra'
 import ModaisTrabalhos from '@/components/pessoa/ModaisTrabalhos.vue'
 import CreditoDublagem from '@/components/CreditoDublagem.vue'
 import BotaoSeguirDublador from '@/components/pessoa/BotaoSeguirDublador.vue'
@@ -151,6 +153,26 @@ const { vozes: vozesDoAtor, atoresDublados, titulos: titulosDublados } = useDubl
 // os personagens que ele dublou: a faixa "Personagens" e a aba no "Ver tudo" (sem leitura: vêm dos títulos)
 // na ordem dos títulos mais populares (o ranking chega depois: até lá, a ordem de antes)
 const rankingPopular = useRankingPopular()
+// "Ordenar" os personagens (só admin): baixa no primeiro uso
+const ModalOrdenarPersonagens = defineAsyncComponent(() => import('@/components/pessoa/ModalOrdenarPersonagens.vue'))
+/* "Ordenar" (admin): os personagens em destaque, gravados no cadastro do dublador */
+const ordenando = ref(null) // a lista de personagens aberta no modal (null = fechado)
+const salvandoOrdem = ref(false)
+async function salvarOrdem(lista) {
+  const destaques = destaquesValidos(lista)
+  salvandoOrdem.value = true
+  try {
+    const ok = await useDublagensStore().salvarDestaquesDoDublador(String(id.value), destaques)
+    if (!ok) throw new Error('não salvou')
+    perfilDublador.value = { ...(perfilDublador.value || {}), personagensDestaque: destaques }
+    ordenando.value = null
+    useUiStore().avisar('Ordem dos personagens salva ✓')
+  } catch {
+    useUiStore().avisar('Não deu para salvar a ordem agora. Tente de novo.', { icone: 'aviso' })
+  } finally {
+    salvandoOrdem.value = false
+  }
+}
 const personagensDublados = computed(() => personagensDoDublador(titulosDublados.value, rankingPopular.value))
 
 /* a imagem para postar (só de quem dubla): o modal e o desenho só baixam no primeiro clique */
@@ -360,12 +382,25 @@ function aoEnviarRemocao() {
           :ficha-carregando="fichaCarregando"
           :carregando-dublagem="carregandoDublagem"
           :categorias="abasPessoa"
+          :destaques="perfilDublador?.personagensDestaque || []"
+          :pode-ordenar="ehAdmin"
+          @ordenar-personagens="ordenando = $event"
           @abrir-voz="modais?.abrirVoz($event)"
           @ver-tudo="verTudo"
           @acao="acaoDaFicha"
         />
         <CreditoDublagem v-if="ehDublador" />
       </div>
+      <ModalOrdenarPersonagens
+        v-if="ordenando"
+        :aberto="Boolean(ordenando)"
+        :nome-dublador="pessoa.nome"
+        :personagens="ordenando"
+        :destaques="perfilDublador?.personagensDestaque || []"
+        :salvando="salvandoOrdem"
+        @fechar="ordenando = null"
+        @salvar="salvarOrdem"
+      />
       <ModalAcoes
         :aberto="menuAdmin"
         :titulo="pessoa.nome"

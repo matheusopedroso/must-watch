@@ -10,4 +10,5 @@ export {
   carregarPerfilEDublagensDoDubladorFirebase as carregarPerfilEDublagensDoDublador,
   carregarDublagensDoDubladorFirebase as carregarDublagensDoDublador,
   salvarPerfilDubladorFirebase as salvarPerfilDublador,
+  salvarDestaquesDoDubladorFirebase as salvarDestaquesDoDublador,
 } from '@/services/firebase/dublagens/dubladores.js'

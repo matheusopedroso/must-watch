@@ -302,6 +302,8 @@ export async function carregarPerfilEDublagensDoDubladorFirebase(dubladorId) {
     urlApoio: typeof dados.urlApoio === 'string' ? dados.urlApoio : '',
     // "Voz oficial de" (rotina de domingo, functions/vozOficial.js; utils/vozOficial.js)
     vozOficial: lerVozOficial(dados.vozOficial),
+    // os personagens em destaque, na ordem escolhida pelo admin (utils/personagensDaObra.js → comDestaques)
+    personagensDestaque: Array.isArray(dados.personagensDestaque) ? dados.personagensDestaque.map(String) : [],
   }
 
   // obras em que fez "outras vozes" (sem personagem): utils/vozesAdicionais.js, no mesmo documento
@@ -315,6 +317,16 @@ export async function carregarPerfilEDublagensDoDubladorFirebase(dubladorId) {
 export async function carregarDublagensDoDubladorFirebase(dubladorId) {
   const resultado = await carregarPerfilEDublagensDoDubladorFirebase(dubladorId)
   return resultado.obras
+}
+
+/* os personagens em destaque do dublador (1 gravação; a lista já validada: utils/personagensDaObra.js → destaquesValidos) */
+export async function salvarDestaquesDoDubladorFirebase(dubladorId, destaques = []) {
+  if (!firebaseConfigurado || !dubladorId) return false
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return false
+  const { doc, setDoc } = contexto.firestore
+  await setDoc(doc(contexto.db, 'dubladores', String(dubladorId)), { personagensDestaque: destaques, perfilAtualizadoEm: Date.now() }, { merge: true })
+  return true
 }
 
 export async function salvarPerfilDubladorFirebase(dubladorId, perfil = {}) {

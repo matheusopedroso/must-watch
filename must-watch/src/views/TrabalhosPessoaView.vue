@@ -27,7 +27,7 @@ import CreditoDublagem from '@/components/CreditoDublagem.vue'
 import AbaVozes from '@/components/pessoa/AbaVozes.vue'
 import AbaTitulosDublados from '@/components/pessoa/AbaTitulosDublados.vue'
 import AbaPersonagens from '@/components/pessoa/AbaPersonagens.vue'
-import { personagensDoDublador } from '@/utils/personagensDaObra'
+import { comDestaques, personagensDoDublador } from '@/utils/personagensDaObra'
 import AbaCreditos from '@/components/pessoa/AbaCreditos.vue'
 import ModaisTrabalhos from '@/components/pessoa/ModaisTrabalhos.vue'
 
@@ -39,10 +39,11 @@ const ehDiretor = props.papel === 'diretor'
 const router = useRouter()
 
 const modais = ref(null)
-const { id, pessoa, erro, tentarDeNovo, dublagens, dubladoresDoAtor, vozesAdicionais } = usePessoa(props.papel, { aoTrocar: () => modais.value?.fechar() })
+const { id, pessoa, erro, tentarDeNovo, dublagens, dubladoresDoAtor, vozesAdicionais, perfilDublador } = usePessoa(props.papel, { aoTrocar: () => modais.value?.fechar() })
 const { vozes, atoresDublados, titulos } = useDublagemDaPessoa(dubladoresDoAtor, dublagens, vozesAdicionais)
 const rankingPopular = useRankingPopular() // os títulos mais populares primeiro (utils/popularidade.js)
-const personagens = computed(() => personagensDoDublador(titulos.value, rankingPopular.value))
+// os em destaque (escolhidos à mão na página do dublador) primeiro, como lá
+const personagens = computed(() => comDestaques(personagensDoDublador(titulos.value, rankingPopular.value), perfilDublador.value?.personagensDestaque))
 const creditosFicha = useCreditosFicha(() => pessoa.value?.nome)
 const rotulosCreditos = rotulosDeCreditos(ehDiretor)
 const ROTULO_FICHA = { dirDublagem: 'Direção de dublagem', traducao: 'Tradução' }

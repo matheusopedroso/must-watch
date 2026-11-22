@@ -233,7 +233,10 @@ service cloud.firestore {
         && request.resource.data.get('obras', {}) is map
         && request.resource.data.get('obras', {}).size() <= 2000
         && request.resource.data.get('vozesAdicionais', {}) is map
-        && request.resource.data.get('vozesAdicionais', {}).size() <= 2000;
+        && request.resource.data.get('vozesAdicionais', {}).size() <= 2000
+        // os personagens em destaque (utils/personagensDaObra.js → MAX_DESTAQUES)
+        && request.resource.data.get('personagensDestaque', []) is list
+        && request.resource.data.get('personagensDestaque', []).size() <= 24;
     }
 
     // Índice por ator: dubladores que já deram voz a cada ator (página do ator).

@@ -504,7 +504,9 @@ export const useDublagensStore = defineStore('dublagens', () => {
     try {
       const ok = await dadosDubladores.salvarPerfilDublador(dubladorId, perfil)
       if (!ok) return false
+      // mantém o que o perfil já tinha (nome, voz oficial, destaques): antes sumiam ao salvar a situação
       perfilPorDublador[dubladorId] = {
+        ...(perfilPorDublador[dubladorId] || {}),
         falecido: perfil.falecido === true,
         emAtividade: perfil.emAtividade === true,
         situacao: ['ativo', 'aposentado', 'falecido'].includes(perfil.situacao) ? perfil.situacao : null,
@@ -515,6 +517,14 @@ export const useDublagensStore = defineStore('dublagens', () => {
       console.warn('[Must Watch] Não foi possível salvar o perfil do dublador:', erro)
       return false
     }
+  }
+
+  /* os personagens em destaque (utils/personagensDaObra.js → comDestaques): grava e atualiza o perfil guardado */
+  async function salvarDestaquesDoDublador(dubladorId, destaques) {
+    if (!dubladorId) return false
+    const ok = await dadosDubladores.salvarDestaquesDoDublador(dubladorId, destaques)
+    if (ok && perfilPorDublador[dubladorId]) perfilPorDublador[dubladorId] = { ...perfilPorDublador[dubladorId], personagensDestaque: destaques }
+    return ok
   }
 
   // Quem já dublou um ator, obra por obra (cache em memória durante a sessão)
@@ -630,6 +640,6 @@ export const useDublagensStore = defineStore('dublagens', () => {
     vozesDe, destaqueDe, salvarDestaque, salvarVozesAdicionais, tirarVozAdicional, vincularVozAoAtor, dubladoresDe, personagemDe, comPersonagemDublado, temDublagem,
     precisaAutoImportar, marcarTentativa, tentativaDe,
     conferenciaDe, salvarCompletude, marcarDublanetConferido, marcarDublanetDiferente,
-    definir, definirLote, obrasDublada, carregarDadosDublador, carregarPerfilDublador, salvarPerfilDublador, dubladoresDoAtor,
+    definir, definirLote, obrasDublada, carregarDadosDublador, carregarPerfilDublador, salvarPerfilDublador, salvarDestaquesDoDublador, dubladoresDoAtor,
   }
 })
