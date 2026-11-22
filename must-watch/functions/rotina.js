@@ -27,6 +27,7 @@
  * Sem `gravar`, só calcula e devolve o relatório.
  */
 const { reconstruirEstudios, registrarSaude } = require('./vinculos')
+const { lerColecaoEmPartes } = require('./lerEmPartes')
 const { gravarIndiceBusca, calcularCobertura, encontrarOrfaos, semOrfaos, limparOrfaos } = require('./indices')
 const { montarDestaquesDublagem, gravarDestaquesDublagem } = require('./destaques')
 const { montarVozesDasObras, gravarVozesDasObras, resumoDasVozes } = require('./vozes')
@@ -47,10 +48,10 @@ const { lerFotosLocais, correcoesDeFotos, gravarFotos } = require('./fotosNasDub
 const limiteDeLimpeza = (totalIndice) => Math.max(500, Math.round(totalIndice * 0.01))
 
 async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
-  const [dubladores, dublagens] = await Promise.all([
-    db.collection('dubladores').get(),
-    db.collection('dublagens').get(),
-  ])
+  // em partes, com os documentos leves (lerEmPartes.js): a leitura de uma vez só passou de 1 GiB
+  // em 15/11/2026; uma coleção depois da outra, para não somar os dois picos
+  const dubladores = await lerColecaoEmPartes(db, 'dubladores')
+  const dublagens = await lerColecaoEmPartes(db, 'dublagens')
 
   // 0. índice enxuto: regrava uma vez só quem ainda tem obra "gorda" (o resto da rotina já usa a versão enxuta)
   const planoCompacto = planoDeCompactacao(dubladores.docs)
