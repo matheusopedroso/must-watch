@@ -428,8 +428,13 @@ function registrar(exports, { db, REGION_OPTIONS }) {
 
   // toda semana: refaz os resumos dos estúdios do zero (compacta, corrige desvios, redivide os grandes)
   // e, com a mesma leitura, limpa vínculos soltos e gera o índice da Busca, a cobertura e os tamanhos (rotina.js)
+  // Memória: a rotina lê dubladores/ e dublagens/ inteiros de uma vez. Com 1 GiB, ela morreu por falta
+  // de memória (V8 "heap", sinal 6) nos domingos 15 e 22/11/2026, depois de as importações crescerem a
+  // base — e o índice da Busca, as contagens de títulos e o resto ficaram parados desde 08/11.
+  // 2 GiB: roda ~1 min por semana, custo desprezível. Se morrer de novo, o Diagnóstico
+  // (.github/workflows/diagnostico.yml) mostra; aí é hora de ler em partes.
   exports.reconstruirEstudiosSemanal = onSchedule({
-    ...REGION_OPTIONS, schedule: 'every sunday 04:00', timeZone: 'America/Sao_Paulo', timeoutSeconds: 540, memory: '1GiB',
+    ...REGION_OPTIONS, schedule: 'every sunday 04:00', timeZone: 'America/Sao_Paulo', timeoutSeconds: 540, memory: '2GiB',
   }, async () => {
     const { executarRotina } = require('./rotina') // aqui dentro: rotina.js também usa este arquivo
     const { compactacao, estudios: r, limpeza, versoes, cobertura, busca, saude, vozes, creditosFicha, vinculosWiki, leituras } = await executarRotina(db, { gravar: true })

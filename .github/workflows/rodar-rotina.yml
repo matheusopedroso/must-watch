@@ -1,0 +1,32 @@
+# Rodar agora uma rotina agendada (manual): dispara o agendamento da função no Cloud Scheduler,
+# sem esperar o horário dela — ex.: a rotina de domingo, depois de corrigir uma falha.
+# Actions → Rodar rotina → Run workflow (o nome da função, como no functions/).
+# Depois, os registros dela: Actions → Diagnóstico.
+name: Rodar rotina
+
+on:
+  workflow_dispatch:
+    inputs:
+      funcao:
+        description: Nome da função agendada (como no código)
+        default: reconstruirEstudiosSemanal
+
+permissions:
+  contents: read
+
+jobs:
+  rodar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          create_credentials_file: false
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Disparar
+        env:
+          FUNCAO: ${{ inputs.funcao }}
+        run: |
+          gcloud scheduler jobs run "firebase-schedule-${FUNCAO}-southamerica-east1" \
+            --location southamerica-east1 --project filmtoday-1276
+          echo "Disparada: ${FUNCAO}. Os registros aparecem no workflow Diagnóstico em alguns minutos."
