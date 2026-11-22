@@ -23,7 +23,8 @@ const dica = computed(() => `Hoje neste navegador: ${numero(usoDoDia.value.leitu
     <span><strong>{{ numeroRedondo(usoDoDia.leituras) }}</strong> leituras</span>
     <span aria-hidden="true">·</span>
     <span><strong>{{ numeroRedondo(usoDoDia.gravacoes) }}</strong> gravações</span>
-    <span v-if="!compacto">hoje (renova às {{ renova }})</span>
+    <!-- "neste navegador" à vista: o total do projeto (pessoas e rotinas) é o da Análise, bem maior -->
+    <span>{{ compacto ? 'neste navegador' : `hoje neste navegador (renova às ${renova})` }}</span>
   </p>
 </template>
 
