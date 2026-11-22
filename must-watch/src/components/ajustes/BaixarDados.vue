@@ -14,6 +14,7 @@ import { useListasStore } from '@/stores/listas'
 import { useAcompanhamentoStore } from '@/stores/acompanhamento'
 import { useUiStore } from '@/stores/ui'
 import { plural } from '@/utils/midia'
+import { baixarArquivo } from '@/utils/baixarArquivo'
 
 const ui = useUiStore()
 const historico = useHistoricoStore()
@@ -28,7 +29,6 @@ const resumo = computed(() => [
   plural(listas.listas.length + 1, 'lista', 'listas'),
 ].join(' · '))
 
-const doIphone = () => /iP(hone|ad|od)/.test(navigator.userAgent)
 
 async function baixar() {
   ocupado.value = true
@@ -45,18 +45,8 @@ async function baixar() {
       acompanhamento: acompanhamento.estado,
     }, agora))
     const nome = nomeDoZip(agora)
-    const arquivo = new File([zip], nome, { type: 'application/zip' })
-    if (doIphone() && navigator.canShare?.({ files: [arquivo] })) {
-      await navigator.share({ files: [arquivo], title: 'Meus dados do Must Watch' }).catch((e) => { if (e?.name !== 'AbortError') throw e })
-      return
-    }
-    const url = URL.createObjectURL(arquivo)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = nome
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(url), 10_000)
-    ui.avisar(`${nome} baixado ✓`)
+    const jeito = await baixarArquivo(zip, nome, 'application/zip', { titulo: 'Meus dados do Must Watch' })
+    if (jeito === 'baixado') ui.avisar(`${nome} baixado ✓`)
   } catch (e) {
     console.warn('[Must Watch] Não deu para montar o arquivo dos dados:', e)
     ui.avisar('Não deu para montar o arquivo agora. Tente de novo.', { icone: 'aviso' })

@@ -11,7 +11,9 @@ import { useFreioDeCusto } from '@/composables/useFreioDeCusto'
 import { dataHora } from '@/utils/datas'
 import { fracaoDoLimite, limiteDoDia, limiteDoFreio, valorDoOrcamento } from '@/utils/freioDeCusto'
 
-const { freio, ocupado, erro, mexer, mexerVarias } = useFreioDeCusto()
+// controle: o mesmo estado da tela que monta (a Análise exporta o freio junto); sem ele, lê sozinho
+const props = defineProps({ controle: { type: Object, default: null } })
+const { freio, ocupado, erro, mexer, mexerVarias } = props.controle || useFreioDeCusto()
 
 const limite = ref(null)
 const limiteDia = ref(null)

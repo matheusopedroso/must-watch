@@ -19,6 +19,10 @@ import ResumoConsumo from '@/components/admin/consumo/ResumoConsumo.vue'
 import StorageDoProjeto from '@/components/admin/consumo/StorageDoProjeto.vue'
 import { useAnaliseProjeto } from '@/composables/useAnaliseProjeto'
 import { useConsumoFirestore } from '@/composables/useConsumoFirestore'
+import { useFreioDeCusto } from '@/composables/useFreioDeCusto'
+import { useUiStore } from '@/stores/ui'
+import { baixarArquivo } from '@/utils/baixarArquivo'
+import { montarExportacao, nomeDaExportacao } from '@/utils/exportarAnalise'
 import { hora } from '@/utils/datas'
 import { numero } from '@/utils/numeros'
 import { COTA_GRATIS } from '@/utils/consumoFirestore'
@@ -29,7 +33,22 @@ const { resumo, horas, previa, erro, lidoEm } = consumo
 const projeto = useAnaliseProjeto()
 const { dados: analise, erro: erroAnalise } = projeto
 const carregando = computed(() => consumo.carregando.value || projeto.carregando.value)
-const atualizar = () => Promise.all([consumo.atualizar(), projeto.atualizar()])
+const freio = useFreioDeCusto()
+const atualizar = () => Promise.all([consumo.atualizar(), projeto.atualizar(), freio.ler()])
+
+// "Exportar": tudo o que a tela mostra num JSON (utils/exportarAnalise.js), para mandar de uma vez
+const ui = useUiStore()
+async function exportar() {
+  const agora = Date.now()
+  const dados = montarExportacao({ resumo: resumo.value, horas: horas.value, previa: previa.value, analise: analise.value, freio: freio.freio.value, agora })
+  const nome = nomeDaExportacao(agora)
+  try {
+    const jeito = await baixarArquivo(JSON.stringify(dados, null, 2), nome, 'application/json', { titulo: 'Análise do Must Watch' })
+    if (jeito === 'baixado') ui.avisar(`${nome} baixado ✓`)
+  } catch {
+    ui.avisar('Não deu para exportar agora. Tente de novo.', { icone: 'aviso' })
+  }
+}
 
 const soma = (lista) => lista.reduce((s, x) => s + x.n, 0)
 const porHora = computed(() => ({
@@ -59,7 +78,8 @@ const porDia = computed(() => {
   <div class="d-grid gap-lg">
     <div class="barra-filtros">
       <span v-if="lidoEm" class="consumo-tom">Lido às {{ hora(lidoEm) }}, com poucos minutos de atraso</span>
-      <button class="consumo-link m-l-auto" type="button" :disabled="carregando" @click="atualizar">{{ carregando ? 'Lendo…' : 'Atualizar' }}</button>
+      <button class="consumo-link m-l-auto" type="button" :disabled="!resumo" @click="exportar">Exportar</button>
+      <button class="consumo-link" type="button" :disabled="carregando" @click="atualizar">{{ carregando ? 'Lendo…' : 'Atualizar' }}</button>
     </div>
 
     <CaixaAviso v-if="erro" tipo="erro" titulo="Não deu para ler o consumo">{{ erro }}</CaixaAviso>
@@ -67,7 +87,7 @@ const porDia = computed(() => {
 
     <template v-else>
       <ResumoConsumo :resumo="resumo" />
-      <FreioDeCusto />
+      <FreioDeCusto :controle="freio" />
 
       <section class="cartao d-grid gap-default" aria-labelledby="analise-horas">
         <div class="d-flex align-center justify-between gap-sx flex-wrap">
