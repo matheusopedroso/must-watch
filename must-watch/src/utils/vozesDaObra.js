@@ -58,6 +58,25 @@ export function ordenarPeloDestaque(cartoes = [], destaque = []) {
   return [...escolhidos, ...cartoes.filter((c) => !posicao.has(String(c.id)))]
 }
 
+/*
+ * Quem tem foto (a salva no app ou a do TMDB) vem antes, sem mudar a ordem entre si: o trilho abre
+ * com rostos, e quem só teria as iniciais vai para o fim. A ordem do admin ("Ordenar") vale por cima.
+ */
+export function comFotoPrimeiro(cartoes = [], temFoto = () => true) {
+  const com = []
+  const sem = []
+  for (const c of cartoes) (temFoto(c) ? com : sem).push(c)
+  return [...com, ...sem]
+}
+
+/*
+ * Elenco principal sem foto (o aviso do admin): entre os `limite` primeiros da ordem automática
+ * (a voz principal de cada personagem, na ordem do elenco), quem é voz principal e não tem foto.
+ */
+export const principaisSemFoto = (cartoes = [], semFoto = () => false, limite = 12) => cartoes
+  .slice(0, limite)
+  .filter((c) => c.principal && semFoto(c))
+
 /* o que se grava: os ids na ordem, sem repetir, até MAX_DESTAQUE */
 export const MAX_DESTAQUE = 24
 export const destaqueParaGravar = (ids = []) => [...new Set((ids || []).map(String).filter(Boolean))].slice(0, MAX_DESTAQUE)

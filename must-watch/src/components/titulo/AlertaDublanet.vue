@@ -12,6 +12,7 @@
  * (a mesma junção dos "Parecidos" de Dubladores) e o nome fica aprendido — a próxima importação
  * já manda para a pessoa certa (indices/apelidosDublagem). Regra: utils/indiceDublanet.js.
  */
+import '@/assets/components/_alerta-admin.scss' // o aviso de uma linha do admin (só as telas que usam)
 import { computed, ref } from 'vue'
 import IconeApp from '@/components/IconeApp.vue'
 import ModalBase from '@/components/ModalBase.vue'
@@ -171,12 +172,12 @@ async function conferido() {
 </script>
 
 <template>
-  <section v-if="diferente" class="alerta-dublanet d-flex align-center justify-between gap-default p-default radius-default m-b-md" role="status">
-    <p class="mensagem d-flex align-center gap-sx m-0">
+  <section v-if="diferente" class="alerta-admin d-flex align-center justify-between gap-default p-default radius-default m-b-md" role="status">
+    <p class="alerta-admin-mensagem d-flex align-center gap-sx m-0">
       <IconeApp nome="reportar" />
       <span><strong>Tem dados diferentes no DubLanet</strong> · {{ diferente.n }} {{ diferente.n === 1 ? 'ator' : 'atores' }}</span>
     </p>
-    <div class="botoes d-flex align-center gap-sx">
+    <div class="alerta-admin-botoes d-flex align-center gap-sx">
       <button class="btn-secundario pequeno" type="button" @click="abrir">Diferenças</button>
       <button v-if="tid" class="btn-principal pequeno" type="button" @click="importar">Importar</button>
     </div>
@@ -235,11 +236,6 @@ async function conferido() {
 </template>
 
 <style scoped>
-.alerta-dublanet { width: 100%; border: 1px solid rgba(var(--erro-rgb), 0.45); background: rgba(var(--erro-rgb), 0.08); }
-.mensagem { min-width: 0; color: var(--cream); font-size: 0.8125rem; }
-.mensagem strong { color: var(--erro); font-family: var(--ui); }
-.mensagem :deep(svg) { width: 18px; height: 18px; color: var(--erro); flex-shrink: 0; }
-.botoes { flex-shrink: 0; }
 .diferenca { border: 1px solid rgba(var(--cream-rgb), 0.08); background: rgba(var(--cream-rgb), 0.03); font-size: 0.8125rem; line-height: 1.5; }
 .diferenca h3 { font-family: var(--ui); font-size: 0.875rem; }
 .link-modal { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 0.8125rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
@@ -248,11 +244,8 @@ async function conferido() {
 .escolher { flex-shrink: 0; }
 .de-onde { flex-wrap: wrap; font-size: 0.8125rem; text-align: center; }
 .de-onde a { color: var(--gold); font-weight: 700; }
-/* celular: a mensagem numa linha, os dois botões embaixo, dividindo a largura */
+/* celular: os botões do cartão de cada diferença se espalham (o aviso: assets/components/_alerta-admin.scss) */
 @media (max-width: 560px) {
-  .alerta-dublanet { flex-wrap: wrap; }
-  .botoes { width: 100%; }
-  .botoes > * { flex: 1; }
   .diferenca .acoes { justify-content: space-between; }
 }
 </style>

@@ -29,7 +29,7 @@ import { slugEstudio } from '@/utils/nomeEstudio'
 import { MAX_VERSOES, estudiosFormatados, juntarFichas, nomeDoEstudio, pessoasFormatadas, rotuloVersao, versaoParaEdicao, versoesParaExibir } from '@/utils/fichaDublagem'
 import { elencoDaVersao } from '@/utils/versoesDublagem'
 import { useJaAbriu } from '@/composables/useJaAbriu'
-import { cartoesPorDublador, ordenarPeloDestaque, vozDe, dicaDoCartao } from '@/utils/vozesDaObra'
+import { cartoesPorDublador, comFotoPrimeiro, ordenarPeloDestaque, principaisSemFoto, vozDe, dicaDoCartao } from '@/utils/vozesDaObra'
 import { nomeParaExibir } from '@/services/nomesLatinos'
 import { useObrasDubladas } from '@/composables/useObrasDubladas'
 
@@ -37,6 +37,8 @@ import { useObrasDubladas } from '@/composables/useObrasDubladas'
 const ModalComparacaoDublagens = defineAsyncComponent(() => import('@/components/titulo/ModalComparacaoDublagens.vue'))
 // "Ordenar" (só o admin): só baixa ao abrir
 const OrdenarDubladores = defineAsyncComponent(() => import('@/components/titulo/OrdenarDubladores.vue'))
+// o aviso "Elenco principal sem foto" (só o admin): só baixa quando aparece
+const AlertaFotosDubladores = defineAsyncComponent(() => import('@/components/titulo/AlertaFotosDubladores.vue'))
 
 const props = defineProps({
   chave: { type: String, default: '' },
@@ -62,8 +64,13 @@ const grupos = computed(() => props.elenco
   .map((ator) => ({ ator: dublagens.comPersonagemDublado(props.chave, ator), dubladores: dublagens.dubladoresDe(props.chave, ator?.id) }))
   .filter((g) => g.dubladores.length))
 // o trilho: um cartão por PESSOA, com todos os personagens dela (utils/vozesDaObra.js); a voz
-// principal de cada personagem primeiro, ou a ordem que o admin escolheu ("Ordenar")
-const cartoes = computed(() => ordenarPeloDestaque(cartoesPorDublador(grupos.value, idDaPessoa), dublagens.destaqueDe(props.chave)))
+// principal de cada personagem primeiro; quem tem foto (a salva no app ou a do TMDB) antes de quem
+// só teria as iniciais; e, por cima de tudo, a ordem que o admin escolheu ("Ordenar")
+const automaticos = computed(() => cartoesPorDublador(grupos.value, idDaPessoa))
+// "sem foto" só quando é certo (o cadastro já chegou): enquanto espera, conta como com foto, e o
+// cartão não pula de lugar para voltar depois
+const semFoto = (c) => estadoFoto(c.dublador) === 'sem-foto'
+const cartoes = computed(() => ordenarPeloDestaque(comFotoPrimeiro(automaticos.value, (c) => !semFoto(c)), dublagens.destaqueDe(props.chave)))
 const vozes = computed(() => cartoes.value.map((c) => c.dublador))
 const estudios = computed(() => [...new Set(vozes.value.flatMap((d) => nomesDosEstudios(d, props.ficha?.versoes || [])))])
 const resumo = computed(() => {
@@ -231,10 +238,14 @@ function estadoFoto(d) {
 }
 // com as versões: quem está na 2ª e na 3ª dublagem conta os dois estúdios
 const estudiosDe = (d) => nomesDosEstudios(d, props.ficha?.versoes || [])
-watch(visiveis, (lista) => {
-  const ids = lista.map((c) => idDaPessoa(c.dublador)).filter(Boolean)
-  if (ids.length) pessoas.carregarVarios(ids)
-}, { immediate: true })
+// o cadastro de todos (não só dos visíveis): quem tem foto salva no app sobe para o trilho.
+// Um lote só (carregarVarios: 1 consulta a cada 30), e só os que ainda não estão no aparelho
+const idsDasVozes = computed(() => automaticos.value.map((c) => idDaPessoa(c.dublador)).filter(Boolean).join('|'))
+watch(idsDasVozes, (ids) => { if (ids) pessoas.carregarVarios(ids.split('|')) }, { immediate: true })
+/* admin: o elenco principal sem foto (o aviso acima do trilho, com o modal para puxar a foto) */
+const semFotoNoElenco = computed(() => (ehAdmin.value
+  ? principaisSemFoto(automaticos.value, semFoto, MAX).map((c) => ({ id: idDaPessoa(c.dublador), nome: c.dublador.nome, foto: c.dublador.foto || '', papel: vozDe(c.personagens) })).filter((p) => p.id)
+  : []))
 
 function abrir(d) {
   const id = idDaPessoa(d)
@@ -267,6 +278,8 @@ function abrir(d) {
       </span>
     </div>
 
+
+    <AlertaFotosDubladores v-if="semFotoNoElenco.length" :pessoas="semFotoNoElenco" />
 
     <TrilhoComSetas largura="168px" largura-movel="124px" espaco="16px" espaco-movel="8px" rotulo="Dubladores desta obra">
       <div v-for="c in visiveis" :key="c.id" class="voz" :title="dicaDoCartao(c) || null">

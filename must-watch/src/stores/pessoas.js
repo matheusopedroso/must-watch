@@ -301,6 +301,20 @@ export const usePessoasStore = defineStore('pessoas', () => {
     return salvar(k, { ...atual, biografia: texto, origemBiografia: 'gerada', sobrepor, origens: { ...(atual.origens || {}), biografia: 'gerada' } })
   }
 
+  /*
+   * A foto enviada pelo admin fora do modal de edição (o aviso "sem foto" dos dubladores da obra:
+   * components/titulo/AlertaFotosDubladores.vue). Lê do banco antes, como em salvarBiografia, para
+   * não sobrescrever outros campos; a foto passa a valer (sobrepor) e a origem vira "manual".
+   */
+  async function salvarFoto(id, url) {
+    const k = chave(id)
+    if (!k || !url) return false
+    const atual = (await carregarPessoa(k)) || {}
+    const sobrepor = [...new Set([...(atual.sobrepor || []), 'foto'])]
+    const { creditoFoto: _credito, ...resto } = atual
+    return salvar(k, { ...resto, foto: url, creditoFoto: '', sobrepor, origens: { ...(atual.origens || {}), foto: 'manual' } })
+  }
+
   /* Desativadas: somem das buscas de dublador (homônimos, duplicados) */
   const desativadas = ref({}) // id -> { n, em }
   const estaDesativada = (id) => Boolean(chave(id) && desativadas.value[chave(id)])
@@ -337,7 +351,7 @@ export const usePessoasStore = defineStore('pessoas', () => {
   }
 
   return { resolvido, pedirComplemento,
-    complementos, complementoDe, fotoDe, fotoFinal, prevalece, carregar, carregarVarios, salvar, salvarAmostras, completarPelaWiki, salvarPerfilDublagem, salvarBiografia,
+    complementos, complementoDe, fotoDe, fotoFinal, prevalece, carregar, carregarVarios, salvar, salvarAmostras, completarPelaWiki, salvarPerfilDublagem, salvarBiografia, salvarFoto,
     desativadas, estaDesativada, carregarDesativadas, definirDesativada,
   }
 })

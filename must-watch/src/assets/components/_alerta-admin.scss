@@ -1,0 +1,30 @@
+/*
+ * Aviso de uma linha para o admin, no topo de uma seção (titulo/AlertaDublanet.vue: "Tem dados
+ * diferentes no DubLanet"; titulo/AlertaFotosDubladores.vue: "Elenco principal sem foto").
+ * A mensagem de um lado, os botões do outro; no celular, os botões descem e dividem a largura.
+ * Só as telas que usam importam (fora do CSS da primeira abertura).
+ *   <section class="alerta-admin d-flex align-center justify-between gap-default p-default radius-default">
+ *     <p class="alerta-admin-mensagem d-flex align-center gap-sx m-0"><IconeApp nome="reportar" /><span><strong>…</strong> · …</span></p>
+ *     <div class="alerta-admin-botoes d-flex align-center gap-sx">…</div>
+ *   </section>
+ */
+.alerta-admin {
+  width: 100%;
+  border: 1px solid rgba(var(--erro-rgb), 0.45);
+  background: rgba(var(--erro-rgb), 0.08);
+}
+.alerta-admin-mensagem {
+  min-width: 0;
+  color: var(--cream);
+  font-size: 0.8125rem;
+
+  strong { color: var(--erro); font-family: var(--ui); }
+  svg { width: 18px; height: 18px; color: var(--erro); flex-shrink: 0; }
+}
+.alerta-admin-botoes { flex-shrink: 0; }
+
+@media (max-width: 560px) {
+  .alerta-admin { flex-wrap: wrap; }
+  .alerta-admin-botoes { width: 100%; }
+  .alerta-admin-botoes > * { flex: 1; }
+}

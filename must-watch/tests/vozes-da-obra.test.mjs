@@ -85,3 +85,20 @@ test('reimportar: o papel ("como Saldeath") completa a anotação antiga; o rest
   assert.equal(observacaoJunta('como Pierre', 'como Saldeath'), 'como Pierre')
   assert.equal(observacaoJunta('', null), null)
 })
+
+test('comFotoPrimeiro: quem tem foto vem antes, sem mudar a ordem entre si', async () => {
+  const { comFotoPrimeiro } = await import('@/utils/vozesDaObra')
+  const cartoes = [{ id: 'a' }, { id: 'b', foto: 1 }, { id: 'c' }, { id: 'd', foto: 1 }]
+  assert.deepEqual(comFotoPrimeiro(cartoes, (c) => Boolean(c.foto)).map((c) => c.id), ['b', 'd', 'a', 'c'])
+  assert.deepEqual(comFotoPrimeiro([], () => true), [])
+})
+
+test('principaisSemFoto: só a voz principal sem foto, entre os primeiros da ordem automática', async () => {
+  const { principaisSemFoto } = await import('@/utils/vozesDaObra')
+  const cartoes = [
+    { id: 'a', principal: true }, { id: 'b', principal: true, foto: 1 }, { id: 'c', principal: false }, { id: 'd', principal: true },
+  ]
+  const semFoto = (c) => !c.foto
+  assert.deepEqual(principaisSemFoto(cartoes, semFoto).map((c) => c.id), ['a', 'd'])
+  assert.deepEqual(principaisSemFoto(cartoes, semFoto, 2).map((c) => c.id), ['a'])
+})
