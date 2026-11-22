@@ -28,7 +28,7 @@ test('origem da visita: ?ref= ou utm_source, limpa; a primeira fica por 30 dias'
   assert.equal(canalDaOrigem('grupo-dublagem-brasil'), '')
 })
 
-test('/convite curto: canal vira a origem, código vai preenchido, e a rota é aberta', () => {
+test('/convite curto: canal vira a origem e a rota (aberta) leva ao Google', () => {
   assert.deepEqual(destinoDoConvite('tiktok'), { convite: null, ref: 'tiktok' })
   assert.deepEqual(destinoDoConvite('Instagram Stories'), { convite: null, ref: 'instagram-stories' })
   assert.deepEqual(destinoDoConvite(''), { convite: null, ref: null })
@@ -37,7 +37,7 @@ test('/convite curto: canal vira a origem, código vai preenchido, e a rota é a
   assert.deepEqual(destinoDoConvite('MWABCDEFGH'), { convite: 'MW-ABCD-EFGH', ref: null })
   const router = readFileSync(new URL('../src/router/index.js', import.meta.url), 'utf8')
   assert.match(router, /path: '\/convite\/:trecho\?', name: 'convite', meta: \{ publica: true \}/)
-  assert.match(router, /query: convite \? \{ convite \} : \{ lista: '1' \}/)
+  assert.match(router, /const \{ ref \} = destinoDoConvite[\s\S]*?return \{ name: 'entrar' \}/)
 })
 
 test('validarPedido: nome e e-mail; canal desconhecido vira "outro"', () => {

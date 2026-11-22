@@ -107,14 +107,14 @@ test('vozesParaSeguir: as do histórico primeiro, depois os destaques, sem repet
   assert.deepEqual(vozesParaSeguir(), [])
 })
 
-test('rotas e App: /boas-vindas sem menu, com o "Entre para continuar"; convite leva para lá', () => {
+test('rotas e App: /boas-vindas sem menu, com o "Entre para continuar"; entrar com o Google leva para lá', () => {
   const rotas = readFileSync(new URL('../src/router/index.js', import.meta.url), 'utf8')
   assert.match(rotas, /path: '\/boas-vindas', name: 'boas-vindas', meta: \{ semNavegacao: true/)
   assert.match(rotas, /retornoDoTrakt\(to\.query, boasVindasPendentes\(\)\)/)
   const app = readFileSync(new URL('../src/App.vue', import.meta.url), 'utf8')
   assert.match(app, /comConta\.value && !route\.meta\.semNavegacao/)
-  // em toda tela: nas abertas, o visitante vê o convite do beta no lugar do login
+  // em toda tela: nas abertas, o visitante que tenta organizar algo vê o "Entrar com Google"
   assert.match(app, /<ModalLoginObrigatorio \/>/)
   const entrar = readFileSync(new URL('../src/views/EntrarView.vue', import.meta.url), 'utf8')
-  assert.match(entrar, /iniciarBoasVindas\(destino\.value\)[\s\S]*resgatarConvite/)
+  assert.match(entrar, /iniciarBoasVindas\(destino\.value\)[\s\S]*entrarGoogle/)
 })

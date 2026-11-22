@@ -86,9 +86,9 @@ export const useUiStore = defineStore('ui', () => {
     const usuario = conta.usuario || await conta.atualizar(false)
     if (usuario && conta.conectadoGoogle && conta.acesso) return true
 
-    // sem acesso ao beta (visitante numa página aberta, ou Google sem convite): o modal vira o
-    // convite (ModalLoginObrigatorio) — antes o botão não fazia nada e o pedido ficava pendurado
-    loginAcao.value = { tipo, visitante: !conta.acesso }
+    // sem conta (visitante numa página aberta): o modal pede o Google (ModalLoginObrigatorio) e,
+    // ao entrar, segue com a ação que a pessoa tinha pedido
+    loginAcao.value = { tipo }
     acaoAposLogin = continuar
     loginObrigatorio.value = true
     return false

@@ -76,10 +76,6 @@ export async function alterarAtivoConviteFirebase(codigo, ativo) {
   await updateDoc(doc(contexto.db, 'convites', String(codigo)), { ativo: Boolean(ativo) })
 }
 
-export async function resgatarConviteFirebase(codigo) {
-  return chamarFuncaoFirebase('resgatarConvite', { codigo: String(codigo || '').trim() })
-}
-
 /* Admin: quem continua usando, por canal → { porCanal: { [canal]: { resgates, ativos7, voltaram } }, contas } */
 export async function resumoDosConvitesFirebase() {
   return chamarFuncaoFirebase('resumoDosConvites', {})

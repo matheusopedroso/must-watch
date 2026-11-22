@@ -1,5 +1,5 @@
 /*
- * Beta fechado: o critério do servidor (functions/acesso.js) e as regras do Firestore.
+ * Quem tem conta (Google, admin ou o convite do beta fechado): o critério do servidor (functions/acesso.js) e as regras do Firestore.
  * As regras não rodam aqui (o emulador precisa de rede); este teste confere o texto delas
  * para ninguém reabrir uma leitura sem querer.
  */
@@ -9,16 +9,26 @@ import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 
 const require = createRequire(import.meta.url)
-const { temAcesso } = require('../functions/acesso.js')
+const { temAcesso, usuarioTemAcesso } = require('../functions/acesso.js')
 const regras = readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8')
 
-test('temAcesso (servidor): admin ou testador; o resto não', () => {
+test('temAcesso (servidor): Google (e-mail verificado), admin ou testador; a anônima não', () => {
   assert.equal(temAcesso({ admin: true }), true)
   assert.equal(temAcesso({ testador: true }), true)
+  assert.equal(temAcesso({ email_verified: true, firebase: { sign_in_provider: 'google.com' } }), true)
+  assert.equal(temAcesso({ email_verified: false }), false)
+  assert.equal(temAcesso({ firebase: { sign_in_provider: 'anonymous' } }), false)
   assert.equal(temAcesso({ testador: 'true' }), false)
   assert.equal(temAcesso({ plano: 'pro' }), false)
   assert.equal(temAcesso({}), false)
   assert.equal(temAcesso(undefined), false)
+})
+
+test('usuarioTemAcesso (pelo cadastro, sem token): Google ligado ou as claims', () => {
+  assert.equal(usuarioTemAcesso({ providerData: [{ providerId: 'google.com' }] }), true)
+  assert.equal(usuarioTemAcesso({ customClaims: { testador: true }, providerData: [] }), true)
+  assert.equal(usuarioTemAcesso({ providerData: [] }), false)
+  assert.equal(usuarioTemAcesso(null), false)
 })
 
 // páginas abertas (SEO, out/2026): título, estúdio, Dubladores, Estúdios e Redublagens leem sem conta.
@@ -34,6 +44,7 @@ test('regras: temAcesso() usa as mesmas claims do servidor', () => {
   assert.match(corpo, /request\.auth != null/)
   assert.match(corpo, /get\('testador', false\) == true/)
   assert.match(corpo, /get\('admin', false\) == true/)
+  assert.match(corpo, /get\('email_verified', false\) == true/)
 })
 
 test('regras: listas/avaliações públicas, Pluto e vínculos exigem acesso', () => {

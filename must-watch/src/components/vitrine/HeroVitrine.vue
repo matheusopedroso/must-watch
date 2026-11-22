@@ -30,7 +30,7 @@ onBeforeUnmount(() => clearInterval(relogio))
   <section class="hero-vitrine d-grid align-center">
     <FundoPosteres :posteres="fundo" :fixo="false" />
     <div class="conteudo d-grid gap-default justify-center txt-align-center p-i-default">
-      <span class="selo m-auto radius-pilula d-flex align-center gap-sx"><span class="ponto" aria-hidden="true"></span>Beta fechado</span>
+      <span class="selo m-auto radius-pilula d-flex align-center gap-sx"><span class="ponto" aria-hidden="true"></span>Beta aberto</span>
       <h1 class="m-0" :aria-label="TITULO_VITRINE">
         <span aria-hidden="true">Quem dá voz aos seus<br />
           <span class="troca">
@@ -42,8 +42,8 @@ onBeforeUnmount(() => clearInterval(relogio))
       </h1>
       <p class="m-0 texto">{{ SUBTITULO_VITRINE }}</p>
       <div class="d-flex flex-wrap justify-center gap-sx m-t-sx">
-        <RouterLink class="btn-principal brilho" :to="{ name: 'entrar', query: { lista: '1' } }">Pedir convite</RouterLink>
-        <RouterLink class="btn-secundario" :to="{ name: 'entrar' }">Já tenho convite</RouterLink>
+        <RouterLink class="btn-principal brilho" :to="{ name: 'entrar' }">Entrar com Google</RouterLink>
+        <RouterLink class="btn-secundario" :to="{ name: 'dubladores' }">Ver os dubladores</RouterLink>
       </div>
       <nav class="d-flex flex-wrap justify-center gap-sx m-t-sx" aria-label="Atalhos para explorar">
         <RouterLink v-for="p in PAGINAS_ABERTAS" :key="p.para" :to="p.para" class="tag-credito link alvo-toque">{{ p.rotulo }}</RouterLink>

@@ -1,8 +1,8 @@
 <script setup>
 /*
  * Quem chega pelo link a uma página aberta (a página de um dublador ou ator, uma lista pública)
- * sem acesso ao beta: no lugar do menu, um convite fixo no pé da tela — pedir convite (lista de
- * espera, com o ?ref= do link guardado como origem) ou entrar com o código, voltando para esta página.
+ * sem conta: no lugar do menu, uma faixa fixa no pé da tela — conhecer o app ou entrar com o Google
+ * (a conta é para organizar o que se assiste; a dublagem é aberta), voltando para esta página.
  * Quem mostra: App.vue (rotas com meta.publica + meta.menuComConta, sem acesso), só no celular:
  * no computador, o lugar é do topo de visitante (TopoVisitante.vue).
  * No celular é uma barra de uma linha só (o logo e os dois botões): o cartão com o texto cobria
@@ -19,20 +19,17 @@ const volta = computed(() => route.fullPath)
 <template>
   <!-- reserva a altura do convite: o fim da página não fica escondido atrás dele -->
   <div class="reserva" aria-hidden="true"></div>
-  <aside class="convite-visitante d-flex flex-wrap flex-center gap-default p-default radius-md" aria-label="Must Watch em beta fechado">
+  <aside class="convite-visitante d-flex flex-wrap flex-center gap-default p-default radius-md" aria-label="Must Watch: entrar para organizar o que você assiste">
     <div class="texto d-grid gap-sx">
       <!-- a saída para o resto do app: no celular, a página aberta não tem outro menu -->
       <RouterLink to="/" class="inicio d-flex align-center gap-sx" aria-label="Must Watch: conhecer o app">
         <img src="/must-watch-logo.svg" alt="" class="logo" width="56" height="24" />
         <span class="conhecer d-flex align-center">Conhecer o app <IconeApp nome="seta-direita" /></span>
       </RouterLink>
-      <p class="m-0">Filmes e séries com a dublagem brasileira no centro. Estamos em beta fechado.</p>
+      <p class="m-0">Filmes e séries com a dublagem brasileira no centro. Entre para organizar o que você assiste.</p>
     </div>
     <div class="d-flex flex-wrap flex-center gap-sx">
-      <RouterLink class="btn-principal" :to="{ name: 'entrar', query: { lista: '1', volta } }">Pedir convite</RouterLink>
-      <RouterLink class="btn-secundario" :to="{ name: 'entrar', query: { volta } }">
-        <span class="rotulo-longo">Já tenho convite</span><span class="rotulo-curto">Entrar</span>
-      </RouterLink>
+      <RouterLink class="btn-principal" :to="{ name: 'entrar', query: { volta } }">Entrar</RouterLink>
     </div>
   </aside>
 </template>

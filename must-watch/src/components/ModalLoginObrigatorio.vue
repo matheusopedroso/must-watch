@@ -1,7 +1,7 @@
 <script setup>
 import CaixaAviso from '@/components/CaixaAviso.vue'
 import { computed, watch } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { useRoute } from 'vue-router'
 import ModalBase from './ModalBase.vue'
 import { useUiStore } from '@/stores/ui'
 import { useContaStore } from '@/stores/conta'
@@ -33,9 +33,6 @@ function fechar() {
 }
 // fica no App (vale para qualquer tela): trocou de página, o pedido de login era da anterior
 const route = useRoute()
-// sem acesso ao beta (página aberta): em vez do Google, o convite — e volta para esta página
-const visitante = computed(() => Boolean(ui.loginAcao?.visitante))
-const volta = computed(() => route.fullPath)
 watch(() => route.path, () => { if (ui.loginObrigatorio) fechar() })
 </script>
 
@@ -46,23 +43,12 @@ watch(() => route.path, () => { if (ui.loginObrigatorio) fechar() })
     rotulo="Login necessário"
     @fechar="fechar"
   >
-    <div v-if="visitante" class="login-conteudo">
-      <span class="section-kicker">Beta fechado</span>
-      <h2>Entre no beta para {{ tituloAcao }}</h2>
-      <p>
-        O Must Watch está em beta fechado. Peça um convite ou use o seu código para guardar listas,
-        avaliações e tudo o que você já viu.
-      </p>
-      <RouterLink class="entrar d-flex align-center justify-center" :to="{ name: 'entrar', query: { lista: '1', volta } }">Pedir convite</RouterLink>
-      <RouterLink class="cancelar" :to="{ name: 'entrar', query: { volta } }">Já tenho convite</RouterLink>
-      <button class="cancelar" type="button" @click="fechar">Agora não</button>
-    </div>
-    <div v-else class="login-conteudo">
+    <div class="login-conteudo">
       <span class="section-kicker">Conta necessária</span>
       <h2>Entre para {{ tituloAcao }}</h2>
       <p>
-        O login é importante para salvar seus dados na sua conta e manter suas listas,
-        avaliações e histórico associados a você.
+        A dublagem é aberta a todos. Com a conta Google, o que você organiza (listas, avaliações,
+        o que já viu e as vozes que segue) fica guardado e vai com você para qualquer aparelho.
       </p>
       <p class="trakt">
         <strong>Dica:</strong> depois do login, recomendamos conectar o <b>Trakt</b> em Ajustes

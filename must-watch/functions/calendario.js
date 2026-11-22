@@ -206,7 +206,7 @@ function montarIcs(eventos, { agora = Date.now() } = {}) {
 function registrar(exports, { db, REGION_OPTIONS, TMDB_KEY }) {
   const { onCall, onRequest, HttpsError } = require('firebase-functions/v2/https')
   const { getAuth } = require('firebase-admin/auth')
-  const { temAcesso } = require('./acesso')
+  const { usuarioTemAcesso } = require('./acesso')
   const { acessoRequired, USER_AGENT } = require('./comum')
 
   /* o calendário é pedido sem login: o acesso vem das claims da conta dona do token */
@@ -216,7 +216,7 @@ function registrar(exports, { db, REGION_OPTIONS, TMDB_KEY }) {
     if (salvo && Date.now() - salvo.em < 10 * 60_000) return salvo.liberado
     let liberado = false
     try {
-      liberado = temAcesso((await getAuth().getUser(uid)).customClaims || {})
+      liberado = usuarioTemAcesso(await getAuth().getUser(uid))
     } catch {
       liberado = false // conta apagada
     }

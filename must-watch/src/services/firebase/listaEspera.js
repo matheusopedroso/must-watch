@@ -1,5 +1,6 @@
 /*
- * Firebase — lista de espera do beta (pedidosConvite/{uid}): um pedido por conta.
+ * Firebase — lista de espera do beta fechado (pedidosConvite/{uid}): um pedido por conta. O beta
+ * fechado acabou (nov/2026): ninguém pede mais; fica a fila do admin com o que já chegou.
  *   { nome, email, canal, origem, google?, foto?, status, codigo?, criadoEm, aprovadoEm?, aviso?, atualizadoEm? }
  *   status: 'pendente' | 'aprovado' (conta Google, sem código) | 'convidado' (antigo, com código) | 'arquivado'
  * Regras: a conta (sem acesso ao beta) cria o PRÓPRIO pedido, sempre pendente, e pode ler o próprio;
@@ -7,8 +8,7 @@
  * a função aprovarPedidoConvite (functions/listaEspera.js), que libera o acesso na conta.
  * As regras dos campos: utils/listaEspera.js.
  */
-import { chamarFuncaoFirebase, firebaseConfigurado, garantirUsuarioFirebase, obterContextoFirestore } from './base.js'
-import { validarPedido, slugCanal } from '@/utils/listaEspera'
+import { chamarFuncaoFirebase, firebaseConfigurado, obterContextoFirestore } from './base.js'
 
 const lerPedido = (id, d = {}) => ({
   id,
@@ -24,47 +24,6 @@ const lerPedido = (id, d = {}) => ({
   aprovadoEm: Number(d.aprovadoEm || 0) || null,
   aviso: d.aviso || null,
 })
-
-/* o pedido desta conta, se já houver ("você está na lista", ou "você foi aceito") */
-export async function lerMeuPedidoFirebase() {
-  if (!firebaseConfigurado) return null
-  const ctx = await obterContextoFirestore()
-  const uid = ctx?.auth?.currentUser?.uid
-  if (!uid) return null
-  const { doc, getDoc } = ctx.firestore
-  try {
-    const snap = await getDoc(doc(ctx.db, 'pedidosConvite', uid))
-    return snap.exists() ? lerPedido(snap.id, snap.data()) : null
-  } catch {
-    return null
-  }
-}
-
-/*
- * { nome, email, canal, origem, google, foto } → o pedido gravado. Lança com a mensagem para a tela.
- * google: true = pedido feito com a conta Google (o e-mail é o da conta), que o admin aprova direto.
- */
-export async function pedirConviteFirebase({ nome, email, canal, origem = null, google = false, foto = '' }) {
-  const { ok, erro, dados } = validarPedido({ nome, email, canal })
-  if (!ok) throw new Error(erro)
-  if (!firebaseConfigurado) throw new Error('Sem conexão com o servidor agora.')
-  await garantirUsuarioFirebase()
-  const ctx = await obterContextoFirestore()
-  const uid = ctx?.auth?.currentUser?.uid
-  if (!uid) throw new Error('Sem conexão com o servidor agora.')
-  const ja = await lerMeuPedidoFirebase()
-  if (ja) return ja
-  const { doc, setDoc } = ctx.firestore
-  const registro = {
-    ...dados,
-    origem: slugCanal(origem) || null,
-    status: 'pendente',
-    criadoEm: Date.now(),
-    ...(google ? { google: true, foto: String(foto || '').slice(0, 500) } : {}),
-  }
-  await setDoc(doc(ctx.db, 'pedidosConvite', uid), registro)
-  return lerPedido(uid, registro)
-}
 
 /*
  * Admin: os pedidos, até 1000 — os pendentes e os aprovados que ainda não foram avisados fora do

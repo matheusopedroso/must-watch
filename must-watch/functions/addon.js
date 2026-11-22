@@ -173,7 +173,7 @@ function tituloDoFind(resposta, tipo) {
 function registrar(exports, { db, REGION_OPTIONS, TMDB_KEY }) {
   const { onCall, onRequest, HttpsError } = require('firebase-functions/v2/https')
   const { getAuth } = require('firebase-admin/auth')
-  const { temAcesso } = require('./acesso')
+  const { usuarioTemAcesso } = require('./acesso')
   const { acessoRequired } = require('./comum')
   const { planoDoPedido } = require('./planos')
 
@@ -201,8 +201,9 @@ function registrar(exports, { db, REGION_OPTIONS, TMDB_KEY }) {
     if (salvo && Date.now() - salvo.em < 10 * 60_000) return salvo.liberado
     let liberado = false
     try {
-      const claims = (await getAuth().getUser(uid)).customClaims || {}
-      liberado = temAcesso(claims) && (await planoLibera(planoDoPedido({ auth: { token: claims } })))
+      const usuario = await getAuth().getUser(uid)
+      const claims = usuario.customClaims || {}
+      liberado = usuarioTemAcesso(usuario) && (await planoLibera(planoDoPedido({ auth: { token: claims } })))
     } catch {
       liberado = false // conta apagada
     }

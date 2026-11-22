@@ -477,17 +477,19 @@ export async function obterEstadoContaFirebase(forcarToken = false) {
   // O papel de administrador vem de uma Custom Claim do Firebase Authentication.
   // A claim é definida exclusivamente pelo Firebase Admin SDK em ambiente seguro;
   // o cliente apenas lê o token e nunca consegue promover a própria conta.
-  // `testador` vem do resgate de um código de convite (Cloud Function resgatarConvite).
+  // `testador` vem do resgate de um código de convite no beta fechado (Cloud Function resgatarConvite).
   // `plano` segue o mesmo caminho: claim escrita só pelo Admin SDK (ver utils/planos.js).
   let admin = false
   let editor = false
   let testador = false
+  let emailVerificado = false
   let plano = ''
   try {
     const token = await usuario.getIdTokenResult(Boolean(forcarToken))
     admin = token?.claims?.admin === true
     editor = token?.claims?.editor === true // sobe dublagens pela página da obra (functions/editores.js)
     testador = token?.claims?.testador === true
+    emailVerificado = token?.claims?.email_verified === true // conta Google (o mesmo critério das regras)
     plano = typeof token?.claims?.plano === 'string' ? token.claims.plano : ''
   } catch {
     // Sem conseguir ler o token, a conta segue como usuário comum (e no plano grátis).
@@ -505,8 +507,9 @@ export async function obterEstadoContaFirebase(forcarToken = false) {
     editor,
     testador,
     plano,
-    // beta fechado: só entra quem é admin ou resgatou um convite
-    acesso: admin || testador,
+    // tem conta (organizar o que assiste): Google, admin ou o convite do beta fechado — o mesmo
+    // critério de temAcesso() no firestore.rules e em functions/acesso.js. A dublagem é aberta a todos
+    acesso: admin || testador || emailVerificado || Boolean(google),
     appInstalado: abertoComoAppInstalado(),
   }
 }

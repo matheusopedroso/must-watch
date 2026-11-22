@@ -33,9 +33,10 @@ const router = createRouter({
     {
       path: '/convite/:trecho?', name: 'convite', meta: { publica: true },
       redirect: (to) => {
-        const { convite, ref } = destinoDoConvite(to.params.trecho || to.query.ref)
+        const { ref } = destinoDoConvite(to.params.trecho || to.query.ref)
         if (ref) guardarOrigem(`?ref=${encodeURIComponent(ref)}`)
-        return { name: 'entrar', query: convite ? { convite } : { lista: '1' } }
+        // o convite acabou (nov/2026): o link antigo só guarda a origem e leva ao Google
+        return { name: 'entrar' }
       },
     },
     // a "/": a Início para quem está no beta, a vitrine do app para quem não está (views/InicioView.vue)

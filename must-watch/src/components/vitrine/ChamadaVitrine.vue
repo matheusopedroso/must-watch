@@ -41,12 +41,11 @@ const itens = computed(() => [
       </li>
     </ul>
     <div class="d-grid gap-sx">
-      <h2 id="chamada-titulo" class="m-0 titulo-vitrine">Entre no beta</h2>
-      <p class="m-0 txt-color-muted">O Must Watch está em beta fechado e cresce com a ajuda de quem usa. Peça um convite ou entre com o seu código.</p>
+      <h2 id="chamada-titulo" class="m-0 titulo-vitrine">Organize o que você assiste</h2>
+      <p class="m-0 txt-color-muted">A dublagem é aberta a todos. Com a conta Google, você guarda o que viu, monta listas e segue as vozes que gosta.</p>
     </div>
     <div class="d-flex flex-wrap justify-center gap-sx">
-      <RouterLink class="btn-principal brilho" :to="{ name: 'entrar', query: { lista: '1' } }">Pedir convite</RouterLink>
-      <RouterLink class="btn-secundario" :to="{ name: 'entrar' }">Já tenho convite</RouterLink>
+      <RouterLink class="btn-principal brilho" :to="{ name: 'entrar' }">Entrar com Google</RouterLink>
     </div>
   </section>
 </template>

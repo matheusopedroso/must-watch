@@ -1,12 +1,12 @@
 <script setup>
 /*
- * O topo de quem não está no beta: o MESMO topo de quem tem conta (TopoApp.vue), com outro
- * conteúdo — as páginas abertas no vidro do meio e, à direita, Pedir convite e Entrar.
+ * O topo de quem não tem conta: o MESMO topo de quem tem (TopoApp.vue), com outro conteúdo —
+ * as páginas abertas no vidro do meio e, à direita, Entrar (com o Google).
  * Aparece na vitrine (a "/" do visitante) e, no computador, nas páginas abertas por link
  * (título, temporada, pessoa, estúdio, lista pública…; App.vue). No celular essas páginas seguem
  * com o convite no pé (ConviteVisitante), porque o topo delas é do banner.
  *
- * `conviteAoRolar` (vitrine): o "Pedir convite" só entra depois do primeiro bloco, que já tem o
+ * `conviteAoRolar` (vitrine): o "Entrar" só entra depois do primeiro bloco, que já tem o
  * botão grande.
  */
 import { computed } from 'vue'
@@ -31,9 +31,8 @@ const volta = computed(() => (route.name === 'home' ? undefined : route.fullPath
   <TopoApp :abas="ABAS_VISITANTE" :oculto="props.oculto" lado-no-celular compacto rotulo="Explore sem conta">
     <template #lado>
       <Transition name="aparece">
-        <RouterLink v-if="mostraConvite" class="btn-principal medio" :to="{ name: 'entrar', query: { lista: '1', volta } }">Pedir convite</RouterLink>
+        <RouterLink v-if="mostraConvite" class="btn-principal medio" :to="{ name: 'entrar', query: { volta } }">Entrar</RouterLink>
       </Transition>
-      <RouterLink class="btn-secundario medio vidro" :to="{ name: 'entrar', query: { volta } }">Entrar</RouterLink>
     </template>
   </TopoApp>
 </template>

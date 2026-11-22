@@ -36,15 +36,16 @@ const build = __APP_BUILD__
         dublou cada personagem, por temporada e por estúdio, e abrir a página de cada dublador e estúdio.
       </p>
       <p>
-        É um projeto pessoal e independente, em <b>beta fechado</b>. A base de dublagem está sendo
-        construída aos poucos — e é aí que a sua ajuda faz diferença.
+        É um projeto pessoal e independente, em <b>beta</b>. A dublagem é aberta a todos; a conta Google
+        serve para organizar o que você assiste. A base de dublagem está sendo construída aos poucos — e é
+        aí que a sua ajuda faz diferença.
       </p>
     </section>
 
     <section class="bloco">
       <h2>Como ajudar com a dublagem</h2>
       <ol class="passos">
-        <li><b>Entre com o Google</b> e use o seu <b>código de convite</b> do beta.</li>
+        <li><b>Entre com o Google</b>.</li>
         <li>Abra um título e vá até a aba <b>Elenco</b>.</li>
         <li>No cartão do ator, toque no <b>microfone com “+”</b> para sugerir o dublador ou o estúdio.</li>
         <li>Cada sugestão é <b>revisada antes de aparecer</b>. Em <b>Configurações → Ajuda</b> você acompanha o que foi aceito.</li>
@@ -108,8 +109,8 @@ const build = __APP_BUILD__
          radius-md nele não faz nada — o que destoava era o tamanho.
          Com acesso, nada aqui: a tela tem o menu do app (meta.menuComConta) -->
     <div v-if="!conta.acesso" class="acoes d-flex flex-wrap align-center gap-sx">
-      <RouterLink class="btn-principal" :to="{ name: 'entrar', query: { lista: '1' } }">Pedir meu convite</RouterLink>
-      <RouterLink class="btn-secundario" :to="{ name: 'entrar' }">Já tenho um código</RouterLink>
+      <RouterLink class="btn-principal" :to="{ name: 'entrar' }">Entrar com Google</RouterLink>
+      <RouterLink class="btn-secundario" :to="{ name: 'dubladores' }">Ver os dubladores</RouterLink>
     </div>
 
     <p class="versao">Must Watch {{ versao }} · build de {{ build }}</p>

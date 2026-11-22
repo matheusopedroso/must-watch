@@ -8,7 +8,6 @@ export {
   criarConviteFirebase as criarConvite,
   lerConviteFirebase as lerConvite,
   alterarAtivoConviteFirebase as alterarAtivoConvite,
-  resgatarConviteFirebase as resgatarConvite,
   resumoDosConvitesFirebase as resumoDosConvites,
   gerarCodigoConvite,
 } from '@/services/firebase/convites.js'

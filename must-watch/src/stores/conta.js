@@ -27,7 +27,7 @@ function mensagemDeErro(e) {
 }
 
 /*
- * Beta fechado: o último "tem acesso" conhecido fica no navegador. Assim quem já
+ * Tem conta (Google, ou o convite do beta fechado): o último "tem acesso" conhecido fica no navegador. Assim quem já
  * entrou abre o app na hora, sem esperar o Firebase; a confirmação chega logo
  * depois e, se o acesso tiver sido retirado, o App manda para /entrar.
  */
@@ -128,7 +128,9 @@ export const useContaStore = defineStore('conta', () => {
     try {
       const resultado = await entrarComGoogle()
       if (resultado?.usuario) {
-        usuario.value = await atualizar()
+        // token novo: o da conta anônima recém-ligada ao Google ainda não traz o e-mail verificado,
+        // que é o que as regras conferem (temAcesso)
+        usuario.value = await atualizar(true)
         await aposTrocaDeConta()
       }
       return true
@@ -160,33 +162,12 @@ export const useContaStore = defineStore('conta', () => {
     }
   }
 
-  /* Resgata um código de convite; o token é renovado para trazer a claim `testador` */
-  async function resgatarConvite(codigo) {
-    erro.value = ''
-    carregando.value = true
-    try {
-      // sob demanda: só quem digita um código precisa do módulo dos convites
-      // (a ação desta store também se chama resgatarConvite: o do banco entra com outro nome)
-      const { resgatarConvite: resgatarNoBanco } = await import('@/repositorios/convites')
-      await resgatarNoBanco(codigo)
-      await atualizar(true)
-      if (!usuario.value?.acesso) throw new Error('O código foi aceito, mas o acesso ainda não chegou. Tente entrar de novo.')
-      return true
-    } catch (e) {
-      erro.value = e?.message || 'Não foi possível validar o código.'
-      return false
-    } finally {
-      carregando.value = false
-    }
-  }
-
   return {
     usuario,
     carregando,
     erro,
     acesso,
     verificada,
-    resgatarConvite,
     anonimo: computed(() => Boolean(usuario.value?.anonimo)),
     // plano da assinatura (claim do token; admin vale como Cinéfilo) — ver utils/planos.js.
     // null enquanto a conta não foi conferida: "ainda não sei" não é "Grátis". As regras de

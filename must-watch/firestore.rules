@@ -8,16 +8,18 @@ service cloud.firestore {
     }
 
     /*
-     * Beta fechado: só lê o catálogo do app quem é admin ou resgatou um convite (claim
-     * `testador`, gravada pela Cloud Function resgatarConvite). O router já manda quem não tem
-     * acesso para /entrar; isto fecha o mesmo acesso direto pela API do Firestore.
-     * O app só consulta depois de restaurar a sessão (prepararFirestore), então a leitura
-     * sempre sai com o token. As Cloud Functions usam o Admin SDK e não passam por aqui.
-     * No lançamento aberto: trocar o corpo por `return true` (um lugar só).
+     * Quem tem conta: Google (e-mail verificado no token; a anônima, criada para todo visitante,
+     * não tem), admin, ou quem resgatou um convite no beta fechado (claim `testador`: as contas
+     * anônimas antigas que entraram por código continuam valendo). A dublagem é aberta a todos
+     * (as leituras de um documento pelo id, abaixo); a conta é para organizar o que se assiste.
+     * O router manda quem não tem conta para /entrar; isto fecha o mesmo acesso pela API.
+     * As Cloud Functions usam o Admin SDK e não passam por aqui (o critério delas: functions/acesso.js).
      */
     function temAcesso() {
       return request.auth != null
-        && (request.auth.token.get('testador', false) == true || request.auth.token.get('admin', false) == true);
+        && (request.auth.token.get('testador', false) == true
+          || request.auth.token.get('admin', false) == true
+          || request.auth.token.get('email_verified', false) == true);
     }
 
     // estrelas de meia em meia, de 0,5 a 5 (a nota da dublagem nas avaliações; as antigas, inteiros de 1 a 5, continuam valendo)
