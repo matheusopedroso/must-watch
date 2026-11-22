@@ -155,6 +155,16 @@ const { vozes: vozesDoAtor, atoresDublados, titulos: titulosDublados } = useDubl
 const rankingPopular = useRankingPopular()
 // "Ordenar" os personagens (só admin): baixa no primeiro uso
 const ModalOrdenarPersonagens = defineAsyncComponent(() => import('@/components/pessoa/ModalOrdenarPersonagens.vue'))
+// "Trocar imagem" de um personagem (admin, a partir do Ordenar)
+const ModalImagemPersonagem = defineAsyncComponent(() => import('@/components/pessoa/ModalImagemPersonagem.vue'))
+const trocandoImagem = ref(null) // o personagem (null = fechado)
+async function imagemTrocada({ chave, imagem }) {
+  trocandoImagem.value = null
+  // o modal de ordenar segue aberto: o card dele já mostra a imagem nova
+  if (ordenando.value) ordenando.value = ordenando.value.map((p) => (p.chave === chave ? { ...p, imagem } : p))
+  useUiStore().avisar('Imagem do personagem trocada ✓')
+  await dados.recarregarDublagem(String(id.value)) // a página relê o índice do dublador (com a imagem nova)
+}
 /* "Ordenar" (admin): os personagens em destaque, gravados no cadastro do dublador */
 const ordenando = ref(null) // a lista de personagens aberta no modal (null = fechado)
 const salvandoOrdem = ref(false)
@@ -400,6 +410,14 @@ function aoEnviarRemocao() {
         :salvando="salvandoOrdem"
         @fechar="ordenando = null"
         @salvar="salvarOrdem"
+        @trocar-imagem="trocandoImagem = $event"
+      />
+      <ModalImagemPersonagem
+        v-if="trocandoImagem"
+        :aberto="Boolean(trocandoImagem)"
+        :personagem="trocandoImagem"
+        @fechar="trocandoImagem = null"
+        @salvo="imagemTrocada"
       />
       <ModalAcoes
         :aberto="menuAdmin"

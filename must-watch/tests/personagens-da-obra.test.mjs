@@ -168,3 +168,21 @@ test('personagens em destaque: os escolhidos primeiro, na ordem escolhida; o res
   assert.deepEqual(destaquesValidos(['x', 'x', '', 'y']), ['x', 'y'])
   assert.equal(destaquesValidos(Array.from({ length: 40 }, (_, i) => `p${i}`)).length, MAX_DESTAQUES)
 })
+
+test('card do personagem: sem o rosto da wiki, o ator original só em obra de carne e osso e papel que não é de voz', async () => {
+  const { personagensDoDublador, fotoDoCard } = await import('@/utils/personagensDaObra')
+  const { rankingDosPopulares } = await import('@/utils/popularidade')
+  const ranking = rankingDosPopulares({ titulos: [['f', 2277], ['f', 10585], ['f', 12]], animacoes: ['f12'] })
+  const titulo = (id, personagem, foto) => ({ chave: `filme:${id}`, tipo: 'filme', id, titulo: `T${id}`, poster: `/poster${id}.jpg`, atores: [{ id: id * 10, nome: 'Ator', foto, personagem }] })
+  const lista = personagensDoDublador([
+    titulo(2277, 'Andrew Martin', '/robin.jpg'), // O Homem Bicentenário: carne e osso
+    titulo(10585, 'Chucky (voice)', '/brad.jpg'), // papel de voz: fica o pôster
+    titulo(12, 'Marlin', '/albert.jpg'), // animação: fica o pôster
+    titulo(999, 'Fulano', '/x.jpg'), // fora da lista: não dá para saber, fica o pôster
+  ], ranking)
+  const foto = (nome) => fotoDoCard(lista.find((p) => p.nome.startsWith(nome)))
+  assert.equal(foto('Andrew'), '/robin.jpg')
+  assert.equal(foto('Chucky'), '/poster10585.jpg')
+  assert.equal(foto('Marlin'), '/poster12.jpg')
+  assert.equal(foto('Fulano'), '/poster999.jpg')
+})

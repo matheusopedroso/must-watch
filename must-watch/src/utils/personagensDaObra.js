@@ -9,7 +9,7 @@
  * criança têm nomes diferentes; dois atores com o MESMO nome viram um só) junta atores e vozes.
  * Nenhuma leitura: só regra. Testes em tests/personagens-da-obra.test.mjs.
  */
-import { ordenarPorPopularidade } from './popularidade.js'
+import { ehLiveAction, ordenarPorPopularidade } from './popularidade.js'
 import { gruposPorPapel } from './papelDublador.js' // relativo: o vite.config.js carrega esta cadeia (paginaServidor.js) sem o atalho @/
 import { paraSlug } from './texto.js'
 import { idDaPessoa } from './pessoaLocal.js'
@@ -112,7 +112,8 @@ export function personagensDoDublador(titulos = [], ranking = null) {
       const nome = limparPersonagem(a?.personagem)
       const chave = chaveDoPersonagem(nome)
       if (!slugPersonagem(nome) || !chave || NAO_PERSONAGEM.test(nome)) continue
-      const obra = { chave: t.chave, tipo: t.tipo, id: t.id, titulo: t.titulo, ano: t.ano, poster: t.poster || null }
+      // atorId: o ator original do papel nesta obra (trocar a imagem grava na lista dele: utils/imagemPersonagem.js)
+      const obra = { chave: t.chave, tipo: t.tipo, id: t.id, titulo: t.titulo, ano: t.ano, poster: t.poster || null, atorId: a?.id != null ? String(a.id) : null }
       const imagem = a.personagemImagem || null
       const voz = /\((?:voz|voice)\)/i.test(String(a?.personagem || ''))
       const atual = porPersonagem.get(chave)
@@ -132,7 +133,7 @@ export function personagensDoDublador(titulos = [], ranking = null) {
   const lista = juntarParecidos([...porPersonagem.values()])
   const comFotoPrimeiro = [...lista.filter((p) => p.imagem), ...lista.filter((p) => !p.imagem)]
   return ordenarPorPopularidade(comFotoPrimeiro, ranking, (p) => p.obras.map((o) => o.chave), { porFaixa: true })
-    .map(({ atores: _atores, ...p }) => ({ ...p, obras: ordenarPorPopularidade(p.obras, ranking) }))
+    .map(({ atores: _atores, ...p }) => ({ ...p, obras: ordenarPorPopularidade(p.obras, ranking), fotoAtor: fotoDoAtorNoCard(p, ranking) }))
 }
 
 /*
@@ -166,11 +167,19 @@ function juntarParecidos(lista) {
 }
 
 /*
- * A foto do card de um personagem (utils acima → personagensDoDublador): a do personagem; sem ela, o
- * pôster da obra. O rosto do ator original confundia em animação (a seiyū com o nome "Son Goku"
- * embaixo), e a marca "(voz)" do TMDB não vem em todo anime para separar animação de live-action.
+ * A foto do card de um personagem (utils acima → personagensDoDublador): a do personagem (a wiki, ou a
+ * escolhida à mão); sem ela, o rosto do ator original quando é certo que a obra é de carne e osso
+ * (fotoAtor, abaixo: o Andrew Martin com o rosto do Robin Williams); senão, o pôster da obra.
+ * O rosto do ator confundia em animação (a seiyū com o nome "Son Goku" embaixo), e a marca "(voz)"
+ * do TMDB não vem em todo anime: por isso a animação vem da lista dos populares (genre 16 do TMDB).
  */
-export const fotoDoCard = (p) => p?.imagem || p?.obra?.poster || ''
+export const fotoDoCard = (p) => p?.imagem || p?.fotoAtor || p?.obra?.poster || ''
+
+/* o rosto do ator original só quando o papel não é de voz e a obra é de carne e osso (utils/popularidade.js) */
+function fotoDoAtorNoCard(p, ranking) {
+  if (p.imagem || p.voz || !p.atorFoto || !p.obra?.chave) return null
+  return ehLiveAction(ranking, p.obra.chave) ? p.atorFoto : null
+}
 
 /*
  * Os personagens mais marcantes de um estúdio, escolhidos no SERVIDOR na reconstrução dos resumos

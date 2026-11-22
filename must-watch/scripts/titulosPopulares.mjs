@@ -7,7 +7,7 @@
  *
  * Roda na publicação (.github/workflows/ci.yml), com a chave do TMDB do .env.production.local
  * (ou do .env.local, aqui). Sem chave ou sem rede, não grava nada: a Busca só fica sem a sugestão.
- * Formato: { versao: 1, em, titulos: [[tipo ('f'|'s'), id, nome, original?], …] } na ordem de
+ * Formato: { versao: 1, em, titulos: [[tipo ('f'|'s'), id, nome, original?], …], animacoes: ['f12', …] } na ordem de
  * popularidade (o primeiro ganha o empate). ~5 mil títulos, ~100 KB com gzip (o Hosting comprime).
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -60,6 +60,9 @@ async function main() {
   }
   const vistos = new Set()
   const titulos = []
+  // as animações da lista ("f12", "s1434"): o card do personagem não usa o rosto do ator original
+  // nelas (seria a pessoa da voz, não o desenho) — src/utils/personagensDaObra.js
+  const animacoes = []
   // filmes e séries intercalados pela popularidade do TMDB
   resultados.sort((a, b) => (b[1].popularity || 0) - (a[1].popularity || 0))
   for (const [tipo, x] of resultados) {
@@ -71,10 +74,11 @@ async function main() {
     const item = [tipo === 'movie' ? 'f' : 's', x.id, nome]
     if (original && original !== nome && latino(original)) item.push(original)
     titulos.push(item)
+    if ((x.genre_ids || []).includes(16)) animacoes.push(`${item[0]}${x.id}`)
   }
   if (titulos.length < 500) { console.log(`titulos-populares: só ${titulos.length} títulos (TMDB fora?), não grava`); return }
   mkdirSync(join(RAIZ, 'dist', 'dados'), { recursive: true })
-  writeFileSync(DESTINO, JSON.stringify({ versao: 1, em: new Date().toISOString().slice(0, 10), titulos }))
+  writeFileSync(DESTINO, JSON.stringify({ versao: 1, em: new Date().toISOString().slice(0, 10), titulos, animacoes }))
   console.log(`titulos-populares: ${titulos.length} títulos em dist/dados/titulos-populares.json`)
 }
 

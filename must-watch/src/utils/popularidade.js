@@ -16,8 +16,17 @@ export function rankingDosPopulares(doc) {
     const chave = `${tipo === 's' ? 'serie' : 'filme'}:${id}`
     if (!ranking.has(chave)) ranking.set(chave, posicao)
   })
+  // as animações da lista (scripts/titulosPopulares.mjs): "f12" → "filme:12"
+  ranking.animacoes = new Set((Array.isArray(doc?.animacoes) ? doc.animacoes : [])
+    .map((c) => String(c).replace(/^f/, 'filme:').replace(/^s/, 'serie:')))
   return ranking
 }
+
+/*
+ * A obra é de carne e osso? Só quando ela está na lista dos populares e não é animação; fora da
+ * lista não dá para saber (→ false: o card fica com o pôster, como sempre foi).
+ */
+export const ehLiveAction = (ranking, chave) => Boolean(ranking?.has?.(String(chave)) && !ranking.animacoes?.has(String(chave)))
 
 export const posicaoDe = (ranking, chave) => (ranking?.has?.(String(chave)) ? ranking.get(String(chave)) : SEM_POSICAO)
 

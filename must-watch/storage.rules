@@ -28,10 +28,15 @@ service firebase.storage {
     }
 
     // Fotos de personagem copiadas da Dublagem Wiki (scripts/copiarFotosWiki.cjs, no GitHub
-    // Actions, com a conta de serviço): só o servidor grava.
+    // Actions, com a conta de serviço): só o servidor grava essas.
+    // E a imagem escolhida à mão pelo admin (página do dublador → Ordenar → Trocar imagem):
+    // personagens/manual-{obra}-{ator}.webp, WebP até 300 KB (src/utils/imagemPersonagem.js).
     match /personagens/{arquivo} {
       allow read: if true;
-      allow write: if false;
+      allow write: if isAdmin()
+        && arquivo.matches('manual-[a-z0-9-]{1,120}\\.webp')
+        && request.resource.size < 300 * 1024
+        && request.resource.contentType == 'image/webp';
     }
 
     // A imagem da prévia do link da página de uma voz (Admin → Divulgação → Cartões → Prévia do

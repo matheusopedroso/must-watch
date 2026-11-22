@@ -5,6 +5,7 @@
  * automática (utils/personagensDaObra.js → personagensDoDublador). Os escolhidos vêm primeiro,
  * nessa ordem; o resto segue no automático (comDestaques). Salvar grava uma vez no cadastro do
  * dublador (dubladores/{id}.personagensDestaque), que a página já lê: nenhuma leitura a mais.
+ * O ícone de imagem em cada linha abre "Trocar imagem" (ModalImagemPersonagem.vue, aberto pela página).
  */
 import { computed, ref, watch } from 'vue'
 import ModalBase from '@/components/ModalBase.vue'
@@ -21,7 +22,7 @@ const props = defineProps({
   destaques: { type: Array, default: () => [] }, // as chaves salvas
   salvando: { type: Boolean, default: false },
 })
-const emit = defineEmits(['fechar', 'salvar'])
+const emit = defineEmits(['fechar', 'salvar', 'trocar-imagem'])
 
 const escolhidos = ref([]) // as chaves, na ordem
 const busca = ref('')
@@ -74,6 +75,7 @@ const destacar = (chave) => { if (!cheio.value) escolhidos.value = [...escolhido
             <strong>{{ p.nome }}</strong>
             <small>{{ obrasDe(p) }}</small>
           </span>
+          <button class="botao-icone" type="button" :aria-label="`Trocar a imagem de ${p.nome}`" title="Trocar imagem" @click="emit('trocar-imagem', p)"><IconeApp nome="imagem" /></button>
           <button class="botao-icone" type="button" :disabled="i === 0" :aria-label="`Subir ${p.nome}`" @click="mover(i, -1)"><IconeApp nome="seta-cima" /></button>
           <button class="botao-icone" type="button" :disabled="i === emDestaque.length - 1" :aria-label="`Descer ${p.nome}`" @click="mover(i, 1)"><IconeApp nome="seta-baixo" /></button>
           <button class="botao-icone" type="button" :aria-label="`Tirar ${p.nome} do destaque`" @click="tirar(p.chave)"><IconeApp nome="fechar" /></button>
@@ -92,6 +94,7 @@ const destacar = (chave) => { if (!cheio.value) escolhidos.value = [...escolhido
             <strong>{{ p.nome }}</strong>
             <small>{{ obrasDe(p) }}</small>
           </span>
+          <button class="botao-icone" type="button" :aria-label="`Trocar a imagem de ${p.nome}`" title="Trocar imagem" @click="emit('trocar-imagem', p)"><IconeApp nome="imagem" /></button>
           <button class="btn-secundario pequeno" type="button" :disabled="cheio" @click="destacar(p.chave)">Destacar</button>
         </li>
       </ul>

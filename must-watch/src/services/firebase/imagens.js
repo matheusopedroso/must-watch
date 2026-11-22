@@ -2,6 +2,7 @@
  * Firebase Storage — imagens guardadas pelo app (só o admin grava: storage.rules).
  *   pessoas/{id}.webp    foto de pessoa (enviada pelo admin ou copiada da Dublagem Wiki)
  *   estudios/{id}.webp   logo de estúdio (copiado da Dublagem Wiki)
+ *   personagens/manual-{obra}-{ator}.webp  imagem do personagem escolhida à mão (utils/imagemPersonagem.js)
  * Caminho fixo por dono: enviar de novo substitui a anterior. O link leva ?v= para o
  * navegador/CDN não mostrar a imagem antiga em cache.
  */
@@ -27,6 +28,9 @@ export const enviarFotoPessoaFirebase = (pessoaId, arquivo) =>
 
 export const enviarLogoEstudioFirebase = (estudioId, arquivo) =>
   (estudioId ? enviarImagemFirebase(`estudios/${encodeURIComponent(String(estudioId))}.webp`, arquivo) : Promise.resolve(null))
+
+export const enviarImagemPersonagemFirebase = (nomeDoArquivo, arquivo) =>
+  (nomeDoArquivo ? enviarImagemFirebase(`personagens/${nomeDoArquivo}`, arquivo) : Promise.resolve(null))
 
 /*
  * Baixa uma imagem da Dublagem Wiki (utils/fotoDaWiki.js) pela nossa ponte /img/wiki
