@@ -5,7 +5,7 @@
  *   editor → services/firebase/editores.js manda para o servidor (functions/editores.js), que confere
  * Testes em tests/editores-servidor.test.mjs (as gravações passam pela conferência do servidor).
  */
-import { imagemDoPapel, separarPapel } from '@/utils/papelDublador'
+import { imagemDoPapel, imagensPorPapelValidas, separarPapel } from '@/utils/papelDublador'
 import { ehIdLocal, idLocalDe } from '@/utils/pessoaLocal'
 import { origemValida } from '@/utils/origemDublagem'
 import { limparEstudiosPorTemporada, nomesDosEstudios } from '@/utils/estudiosDublagem'
@@ -89,6 +89,8 @@ function limparListaDublagem(lista, tipo) {
         ...separarPapel(d),
         // a foto do personagem dele (da tabela da wiki; utils/papelDublador.js)
         imagem: imagemDoPapel(d?.imagem),
+        // vários personagens no mesmo crédito (a voz original "Capachão / Borges"): a imagem de cada um
+        imagensPorPapel: imagensPorPapelValidas(d?.imagensPorPapel),
         // em quais versões da ficha ele dubla ('v1', 'v2'…; utils/versoesDublagem.js); vazio = não marcado
         versoes: limparVersoesDoDublador(d?.versoes),
         // de onde veio o vínculo (manual, ficha, sugestao, wiki); antigos ficam null
@@ -184,6 +186,7 @@ export function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras 
         personagem: d.papel || personagem,
         // e o rosto do personagem (a imagem da tabela da wiki, copiada para o nosso Storage)
         personagemImagem: d.imagem,
+        imagensPorPapel: d.imagensPorPapel,
         // nomes, para a página de cada estúdio: os por temporada e os das versões em que ele
         // está (Double Sound E Delart, para quem dubla na 2ª e na 3ª dublagem)
         ...estudiosNoIndice(d),

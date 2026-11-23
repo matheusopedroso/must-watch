@@ -10,6 +10,8 @@
  * (components/pessoa/ModalImagemPersonagem.vue): daí em diante ele é um papel cadastrado.
  * Testes em tests/voz-original.test.mjs.
  */
+import { imagemDoPapelNoCredito } from './papelDublador.js'
+
 const ANIMACAO = 16
 const MARCA_VOZ = /\((?:voz|voice)\)/i
 
@@ -23,6 +25,9 @@ export function ehObraBrasileira(obra = {}) {
 /* o papel é de voz? ("Quindim (voz)", ou qualquer papel numa animação) */
 export const ehPapelDeVoz = (personagem, obra = {}) => MARCA_VOZ.test(String(personagem || ''))
   || (obra?.generoIds || []).map(Number).includes(ANIMACAO)
+
+// a imagem de cada papel do mesmo crédito ("Capachão / Borges"): utils/papelDublador.js
+export { imagemDoPapelNoCredito } from './papelDublador.js'
 
 /* os papéis de um crédito: "Dr. Brain / Silverado (voice)" → ['Dr. Brain', 'Silverado (voice)'] */
 export const papeisDoCredito = (texto) => String(texto || '').split(/\s+\/\s+/).map((p) => p.trim()).filter(Boolean)
@@ -75,7 +80,7 @@ export function comVozOriginal(titulos = [], pessoa = null) {
   // a voz própria cadastrada com vários papéis ("Capachão / Borges") vira um personagem para cada
   const marcados = (titulos || []).map((t) => (eu && (t?.atores || []).some((a) => String(a?.id) === eu)
     ? { ...t, atores: t.atores.flatMap((a) => (String(a?.id) === eu
-      ? papeisDoCredito(a.personagem).map((p, i) => ({ ...a, personagem: p, vozOriginal: true, ...(i ? { personagemImagem: null } : {}) }))
+      ? papeisDoCredito(a.personagem).map((p, i, todos) => ({ ...a, personagem: p, vozOriginal: true, personagemImagem: imagemDoPapelNoCredito(a, p, i, todos.length) }))
       : [a])) }
     : t))
   return [...marcados, ...titulosDaVozOriginal(pessoa, jaTem)]

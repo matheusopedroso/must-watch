@@ -1,4 +1,12 @@
 Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
+//#region src/utils/texto.js
+var DIACRITICOS = /[̀-ͯ]/g;
+var tirarAcentos = (texto) => String(texto || "").normalize("NFD").replace(DIACRITICOS, "");
+var semAcentoMinusculo = (texto) => tirarAcentos(texto).toLowerCase();
+var paraComparar = (texto) => semAcentoMinusculo(texto).replace(/[^a-z0-9]+/g, " ").trim();
+var paraSlug = (texto) => semAcentoMinusculo(texto).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+var soLetrasENumeros = (texto) => semAcentoMinusculo(texto).replace(/[^a-z0-9]/g, "");
+//#endregion
 //#region src/utils/papelDublador.js
 var COMO = /(?:^|;\s*)como\s+([^;]+)/i;
 var papelDaObservacao = (observacao) => (String(observacao || "").match(COMO)?.[1] || "").trim();
@@ -16,6 +24,22 @@ var IMAGEM_PERSONAGEM = /^https:\/\/(?:static\.wikia\.nocookie\.net\/|firebasest
 function imagemDoPapel(url) {
 	const texto = String(url || "").trim();
 	return texto.length <= 300 && IMAGEM_PERSONAGEM.test(texto) ? texto : null;
+}
+function imagensPorPapelValidas(mapa) {
+	if (!mapa || typeof mapa !== "object" || Array.isArray(mapa)) return null;
+	const saida = {};
+	for (const [slug, url] of Object.entries(mapa)) {
+		const img = imagemDoPapel(url);
+		if (img && /^[a-z0-9-]{1,80}$/.test(slug) && Object.keys(saida).length < 8) saida[slug] = img;
+	}
+	return Object.keys(saida).length ? saida : null;
+}
+var slugDoPapel = (papel) => paraSlug(String(papel || "").replace(/\s*\((?:voz|voice|vozes|voices|uncredited|não creditad[oa])\)\s*/gi, " ").replace(/\s+/g, " ").trim()).slice(0, 80);
+function imagemDoPapelNoCredito(ator, papel, indice = 0, total = 1) {
+	const propria = ator?.imagensPorPapel?.[slugDoPapel(papel)];
+	if (propria) return propria;
+	const doCredito = ator?.personagemImagem ?? ator?.imagem ?? null;
+	return total <= 1 || indice === 0 ? doCredito : null;
 }
 var semVoz = (texto) => String(texto || "").replace(/\s*\((?:voz|voice|vozes|voices|uncredited|não creditad[oa])\)\s*/gi, " ").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
 function ehOPersonagemDoAtor(papel, ator) {
@@ -44,14 +68,6 @@ function gruposPorPapel(lista = [], ator = null) {
 		outros: [...outros.values()]
 	};
 }
-//#endregion
-//#region src/utils/texto.js
-var DIACRITICOS = /[̀-ͯ]/g;
-var tirarAcentos = (texto) => String(texto || "").normalize("NFD").replace(DIACRITICOS, "");
-var semAcentoMinusculo = (texto) => tirarAcentos(texto).toLowerCase();
-var paraComparar = (texto) => semAcentoMinusculo(texto).replace(/[^a-z0-9]+/g, " ").trim();
-var paraSlug = (texto) => semAcentoMinusculo(texto).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-var soLetrasENumeros = (texto) => semAcentoMinusculo(texto).replace(/[^a-z0-9]/g, "");
 var slugPessoa = (nome) => paraSlug(nome).slice(0, 80);
 function resumoDoNome(texto) {
 	let h = 2166136261;
@@ -311,6 +327,7 @@ var limparVozes = (lista) => (Array.isArray(lista) ? lista : []).map(limparVoz).
 var CAMPOS_OPCIONAIS = [
 	"personagem",
 	"personagemImagem",
+	"imagensPorPapel",
 	"atorFoto",
 	"poster",
 	"ano",
@@ -533,6 +550,7 @@ function limparListaDublagem(lista, tipo) {
 			temporadas: tipo === "serie" ? limparTemporadas(d?.temporadas) : [],
 			...separarPapel(d),
 			imagem: imagemDoPapel(d?.imagem),
+			imagensPorPapel: imagensPorPapelValidas(d?.imagensPorPapel),
 			versoes: limparVersoesDoDublador(d?.versoes),
 			origem: origemValida(d?.origem)
 		};
@@ -612,6 +630,7 @@ function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras = {}, {
 				atorFoto: textoDublagem(ator.foto, 300),
 				personagem: d.papel || personagem,
 				personagemImagem: d.imagem,
+				imagensPorPapel: d.imagensPorPapel,
 				...estudiosNoIndice(d),
 				temporadas: d.temporadas,
 				observacao: d.observacao,
@@ -1213,12 +1232,19 @@ function personagensDaObra(elenco = [], dubladoresDe = () => [], personagemDe = 
 			personagem: nomeDoAtor,
 			personagemOriginal: a.personagem
 		});
-		juntar({
-			nome: nomeDoAtor,
-			original: brasileiro ? a.personagem : "",
-			ator,
-			dubladores: principal,
-			outroPapel: false
+		const papeis = lista.length > 0 && lista.every((d) => String(d?.id) === String(a.id)) ? String(nomeDoAtor || "").split(/\s+\/\s+/).filter(Boolean) : [nomeDoAtor];
+		papeis.forEach((papel, i) => {
+			const vozes = papeis.length > 1 ? principal.map((d) => ({
+				...d,
+				imagem: imagemDoPapelNoCredito(d, papel, i, papeis.length)
+			})) : principal;
+			juntar({
+				nome: papel,
+				original: brasileiro && papeis.length === 1 ? a.personagem : "",
+				ator,
+				dubladores: vozes,
+				outroPapel: false
+			});
 		});
 		for (const g of outros) juntar({
 			nome: g.papel,

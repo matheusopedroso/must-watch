@@ -11,6 +11,7 @@
  * dublador (a página dele mostra "Saldeath em One Piece", não "Roronoa Zoro").
  * Testes em tests/papel-dublador.test.mjs.
  */
+import { paraSlug } from './texto.js' // relativo: a cadeia do servidor (paginaServidor.js) carrega sem o atalho @/
 
 const COMO = /(?:^|;\s*)como\s+([^;]+)/i
 
@@ -43,6 +44,36 @@ const IMAGEM_PERSONAGEM = /^https:\/\/(?:static\.wikia\.nocookie\.net\/|firebase
 export function imagemDoPapel(url) {
   const texto = String(url || '').trim()
   return texto.length <= 300 && IMAGEM_PERSONAGEM.test(texto) ? texto : null
+}
+
+/*
+ * A imagem de cada papel quando a mesma voz faz mais de um personagem no mesmo crédito (a voz
+ * original "Capachão / Borges", utils/vozOriginal.js): { slug do papel: imagem }. Só as válidas,
+ * até 8; vazio → null (não é gravado).
+ */
+export function imagensPorPapelValidas(mapa) {
+  if (!mapa || typeof mapa !== 'object' || Array.isArray(mapa)) return null
+  const saida = {}
+  for (const [slug, url] of Object.entries(mapa)) {
+    const img = imagemDoPapel(url)
+    if (img && /^[a-z0-9-]{1,80}$/.test(slug) && Object.keys(saida).length < 8) saida[slug] = img
+  }
+  return Object.keys(saida).length ? saida : null
+}
+
+/* o slug do papel (o mesmo de utils/personagensDaObra.js → slugPersonagem, sem depender dele) */
+export const slugDoPapel = (papel) => paraSlug(String(papel || '')
+  .replace(/\s*\((?:voz|voice|vozes|voices|uncredited|não creditad[oa])\)\s*/gi, ' ').replace(/\s+/g, ' ').trim()).slice(0, 80)
+
+/*
+ * A imagem de um dos papéis do mesmo crédito: a dele em imagensPorPapel ({ slug: url }); sem ela, a
+ * imagem do crédito só vale para o primeiro (ou o único) papel. ator: { personagemImagem|imagem, imagensPorPapel }
+ */
+export function imagemDoPapelNoCredito(ator, papel, indice = 0, total = 1) {
+  const propria = ator?.imagensPorPapel?.[slugDoPapel(papel)]
+  if (propria) return propria
+  const doCredito = ator?.personagemImagem ?? ator?.imagem ?? null
+  return total <= 1 || indice === 0 ? doCredito : null
 }
 
 /* o personagem que este dublador fez: o papel dele ou, sem, o do ator original */

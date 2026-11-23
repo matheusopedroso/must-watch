@@ -15,7 +15,7 @@ import CaixaAviso from '@/components/CaixaAviso.vue'
 import CampoSelect from '@/components/campos/CampoSelect.vue'
 import Carregando from '@/components/Carregando.vue'
 import { imagem } from '@/services/tmdb/imagens'
-import { listaComImagem, nomeDoArquivoDoPersonagem, opcoesDaObra, origemDaImagem } from '@/utils/imagemPersonagem'
+import { arquivoDoPapel, listaComImagem, listaComImagemDoPapel, opcoesDaObra, origemDaImagem } from '@/utils/imagemPersonagem'
 import { fotoDoCard } from '@/utils/personagensDaObra'
 import { TIPOS_ACEITOS, ARQUIVO_MAXIMO } from '@/utils/fotoPerfil'
 
@@ -87,11 +87,13 @@ async function gravar(blob, { envio = false } = {}) {
     const [{ reduzirParaRetrato }, { enviarImagemPersonagem }, { useDublagensStore }] = await Promise.all([
       import('@/utils/reduzirImagem'), import('@/repositorios/imagens'), import('@/stores/dublagens'),
     ])
-    const url = await enviarImagemPersonagem(nomeDoArquivoDoPersonagem(o.chave, o.atorId, { envio }), await reduzirParaRetrato(blob))
-    if (!url) throw new Error('A imagem não subiu.')
     const dublagens = useDublagensStore()
     const atores = await dublagens.carregar(o.chave, true)
-    const lista = listaComImagem(atores?.[o.atorId]?.lista, url)
+    const credito = atores?.[o.atorId]
+    // vários papéis no mesmo crédito (a voz original "Capachão / Borges"): cada um com a sua imagem
+    const url = await enviarImagemPersonagem(arquivoDoPapel(o.chave, o.atorId, credito, props.personagem.nome, { envio }), await reduzirParaRetrato(blob))
+    if (!url) throw new Error('A imagem não subiu.')
+    const lista = listaComImagemDoPapel(credito, props.personagem.nome, url)
     // voz original de obra brasileira ainda sem cadastro (utils/vozOriginal.js): o papel entra agora,
     // com a própria pessoa como a voz (services/vozOriginal.js)
     let r

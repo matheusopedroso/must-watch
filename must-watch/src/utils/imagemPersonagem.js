@@ -5,7 +5,7 @@
  * no mesmo campo do rosto da wiki (atores[ator].lista[i].imagem): aparece em todo lugar — página do
  * dublador, do personagem, ficha da obra e mosaicos. Testes em tests/imagem-personagem.test.mjs.
  */
-import { imagemDoPapel } from '@/utils/papelDublador'
+import { imagemDoPapel, slugDoPapel } from '@/utils/papelDublador'
 
 /*
  * personagens/manual-{obra}-{ator}.webp: um arquivo por papel (escolher de novo substitui).
@@ -40,3 +40,29 @@ export function listaComImagem(lista = [], url) {
 
 /* as opções da obra no TMDB: o pôster e as cenas (caminhos curtos "/abc.jpg"), sem repetir */
 export const opcoesDaObra = (ficha = {}) => [...new Set([ficha?.poster, ...(ficha?.galeria || [])].filter((c) => typeof c === 'string' && c.startsWith('/')))].slice(0, 13)
+
+/* os papéis do crédito do ator na obra ("Capachão / Borges" → 2) */
+export const papeisDoAtor = (credito) => String(credito?.personagem || '').split(/\s+\/\s+/).map((p) => p.trim()).filter(Boolean)
+
+/*
+ * A lista com a imagem nova no papel certo. Um papel só: a imagem do crédito (listaComImagem). Vários
+ * papéis no mesmo crédito (a voz original "Capachão / Borges"): a imagem vai em imagensPorPapel[slug]
+ * — e na do crédito só quando é o primeiro papel —, para a do Borges não trocar a do Capachão.
+ *   credito: atores[ator] da dublagem ({ lista, personagem }) · papel: o nome do personagem do card
+ */
+export function listaComImagemDoPapel(credito, papel, url) {
+  const papeis = papeisDoAtor(credito)
+  if (papeis.length < 2) return listaComImagem(credito?.lista, url)
+  const img = imagemDoPapel(url)
+  const lista = credito?.lista
+  if (!img || !Array.isArray(lista) || !lista.length) return null
+  const slug = slugDoPapel(papel)
+  const primeiro = slugDoPapel(papeis[0]) === slug
+  return lista.map((d) => ({ ...d, imagensPorPapel: { ...(d.imagensPorPapel || {}), [slug]: img }, ...(primeiro ? { imagem: img } : {}) }))
+}
+
+/* o arquivo no Storage: com vários papéis no crédito, um por papel (senão o do Borges cobriria o do Capachão) */
+export function arquivoDoPapel(chaveObra, atorId, credito, papel, opcoes = {}) {
+  const ator = papeisDoAtor(credito).length > 1 ? `${atorId}-${slugDoPapel(papel)}` : atorId
+  return nomeDoArquivoDoPersonagem(chaveObra, ator, opcoes)
+}

@@ -17,8 +17,8 @@
  */
 
 // campos de uma obra no índice que podem ficar de fora quando vazios (o resto é a identidade da obra)
-export const CAMPOS_OPCIONAIS = ['personagem', 'personagemImagem', 'atorFoto', 'poster', 'ano', 'estudio', 'estudios', 'temporadas', 'observacao', 'origem']
-const PADROES = { personagem: null, personagemImagem: null, atorFoto: null, poster: null, ano: null, estudio: null, estudios: null, temporadas: [], observacao: null, origem: null }
+export const CAMPOS_OPCIONAIS = ['personagem', 'personagemImagem', 'imagensPorPapel', 'atorFoto', 'poster', 'ano', 'estudio', 'estudios', 'temporadas', 'observacao', 'origem']
+const PADROES = { personagem: null, personagemImagem: null, imagensPorPapel: null, atorFoto: null, poster: null, ano: null, estudio: null, estudios: null, temporadas: [], observacao: null, origem: null }
 
 const vazio = (v) => v === null || v === undefined || v === '' || (Array.isArray(v) && !v.length)
 

@@ -10,7 +10,7 @@
  * Nenhuma leitura: só regra. Testes em tests/personagens-da-obra.test.mjs.
  */
 import { ehLiveAction, ordenarPorPopularidade } from './popularidade.js'
-import { gruposPorPapel } from './papelDublador.js' // relativo: o vite.config.js carrega esta cadeia (paginaServidor.js) sem o atalho @/
+import { gruposPorPapel, imagemDoPapelNoCredito } from './papelDublador.js' // relativo: o vite.config.js carrega esta cadeia (paginaServidor.js) sem o atalho @/
 import { paraSlug } from './texto.js'
 import { idDaPessoa } from './pessoaLocal.js'
 
@@ -78,7 +78,11 @@ export function personagensDaObra(elenco = [], dubladoresDe = () => [], personag
     // ("Capachão / Borges", utils/vozOriginal.js): um personagem para cada
     const vozPropria = lista.length > 0 && lista.every((d) => String(d?.id) === String(a.id))
     const papeis = vozPropria ? String(nomeDoAtor || '').split(/\s+\/\s+/).filter(Boolean) : [nomeDoAtor]
-    for (const papel of papeis) juntar({ nome: papel, original: brasileiro && papeis.length === 1 ? a.personagem : '', ator, dubladores: principal, outroPapel: false })
+    papeis.forEach((papel, i) => {
+      // cada papel com a sua imagem (imagensPorPapel; sem ela, a do crédito só no primeiro)
+      const vozes = papeis.length > 1 ? principal.map((d) => ({ ...d, imagem: imagemDoPapelNoCredito(d, papel, i, papeis.length) })) : principal
+      juntar({ nome: papel, original: brasileiro && papeis.length === 1 ? a.personagem : '', ator, dubladores: vozes, outroPapel: false })
+    })
     for (const g of outros) juntar({ nome: g.papel, ator, dubladores: g.dubladores, outroPapel: true })
   }
   return [...porSlug.values()]

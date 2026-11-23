@@ -59,6 +59,7 @@ export function useDublagemDaPessoa(dubladoresDoAtor, dublagens, vozesAdicionais
         // gravado com "Si mesmo" antes (reality, documentário): sai (utils/personagem.js)
         personagem: personagemPtBr(d.personagem) || null, estudio: d.estudio || null, estudios: d.estudios || null, temporadas: d.temporadas || [], observacao: d.observacao || null,
         personagemImagem: d.personagemImagem || null, // o rosto do personagem (da wiki, copiado para o Storage)
+        imagensPorPapel: d.imagensPorPapel || null, // vários personagens no mesmo crédito: a imagem de cada um
       })
       grupos.set(d.chave, g)
     }
