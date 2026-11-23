@@ -134,10 +134,16 @@ function alteracoes(dubladorId, antes, depois) {
   const obrasDepois = depois?.obras && typeof depois.obras === 'object' ? depois.obras : {}
   const perfilMudou = String(antes?.nome || '') !== String(depois?.nome || '')
     || String(antes?.foto || '') !== String(depois?.foto || '')
+  // a forma de sempre (o que a compactação de domingo tirou volta: src/utils/indiceCompacto.js).
+  // Sem isto, a entrada enxuta (sem chave) virava "vínculo que saiu": em 23/11/2026 a compactação
+  // apagou ~130 mil vínculos e tirou as obras dos resumos dos estúdios
+  const { entradaExpandida } = require('./gerado/dublagem.cjs')
   const lista = []
   for (const chaveIndice of new Set([...Object.keys(obrasAntes), ...Object.keys(obrasDepois)])) {
-    const a = obrasAntes[chaveIndice]
-    const d = obrasDepois[chaveIndice]
+    const brutaAntes = obrasAntes[chaveIndice]
+    const brutaDepois = obrasDepois[chaveIndice]
+    const a = brutaAntes === undefined ? undefined : entradaExpandida(chaveIndice, brutaAntes)
+    const d = brutaDepois === undefined ? undefined : entradaExpandida(chaveIndice, brutaDepois)
     if (!perfilMudou && JSON.stringify(a ?? null) === JSON.stringify(d ?? null)) continue
     const velho = a === undefined ? null : vinculoDe(dubladorId, antes, chaveIndice, a)
     const novo = d === undefined ? null : vinculoDe(dubladorId, depois, chaveIndice, d)
