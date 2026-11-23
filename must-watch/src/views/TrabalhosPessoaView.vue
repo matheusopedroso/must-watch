@@ -14,6 +14,8 @@ import '@/assets/paginas/pessoaPagina.scss' // o CSS das páginas de pessoa (for
 import { computed, ref, watchEffect } from 'vue'
 import { useRouter } from 'vue-router'
 import { usePessoa } from '@/composables/usePessoa'
+import { useContaStore } from '@/stores/conta'
+import { useUiStore } from '@/stores/ui'
 import { useDublagemDaPessoa } from '@/composables/useDublagemDaPessoa'
 import { useCreditosFicha } from '@/composables/useCreditosFicha'
 import { abasDaPessoa, rotulosDeCreditos } from '@/utils/pessoa'
@@ -40,12 +42,39 @@ const ehDiretor = props.papel === 'diretor'
 const router = useRouter()
 
 const modais = ref(null)
-const { id, pessoa, erro, tentarDeNovo, dublagens, dubladoresDoAtor, vozesAdicionais, perfilDublador } = usePessoa(props.papel, { aoTrocar: () => modais.value?.fechar() })
+const { id, pessoa, erro, tentarDeNovo, dublagens, dubladoresDoAtor, vozesAdicionais, perfilDublador, recarregarDublagem } = usePessoa(props.papel, { aoTrocar: () => modais.value?.fechar() })
 const { vozes, atoresDublados, titulos } = useDublagemDaPessoa(dubladoresDoAtor, dublagens, vozesAdicionais)
 const rankingPopular = useRankingPopular() // os títulos mais populares primeiro (utils/popularidade.js)
 // os em destaque (escolhidos à mão na página do dublador) primeiro, como lá
 // mais os de voz original em obra brasileira (utils/vozOriginal.js), dos créditos do TMDB
-const personagens = computed(() => comDestaques(personagensDoDublador(comVozOriginal(titulos.value, pessoa.value), rankingPopular.value), perfilDublador.value?.personagensDestaque))
+const titulosComOriginais = computed(() => comVozOriginal(titulos.value, pessoa.value))
+const personagens = computed(() => comDestaques(personagensDoDublador(titulosComOriginais.value, rankingPopular.value), perfilDublador.value?.personagensDestaque))
+
+/*
+ * Admin, em Atuação: "É voz original" na obra brasileira que o TMDB não marcou como voz (TV Colosso):
+ * cadastra o papel com a própria pessoa como a voz (services/vozOriginal.js) e relê o índice.
+ */
+const conta = useContaStore()
+const ui = useUiStore()
+const vozesOriginais = computed(() => (conta.usuario?.admin
+  ? new Set(titulosComOriginais.value.filter((t) => t.atores?.some((a) => a.vozOriginal)).map((t) => t.chave))
+  : null))
+const marcandoVoz = ref('')
+async function marcarVozOriginal(obra) {
+  if (marcandoVoz.value || !pessoa.value) return
+  marcandoVoz.value = obra.chave
+  try {
+    const { cadastrarVozOriginal } = await import('@/services/vozOriginal')
+    const r = await cadastrarVozOriginal(obra, pessoa.value, obra.personagem)
+    if (r?.ok === false) throw new Error(r.aviso || 'não gravou')
+    await recarregarDublagem(String(id.value))
+    ui.avisar(`${obra.personagem} em ${obra.titulo}: voz original ✓`)
+  } catch (e) {
+    ui.avisar(`Não deu para marcar agora (${e?.message || e})`)
+  } finally {
+    marcandoVoz.value = ''
+  }
+}
 const creditosFicha = useCreditosFicha(() => pessoa.value?.nome)
 const rotulosCreditos = rotulosDeCreditos(ehDiretor)
 const ROTULO_FICHA = { dirDublagem: 'Direção de dublagem', traducao: 'Tradução' }
@@ -141,8 +170,11 @@ watchEffect(() => {
           :rotulo="rotulo"
           :obras="creditos[atual] || []"
           :tem-adulto-oculto="Boolean(pessoa.obras?.some((obra) => obra.adulto))"
+          :vozes-originais="vozesOriginais"
+          :marcando-voz="marcandoVoz"
           infinita
           @episodios="modais?.abrirEpisodios($event)"
+          @voz-original="marcarVozOriginal"
         />
         <!-- direção e tradução das dublagens: o mesmo cartão de crédito, com "Delart · 2011" -->
         <AbaCreditos

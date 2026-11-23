@@ -63,17 +63,18 @@ async function gravar(blob) {
     if (!url) throw new Error('A imagem não subiu.')
     const dublagens = useDublagensStore()
     const atores = await dublagens.carregar(o.chave, true)
-    let lista = listaComImagem(atores?.[o.atorId]?.lista, url)
-    let ator = { id: o.atorId }
+    const lista = listaComImagem(atores?.[o.atorId]?.lista, url)
     // voz original de obra brasileira ainda sem cadastro (utils/vozOriginal.js): o papel entra agora,
-    // com a própria pessoa como a voz — daí em diante aparece na obra, nos índices e nos mosaicos
+    // com a própria pessoa como a voz (services/vozOriginal.js)
+    let r
     if (!lista && o.vozOriginal) {
-      const nome = props.personagem.atorNome || ''
-      lista = listaComImagem([{ id: /^\d+$/.test(o.atorId) ? Number(o.atorId) : o.atorId, nome }], url)
-      ator = { id: o.atorId, nome, personagem: o.personagem || props.personagem.nome, personagemBr: props.personagem.nome }
+      const { cadastrarVozOriginal } = await import('@/services/vozOriginal')
+      const imagem = listaComImagem([{}], url)?.[0]?.imagem
+      r = await cadastrarVozOriginal(o, { id: o.atorId, nome: props.personagem.atorNome || '' }, o.personagem || props.personagem.nome, imagem)
+    } else {
+      if (!lista) throw new Error('Não achei este papel na dublagem da obra (ela mudou?). Recarregue a página.')
+      r = await dublagens.definir(o.chave, { id: o.atorId }, lista, { tipo: o.tipo, id: o.id, titulo: o.titulo, ano: o.ano, poster: o.poster })
     }
-    if (!lista) throw new Error('Não achei este papel na dublagem da obra (ela mudou?). Recarregue a página.')
-    const r = await dublagens.definir(o.chave, ator, lista, { tipo: o.tipo, id: o.id, titulo: o.titulo, ano: o.ano, poster: o.poster })
     if (!r || r.ok === false) throw new Error(r?.aviso || 'Não deu para gravar na dublagem.')
     emit('salvo', { chave: props.personagem.chave, imagem: url })
   } catch (e) {

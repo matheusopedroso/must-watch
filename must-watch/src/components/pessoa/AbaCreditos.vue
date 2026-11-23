@@ -19,6 +19,7 @@ import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
 import CabecalhoPainel from '@/components/CabecalhoPainel.vue'
 import FiltroTipo from '@/components/FiltroTipo.vue'
 import RetratoVoz from './RetratoVoz.vue'
+import { ehObraBrasileira } from '@/utils/vozOriginal'
 
 const props = defineProps({
   aba: { type: String, required: true },       // atuacao | direcao | producao | roteiro | eleMesmo | outros
@@ -26,8 +27,13 @@ const props = defineProps({
   obras: { type: Array, default: () => [] },   // créditos da aba
   temAdultoOculto: { type: Boolean, default: false },
   infinita: { type: Boolean, default: false }, // rolagem infinita (a tela "Ver tudo" da pessoa)
+  // admin, em Atuação: as chaves das obras em que a pessoa já é a voz original (utils/vozOriginal.js);
+  // com ele, a obra brasileira com personagem ganha "É voz original" (o TMDB não marcou como voz)
+  vozesOriginais: { type: Object, default: null },
+  marcandoVoz: { type: String, default: '' }, // a chave sendo cadastrada agora
 })
-const emit = defineEmits(['episodios'])
+const emit = defineEmits(['episodios', 'voz-original'])
+const podeMarcarVoz = (obra) => Boolean(props.vozesOriginais) && props.aba === 'atuacao' && Boolean(obra.personagem) && ehObraBrasileira(obra)
 
 const config = useConfigStore()
 const ui = useUiStore()
@@ -108,6 +114,19 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
           :title="`Ver os episódios de ${obra.titulo}`"
           @click="emit('episodios', obra)"
         >{{ obra.episodios }} {{ obra.episodios === 1 ? 'episódio' : 'episódios' }}</button>
+        <!-- admin: obra brasileira em que o papel é de voz, mas o TMDB não marcou (TV Colosso) -->
+        <template v-if="podeMarcarVoz(obra)">
+          <span v-if="vozesOriginais.has(obra.chave)" class="voz-marcada">Voz original ✓</span>
+          <button
+            v-else
+            class="episodios radius-pilula"
+            type="button"
+            :disabled="marcandoVoz === obra.chave"
+            :aria-busy="marcandoVoz === obra.chave"
+            :title="`${obra.personagem} em ${obra.titulo} é voz original (boneco, animatrônico, animação)`"
+            @click="emit('voz-original', obra)"
+          >{{ marcandoVoz === obra.chave ? 'Marcando…' : 'É voz original' }}</button>
+        </template>
       </div>
     </div>
     <EstadoVazio v-else compacto><template #texto>Nenhum título encontrado{{ lista.busca.value ? ' para essa busca' : ' para este filtro' }}.</template></EstadoVazio>
@@ -131,4 +150,5 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
   cursor: pointer;
 }
 .episodios:hover { border-color: rgba(var(--gold-rgb), 0.5); color: var(--gold); }
+.voz-marcada { color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); font-weight: 700; }
 </style>
