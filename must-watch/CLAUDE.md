@@ -42,6 +42,17 @@ estas regras: elas vêm de problemas que já aconteceram.
   ler só ao abrir a tela que precisa. Consultas ao TMDB podem ser feitas quando precisar.
 - Regras em `firestore.rules`: `indices/{doc}` só abre para todos os da lista; os demais, só com acesso.
 
+## Mudar o formato de um dado ou gravar em massa (lição de 23/11/2026)
+
+A compactação do índice do dublador foi testada só na leitura; o gatilho `espelharVinculos`, que
+compara o antes e o depois, leu a entrada nova sem expandir e apagou ~130 mil vínculos.
+- Antes de mudar como um documento é gravado: liste TODOS que leem e reagem a ele (app, funções,
+  **gatilhos onDocumentWritten**, rotina, scripts) e teste cada um com o dado novo, de preferência
+  um documento real (o antes e o depois).
+- Gravação em massa (rotina, migração, lote): primeiro em UM documento, conferir os registros dos
+  gatilhos (workflow Diagnóstico) e só então o resto. Dizer antes quantas leituras/gravações/exclusões
+  vai custar.
+
 ## Antes de entregar
 
 - `npm run lint`, `TZ=America/Sao_Paulo npm test`, `npm run build` (e `npm run build:funcoes` se mexer
