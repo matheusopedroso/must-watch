@@ -8,6 +8,7 @@ import '@/assets/components/_ficha-tecnica.scss' // só nas telas que usam (fora
 import { defineAsyncComponent, ref, watch } from 'vue'
 import { useDublagensStore } from '@/stores/dublagens'
 import DubladoresDestaque from '@/components/DubladoresDestaque.vue'
+import VozesOriginais from '@/components/titulo/VozesOriginais.vue'
 import TagPessoa from '@/components/TagPessoa.vue'
 import OndeAssistir from '@/components/OndeAssistir.vue'
 import TrailerTitulo from '@/components/TrailerTitulo.vue'
@@ -62,6 +63,8 @@ const idRoteiro = (nome) => props.midia.idsRoteiro?.[nome] || null
 <template>
 <section class="painel">
   <DubladoresDestaque :chave="midia.chave" :elenco="elencoCompleto" :midia="midia" :ficha="dublagens.fichaDe(midia.chave)" @ver-todos="emit('ver-dublados')" />
+  <!-- obra brasileira: quem faz a voz dos bonecos e personagens animados (não há dublagem) -->
+  <VozesOriginais :midia="midia" :elenco="elencoCompleto" />
   <!-- sem dublagem: enquanto a busca automática roda, avisa aqui; se não achar, oferece importar -->
   <p v-if="importandoAuto === midia.chave" class="sem-dublagem buscando" role="status">
     <span class="giro auto-giro" aria-hidden="true"></span>

@@ -85,3 +85,23 @@ export function comVozOriginal(titulos = [], pessoa = null) {
 export const vozOriginalDoAtor = (ator, obra) => (ator?.id && ehObraBrasileira(obra) && ehPapelDeVoz(ator.personagem, obra)
   ? [{ id: ator.id, nome: ator.nome, foto: ator.foto || null, original: true }]
   : [])
+
+/*
+ * As vozes originais de uma obra brasileira, do elenco do TMDB: [{ id, nome, foto, papel }], um por
+ * papel de voz ("Capachão / Borges" com a marca de voz vira dois). Fora da obra brasileira: [].
+ */
+export function vozesOriginaisDaObra(elenco = [], obra = {}) {
+  if (!ehObraBrasileira(obra)) return []
+  const saida = []
+  const vistos = new Set()
+  for (const a of elenco || []) {
+    if (!a?.id || !a?.personagem || !ehPapelDeVoz(a.personagem, obra)) continue
+    for (const papel of papeisDoCredito(a.personagem)) {
+      const chave = `${a.id}|${papel}`
+      if (vistos.has(chave)) continue
+      vistos.add(chave)
+      saida.push({ id: a.id, nome: a.nome || '', foto: a.foto || null, papel })
+    }
+  }
+  return saida
+}

@@ -74,3 +74,14 @@ test('personagensDaObra: a voz própria com vários papéis vira um personagem p
   const r = personagensDaObra(elenco, () => [{ id: 99, nome: 'Mauro' }], () => 'Capachão / Borges')
   assert.deepEqual(r.map((p) => p.slug).sort(), ['borges', 'capachao'])
 })
+
+test('vozesOriginaisDaObra: os papéis de voz do elenco de uma obra brasileira', async () => {
+  const { vozesOriginaisDaObra } = await import('@/utils/vozOriginal')
+  const elenco = [
+    { id: 1, nome: 'Mauro', personagem: 'Quindim (voice)' },
+    { id: 2, nome: 'Atriz', personagem: 'Emília' },
+    { id: 3, nome: 'Márcio', personagem: 'Dr. Brain / Silverado (voice)' },
+  ]
+  assert.deepEqual(vozesOriginaisDaObra(elenco, sitio).map((a) => [a.id, a.papel]), [[1, 'Quindim (voice)'], [3, 'Dr. Brain'], [3, 'Silverado (voice)']])
+  assert.deepEqual(vozesOriginaisDaObra(elenco, gringa), [])
+})
