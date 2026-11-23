@@ -11,10 +11,10 @@
 const { compactarIndiceDublador } = require('./gerado/dublagem.cjs')
 
 /* docs: QueryDocumentSnapshot de dubladores/ → [{ ref, updateTime, dados: { obras, foto } }] dos que mudam */
-function planoDeCompactacao(docs = []) {
+function planoDeCompactacao(docs = [], agora = Date.now()) {
   const plano = []
   for (const d of docs) {
-    const r = compactarIndiceDublador(d.data() || {})
+    const r = compactarIndiceDublador(d.data() || {}, agora)
     if (!r.mudou) continue
     plano.push({ id: d.id, ref: d.ref, updateTime: d.updateTime, dados: { obras: r.obras, ...(r.foto ? { foto: r.foto } : {}) } })
   }

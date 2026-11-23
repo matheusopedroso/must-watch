@@ -1,4 +1,5 @@
 import { chaveDoPar } from '@/utils/dubladorParecido'
+import { dubladorExpandido } from '@/utils/indiceCompacto'
 import { cacheDiario } from '@/utils/cacheDiario'
 import { chamarFuncaoFirebase, firebaseConfigurado, obterContextoFirestore } from './base.js'
 import { limparAmostras } from '@/utils/amostrasVoz'
@@ -235,7 +236,7 @@ export async function listarDubladoresIncompletosFirebase() {
 
   const lista = []
   dubladoresSnap.forEach((d) => {
-    const dados = d.data() || {}
+    const dados = dubladorExpandido(d.data() || {}) // o que a compactação de domingo tirou volta
     const complemento = complementos.get(d.id) || {}
     const nome = String(complemento.nome || dados.nome || '').trim()
     if (!nome) return
@@ -273,7 +274,7 @@ export async function listarDubladoresFirebase() {
 export function listaDeDubladores(docs = [], complementos = null) {
   const lista = []
   docs.forEach((d) => {
-    const dados = d.data() || {}
+    const dados = dubladorExpandido(d.data() || {}) // o que a compactação de domingo tirou volta
     const nome = String(dados.nome || '').trim()
     if (!nome) return
     const entradas = dados.obras && typeof dados.obras === 'object' ? Object.values(dados.obras) : []

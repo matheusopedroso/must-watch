@@ -235,7 +235,9 @@ async function principal() {
   }
 
   // 3. fotos dos personagens nas dublagens
-  const [dublagens, dubladores] = await Promise.all([db.collection('dublagens').get(), db.collection('dubladores').get()])
+  const [dublagens, dubladoresLidos] = await Promise.all([db.collection('dublagens').get(), db.collection('dubladores').get()])
+  // o índice dos dubladores na forma de sempre (a compactação de domingo encurta: functions/indiceDublador.js)
+  const dubladores = { docs: require('../functions/indiceDublador.js').docsExpandidos(dubladoresLidos.docs), size: dubladoresLidos.size }
   const imagens = imagensDePersonagens(dublagens.docs)
   console.log(`Imagens de personagem da wiki: ${imagens.size}`)
   const copias = new Map()

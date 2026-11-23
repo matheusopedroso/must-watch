@@ -32,8 +32,9 @@ test('compactarIndiceDublador: tira o vazio e a foto repetida; a mais comum vai 
   const r = compactarIndiceDublador(dados)
   assert.equal(r.mudou, true)
   assert.equal(r.foto, '/nova.jpg')
-  assert.deepEqual(r.obras['filme:1|9'], { chave: 'filme:1', titulo: 'A', estudio: 'Delart' })
-  assert.deepEqual(r.obras['filme:3|9'], { chave: 'filme:3', titulo: 'C' })
+  // a chave repete o nome da entrada: sai também (2ª etapa; volta na leitura)
+  assert.deepEqual(r.obras['filme:1|9'], { titulo: 'A', estudio: 'Delart' })
+  assert.deepEqual(r.obras['filme:3|9'], { titulo: 'C' })
   // já enxuto: nada a gravar
   assert.equal(compactarIndiceDublador({ foto: '/nova.jpg', obras: r.obras }).mudou, false)
 })
@@ -66,4 +67,55 @@ test('rotina: só regrava quem tem obra gorda, com a condição de não ter muda
   const lidos = comCompactacao(docs, plano)
   assert.deepEqual(lidos[0].data(), { nome: 'Gordo', obras: { a: { chave: 'filme:1' } }, foto: '/f.jpg' })
   assert.equal(lidos[1], docs[1])
+})
+
+/* ── segunda etapa (nov/2026) ── */
+import { dubladorExpandido, entradaExpandida, identidadeDaChave, imagemCompleta, imagemCurta, PREFIXO_IMAGEM_PERSONAGEM } from '../src/utils/indiceCompacto.js'
+
+const URL_IMG = `${PREFIXO_IMAGEM_PERSONAGEM}e24dd1c585a7c81beead.webp?alt=media&token=e9a83c86-4865-4495-a9eb-5c9dcbbfa965&v=1794508133494`
+const AGORA = 1795400000000
+const DIA = 86400000
+
+test('imagemCurta/imagemCompleta: a volta é exata; o que não é do nosso Storage fica igual', () => {
+  const curta = imagemCurta(URL_IMG)
+  assert.equal(curta, '@e24dd1c585a7c81beead.webp~e9a83c86-4865-4495-a9eb-5c9dcbbfa965&v=1794508133494')
+  assert.equal(imagemCompleta(curta), URL_IMG)
+  const wiki = 'https://static.wikia.nocookie.net/dublagem/images/d/d9/AB2.png/revision/latest?cb=1'
+  assert.equal(imagemCurta(wiki), wiki)
+  assert.equal(imagemCompleta(wiki), wiki)
+  assert.equal(imagemCurta(`${PREFIXO_IMAGEM_PERSONAGEM}x.webp`), `${PREFIXO_IMAGEM_PERSONAGEM}x.webp`) // sem token: fica
+  assert.equal(imagemCompleta(null), null)
+})
+
+test('identidadeDaChave: o que o nome da entrada diz', () => {
+  assert.deepEqual(identidadeDaChave('filme:1717|14721'), { chave: 'filme:1717', tipo: 'filme', id: 1717, atorId: 14721 })
+  assert.deepEqual(identidadeDaChave('serie:2|mw-ab12'), { chave: 'serie:2', tipo: 'serie', id: 2, atorId: 'mw-ab12' })
+  assert.equal(identidadeDaChave('outra'), null)
+})
+
+test('compactar (2ª etapa) e expandir: tira o repetido, a imagem curta e o adicionadoEm antigo; volta igual', () => {
+  const entrada = { chave: 'filme:1717', tipo: 'filme', id: 1717, atorId: 14721, titulo: 'A Grande Ilusão', personagemImagem: URL_IMG, adicionadoEm: AGORA - 40 * DIA, atualizadoEm: 5 }
+  const r = compactarIndiceDublador({ foto: '/f.jpg', obras: { 'filme:1717|14721': entrada } }, AGORA)
+  assert.equal(r.mudou, true)
+  const enxuta = r.obras['filme:1717|14721']
+  assert.deepEqual(Object.keys(enxuta).sort(), ['atualizadoEm', 'personagemImagem', 'titulo'])
+  const semData = { ...entrada }
+  delete semData.adicionadoEm
+  assert.deepEqual(entradaExpandida('filme:1717|14721', enxuta), semData)
+  // já enxuto: não muda de novo (a rotina não regrava toda semana)
+  assert.equal(compactarIndiceDublador({ foto: '/f.jpg', obras: r.obras }, AGORA).mudou, false)
+  // diferente do nome da entrada: fica (não perde dado)
+  const torta = compactarIndiceDublador({ foto: '/f.jpg', obras: { 'filme:1|2': { chave: 'filme:9', id: '1', atorId: 2 } } }, AGORA).obras['filme:1|2']
+  assert.deepEqual(torta, { chave: 'filme:9', id: '1' })
+  // adicionadoEm recente fica (é o aviso de título novo)
+  assert.ok(compactarIndiceDublador({ foto: '/f.jpg', obras: { 'filme:1|2': { titulo: 'x', adicionadoEm: AGORA - DIA } } }, AGORA).obras['filme:1|2'].adicionadoEm)
+})
+
+test('dubladorExpandido: as obras de volta, o resto do documento igual', () => {
+  const dados = { nome: 'X', foto: '/f.jpg', obras: { 'serie:2|7': { titulo: 'S', personagemImagem: '@a.webp~t' } } }
+  const e = dubladorExpandido(dados)
+  assert.equal(e.nome, 'X')
+  assert.deepEqual(e.obras['serie:2|7'], { chave: 'serie:2', tipo: 'serie', id: 2, atorId: 7, titulo: 'S', personagemImagem: `${PREFIXO_IMAGEM_PERSONAGEM}a.webp?alt=media&token=t` })
+  assert.equal(dubladorExpandido(null), null)
+  assert.deepEqual(dubladorExpandido({ nome: 'sem obras' }), { nome: 'sem obras' })
 })

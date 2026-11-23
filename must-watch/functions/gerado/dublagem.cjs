@@ -336,7 +336,7 @@ function fotoDoDublador(dados = {}) {
 	for (const e of Object.values(dados.obras || {})) if (e?.dubladorFoto) contagem.set(e.dubladorFoto, (contagem.get(e.dubladorFoto) || 0) + 1);
 	return [...contagem].sort((a, b) => b[1] - a[1])[0]?.[0] || null;
 }
-function compactarIndiceDublador(dados = {}) {
+function compactarIndiceDublador(dados = {}, agora = Date.now()) {
 	const foto = fotoDoDublador(dados);
 	let mudou = Boolean(foto && !dados.foto);
 	const obras = {};
@@ -353,11 +353,85 @@ function compactarIndiceDublador(dados = {}) {
 			}
 			limpa[campo] = valor;
 		}
-		obras[chave] = limpa;
+		const enxuta = entradaEnxuta(chave, limpa, agora);
+		if (enxuta.mudou) mudou = true;
+		obras[chave] = enxuta.saida;
 	}
 	return {
 		obras,
 		foto,
+		mudou
+	};
+}
+var PREFIXO_IMAGEM_PERSONAGEM = "https://firebasestorage.googleapis.com/v0/b/filmtoday-1276.firebasestorage.app/o/personagens%2F";
+var MEIO_IMAGEM = "?alt=media&token=";
+var DIAS_ADICIONADO = 30;
+function imagemCurta(url) {
+	if (typeof url !== "string" || !url.startsWith("https://firebasestorage.googleapis.com/v0/b/filmtoday-1276.firebasestorage.app/o/personagens%2F")) return url;
+	const resto = url.slice(95);
+	const i = resto.indexOf(MEIO_IMAGEM);
+	if (i <= 0) return url;
+	const curta = `@${resto.slice(0, i)}~${resto.slice(i + 17)}`;
+	return imagemCompleta$1(curta) === url ? curta : url;
+}
+function imagemCompleta$1(valor) {
+	if (typeof valor !== "string" || !valor.startsWith("@")) return valor;
+	const i = valor.indexOf("~");
+	if (i < 0) return `${PREFIXO_IMAGEM_PERSONAGEM}${valor.slice(1)}?alt=media`;
+	return `${PREFIXO_IMAGEM_PERSONAGEM}${valor.slice(1, i)}${MEIO_IMAGEM}${valor.slice(i + 1)}`;
+}
+function identidadeDaChave(chaveIndice) {
+	const m = /^(filme|serie):(\d+)\|(.+)$/.exec(String(chaveIndice || ""));
+	if (!m) return null;
+	return {
+		chave: `${m[1]}:${m[2]}`,
+		tipo: m[1],
+		id: Number(m[2]),
+		atorId: /^\d+$/.test(m[3]) ? Number(m[3]) : m[3]
+	};
+}
+function entradaExpandida(chaveIndice, entrada) {
+	if (!entrada || typeof entrada !== "object") return entrada;
+	const identidade = identidadeDaChave(chaveIndice);
+	const saida = identidade ? {
+		...identidade,
+		...entrada
+	} : { ...entrada };
+	if (typeof saida.personagemImagem === "string" && saida.personagemImagem.startsWith("@")) saida.personagemImagem = imagemCompleta$1(saida.personagemImagem);
+	return saida;
+}
+function dubladorExpandido(dados) {
+	if (!dados || typeof dados !== "object" || !dados.obras || typeof dados.obras !== "object") return dados;
+	const obras = {};
+	for (const [chave, entrada] of Object.entries(dados.obras)) obras[chave] = entradaExpandida(chave, entrada);
+	return {
+		...dados,
+		obras
+	};
+}
+function entradaEnxuta(chaveIndice, entrada, agora) {
+	const identidade = identidadeDaChave(chaveIndice);
+	const saida = {};
+	let mudou = false;
+	for (const [campo, valor] of Object.entries(entrada)) {
+		if (identidade && campo in identidade && identidade[campo] === valor) {
+			mudou = true;
+			continue;
+		}
+		if (campo === "adicionadoEm" && Number(valor) && agora - Number(valor) > DIAS_ADICIONADO * 864e5) {
+			mudou = true;
+			continue;
+		}
+		if (campo === "personagemImagem") {
+			const curta = imagemCurta(valor);
+			if (curta !== valor) mudou = true;
+			saida[campo] = curta;
+			continue;
+		}
+		saida[campo] = valor;
+	}
+	return {
+		saida,
 		mudou
 	};
 }
@@ -3567,8 +3641,10 @@ exports.descricaoDoPersonagem = descricaoDoPersonagem;
 exports.descricaoDosDubladoresDoAtor = descricaoDosDubladoresDoAtor;
 exports.diaEm = diaEm;
 exports.dividirIndiceBusca = dividirIndiceBusca;
+exports.dubladorExpandido = dubladorExpandido;
 exports.dublagemParaHtml = dublagemParaHtml;
 exports.ehDia = ehDia;
+exports.entradaExpandida = entradaExpandida;
 exports.entradaParaGravar = entradaParaGravar;
 exports.enxugarDetalhes = enxugarDetalhes;
 exports.escaparHtml = escaparHtml;

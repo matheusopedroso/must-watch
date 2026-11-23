@@ -392,7 +392,7 @@ async function executarAvisos(db, messaging, logger, {
     let dados = null
     try {
       const snap = await db.collection('dubladores').doc(dubladorId).get()
-      dados = snap.exists ? snap.data() : null
+      dados = snap.exists ? require('./indiceDublador').dubladorExpandido(snap.data()) : null
     } catch (erro) {
       logger?.warn?.(`Avisos: dublador ${dubladorId} falhou (${erro.message})`)
       conferidas.push({ id: dubladorId, serie: `Dublador ${dubladorId}`, motivo: `erro ao ler o dublador: ${erro.message}` })

@@ -228,12 +228,13 @@ service cloud.firestore {
       allow get: if true;
       allow list: if temAcesso();
       allow delete: if isAdmin(); // dublador sem nenhuma obra / excluído
-      // 2000: cada obra ocupa ~400 bytes, então 2000 ≈ 800 KB, abaixo do 1 MB do Firestore
-      // (Mauro Ramos chegou às 1000). O mesmo número em utils/limitesDublagem.js.
+      // 2600: com o índice enxuto (utils/indiceCompacto.js, 2ª etapa de nov/2026) cada obra ocupa
+      // ~280 bytes depois de domingo (~370 na semana em que entra), então 2600 ≈ 750 KB, abaixo do
+      // 1 MB do Firestore (Mauro Ramos: 1.732 em nov/2026). O mesmo número em utils/limitesDublagem.js.
       // vozesAdicionais: obras em que fez "outras vozes" (sem personagem), utils/vozesAdicionais.js
       allow write: if isAdmin()
         && request.resource.data.get('obras', {}) is map
-        && request.resource.data.get('obras', {}).size() <= 2000
+        && request.resource.data.get('obras', {}).size() <= 2600
         && request.resource.data.get('vozesAdicionais', {}) is map
         && request.resource.data.get('vozesAdicionais', {}).size() <= 2000
         // os personagens em destaque (utils/personagensDaObra.js → MAX_DESTAQUES)

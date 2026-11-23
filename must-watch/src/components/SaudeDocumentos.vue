@@ -54,7 +54,7 @@ const alerta = computed(() => linhas.value.some((l) => nivel(l.bytes) !== 'ok'))
     <h2>Tamanho dos documentos</h2>
     <p class="texto">
       Cada documento do Firestore aceita até 1 MB. Estes são os que crescem com o cadastro.
-      Os estúdios se dividem sozinhos; dublador e índice da Busca pedem ajuste quando passam de 50% (chega aviso no seu celular, se ligado em Tema e integrações). O dublador trava em 2000 obras.
+      Os estúdios se dividem sozinhos; dublador e índice da Busca pedem ajuste quando passam de 50% (chega aviso no seu celular, se ligado em Tema e integrações). O dublador trava em 2600 obras.
     </p>
 
     <Carregando v-if="carregando" texto="Carregando…" />

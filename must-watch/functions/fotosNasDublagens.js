@@ -134,8 +134,9 @@ function registrar(exports, { db, REGION_OPTIONS }) {
     const gravar = request.data?.gravar === true
     try {
       const [dubladores, dublagens] = await Promise.all([db.collection('dubladores').get(), db.collection('dublagens').get()])
-      const { fotos, leituras } = await lerFotosLocais(db, dublagens.docs, dubladores.docs)
-      const trocas = correcoesDeFotos(dublagens.docs, dubladores.docs, fotos)
+      const docsDubladores = require('./indiceDublador').docsExpandidos(dubladores.docs)
+      const { fotos, leituras } = await lerFotosLocais(db, dublagens.docs, docsDubladores)
+      const trocas = correcoesDeFotos(dublagens.docs, docsDubladores, fotos)
       const r = gravar ? await gravarFotos(db, trocas) : { falhas: 0 }
       const obras = new Set(trocas.obras.map((c) => c.docId)).size
       return { obras, listas: trocas.obras.length, indices: trocas.indices.length, falhas: r.falhas, leituras: leituras + dubladores.size + dublagens.size, gravou: gravar }

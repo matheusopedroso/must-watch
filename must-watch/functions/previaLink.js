@@ -365,7 +365,7 @@ async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => nu
     // ao mesmo tempo; o que falhar fica de fora. A página fica 1 dia no CDN: a leitura é rara
     const [d, voz, previa, complemento, dublado] = await Promise.all([
       typeof rota.id === 'number' ? doTmdb(`/person/${rota.id}`, chaveTmdb).catch((erro) => (erro.status === 404 ? { naoExiste: true } : null)) : null,
-      db.collection('dubladores').doc(String(rota.id)).get().then((s) => (s.exists ? s.data() : null)).catch(() => null),
+      db.collection('dubladores').doc(String(rota.id)).get().then((s) => (s.exists ? require('./indiceDublador').dubladorExpandido(s.data()) : null)).catch(() => null),
       previaPropria(rota.id).catch(() => null),
       db.collection('pessoas').doc(String(rota.id)).get().then((s) => (s.exists ? s.data() : null)).catch(() => null),
       // quem dubla este ator no Brasil ("Quem dubla Tom Hanks no Brasil?"): 1 leitura, 1 vez por dia no CDN

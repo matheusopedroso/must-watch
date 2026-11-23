@@ -1,4 +1,5 @@
 import { firebaseConfigurado, obterContextoFirestore } from './base.js'
+import { dubladorExpandido } from '@/utils/indiceCompacto'
 import { PREFIXO_FOTO_WIKI } from '@/utils/fotoDaWiki'
 import { lerResumoEstudio } from '@/utils/resumoEstudio'
 import { limparNomeEstudio, slugEstudio } from '@/utils/nomeEstudio'
@@ -315,7 +316,7 @@ async function trocarEstudioNasDublagens(contexto, alvo, nomeNovo, chaves = null
   ])
 
   for (const snap of dubladores.docs) {
-    const obras = snap.data()?.obras
+    const obras = dubladorExpandido(snap.data() || {})?.obras // a forma de sempre (o que a compactação tirou volta)
     if (!obras || typeof obras !== 'object') continue
     const novas = { ...obras }
     let mudou = false

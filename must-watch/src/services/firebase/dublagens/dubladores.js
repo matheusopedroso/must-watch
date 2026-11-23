@@ -6,7 +6,7 @@ import { idLocalDe } from '@/utils/pessoaLocal'
 import { firebaseConfigurado, obterContextoFirestore } from '../base.js'
 import { juntarNoIndiceLocais } from '../pessoas.js'
 import { idValidoDublagem } from './obra.js'
-import { entradaDoIndice, entradaParaGravar } from '@/utils/indiceCompacto'
+import { dubladorExpandido, entradaDoIndice, entradaParaGravar } from '@/utils/indiceCompacto'
 import { trocarPessoaNasVozes } from '@/utils/vozesAdicionais'
 import { lerVozOficial } from '@/utils/vozOficial'
 
@@ -66,7 +66,8 @@ export async function sincronizarPessoaFirebase(pessoaId, { nome, foto }) {
     const caminho = `${colecao}/${docId}`
     if (!lidos.has(caminho)) {
       const snap = await getDoc(doc(db, colecao, String(docId)))
-      lidos.set(caminho, snap.exists() ? snap.data() || {} : null)
+      // o índice do dublador na forma de sempre (o que a compactação de domingo tirou volta)
+      lidos.set(caminho, snap.exists() ? (colecao === 'dubladores' ? dubladorExpandido(snap.data() || {}) : snap.data() || {}) : null)
     }
     return lidos.get(caminho)
   }
@@ -152,7 +153,8 @@ export async function transferirDublagensFirebase(origemId, destino, chavesIndic
     const caminho = `${colecao}/${docId}`
     if (!lidos.has(caminho)) {
       const snap = await getDoc(doc(db, colecao, String(docId)))
-      lidos.set(caminho, snap.exists() ? snap.data() || {} : null)
+      // o índice do dublador na forma de sempre (o que a compactação de domingo tirou volta)
+      lidos.set(caminho, snap.exists() ? (colecao === 'dubladores' ? dubladorExpandido(snap.data() || {}) : snap.data() || {}) : null)
     }
     return lidos.get(caminho)
   }
@@ -285,7 +287,7 @@ export async function carregarPerfilEDublagensDoDubladorFirebase(dubladorId) {
   const snapshot = await getDoc(doc(contexto.db, 'dubladores', String(dubladorId)))
   if (!snapshot.exists()) return vazio
 
-  const dados = snapshot.data() || {}
+  const dados = dubladorExpandido(snapshot.data() || {}) // o que a compactação de domingo tirou volta
   const obras = dados.obras && typeof dados.obras === 'object'
     ? Object.values(dados.obras)
       .filter((o) => o?.chave && o?.id)

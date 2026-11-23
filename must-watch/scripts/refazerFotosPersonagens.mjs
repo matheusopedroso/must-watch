@@ -153,7 +153,8 @@ async function principal() {
   if (PEQUENAS && resumo.obrasSemPequenas && !SIMULAR) {
     const { correcoesDePersonagens, gravarPersonagens } = doFunctions('./personagensDublados.js')
     const [dublagens, dubladores] = await Promise.all([db.collection('dublagens').get(), db.collection('dubladores').get()])
-    const correcoes = correcoesDePersonagens(dubladores.docs, dublagens.docs)
+    // o índice na forma de sempre (a compactação de domingo encurta: functions/indiceDublador.js)
+    const correcoes = correcoesDePersonagens(doFunctions('./indiceDublador.js').docsExpandidos(dubladores.docs), dublagens.docs)
     resumo.indice = correcoes.length
     if (correcoes.length) resumo.falhas += (await gravarPersonagens(db, correcoes)).falhas
   }

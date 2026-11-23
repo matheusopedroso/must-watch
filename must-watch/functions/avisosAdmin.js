@@ -71,7 +71,7 @@ function mensagemAdmin(tipo, d = {}) {
  * indices/saude (vinculos.js → registrarSaude) → os documentos grandes [{ nome, pct }] (também no
  * resumo diário da Visão geral: resumoAdmin.js) e o aviso no celular, ou null.
  * Dublador e índice da Busca não se dividem sozinhos: acima de 50% é hora de planejar (o índice
- * do dublador trava em 2000 obras, ~55%). Os estúdios se dividem sozinhos: ficam de fora.
+ * do dublador trava em 2600 obras, ~75% com o índice enxuto). Os estúdios se dividem sozinhos: ficam de fora.
  */
 function documentosGrandes(saude = {}, limite = Number(saude?.limite) || LIMITE_DOC) {
   const pct = (bytes) => Math.round((Number(bytes) / limite) * 100)

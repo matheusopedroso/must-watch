@@ -3,6 +3,14 @@
  *   - campo vazio (null, '', []) não é gravado: a leitura devolve o padrão (entradaDoIndice)
  *   - a foto do dublador fica UMA vez no documento (dubladores/{id}.foto), não em cada obra
  * Cerca de 20% menor por obra (~390 → ~310 bytes); o Mauro Ramos, com ~1000 obras, cai uns 70 KB.
+ *
+ * Segunda etapa (nov/2026: o Mauro Ramos chegou a 1.732 obras e 609 KB, perto da trava de 2.000):
+ *   - chave, tipo, id e atorId saem quando repetem o nome da entrada ("filme:1717|14721");
+ *   - a imagem do personagem no nosso Storage vira "@arquivo~token…" (~80 em vez de ~200 caracteres);
+ *   - adicionadoEm sai depois de 30 dias (só os avisos de "título novo" usam, e só os de 2 dias).
+ * Só a compactação de domingo (functions/compactarIndices.js) grava assim; a volta é EXATA
+ * (entradaExpandida). TODA leitura de dubladores/{id} passa por dubladorExpandido — no app e no
+ * servidor — e assim o resto do código vê a obra como sempre foi.
  * Gravação: utils/gravacoesDublagem.js · compactação dos antigos: functions/compactarIndices.js
  * (rotina de domingo). Vai também para o servidor (utils/paraServidor.js). Testes em
  * tests/indice-compacto.test.mjs.
@@ -47,7 +55,7 @@ function fotoDoDublador(dados = {}) {
  * Um documento de dublador já gravado → { obras, foto, mudou } com as obras enxutas.
  * mudou = false: já estava compacto (nada a gravar).
  */
-export function compactarIndiceDublador(dados = {}) {
+export function compactarIndiceDublador(dados = {}, agora = Date.now()) {
   const foto = fotoDoDublador(dados)
   let mudou = Boolean(foto && !dados.foto)
   const obras = {}
@@ -58,7 +66,78 @@ export function compactarIndiceDublador(dados = {}) {
       if (campo === 'dubladorFoto' || (CAMPOS_OPCIONAIS.includes(campo) && vazio(valor))) { mudou = true; continue }
       limpa[campo] = valor
     }
-    obras[chave] = limpa
+    // segunda etapa: o que o nome da entrada já diz, a imagem curta e o adicionadoEm antigo
+    const enxuta = entradaEnxuta(chave, limpa, agora)
+    if (enxuta.mudou) mudou = true
+    obras[chave] = enxuta.saida
   }
   return { obras, foto, mudou }
+}
+
+/* ── segunda etapa: o que se tira e como volta ── */
+
+// a imagem do personagem copiada para o nosso Storage (functions: copiarFotosWiki; app: Trocar imagem)
+export const PREFIXO_IMAGEM_PERSONAGEM = 'https://firebasestorage.googleapis.com/v0/b/filmtoday-1276.firebasestorage.app/o/personagens%2F'
+const MEIO_IMAGEM = '?alt=media&token='
+const DIAS_ADICIONADO = 30
+
+/* a URL do Storage → "@arquivo~token&v=…" (só quando a volta é exata; o resto fica como está) */
+export function imagemCurta(url) {
+  if (typeof url !== 'string' || !url.startsWith(PREFIXO_IMAGEM_PERSONAGEM)) return url
+  const resto = url.slice(PREFIXO_IMAGEM_PERSONAGEM.length)
+  const i = resto.indexOf(MEIO_IMAGEM)
+  if (i <= 0) return url
+  const curta = `@${resto.slice(0, i)}~${resto.slice(i + MEIO_IMAGEM.length)}`
+  return imagemCompleta(curta) === url ? curta : url
+}
+
+/* "@arquivo~token…" → a URL de volta (o resto passa igual) */
+export function imagemCompleta(valor) {
+  if (typeof valor !== 'string' || !valor.startsWith('@')) return valor
+  const i = valor.indexOf('~')
+  if (i < 0) return `${PREFIXO_IMAGEM_PERSONAGEM}${valor.slice(1)}?alt=media`
+  return `${PREFIXO_IMAGEM_PERSONAGEM}${valor.slice(1, i)}${MEIO_IMAGEM}${valor.slice(i + 1)}`
+}
+
+/* o que o nome da entrada já diz: "filme:1717|14721" → { chave, tipo, id, atorId } (null se não segue o padrão) */
+export function identidadeDaChave(chaveIndice) {
+  const m = /^(filme|serie):(\d+)\|(.+)$/.exec(String(chaveIndice || ''))
+  if (!m) return null
+  return { chave: `${m[1]}:${m[2]}`, tipo: m[1], id: Number(m[2]), atorId: /^\d+$/.test(m[3]) ? Number(m[3]) : m[3] }
+}
+
+/* a entrada como era antes da compactação (o que falta volta do nome da entrada) */
+export function entradaExpandida(chaveIndice, entrada) {
+  if (!entrada || typeof entrada !== 'object') return entrada
+  const identidade = identidadeDaChave(chaveIndice)
+  const saida = identidade ? { ...identidade, ...entrada } : { ...entrada }
+  if (typeof saida.personagemImagem === 'string' && saida.personagemImagem.startsWith('@')) saida.personagemImagem = imagemCompleta(saida.personagemImagem)
+  return saida
+}
+
+/* o documento do dublador com as obras expandidas (a forma que o resto do código conhece) */
+export function dubladorExpandido(dados) {
+  if (!dados || typeof dados !== 'object' || !dados.obras || typeof dados.obras !== 'object') return dados
+  const obras = {}
+  for (const [chave, entrada] of Object.entries(dados.obras)) obras[chave] = entradaExpandida(chave, entrada)
+  return { ...dados, obras }
+}
+
+/* a entrada enxuta para gravar (segunda etapa), já sem os vazios; mudou: se tirou algo */
+function entradaEnxuta(chaveIndice, entrada, agora) {
+  const identidade = identidadeDaChave(chaveIndice)
+  const saida = {}
+  let mudou = false
+  for (const [campo, valor] of Object.entries(entrada)) {
+    if (identidade && campo in identidade && identidade[campo] === valor) { mudou = true; continue }
+    if (campo === 'adicionadoEm' && Number(valor) && agora - Number(valor) > DIAS_ADICIONADO * 86400000) { mudou = true; continue }
+    if (campo === 'personagemImagem') {
+      const curta = imagemCurta(valor)
+      if (curta !== valor) mudou = true
+      saida[campo] = curta
+      continue
+    }
+    saida[campo] = valor
+  }
+  return { saida, mudou }
 }

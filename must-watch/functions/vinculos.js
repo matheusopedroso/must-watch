@@ -103,9 +103,14 @@ function vinculoDe(dubladorId, dublador, chaveIndice, entrada) {
   }
 }
 
+// o índice do dublador na forma de sempre (o que a compactação de domingo tirou volta: src/utils/indiceCompacto.js)
+const dubladorExpandido = (dados) => require('./gerado/dublagem.cjs').dubladorExpandido(dados)
+
 // todos os vínculos de um documento de dublador: [{ id, dados }]
 function vinculosDoDublador(dubladorId, dublador) {
-  const obras = dublador?.obras && typeof dublador.obras === 'object' ? dublador.obras : {}
+  // a forma de sempre (o que a compactação tirou volta): antes e depois da compactação dão o MESMO vínculo
+  const expandido = dubladorExpandido(dublador)
+  const obras = expandido?.obras && typeof expandido.obras === 'object' ? expandido.obras : {}
   const lista = []
   for (const [chaveIndice, entrada] of Object.entries(obras)) {
     const dados = vinculoDe(dubladorId, dublador, chaveIndice, entrada)
@@ -299,7 +304,7 @@ async function reconstruirEstudios(db, { gravar = false, agora = Date.now(), dub
   const planos = new Map()
   const contagens = new Map() // quantos títulos e vozes cada estúdio tem (vai para indices/estudios)
   const caminhosPersonagens = new Set() // as páginas dos personagens marcantes (o mapa do site)
-  for (const [slug, resumo] of resumosCompletos(dubladores.docs.map((d) => ({ id: d.id, dados: d.data() })))) {
+  for (const [slug, resumo] of resumosCompletos(dubladores.docs.map((d) => ({ id: d.id, dados: dubladorExpandido(d.data()) })))) {
     const plano = dividirResumo(resumo, agora)
     if (equipe?.get(slug)) plano.partes[0].equipe = equipe.get(slug)
     const marcantes = marcantesDoEstudio(resumo, resumo.fotos)

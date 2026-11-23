@@ -13,9 +13,11 @@ test('gravacoesComLimite: só dublagens, dubladores e atoresDublados', () => {
   assert.deepEqual(gravacoesComLimite(g).map(([c]) => c), ['dublagens/serie:1', 'dubladores/7', 'atoresDublados/9'])
 })
 
-test('limites: índices de pessoa cabem no 1 MB do Firestore (~400 bytes por obra)', () => {
-  assert.ok(LIMITES_DUBLAGEM.dubladores.max * 400 < 1024 * 1024 * 0.85)
-  assert.equal(LIMITES_DUBLAGEM.atoresDublados.max, LIMITES_DUBLAGEM.dubladores.max)
+test('limites: índices de pessoa cabem no 1 MB do Firestore', () => {
+  // o do dublador é compactado no domingo (~280 bytes por obra; ~370 na semana em que entra)
+  assert.ok(LIMITES_DUBLAGEM.dubladores.max * 300 < 1024 * 1024 * 0.85)
+  // o do ator não (~400 bytes por obra)
+  assert.ok(LIMITES_DUBLAGEM.atoresDublados.max * 400 < 1024 * 1024 * 0.85)
 })
 
 test('conferirLimites: soma o que já existe com o que entra (merge) e tira o que é apagado', () => {

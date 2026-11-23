@@ -3,12 +3,13 @@
  * (403), o Firestore não diz qual documento passou do limite: services/firebase/dublagens/obra.js
  * lê os documentos do lote e esta regra diz qual foi. Só regra; testes em tests/limites-dublagem.test.mjs.
  * Mudou o número no firestore.rules? Mude aqui também.
- * Índices de pessoa: ~310 bytes por obra enxuta (utils/indiceCompacto.js; ~390 antes); 2000 obras ≈ 600 KB
+ * Índices de pessoa: ~280 bytes por obra enxuta depois de domingo (utils/indiceCompacto.js, 2ª etapa);
+ * o dublador vai até 2600 obras ≈ 750 KB; o ator (sem a compactação) fica em 2000 ≈ 600 KB.
  * (o Firestore aceita até 1 MB por documento; o aviso de 50% chega pouco antes desta trava).
  */
 export const LIMITES_DUBLAGEM = {
   dublagens: { campo: 'atores', max: 200, rotulo: 'atores no título' },
-  dubladores: { campo: 'obras', max: 2000, rotulo: 'obras no índice do dublador' },
+  dubladores: { campo: 'obras', max: 2600, rotulo: 'obras no índice do dublador' },
   atoresDublados: { campo: 'obras', max: 2000, rotulo: 'obras no índice do ator' },
 }
 

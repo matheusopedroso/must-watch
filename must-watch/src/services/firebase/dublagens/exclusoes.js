@@ -1,6 +1,7 @@
 /*
  Exclusões (admin): apagar a dublagem de uma obra, desligar do TMDB e excluir dublador.
 */
+import { dubladorExpandido } from '@/utils/indiceCompacto' // o que a compactação de domingo tirou volta
 import { idLocalDe } from '@/utils/pessoaLocal'
 import { firebaseConfigurado, obterContextoFirestore } from '../base.js'
 import { tirarDoIndiceLocais } from '../pessoas.js'
@@ -133,7 +134,7 @@ export async function desligarDubladorDoTmdbFirebase(pessoaId, nome) {
   if (!contexto) return null
   const { doc, getDoc } = contexto.firestore
   const snap = await getDoc(doc(contexto.db, 'dubladores', origem))
-  const dados = snap.exists() ? snap.data() || {} : {}
+  const dados = snap.exists() ? dubladorExpandido(snap.data() || {}) : {}
   const chaves = Object.keys(dados.obras || {})
   const destino = { nome: nomeLimpo, local: idLocalDe(nomeLimpo) }
   // as vozes adicionais vão junto (todas): senão ficariam no ator do TMDB que não é dublador
@@ -156,7 +157,7 @@ export async function excluirDubladorFirebase(dubladorId) {
   const { doc, getDoc, deleteField } = contexto.firestore
 
   const snapIndice = await getDoc(doc(contexto.db, 'dubladores', id))
-  const entradas = Object.values(snapIndice.exists() ? snapIndice.data()?.obras || {} : {})
+  const entradas = Object.values(snapIndice.exists() ? dubladorExpandido(snapIndice.data() || {})?.obras || {} : {})
   const porObra = new Map() // chave -> Set(atorId)
   for (const e of entradas) {
     if (!e?.chave || !e?.atorId) continue
