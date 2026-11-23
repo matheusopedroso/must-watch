@@ -113,15 +113,17 @@ export function personagensDoDublador(titulos = [], ranking = null) {
       const chave = chaveDoPersonagem(nome)
       if (!slugPersonagem(nome) || !chave || NAO_PERSONAGEM.test(nome)) continue
       // atorId: o ator original do papel nesta obra (trocar a imagem grava na lista dele: utils/imagemPersonagem.js)
-      const obra = { chave: t.chave, tipo: t.tipo, id: t.id, titulo: t.titulo, ano: t.ano, poster: t.poster || null, atorId: a?.id != null ? String(a.id) : null }
+      const obra = { chave: t.chave, tipo: t.tipo, id: t.id, titulo: t.titulo, ano: t.ano, poster: t.poster || null, atorId: a?.id != null ? String(a.id) : null, ...(a?.vozOriginal ? { vozOriginal: true, personagem: a.personagem } : {}) }
       const imagem = a.personagemImagem || null
       const voz = /\((?:voz|voice)\)/i.test(String(a?.personagem || ''))
       const atual = porPersonagem.get(chave)
       if (!atual) {
-        porPersonagem.set(chave, { chave, nome, nomeNaObra: nome, imagem, atorFoto: a.foto || null, atorNome: a.nome || '', voz, obra, obras: [obra], atores: new Set([String(a.id)]) })
+        porPersonagem.set(chave, { chave, nome, nomeNaObra: nome, imagem, atorFoto: a.foto || null, atorNome: a.nome || '', voz, vozOriginal: a.vozOriginal === true, obra, obras: [obra], atores: new Set([String(a.id)]) })
         continue
       }
       atual.voz ||= voz
+      // voz original (obra brasileira, utils/vozOriginal.js) só quando TODAS as obras são assim
+      atual.vozOriginal = atual.vozOriginal && a.vozOriginal === true
       atual.atores.add(String(a.id))
       if (!atual.obras.some((o) => o.chave === obra.chave)) atual.obras.push(obra)
       if (nome.length < atual.nome.length) atual.nome = nome

@@ -32,6 +32,9 @@ export function normalizar(item, tipoForcado) {
     sinopse: item.overview || '',
     generos: (item.genres || []).map((g) => g.name),
     generoIds: item.genre_ids || (item.genres || []).map((g) => g.id),
+    // de onde é a obra (a voz original brasileira: utils/vozOriginal.js)
+    idioma: item.original_language || null,
+    paises: Array.isArray(item.origin_country) ? item.origin_country : [],
   }
 }
 

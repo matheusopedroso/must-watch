@@ -19,6 +19,7 @@ import { usePessoasStore } from '@/stores/pessoas'
 import { useCompartilhar } from '@/composables/useCompartilhar'
 import { useColunasGrade } from '@/composables/useColunasGrade'
 import { personagensDaObra, outrosDosAtores, rotaPersonagem, limparPersonagem } from '@/utils/personagensDaObra'
+import { vozOriginalDoAtor } from '@/utils/vozOriginal'
 import { normalizarNome } from '@/utils/personagens'
 import { nomesDosEstudios } from '@/utils/estudiosDublagem'
 import { versoesParaExibir } from '@/utils/fichaDublagem'
@@ -70,9 +71,15 @@ async function carregar() {
 watch(chave, carregar, { immediate: true })
 
 const elenco = computed(() => [...(midia.value?.elenco || []), ...(midia.value?.elencoSecundario || [])])
+// sem dublagem cadastrada, em obra brasileira o papel de voz tem a própria pessoa como a voz
+// (Quindim no Sítio: a voz original, utils/vozOriginal.js)
+const vozesDoAtor = (a) => {
+  const cadastradas = dublagens.dubladoresDe(chave.value, a.id) || []
+  return cadastradas.length ? cadastradas : vozOriginalDoAtor(a, midia.value)
+}
 const personagens = computed(() => personagensDaObra(
   elenco.value,
-  (a) => dublagens.dubladoresDe(chave.value, a.id),
+  vozesDoAtor,
   (a) => dublagens.personagemDe(chave.value, a.id),
 ))
 // pelo nome do endereço; sem o igual (link antigo, nome que mudou na ficha), o que começa igual
@@ -88,7 +95,9 @@ const rosto = computed(() => personagem.value?.imagem || midia.value?.poster || 
 const versoes = computed(() => versoesParaExibir(dublagens.fichaDe(chave.value)?.versoes || []))
 
 const fotoDe = (d) => pessoas.fotoFinal(idDaPessoa(d), d.foto) || ''
-const resumoDaVoz = (d) => [rotuloTemporadas(d.temporadas), ...nomesDosEstudios(d, versoes.value)].filter(Boolean).join(' · ')
+const resumoDaVoz = (d) => (d.original ? 'Voz original' : [rotuloTemporadas(d.temporadas), ...nomesDosEstudios(d, versoes.value)].filter(Boolean).join(' · '))
+// só a voz original (obra brasileira, sem dublagem): os rótulos falam dela, não de "vozes no Brasil"
+const soOriginal = computed(() => Boolean(personagem.value?.dubladores.length) && personagem.value.dubladores.every((d) => d.original))
 watch(() => personagem.value?.dubladores, (lista) => {
   const ids = (lista || []).map(idDaPessoa).filter(Boolean)
   if (ids.length) pessoas.carregarVarios(ids)
@@ -180,8 +189,8 @@ watchEffect(() => {
                 </dd>
               </div>
               <div class="d-grid gap-sx">
-                <dt>No Brasil</dt>
-                <dd class="m-0">{{ plural(personagem.dubladores.length, 'voz', 'vozes') }}</dd>
+                <dt>{{ soOriginal ? 'Voz' : 'No Brasil' }}</dt>
+                <dd class="m-0">{{ soOriginal ? 'Original brasileira' : plural(personagem.dubladores.length, 'voz', 'vozes') }}</dd>
               </div>
             </dl>
 
@@ -195,7 +204,7 @@ watchEffect(() => {
       <div class="conteudo d-grid gap-lg">
         <!-- as vozes brasileiras: tocar abre a página do dublador -->
         <section class="painel filmografia-painel">
-          <CabecalhoPainel rotulo="Vozes no Brasil" :total="personagem.dubladores.length" singular="voz" plural="vozes" />
+          <CabecalhoPainel :rotulo="soOriginal ? 'Voz original' : 'Vozes no Brasil'" :total="personagem.dubladores.length" singular="voz" plural="vozes" />
           <div class="grade-colunas" :style="colunas">
             <RetratoVoz
               v-for="d in personagem.dubladores"

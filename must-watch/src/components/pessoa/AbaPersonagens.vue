@@ -54,10 +54,10 @@ const abrir = (p) => { const r = rotaPersonagem(p.obra, p.nomeNaObra); if (r) ro
       <RetratoVoz
         v-for="p in lista.visiveis.value"
         :key="p.chave"
-        :title="`${p.nome} em ${p.obras.map((o) => o.titulo).join(', ')}${p.atorNome ? ` (no original: ${p.atorNome})` : ''}`"
+        :title="`${p.nome} em ${p.obras.map((o) => o.titulo).join(', ')}${p.atorNome && !p.vozOriginal ? ` (no original: ${p.atorNome})` : ''}`"
         :nome="p.nome"
         :foto="fotoDoCard(p)"
-        :selo="''"
+        :selo="p.vozOriginal ? 'Voz original' : ''"
         :resumo="p.obras.length > 1 ? `${p.obra.titulo} +${p.obras.length - 1}` : p.obra.titulo"
         @click="abrir(p)"
       />

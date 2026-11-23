@@ -19,6 +19,7 @@ import { rotaEstudio } from '@/utils/rotasPessoa'
 import { slugEstudio } from '@/utils/nomeEstudio'
 import { conhecidoPor, dublagensRecentes, estudiosFrequentes, fichaDaPessoa, personagensDoTitulo } from '@/utils/detalhesPessoa'
 import { comDestaques, fotoDoCard, personagensDoDublador, rotaPersonagem } from '@/utils/personagensDaObra'
+import { comVozOriginal } from '@/utils/vozOriginal'
 import { useRouter } from 'vue-router'
 import { redesDoPerfil } from '@/utils/perfilDublagem'
 import { plural } from '@/utils/midia'
@@ -105,7 +106,8 @@ const outrasCategorias = computed(() => props.categorias.filter((c) => !COM_FAIX
  */
 const router = useRouter()
 const rankingPopular = useRankingPopular() // os títulos mais populares primeiro (utils/popularidade.js)
-const personagens = computed(() => comDestaques(personagensDoDublador(props.titulos, rankingPopular.value), props.destaques))
+// mais os de voz original em obra brasileira (Quindim, Rei Caxi: utils/vozOriginal.js), dos créditos do TMDB
+const personagens = computed(() => comDestaques(personagensDoDublador(comVozOriginal(props.titulos, props.pessoa), rankingPopular.value), props.destaques))
 const mostrarPersonagens = computed(() => personagens.value.filter((p) => p.imagem).length >= 3)
 const abrirPersonagem = (p) => { const r = rotaPersonagem(p.obra, p.nomeNaObra); if (r) router.push(r) }
 // linha de baixo do cartão: o personagem, como na faixa "Com a voz de…" da Início
@@ -194,7 +196,7 @@ const vazia = computed(() => !props.fichaCarregando && !props.carregandoDublagem
           :title="`${p.nome} em ${p.obras.map((o) => o.titulo).join(', ')}`"
           :nome="p.nome"
           :foto="fotoDoCard(p)"
-          :selo="''"
+          :selo="p.vozOriginal ? 'Voz original' : ''"
           :resumo="p.obras.length > 1 ? `${p.obra.titulo} +${p.obras.length - 1}` : p.obra.titulo"
           @click="abrirPersonagem(p)"
         />

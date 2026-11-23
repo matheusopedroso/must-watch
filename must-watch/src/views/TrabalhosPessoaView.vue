@@ -28,6 +28,7 @@ import AbaVozes from '@/components/pessoa/AbaVozes.vue'
 import AbaTitulosDublados from '@/components/pessoa/AbaTitulosDublados.vue'
 import AbaPersonagens from '@/components/pessoa/AbaPersonagens.vue'
 import { comDestaques, personagensDoDublador } from '@/utils/personagensDaObra'
+import { comVozOriginal } from '@/utils/vozOriginal'
 import AbaCreditos from '@/components/pessoa/AbaCreditos.vue'
 import ModaisTrabalhos from '@/components/pessoa/ModaisTrabalhos.vue'
 
@@ -43,7 +44,8 @@ const { id, pessoa, erro, tentarDeNovo, dublagens, dubladoresDoAtor, vozesAdicio
 const { vozes, atoresDublados, titulos } = useDublagemDaPessoa(dubladoresDoAtor, dublagens, vozesAdicionais)
 const rankingPopular = useRankingPopular() // os títulos mais populares primeiro (utils/popularidade.js)
 // os em destaque (escolhidos à mão na página do dublador) primeiro, como lá
-const personagens = computed(() => comDestaques(personagensDoDublador(titulos.value, rankingPopular.value), perfilDublador.value?.personagensDestaque))
+// mais os de voz original em obra brasileira (utils/vozOriginal.js), dos créditos do TMDB
+const personagens = computed(() => comDestaques(personagensDoDublador(comVozOriginal(titulos.value, pessoa.value), rankingPopular.value), perfilDublador.value?.personagensDestaque))
 const creditosFicha = useCreditosFicha(() => pessoa.value?.nome)
 const rotulosCreditos = rotulosDeCreditos(ehDiretor)
 const ROTULO_FICHA = { dirDublagem: 'Direção de dublagem', traducao: 'Tradução' }

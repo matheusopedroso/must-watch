@@ -24,6 +24,7 @@ import { nomeForaDoLatim } from '@/utils/nomeLatino'
 import { useAdminPessoa } from '@/composables/useAdminPessoa'
 import { useDublagemDaPessoa } from '@/composables/useDublagemDaPessoa'
 import { personagensDoDublador } from '@/utils/personagensDaObra'
+import { comVozOriginal } from '@/utils/vozOriginal'
 import { useCompartilhar } from '@/composables/useCompartilhar'
 import { useCartaoDublador } from '@/composables/useCartaoDublador'
 import { useCreditosFicha } from '@/composables/useCreditosFicha'
@@ -183,7 +184,7 @@ async function salvarOrdem(lista) {
     salvandoOrdem.value = false
   }
 }
-const personagensDublados = computed(() => personagensDoDublador(titulosDublados.value, rankingPopular.value))
+const personagensDublados = computed(() => personagensDoDublador(comVozOriginal(titulosDublados.value, pessoa.value), rankingPopular.value))
 
 /* a imagem para postar (só de quem dubla): o modal e o desenho só baixam no primeiro clique */
 const ModalCartaoCompartilhar = defineAsyncComponent(() => import('@/components/ModalCartaoCompartilhar.vue'))
