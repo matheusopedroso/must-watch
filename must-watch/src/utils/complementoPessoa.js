@@ -51,6 +51,19 @@ export function fonteDoCampo(tmdb, meu, usaMeu) {
 
 export const pareceLinkDeImagem = (texto) => /^https?:\/\/\S+$/i.test(String(texto || '').trim())
 
+/*
+ * De onde veio a foto da pessoa (o "Atual" do Editar): usaTmdb (a do TMDB vale), url (a salva no
+ * app) e origem (complemento.origens.foto: 'wiki' quando copiada da Dublagem Wiki para o Storage).
+ */
+export function origemDaFotoPessoa({ url = '', usaTmdb = false, origem = null } = {}) {
+  if (usaTmdb) return 'Do TMDB'
+  const u = String(url || '').trim()
+  if (!u) return 'Sem foto'
+  if (/\/o\/pessoas%2F/.test(u)) return origem === 'wiki' ? 'Da Dublagem Wiki' : 'Enviada do aparelho'
+  if (/wikia|fandom/.test(u)) return 'Da Dublagem Wiki'
+  return 'Link colado'
+}
+
 /* link de apoio: vazio vale; preenchido, só http(s) */
 export function urlValida(url) {
   const limpo = String(url || '').trim()

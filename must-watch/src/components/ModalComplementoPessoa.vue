@@ -10,7 +10,7 @@
 import CaixaAviso from '@/components/CaixaAviso.vue'
 import IconeApp from '@/components/IconeApp.vue'
 import CampoDataOuAno from '@/components/CampoDataOuAno.vue'
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import ModalBase from '@/components/ModalBase.vue'
 import { imagem } from '@/services/tmdb/imagens'
 import { buscarPerfilDubladorWiki } from '@/services/dublagemWiki/perfis'
@@ -18,7 +18,7 @@ import { pareceLink, tituloDaPaginaWiki } from '@/utils/fontes'
 import SeletorSituacao from '@/components/SeletorSituacao.vue'
 import {
   CAMPOS_DO_FORM as CAMPOS, SITUACOES, camposDaWiki, dadosParaSalvar, fonteDoCampo, formDoComplemento,
-  origemDaBiografia, pareceLinkDeImagem, resumoDoCampo, urlValida, valorDoTmdb,
+  origemDaBiografia, origemDaFotoPessoa, pareceLinkDeImagem, resumoDoCampo, urlValida, valorDoTmdb,
 } from '@/utils/complementoPessoa'
 
 const props = defineProps({
@@ -58,6 +58,10 @@ watch(() => props.aberto, (v) => {
   fotoOk.value = null
   nomeWiki.value = props.nomeAtual || ''
   avisoWiki.value = null
+  // a foto de agora e de onde veio (o "Atual" ao lado da nova, quando se envia outra)
+  descartarFotoPendente()
+  erroFoto.value = ''
+  fotoAntes.value = { src: fotoExibida.value, origem: origemDaFotoPessoa({ url: c.foto, usaTmdb: Boolean(fotoTmdb.value) && !usaMeu('foto'), origem: c.origens?.foto }) }
 })
 watch(() => form.value.foto, () => { fotoOk.value = null })
 
@@ -160,27 +164,49 @@ async function preencherPelaWiki() {
   }
 }
 
-/* Enviar foto: reduz no navegador (WebP até 440×660, sem cortar) e sobe para o Storage */
+/*
+ * Enviar foto: escolher o arquivo só mostra a prévia ao lado da atual (dá para desfazer); a foto
+ * sobe ao "Salvar" (WebP até 440×660, sem cortar). Antes subia na hora e já trocava a do Storage —
+ * uma foto errada não tinha volta, nem com "Cancelar".
+ */
 const inputFoto = ref(null)
 const enviandoFoto = ref(false)
 const erroFoto = ref('')
-async function enviarFoto(evento) {
+const fotoAntes = ref({ src: null, origem: '' })
+const fotoPendente = ref(null) // { arquivo, previa }
+function descartarFotoPendente() {
+  if (fotoPendente.value?.previa) URL.revokeObjectURL(fotoPendente.value.previa)
+  fotoPendente.value = null
+}
+onBeforeUnmount(descartarFotoPendente)
+watch(() => props.aberto, (v) => { if (!v) descartarFotoPendente() })
+function enviarFoto(evento) {
   const arquivo = evento.target.files?.[0]
   evento.target.value = '' // permite escolher o mesmo arquivo de novo
-  if (!arquivo || !props.pessoaId || enviandoFoto.value) return
-  enviandoFoto.value = true
+  if (!arquivo || !props.pessoaId) return
   erroFoto.value = ''
+  if (!/^image\//.test(arquivo.type)) { erroFoto.value = 'Escolha uma imagem.'; return }
+  descartarFotoPendente()
+  fotoPendente.value = { arquivo, previa: URL.createObjectURL(arquivo) }
+}
+/* no "Salvar": sobe a escolhida e ela passa a valer (→ false se não subiu) */
+async function subirFotoPendente() {
+  if (!fotoPendente.value) return true
+  enviandoFoto.value = true
   try {
     const [{ reduzirParaRetrato }, { enviarFotoPessoa }] = await Promise.all([
       import('@/utils/reduzirImagem'),
       import('@/repositorios/imagens'),
     ])
-    const url = await enviarFotoPessoa(props.pessoaId, await reduzirParaRetrato(arquivo))
+    const url = await enviarFotoPessoa(props.pessoaId, await reduzirParaRetrato(fotoPendente.value.arquivo))
     if (!url) throw new Error('sem conexão')
     form.value.foto = url
     if (fotoTmdb.value) escolherFonte('foto', true) // a enviada passa a valer
+    descartarFotoPendente()
+    return true
   } catch (e) {
     erroFoto.value = `Não foi possível enviar a foto (${e?.message || e}).`
+    return false
   } finally {
     enviandoFoto.value = false
   }
@@ -188,11 +214,12 @@ async function enviarFoto(evento) {
 
 /* ── salvar ─────────────────────────────────────────────────────────────────── */
 
-function salvar() {
+async function salvar() {
   if (salvando.value) return
-  if (form.value.foto.trim() && !linkPareceImagem.value) return
+  if (!fotoPendente.value && form.value.foto.trim() && !linkPareceImagem.value) return
   if (props.ehDublador && !apoioValido.value) return
   salvando.value = true
+  if (!(await subirFotoPendente())) { salvando.value = false; return }
   emit('salvar', dadosParaSalvar({
     form: form.value,
     sobrepor: sobrepor.value,
@@ -288,11 +315,24 @@ function salvar() {
         <input v-model="form.foto" class="campo" type="url" maxlength="500" placeholder="https://…/foto.jpg" />
         <template v-if="pessoaId">
           <input ref="inputFoto" class="oculto" type="file" accept="image/*" @change="enviarFoto" />
-          <button class="enviar-foto" type="button" :disabled="enviandoFoto" title="Enviar uma imagem do aparelho" @click="inputFoto?.click()">
-            {{ enviandoFoto ? 'Enviando…' : 'Enviar' }}
+          <button class="enviar-foto" type="button" :disabled="enviandoFoto" title="Escolher uma imagem do aparelho (sobe ao salvar)" @click="inputFoto?.click()">
+            {{ enviandoFoto ? 'Enviando…' : fotoPendente ? 'Outra' : 'Enviar' }}
           </button>
         </template>
       </div>
+      <!-- foto escolhida do aparelho: a atual (e de onde veio) ao lado da nova; sobe só ao "Salvar" -->
+      <div v-if="fotoPendente" class="comparar-fotos d-flex align-end gap-default m-t-sx">
+        <figure class="m-0 d-grid gap-sx">
+          <span class="quadro-foto radius-default"><img v-if="fotoAntes.src" :src="fotoAntes.src" alt="" referrerpolicy="no-referrer" /><IconeApp v-else nome="pessoa" /></span>
+          <figcaption><b>Atual</b><small>{{ fotoAntes.origem }}</small></figcaption>
+        </figure>
+        <figure class="m-0 d-grid gap-sx">
+          <span class="quadro-foto radius-default"><img :src="fotoPendente.previa" alt="" referrerpolicy="no-referrer" /></span>
+          <figcaption><b>Nova</b><small>Enviada do aparelho</small></figcaption>
+        </figure>
+        <button class="btn-secundario pequeno" type="button" :disabled="enviandoFoto" @click="descartarFotoPendente">Desfazer</button>
+      </div>
+      <p v-else-if="fotoAntes.src && !erroFoto" class="dica">Atual: {{ fotoAntes.origem }}</p>
       <p v-if="erroFoto" class="alerta">{{ erroFoto }}</p>
       <p v-else-if="form.foto && !linkPareceImagem" class="alerta">O link precisa começar com http:// ou https://.</p>
       <p v-else-if="fotoOk === false" class="alerta">
@@ -364,9 +404,9 @@ function salvar() {
       class="btn-principal w-full m-t-sx"
       type="button"
       :aria-busy="salvando"
-      :disabled="salvando || (form.foto && !linkPareceImagem) || (ehDublador && !apoioValido)"
+      :disabled="salvando || (!fotoPendente && form.foto && !linkPareceImagem) || (ehDublador && !apoioValido)"
       @click="salvar"
-    >{{ salvando ? 'Salvando…' : 'Salvar' }}</button>
+    >{{ enviandoFoto ? 'Enviando a foto…' : salvando ? 'Salvando…' : 'Salvar' }}</button>
   </ModalBase>
 </template>
 
@@ -438,4 +478,8 @@ function salvar() {
   font-family: var(--ui); font-size: 0.75rem; font-weight: 700;
 }
 .enviar-foto:disabled { opacity: 0.55; cursor: default; }
+.quadro-foto { display: grid; place-items: center; width: 96px; aspect-ratio: 3 / 4; overflow: hidden; background: rgba(var(--cream-rgb), 0.06); }
+.quadro-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.comparar-fotos figcaption { display: grid; font-size: 0.75rem; }
+.comparar-fotos figcaption small { color: var(--muted); }
 </style>

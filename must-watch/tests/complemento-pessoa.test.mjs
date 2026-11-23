@@ -92,3 +92,13 @@ test('nome com TMDB: só fica quando é "Meu"; a página usa o corrigido', async
   assert.equal(mesclarPessoa({ id: 1, nome: 'Paula Amorin' }, { nome: 'Paula Amorim', sobrepor: ['nome'] }).nome, 'Paula Amorim')
   assert.equal(mesclarPessoa({ id: 1, nome: 'Paula Amorin' }, { nome: 'Outro' }).nome, 'Paula Amorin')
 })
+
+test('origemDaFotoPessoa: de onde veio a foto atual', async () => {
+  const { origemDaFotoPessoa } = await import('@/utils/complementoPessoa')
+  const storage = 'https://firebasestorage.googleapis.com/v0/b/x/o/pessoas%2F99.webp?alt=media&v=1'
+  assert.equal(origemDaFotoPessoa({ url: storage }), 'Enviada do aparelho')
+  assert.equal(origemDaFotoPessoa({ url: storage, origem: 'wiki' }), 'Da Dublagem Wiki')
+  assert.equal(origemDaFotoPessoa({ url: storage, usaTmdb: true }), 'Do TMDB')
+  assert.equal(origemDaFotoPessoa({ url: 'https://site.com/f.jpg' }), 'Link colado')
+  assert.equal(origemDaFotoPessoa({}), 'Sem foto')
+})
