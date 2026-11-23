@@ -108,12 +108,13 @@ const dubladorExpandido = (dados) => require('./gerado/dublagem.cjs').dubladorEx
 
 // todos os vínculos de um documento de dublador: [{ id, dados }]
 function vinculosDoDublador(dubladorId, dublador) {
-  // a forma de sempre (o que a compactação tirou volta): antes e depois da compactação dão o MESMO vínculo
-  const expandido = dubladorExpandido(dublador)
-  const obras = expandido?.obras && typeof expandido.obras === 'object' ? expandido.obras : {}
+  // a forma de sempre (o que a compactação tirou volta): antes e depois da compactação dão o MESMO
+  // vínculo. Uma obra por vez (sem copiar o índice inteiro): o espelho roda com pouca memória
+  const { entradaExpandida } = require('./gerado/dublagem.cjs')
+  const obras = dublador?.obras && typeof dublador.obras === 'object' ? dublador.obras : {}
   const lista = []
-  for (const [chaveIndice, entrada] of Object.entries(obras)) {
-    const dados = vinculoDe(dubladorId, dublador, chaveIndice, entrada)
+  for (const [chaveIndice, bruta] of Object.entries(obras)) {
+    const dados = vinculoDe(dubladorId, dublador, chaveIndice, entradaExpandida(chaveIndice, bruta))
     if (dados) lista.push({ id: idVinculo(chaveIndice, dubladorId), dados })
   }
   return lista
@@ -410,7 +411,9 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   const { FieldValue } = require('firebase-admin/firestore')
 
   // espelha dubladores/{id} → vinculos/ e partes dos estúdios afetados
-  exports.espelharVinculos = onDocumentWritten({ ...REGION_OPTIONS, document: 'dubladores/{dubladorId}' }, async (event) => {
+  // 512 MiB: o dublador grande (Mauro Ramos, 1.700+ obras) tem o antes e o depois na memória ao mesmo
+  // tempo; com 256 MiB, a gravação em massa da compactação (23/11/2026) estourou nos maiores
+  exports.espelharVinculos = onDocumentWritten({ ...REGION_OPTIONS, document: 'dubladores/{dubladorId}', memory: '512MiB' }, async (event) => {
     const dubladorId = event.params.dubladorId
     const antes = event.data?.before?.exists ? event.data.before.data() : null
     const depois = event.data?.after?.exists ? event.data.after.data() : null
