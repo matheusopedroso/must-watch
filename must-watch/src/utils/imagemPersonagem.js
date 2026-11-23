@@ -7,12 +7,25 @@
  */
 import { imagemDoPapel } from '@/utils/papelDublador'
 
-/* personagens/manual-{obra}-{ator}.webp: um arquivo por papel (enviar de novo substitui) */
-export function nomeDoArquivoDoPersonagem(chaveObra, atorId) {
+/*
+ * personagens/manual-{obra}-{ator}.webp: um arquivo por papel (escolher de novo substitui).
+ * Enviada do aparelho: …-envio.webp, para a tela saber de onde veio (origemDaImagem).
+ */
+export function nomeDoArquivoDoPersonagem(chaveObra, atorId, { envio = false } = {}) {
   const limpo = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
   const obra = limpo(chaveObra)
   const ator = limpo(atorId)
-  return obra && ator ? `manual-${obra}-${ator}.webp`.slice(0, 133) : null
+  return obra && ator ? `manual-${obra}-${ator}`.slice(0, 114) + (envio ? '-envio.webp' : '.webp') : null
+}
+
+/* de onde veio a imagem do personagem (o "Atual" do Trocar imagem): texto curto, ou '' sem imagem */
+export function origemDaImagem(url) {
+  const u = String(url || '')
+  if (!u) return ''
+  if (/personagens%2Fmanual-[^?]*-envio\.webp/.test(u)) return 'Enviada do aparelho'
+  if (/personagens%2Fmanual-/.test(u)) return 'Escolhida do TMDB'
+  if (/personagens%2F|wikia|fandom/.test(u)) return 'Da Dublagem Wiki'
+  return 'Outra origem'
 }
 
 /*

@@ -20,3 +20,13 @@ test('a imagem vai para todos os dubladores do papel; link de fora não grava na
 test('as opções da obra: o pôster e as cenas, sem repetir', () => {
   assert.deepEqual(opcoesDaObra({ poster: '/p.jpg', galeria: ['/a.jpg', '/p.jpg', 'x'] }), ['/p.jpg', '/a.jpg'])
 })
+
+test('origemDaImagem e o arquivo do envio', async () => {
+  const { nomeDoArquivoDoPersonagem, origemDaImagem } = await import('@/utils/imagemPersonagem')
+  assert.equal(nomeDoArquivoDoPersonagem('serie:1', '99', { envio: true }), 'manual-serie-1-99-envio.webp')
+  const base = 'https://firebasestorage.googleapis.com/v0/b/x/o/personagens%2F'
+  assert.equal(origemDaImagem(`${base}manual-serie-1-99-envio.webp?alt=media`), 'Enviada do aparelho')
+  assert.equal(origemDaImagem(`${base}manual-serie-1-99.webp?alt=media`), 'Escolhida do TMDB')
+  assert.equal(origemDaImagem(`${base}e24dd1c585.webp?alt=media`), 'Da Dublagem Wiki')
+  assert.equal(origemDaImagem(''), '')
+})

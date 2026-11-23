@@ -135,13 +135,12 @@ function abrirPessoa(p) {
             <small :class="{ salva: estado[p.id] === 'salva' }">{{ situacao(p) }}</small>
           </span>
         </button>
-        <template v-if="!temFotoAgora(p)">
-          <button class="btn-secundario pequeno acao-foto" type="button" :disabled="ocupado(p.id)" :aria-busy="estado[p.id] === 'wiki'" @click="puxarDaWiki(p)">Puxar da wiki</button>
-          <label class="btn-secundario pequeno acao-foto enviar-foto" :class="{ desativado: ocupado(p.id) }">
-            Enviar foto
-            <input type="file" :accept="TIPOS_ACEITOS.join(',')" :disabled="ocupado(p.id)" hidden @change="enviarFoto(p, $event)" />
-          </label>
-        </template>
+        <!-- com a foto já salva (e se veio a errada?), o envio continua aqui como "Trocar foto" -->
+        <button v-if="!temFotoAgora(p)" class="btn-secundario pequeno acao-foto" type="button" :disabled="ocupado(p.id)" :aria-busy="estado[p.id] === 'wiki'" @click="puxarDaWiki(p)">Puxar da wiki</button>
+        <label class="btn-secundario pequeno acao-foto enviar-foto" :class="{ desativado: ocupado(p.id) }">
+          {{ temFotoAgora(p) ? 'Trocar foto' : 'Enviar foto' }}
+          <input type="file" :accept="TIPOS_ACEITOS.join(',')" :disabled="ocupado(p.id)" hidden @change="enviarFoto(p, $event)" />
+        </label>
       </li>
     </ul>
 

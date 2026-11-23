@@ -2,17 +2,21 @@
 /*
  * "Trocar imagem" de um personagem (página do dublador → Ordenar; só admin): quando a Dublagem Wiki
  * não trouxe o rosto e o card caiu no pôster. Escolhe uma imagem da obra no TMDB (o pôster e as cenas,
- * da ficha que o app já busca) ou envia uma do aparelho. A imagem vira WebP (até 440×660), vai para o
+ * da ficha que o app já busca) ou envia uma do aparelho. Escolher só mostra a prévia ao lado da atual
+ * (com a origem dela: enviada do aparelho, escolhida do TMDB, da wiki); "Salvar" grava. Dá para
+ * trocar de ideia antes, e uma imagem errada salva se troca do mesmo jeito.
+ * A imagem vira WebP (até 440×660), vai para o
  * Storage e o link para a dublagem da obra (utils/imagemPersonagem.js): aparece em todo lugar.
  * Custo: a ficha do TMDB (em cache) + 1 leitura da dublagem da obra (se ainda não estava aberta) + 1 gravação.
  */
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import ModalBase from '@/components/ModalBase.vue'
 import CaixaAviso from '@/components/CaixaAviso.vue'
 import CampoSelect from '@/components/campos/CampoSelect.vue'
 import Carregando from '@/components/Carregando.vue'
 import { imagem } from '@/services/tmdb/imagens'
-import { listaComImagem, nomeDoArquivoDoPersonagem, opcoesDaObra } from '@/utils/imagemPersonagem'
+import { listaComImagem, nomeDoArquivoDoPersonagem, opcoesDaObra, origemDaImagem } from '@/utils/imagemPersonagem'
+import { fotoDoCard } from '@/utils/personagensDaObra'
 import { TIPOS_ACEITOS, ARQUIVO_MAXIMO } from '@/utils/fotoPerfil'
 
 const props = defineProps({
@@ -49,8 +53,32 @@ watch(obra, async (o) => {
 const salvando = ref(false)
 const erro = ref('')
 
+/* a atual (com de onde veio) e a escolhida, que só vale ao "Salvar" */
+const atual = computed(() => props.personagem?.imagem || '')
+const origemAtual = computed(() => (atual.value ? origemDaImagem(atual.value) : 'Sem imagem: o card usa o pôster da obra'))
+const escolhida = ref(null) // { tipo: 'tmdb', caminho } | { tipo: 'arquivo', blob, previa }
+function soltarPrevia() { if (escolhida.value?.previa) URL.revokeObjectURL(escolhida.value.previa) }
+function escolher(nova) { soltarPrevia(); escolhida.value = nova; erro.value = '' }
+watch(() => [props.aberto, obraEscolhida.value], () => escolher(null))
+onBeforeUnmount(soltarPrevia)
+const previaEscolhida = computed(() => (escolhida.value?.tipo === 'tmdb' ? imagem(escolhida.value.caminho, 'm') : escolhida.value?.previa || ''))
+
+async function salvar() {
+  const e = escolhida.value
+  if (!e || salvando.value) return
+  if (e.tipo === 'arquivo') return gravar(e.blob, { envio: true })
+  try {
+    // pela nossa ponte (/img): o TMDB não manda CORS, e o canvas precisa ler a imagem
+    const r = await fetch(`/img/t/p/w780${e.caminho}`)
+    if (!r.ok) throw new Error(`o TMDB respondeu ${r.status}`)
+    await gravar(await r.blob())
+  } catch (err) {
+    erro.value = `A imagem do TMDB não veio (${err?.message || 'erro'}).`
+  }
+}
+
 /* um Blob qualquer → WebP no Storage → a dublagem da obra com o link novo */
-async function gravar(blob) {
+async function gravar(blob, { envio = false } = {}) {
   const o = obra.value
   if (!o || salvando.value) return
   salvando.value = true
@@ -59,7 +87,7 @@ async function gravar(blob) {
     const [{ reduzirParaRetrato }, { enviarImagemPersonagem }, { useDublagensStore }] = await Promise.all([
       import('@/utils/reduzirImagem'), import('@/repositorios/imagens'), import('@/stores/dublagens'),
     ])
-    const url = await enviarImagemPersonagem(nomeDoArquivoDoPersonagem(o.chave, o.atorId), await reduzirParaRetrato(blob))
+    const url = await enviarImagemPersonagem(nomeDoArquivoDoPersonagem(o.chave, o.atorId, { envio }), await reduzirParaRetrato(blob))
     if (!url) throw new Error('A imagem não subiu.')
     const dublagens = useDublagensStore()
     const atores = await dublagens.carregar(o.chave, true)
@@ -84,16 +112,6 @@ async function gravar(blob) {
   }
 }
 
-async function escolherDoTmdb(caminho) {
-  try {
-    // pela nossa ponte (/img): o TMDB não manda CORS, e o canvas precisa ler a imagem
-    const r = await fetch(`/img/t/p/w780${caminho}`)
-    if (!r.ok) throw new Error(`o TMDB respondeu ${r.status}`)
-    await gravar(await r.blob())
-  } catch (e) {
-    erro.value = `A imagem do TMDB não veio (${e?.message || 'erro'}).`
-  }
-}
 
 function escolherArquivo(evento) {
   const arquivo = evento.target.files?.[0]
@@ -101,12 +119,12 @@ function escolherArquivo(evento) {
   if (!arquivo) return
   if (!TIPOS_ACEITOS.includes(arquivo.type)) { erro.value = 'Escolha uma imagem (JPG, PNG, WebP ou GIF).'; return }
   if (arquivo.size > ARQUIVO_MAXIMO) { erro.value = 'Essa imagem é grande demais. Tente uma com menos de 12 MB.'; return }
-  gravar(arquivo)
+  escolher({ tipo: 'arquivo', blob: arquivo, previa: URL.createObjectURL(arquivo) })
 }
 </script>
 
 <template>
-  <ModalBase :aberto="aberto" tamanho="m" rotulo="Trocar a imagem do personagem" :camada="270" @fechar="emit('fechar')">
+  <ModalBase :aberto="aberto" tamanho="g" rotulo="Trocar a imagem do personagem" :camada="270" @fechar="emit('fechar')">
     <h2 class="titulo-modal">Trocar imagem</h2>
     <p class="descricao-modal">
       <b>{{ personagem?.nome }}</b>: a imagem vale em todo o app (dublador, personagem, obra e mosaicos).
@@ -122,6 +140,18 @@ function escolherArquivo(evento) {
 
     <CaixaAviso v-if="!obras.length" tipo="atencao">Este personagem não tem uma obra do TMDB para gravar a imagem.</CaixaAviso>
     <template v-else>
+      <!-- a atual (e de onde veio) ao lado da escolhida: só o "Salvar" troca -->
+      <div class="comparar-imagens d-grid gap-default m-b-default">
+        <figure class="m-0 d-grid gap-sx">
+          <span class="quadro radius-default"><img v-if="fotoDoCard(personagem)" :src="imagem(fotoDoCard(personagem), 'm')" alt="" referrerpolicy="no-referrer" /></span>
+          <figcaption><b>Atual</b><small>{{ origemAtual }}</small></figcaption>
+        </figure>
+        <figure class="m-0 d-grid gap-sx">
+          <span class="quadro radius-default" :class="{ vazio: !previaEscolhida }"><img v-if="previaEscolhida" :src="previaEscolhida" alt="" referrerpolicy="no-referrer" /></span>
+          <figcaption><b>Nova</b><small>{{ !escolhida ? 'Escolha abaixo' : escolhida.tipo === 'arquivo' ? 'Enviada do aparelho' : 'Do TMDB' }}</small></figcaption>
+        </figure>
+      </div>
+
       <span class="rotulo-campo">Imagens da obra no TMDB</span>
       <Carregando v-if="carregandoOpcoes" texto="Buscando as imagens…" em-linha />
       <div v-else class="opcoes-imagem d-grid gap-sx m-t-sx">
@@ -129,10 +159,12 @@ function escolherArquivo(evento) {
           v-for="c in opcoes"
           :key="c"
           class="opcao-imagem radius-default"
+          :class="{ escolhida: escolhida?.caminho === c }"
           type="button"
           :disabled="salvando"
+          :aria-pressed="escolhida?.caminho === c"
           :aria-label="`Usar esta imagem`"
-          @click="escolherDoTmdb(c)"
+          @click="escolher({ tipo: 'tmdb', caminho: c })"
         >
           <img :src="imagem(c, 'm')" alt="" loading="lazy" />
         </button>
@@ -150,7 +182,8 @@ function escolherArquivo(evento) {
 
     <div class="rodape-modal">
       <div class="rodape-modal-botoes">
-        <button class="btn-secundario" type="button" :disabled="salvando" @click="emit('fechar')">Fechar</button>
+        <button class="btn-secundario" type="button" :disabled="salvando" @click="emit('fechar')">{{ escolhida ? 'Cancelar' : 'Fechar' }}</button>
+        <button class="btn-principal" type="button" :disabled="!escolhida || salvando" :aria-busy="salvando" @click="salvar">{{ salvando ? 'Salvando…' : 'Salvar' }}</button>
       </div>
     </div>
   </ModalBase>
@@ -161,6 +194,13 @@ function escolherArquivo(evento) {
 .opcoes-imagem { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
 .opcao-imagem { aspect-ratio: 3 / 4; padding: 0; overflow: hidden; border: 2px solid transparent; background: rgba(var(--cream-rgb), 0.06); cursor: pointer; }
 .opcao-imagem:hover, .opcao-imagem:focus-visible { border-color: rgba(var(--selecao-rgb), 0.8); }
+.opcao-imagem.escolhida { border-color: rgb(var(--selecao-rgb)); }
+.comparar-imagens { grid-template-columns: repeat(2, minmax(0, 160px)); }
+.quadro { display: block; aspect-ratio: 3 / 4; overflow: hidden; background: rgba(var(--cream-rgb), 0.06); }
+.quadro.vazio { border: 2px dashed rgba(var(--cream-rgb), 0.16); }
+.quadro img { width: 100%; height: 100%; object-fit: cover; display: block; }
+figcaption { display: grid; font-size: 0.8125rem; }
+figcaption small { color: var(--muted); }
 .opcao-imagem img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .enviar-imagem { display: inline-flex; justify-self: start; cursor: pointer; }
 .enviar-imagem.desativado { opacity: 0.5; pointer-events: none; }
