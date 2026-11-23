@@ -48,3 +48,29 @@ test('comVozOriginal: o papel já cadastrado em que o ator é a própria pessoa 
   assert.equal(t[0].atores[1].vozOriginal, undefined)
   assert.deepEqual(t.map((x) => x.chave), ['serie:1', 'serie:2'])
 })
+
+test('nomesJuntos e papeisDoCredito', async () => {
+  const { nomesJuntos, papeisDoCredito } = await import('@/utils/vozOriginal')
+  assert.deepEqual(nomesJuntos('Capachão e Borges'), ['Capachão', 'Borges'])
+  assert.deepEqual(nomesJuntos('Tico & Teco (voz)'), ['Tico', 'Teco'])
+  assert.deepEqual(nomesJuntos('Quindim (voz)'), [])
+  assert.deepEqual(nomesJuntos('Dr. Brain / Silverado (voice)'), ['Dr. Brain', 'Silverado'])
+  assert.deepEqual(papeisDoCredito('Dr. Brain / Silverado (voice)'), ['Dr. Brain', 'Silverado (voice)'])
+})
+
+test('a marca de voz vale para o crédito inteiro; a voz própria com vários papéis vira um personagem para cada', () => {
+  const rocky = { chave: 'filme:8', tipo: 'filme', id: 8, titulo: 'Rocky & Hudson', personagem: 'Dr. Brain / Silverado (voice)', idioma: 'pt', paises: [], generoIds: [35] }
+  const t = titulosDaVozOriginal({ id: 1, nome: 'X', creditos: { atuacao: [rocky] } })
+  assert.deepEqual(t[0].atores.map((a) => a.personagem), ['Dr. Brain (voz)', 'Silverado (voice)'])
+  const c = comVozOriginal([{ chave: 'serie:9', atores: [{ id: 99, personagem: 'Capachão / Borges', personagemImagem: '/x' }] }], { id: 99, creditos: { atuacao: [] } })
+  assert.deepEqual(c[0].atores.map((a) => [a.personagem, a.personagemImagem]), [['Capachão', '/x'], ['Borges', null]])
+  const p = personagensDoDublador(c)
+  assert.deepEqual(p.map((x) => x.nome).sort(), ['Borges', 'Capachão'])
+})
+
+test('personagensDaObra: a voz própria com vários papéis vira um personagem para cada', async () => {
+  const { personagensDaObra } = await import('@/utils/personagensDaObra')
+  const elenco = [{ id: 99, nome: 'Mauro', personagem: 'Capachão e Borges' }]
+  const r = personagensDaObra(elenco, () => [{ id: 99, nome: 'Mauro' }], () => 'Capachão / Borges')
+  assert.deepEqual(r.map((p) => p.slug).sort(), ['borges', 'capachao'])
+})

@@ -24,6 +24,19 @@ export function ehObraBrasileira(obra = {}) {
 export const ehPapelDeVoz = (personagem, obra = {}) => MARCA_VOZ.test(String(personagem || ''))
   || (obra?.generoIds || []).map(Number).includes(ANIMACAO)
 
+/* os papéis de um crédito: "Dr. Brain / Silverado (voice)" → ['Dr. Brain', 'Silverado (voice)'] */
+export const papeisDoCredito = (texto) => String(texto || '').split(/\s+\/\s+/).map((p) => p.trim()).filter(Boolean)
+
+/*
+ * Os nomes juntos num crédito só ("Capachão e Borges", "Tico & Teco"), para o admin separar ao marcar
+ * a voz original (com a confirmação dele: "e" também aparece dentro de um nome). → os nomes, ou [] se é um só
+ */
+export function nomesJuntos(texto) {
+  const partes = papeisDoCredito(texto).flatMap((p) => p.replace(/\s*\((?:voz|voice)\)\s*/gi, ' ').trim().split(/\s+(?:e|&)\s+/i))
+    .map((p) => p.trim()).filter(Boolean)
+  return partes.length > 1 ? partes : []
+}
+
 /* o nome com a marca de voz (os cartões tratam como voz: sem o rosto da pessoa no lugar do personagem) */
 const comMarcaDeVoz = (nome) => (MARCA_VOZ.test(nome) ? nome : `${nome} (voz)`)
 
@@ -37,8 +50,9 @@ export function titulosDaVozOriginal(pessoa, jaTem = new Set()) {
   const saida = []
   for (const o of pessoa?.creditos?.atuacao || []) {
     if (!o?.chave || jaTem.has(o.chave) || !ehObraBrasileira(o)) continue
-    const papeis = String(o.personagem || '').split(' / ').map((p) => p.trim()).filter(Boolean)
-      .filter((p) => ehPapelDeVoz(p, o))
+    // a marca de voz vale para o crédito inteiro ("Dr. Brain / Silverado (voice)": os dois são voz)
+    const creditoDeVoz = ehPapelDeVoz(o.personagem, o)
+    const papeis = papeisDoCredito(o.personagem).filter((p) => creditoDeVoz || ehPapelDeVoz(p, o))
     if (!papeis.length) continue
     saida.push({
       chave: o.chave, tipo: o.tipo, id: o.id, titulo: o.titulo, ano: o.ano, poster: o.poster || null, original: true,
@@ -58,8 +72,11 @@ export function titulosDaVozOriginal(pessoa, jaTem = new Set()) {
 export function comVozOriginal(titulos = [], pessoa = null) {
   const jaTem = new Set((titulos || []).map((t) => t?.chave).filter(Boolean))
   const eu = pessoa?.id != null ? String(pessoa.id) : null
+  // a voz própria cadastrada com vários papéis ("Capachão / Borges") vira um personagem para cada
   const marcados = (titulos || []).map((t) => (eu && (t?.atores || []).some((a) => String(a?.id) === eu)
-    ? { ...t, atores: t.atores.map((a) => (String(a?.id) === eu ? { ...a, vozOriginal: true } : a)) }
+    ? { ...t, atores: t.atores.flatMap((a) => (String(a?.id) === eu
+      ? papeisDoCredito(a.personagem).map((p, i) => ({ ...a, personagem: p, vozOriginal: true, ...(i ? { personagemImagem: null } : {}) }))
+      : [a])) }
     : t))
   return [...marcados, ...titulosDaVozOriginal(pessoa, jaTem)]
 }

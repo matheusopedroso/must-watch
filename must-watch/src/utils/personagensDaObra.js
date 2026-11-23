@@ -74,7 +74,11 @@ export function personagensDaObra(elenco = [], dubladoresDe = () => [], personag
     const nomeDoAtor = brasileiro || a.personagem
     const ator = { id: a.id, nome: a.nome, foto: a.foto || null, personagem: limparPersonagem(nomeDoAtor) }
     const { principal, outros } = gruposPorPapel(lista, { personagem: nomeDoAtor, personagemOriginal: a.personagem })
-    juntar({ nome: nomeDoAtor, original: brasileiro ? a.personagem : '', ator, dubladores: principal, outroPapel: false })
+    // voz própria (a voz original brasileira cadastrada: a pessoa é o ator e a voz) com vários papéis
+    // ("Capachão / Borges", utils/vozOriginal.js): um personagem para cada
+    const vozPropria = lista.length > 0 && lista.every((d) => String(d?.id) === String(a.id))
+    const papeis = vozPropria ? String(nomeDoAtor || '').split(/\s+\/\s+/).filter(Boolean) : [nomeDoAtor]
+    for (const papel of papeis) juntar({ nome: papel, original: brasileiro && papeis.length === 1 ? a.personagem : '', ator, dubladores: principal, outroPapel: false })
     for (const g of outros) juntar({ nome: g.papel, ator, dubladores: g.dubladores, outroPapel: true })
   }
   return [...porSlug.values()]

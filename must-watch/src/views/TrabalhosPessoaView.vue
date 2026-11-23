@@ -30,7 +30,7 @@ import AbaVozes from '@/components/pessoa/AbaVozes.vue'
 import AbaTitulosDublados from '@/components/pessoa/AbaTitulosDublados.vue'
 import AbaPersonagens from '@/components/pessoa/AbaPersonagens.vue'
 import { comDestaques, personagensDoDublador } from '@/utils/personagensDaObra'
-import { comVozOriginal } from '@/utils/vozOriginal'
+import { comVozOriginal, nomesJuntos } from '@/utils/vozOriginal'
 import AbaCreditos from '@/components/pessoa/AbaCreditos.vue'
 import ModaisTrabalhos from '@/components/pessoa/ModaisTrabalhos.vue'
 
@@ -62,13 +62,26 @@ const vozesOriginais = computed(() => (conta.usuario?.admin
 const marcandoVoz = ref('')
 async function marcarVozOriginal(obra) {
   if (marcandoVoz.value || !pessoa.value) return
+  // vários nomes num crédito só ("Capachão e Borges"): separa em personagens, se o admin confirmar
+  // ("e" também aparece dentro de um nome)
+  let personagem = obra.personagem
+  const nomes = nomesJuntos(personagem)
+  if (nomes.length) {
+    const separar = await ui.confirmar({
+      titulo: `Separar em ${nomes.length} personagens?`,
+      mensagem: `“${obra.personagem}” vira ${nomes.map((n) => `“${n}”`).join(', ')}, cada um com o próprio cartão e a própria página.`,
+      confirmar: 'Separar',
+      cancelar: 'Manter um só',
+    })
+    if (separar) personagem = nomes.join(' / ')
+  }
   marcandoVoz.value = obra.chave
   try {
     const { cadastrarVozOriginal } = await import('@/services/vozOriginal')
-    const r = await cadastrarVozOriginal(obra, pessoa.value, obra.personagem)
+    const r = await cadastrarVozOriginal(obra, pessoa.value, personagem)
     if (r?.ok === false) throw new Error(r.aviso || 'não gravou')
     await recarregarDublagem(String(id.value))
-    ui.avisar(`${obra.personagem} em ${obra.titulo}: voz original ✓`)
+    ui.avisar(`${personagem.replace(/ \/ /g, ', ')} em ${obra.titulo}: voz original ✓`)
   } catch (e) {
     ui.avisar(`Não deu para marcar agora (${e?.message || e})`)
   } finally {
