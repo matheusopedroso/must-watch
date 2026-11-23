@@ -77,3 +77,9 @@ test('candidatos: com milhares, só os 10 primeiros se revezam (a ordem de popul
   assert.deepEqual(new Set(ids.slice(0, TOPO_EMBARALHADO)), new Set(c.slice(0, TOPO_EMBARALHADO).map((x) => x.id)))
   assert.deepEqual(ids.slice(TOPO_EMBARALHADO), c.slice(TOPO_EMBARALHADO).map((x) => x.id))
 })
+
+test('candidatos sem sorteio (dubladores): a ordem exata, só sem os usados e os da semana', () => {
+  const c = Array.from({ length: 30 }, (_, i) => ({ id: `d${i}` }))
+  const ids = candidatosDoDia(c, { dia: '2026-11-23', usados: { d0: '2026-11-01' }, evitar: new Set(['d2']), embaralhar: false }).map((x) => x.id)
+  assert.deepEqual(ids, c.map((x) => x.id).filter((id) => id !== 'd0' && id !== 'd2'))
+})

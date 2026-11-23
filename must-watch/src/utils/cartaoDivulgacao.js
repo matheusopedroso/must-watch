@@ -12,7 +12,7 @@
  *   versoes  as dublagens brasileiras de um mesmo título, lado a lado (estúdio, ano e vozes)
  *   convite  um convite para alguém: o código e o QR que abre o link de entrada (Admin → Convites
  *            e Lista de espera levam para cá com o código já preenchido)
- *   lista    "Peça seu convite": o QR abre a lista de espera, com o canal (?ref=) para Admin → Canais
+ *   lista    "Entre no app" (o convite acabou em nov/2026): o QR abre a entrada, com o canal (?ref=) para Admin → Canais
  * Formatos: feed (4:5), story (9:16) e quadrado (1:1).
  *
  * Carrossel (Admin → Divulgação → Carrossel): os mesmos modelos em sequência, numerados ("2/4 →"),
@@ -58,7 +58,7 @@ export const MODELOS = [
     titulo: 'A dublagem brasileira no centro',
     subtitulo: '',
     texto: 'Descubra filmes e séries e saiba quem deu voz a cada personagem.',
-    chamada: 'Beta fechado · peça seu convite',
+    chamada: 'A dublagem é aberta a todos',
   },
   {
     id: 'numeros',
@@ -102,11 +102,11 @@ export const MODELOS = [
   },
   {
     id: 'lista',
-    rotulo: 'Peça seu convite',
-    titulo: 'Quer entrar no beta?',
+    rotulo: 'Entre no app',
+    titulo: 'Organize o que você assiste',
     subtitulo: '',
-    texto: 'Entre na lista de espera e receba o seu convite. Aponte a câmera para o QR ou use o link da bio.',
-    chamada: 'Convites abrindo aos poucos',
+    texto: 'Entre com a conta Google para guardar o que viu, montar listas e seguir as vozes. Aponte a câmera para o QR ou use o link da bio.',
+    chamada: 'Sem convite: é só entrar',
   },
 ]
 export const modeloPorId = (id) => MODELOS.find((m) => m.id === id) || MODELOS[0]

@@ -625,7 +625,7 @@ function cenaFinal(ctx, cena, lt, alfa, v, im) {
   ctx.font = `600 38px ${FONTE_UI}`
   ctx.fillStyle = APAGADO
   ctx.textAlign = 'center'
-  linhaQueEntra(ctx, 'Beta fechado · peça seu convite no link da bio', CX, yPilula + 112 + 80, p(4), alfa)
+  linhaQueEntra(ctx, 'A dublagem é aberta a todos · link na bio', CX, yPilula + 112 + 80, p(4), alfa)
   ctx.font = `500 24px ${FONTE_UI}`
   ctx.fillStyle = 'rgba(244, 237, 224, 0.4)'
   const credito = v.comAudio ? 'Imagens: TMDB · áudio: trechos da dublagem brasileira' : 'Imagens: TMDB · dublagem: créditos públicos'

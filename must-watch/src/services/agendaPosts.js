@@ -7,11 +7,11 @@
  *
  * De onde vem cada tipo (os melhores primeiro; utils/agendaPosts.js → candidatosDoDia embaralha o
  * terço de cima e tira o que saiu nos últimos 90 dias):
- *   dublador    as vozes em destaque da semana e as vozes com foto e mais obras
+ *   dublador    as vozes com foto, na ordem da lista de Dubladores (mais títulos primeiro), sem sorteio
  *   obra        as obras dubladas, as mais populares no Brasil primeiro (utils/popularidade.js)
  *   personagem  os personagens das obras das vozes em destaque (e das vozes com mais obras), dos títulos
  *               mais populares primeiro, quando 3 vozes ou mais já o dublaram
- *   app         o carrossel da Divulgação: o app, os números e "Peça seu convite"
+ *   app         o carrossel da Divulgação: o app, os números e "Entre no app"
  * Um candidato que não rende (poucas vozes, sem foto) cede o lugar ao próximo.
  */
 import { CORES, legendaDoCarrossel, slidesDoCarrossel } from '@/utils/cartaoDivulgacao'
@@ -59,11 +59,9 @@ export async function fontesDaAgenda() {
 export function candidatosDoTipo(tipo, { destaques = [], obrasDubladas = [], dubladores = [], personagensDasVozes = [], ranking = null }) {
   const unicos = (lista) => [...new Map(lista.filter((c) => c?.id).map((c) => [String(c.id), c])).values()]
   if (tipo === 'dublador') {
+    // a ordem da lista de Dubladores: de quem tem mais títulos para quem tem menos (com foto, para o post)
     const comFoto = dubladores.filter((d) => d.foto && Number(d.obras) >= 15).sort((a, b) => Number(b.obras) - Number(a.obras))
-    return unicos([
-      ...destaques.map((v) => ({ id: String(v.id), nome: v.nome, foto: v.foto })),
-      ...comFoto.map((d) => ({ id: String(d.id), nome: d.nome, foto: d.foto })),
-    ])
+    return unicos(comFoto.map((d) => ({ id: String(d.id), nome: d.nome, foto: d.foto })))
   }
   if (tipo === 'obra') {
     // as obras dubladas mais populares no Brasil primeiro (fora da lista: as recentes das vozes em destaque, depois o resto)
@@ -151,7 +149,8 @@ async function montarCandidato(tipo, c, { dia, material }) {
  *   → o post (utils/agendaPosts.js → postVazio, preenchido) ou, sem candidato, o post com `erro`
  */
 export async function prepararDia({ dia, tipo, fontes, material = {}, usados = {}, evitar = new Set(), pular = 0, aoAndar = () => {} }) {
-  const lista = candidatosDoDia(candidatosDoTipo(tipo, fontes), { usados, evitar, dia, semente: `${dia}:${tipo}` })
+  // dublador: na ordem exata (do que tem mais títulos), sem sortear entre os primeiros
+  const lista = candidatosDoDia(candidatosDoTipo(tipo, fontes), { usados, evitar, dia, semente: `${dia}:${tipo}`, embaralhar: tipo !== 'dublador' })
   let rendeu = 0
   for (const c of lista.slice(0, MAX_TENTATIVAS + pular)) {
     aoAndar(c.nome || c.titulo || (tipo === 'app' ? 'o carrossel do app' : c.id))

@@ -18,7 +18,7 @@ export const TIPOS_DE_POST = {
   personagem: { rotulo: 'Personagem', descricao: 'O personagem e as vozes que o dublaram' },
   dublador: { rotulo: 'Dublador', descricao: 'A voz e os personagens dela' },
   obra: { rotulo: 'Obra', descricao: 'O pôster e as vozes da dublagem' },
-  app: { rotulo: 'O app', descricao: 'O Must Watch: o app, os números e o convite' },
+  app: { rotulo: 'O app', descricao: 'O Must Watch: o app, os números e como entrar' },
 }
 export const IDS_DE_TIPO = Object.keys(TIPOS_DE_POST)
 
@@ -112,15 +112,17 @@ export function embaralhar(lista = [], semente = '') {
  * Os candidatos que podem entrar no dia: fora os usados nos últimos DIAS_SEM_REPETIR dias (usados:
  * { id: "2026-11-23" }) e os já escolhidos na semana (evitar: Set de ids). A ordem é a de quem chama
  * (os melhores primeiro), embaralhada só dentro do topo (o terço de cima, até 10), para não repetir
- * sempre o primeiro sem desfazer a ordem.
+ * sempre o primeiro sem desfazer a ordem. embaralhar: false mantém a ordem exata (os dubladores: do
+ * que tem mais títulos para o que tem menos, como na lista de Dubladores; quem já foi sai pelos usados).
  */
-export function candidatosDoDia(candidatos = [], { usados = {}, evitar = new Set(), dia, semente = dia, dias = DIAS_SEM_REPETIR } = {}) {
+export function candidatosDoDia(candidatos = [], { usados = {}, evitar = new Set(), dia, semente = dia, dias = DIAS_SEM_REPETIR, embaralhar: misturar = true } = {}) {
   const livres = candidatos.filter((c) => {
     const id = String(c?.id ?? '')
     if (!id || evitar.has(id)) return false
     const quando = usados[id]
     return !quando || !dia || emUtc(dia) - emUtc(quando) >= dias * DIA
   })
+  if (!misturar) return livres
   // só um topo pequeno varia: com milhares de obras, embaralhar um terço desfaria a ordem de popularidade
   const topo = Math.max(1, Math.min(TOPO_EMBARALHADO, Math.ceil(livres.length / 3)))
   return [...embaralhar(livres.slice(0, topo), semente), ...livres.slice(topo)]
