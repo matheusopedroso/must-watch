@@ -67,6 +67,12 @@ const grupos = computed(() => props.elenco
 // principal de cada personagem primeiro; quem tem foto (a salva no app ou a do TMDB) antes de quem
 // só teria as iniciais; e, por cima de tudo, a ordem que o admin escolheu ("Ordenar")
 const automaticos = computed(() => cartoesPorDublador(grupos.value, idDaPessoa))
+// declaradas ANTES dos computeds: estadoFoto (abaixo) usa fotoDe, e o watch com immediate (comparar)
+// calcula os cartões ainda no setup — com fotoDe declarada depois, dava "Cannot access before
+// initialization" e o trilho sumia ao voltar para a aba com a dublagem já em cache
+const fotoDe = (d) => pessoas.fotoFinal(idDaPessoa(d), d.foto)
+// a amostra de voz em áudio (o "ouvir" sobre a foto): vem no complemento que o trilho já carrega
+const amostraDe = (d) => primeiroAudio(pessoas.complementoDe(idDaPessoa(d))?.amostras)
 // "sem foto" só quando é certo (o cadastro já chegou): enquanto espera, conta como com foto, e o
 // cartão não pula de lugar para voltar depois
 const semFoto = (c) => estadoFoto(c.dublador) === 'sem-foto'
@@ -227,9 +233,6 @@ async function salvarFicha() {
   }
 }
 
-const fotoDe = (d) => pessoas.fotoFinal(idDaPessoa(d), d.foto)
-// a amostra de voz em áudio (o "ouvir" sobre a foto): vem no complemento que o trilho já carrega
-const amostraDe = (d) => primeiroAudio(pessoas.complementoDe(idDaPessoa(d))?.amostras)
 /* 'foto' (tem e vale), 'sem-foto' (certo que não tem, ou quebrou: as iniciais), 'esperando' (o cadastro do app ainda não chegou) */
 function estadoFoto(d) {
   const foto = fotoDe(d)
