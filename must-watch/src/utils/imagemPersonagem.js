@@ -66,3 +66,14 @@ export function arquivoDoPapel(chaveObra, atorId, credito, papel, opcoes = {}) {
   const ator = papeisDoAtor(credito).length > 1 ? `${atorId}-${slugDoPapel(papel)}` : atorId
   return nomeDoArquivoDoPersonagem(chaveObra, ator, opcoes)
 }
+
+/*
+ * Onde gravar a imagem trocada (ModalImagemPersonagem): na obra que o card usa (personagem.obra — a
+ * imagem que aparece vem dela), não na escolhida em "Imagens de qual obra", que só fornece as opções
+ * do TMDB. Antes gravava na escolhida: com o Knuckles em dois filmes, a imagem ia para o outro e o card
+ * continuava com a antiga (a primeira imagem achada ganha: utils/personagensDaObra.js).
+ * obras: as do personagem que aceitam imagem (filme/série com o ator original).
+ */
+export function obraParaGravar(personagem, obras = [], escolhida = null) {
+  return obras.find((o) => o.chave === personagem?.obra?.chave) || escolhida || null
+}

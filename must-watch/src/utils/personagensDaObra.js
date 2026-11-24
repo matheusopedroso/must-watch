@@ -13,6 +13,7 @@ import { ehLiveAction, ordenarPorPopularidade } from './popularidade.js'
 import { gruposPorPapel, imagemDoPapelNoCredito } from './papelDublador.js' // relativo: o vite.config.js carrega esta cadeia (paginaServidor.js) sem o atalho @/
 import { paraSlug } from './texto.js'
 import { idDaPessoa } from './pessoaLocal.js'
+import { imagemMelhor } from './melhorImagem.js'
 
 /* "Nami (voz)" → "Nami" */
 export const limparPersonagem = (texto) => String(texto || '')
@@ -135,8 +136,9 @@ export function personagensDoDublador(titulos = [], ranking = null) {
       atual.atores.add(String(a.id))
       if (!atual.obras.some((o) => o.chave === obra.chave)) atual.obras.push(obra)
       if (nome.length < atual.nome.length) atual.nome = nome
-      // a primeira foto de personagem que aparecer: a página aberta é a dessa obra
-      if (!atual.imagem && imagem) Object.assign(atual, { imagem, obra, nomeNaObra: nome })
+      // a melhor imagem de qualquer obra (a escolhida à mão ganha da wiki; empate: a primeira):
+      // a página aberta é a dessa obra (utils/melhorImagem.js)
+      if (imagemMelhor(imagem, atual.imagem)) Object.assign(atual, { imagem, obra, nomeNaObra: nome })
       atual.atorFoto ||= a.foto || null
     }
   }
@@ -170,7 +172,7 @@ function juntarParecidos(lista) {
     for (const o of p.obras) if (!igual.obras.some((x) => x.chave === o.chave)) igual.obras.push(o)
     for (const id of p.atores) igual.atores.add(id)
     if (p.nome.length < igual.nome.length && !igual.imagem) igual.nome = p.nome
-    if (!igual.imagem && p.imagem) Object.assign(igual, { imagem: p.imagem, obra: p.obra, nomeNaObra: p.nomeNaObra, nome: p.nome })
+    if (imagemMelhor(p.imagem, igual.imagem)) Object.assign(igual, { imagem: p.imagem, obra: p.obra, nomeNaObra: p.nomeNaObra, nome: p.nome })
     igual.voz ||= p.voz
   }
   return saida

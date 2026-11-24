@@ -52,3 +52,40 @@ test('vários papéis no mesmo crédito: cada um com a sua imagem (o Borges não
   assert.equal(arquivoDoPapel('serie:1', '99', credito, 'Borges'), 'manual-serie-1-99-borges.webp')
   assert.equal(arquivoDoPapel('serie:1', '99', { personagem: 'Quindim' }, 'Quindim'), 'manual-serie-1-99.webp')
 })
+
+test('trocar imagem grava na obra que o card mostra, não na escolhida para ver as imagens (Knuckles em dois filmes)', async () => {
+  const { obraParaGravar } = await import('../src/utils/imagemPersonagem.js')
+  const { personagensDoDublador } = await import('../src/utils/personagensDaObra.js')
+  const sonic4 = { chave: 'filme:4', tipo: 'filme', id: 4, titulo: 'Sonic 4', atores: [{ id: 7, nome: 'Idris Elba', personagem: 'Knuckles (voz)', personagemImagem: 'https://wiki/logo.png' }] }
+  const sonic3 = { chave: 'filme:3', tipo: 'filme', id: 3, titulo: 'Sonic 3', atores: [{ id: 7, nome: 'Idris Elba', personagem: 'Knuckles (voz)' }] }
+  const [knuckles] = personagensDoDublador([sonic4, sonic3])
+  assert.equal(knuckles.obra.chave, 'filme:4') // o card usa a imagem do Sonic 4
+  const obras = knuckles.obras
+  const escolhida = obras.find((o) => o.chave === 'filme:3') // o admin foi ver as imagens do Sonic 3
+  assert.equal(obraParaGravar(knuckles, obras, escolhida).chave, 'filme:4')
+  // card sem obra válida para gravar: usa a escolhida
+  assert.equal(obraParaGravar({ obra: { chave: 'jogo:1' } }, obras, escolhida).chave, 'filme:3')
+})
+
+test('o card do dublador usa a melhor imagem do personagem, seja qual for o filme (a escolhida à mão ganha da wiki)', async () => {
+  const { personagensDoDublador, fotoDoCard } = await import('../src/utils/personagensDaObra.js')
+  const { pesoDaImagem } = await import('../src/utils/melhorImagem.js')
+  const manual = 'https://firebasestorage.googleapis.com/v0/b/x/o/personagens%2Fmanual-filme-3-7.webp?alt=media'
+  const manual2 = 'https://firebasestorage.googleapis.com/v0/b/x/o/personagens%2Fmanual-filme-5-7-envio.webp?alt=media'
+  const wiki = 'https://firebasestorage.googleapis.com/v0/b/x/o/personagens%2Fknuckles.png?alt=media'
+  assert.equal(pesoDaImagem(manual), 2)
+  assert.equal(pesoDaImagem(manual2), 2)
+  assert.equal(pesoDaImagem(wiki), 1)
+  assert.equal(pesoDaImagem(''), 0)
+  const obra = (n, img) => ({ chave: `filme:${n}`, tipo: 'filme', id: n, titulo: `Sonic ${n}`, atores: [{ id: 7, nome: 'Idris Elba', personagem: 'Knuckles (voz)', personagemImagem: img }] })
+
+  // a da wiki vem primeiro, a escolhida em outro filme ganha (e o card abre esse filme)
+  const [k] = personagensDoDublador([obra(4, wiki), obra(3, manual)])
+  assert.equal(fotoDoCard(k), manual)
+  assert.equal(k.obra.chave, 'filme:3')
+  // empate (duas da wiki, ou duas escolhidas): fica a primeira
+  assert.equal(personagensDoDublador([obra(4, wiki), obra(3, `${wiki}&b`)])[0].imagem, wiki)
+  assert.equal(personagensDoDublador([obra(3, manual), obra(5, manual2)])[0].imagem, manual)
+  // sem imagem nenhuma: segue o pôster
+  assert.equal(personagensDoDublador([obra(4, null)])[0].imagem, null)
+})

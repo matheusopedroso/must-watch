@@ -6,7 +6,9 @@
  * (com a origem dela: enviada do aparelho, escolhida do TMDB, da wiki); "Salvar" grava. Dá para
  * trocar de ideia antes, e uma imagem errada salva se troca do mesmo jeito.
  * A imagem vira WebP (até 440×660), vai para o
- * Storage e o link para a dublagem da obra (utils/imagemPersonagem.js): aparece em todo lugar.
+ * Storage e o link para a dublagem da obra do card (utils/imagemPersonagem.js → obraParaGravar): com o
+ * personagem em várias obras, "Imagens de qual obra" só muda as opções do TMDB; a gravação vai para a
+ * obra cuja imagem o card mostra (senão o card continuaria com a antiga).
  * Custo: a ficha do TMDB (em cache) + 1 leitura da dublagem da obra (se ainda não estava aberta) + 1 gravação.
  */
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
@@ -15,7 +17,7 @@ import CaixaAviso from '@/components/CaixaAviso.vue'
 import CampoSelect from '@/components/campos/CampoSelect.vue'
 import Carregando from '@/components/Carregando.vue'
 import { imagem } from '@/services/tmdb/imagens'
-import { arquivoDoPapel, listaComImagem, listaComImagemDoPapel, opcoesDaObra, origemDaImagem } from '@/utils/imagemPersonagem'
+import { arquivoDoPapel, listaComImagem, listaComImagemDoPapel, obraParaGravar, opcoesDaObra, origemDaImagem } from '@/utils/imagemPersonagem'
 import { fotoDoCard } from '@/utils/personagensDaObra'
 import { TIPOS_ACEITOS, ARQUIVO_MAXIMO } from '@/utils/fotoPerfil'
 
@@ -29,6 +31,8 @@ const emit = defineEmits(['fechar', 'salvo'])
 const obras = computed(() => (props.personagem?.obras || []).filter((o) => o.atorId && ['filme', 'serie'].includes(o.tipo)))
 const obraEscolhida = ref(null)
 const obra = computed(() => obras.value.find((o) => o.chave === obraEscolhida.value) || null)
+// a escolhida só fornece as imagens do TMDB; a gravação vai para a obra do card (a que aparece)
+const destino = computed(() => obraParaGravar(props.personagem, obras.value, obra.value))
 watch(() => [props.aberto, props.personagem], () => {
   if (!props.aberto) return
   obraEscolhida.value = (obras.value.find((o) => o.chave === props.personagem?.obra?.chave) || obras.value[0])?.chave || null
@@ -79,7 +83,7 @@ async function salvar() {
 
 /* um Blob qualquer → WebP no Storage → a dublagem da obra com o link novo */
 async function gravar(blob, { envio = false } = {}) {
-  const o = obra.value
+  const o = destino.value
   if (!o || salvando.value) return
   salvando.value = true
   erro.value = ''
@@ -136,9 +140,10 @@ function escolherArquivo(evento) {
       v-if="obras.length > 1"
       v-model="obraEscolhida"
       class="m-b-default"
-      rotulo="De qual obra"
+      rotulo="Imagens de qual obra"
       :opcoes="obras.map((o) => ({ valor: o.chave, rotulo: o.titulo, complemento: o.ano ? String(o.ano) : '' }))"
     />
+    <p v-if="obras.length > 1 && destino" class="dica m-0 m-b-default">A imagem salva fica no personagem de <b>{{ destino.titulo }}</b>, a que este card mostra.</p>
 
     <CaixaAviso v-if="!obras.length" tipo="atencao">Este personagem não tem uma obra do TMDB para gravar a imagem.</CaixaAviso>
     <template v-else>
