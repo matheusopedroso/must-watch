@@ -124,3 +124,30 @@ test('página do personagem: a melhor imagem entre as obras dos dubladores já a
   assert.equal(melhorRosto('Knuckles', { imagem: 'https://wiki/a.png', ano }, ['5'], obras), 'https://wiki/a.png')
   assert.equal(melhorRosto('', { imagem: null }, ['7'], obras), null)
 })
+
+test('trocar imagem regrava o ator completo (só o id apagava o personagem do índice: o Carlton de Um Maluco no Pedaço)', async () => {
+  const { atorParaGravar } = await import('../src/utils/imagemPersonagem.js')
+  const elenco = [{ id: 169440, nome: 'Alfonso Ribeiro', foto: '/a.jpg', personagem: 'Carlton Banks' }]
+  assert.deepEqual(atorParaGravar('169440', { elenco }), { id: 169440, nome: 'Alfonso Ribeiro', foto: '/a.jpg', personagem: 'Carlton Banks' })
+  // fora do elenco do TMDB: o que a dublagem guardou
+  assert.deepEqual(atorParaGravar('77', { elenco, credito: { nome: 'Fulano', personagem: 'Zé', foraDoElenco: true, lista: [] } }),
+    { id: '77', nome: 'Fulano', foto: null, personagem: 'Zé', foraDoElenco: true })
+  // nem elenco nem crédito: o card
+  assert.deepEqual(atorParaGravar('77', { reserva: { atorNome: 'Fulano', atorFoto: '/f.jpg', nomeNaObra: 'Zé' } }),
+    { id: '77', nome: 'Fulano', foto: '/f.jpg', personagem: 'Zé' })
+  // nada: não grava (melhor que gravar vazio)
+  assert.equal(atorParaGravar('77', { credito: { lista: [] } }), null)
+  assert.equal(atorParaGravar('', { elenco }), null)
+})
+
+test('consertar: acha as entradas que ficaram sem o ator e sem o personagem', async () => {
+  const { entradasSemAtor } = await import('../src/services/consertarPersonagens.js')
+  const obras = [
+    { chave: 'serie:1892', tipo: 'serie', id: 1892, titulo: 'Um Maluco no Pedaço', atorId: '169440', atorNome: '', personagem: null },
+    { chave: 'serie:1892', tipo: 'serie', id: 1892, titulo: 'Um Maluco no Pedaço', atorId: '169440', atorNome: '', personagem: null }, // repetida
+    { chave: 'serie:107365', tipo: 'serie', id: 107365, titulo: 'Bel-Air', atorId: '2487162', atorNome: 'Olly Sholotan', personagem: 'Carlton Banks' },
+    { chave: 'filme:1', tipo: 'filme', id: 1, titulo: 'Só o personagem', atorId: '5', atorNome: '', personagem: 'Fulano' },
+    { chave: 'filme:2', tipo: 'filme', id: 2, titulo: 'Ator do app', atorId: 'mw-ze', atorNome: '', personagem: null },
+  ]
+  assert.deepEqual(entradasSemAtor(obras).map((o) => o.titulo), ['Um Maluco no Pedaço'])
+})

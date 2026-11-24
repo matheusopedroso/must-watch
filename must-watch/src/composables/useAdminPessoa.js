@@ -19,6 +19,7 @@ import { useDubladoresStore } from '@/stores/dubladores'
 import { opcoesAdminPessoa } from '@/utils/pessoa'
 import { avisoExcluido, confirmarExclusao } from '@/utils/dubladores'
 import { plural } from '@/utils/midia'
+import { entradasSemAtor } from '@/services/consertarPersonagens'
 
 export function useAdminPessoa(
   { id, semTmdb, pessoa, pessoaBase, dublagens, perfilDublador, dubladoresDoAtor, vozesAdicionais, recarregarDublagem },
@@ -148,15 +149,44 @@ export function useAdminPessoa(
 
   /* ── o menu "⋮" ───────────────────────────────────────────────────────────── */
 
+  /* ── consertar personagens sumidos (o "Trocar imagem" gravava só o id do ator: services/consertarPersonagens.js) ── */
+
+  const semAtor = computed(() => (ehAdmin.value ? entradasSemAtor(dublagens.value) : []))
+  const consertando = ref(false)
+  async function consertarPersonagens() {
+    const entradas = semAtor.value
+    if (!entradas.length || consertando.value) return
+    const titulos = entradas.slice(0, 5).map((o) => o.titulo).join(', ') + (entradas.length > 5 ? '…' : '')
+    if (!(await ui.confirmar({
+      grupo: 'Dublador',
+      titulo: `Consertar ${plural(entradas.length, 'obra', 'obras')}?`,
+      mensagem: `${titulos}. O nome do ator e o personagem voltam pelo elenco do TMDB; os dubladores e as imagens ficam como estão. Custa ~${entradas.length} ${entradas.length === 1 ? 'leitura' : 'leituras'} e ~${entradas.length * 3} gravações.`,
+      confirmar: 'Consertar',
+    }))) return
+    consertando.value = true
+    const pessoaId = id.value
+    try {
+      const { consertarEntradas } = await import('@/services/consertarPersonagens')
+      const r = await consertarEntradas(entradas)
+      if (id.value === pessoaId) await recarregarDublagem(pessoaId)
+      ui.avisar(r.puladas.length
+        ? `${plural(r.consertadas, 'obra consertada', 'obras consertadas')} · não deu em: ${r.puladas.join(', ')}`
+        : `${plural(r.consertadas, 'obra consertada', 'obras consertadas')} ✓`)
+    } finally {
+      consertando.value = false
+    }
+  }
+
   const menuAdmin = ref(false)
   const ocupadoAdmin = computed(() => Boolean(
-    alternandoDesativada.value || excluindoDublador.value || sincronizandoId.value || marcandoNaoDublador.value,
+    alternandoDesativada.value || excluindoDublador.value || sincronizandoId.value || marcandoNaoDublador.value || consertando.value,
   ))
   const opcoesAdmin = computed(() => opcoesAdminPessoa({
     desativada: desativada.value,
     semTmdb: semTmdb.value,
     // quem só fez vozes adicionais também transfere, junta ou sai
     dublagens: dublagens.value.length + (vozesAdicionais?.value?.length || 0),
+    semAtor: semAtor.value.length,
   }))
   const ACOES = {
     editar: () => { completando.value = true },
@@ -168,6 +198,7 @@ export function useAdminPessoa(
     // a página não tem mais a aba "Atores dublados", onde ficava o botão: agora vem do menu
     transferir: () => { transferindo.value = true },
     excluir: excluirDublador,
+    'consertar-personagens': consertarPersonagens,
   }
   const escolherAdmin = (acao) => ACOES[acao]?.()
 

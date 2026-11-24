@@ -170,8 +170,13 @@ export function abasDaPessoa({ rotulos, creditos = {}, dublados = 0, titulos = 0
 /* ─── admin ────────────────────────────────────────────────────────────────── */
 
 /* as opções do "⋮" de admin ao lado do nome (ModalAcoes) */
-export function opcoesAdminPessoa({ desativada = false, semTmdb = false, dublagens = 0 } = {}) {
+export function opcoesAdminPessoa({ desativada = false, semTmdb = false, dublagens = 0, semAtor = 0 } = {}) {
   return [
+    // dublagens que o "Trocar imagem" gravou sem o ator (services/consertarPersonagens.js)
+    semAtor > 0 && {
+      id: 'consertar-personagens', icone: 'reportar', rotulo: `Consertar personagens sumidos (${semAtor})`,
+      descricao: 'Obras sem o nome do ator e do personagem: regrava com o elenco do TMDB',
+    },
     { id: 'editar', icone: 'editar', rotulo: 'Editar', descricao: 'Foto, biografia, datas e perfil de dublador' },
     dublagens && {
       id: 'abordar', icone: 'envelope', rotulo: 'Abordar',

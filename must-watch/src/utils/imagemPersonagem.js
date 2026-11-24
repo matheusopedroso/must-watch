@@ -77,3 +77,30 @@ export function arquivoDoPapel(chaveObra, atorId, credito, papel, opcoes = {}) {
 export function obraParaGravar(personagem, obras = [], escolhida = null) {
   return obras.find((o) => o.chave === personagem?.obra?.chave) || escolhida || null
 }
+
+/*
+ * O ator para regravar a dublagem ao trocar a imagem: COMPLETO (nome, foto, personagem). A gravação
+ * refaz a entrada da obra no índice do dublador (utils/gravacoesDublagem.js) com o que vier aqui —
+ * só com o id (o que o modal mandava até 24/11/2026), o índice perdia o nome do ator, a foto e o
+ * personagem, e o personagem sumia da página do dublador (o Carlton de Um Maluco no Pedaço).
+ *   elenco   o elenco da obra no TMDB (detalhes → elenco + elencoSecundario)
+ *   credito  o já gravado na dublagem (ator só do app ou fora do elenco guardam nome e personagem ali)
+ *   reserva  do card: { atorNome, atorFoto, nomeNaObra } — quando nada acima tem o ator
+ */
+export function atorParaGravar(atorId, { elenco = [], credito = null, reserva = null } = {}) {
+  const id = String(atorId || '')
+  if (!id) return null
+  const doElenco = (elenco || []).find((p) => String(p?.id) === id)
+  if (doElenco) return { id: doElenco.id, nome: doElenco.nome || '', foto: doElenco.foto || null, personagem: doElenco.personagem || null }
+  if (credito?.nome || credito?.personagem) {
+    return {
+      id: atorId, nome: credito.nome || reserva?.atorNome || '', foto: credito.foto || reserva?.atorFoto || null,
+      personagem: credito.personagem || reserva?.nomeNaObra || null,
+      ...(credito.foraDoElenco ? { foraDoElenco: true } : {}),
+    }
+  }
+  if (reserva?.atorNome || reserva?.nomeNaObra) {
+    return { id: atorId, nome: reserva.atorNome || '', foto: reserva.atorFoto || null, personagem: reserva.nomeNaObra || null }
+  }
+  return null
+}

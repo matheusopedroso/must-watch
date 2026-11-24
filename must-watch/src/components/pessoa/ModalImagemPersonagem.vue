@@ -10,6 +10,8 @@
  * personagem em várias obras, "Imagens de qual obra" só muda as opções do TMDB; a gravação vai para a
  * obra cuja imagem o card mostra (senão o card continuaria com a antiga).
  * Custo: a ficha do TMDB (em cache) + 1 leitura da dublagem da obra (se ainda não estava aberta) + 1 gravação.
+ * A gravação leva o ator completo (utils/imagemPersonagem.js → atorParaGravar): só com o id, o índice
+ * do dublador perdia o nome do ator e o personagem.
  */
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import ModalBase from '@/components/ModalBase.vue'
@@ -17,7 +19,7 @@ import CaixaAviso from '@/components/CaixaAviso.vue'
 import CampoSelect from '@/components/campos/CampoSelect.vue'
 import Carregando from '@/components/Carregando.vue'
 import { imagem } from '@/services/tmdb/imagens'
-import { arquivoDoPapel, listaComImagem, listaComImagemDoPapel, obraParaGravar, opcoesDaObra, origemDaImagem } from '@/utils/imagemPersonagem'
+import { arquivoDoPapel, atorParaGravar, listaComImagem, listaComImagemDoPapel, obraParaGravar, opcoesDaObra, origemDaImagem } from '@/utils/imagemPersonagem'
 import { fotoDoCard } from '@/utils/personagensDaObra'
 import { TIPOS_ACEITOS, ARQUIVO_MAXIMO } from '@/utils/fotoPerfil'
 
@@ -107,7 +109,16 @@ async function gravar(blob, { envio = false } = {}) {
       r = await cadastrarVozOriginal(o, { id: o.atorId, nome: props.personagem.atorNome || '' }, o.personagem || props.personagem.nome, imagem)
     } else {
       if (!lista) throw new Error('Não achei este papel na dublagem da obra (ela mudou?). Recarregue a página.')
-      r = await dublagens.definir(o.chave, { id: o.atorId }, lista, { tipo: o.tipo, id: o.id, titulo: o.titulo, ano: o.ano, poster: o.poster })
+      // o ator COMPLETO (nome, foto, personagem): só com o id, o índice do dublador perdia o personagem
+      const { detalhes } = await import('@/services/tmdb/detalhes')
+      const ficha = await detalhes(o.tipo, Number(o.id), { comNotas: false }).catch(() => null)
+      const ator = atorParaGravar(o.atorId, {
+        elenco: [...(ficha?.elenco || []), ...(ficha?.elencoSecundario || [])],
+        credito,
+        reserva: props.personagem,
+      })
+      if (!ator) throw new Error('Não achei o ator desta obra no TMDB. Recarregue a página e tente de novo.')
+      r = await dublagens.definir(o.chave, ator, lista, { tipo: o.tipo, id: o.id, titulo: o.titulo, ano: o.ano, poster: o.poster })
     }
     if (!r || r.ok === false) throw new Error(r?.aviso || 'Não deu para gravar na dublagem.')
     emit('salvo', { chave: props.personagem.chave, imagem: url })
