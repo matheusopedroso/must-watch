@@ -11,7 +11,7 @@
  */
 import { useRankingPopular } from '@/composables/useRankingPopular'
 import '@/assets/paginas/pessoaPagina.scss' // o CSS das páginas de pessoa (fora do CSS da primeira abertura)
-import { computed, ref, watchEffect } from 'vue'
+import { computed, defineAsyncComponent, ref, watchEffect } from 'vue'
 import { useRouter } from 'vue-router'
 import { usePessoa } from '@/composables/usePessoa'
 import { useContaStore } from '@/stores/conta'
@@ -29,7 +29,9 @@ import CreditoDublagem from '@/components/CreditoDublagem.vue'
 import AbaVozes from '@/components/pessoa/AbaVozes.vue'
 import AbaTitulosDublados from '@/components/pessoa/AbaTitulosDublados.vue'
 import AbaPersonagens from '@/components/pessoa/AbaPersonagens.vue'
-import { comDestaques, personagensDoDublador } from '@/utils/personagensDaObra'
+import { MAX_DESTAQUES, comDestaques, destaquesValidos, personagensDoDublador } from '@/utils/personagensDaObra'
+import ModalAcoes from '@/components/ModalAcoes.vue'
+import { useDublagensStore } from '@/stores/dublagens'
 import { comVozOriginal, nomesJuntos } from '@/utils/vozOriginal'
 import AbaCreditos from '@/components/pessoa/AbaCreditos.vue'
 import ModaisTrabalhos from '@/components/pessoa/ModaisTrabalhos.vue'
@@ -88,6 +90,59 @@ async function marcarVozOriginal(obra) {
     marcandoVoz.value = ''
   }
 }
+/*
+ * Admin, em Personagens: o "⋮" de cada card — destacar (no fim ou em 1º), tirar do destaque e trocar a
+ * imagem, sem abrir o "Ordenar" da página do dublador. Grava a mesma lista (perfil do dublador →
+ * personagensDestaque, 1 gravação); a imagem é o mesmo modal (ModalImagemPersonagem).
+ */
+const ModalImagemPersonagem = defineAsyncComponent(() => import('@/components/pessoa/ModalImagemPersonagem.vue'))
+const acoesDe = ref(null) // o personagem com o menu aberto
+const trocandoImagem = ref(null)
+const salvandoDestaque = ref(false)
+const destaquesAtuais = computed(() => destaquesValidos(perfilDublador.value?.personagensDestaque))
+const opcoesPersonagem = computed(() => {
+  const p = acoesDe.value
+  if (!p) return []
+  const lista = destaquesAtuais.value
+  const posicao = lista.indexOf(p.chave)
+  const cheio = lista.length >= MAX_DESTAQUES
+  return [
+    posicao < 0 && { id: 'destacar', icone: 'estrela', rotulo: 'Destacar', descricao: cheio ? `Já são ${MAX_DESTAQUES} em destaque: tire um antes` : `Entra no fim dos destaques (${lista.length + 1}º)`, desativado: cheio },
+    posicao !== 0 && { id: 'primeiro', icone: 'estrela', rotulo: 'Destacar em 1º', descricao: posicao > 0 ? `Hoje é o ${posicao + 1}º` : 'Vai para a frente de todos', desativado: posicao < 0 && cheio },
+    posicao >= 0 && { id: 'tirar', icone: 'fechar', rotulo: 'Tirar do destaque', descricao: `Hoje é o ${posicao + 1}º; volta para a ordem da popularidade` },
+    { id: 'imagem', icone: 'imagem', rotulo: 'Trocar imagem', descricao: 'Escolher do TMDB ou enviar do aparelho' },
+  ].filter(Boolean)
+})
+async function salvarDestaques(nova, aviso) {
+  if (salvandoDestaque.value) return
+  salvandoDestaque.value = true
+  try {
+    const destaques = destaquesValidos(nova)
+    const ok = await useDublagensStore().salvarDestaquesDoDublador(String(id.value), destaques)
+    if (!ok) throw new Error('não salvou')
+    perfilDublador.value = { ...(perfilDublador.value || {}), personagensDestaque: destaques }
+    ui.avisar(aviso)
+  } catch {
+    ui.avisar('Não deu para salvar o destaque agora. Tente de novo.', { icone: 'aviso' })
+  } finally {
+    salvandoDestaque.value = false
+  }
+}
+function escolherAcaoPersonagem(acao) {
+  const p = acoesDe.value
+  if (!p) return
+  const sem = destaquesAtuais.value.filter((c) => c !== p.chave)
+  if (acao === 'destacar') salvarDestaques([...sem, p.chave], `${p.nome} em destaque ✓`)
+  else if (acao === 'primeiro') salvarDestaques([p.chave, ...sem], `${p.nome} em 1º ✓`)
+  else if (acao === 'tirar') salvarDestaques(sem, `${p.nome} saiu do destaque`)
+  else if (acao === 'imagem') trocandoImagem.value = p
+}
+async function imagemTrocada() {
+  trocandoImagem.value = null
+  ui.avisar('Imagem do personagem trocada ✓')
+  await recarregarDublagem(String(id.value)) // relê o índice do dublador (com a imagem nova)
+}
+
 const creditosFicha = useCreditosFicha(() => pessoa.value?.nome)
 const rotulosCreditos = rotulosDeCreditos(ehDiretor)
 const ROTULO_FICHA = { dirDublagem: 'Direção de dublagem', traducao: 'Tradução' }
@@ -174,7 +229,9 @@ watchEffect(() => {
           v-else-if="atual === 'personagens'"
           :key="`personagens-${id}`"
           :personagens="personagens"
+          :admin="Boolean(conta.usuario?.admin)"
           infinita
+          @acoes="acoesDe = $event"
         />
         <AbaCreditos
           v-else-if="rotulosCreditos[atual]"
@@ -208,6 +265,22 @@ watchEffect(() => {
     </template>
 
     <ModaisTrabalhos ref="modais" :pessoa="pessoa" />
+    <!-- admin, em Personagens: o menu de cada card e o "Trocar imagem" -->
+    <ModalAcoes
+      :aberto="Boolean(acoesDe)"
+      :titulo="acoesDe?.nome || ''"
+      :subtitulo="acoesDe ? acoesDe.obras.map((o) => o.titulo).slice(0, 3).join(', ') : ''"
+      :opcoes="opcoesPersonagem"
+      @escolher="escolherAcaoPersonagem"
+      @fechar="acoesDe = null"
+    />
+    <ModalImagemPersonagem
+      v-if="trocandoImagem"
+      :aberto="Boolean(trocandoImagem)"
+      :personagem="trocandoImagem"
+      @fechar="trocandoImagem = null"
+      @salvo="imagemTrocada"
+    />
   </div>
 </template>
 
