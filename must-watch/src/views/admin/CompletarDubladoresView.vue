@@ -12,6 +12,7 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import { usePessoasStore } from '@/stores/pessoas'
+import { useDubladoresStore } from '@/stores/dubladores'
 import { listarDubladoresIncompletos } from '@/repositorios/pessoas'
 import { useUiStore } from '@/stores/ui'
 import DescricoesEmLote from '@/components/DescricoesEmLote.vue'
@@ -22,6 +23,7 @@ import { useFranquiaDoDia } from '@/composables/useFranquiaDoDia'
 const ui = useUiStore()
 
 const pessoas = usePessoasStore()
+const dubladores = useDubladoresStore()
 
 const PAUSA = 1200 // ms entre dubladores — não sobrecarrega a wiki
 const DIA = 24 * 60 * 60 * 1000
@@ -69,7 +71,8 @@ async function listar() {
   listando.value = true
   atual.value = 'Procurando dubladores com dados faltando…'
   try {
-    const lista = await listarDubladoresIncompletos()
+    // o índice da Busca (já no aparelho) diz quem é dublador; só pessoas/ é lida (services/firebase/pessoas.js)
+    const lista = await listarDubladoresIncompletos(await dubladores.carregar())
     const fila = lista.filter((d) => !podePular(d.id)).map(({ id, nome, obras }) => ({ id, nome, obras }))
     estado.value = { ...estado.value, fila, listadoEm: Date.now() }
     atual.value = `${lista.length} com dados faltando · ${fila.length} na fila (${lista.length - fila.length} já vistos)`

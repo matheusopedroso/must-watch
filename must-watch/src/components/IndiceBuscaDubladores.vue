@@ -23,6 +23,14 @@ const vozes = ref(null)    // { obras, dubladores, bytes, partes } do índice da
 
 async function gerar() {
   if (gerando.value) return
+  // lê dubladores/, pessoas/ e estudios/ inteiras: avisa o custo antes (a rotina de domingo faz o mesmo de graça)
+  const estimativa = (dubladores.itens.length || 0) * 2
+  if (!(await ui.confirmar({
+    grupo: 'Índices',
+    titulo: 'Atualizar os índices agora?',
+    mensagem: `Lê as coleções inteiras: ${estimativa ? `cerca de ${numero(estimativa)} leituras` : 'milhares de leituras'} (cota grátis: 50 mil por dia). Sem pressa, a rotina de domingo atualiza sozinha.`,
+    confirmar: 'Atualizar',
+  }))) return
   gerando.value = true
   try {
     // uma leitura de dubladores/ e de pessoas/ gera os dois índices (busca e pessoas locais)

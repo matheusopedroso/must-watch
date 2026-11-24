@@ -10,6 +10,7 @@
  *       em memória enquanto o app estiver aberto.
  */
 import { firebaseConfigurado, obterContextoFirestore } from './base.js'
+import { lerIndiceAberto } from './indicesAbertos.js'
 import { apagarCopia } from '@/services/modoTeste'
 import { cacheDiario } from '@/utils/cacheDiario'
 
@@ -21,12 +22,10 @@ export async function carregarIndiceLegendas() {
   const guardado = copiaDoIndice.ler()
   if (guardado) return guardado
   if (!firebaseConfigurado) return {}
-  const contexto = await obterContextoFirestore()
-  if (!contexto) return {}
-  const { doc, getDoc } = contexto.firestore
-  const snap = await getDoc(doc(contexto.db, 'indices', 'legendas'))
-  const filmes = snap.exists() ? (snap.data().filmes || {}) : {}
-  if (snap.exists()) copiaDoIndice.guardar(filmes)
+  // índice aberto: pela borda e, sem ela, 1 leitura (services/firebase/indicesAbertos.js)
+  const dados = await lerIndiceAberto('legendas')
+  const filmes = dados?.filmes || {}
+  if (dados) copiaDoIndice.guardar(filmes)
   return filmes
 }
 

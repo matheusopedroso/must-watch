@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { consumirErroLoginGoogle, entrarComGoogle, haviaSessaoGoogle, obterEstadoContaFirebase, sairDaContaGoogle } from '@/services/firebase/base'
 import { useHistoricoStore } from '@/stores/historico'
 import { useListasStore } from '@/stores/listas'
@@ -7,6 +7,7 @@ import { useAcompanhamentoStore } from './acompanhamento'
 import { useConfigStore } from '@/stores/config'
 import { useTraktStore } from '@/stores/trakt'
 import { planoDaConta } from '@/utils/planos'
+import { ignorarBorda } from '@/services/borda'
 
 const MENSAGENS_ERRO = {
   'auth/popup-closed-by-user': 'A janela do Google foi fechada antes do login.',
@@ -161,6 +162,10 @@ export const useContaStore = defineStore('conta', () => {
       carregando.value = false
     }
   }
+
+  // o admin lê os índices abertos direto do banco, não da cópia de 1 hora da borda (services/borda.js):
+  // vê na hora o que acabou de gravar
+  watch(usuario, (u) => ignorarBorda(Boolean(u?.admin)), { immediate: true })
 
   return {
     usuario,

@@ -8,6 +8,8 @@ import { origemBiografiaValida } from '@/utils/origemDublagem'
 import { CAMPOS_ORIGEM, codigoWikidata, limparLinks, limparOrigens } from '@/utils/origemPessoa'
 import { dividirIndiceBusca, idParteBusca, marcaDeFalecimento, montarIndiceBusca, lerIndiceBusca } from '@/utils/indiceBusca'
 import { PREFIXO_FOTO_WIKI } from '@/utils/fotoDaWiki'
+import { lerIndiceAberto } from './indicesAbertos.js'
+import { dubladoresIncompletos, dubladoresParaDescricao, obrasParaDescricao } from '@/utils/listasAdminDubladores'
 
 /*
  * Firebase — pessoas: complemento local (pessoas/{id}) e índice leve de pessoas sem TMDB.
@@ -216,40 +218,32 @@ export async function buscarPessoasLocaisFirebase(texto, limite = 8) {
 }
 
 /*
- * Dubladores com dados faltando (admin): lê dubladores/ e pessoas/ uma vez cada.
- * "Faltando" = campos que a wiki pode preencher e que o complemento local não tem.
- * Ordena por número de obras: quem aparece mais vem primeiro.
+ * Dubladores com dados faltando (admin).
+ * Quem é dublador e quantas obras tem vêm do índice da Busca (indices/dubladoresBusca, que o app já
+ * guarda no aparelho — normalmente 0 leituras); só pessoas/ é lida inteira, porque é ela que diz o
+ * que falta. Antes lia também dubladores/ inteira: milhares de documentos grandes a cada "Listar".
+ * Dublador cadastrado depois do último índice (domingo, ou "Atualizar índices") só entra no próximo.
+ * "Faltando" = campos que a wiki pode preencher e que o complemento local não tem
+ * (utils/listasAdminDubladores.js). Ordena por número de obras: quem aparece mais vem primeiro.
+ *   dubladores: a lista do índice já carregada (stores/dubladores); sem ela, lê o índice.
  */
-export const CAMPOS_PERFIL_WIKI = ['foto', 'biografia', 'nascimento', 'localNascimento', 'situacao', 'perfilDublagem']
+export { CAMPOS_PERFIL_WIKI } from '@/utils/listasAdminDubladores'
 
-export async function listarDubladoresIncompletosFirebase() {
+async function lerComplementos(contexto, ler = (d) => d) {
+  const { collection, getDocs } = contexto.firestore
+  const snap = await getDocs(collection(contexto.db, 'pessoas'))
+  return new Map(snap.docs.map((d) => [d.id, ler(d.data() || {})]))
+}
+
+export async function listarDubladoresIncompletosFirebase(dubladores = null) {
   if (!firebaseConfigurado) return []
   const contexto = await obterContextoFirestore()
   if (!contexto) return []
-  const { collection, getDocs } = contexto.firestore
-  const [dubladoresSnap, pessoasSnap] = await Promise.all([
-    getDocs(collection(contexto.db, 'dubladores')),
-    getDocs(collection(contexto.db, 'pessoas')),
+  const [lista, complementos] = await Promise.all([
+    dubladores?.length ? dubladores : carregarIndiceBuscaDubladoresFirebase(),
+    lerComplementos(contexto, lerComplementoPessoa),
   ])
-  const complementos = new Map()
-  pessoasSnap.forEach((d) => complementos.set(d.id, lerComplementoPessoa(d.data())))
-
-  const lista = []
-  dubladoresSnap.forEach((d) => {
-    const dados = dubladorExpandido(d.data() || {}) // o que a compactação de domingo tirou volta
-    const complemento = complementos.get(d.id) || {}
-    const nome = String(complemento.nome || dados.nome || '').trim()
-    if (!nome) return
-    const faltando = CAMPOS_PERFIL_WIKI.filter((c) => !complemento[c]) // perfilDublagem: o perfil profissional
-    // falecido sem a data: a wiki pode ter ao menos o ano (o "Em memória" mostra)
-    if (complemento.situacao === 'falecido' && !complemento.falecimento) faltando.push('falecimento')
-    // sem o código do Wikidata: também entra (é ele que traz os links e avisa de falecimento)
-    if (!complemento.wikidata) faltando.push('wikidata')
-    if (!faltando.length) return
-    const obras = dados.obras && typeof dados.obras === 'object' ? Object.keys(dados.obras).length : 0
-    lista.push({ id: d.id, nome: nome.slice(0, 120), faltando, obras })
-  })
-  return lista.sort((a, b) => b.obras - a.obras || a.nome.localeCompare(b.nome, 'pt-BR'))
+  return dubladoresIncompletos(lista, complementos)
 }
 
 /*
@@ -414,13 +408,12 @@ export async function carregarPessoasDesativadasFirebase({ forcar = false } = {}
   }
   if (desativadasEmVoo) return desativadasEmVoo
   desativadasEmVoo = (async () => {
-    const contexto = await obterContextoFirestore()
-    if (!contexto) return {}
-    const snap = await contexto.firestore.getDoc(refDesativadas(contexto))
-    const pessoas = snap.exists() && snap.data()?.pessoas && typeof snap.data().pessoas === 'object' ? snap.data().pessoas : {}
+    // índice aberto: pela borda e, sem ela, 1 leitura (services/firebase/indicesAbertos.js)
+    const dados = await lerIndiceAberto('pessoasDesativadas')
+    const pessoas = dados?.pessoas && typeof dados.pessoas === 'object' ? dados.pessoas : {}
     desativadas = { em: Date.now(), pessoas }
     // aqui a lista vazia é um estado legítimo (ninguém desativado), e vale guardar
-    if (snap.exists()) copiaDesativadas.guardar(pessoas)
+    if (dados) copiaDesativadas.guardar(pessoas)
     return pessoas
   })().finally(() => { desativadasEmVoo = null })
   return desativadasEmVoo
@@ -451,43 +444,32 @@ export async function definirPessoaDesativadaFirebase(pessoaId, nome, desativada
 }
 
 /*
- * Biografias em lote (admin). Lê os índices dubladores/ e pessoas/ uma vez e devolve
- * quem pode receber texto gerado, com as obras (para montar o texto sem nova leitura):
- *   [{ id, nome, local, biografia, origemBiografia, obras: [{ chave, tipo, titulo, ano, atorNome, personagem, estudio }] }]
+ * Biografias em lote (admin), em duas etapas para não ler dubladores/ inteira:
+ *   1. listarDubladoresParaDescricaoFirebase(dubladores): o índice da Busca (quem é dublador, nº de
+ *      obras) + pessoas/ (nome e biografia atuais) → [{ id, nome, local, biografia, origemBiografia, nObras }]
+ *   2. carregarObrasParaDescricaoFirebase(ids): só os documentos dos que aparecem na tela (30 por vez)
+ *      → { id: [{ chave, tipo, titulo, ano, atorNome, personagem, estudio }] }
+ * Antes: as duas coleções inteiras a cada "Listar" (milhares de leituras, e documentos de até ~700 KB).
  */
-export async function listarDubladoresParaDescricaoFirebase() {
+export async function listarDubladoresParaDescricaoFirebase(dubladores = null) {
   if (!firebaseConfigurado) return []
   const contexto = await obterContextoFirestore()
   if (!contexto) return []
-  const { collection, getDocs } = contexto.firestore
-  const [dubladoresSnap, pessoasSnap] = await Promise.all([
-    getDocs(collection(contexto.db, 'dubladores')),
-    getDocs(collection(contexto.db, 'pessoas')),
+  const [lista, complementos] = await Promise.all([
+    dubladores?.length ? dubladores : carregarIndiceBuscaDubladoresFirebase(),
+    lerComplementos(contexto),
   ])
-  const complementos = new Map()
-  pessoasSnap.forEach((d) => complementos.set(d.id, d.data() || {}))
-  const lista = []
-  dubladoresSnap.forEach((d) => {
-    const dados = d.data() || {}
-    const complemento = complementos.get(d.id) || {}
-    const nome = String(complemento.nome || dados.nome || '').trim()
-    const obras = Object.values(dados.obras && typeof dados.obras === 'object' ? dados.obras : {})
-      .filter((o) => o?.chave && o?.titulo)
-      .map((o) => ({
-        chave: o.chave, tipo: o.tipo, titulo: o.titulo, ano: o.ano || null,
-        atorNome: o.atorNome || null, personagem: o.personagem || null, estudio: o.estudio || null,
-      }))
-    if (!nome || !obras.length) return
-    lista.push({
-      id: d.id,
-      nome: nome.slice(0, 120),
-      local: d.id.startsWith('mw-'),
-      biografia: String(complemento.biografia || ''),
-      origemBiografia: complemento.origemBiografia || null,
-      obras,
-    })
-  })
-  return lista
+  return dubladoresParaDescricao(lista, complementos)
+}
+
+export async function carregarObrasParaDescricaoFirebase(ids = []) {
+  if (!firebaseConfigurado || !ids.length) return {}
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return {}
+  const { doc, getDoc } = contexto.firestore
+  const lidos = await Promise.all(ids.map((id) => getDoc(doc(contexto.db, 'dubladores', String(id)))))
+  // o índice enxuto tira campos repetidos de cada obra: dubladorExpandido devolve (o título entre eles)
+  return Object.fromEntries(lidos.map((s, i) => [String(ids[i]), s.exists() ? obrasParaDescricao(dubladorExpandido(s.data() || {})) : []]))
 }
 
 /*
@@ -543,17 +525,14 @@ export async function gerarIndiceBuscaDubladoresFirebase(lista) {
 
 export async function carregarIndiceBuscaDubladoresFirebase() {
   if (!firebaseConfigurado) return []
-  const contexto = await obterContextoFirestore()
-  if (!contexto) return []
-  const { doc, getDoc } = contexto.firestore
-  const snap = await getDoc(doc(contexto.db, 'indices', idParteBusca(0)))
-  const principal = snap.exists() ? snap.data() : null
-  // dividido: as outras partes (1 leitura cada; hoje é uma parte só)
+  // índice aberto: pela borda e, sem ela, 1 leitura por parte (services/firebase/indicesAbertos.js)
+  const principal = await lerIndiceAberto(idParteBusca(0))
+  // dividido: as outras partes
   const total = Math.max(1, Number(principal?.partes) || 1)
   const extras = total > 1
-    ? await Promise.all(Array.from({ length: total - 1 }, (_, i) => getDoc(doc(contexto.db, 'indices', idParteBusca(i + 1)))))
+    ? await Promise.all(Array.from({ length: total - 1 }, (_, i) => lerIndiceAberto(idParteBusca(i + 1))))
     : []
-  return [principal, ...extras.map((s) => (s.exists() ? s.data() : null))].flatMap(lerIndiceBusca)
+  return [principal, ...extras].flatMap(lerIndiceBusca)
 }
 
 /*

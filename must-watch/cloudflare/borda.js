@@ -5,6 +5,8 @@
  *
  *   /erros   o túnel do Sentry (antes: functions/tunelErros.js)
  *   /img/*   a ponte de imagens do canvas (antes: functions/imagemProxy.js), com o cache da borda
+ *   /dados/* os dados públicos (hoje: os índices abertos), lidos do Firestore e guardados 1 hora aqui —
+ *            cada visitante deixa de gastar uma leitura do banco (src/utils/dadosPublicos.js)
  *
  * As regras são as mesmas das funções (functions/sentryEnvelope.js e functions/imagemOrigem.js,
  * importadas daqui): mudou lá, muda aqui. As funções do Firebase continuam publicadas como reserva —
@@ -14,6 +16,10 @@
  */
 import sentry from '../functions/sentryEnvelope.js'
 import imagens from '../functions/imagemOrigem.js'
+import {
+  VALIDADE_AUSENTE, VALIDADE_INDICE, VALIDADE_NAVEGADOR,
+  camposDoFirestore, enderecoFirestore, indiceDoCaminho, respostaDaBorda,
+} from '../src/utils/dadosPublicos.js'
 
 const { conferir } = sentry
 const { TMDB_IMAGENS, USER_AGENT, REFERER_WIKI, origemDaImagem, TIPOS_DE_IMAGEM } = imagens
@@ -87,11 +93,56 @@ export async function ponteDeImagens(request, { buscar = fetch, cache = globalTh
   return resposta
 }
 
+/*
+ * /dados/indices/{id}: o índice aberto, do cache da borda ou (1 leitura) do Firestore.
+ * Só a lista aberta das regras (indicePublico); erro do Firestore nunca é guardado — o app então lê
+ * direto do banco (services/borda.js), como antes.
+ */
+export async function dadosPublicos(request, { buscar = fetch, cache = globalThis.caches?.default, esperar = () => {} } = {}) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return vazio(405)
+  const url = new URL(request.url)
+  const id = indiceDoCaminho(url.pathname)
+  if (!id) return vazio(404)
+
+  // a chave ignora o que vier depois do "?": ninguém fura o cache com ?x=1, ?x=2…
+  const chave = new Request(`${url.origin}${url.pathname}`, { method: 'GET' })
+  const guardada = await cache?.match(chave)
+  if (guardada) return navegador(guardada)
+
+  let r
+  try {
+    r = await buscar(enderecoFirestore('indices', id), { headers: { accept: 'application/json' } })
+  } catch {
+    return vazio(502)
+  }
+  if (r.status !== 200 && r.status !== 404) return vazio(502)
+  const dados = r.status === 404 ? null : camposDoFirestore((await r.json())?.fields)
+  const validade = dados ? VALIDADE_INDICE : VALIDADE_AUSENTE
+  const resposta = new Response(JSON.stringify(respostaDaBorda(dados)), {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': `public, max-age=${validade}`, // o que a borda guarda
+      'X-Lido-Em': new Date().toISOString(),
+    },
+  })
+  if (cache && request.method === 'GET') esperar(cache.put(chave, resposta.clone()))
+  return navegador(resposta)
+}
+
+// o navegador guarda pouco (o app já tem a cópia do dia); a borda guarda a hora inteira
+function navegador(resposta) {
+  const saida = new Response(resposta.body, resposta)
+  saida.headers.set('Cache-Control', `public, max-age=${VALIDADE_NAVEGADOR}`)
+  return saida
+}
+
 export default {
   async fetch(request, env, ctx) {
     const { pathname } = new URL(request.url)
     if (pathname === '/erros') return tunelDoSentry(request)
     if (pathname.startsWith('/img/')) return ponteDeImagens(request, { esperar: (p) => ctx.waitUntil(p) })
+    if (pathname.startsWith('/dados/')) return dadosPublicos(request, { esperar: (p) => ctx.waitUntil(p) })
     // rota que não é desta borda (não deveria chegar: wrangler.toml só manda estas): segue para o Firebase
     return fetch(request)
   },

@@ -76,6 +76,7 @@ export async function carregarPessoasComFotoDaWikiFirebase() { return null }
 export async function salvarPessoaFirebase() { return null }
 export async function definirPessoaDesativadaFirebase() { return null }
 export async function listarDubladoresParaDescricaoFirebase() { return null }
+export async function carregarObrasParaDescricaoFirebase() { return {} }
 export async function salvarBiografiasEmLoteFirebase() { return null }
 export async function gerarIndiceBuscaDubladoresFirebase() { return null }
 export async function carregarIndiceBuscaDubladoresFirebase() { return null }

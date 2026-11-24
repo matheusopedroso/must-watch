@@ -41,6 +41,11 @@ estas regras: elas vêm de problemas que já aconteceram.
 - Poucas leituras e gravações: índices em um documento, cache do dia no aparelho (`cacheDiario`),
   ler só ao abrir a tela que precisa. Consultas ao TMDB podem ser feitas quando precisar.
 - Regras em `firestore.rules`: `indices/{doc}` só abre para todos os da lista; os demais, só com acesso.
+- Índice aberto (a lista acima) se lê por `lerIndiceAberto` (`services/firebase/indicesAbertos.js`): primeiro a
+  cópia de 1 hora da borda (Cloudflare Worker → `/dados/*`, `src/utils/dadosPublicos.js`), depois o Firestore.
+  Mudou a lista nas regras, muda em `dadosPublicos.js` (há teste que confere). O admin lê sempre direto do banco.
+- Tela do admin não lê coleção inteira (`dubladores/`, `pessoas/`) para listar: use o índice da Busca
+  (`stores/dubladores`) e leia documentos só dos que aparecem na tela.
 
 ## Mudar o formato de um dado ou gravar em massa (lição de 23/11/2026)
 

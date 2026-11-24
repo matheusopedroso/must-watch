@@ -5,15 +5,14 @@
  * Público (o visitante também vê o tema); só o admin grava. Lido no máximo a cada 6 h (stores/tema.js).
  */
 import { obterContextoFirestore } from './base.js'
+import { lerIndiceAberto } from './indicesAbertos.js'
 
 const caminho = (contexto) => contexto.firestore.doc(contexto.db, 'indices', 'tema')
 
-/* → { modo, tema, ate, em } | null — 1 leitura */
+/* → { modo, tema, ate, em } | null — pela borda ou 1 leitura */
 export async function lerAjusteTemaFirebase() {
-  const contexto = await obterContextoFirestore()
-  if (!contexto) return null
-  const snap = await contexto.firestore.getDoc(caminho(contexto))
-  return snap.exists() ? snap.data() : null
+  // índice aberto: pela borda (até 1 h de atraso para o visitante) e, sem ela, 1 leitura
+  return lerIndiceAberto('tema')
 }
 
 /* admin: grava o ajuste (modo 'auto' = deixar o calendário mandar) — 1 gravação, só os campos dele */

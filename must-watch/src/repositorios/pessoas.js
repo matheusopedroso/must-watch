@@ -16,6 +16,7 @@ export {
   carregarPessoasDesativadasFirebase as carregarPessoasDesativadas,
   definirPessoaDesativadaFirebase as definirPessoaDesativada,
   listarDubladoresParaDescricaoFirebase as listarDubladoresParaDescricao,
+  carregarObrasParaDescricaoFirebase as carregarObrasParaDescricao,
   salvarBiografiasEmLoteFirebase as salvarBiografiasEmLote,
   gerarIndiceBuscaDubladoresFirebase as gerarIndiceBuscaDubladores,
   carregarIndiceBuscaDubladoresFirebase as carregarIndiceBuscaDubladores,

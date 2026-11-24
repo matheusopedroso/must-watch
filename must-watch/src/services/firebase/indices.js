@@ -1,4 +1,6 @@
 import { firebaseConfigurado, obterContextoFirestore } from './base.js'
+import { lerIndiceAberto } from './indicesAbertos.js'
+import { indicePublico } from '@/utils/dadosPublicos'
 import { apagarCopia, modoTesteAtivo } from '@/services/modoTeste'
 import { chaveCurta, lerObrasDubladas, lerVozes, montarVozesDasObras, partesNecessarias } from '@/utils/vozes'
 import { cacheDiario } from '@/utils/cacheDiario'
@@ -95,9 +97,11 @@ export async function montarIndiceAmostrasVozFirebase() {
   return dados
 }
 
-// um documento de indices/ gravado pelo servidor (1 leitura; null se ainda não existe)
+// um documento de indices/ gravado pelo servidor (1 leitura; null se ainda não existe).
+// Os abertos a todos vêm primeiro da borda (services/firebase/indicesAbertos.js)
 async function lerIndice(id) {
   if (!firebaseConfigurado) return null
+  if (indicePublico(id)) return lerIndiceAberto(id)
   const contexto = await obterContextoFirestore()
   if (!contexto) return null
   const { doc, getDoc } = contexto.firestore
