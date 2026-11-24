@@ -489,6 +489,9 @@ export const useDublagensStore = defineStore('dublagens', () => {
     }
   }
 
+  /* as obras de um dublador só se já estão na sessão (nenhuma leitura): a página do personagem usa */
+  const obrasEmCache = (dubladorId) => porDublador[String(dubladorId)] || porDublador[dubladorId] || null
+
   async function carregarPerfilDublador(dubladorId) {
     const resultado = await carregarDadosDublador(dubladorId)
     return resultado.perfil
@@ -640,6 +643,6 @@ export const useDublagensStore = defineStore('dublagens', () => {
     vozesDe, destaqueDe, salvarDestaque, salvarVozesAdicionais, tirarVozAdicional, vincularVozAoAtor, dubladoresDe, personagemDe, comPersonagemDublado, temDublagem,
     precisaAutoImportar, marcarTentativa, tentativaDe,
     conferenciaDe, salvarCompletude, marcarDublanetConferido, marcarDublanetDiferente,
-    definir, definirLote, obrasDublada, carregarDadosDublador, carregarPerfilDublador, salvarPerfilDublador, salvarDestaquesDoDublador, dubladoresDoAtor,
+    definir, definirLote, obrasDublada, obrasEmCache, carregarDadosDublador, carregarPerfilDublador, salvarPerfilDublador, salvarDestaquesDoDublador, dubladoresDoAtor,
   }
 })

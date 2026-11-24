@@ -89,3 +89,38 @@ test('o card do dublador usa a melhor imagem do personagem, seja qual for o film
   // sem imagem nenhuma: segue o pôster
   assert.equal(personagensDoDublador([obra(4, null)])[0].imagem, null)
 })
+
+test('imagem da wiki de filme que ainda não lançou fica atrás da de filme lançado (o logo do Sonic 4)', async () => {
+  const { personagensDoDublador } = await import('../src/utils/personagensDaObra.js')
+  const { obraLancada, pesoDaImagem } = await import('../src/utils/melhorImagem.js')
+  const agora = new Date('2026-11-24T12:00:00')
+  assert.equal(obraLancada(2026, agora), true)
+  assert.equal(obraLancada('2027-03-19', agora), false)
+  assert.equal(obraLancada(null, agora), true)
+  assert.equal(pesoDaImagem('https://wiki/x.png', { lancada: false }), 0.5)
+  const ano = new Date().getFullYear()
+  const obra = (n, img, a) => ({ chave: `filme:${n}`, tipo: 'filme', id: n, ano: a, titulo: `Sonic ${n}`, atores: [{ id: 7, nome: 'Idris Elba', personagem: 'Knuckles (voz)', personagemImagem: img }] })
+  const [k] = personagensDoDublador([obra(4, 'https://wiki/logo.png', ano + 1), obra(3, 'https://wiki/knuckles.png', ano - 2)])
+  assert.equal(k.imagem, 'https://wiki/knuckles.png')
+  assert.equal(k.obra.chave, 'filme:3')
+  // só a do filme futuro: ainda é melhor que nada
+  assert.equal(personagensDoDublador([obra(4, 'https://wiki/logo.png', ano + 1)])[0].imagem, 'https://wiki/logo.png')
+})
+
+test('página do personagem: a melhor imagem entre as obras dos dubladores já abertos (mesmo papel e mesmo ator)', async () => {
+  const { melhorRosto } = await import('../src/utils/rostoDoPersonagem.js')
+  const ano = new Date().getFullYear()
+  const manual = 'https://firebasestorage.googleapis.com/v0/b/x/o/personagens%2Fmanual-filme-3-7.webp?alt=media'
+  const obras = [
+    { chave: 'filme:3', atorId: '7', ano: ano - 2, personagem: 'Knuckles (voz)', personagemImagem: manual },
+    { chave: 'filme:9', atorId: '99', ano: ano - 1, personagem: 'Knuckles', personagemImagem: 'https://wiki/outro.png' }, // outro ator
+    { chave: 'serie:1', atorId: '7', ano: ano - 5, personagem: 'Heimdall / Knuckles', personagemImagem: 'https://wiki/heimdall.png', imagensPorPapel: { knuckles: 'https://wiki/k-serie.png' } },
+  ]
+  // a página do Sonic 4 (logo da wiki, filme futuro): a escolhida à mão no Sonic 3 ganha
+  assert.equal(melhorRosto('Knuckles (voz)', { imagem: 'https://wiki/logo.png', ano: ano + 1 }, ['7'], obras), manual)
+  // sem a escolhida: a do papel certo no crédito com dois papéis, não a do 1º papel
+  assert.equal(melhorRosto('Knuckles', { imagem: null, ano }, [7], obras.slice(1)), 'https://wiki/k-serie.png')
+  // nada do mesmo ator: fica a da própria obra
+  assert.equal(melhorRosto('Knuckles', { imagem: 'https://wiki/a.png', ano }, ['5'], obras), 'https://wiki/a.png')
+  assert.equal(melhorRosto('', { imagem: null }, ['7'], obras), null)
+})

@@ -13,7 +13,7 @@ import { ehLiveAction, ordenarPorPopularidade } from './popularidade.js'
 import { gruposPorPapel, imagemDoPapelNoCredito } from './papelDublador.js' // relativo: o vite.config.js carrega esta cadeia (paginaServidor.js) sem o atalho @/
 import { paraSlug } from './texto.js'
 import { idDaPessoa } from './pessoaLocal.js'
-import { imagemMelhor } from './melhorImagem.js'
+import { obraLancada, pesoDaImagem } from './melhorImagem.js'
 
 /* "Nami (voz)" → "Nami" */
 export const limparPersonagem = (texto) => String(texto || '')
@@ -112,7 +112,7 @@ export function outrosDosAtores(personagens = [], atual) {
  *   o pôster da obra, não o rosto do dublador original (cardDoPersonagem)
  *   (o card abre rotaPersonagem(obra, nomeNaObra): o nome como está naquela obra)
  */
-const chaveDoPersonagem = (nome) => paraSlug(limparPersonagem(String(nome || '').split(/\s+\/\s+/)[0]).replace(/\s*\([^)]*\)\s*/g, ' '))
+export const chaveDoPersonagem = (nome) => paraSlug(limparPersonagem(String(nome || '').split(/\s+\/\s+/)[0]).replace(/\s*\([^)]*\)\s*/g, ' '))
 
 export function personagensDoDublador(titulos = [], ranking = null) {
   const porPersonagem = new Map()
@@ -124,10 +124,11 @@ export function personagensDoDublador(titulos = [], ranking = null) {
       // atorId: o ator original do papel nesta obra (trocar a imagem grava na lista dele: utils/imagemPersonagem.js)
       const obra = { chave: t.chave, tipo: t.tipo, id: t.id, titulo: t.titulo, ano: t.ano, poster: t.poster || null, atorId: a?.id != null ? String(a.id) : null, ...(a?.vozOriginal ? { vozOriginal: true, personagem: a.personagem } : {}) }
       const imagem = a.personagemImagem || null
+      const peso = pesoDaImagem(imagem, { lancada: obraLancada(t.ano) }) // utils/melhorImagem.js
       const voz = /\((?:voz|voice)\)/i.test(String(a?.personagem || ''))
       const atual = porPersonagem.get(chave)
       if (!atual) {
-        porPersonagem.set(chave, { chave, nome, nomeNaObra: nome, imagem, atorFoto: a.foto || null, atorNome: a.nome || '', voz, vozOriginal: a.vozOriginal === true, obra, obras: [obra], atores: new Set([String(a.id)]) })
+        porPersonagem.set(chave, { chave, nome, nomeNaObra: nome, imagem, pesoImagem: peso, atorFoto: a.foto || null, atorNome: a.nome || '', voz, vozOriginal: a.vozOriginal === true, obra, obras: [obra], atores: new Set([String(a.id)]) })
         continue
       }
       atual.voz ||= voz
@@ -138,14 +139,14 @@ export function personagensDoDublador(titulos = [], ranking = null) {
       if (nome.length < atual.nome.length) atual.nome = nome
       // a melhor imagem de qualquer obra (a escolhida à mão ganha da wiki; empate: a primeira):
       // a página aberta é a dessa obra (utils/melhorImagem.js)
-      if (imagemMelhor(imagem, atual.imagem)) Object.assign(atual, { imagem, obra, nomeNaObra: nome })
+      if (peso > atual.pesoImagem) Object.assign(atual, { imagem, pesoImagem: peso, obra, nomeNaObra: nome })
       atual.atorFoto ||= a.foto || null
     }
   }
   const lista = juntarParecidos([...porPersonagem.values()])
   const comFotoPrimeiro = [...lista.filter((p) => p.imagem), ...lista.filter((p) => !p.imagem)]
   return ordenarPorPopularidade(comFotoPrimeiro, ranking, (p) => p.obras.map((o) => o.chave), { porFaixa: true })
-    .map(({ atores: _atores, ...p }) => ({ ...p, obras: ordenarPorPopularidade(p.obras, ranking), fotoAtor: fotoDoAtorNoCard(p, ranking) }))
+    .map(({ atores: _atores, pesoImagem: _peso, ...p }) => ({ ...p, obras: ordenarPorPopularidade(p.obras, ranking), fotoAtor: fotoDoAtorNoCard(p, ranking) }))
 }
 
 /*
@@ -172,7 +173,7 @@ function juntarParecidos(lista) {
     for (const o of p.obras) if (!igual.obras.some((x) => x.chave === o.chave)) igual.obras.push(o)
     for (const id of p.atores) igual.atores.add(id)
     if (p.nome.length < igual.nome.length && !igual.imagem) igual.nome = p.nome
-    if (imagemMelhor(p.imagem, igual.imagem)) Object.assign(igual, { imagem: p.imagem, obra: p.obra, nomeNaObra: p.nomeNaObra, nome: p.nome })
+    if (p.pesoImagem > igual.pesoImagem) Object.assign(igual, { imagem: p.imagem, pesoImagem: p.pesoImagem, obra: p.obra, nomeNaObra: p.nomeNaObra, nome: p.nome })
     igual.voz ||= p.voz
   }
   return saida

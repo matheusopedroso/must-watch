@@ -20,6 +20,7 @@ import { useCompartilhar } from '@/composables/useCompartilhar'
 import { useColunasGrade } from '@/composables/useColunasGrade'
 import { personagensDaObra, outrosDosAtores, rotaPersonagem, limparPersonagem } from '@/utils/personagensDaObra'
 import { vozOriginalDoAtor } from '@/utils/vozOriginal'
+import { melhorRosto } from '@/utils/rostoDoPersonagem'
 import { normalizarNome } from '@/utils/personagens'
 import { nomesDosEstudios } from '@/utils/estudiosDublagem'
 import { versoesParaExibir } from '@/utils/fichaDublagem'
@@ -89,9 +90,16 @@ const personagem = computed(() => personagens.value.find((p) => p.slug === slug.
 // o personagem não está mais na dublagem: a obra, na aba Elenco (melhor que uma página de erro)
 watch([carregando, personagem], ([c, p]) => { if (!c && !erro.value && midia.value && !p) router.replace(rotaObra.value) })
 
-// o rosto: a foto da ficha da wiki; sem ela, o pôster da obra (o rosto do ator original confundia em
-// animação, e o TMDB não marca "(voz)" em todo anime para separar). O mesmo dos cards: utils/personagensDaObra.js → fotoDoCard
-const rosto = computed(() => personagem.value?.imagem || midia.value?.poster || personagem.value?.atores[0]?.foto || '')
+// o rosto: a melhor imagem do personagem entre as obras dos dubladores já abertos na sessão (a escolhida
+// à mão ganha da wiki; filme que não lançou fica por último: utils/rostoDoPersonagem.js, sem leitura a mais);
+// sem nenhuma, o pôster da obra (o rosto do ator original confundia em animação). O mesmo dos cards do dublador.
+const imagemDoPersonagem = computed(() => {
+  const p = personagem.value
+  if (!p) return null
+  const obrasDasVozes = p.dubladores.flatMap((d) => dublagens.obrasEmCache(idDaPessoa(d)) || [])
+  return melhorRosto(p.nome, { imagem: p.imagem, ano: midia.value?.ano }, p.atores.map((a) => a.id), obrasDasVozes)
+})
+const rosto = computed(() => imagemDoPersonagem.value || midia.value?.poster || personagem.value?.atores[0]?.foto || '')
 const versoes = computed(() => versoesParaExibir(dublagens.fichaDe(chave.value)?.versoes || []))
 
 const fotoDe = (d) => pessoas.fotoFinal(idDaPessoa(d), d.foto) || ''
@@ -135,7 +143,7 @@ watchEffect(() => {
     nome: personagem.value.nome,
     obra: midia.value.titulo,
     vozes: personagem.value.dubladores.map((d) => d.nome),
-    imagem: personagem.value.imagem || '',
+    imagem: imagemDoPersonagem.value || '',
   })
 })
 </script>
