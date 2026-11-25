@@ -83,3 +83,19 @@ test('candidatos sem sorteio (dubladores): a ordem exata, só sem os usados e os
   const ids = candidatosDoDia(c, { dia: '2026-11-23', usados: { d0: '2026-11-01' }, evitar: new Set(['d2']), embaralhar: false }).map((x) => x.id)
   assert.deepEqual(ids, c.map((x) => x.id).filter((id) => id !== 'd0' && id !== 'd2'))
 })
+
+test('teste A/B de horário: dias alternados, e o mesmo dia da semana troca de horário a cada semana', async () => {
+  const { horarioDoDia, grupoDoDia, horarioBValido, HORARIO_B_PADRAO } = await import('@/utils/agendaPosts')
+  const config = { horario: '19:00', horarioB: '12:00' }
+  const semana = ['2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06']
+  const horarios = semana.map((d) => horarioDoDia(d, config))
+  for (let i = 1; i < horarios.length; i++) assert.notEqual(horarios[i], horarios[i - 1], 'dias seguidos em horários diferentes')
+  // a segunda-feira seguinte cai no outro grupo
+  assert.notEqual(grupoDoDia('2026-11-30'), grupoDoDia('2026-12-07'))
+  // nunca salvo: o teste começa ligado com 12:00; salvo vazio: desligado
+  assert.equal(horarioBValido(undefined), HORARIO_B_PADRAO)
+  assert.equal(horarioBValido(''), '')
+  assert.deepEqual(semana.map((d) => horarioDoDia(d, { horario: '19:00', horarioB: '' })), Array(7).fill('19:00'))
+  // B igual ao A: sem teste
+  assert.deepEqual(semana.map((d) => horarioDoDia(d, { horario: '12:00' })), Array(7).fill('12:00'))
+})

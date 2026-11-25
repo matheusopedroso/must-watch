@@ -21,7 +21,8 @@ import {
   agendarPostsTikTok, cancelarPostTikTok, lerAgendaConfig, lerSemana, salvarAgendaConfig, salvarDia, situacaoPostsTikTok,
 } from '@/repositorios/agendaPosts'
 import {
-  diasDaSemana, hojeEmBrasilia, padraoValido, podeAgendar, proximaSemana, resumoDaSemana, segundaDaSemana, somarDias, tipoDoDia,
+  diasDaSemana, grupoDoDia, hojeEmBrasilia, horarioBValido, horarioDoDia, horarioValido, padraoValido, podeAgendar, proximaSemana,
+  resumoDaSemana, segundaDaSemana, somarDias, tipoDoDia,
 } from '@/utils/agendaPosts'
 import { dataDoDia, diaMesCurto } from '@/utils/datas'
 
@@ -45,7 +46,10 @@ const padrao = computed(() => padraoValido(config.value.padrao))
 const resumo = computed(() => resumoDaSemana(dias.value))
 const passou = (dia) => dia < hoje
 const rotuloDaSemana = computed(() => `${diaMesCurto(dataDoDia(datas.value[0]))} a ${diaMesCurto(dataDoDia(datas.value[6]))}`)
-const agendaveis = computed(() => datas.value.filter((d) => podeAgendar(dias.value[d], d, config.value.horario)))
+const agendaveis = computed(() => datas.value.filter((d) => podeAgendar(dias.value[d], d, horarioDoDia(d, config.value))))
+// teste A/B de horário: o horário de cada dia e o grupo (utils/agendaPosts.js → horarioDoDia)
+const emTesteAB = computed(() => Boolean(horarioBValido(config.value.horarioB)) && horarioBValido(config.value.horarioB) !== horarioValido(config.value.horario))
+const rotuloDoHorario = (d) => `${horarioDoDia(d, config.value)}${emTesteAB.value ? ` · ${grupoDoDia(d)}` : ''}`
 
 async function carregarSemana() {
   dias.value = (await lerSemana(semana.value)).dias || {}
@@ -172,7 +176,7 @@ const contaDosPosts = computed(() => {
 <template>
   <div class="lote d-grid gap-default">
     <AgendaConexao @pronto="(pronta, estado) => { conexao = { pronta, estado } }" />
-    <AgendaPadrao :padrao="config.padrao" :horario="config.horario" :salvando="salvandoPadrao" @salvar="salvarPadrao" />
+    <AgendaPadrao :padrao="config.padrao" :horario="config.horario" :horario-b="config.horarioB" :salvando="salvandoPadrao" @salvar="salvarPadrao" />
 
     <section class="cartao d-grid gap-default">
       <div class="d-flex flex-wrap align-center justify-between gap-sx">
@@ -200,6 +204,7 @@ const contaDosPosts = computed(() => {
             :tipo="tipoDoDia(padrao, dia)"
             :andamento="andamento[dia] || ''"
             :passou="passou(dia)"
+            :horario="rotuloDoHorario(dia)"
             @preparar="prepararUm(dia)"
             @trocar="trocar(dia)"
             @estado="mudarEstado(dia, $event)"
@@ -212,7 +217,9 @@ const contaDosPosts = computed(() => {
           <CaixaAviso v-if="!conexao.pronta" tipo="atencao" titulo="Falta a conexão">Conecte o Zernio e escolha a conta e quem vê os posts, lá em cima.</CaixaAviso>
           <template v-else>
             <p class="texto m-0">
-              Saem em <b>{{ contaDosPosts }}</b>, às {{ config.horario || '19:00' }} (Brasília). O dia "O app" vai marcado como
+              Saem em <b>{{ contaDosPosts }}</b>,
+              <template v-if="emTesteAB">em dias alternados às {{ horarioValido(config.horario) }} (A) e às {{ horarioBValido(config.horarioB) }} (B) — o teste de horário</template>
+              <template v-else>às {{ horarioValido(config.horario) }}</template> (Brasília). O dia "O app" vai marcado como
               "Sua marca" (a divulgação de conteúdo comercial do TikTok). Ao agendar, você confirma que viu as prévias e concorda com a
               <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noopener">Confirmação de Uso de Música</a>
               do TikTok.

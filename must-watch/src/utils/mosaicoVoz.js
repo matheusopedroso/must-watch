@@ -200,11 +200,33 @@ export const nomeDoArquivoDoMosaico = (nome = '', formato = 'quadrado') =>
  * Fica abaixo de 2.200 caracteres (o limite do Instagram).
  */
 export const MAX_LEGENDA = 2200
+/*
+ * A primeira linha da legenda vira o título do post no TikTok (até 90: utils/agendaPosts.js →
+ * textosDoTikTok). Começar pelo personagem famoso rende mais que pelo nome da voz (nov/2026: o
+ * Daniel LaRusso puxou 513 views, os "Quem já deu voz a…" ficaram em ~170). nomesQueCabem junta
+ * "A, B e C" com até `quantos` nomes, sem passar de `max` caracteres.
+ */
+export const MAX_TITULO = 90
+export function nomesQueCabem(nomes = [], max = MAX_TITULO, quantos = 3) {
+  const unicos = [...new Set(nomes.map((n) => String(n || '').replace(/\s*\((voz|voice)\)\s*$/i, '').trim()).filter(Boolean))].slice(0, quantos)
+  let melhor = ''
+  for (let i = 1; i <= unicos.length; i++) {
+    const parte = unicos.slice(0, i)
+    const texto = parte.length > 1 ? `${parte.slice(0, -1).join(', ')} e ${parte.at(-1)}` : parte[0]
+    if (texto.length > max) break
+    melhor = texto
+  }
+  return melhor
+}
+
 const TAGS_FIXAS = ['#dublagem', '#dublagembrasileira', '#dubladores', '#vozesdadublagem', '#dublador']
 export function legendaDoMosaico({ nome = '', pecas = [] } = {}) {
   const voz = String(nome || '').trim() || 'esta voz'
   const exemplos = pecas.slice(0, 6).map((p) => (p.titulo ? `${p.personagem} (${p.titulo})` : p.personagem))
-  const partes = [`🎙️ As vozes de ${voz}`]
+  // o título: os personagens mais conhecidos na frente ("A, B e C têm a mesma voz no Brasil")
+  const FIM = ' têm a mesma voz no Brasil 🎙️'
+  const famosos = nomesQueCabem(pecas.map((p) => p.personagem), MAX_TITULO - FIM.length)
+  const partes = famosos.includes(' e ') ? [`${famosos}${FIM}`, `As vozes de ${voz}`] : [`🎙️ As vozes de ${voz}`]
   if (exemplos.length) partes.push(`${exemplos.join(', ')}${pecas.length > exemplos.length ? ` e mais ${pecas.length - exemplos.length} personagens` : ''}: tudo na mesma voz.`)
   partes.push('Quantos desses você reconhece? Conta aqui nos comentários qual é o seu favorito 👇')
   partes.push('No Must Watch você descobre quem dublou cada personagem e recebe aviso quando a sua voz favorita dubla algo novo. Link na bio.')

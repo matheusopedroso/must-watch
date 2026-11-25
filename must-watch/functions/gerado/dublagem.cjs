@@ -3595,12 +3595,26 @@ var FUSO = "America/Sao_Paulo";
 var DESLOCAMENTO = "-03:00";
 var MAX_DESCRICAO_TIKTOK = 4e3;
 var ANTECEDENCIA_MINIMA = 9e5;
+var DIA = 864e5;
 var emUtc = (texto) => {
 	const [a, m, d] = String(texto || "").slice(0, 10).split("-").map(Number);
 	return a && m && d ? Date.UTC(a, m - 1, d) : NaN;
 };
 var ehDia = (texto) => /^\d{4}-\d{2}-\d{2}$/.test(String(texto || "")) && !Number.isNaN(emUtc(texto));
-var horarioValido = (h) => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(h || "")) ? h : HORARIO_PADRAO;
+var ehHorario = (h) => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(h || ""));
+var horarioValido = (h) => ehHorario(h) ? h : HORARIO_PADRAO;
+var HORARIO_B_PADRAO = "12:00";
+function horarioBValido(horarioB) {
+	if (horarioB === void 0 || horarioB === null) return HORARIO_B_PADRAO;
+	return ehHorario(horarioB) ? horarioB : "";
+}
+var grupoDoDia = (dia) => Math.round(emUtc(dia) / DIA) % 2 === 0 ? "A" : "B";
+function horarioDoDia(dia, config = {}) {
+	const a = horarioValido(config?.horario);
+	const b = horarioBValido(config?.horarioB);
+	if (!b || b === a) return a;
+	return grupoDoDia(dia) === "A" ? a : b;
+}
 var instanteDoPost = (dia, horario) => `${dia}T${horarioValido(horario)}:00${DESLOCAMENTO}`;
 function podeAgendar(post, dia, horario, agora = Date.now()) {
 	if (post?.estado !== "aprovado" || !post?.imagens?.length) return false;
@@ -3689,6 +3703,7 @@ exports.fundoDoEspecial = fundoDoEspecial;
 exports.gerarCodigoGrupo = gerarCodigoGrupo;
 exports.grafo = grafo;
 exports.horaEm = horaEm;
+exports.horarioDoDia = horarioDoDia;
 exports.horarioValido = horarioValido;
 exports.htmlDaColecao = htmlDaColecao;
 exports.htmlDaObra = htmlDaObra;

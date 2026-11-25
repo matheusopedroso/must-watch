@@ -73,6 +73,7 @@ test('legendaDoMosaico: a voz, alguns personagens, a pergunta, a chamada e as ha
     { personagem: 'Rafiki', titulo: 'X-Men' },
   ]
   const l = legendaDoMosaico({ nome: 'José Santa Cruz', pecas })
+  assert.equal(l.split('\n')[0], 'Dino da Silva Sauro, Magneto e Mineiro têm a mesma voz no Brasil 🎙️', 'o título começa pelos personagens')
   assert.match(l, /As vozes de José Santa Cruz/)
   assert.match(l, /Dino da Silva Sauro \(Família Dinossauros\), Magneto \(X-Men\)/)
   assert.match(l, /#dublagembrasileira/)
@@ -122,4 +123,14 @@ test('mosaico da voz: os personagens em destaque da página do dublador vêm pri
   const pecas = [{ id: 'charles magnussen' }, { id: 'quico' }, { id: 'buzz lightyear' }]
   assert.deepEqual(pecasComDestaques(pecas, ['buzz-lightyear', 'quico']).map((p) => p.id), ['buzz lightyear', 'quico', 'charles magnussen'])
   assert.equal(pecasComDestaques(pecas, []), pecas)
+})
+
+test('nomesQueCabem: "A, B e C" até o limite, sem repetir e sem o "(voz)"', async () => {
+  const { nomesQueCabem } = await import('@/utils/mosaicoVoz')
+  assert.equal(nomesQueCabem(['Woody', 'Buzz (voz)', 'Woody', 'Jessie', 'Rex']), 'Woody, Buzz e Jessie')
+  assert.equal(nomesQueCabem(['Woody', 'Buzz Lightyear'], 10), 'Woody')
+  assert.equal(nomesQueCabem(['Um nome comprido demais'], 5), '')
+  // uma voz com um personagem só: o título continua "As vozes de…"
+  const { legendaDoMosaico } = await import('@/utils/mosaicoVoz')
+  assert.equal(legendaDoMosaico({ nome: 'Fulano', pecas: [{ personagem: 'Zé' }] }).split('\n')[0], '🎙️ As vozes de Fulano')
 })

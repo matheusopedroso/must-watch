@@ -9,7 +9,7 @@
  */
 import { soLetrasENumeros } from '@/utils/texto'
 import { normalizarNome } from '@/utils/personagens'
-import { MAX_LEGENDA } from '@/utils/mosaicoVoz'
+import { MAX_LEGENDA, MAX_TITULO, nomesQueCabem } from '@/utils/mosaicoVoz'
 
 /*
  * As linhas do elenco → os quadros: UMA voz por quadro (quem dublou dois personagens aparece uma vez,
@@ -44,7 +44,12 @@ export function legendaDaObra({ titulo = '', ano = '', estudio = '', pecas = [] 
   const obra = String(titulo || '').trim() || 'este título'
   const quando = String(ano || '').slice(0, 4)
   const linhas = pecas.slice(0, 10).map((p) => `• ${p.rotulo}${p.personagens?.length ? ` (${p.personagens.slice(0, 2).join(', ')})` : ''}`)
-  const partes = [`🎙️ As vozes brasileiras de ${obra}${quando ? ` (${quando})` : ''}${estudio ? ` · dublagem ${estudio}` : ''}`]
+  const cabecalho = `As vozes brasileiras de ${obra}${quando ? ` (${quando})` : ''}${estudio ? ` · dublagem ${estudio}` : ''}`
+  // o título: a obra e os personagens dela na frente ("Shrek: quem dubla Shrek, Burro e Fiona no Brasil")
+  const inicio = `${obra}: quem dubla `
+  const FIM = ' no Brasil 🎙️'
+  const personagens = nomesQueCabem(pecas.flatMap((p) => (p.personagens || []).slice(0, 1)), MAX_TITULO - inicio.length - FIM.length)
+  const partes = personagens ? [`${inicio}${personagens}${FIM}`, cabecalho] : [`🎙️ ${cabecalho}`]
   if (linhas.length) partes.push(`${linhas.join('\n')}${pecas.length > linhas.length ? `\n…e mais ${pecas.length - linhas.length}` : ''}`)
   partes.push('Qual dessas vozes é a sua favorita? Conta aqui nos comentários 👇')
   partes.push('No Must Watch você descobre quem dublou cada personagem, em cada versão. Link na bio.')

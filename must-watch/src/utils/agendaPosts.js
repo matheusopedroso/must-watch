@@ -75,7 +75,29 @@ export function padraoValido(padrao) {
 }
 export const tipoDoDia = (padrao, texto) => padraoValido(padrao)[diaDaSemanaDe(texto)]
 
-export const horarioValido = (h) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(String(h || '')) ? h : HORARIO_PADRAO)
+const ehHorario = (h) => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(h || ''))
+export const horarioValido = (h) => (ehHorario(h) ? h : HORARIO_PADRAO)
+
+/*
+ * Teste A/B de horário (nov/2026): dias alternados, um no horário A (config.horario), o seguinte no B
+ * (config.horarioB). Como a semana tem 7 dias, o mesmo dia da semana (e o mesmo tipo de post) troca de
+ * horário de uma semana para a outra: em duas semanas cada tipo sai uma vez em cada horário.
+ * horarioB nunca salvo = o padrão do teste (12:00); salvo vazio = sem teste (todos no A).
+ */
+export const HORARIO_B_PADRAO = '12:00'
+export function horarioBValido(horarioB) {
+  if (horarioB === undefined || horarioB === null) return HORARIO_B_PADRAO
+  return ehHorario(horarioB) ? horarioB : ''
+}
+/* o grupo do dia no teste: 'A' ou 'B' (dias pares desde 1970 = A) */
+export const grupoDoDia = (dia) => (Math.round(emUtc(dia) / DIA) % 2 === 0 ? 'A' : 'B')
+/* o horário do post de um dia: config = { horario, horarioB } (agendaPosts/config) */
+export function horarioDoDia(dia, config = {}) {
+  const a = horarioValido(config?.horario)
+  const b = horarioBValido(config?.horarioB)
+  if (!b || b === a) return a
+  return grupoDoDia(dia) === 'A' ? a : b
+}
 /* o instante do post: "2026-11-23T19:00:00-03:00" (ISO com o fuso de Brasília) */
 export const instanteDoPost = (dia, horario) => `${dia}T${horarioValido(horario)}:00${DESLOCAMENTO}`
 

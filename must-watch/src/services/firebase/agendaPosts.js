@@ -22,9 +22,10 @@ export async function lerAgendaConfigFirebase() {
   return snap.exists() ? snap.data() : {}
 }
 
-export async function salvarAgendaConfigFirebase({ padrao, horario }) {
+export async function salvarAgendaConfigFirebase({ padrao, horario, horarioB = '' }) {
   const { db, firestore: { doc, setDoc } } = await contexto()
-  await setDoc(doc(db, COLECAO, 'config'), { padrao, horario, atualizadoEm: Date.now() }, { merge: true })
+  // horarioB: o 2º horário do teste A/B (vazio = sem teste: utils/agendaPosts.js → horarioDoDia)
+  await setDoc(doc(db, COLECAO, 'config'), { padrao, horario, horarioB, atualizadoEm: Date.now() }, { merge: true })
 }
 
 /* { dias: { "2026-11-23": post } } da semana que começa na segunda dada */

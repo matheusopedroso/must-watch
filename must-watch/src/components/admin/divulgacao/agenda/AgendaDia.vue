@@ -23,6 +23,7 @@ const props = defineProps({
   tipo: { type: String, default: null }, // o do padrão (o post pode ainda não existir)
   andamento: { type: String, default: '' }, // "Montando: Guilherme Briggs…"
   passou: { type: Boolean, default: false },
+  horario: { type: String, default: '' }, // o horário deste dia (no teste A/B, com o grupo: "12:00 · B")
 })
 const emit = defineEmits(['trocar', 'preparar', 'estado', 'legenda', 'cancelar'])
 
@@ -43,7 +44,7 @@ const salvarLegenda = () => { if (legenda.value !== (props.post?.legenda || ''))
   <article class="dia cartao d-grid gap-sx" :class="[`dia-${estado || 'vazio'}`, { passou }]">
     <header class="d-flex flex-wrap align-center justify-between gap-sx">
       <div class="d-grid">
-        <strong class="quando">{{ quando }}</strong>
+        <strong class="quando">{{ quando }}<template v-if="horario"> · {{ horario }}</template></strong>
         <span class="txt-color-muted tipo">{{ tipoDoPost ? TIPOS_DE_POST[tipoDoPost]?.rotulo : 'Sem post' }}<template v-if="post?.alvo?.nome"> · {{ post.alvo.nome }}</template></span>
       </div>
       <span v-if="estado" class="selo-estado" :class="`tom-${ESTADOS[estado]?.tom}`">{{ ESTADOS[estado]?.rotulo }}</span>

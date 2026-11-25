@@ -118,18 +118,19 @@ function registrar(exports, { db, REGION_OPTIONS }) {
     const config = await chaveRequired()
     if (!config.privacidade) throw new HttpsError('failed-precondition', 'Escolha quem vê os posts (a privacidade) em Agenda → Conexão.')
     const [agenda, semanaDoc] = await Promise.all([db.doc('agendaPosts/config').get(), db.doc(`agendaPosts/${semana}`).get()])
-    const horario = regras().horarioValido(agenda.data()?.horario)
+    // o horário de cada dia (teste A/B: dias alternados entre config.horario e config.horarioB)
+    const horarioDe = (dia) => regras().horarioDoDia(dia, agenda.data() || {})
     const dias = semanaDoc.data()?.dias || {}
     const pedidos = Array.isArray(request.data?.dias) ? request.data.dias.map(String) : Object.keys(dias)
     const agora = Date.now()
-    const alvo = pedidos.filter((d) => dias[d] && (testar ? dias[d].imagens?.length : regras().podeAgendar(dias[d], d, horario, agora))).sort()
+    const alvo = pedidos.filter((d) => dias[d] && (testar ? dias[d].imagens?.length : regras().podeAgendar(dias[d], d, horarioDe(d), agora))).sort()
     const resultado = { agendados: [], erros: [], ...(testar ? { teste: [] } : {}) }
     const mudancas = {}
     const usados = [] // [tipo, id, dia]: o que foi agendado (para a escolha não repetir)
     for (const dia of alvo) {
       const post = dias[dia]
       try {
-        const r = await zernio(config.chave, '/posts', { metodo: 'POST', corpo: pedidoDoDia(dia, post, config, horario, testar) })
+        const r = await zernio(config.chave, '/posts', { metodo: 'POST', corpo: pedidoDoDia(dia, post, config, horarioDe(dia), testar) })
         if (testar) {
           const t = (r.tiktok || [])[0] || {}
           resultado.teste.push({ dia, pode: r.canPublish !== false && t.canPublish !== false, motivo: t.reason || '' })
@@ -139,7 +140,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
         if (!id) throw new Error('o Zernio não devolveu o post')
         mudancas[`dias.${dia}.estado`] = 'agendado'
         mudancas[`dias.${dia}.zernioId`] = String(id)
-        mudancas[`dias.${dia}.agendadoPara`] = regras().instanteDoPost(dia, horario)
+        mudancas[`dias.${dia}.agendadoPara`] = regras().instanteDoPost(dia, horarioDe(dia))
         mudancas[`dias.${dia}.erro`] = ''
         if (post.alvo?.id) usados.push([post.tipo, String(post.alvo.id), dia])
         resultado.agendados.push(dia)

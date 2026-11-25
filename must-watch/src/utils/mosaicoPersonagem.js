@@ -9,7 +9,7 @@
  */
 import { soLetrasENumeros } from '@/utils/texto'
 import { normalizarNome } from '@/utils/personagens'
-import { MAX_LEGENDA } from '@/utils/mosaicoVoz'
+import { MAX_LEGENDA, MAX_TITULO } from '@/utils/mosaicoVoz'
 import { ordenarPorPopularidade } from '@/utils/popularidade'
 
 /*
@@ -88,7 +88,11 @@ export function legendaDoPersonagem({ nome = '', pecas = [] } = {}) {
     const obras = (p.obras || []).slice(0, 2).map((o) => (o.ano ? `${o.titulo}, ${String(o.ano).slice(0, 4)}` : o.titulo))
     return `• ${p.rotulo}${obras.length ? ` (${obras.join('; ')})` : ''}`
   })
-  const partes = [`🎙️ Quem já deu voz a ${personagem} no Brasil`]
+  // o título começa pelo personagem (é ele que faz parar o dedo: utils/mosaicoVoz.js → nomesQueCabem)
+  const titulo = `${personagem}: as ${pecas.length} vozes brasileiras 🎙️`
+  const partes = pecas.length > 1 && titulo.length <= MAX_TITULO
+    ? [titulo, `Quem já deu voz a ${personagem} no Brasil:`]
+    : [`🎙️ Quem já deu voz a ${personagem} no Brasil`]
   if (linhas.length) partes.push(`${linhas.join('\n')}${pecas.length > linhas.length ? `\n…e mais ${pecas.length - linhas.length}` : ''}`)
   partes.push('Qual é a sua dublagem favorita? Conta aqui nos comentários 👇')
   partes.push('No Must Watch você descobre quem dublou cada personagem, em cada versão. Link na bio.')

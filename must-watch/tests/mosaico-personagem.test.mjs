@@ -40,6 +40,7 @@ test('imagensDoPersonagem: o rosto do personagem (do índice das vozes) antes do
 test('legendaDoPersonagem: o personagem, as vozes com as obras, a pergunta e as hashtags', () => {
   const [donald] = gruposDePersonagem(resultados)
   const l = legendaDoPersonagem({ nome: 'Pato Donald', pecas: pecasDoPersonagem(donald) })
+  assert.match(l.split('\n')[0], /^Pato Donald: as \d+ vozes brasileiras 🎙️$/, 'o título começa pelo personagem')
   assert.match(l, /Quem já deu voz a Pato Donald no Brasil/)
   assert.match(l, /• Marco Antônio \(DuckTales, 1987; Fantasia 2000, 1999\)/)
   assert.match(l, /#patodonald #ducktales #fantasia2000 #mickey #mustwatch$/)

@@ -25,6 +25,8 @@ test('pecasDaObra: uma voz por quadro, na ordem dos créditos, com os personagen
 test('legendaDaObra: a obra, as vozes com os personagens e as hashtags', () => {
   const l = legendaDaObra({ titulo: 'Um Maluco na TV', ano: '2006', estudio: 'Herbert Richers', pecas: pecasDaObra(linhas) })
   assert.match(l, /As vozes brasileiras de Um Maluco na TV \(2006\) · dublagem Herbert Richers/)
+  assert.match(l.split('\n')[0], /^Um Maluco na TV: quem dubla .+ no Brasil 🎙️$/, 'o título: a obra e os personagens')
+  assert.ok(l.split('\n')[0].length <= 90)
   assert.match(l, /• Guilherme Briggs \(Jack Donaghy, Dr\. Spaceman\)/)
   assert.match(l, /#ummaluconatv #monicarossi #guilhermebriggs #fulanolocal #mustwatch$/)
   const muitas = Array.from({ length: 300 }, (_, i) => ({ personagem: `P${i}`, dublador: `Voz ${'x'.repeat(30)} ${i}` }))
