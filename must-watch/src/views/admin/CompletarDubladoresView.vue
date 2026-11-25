@@ -8,6 +8,7 @@
  * do TMDB ou, sem ele, com o mesmo nome marcada como dubladora — para não misturar pessoas.
  * Guarda também o código do Wikidata (links da página, aviso de falecimento) e de onde veio cada dado.
  * A fila e o progresso ficam salvos neste navegador: dá para pausar e continuar depois.
+ * No computador (tela larga), o resumo de tudo na coluna ao lado (components/admin/ResumoDosDubladores.vue).
  */
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
@@ -17,6 +18,7 @@ import { listarDubladoresIncompletos } from '@/repositorios/pessoas'
 import { useUiStore } from '@/stores/ui'
 import DescricoesEmLote from '@/components/DescricoesEmLote.vue'
 import AmostrasEmLote from '@/components/admin/AmostrasEmLote.vue'
+import ResumoDosDubladores from '@/components/admin/ResumoDosDubladores.vue'
 import { dataHora } from '@/utils/datas'
 import { useFranquiaDoDia } from '@/composables/useFranquiaDoDia'
 
@@ -155,7 +157,8 @@ onBeforeUnmount(() => { parar = true })
 </script>
 
 <template>
-  <div class="lote">
+  <div class="com-resumo">
+    <div class="lote">
     <section class="cartao">
       <h2>Dubladores com dados faltando</h2>
       <p class="texto">
@@ -218,6 +221,9 @@ onBeforeUnmount(() => { parar = true })
         </li>
       </ul>
     </section>
+    </div>
+    <!-- só no computador: o resumo da página, seguindo a rolagem -->
+    <ResumoDosDubladores :estado="estado" :vistos="Object.keys(vistos).length" :rodando="rodando" :listando="listando" />
   </div>
 </template>
 

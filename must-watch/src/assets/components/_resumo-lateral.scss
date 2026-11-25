@@ -1,0 +1,49 @@
+/*
+ * O resumo na coluna ao lado das telas de ferramentas do admin (só no computador, ≥1440px):
+ * Importar dublagens (components/admin/ResumoDoLote.vue) e Completar dubladores
+ * (components/admin/ResumoDosDubladores.vue). Importado só por elas.
+ *   .com-resumo       a página + a coluna (some abaixo de 1440px)
+ *   .resumo-lateral   a coluna (segue a rolagem)
+ *   .bloco-resumo     cada caixa; .titulo-bloco o rótulo em caixa alta
+ *   .pares            números em 3 colunas (<div><strong>12</strong><span>rótulo</span></div>)
+ *   .medidor          rótulo + valor + .barra-progresso (assets/components/_barra-progresso.scss)
+ *   .selo-resumo      a situação (.tom-sucesso / .tom-atencao / .tom-neutro)
+ */
+.com-resumo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+.com-resumo > .resumo-lateral { display: none; }
+@media (min-width: 1440px) {
+  .com-resumo { grid-template-columns: minmax(0, 1100px) 320px; }
+  .com-resumo > .resumo-lateral { display: grid; }
+}
+.resumo-lateral { position: sticky; top: 96px; align-content: start; gap: 16px; }
+.bloco-resumo {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border-radius: var(--raio, 16px);
+  background: rgba(var(--cream-rgb), 0.03);
+  border: 1px solid rgba(var(--cream-rgb), 0.08);
+}
+.bloco-resumo .titulo-bloco {
+  margin: 0;
+  font-family: var(--ui);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.bloco-resumo .miudo { margin: 0; font-size: 0.6875rem; line-height: 1.5; color: var(--muted); }
+.bloco-resumo .pares { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.bloco-resumo .pares > div { display: grid; align-content: start; min-width: 0; }
+.bloco-resumo .pares strong { font-size: 1.125rem; line-height: 1.2; color: var(--cream); }
+.bloco-resumo .pares span { font-size: 0.6875rem; line-height: 1.3; color: var(--muted); }
+.bloco-resumo .pares .erro strong { color: rgb(var(--alerta-erro-rgb)); }
+.bloco-resumo .medidor { display: grid; gap: 4px; font-size: 0.75rem; color: var(--muted); }
+.bloco-resumo .medidor b { font-weight: 700; color: var(--cream); }
+.bloco-resumo .medidor .barra-progresso { --barra-cor: rgb(var(--alerta-sucesso-rgb)); --barra-altura: 6px; }
+.bloco-resumo .medidor .barra-progresso.alto { --barra-cor: rgb(var(--alerta-atencao-rgb)); }
+.selo-resumo { padding: 4px 8px; border-radius: var(--raio-pilula); font-size: 0.6875rem; font-weight: 700; }
+.selo-resumo.tom-sucesso { color: rgb(var(--alerta-sucesso-rgb)); background: rgba(var(--alerta-sucesso-rgb), 0.12); }
+.selo-resumo.tom-atencao { color: rgb(var(--alerta-atencao-rgb)); background: rgba(var(--alerta-atencao-rgb), 0.12); }
+.selo-resumo.tom-neutro { color: var(--muted); background: rgba(var(--cream-rgb), 0.06); }
