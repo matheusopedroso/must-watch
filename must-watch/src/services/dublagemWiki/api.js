@@ -220,14 +220,17 @@ export async function listarPaginasDaCategoria(categoria, continuar = null, { aP
   const resultado = await comReserva(
     async () => {
       const dados = await chamarApiJsonp(params)
-      const membros = dados?.query?.categorymembers || []
+      // erro da wiki (o cursor do "continuar" venceu, por exemplo) NÃO é "a categoria acabou": sem
+      // isto, a lista vinha vazia e a importação marcava "Categoria concluída" no meio (nov/2026, Filmes em "N")
+      if (dados?.error || !dados?.query) throw new Error(`a wiki recusou a lista (${dados?.error?.code || 'sem resposta'})`)
+      const membros = dados.query.categorymembers || []
       return {
         titulos: membros.map((p) => String(p.title)),
         pageids: membros.map((p) => p.pageid),
         continuar: dados?.continue?.cmcontinue || null,
       }
     },
-    () => chamarFuncao({ acao: 'categoria', categoria, continuar }),
+    () => chamarFuncao({ acao: 'categoria', categoria, continuar, aPartirDe: continuar ? '' : aPartirDe }),
   )
   const titulos = resultado.titulos || []
   // título -> pageid (a Cloud Function antiga não mandava pageids: fica vazio)

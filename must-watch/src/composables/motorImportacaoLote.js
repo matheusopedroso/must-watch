@@ -112,14 +112,30 @@ export function criarImportacaoLote(deps) {
   }
 
   /* o próximo bloco de páginas da categoria → false se não há mais nada */
+  // "concluída" salvo antes da correção do cursor vencido (nov/2026): confere 1 vez por sessão se a
+  // wiki tem páginas depois da última feita (1 consulta à wiki, nada no banco) antes de acreditar
+  let fimConferido = false
   async function proximoBloco() {
+    if (estado.value.terminou && !fimConferido && estado.value.ultima && !categoriaAtual.value.novidades && !estado.value.fila.length) {
+      fimConferido = true
+      const depois = await deps.listarPaginas(estado.value.categoria, null, { aPartirDe: estado.value.ultima })
+      if (depois.titulos.some((t) => t !== estado.value.ultima)) {
+        estado.value = { ...estado.value, terminou: false, continuar: null, aPartirDe: estado.value.ultima }
+      }
+    }
     if (estado.value.terminou) return false
     atual.value = 'Buscando mais páginas na wiki…'
-    const bloco = await deps.listarPaginas(estado.value.categoria, estado.value.continuar, { aPartirDe: estado.value.aPartirDe })
+    const vinhaDeUmCursor = Boolean(estado.value.continuar)
+    let bloco = await deps.listarPaginas(estado.value.categoria, estado.value.continuar, { aPartirDe: estado.value.aPartirDe })
+    // lista vazia vindo de um cursor (que pode ter vencido): antes de dar a categoria por concluída,
+    // tenta de novo a partir da última página feita (a ordem é alfabética)
+    if (vinhaDeUmCursor && !bloco.titulos.length && !bloco.continuar && estado.value.ultima) {
+      bloco = await deps.listarPaginas(estado.value.categoria, null, { aPartirDe: estado.value.ultima })
+    }
     estado.value.continuar = bloco.continuar
     estado.value.aPartirDe = ''
     salvarProgresso()
-    if (!bloco.continuar) estado.value.terminou = true
+    if (!bloco.continuar) { estado.value.terminou = true; fimConferido = true } // o fim visto agora já é o de verdade
     if (!bloco.titulos.length) return false
     // pula o que já foi feito, sem abrir cada página
     atual.value = 'Conferindo o que já foi importado…'
@@ -226,6 +242,7 @@ export function criarImportacaoLote(deps) {
     registro.value = []
     atual.value = ''
     retomadoDoBanco.value = false
+    fimConferido = false
     retomarDoBanco()
   }
 

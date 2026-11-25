@@ -247,3 +247,32 @@ test('categorias da wiki: nomes exatos, sem repetir, e tipo conhecido', () => {
   assert.ok(!nomes.includes('Séries animadas') && !nomes.includes('Filmes de animação'))
   assert.ok(nomes.includes('Séries Animadas') && nomes.includes('Filmes Animados') && nomes.includes('Desenhos animados'))
 })
+
+test('cursor vencido: a lista vazia não conclui a categoria, segue a partir da última página (Filmes parou em "N")', async () => {
+  const { deps, chamadas } = wiki({
+    blocos: {
+      velho: { titulos: [] }, // a wiki não reconhece mais o cursor salvo
+      inicio: { titulos: ['Natugato', 'Nemo', 'Zorro'] }, // de novo, a partir de "Natugato"
+    },
+  })
+  const lote = criarImportacaoLote(deps)
+  lote.estado.value = { ...lote.estado.value, continuar: 'velho', ultima: 'Natugato', totais: { ...lote.estado.value.totais, processadas: 10 } }
+  await lote.iniciar()
+  assert.deepEqual(chamadas.listar.map(([, c, a]) => [c, a]), [['velho', ''], [null, 'Natugato']])
+  assert.ok(chamadas.importar.includes('Zorro:filme'), 'seguiu depois do "N"')
+})
+
+test('"concluída" salvo por engano: confere na wiki se há páginas depois da última e continua', async () => {
+  const { deps, chamadas } = wiki({ blocos: { inicio: { titulos: ['Natugato', 'Nemo'] } } })
+  const lote = criarImportacaoLote(deps)
+  lote.estado.value = { ...lote.estado.value, terminou: true, ultima: 'Natugato', totais: { ...lote.estado.value.totais, processadas: 10 } }
+  await lote.iniciar()
+  assert.ok(chamadas.importar.includes('Nemo:filme'))
+  // de verdade no fim (só a última volta): continua concluída
+  const fim = wiki({ blocos: { inicio: { titulos: ['Zorro'] } } })
+  const outro = criarImportacaoLote(fim.deps)
+  outro.estado.value = { ...outro.estado.value, terminou: true, ultima: 'Zorro' }
+  await outro.iniciar()
+  assert.deepEqual(fim.chamadas.importar, [])
+  assert.equal(outro.estado.value.terminou, true)
+})

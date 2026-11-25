@@ -138,8 +138,11 @@ function registrar(exports, { db: banco, REGION_OPTIONS }) {
         cmlimit: '50', cmnamespace: '0', cmtype: 'page',
       }
       if (request.data?.continuar) params.cmcontinue = String(request.data.continuar).slice(0, 300)
+      else if (request.data?.aPartirDe) params.cmstartsortkeyprefix = String(request.data.aPartirDe).slice(0, 200)
       const dados = await consultarDublagemWiki(params)
-      const membros = dados?.query?.categorymembers || []
+      // erro da wiki (cursor vencido…) não é "a categoria acabou": o app pausa e tenta de novo
+      if (dados?.error || !dados?.query) throw new HttpsError('unavailable', `A wiki recusou a lista (${dados?.error?.code || 'sem resposta'}).`)
+      const membros = dados.query.categorymembers || []
       return {
         titulos: membros.map((p) => String(p.title)),
         pageids: membros.map((p) => Number(p.pageid) || null),
