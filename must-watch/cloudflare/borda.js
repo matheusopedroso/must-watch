@@ -142,7 +142,9 @@ export default {
     const { pathname } = new URL(request.url)
     if (pathname === '/erros') return tunelDoSentry(request)
     if (pathname.startsWith('/img/')) return ponteDeImagens(request, { esperar: (p) => ctx.waitUntil(p) })
-    if (pathname.startsWith('/dados/')) return dadosPublicos(request, { esperar: (p) => ctx.waitUntil(p) })
+    // só /dados/indices/… é da borda; o resto de /dados/ são arquivos do site (dist/dados/titulos-populares.json,
+    // gerado no deploy) e segue para o Hosting — antes a borda respondia 404 e a Busca/popularidade ficavam sem eles
+    if (pathname.startsWith('/dados/indices/')) return dadosPublicos(request, { esperar: (p) => ctx.waitUntil(p) })
     // rota que não é desta borda (não deveria chegar: wrangler.toml só manda estas): segue para o Firebase
     return fetch(request)
   },

@@ -106,6 +106,19 @@ test('a rota /dados/ do Worker chega ao handler', async () => {
   assert.equal(r.status, 404) // fechado: nem chega a ler
 })
 
+test('os outros arquivos de /dados/ seguem para o site (titulos-populares.json não é da borda)', async () => {
+  const original = globalThis.fetch
+  const pedidos = []
+  globalThis.fetch = async (r) => { pedidos.push(new URL(r.url || r).pathname); return new Response('[]', { status: 200 }) }
+  try {
+    const r = await borda.fetch(pedido('/dados/titulos-populares.json'), {}, { waitUntil() {} })
+    assert.equal(r.status, 200)
+    assert.deepEqual(pedidos, ['/dados/titulos-populares.json'])
+  } finally {
+    globalThis.fetch = original
+  }
+})
+
 /* o lado do app */
 test('app: usa a borda; se ela falhar (ou vier o index.html), devolve null e não insiste na sessão', async () => {
   _reiniciarBorda()

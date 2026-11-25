@@ -4,6 +4,7 @@ import { PREFIXO_FOTO_WIKI } from '@/utils/fotoDaWiki'
 import { lerResumoEstudio } from '@/utils/resumoEstudio'
 import { limparNomeEstudio, slugEstudio } from '@/utils/nomeEstudio'
 import { aplicarNoIndiceEstudios, entradaDoEstudio, lerIndiceEstudios } from '@/utils/indiceEstudios'
+import { planoDeLotes, tamanhoAproximado } from '@/utils/lotesGravacao'
 
 /*
  * Firebase — estúdios de dublagem (estudios/{slug}).
@@ -274,8 +275,14 @@ export async function salvarDadosEstudioFirebase(idAtual, dados) {
 /*
  * Troca o estúdio "alvo" (slug) por "nomeNovo" dentro das dublagens: listas em
  * dublagens/{obra} e índice reverso dubladores/{id}. Com `chaves`, só nessas obras.
- * Lê só o que pertence ao estúdio (vinculos → dubladores e obras envolvidos); o servidor
- * atualiza os vínculos e os resumos dos dois estúdios em seguida.
+ * Lê só o que pertence ao estúdio — os pares (obra, dublador) de DUAS fontes juntas: a coleção
+ * vinculos e o resumo da página do estúdio (estudiosObras/{slug}/partes → pares). Desde 23/11/2026
+ * a vinculos está incompleta (o apagão do gatilho); o resumo é refeito pela rotina de domingo.
+ * O servidor atualiza os vínculos e os resumos dos dois estúdios em seguida (espelharVinculos).
+ * Gravação (lição de 25/11/2026: o lote passou de 18 MB e o Firestore recusou):
+ *   - no índice do dublador, só os campos que mudam (obras.<chave>.estudio / .estudios, por
+ *     FieldPath): o documento continua compacto e cada gravação é pequena;
+ *   - lotes de até 400 gravações E ~8 MB (planoDeLotes, utils/lotesGravacao.js).
  * Devolve as chaves das obras alteradas.
  */
 async function trocarEstudioNasDublagens(contexto, alvo, nomeNovo, chaves = null) {
@@ -291,15 +298,21 @@ async function trocarEstudioNasDublagens(contexto, alvo, nomeNovo, chaves = null
     else atual[1] = { ...atual[1], ...dados }
   }
 
-  // só os documentos que têm o estúdio: a coleção vinculos diz quais (em vez de ler as duas coleções inteiras)
-  const vinculos = await getDocs(query(collection(contexto.db, 'vinculos'), where('estudios', 'array-contains', alvo)))
+  // só os documentos que têm o estúdio (em vez de ler as duas coleções inteiras): os pares das duas fontes
+  const [vinculos, partes] = await Promise.all([
+    getDocs(query(collection(contexto.db, 'vinculos'), where('estudios', 'array-contains', alvo))),
+    getDocs(collection(contexto.db, 'estudiosObras', alvo, 'partes')).catch(() => ({ docs: [] })),
+  ])
+  const pares = [
+    ...vinculos.docs.map((v) => ({ o: v.data()?.obraChave, d: v.data()?.dubladorId })),
+    ...partes.docs.flatMap((p) => Object.values(p.data()?.pares || {})),
+  ]
   const idsDubladores = new Set()
   const chavesObras = new Set()
-  for (const v of vinculos.docs) {
-    const dados = v.data() || {}
-    if (!dados.obraChave || !dados.dubladorId || !permitida(dados.obraChave)) continue
-    idsDubladores.add(String(dados.dubladorId))
-    chavesObras.add(String(dados.obraChave))
+  for (const par of pares) {
+    if (!par?.o || !par?.d || !permitida(par.o)) continue
+    idsDubladores.add(String(par.d))
+    chavesObras.add(String(par.o))
   }
   const lerPorIds = async (colecao, ids) => {
     const lista = [...ids]
@@ -315,22 +328,19 @@ async function trocarEstudioNasDublagens(contexto, alvo, nomeNovo, chaves = null
     lerPorIds('dublagens', chavesObras),
   ])
 
+  const { FieldPath } = contexto.firestore
+  const camposDosDubladores = [] // [ref, [FieldPath, valor, FieldPath, valor…]]: só o que muda
   for (const snap of dubladores.docs) {
     const obras = dubladorExpandido(snap.data() || {})?.obras // a forma de sempre (o que a compactação tirou volta)
     if (!obras || typeof obras !== 'object') continue
-    const novas = { ...obras }
-    let mudou = false
+    const campos = []
     for (const [chave, obra] of Object.entries(obras)) {
       const nosEstudios = Array.isArray(obra?.estudios) && obra.estudios.some(ehAlvo)
       if ((!ehAlvo(obra?.estudio) && !nosEstudios) || !permitida(obra.chave)) continue
-      novas[chave] = {
-        ...obra,
-        estudio: ehAlvo(obra?.estudio) ? nomeNovo : obra.estudio,
-        ...(nosEstudios ? { estudios: obra.estudios.map((n) => (ehAlvo(n) ? nomeNovo : n)) } : {}),
-      }
-      mudou = true
+      if (ehAlvo(obra?.estudio)) campos.push(new FieldPath('obras', chave, 'estudio'), nomeNovo)
+      if (nosEstudios) campos.push(new FieldPath('obras', chave, 'estudios'), obra.estudios.map((n) => (ehAlvo(n) ? nomeNovo : n)))
     }
-    if (mudou) juntar('dubladores', snap.id, { obras: novas })
+    if (campos.length) camposDosDubladores.push([doc(contexto.db, 'dubladores', snap.id), campos])
   }
 
   for (const snap of dublagens.docs) {
@@ -361,10 +371,16 @@ async function trocarEstudioNasDublagens(contexto, alvo, nomeNovo, chaves = null
     }
   }
 
-  const entradas = [...atualizacoes.values()]
-  for (let i = 0; i < entradas.length; i += 400) {
+  const gravacoes = [
+    ...camposDosDubladores.map(([ref, campos]) => ({ ref, campos, tamanho: tamanhoAproximado(campos.filter((_, i) => i % 2)) })),
+    ...[...atualizacoes.values()].map(([ref, dados]) => ({ ref, dados, tamanho: tamanhoAproximado(dados) })),
+  ]
+  for (const lote of planoDeLotes(gravacoes)) {
     const batch = writeBatch(contexto.db)
-    for (const [ref, dados] of entradas.slice(i, i + 400)) batch.set(ref, dados, { merge: true })
+    for (const g of lote) {
+      if (g.campos) batch.update(g.ref, ...g.campos)
+      else batch.set(g.ref, g.dados, { merge: true })
+    }
     await batch.commit()
   }
   return [...obrasAlteradas]
