@@ -21,15 +21,15 @@ test('secaoDaUrl: aba conhecida; endereços antigos; admin protegido', () => {
 })
 
 test('menu da foto: curto; Editar só com Google; plano e admin só para admin', () => {
-  assert.deepEqual(itensDoMenu(true, true).map((i) => i.id), ['editar', 'importar', 'configuracoes', 'plano', 'admin'])
-  assert.deepEqual(itensDoMenu(false, false).map((i) => i.id), ['importar', 'configuracoes'])
+  assert.deepEqual(itensDoMenu(true, true).map((i) => i.id), ['listas', 'editar', 'importar', 'configuracoes', 'plano', 'admin'])
+  assert.deepEqual(itensDoMenu(false, false).map((i) => i.id), ['listas', 'importar', 'configuracoes'])
   const porId = Object.fromEntries(itensDoMenu(true).map((i) => [i.id, i]))
   assert.deepEqual(porId.editar.para, { name: 'ajustes', query: { aba: 'conta', editar: '1' } })
   assert.deepEqual(porId.importar.para, { name: 'ajustes', query: { aba: 'importar' } })
 })
 
-test('lateral do Perfil: vozes, retrospectiva e Configurações; plano e admin só para admin', () => {
-  assert.deepEqual(itensDoPerfil(true).map((i) => i.id), ['vozes', 'retrospectiva', 'configuracoes', 'plano', 'admin'])
-  assert.deepEqual(itensDoPerfil(false).map((i) => i.id), ['vozes', 'retrospectiva', 'configuracoes'])
+test('lateral do Perfil: listas, vozes, retrospectiva e Configurações; plano e admin só para admin', () => {
+  assert.deepEqual(itensDoPerfil(true).map((i) => i.id), ['listas', 'vozes', 'retrospectiva', 'configuracoes', 'plano', 'admin'])
+  assert.deepEqual(itensDoPerfil(false).map((i) => i.id), ['listas', 'vozes', 'retrospectiva', 'configuracoes'])
   assert.ok(itensDoPerfil(true).every((i) => i.titulo && i.descricao && i.icone && i.para))
 })

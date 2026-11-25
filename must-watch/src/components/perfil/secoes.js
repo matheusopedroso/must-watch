@@ -48,14 +48,16 @@ const ITENS = {
     icone: 'plano', para: { name: 'planos' },
     soAdmin: true, // a tela de planos está fechada para o público por enquanto
   },
+  listas: { id: 'listas', titulo: 'Suas listas', descricao: 'As que você montou, as salvas e as populares', icone: 'listas', para: { name: 'listas' } },
   vozes: { id: 'vozes', titulo: 'Vozes que você segue', descricao: 'Título novo com a voz delas vira aviso', icone: 'vozes', para: { name: 'vozes' } },
   retrospectiva: { id: 'retrospectiva', titulo: 'Sua retrospectiva', descricao: 'O que você assistiu no mês e no ano, e a voz que mais te acompanhou', icone: 'retrospectiva', para: { name: 'retrospectiva' } },
   admin: { id: 'admin', titulo: 'Administração', descricao: 'Dublagens, convites e ferramentas internas', icone: 'admin', para: { name: 'admin' }, soAdmin: true },
 }
 
 /* a ordem da lateral do Perfil e a do menu da foto ("Sair" fica fora: é ação, não lugar) */
-export const ORDEM_PERFIL = ['vozes', 'retrospectiva', 'configuracoes', 'plano', 'admin']
-export const ORDEM_MENU = ['editar', 'importar', 'configuracoes', 'plano', 'admin']
+// as Listas saíram da barra do topo (nov/2026, Dubladores no lugar) e vêm primeiro aqui
+export const ORDEM_PERFIL = ['listas', 'vozes', 'retrospectiva', 'configuracoes', 'plano', 'admin']
+export const ORDEM_MENU = ['listas', 'editar', 'importar', 'configuracoes', 'plano', 'admin']
 
 const montar = (ordem, { ehAdmin = false, comGoogle = true } = {}) => ordem
   .map((id) => ITENS[id])

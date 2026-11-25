@@ -18,8 +18,8 @@ test('sem nada escolhido, vale o padrão do app', () => {
 })
 
 test('abas: ignora id inventado e repetição, e respeita a ordem', () => {
-  const abas = abasEscolhidas({ abas: ['listas', 'inimigo', 'inicio', 'listas'], abasVistas: ABAS_BARRA.map((a) => a.id) })
-  assert.deepEqual(abas.map((a) => a.id), ['listas', 'inicio'])
+  const abas = abasEscolhidas({ abas: ['dubladores', 'inimigo', 'inicio', 'dubladores'], abasVistas: ABAS_BARRA.map((a) => a.id) })
+  assert.deepEqual(abas.map((a) => a.id), ['dubladores', 'inicio'])
 })
 
 test('abas: lista curta demais cai no padrão (a barra nunca fica vazia)', () => {
@@ -31,7 +31,7 @@ test('tirar aba: para no mínimo', () => {
   let ap = { ...APARENCIA_PADRAO }
   ap = alternarAbaBarra(ap, 'descobrir', false)
   ap = alternarAbaBarra(ap, 'o-que-ver', false)
-  ap = alternarAbaBarra(ap, 'listas', false)
+  ap = alternarAbaBarra(ap, 'dubladores', false)
   assert.deepEqual(ap.abas, ['inicio', 'busca'])
 
   const travado = alternarAbaBarra(ap, 'busca', false)
@@ -39,16 +39,16 @@ test('tirar aba: para no mínimo', () => {
 })
 
 test('tirar a aba de abertura move a abertura para a primeira que sobrou', () => {
-  const ap = alternarAbaBarra({ ...APARENCIA_PADRAO, abertura: 'listas' }, 'listas', false)
+  const ap = alternarAbaBarra({ ...APARENCIA_PADRAO, abertura: 'dubladores' }, 'dubladores', false)
   assert.equal(ap.abertura, 'inicio')
   assert.equal(rotaDeAbertura(ap), '/')
 })
 
 test('devolver uma aba a põe na ordem padrão, não no fim', () => {
   const sem = alternarAbaBarra({ ...APARENCIA_PADRAO }, 'busca', false)
-  assert.deepEqual(sem.abas, ['inicio', 'descobrir', 'o-que-ver', 'listas'])
+  assert.deepEqual(sem.abas, ['inicio', 'descobrir', 'o-que-ver', 'dubladores'])
   const devolvida = alternarAbaBarra(sem, 'busca', true)
-  assert.deepEqual(devolvida.abas, ['inicio', 'busca', 'descobrir', 'o-que-ver', 'listas'])
+  assert.deepEqual(devolvida.abas, ['inicio', 'busca', 'descobrir', 'o-que-ver', 'dubladores'])
 })
 
 test('ligar uma aba que já está lá não muda nada', () => {
@@ -58,17 +58,17 @@ test('ligar uma aba que já está lá não muda nada', () => {
 
 test('mover aba: sobe, desce e não sai da lista', () => {
   const ap = { ...APARENCIA_PADRAO }
-  assert.deepEqual(moverAbaBarra(ap, 'busca', -1).abas, ['busca', 'inicio', 'descobrir', 'o-que-ver', 'listas'])
-  assert.deepEqual(moverAbaBarra(ap, 'busca', 1).abas, ['inicio', 'descobrir', 'busca', 'o-que-ver', 'listas'])
+  assert.deepEqual(moverAbaBarra(ap, 'busca', -1).abas, ['busca', 'inicio', 'descobrir', 'o-que-ver', 'dubladores'])
+  assert.deepEqual(moverAbaBarra(ap, 'busca', 1).abas, ['inicio', 'descobrir', 'busca', 'o-que-ver', 'dubladores'])
   assert.equal(moverAbaBarra(ap, 'inicio', -1), ap, 'a primeira não sobe')
-  assert.equal(moverAbaBarra(ap, 'listas', 1), ap, 'a última não desce')
+  assert.equal(moverAbaBarra(ap, 'dubladores', 1), ap, 'a última não desce')
   assert.equal(moverAbaBarra(ap, 'nao-existe', 1), ap)
 })
 
 test('abertura: só pode ser uma aba que está na barra', () => {
   assert.equal(rotaDeAbertura({ ...APARENCIA_PADRAO, abertura: 'descobrir' }), '/novidades')
   // escolheu "listas" mas a aba foi tirada depois: cai na primeira da barra
-  assert.equal(rotaDeAbertura({ abas: ['busca', 'inicio'], abertura: 'listas' }), '/busca')
+  assert.equal(rotaDeAbertura({ abas: ['busca', 'inicio'], abertura: 'dubladores' }), '/busca')
 })
 
 test('cores: todas existem e dão contraste de sobra com o texto escuro em cima', () => {
@@ -104,7 +104,7 @@ test('aplicar destaque escreve as variáveis; id inventado cai no primeiro', () 
 })
 
 test('as abas do util batem com as rotas de verdade do app', () => {
-  assert.deepEqual(ABAS_BARRA.map((a) => a.para), ['/', '/busca', '/novidades', '/o-que-ver', '/listas'])
+  assert.deepEqual(ABAS_BARRA.map((a) => a.para), ['/', '/busca', '/novidades', '/o-que-ver', '/dubladores'])
 })
 
 /* ── o que aparece no cartão e o tamanho da grade ──────────────────── */
@@ -223,8 +223,17 @@ test('formato da tela: o escolhido nela vence o de Aparência; sem escolha, vale
 
 test('aba nova entra no fim de quem já tinha montado a barra; tirada, não volta', () => {
   // montou a barra antes do "O que ver" existir (sem abasVistas): ganha a aba no fim
-  assert.deepEqual(abasEscolhidas({ abas: ['listas', 'inicio'] }).map((a) => a.id), ['listas', 'inicio', 'o-que-ver'])
+  assert.deepEqual(abasEscolhidas({ abas: ['dubladores', 'inicio'] }).map((a) => a.id), ['dubladores', 'inicio', 'o-que-ver'])
   // tirou depois de conhecer: fica fora
   const sem = alternarAbaBarra({ ...APARENCIA_PADRAO }, 'o-que-ver', false)
   assert.ok(!abasEscolhidas(sem).some((a) => a.id === 'o-que-ver'))
+})
+
+test('Listas saiu da barra (nov/2026): quem tinha Listas ganha Dubladores na mesma posição, e a abertura também', () => {
+  const ap = { abas: ['inicio', 'listas', 'busca'], abasVistas: ['inicio', 'busca', 'descobrir', 'o-que-ver', 'listas'], abertura: 'listas' }
+  assert.deepEqual(abasEscolhidas(ap).map((a) => a.id), ['inicio', 'dubladores', 'busca'])
+  assert.equal(rotaDeAbertura(ap), '/dubladores')
+  // quem tinha tirado Listas da barra não ganha Dubladores de surpresa (já "conhecia" a aba)
+  const sem = { abas: ['inicio', 'busca'], abasVistas: ['inicio', 'busca', 'descobrir', 'o-que-ver', 'listas'] }
+  assert.deepEqual(abasEscolhidas(sem).map((a) => a.id), ['inicio', 'busca'])
 })

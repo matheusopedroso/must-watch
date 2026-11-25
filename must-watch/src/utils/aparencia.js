@@ -195,8 +195,12 @@ export const ABAS_BARRA = [
   { id: 'busca', para: '/busca', rotulo: 'Buscar', icone: 'busca' },
   { id: 'descobrir', para: '/novidades', rotulo: 'Novidades', icone: 'descobrir' }, // o id fica (é o que está salvo nas preferências)
   { id: 'o-que-ver', para: '/o-que-ver', rotulo: 'O que ver', icone: 'lampada' },
-  { id: 'listas', para: '/listas', rotulo: 'Listas', icone: 'listas' },
+  // nov/2026: Dubladores no lugar de Listas (que foi para o menu da foto e a lateral do Perfil)
+  { id: 'dubladores', para: '/dubladores', rotulo: 'Dubladores', icone: 'microfone' },
 ]
+/* aba que trocou de lugar: o que está salvo nas preferências passa para a substituta, na mesma posição */
+const ABAS_TROCADAS = { listas: 'dubladores' }
+const abaAtual = (id) => ABAS_TROCADAS[id] || id
 
 export const MINIMO_DE_ABAS = 2
 
@@ -251,8 +255,8 @@ const destaquePorId = (id) => DESTAQUES.find((d) => d.id === id) || DESTAQUES[0]
 export function abasEscolhidas(aparencia, plano = null) {
   if (plano && !pode(plano, 'abas')) return ABAS_BARRA.map((a) => ({ ...a }))
   const validas = ABAS_BARRA.map((a) => a.id)
-  const vistas = aparencia?.abasVistas || ABAS_ANTES_DE_VISTAS
-  const escolhidas = (aparencia?.abas || [])
+  const vistas = (aparencia?.abasVistas || ABAS_ANTES_DE_VISTAS).map(abaAtual)
+  const escolhidas = (aparencia?.abas || []).map(abaAtual)
     .filter((id, i, lista) => validas.includes(id) && lista.indexOf(id) === i)
   const novas = escolhidas.length ? validas.filter((id) => !vistas.includes(id) && !escolhidas.includes(id)) : []
   const lista = escolhidas.length >= MINIMO_DE_ABAS ? [...escolhidas, ...novas] : APARENCIA_PADRAO.abas
@@ -267,7 +271,7 @@ export function abasEscolhidas(aparencia, plano = null) {
 export function aberturaAplicada(aparencia, plano = null) {
   const abas = abasEscolhidas(aparencia, plano)
   if (plano && !pode(plano, 'abertura')) return abas[0]
-  return abas.find((a) => a.id === aparencia?.abertura) || abas[0]
+  return abas.find((a) => a.id === abaAtual(aparencia?.abertura)) || abas[0]
 }
 
 export const rotaDeAbertura = (aparencia, plano = null) => aberturaAplicada(aparencia, plano).para

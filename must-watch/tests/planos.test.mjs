@@ -267,10 +267,10 @@ test('selo: cada plano tem a sua letra e uma cor fixa; desligado em todos vira u
 test('plano ainda desconhecido (null, a conta carregando): a aparência mantém a escolha, sem piscar', async () => {
   const { destaqueAplicado, abasEscolhidas, aberturaAplicada } = await import('../src/utils/aparencia.js')
   const { agendaAplicada } = await import('../src/utils/agenda.js')
-  const aparencia = { destaque: 'coral', abas: ['listas', 'busca'], abasVistas: ['inicio', 'busca', 'descobrir', 'o-que-ver', 'listas'], abertura: 'busca' }
+  const aparencia = { destaque: 'coral', abas: ['dubladores', 'busca'], abasVistas: ['inicio', 'busca', 'descobrir', 'o-que-ver', 'dubladores'], abertura: 'busca' }
   assert.equal(destaqueAplicado(aparencia, null), 'coral')
   assert.equal(destaqueAplicado(aparencia, 'gratis'), 'dourado') // conferido e sem o plano: o padrão
-  assert.deepEqual(abasEscolhidas(aparencia, null).map((a) => a.id), ['listas', 'busca'])
+  assert.deepEqual(abasEscolhidas(aparencia, null).map((a) => a.id), ['dubladores', 'busca'])
   assert.equal(aberturaAplicada(aparencia, null).id, 'busca')
   const agenda = Array.from({ length: 7 }, (_, i) => ({ sigla: String(i), propria: true }))
   assert.equal(agendaAplicada(agenda, null), agenda)

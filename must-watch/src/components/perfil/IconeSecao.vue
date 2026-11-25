@@ -27,6 +27,10 @@ defineProps({
       <rect x="7" y="2" width="10" height="20" rx="2" />
       <path d="M11 18h2" />
     </template>
+    <template v-else-if="nome === 'listas'">
+      <path d="M8 6h13M8 12h13M8 18h13" />
+      <path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01" />
+    </template>
     <template v-else-if="nome === 'admin'">
       <path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6l-8-3Z" />
     </template>
