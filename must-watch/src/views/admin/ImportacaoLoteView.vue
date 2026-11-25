@@ -9,11 +9,13 @@
  * personagens" da dublagem brasileira (components/admin/NomesPersonagens.vue).
  * Gravações do dia: perto do limite grátis do Firestore, pausa e continua quando a franquia renova
  * (4h em Brasília); "Começar de madrugada" já começa esperando (utils/franquiaDiaria.js).
+ * No computador (tela larga), o resumo de tudo na coluna ao lado (components/admin/ResumoDoLote.vue).
  */
 import { computed, ref } from 'vue'
 import NumerosDoLote from '@/components/admin/NumerosDoLote.vue'
 import RegistroDoLote from '@/components/admin/RegistroDoLote.vue'
 import CompletarVersoes from '@/components/admin/CompletarVersoes.vue'
+import ResumoDoLote from '@/components/admin/ResumoDoLote.vue'
 import NomesPersonagens from '@/components/admin/NomesPersonagens.vue'
 import { useImportacaoLote } from '@/composables/useImportacaoLote'
 import { CATEGORIAS, LIMITE_VISTAS } from '@/utils/importacaoLote'
@@ -44,7 +46,8 @@ function usarTitulo() {
 </script>
 
 <template>
-  <div class="lote">
+  <div class="lote-com-resumo">
+    <div class="lote">
     <section class="cartao">
       <h2>Categoria da wiki</h2>
       <p class="texto">
@@ -124,6 +127,9 @@ function usarTitulo() {
 
     <!-- o nome brasileiro dos personagens das obras já importadas (components/admin/NomesPersonagens.vue) -->
     <NomesPersonagens />
+    </div>
+    <!-- só no computador: o resumo da página, seguindo a rolagem -->
+    <ResumoDoLote class="lado" :estado="estado" :categoria="categoriaAtual" :rodando="rodando" :esperando="esperando" />
   </div>
 </template>
 
@@ -137,4 +143,11 @@ function usarTitulo() {
 .inicio .campo { flex: 1; min-width: 0; }
 /* no celular, o campo com a largura toda e o "Usar" embaixo (lado a lado o campo ficava espremido) */
 @media (max-width: 560px) { .inicio { flex-direction: column; } }
+/* o resumo ao lado só cabe na tela larga; antes disso, some (a página já mostra tudo em sequência) */
+.lote-com-resumo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+.lado { display: none; }
+@media (min-width: 1440px) {
+  .lote-com-resumo { grid-template-columns: minmax(0, 1100px) 320px; }
+  .lado { display: grid; }
+}
 </style>
