@@ -42,7 +42,9 @@ export function usePessoa(papel, { aoTrocar = () => {} } = {}) {
   // a ficha espera as dublagens e o complemento (perfil profissional): até lá, linhas de esqueleto
   const carregandoDublagem = ref(true)
 
-  const aindaE = (pessoaId) => id.value === pessoaId
+  // compara como texto: o id da rota é número (TMDB) e há quem chame com String(id) — antes, com o tipo
+  // diferente, o "recarregar" depois de trocar a imagem era ignorado e a tela ficava com a antiga
+  const aindaE = (pessoaId) => String(id.value) === String(pessoaId)
 
   function aplicarDadosDublador(resultado) {
     dublagens.value = resultado?.obras || []
