@@ -10,6 +10,7 @@
  *   Completar versões e Nomes dos personagens: os totais que as duas ferramentas guardam no navegador
  */
 import { computed, ref, watch } from 'vue'
+import Carregando from '@/components/Carregando.vue'
 import { useLocalStorage } from '@vueuse/core'
 import { usoDoDia } from '@/services/contadorFirestore'
 import { FRANQUIA_GRAVACOES, FRANQUIA_LEITURAS, LIMITE_DA_IMPORTACAO, proximaRenovacao } from '@/utils/franquiaDiaria'
@@ -78,18 +79,18 @@ const n = (v) => numero(Number(v) || 0)
         <div><strong>{{ n(acervo.series) }}</strong><span>séries</span></div>
         <div><strong>{{ n(acervo.filmes + acervo.series) }}</strong><span>no total</span></div>
       </div>
-      <p v-else class="m-0 txt-color-muted miudo">Carregando…</p>
+      <Carregando v-else em-linha texto="Contando…" />
     </section>
 
     <section class="bloco d-grid gap-sx p-default radius-default">
       <h3 class="titulo-bloco m-0">Hoje neste navegador</h3>
       <div class="medidor d-grid">
         <div class="d-flex justify-between"><span>Leituras</span><b>{{ numeroRedondo(leituras) }} / {{ numeroRedondo(FRANQUIA_LEITURAS) }}</b></div>
-        <div class="barra radius-full" :class="{ alto: pct(leituras, FRANQUIA_LEITURAS) >= 80 }"><i :style="{ width: `${pct(leituras, FRANQUIA_LEITURAS)}%` }"></i></div>
+        <div class="barra" :class="{ alto: pct(leituras, FRANQUIA_LEITURAS) >= 80 }"><i :style="{ width: `${pct(leituras, FRANQUIA_LEITURAS)}%` }"></i></div>
       </div>
       <div class="medidor d-grid">
         <div class="d-flex justify-between"><span>Gravações</span><b>{{ numeroRedondo(gravacoes) }} / {{ numeroRedondo(FRANQUIA_GRAVACOES) }}</b></div>
-        <div class="barra radius-full" :class="{ alto: gravacoes >= LIMITE_DA_IMPORTACAO }"><i :style="{ width: `${pct(gravacoes, FRANQUIA_GRAVACOES)}%` }"></i></div>
+        <div class="barra" :class="{ alto: gravacoes >= LIMITE_DA_IMPORTACAO }"><i :style="{ width: `${pct(gravacoes, FRANQUIA_GRAVACOES)}%` }"></i></div>
       </div>
       <p class="m-0 txt-color-muted miudo">A importação pausa em {{ numeroRedondo(LIMITE_DA_IMPORTACAO) }} gravações. Renova às {{ renova }}. O uso das pessoas e das rotinas não entra aqui.</p>
     </section>
@@ -102,7 +103,7 @@ const n = (v) => numero(Number(v) || 0)
       <p class="m-0"><b>{{ categoria.nome }}</b><template v-if="estado.ultima"> · parou em {{ estado.ultima }}</template></p>
       <div v-if="totalDaCategoria" class="medidor d-grid">
         <div class="d-flex justify-between"><span>Páginas vistas</span><b>{{ n(vistas) }} / {{ n(totalDaCategoria) }}</b></div>
-        <div class="barra radius-full"><i :style="{ width: `${pct(vistas, totalDaCategoria)}%` }"></i></div>
+        <div class="barra"><i :style="{ width: `${pct(vistas, totalDaCategoria)}%` }"></i></div>
       </div>
       <div class="pares d-grid gap-sx">
         <div><strong>{{ n(estado.totais?.importadas) }}</strong><span>títulos importados</span></div>
@@ -145,7 +146,7 @@ const n = (v) => numero(Number(v) || 0)
 .pares .erro strong { color: rgb(var(--alerta-erro-rgb)); }
 .medidor { gap: 4px; font-size: 0.75rem; color: var(--muted); }
 .medidor b { color: var(--cream); font-weight: 700; }
-.barra { height: 6px; overflow: hidden; background: rgba(var(--cream-rgb), 0.08); }
+.barra { height: 6px; overflow: hidden; border-radius: var(--raio-pilula); background: rgba(var(--cream-rgb), 0.08); }
 .barra i { display: block; height: 100%; border-radius: inherit; background: rgb(var(--alerta-sucesso-rgb)); }
 .barra.alto i { background: rgb(var(--alerta-atencao-rgb)); }
 .selo { padding: 4px 8px; border-radius: var(--raio-pilula); font-size: 0.6875rem; font-weight: 700; }
