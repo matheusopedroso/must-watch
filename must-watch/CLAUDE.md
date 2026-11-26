@@ -52,6 +52,13 @@ estas regras: elas vêm de problemas que já aconteceram.
 - Tela do admin não lê coleção inteira (`dubladores/`, `pessoas/`) para listar: use o índice da Busca
   (`stores/dubladores`) e leia documentos só dos que aparecem na tela.
 
+## Limite do dia (franquia grátis)
+
+- Toda gravação do admin passa por `services/portaoDeGravacao.js` (ligado em `stores/conta.js`, no ponto único
+  `contadorFirestore.envolverComContagem`): perto do limite, pergunta antes. Ação nova não precisa conferir nada.
+- Ferramenta em lote cuida do próprio limite: use `useFranquiaDoDia().esperarFranquia` a cada item (ela marca
+  `marcarAutomacao`, e as gravações do lote passam sem pergunta). Sem isso, a pergunta aparece no meio da rodada.
+
 ## Mudar o formato de um dado ou gravar em massa (lição de 23/11/2026)
 
 A compactação do índice do dublador foi testada só na leitura; o gatilho `espelharVinculos`, que

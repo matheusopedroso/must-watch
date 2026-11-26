@@ -1,7 +1,7 @@
 /* A franquia diária do Firestore (utils/franquiaDiaria.js): o dia do Pacífico, a renovação e o custo */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { custoDasGravacoes, diaDaFranquia, gravacoesDoDia, perguntaAntesDeImportar, proximaRenovacao, somarGravacoes } from '@/utils/franquiaDiaria'
+import { custoDasGravacoes, diaDaFranquia, gravacoesDoDia, perguntaPertoDoLimite, proximaRenovacao, somarGravacoes } from '@/utils/franquiaDiaria'
 
 const H = 3_600_000
 
@@ -39,14 +39,19 @@ test('motivoDaPausa: gravações ou leituras perto do limite grátis', async () 
   assert.equal(motivoDaPausa(), null)
 })
 
-test('busca automática da dublagem: com cota, sem pergunta; perto do limite, pergunta com o motivo e a renovação', () => {
-  assert.equal(perguntaAntesDeImportar({ leituras: 1000, gravacoes: 2000, exclusoes: 0 }, '04:00'), null)
-  const g = perguntaAntesDeImportar({ leituras: 0, gravacoes: 15_200 }, '04:00')
-  assert.equal(g.titulo, 'Buscar a dublagem mesmo assim?')
+test('antes de gravar: com cota, sem pergunta; perto do limite, pergunta com o motivo e a renovação', () => {
+  assert.equal(perguntaPertoDoLimite({ leituras: 1000, gravacoes: 2000, exclusoes: 0 }, '04:00'), null)
+  const g = perguntaPertoDoLimite({ leituras: 0, gravacoes: 15_200 }, '04:00', { caminho: 'dublagens/filme:603' })
+  assert.equal(g.titulo, 'Continuar mesmo assim?')
   assert.match(g.mensagem, /^15\.200 gravações hoje no projeto, perto do limite grátis/)
+  assert.match(g.mensagem, /\(dublagens\/filme:603\)/)
   assert.match(g.mensagem, /renova às 04:00\.$/)
-  assert.equal(g.confirmar, 'Buscar mesmo assim')
-  assert.match(perguntaAntesDeImportar({ leituras: 41_000 }).mensagem, /^41\.000 leituras/)
-  assert.match(perguntaAntesDeImportar({ exclusoes: 16_000 }).mensagem, /^16\.000 exclusões/)
-  assert.doesNotMatch(perguntaAntesDeImportar({ gravacoes: 15_000 }).mensagem, /renova/)
+  assert.equal(g.confirmar, 'Continuar mesmo assim')
+  assert.equal(g.cancelar, 'Agora não')
+  assert.match(perguntaPertoDoLimite({ leituras: 41_000 }).mensagem, /^41\.000 leituras/)
+  assert.match(perguntaPertoDoLimite({ exclusoes: 16_000 }).mensagem, /^16\.000 exclusões/)
+  assert.doesNotMatch(perguntaPertoDoLimite({ gravacoes: 15_000 }).mensagem, /renova/)
+  const busca = perguntaPertoDoLimite({ gravacoes: 15_000 }, '', { titulo: 'Buscar a dublagem mesmo assim?', acao: 'Buscar a dublagem grava a obra' })
+  assert.equal(busca.titulo, 'Buscar a dublagem mesmo assim?')
+  assert.match(busca.mensagem, /limite grátis do Firestore\. Buscar a dublagem grava a obra\.$/)
 })

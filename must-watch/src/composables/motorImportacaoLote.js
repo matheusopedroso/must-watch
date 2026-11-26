@@ -14,6 +14,7 @@
  */
 import { computed, ref } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
+import { marcarAutomacao } from '@/services/portaoDeGravacao'
 import { FOLGA_DEPOIS_DA_RENOVACAO, LIMITE_DA_IMPORTACAO, motivoDaPausa, proximaRenovacao } from '@/utils/franquiaDiaria'
 import {
   LIMITE_VISTAS, MAX_ERROS_SEGUIDOS, MAX_REGISTRO, MOTIVO_AUDITORIA, PAUSA_ENTRE_PAGINAS, SALVAR_A_CADA,
@@ -178,6 +179,8 @@ export function criarImportacaoLote(deps) {
       }
       while (!parar) {
         // perto do limite grátis de hoje (o uso real do projeto): espera renovar e continua sozinho
+        // (e as gravações do lote passam pelo portão do admin sem pergunta: services/portaoDeGravacao.js)
+        marcarAutomacao()
         if (deps.atualizarUso) await deps.atualizarUso().catch(() => {})
         gravacoes.value = gravacoesHoje()
         const motivo = motivoDaPausa({

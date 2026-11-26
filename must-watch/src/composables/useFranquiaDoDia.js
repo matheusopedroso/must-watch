@@ -5,9 +5,11 @@
  *   const { esperarFranquia } = useFranquiaDoDia()
  *   while (!parar) { if (!(await esperarFranquia(() => parar, (t) => { atual.value = t }))) break; … }
  * Perto do limite: avisa "Pausado até 05:05…" e espera a renovação (de 30 em 30 s, para poder
- * parar). Devolve false se mandaram parar enquanto esperava.
+ * parar). Devolve false se mandaram parar enquanto esperava. As gravações da ferramenta passam pelo
+ * portão do admin sem pergunta (marcarAutomacao): é esta pausa que cuida do limite.
  */
 import { atualizarSePreciso, usoEstimado } from '@/services/usoReal'
+import { marcarAutomacao } from '@/services/portaoDeGravacao'
 import { FOLGA_DEPOIS_DA_RENOVACAO, motivoDaPausa, proximaRenovacao } from '@/utils/franquiaDiaria'
 
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -15,6 +17,7 @@ const hora = (ms) => new Date(ms).toLocaleTimeString('pt-BR', { hour: '2-digit',
 
 export function useFranquiaDoDia() {
   async function esperarFranquia(deveParar = () => false, avisar = () => {}) {
+    marcarAutomacao() // a ferramenta cuida do limite: as gravações dela não perguntam (services/portaoDeGravacao.js)
     await atualizarSePreciso().catch(() => {})
     const motivo = motivoDaPausa(usoEstimado.value)
     if (!motivo) return true

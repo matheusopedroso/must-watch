@@ -8,6 +8,8 @@ import { useConfigStore } from '@/stores/config'
 import { useTraktStore } from '@/stores/trakt'
 import { planoDaConta } from '@/utils/planos'
 import { ignorarBorda } from '@/services/borda'
+import { definirPortaoDeGravacao } from '@/services/contadorFirestore'
+import { conferirAntesDeGravar } from '@/services/portaoDeGravacao'
 
 const MENSAGENS_ERRO = {
   'auth/popup-closed-by-user': 'A janela do Google foi fechada antes do login.',
@@ -166,6 +168,8 @@ export const useContaStore = defineStore('conta', () => {
   // o admin lê os índices abertos direto do banco, não da cópia de 1 hora da borda (services/borda.js):
   // vê na hora o que acabou de gravar
   watch(usuario, (u) => ignorarBorda(Boolean(u?.admin)), { immediate: true })
+  // e, perto do limite grátis do dia, o admin confirma antes de gravar (services/portaoDeGravacao.js)
+  watch(usuario, (u) => definirPortaoDeGravacao(u?.admin ? conferirAntesDeGravar : null), { immediate: true })
 
   return {
     usuario,

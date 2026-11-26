@@ -37,11 +37,25 @@ if (typeof window !== 'undefined') {
   window.addEventListener('storage', (e) => { if (e.key === CHAVE) usoDoDia.value = ler() })
 }
 
+/*
+ * O portão antes de cada gravação (services/portaoDeGravacao.js, ligado só para o admin em stores/conta.js):
+ * perto do limite grátis do dia, pergunta antes. Recusou: a gravação não sai (erro code 'mw/cota').
+ */
+let portao = null
+export function definirPortaoDeGravacao(fn) { portao = typeof fn === 'function' ? fn : null }
+const caminhoDe = (ref) => (ref && typeof ref.path === 'string' ? ref.path : '')
+async function passarPeloPortao(caminho) {
+  if (!portao) return
+  if (!(await portao({ caminho }))) {
+    throw Object.assign(new Error('Gravação cancelada: perto do limite grátis do dia'), { code: 'mw/cota' })
+  }
+}
+
 /* o lote / a transação com a contagem das operações */
 function contarOperacoes(alvo, conta) {
   for (const m of ['set', 'update', 'delete']) {
     const original = alvo[m].bind(alvo)
-    alvo[m] = (...a) => { conta.gravacoes++; original(...a); return alvo }
+    alvo[m] = (...a) => { conta.gravacoes++; conta.primeiro ??= caminhoDe(a[0]); original(...a); return alvo }
   }
   return alvo
 }
@@ -53,17 +67,21 @@ export function envolverComContagem(fs) {
   c.getDocs = (...a) => depois(fs.getDocs(...a), (r) => ({ leituras: Math.max(1, r?.size || 0) }))
   if (fs.getCount) c.getCount = (...a) => depois(fs.getCount(...a), (r) => ({ leituras: Math.max(1, Math.ceil((r?.data?.()?.count || 0) / 1000)) }))
   for (const m of ['setDoc', 'updateDoc', 'deleteDoc', 'addDoc']) {
-    if (fs[m]) c[m] = (...a) => depois(fs[m](...a), () => ({ gravacoes: 1 }))
+    if (fs[m]) c[m] = async (...a) => { await passarPeloPortao(caminhoDe(a[0])); return depois(fs[m](...a), () => ({ gravacoes: 1 })) }
   }
   c.writeBatch = (...a) => {
     const lote = fs.writeBatch(...a)
     const conta = { gravacoes: 0 }
     const commit = lote.commit.bind(lote)
     contarOperacoes(lote, conta)
-    lote.commit = () => depois(commit(), () => ({ gravacoes: conta.gravacoes }))
+    lote.commit = async () => {
+      if (conta.gravacoes) await passarPeloPortao(conta.gravacoes > 1 ? `${conta.primeiro} e mais ${conta.gravacoes - 1}` : conta.primeiro)
+      return depois(commit(), () => ({ gravacoes: conta.gravacoes }))
+    }
     return lote
   }
-  c.runTransaction = (db, fn, ...resto) => {
+  c.runTransaction = async (db, fn, ...resto) => {
+    await passarPeloPortao('')
     const conta = { leituras: 0, gravacoes: 0 }
     return depois(fs.runTransaction(db, (t) => {
       // tentou de novo (conflito): conta a última tentativa

@@ -57,6 +57,7 @@ const IGNORAR = [
   /Unable to preload CSS/i, // deploy novo com a aba velha aberta (o main.js recarrega a página)
   /reCAPTCHA has already been rendered/i, // App Check iniciado duas vezes: o primeiro segue valendo
   /has no method 'updateFrom'/i, // script injetado pelo navegador (sentry/scripts/views.js), não é nosso
+  /Gravação cancelada: perto do limite/i, // o admin escolheu "Agora não" (services/portaoDeGravacao.js)
 ]
 
 /*

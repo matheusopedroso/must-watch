@@ -35,19 +35,20 @@ export function motivoDaPausa({ leituras = 0, gravacoes = 0, exclusoes = 0 } = {
   return null
 }
 /*
- * A busca automática da dublagem ao abrir um título (composables/useImportacaoAutomatica.js): perto do
- * limite do dia, pergunta antes de buscar — a busca grava a dublagem, os dubladores e o espelho deles.
+ * Antes de o admin gravar, perto do limite do dia (services/portaoDeGravacao.js): a pergunta do ui.confirmar.
  *   uso: o mesmo de motivoDaPausa; renovaAs: '04:00' (a hora em que a franquia zera)
- * → { titulo, mensagem, confirmar, cancelar } para ui.confirmar, ou null (pode buscar sem perguntar)
+ *   titulo / acao: o texto da ação (sem eles, o genérico); caminho: o documento que ia ser gravado
+ * → { grupo, titulo, mensagem, confirmar, cancelar } ou null (pode gravar sem perguntar)
  */
-export function perguntaAntesDeImportar(uso, renovaAs = '') {
+export function perguntaPertoDoLimite(uso, renovaAs = '', { titulo = '', acao = '', caminho = '' } = {}) {
   const motivo = motivoDaPausa(uso)
   if (!motivo) return null
+  const oQue = acao || `Esta ação grava no banco${caminho ? ` (${caminho})` : ''} e conta no limite`
   return {
-    grupo: 'Importação automática',
-    titulo: 'Buscar a dublagem mesmo assim?',
-    mensagem: `${motivo[0].toUpperCase()}${motivo.slice(1)}, perto do limite grátis do Firestore. Buscar a dublagem deste título grava mais (a obra, os dubladores e o resumo dos estúdios)${renovaAs ? `; o limite renova às ${renovaAs}` : ''}.`,
-    confirmar: 'Buscar mesmo assim',
+    grupo: 'Limite do dia',
+    titulo: titulo || 'Continuar mesmo assim?',
+    mensagem: `${motivo[0].toUpperCase()}${motivo.slice(1)}, perto do limite grátis do Firestore. ${oQue}${renovaAs ? `; o limite renova às ${renovaAs}` : ''}.`,
+    confirmar: 'Continuar mesmo assim',
     cancelar: 'Agora não',
   }
 }
