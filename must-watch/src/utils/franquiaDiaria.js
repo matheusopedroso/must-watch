@@ -34,6 +34,24 @@ export function motivoDaPausa({ leituras = 0, gravacoes = 0, exclusoes = 0 } = {
   if (exclusoes >= limiteExclusoes) return `${fmt(exclusoes)} exclusões hoje no projeto`
   return null
 }
+/*
+ * A busca automática da dublagem ao abrir um título (composables/useImportacaoAutomatica.js): perto do
+ * limite do dia, pergunta antes de buscar — a busca grava a dublagem, os dubladores e o espelho deles.
+ *   uso: o mesmo de motivoDaPausa; renovaAs: '04:00' (a hora em que a franquia zera)
+ * → { titulo, mensagem, confirmar, cancelar } para ui.confirmar, ou null (pode buscar sem perguntar)
+ */
+export function perguntaAntesDeImportar(uso, renovaAs = '') {
+  const motivo = motivoDaPausa(uso)
+  if (!motivo) return null
+  return {
+    grupo: 'Importação automática',
+    titulo: 'Buscar a dublagem mesmo assim?',
+    mensagem: `${motivo[0].toUpperCase()}${motivo.slice(1)}, perto do limite grátis do Firestore. Buscar a dublagem deste título grava mais (a obra, os dubladores e o resumo dos estúdios)${renovaAs ? `; o limite renova às ${renovaAs}` : ''}.`,
+    confirmar: 'Buscar mesmo assim',
+    cancelar: 'Agora não',
+  }
+}
+
 // começa um pouco depois da renovação (relógio do aparelho pode estar adiantado)
 export const FOLGA_DEPOIS_DA_RENOVACAO = 5 * 60 * 1000
 // cada documento de dublador gravado dispara o espelho no servidor (functions/vinculos.js →

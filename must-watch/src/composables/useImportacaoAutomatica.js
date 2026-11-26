@@ -2,7 +2,8 @@ import { computed, ref, watch } from 'vue'
 import { useDublagensStore } from '@/stores/dublagens'
 import { useEstudiosStore } from '@/stores/estudios'
 import { useUiStore } from '@/stores/ui'
-import { dataNumerica } from '@/utils/datas'
+import { dataNumerica, hora } from '@/utils/datas'
+import { perguntaAntesDeImportar, proximaRenovacao } from '@/utils/franquiaDiaria'
 import { DUBLANET_NOME } from '@/utils/fichaDublanet'
 
 // obras já tentadas nesta aba do navegador (evita repetir ao voltar para o mesmo título)
@@ -12,7 +13,10 @@ const tentadosNaSessao = new Set()
  * Dublagem da obra aberta na página do título:
  *  - carrega a dublagem assim que o título abre (1 leitura, cache de 30 min);
  *  - para o admin, se a obra não tem dublador e não houve tentativa recente,
- *    busca a página na Dublagem Wiki e importa em segundo plano (só o que é seguro).
+ *    busca a página na Dublagem Wiki e importa em segundo plano (só o que é seguro);
+ *  - antes dessa busca, confere o uso de hoje no projeto (services/usoReal.js: o Cloud Monitoring, sem
+ *    leitura do banco): perto do limite grátis, pergunta se quer buscar mesmo assim. "Agora não" deixa a
+ *    obra para depois — o botão de importar da página continua lá, e a pergunta não volta nesta aba.
  * midia e ehAdmin são refs/computeds da página. A importação (wiki, parser, auditoria) só é
  * baixada quando roda — e só roda para o admin: a página do título não carrega nada disso.
  * Devolve { importandoAuto, situacaoAuto, importarAutomaticamente }.
@@ -59,10 +63,20 @@ export function useImportacaoAutomatica(midia, ehAdmin) {
       await dublagens.carregar(c)
       if (!admin || tentadosNaSessao.has(c) || !dublagens.precisaAutoImportar(c)) return
       tentadosNaSessao.add(c)
+      if (!(await temCotaOuConfirma())) return
+      if (midia.value?.chave !== c) return // saiu do título enquanto conferia
       importarAutomaticamente(midia.value)
     },
     { immediate: true },
   )
+
+  /* perto do limite grátis do dia: pergunta antes (sem a consulta do uso, segue o contador deste navegador) */
+  async function temCotaOuConfirma() {
+    const { atualizarSePreciso, usoEstimado } = await import('@/services/usoReal')
+    await atualizarSePreciso().catch(() => {})
+    const pergunta = perguntaAntesDeImportar(usoEstimado.value, hora(proximaRenovacao()))
+    return !pergunta || ui.confirmar(pergunta)
+  }
 
   async function importarAutomaticamente(obra) {
     const c = obra?.chave

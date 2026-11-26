@@ -1,7 +1,7 @@
 /* A franquia diária do Firestore (utils/franquiaDiaria.js): o dia do Pacífico, a renovação e o custo */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { custoDasGravacoes, diaDaFranquia, gravacoesDoDia, proximaRenovacao, somarGravacoes } from '@/utils/franquiaDiaria'
+import { custoDasGravacoes, diaDaFranquia, gravacoesDoDia, perguntaAntesDeImportar, proximaRenovacao, somarGravacoes } from '@/utils/franquiaDiaria'
 
 const H = 3_600_000
 
@@ -37,4 +37,16 @@ test('motivoDaPausa: gravações ou leituras perto do limite grátis', async () 
   assert.equal(motivoDaPausa({ leituras: LIMITE_LEITURAS_DA_AUTOMACAO + 1 }), '40.001 leituras hoje no projeto')
   assert.equal(motivoDaPausa({ gravacoes: 10 }, { limiteGravacoes: 10 }), '10 gravações hoje no projeto')
   assert.equal(motivoDaPausa(), null)
+})
+
+test('busca automática da dublagem: com cota, sem pergunta; perto do limite, pergunta com o motivo e a renovação', () => {
+  assert.equal(perguntaAntesDeImportar({ leituras: 1000, gravacoes: 2000, exclusoes: 0 }, '04:00'), null)
+  const g = perguntaAntesDeImportar({ leituras: 0, gravacoes: 15_200 }, '04:00')
+  assert.equal(g.titulo, 'Buscar a dublagem mesmo assim?')
+  assert.match(g.mensagem, /^15\.200 gravações hoje no projeto, perto do limite grátis/)
+  assert.match(g.mensagem, /renova às 04:00\.$/)
+  assert.equal(g.confirmar, 'Buscar mesmo assim')
+  assert.match(perguntaAntesDeImportar({ leituras: 41_000 }).mensagem, /^41\.000 leituras/)
+  assert.match(perguntaAntesDeImportar({ exclusoes: 16_000 }).mensagem, /^16\.000 exclusões/)
+  assert.doesNotMatch(perguntaAntesDeImportar({ gravacoes: 15_000 }).mensagem, /renova/)
 })
