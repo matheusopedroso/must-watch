@@ -55,3 +55,44 @@ jobs:
               --project filmtoday-1276 --limit 40 --order desc \
               --format='value(timestamp,severity,textPayload,jsonPayload.message)' || true
           fi
+      # Quanto o espelho do dublador (functions/vinculos.js → espelharVinculos) gravou por dia da cota
+      # (meia-noite do Pacífico). Lê só os registros de resumo (1 por execução); serve para conferir de onde
+      # vêm as gravações do painel. Formato antigo (até 26/11/2026): "N vínculos gravados, A apagados, P partes";
+      # novo: "N obras mudadas, W gravações de estúdio (P partes, L leituras)".
+      - name: Espelho do dublador — gravações por dia
+        if: inputs.funcao == 'espelharvinculos'
+        env:
+          DIAS: ${{ inputs.dias }}
+        run: |
+          DESDE=$(date -u -d "-${DIAS} days" +%Y-%m-%dT%H:%M:%SZ)
+          gcloud logging read "resource.labels.service_name=\"espelharvinculos\" AND timestamp>=\"${DESDE}\" AND (textPayload:\"vínculos gravados\" OR textPayload:\"obras mudadas\" OR jsonPayload.message:\"vínculos gravados\" OR jsonPayload.message:\"obras mudadas\")" \
+            --project filmtoday-1276 --limit 200000 --order asc \
+            --format='value(timestamp,textPayload,jsonPayload.message)' > espelho.txt || true
+          python3 - <<'PY'
+          import re, collections, datetime
+          from zoneinfo import ZoneInfo
+          dias = collections.OrderedDict()
+          maiores = []
+          for linha in open('espelho.txt', encoding='utf-8'):
+              partes = linha.rstrip('\n').split('\t')
+              if len(partes) < 2: continue
+              texto = ' '.join(p for p in partes[1:] if p)
+              quando = datetime.datetime.fromisoformat(partes[0][:19] + '+00:00').astimezone(ZoneInfo('America/Los_Angeles'))
+              d = dias.setdefault(quando.date().isoformat(), collections.Counter())
+              m = re.search(r'dublador (\S+): (\d+) vínculos gravados, (\d+) apagados, (\d+) partes', texto)
+              if m:
+                  g, a, p = map(int, m.group(2, 3, 4)); total = g + p
+                  d.update(execucoes=1, vinculos=g, apagados=a, partes=p, gravacoes=total, exclusoes=a)
+              else:
+                  m = re.search(r'dublador (\S+): (\d+) obras mudadas, (\d+) gravações de estúdio \((\d+) partes, (\d+) leituras', texto)
+                  if not m: continue
+                  total = int(m.group(3))
+                  d.update(execucoes=1, obras=int(m.group(2)), partes=int(m.group(4)), gravacoes=total, leituras=int(m.group(5)))
+              maiores.append((total, quando.strftime('%d/%m %H:%M'), m.group(1)))
+          print('dia da cota | execuções | gravações | (vínculos + partes de estúdio) | exclusões')
+          for dia, c in dias.items():
+              print(f"{dia} | {c['execucoes']} | {c['gravacoes']} | ({c['vinculos']} + {c['partes']}) | {c['exclusoes']}")
+          print('\nas 15 execuções que mais gravaram:')
+          for total, quando, dub in sorted(maiores, reverse=True)[:15]:
+              print(f'{quando}  dublador {dub}: {total}')
+          PY
