@@ -13,17 +13,25 @@ export const FRANQUIA_LEITURAS = 50_000
 export const LIMITE_DA_IMPORTACAO = 15_000
 // as leituras (franquia de 50 mil): as ferramentas automáticas param antes, pelo mesmo motivo
 export const LIMITE_LEITURAS_DA_AUTOMACAO = 40_000
+// as exclusões têm a própria franquia (20 mil por dia)
+export const FRANQUIA_EXCLUSOES = 20_000
+export const LIMITE_EXCLUSOES_DA_AUTOMACAO = 15_000
 
 /*
  * Toda ferramenta automática do admin (importação em lote, completar dubladores, nomes e fotos dos
  * personagens, versões) pausa perto do limite grátis do dia e continua sozinha quando renova.
- * uso: { leituras, gravacoes } deste navegador hoje (services/contadorFirestore.js)
+ * uso: { leituras, gravacoes, exclusoes } de hoje NO PROJETO (services/usoReal.js: o Cloud Monitoring +
+ * o que este navegador fez depois da consulta) — antes era só o deste navegador, que não via o espelho
+ * do servidor (26/11/2026: ~10,7 mil no contador, 77 mil no painel)
  * → o motivo da pausa ("15.200 gravações hoje") ou null
  */
-export function motivoDaPausa({ leituras = 0, gravacoes = 0 } = {}, { limiteGravacoes = LIMITE_DA_IMPORTACAO, limiteLeituras = LIMITE_LEITURAS_DA_AUTOMACAO } = {}) {
+export function motivoDaPausa({ leituras = 0, gravacoes = 0, exclusoes = 0 } = {}, {
+  limiteGravacoes = LIMITE_DA_IMPORTACAO, limiteLeituras = LIMITE_LEITURAS_DA_AUTOMACAO, limiteExclusoes = LIMITE_EXCLUSOES_DA_AUTOMACAO,
+} = {}) {
   const fmt = (n) => new Intl.NumberFormat('pt-BR').format(n)
-  if (gravacoes >= limiteGravacoes) return `${fmt(gravacoes)} gravações hoje`
-  if (leituras >= limiteLeituras) return `${fmt(leituras)} leituras hoje`
+  if (gravacoes >= limiteGravacoes) return `${fmt(gravacoes)} gravações hoje no projeto`
+  if (leituras >= limiteLeituras) return `${fmt(leituras)} leituras hoje no projeto`
+  if (exclusoes >= limiteExclusoes) return `${fmt(exclusoes)} exclusões hoje no projeto`
   return null
 }
 // começa um pouco depois da renovação (relógio do aparelho pode estar adiantado)

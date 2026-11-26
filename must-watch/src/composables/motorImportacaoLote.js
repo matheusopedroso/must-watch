@@ -34,6 +34,8 @@ import { hora } from '@/utils/datas'
  *   dormir(ms)
  *   gravacoesHoje() → número (opcional; sem ele, não há limite), agora() → ms (opcional)
  *   leiturasHoje() → número (opcional): perto de LIMITE_LEITURAS_DA_AUTOMACAO também pausa
+ *   exclusoesHoje() → número (opcional), atualizarUso() → Promise (opcional: relê o uso real do projeto,
+ *   services/usoReal.js, antes de cada conferência — ele mesmo só consulta de 5 em 5 min)
  *   limiteGravacoes (opcional, padrão LIMITE_DA_IMPORTACAO)
  * }
  */
@@ -175,9 +177,14 @@ export function criarImportacaoLote(deps) {
         estado.value = { ...estado.value, continuar: null, terminou: false }
       }
       while (!parar) {
-        // perto do limite grátis de hoje: espera renovar e continua sozinho
+        // perto do limite grátis de hoje (o uso real do projeto): espera renovar e continua sozinho
+        if (deps.atualizarUso) await deps.atualizarUso().catch(() => {})
         gravacoes.value = gravacoesHoje()
-        const motivo = motivoDaPausa({ gravacoes: gravacoes.value, leituras: deps.leiturasHoje ? deps.leiturasHoje() : 0 }, { limiteGravacoes: limite })
+        const motivo = motivoDaPausa({
+          gravacoes: gravacoes.value,
+          leituras: deps.leiturasHoje ? deps.leiturasHoje() : 0,
+          exclusoes: deps.exclusoesHoje ? deps.exclusoesHoje() : 0,
+        }, { limiteGravacoes: limite })
         if (motivo) {
           const ate = quandoRenova()
           if (!(await esperarAte(ate, `Pausado até ${hora(ate)}: ${motivo}, perto do limite grátis. Continua sozinho com a aba aberta.`))) break

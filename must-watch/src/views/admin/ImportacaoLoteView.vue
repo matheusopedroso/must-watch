@@ -90,7 +90,7 @@ function usarTitulo() {
         </button>
       </div>
       <p class="memoria">
-        Gravações hoje: ~{{ mil(gravacoes) }} de {{ mil(limite) }} (a franquia grátis renova às {{ renova }}). Perto do limite, pausa e continua sozinho depois.
+        Gravações hoje no projeto: {{ mil(gravacoes) }} de {{ mil(limite) }} (todas as fontes, pelo Cloud Monitoring; a franquia grátis renova às {{ renova }}). Perto do limite, pausa e continua sozinho depois.
       </p>
       <p class="memoria">
         {{ totalVistas }} páginas recentes lembradas neste navegador (até {{ LIMITE_VISTAS }}); as já importadas são puladas pelo banco.

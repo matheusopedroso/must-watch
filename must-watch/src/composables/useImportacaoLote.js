@@ -17,8 +17,7 @@ import { idAuditoriaPagina, registrarProblemaDublagem, resolverProblemaDublagem 
 import { criarImportacaoLote } from '@/composables/motorImportacaoLote'
 import { listarNovidades, tipoDaNovidade } from '@/services/novidadesWiki'
 import { categoriaPorNome } from '@/utils/importacaoLote'
-import { gravacoesDeHoje } from '@/services/contadorGravacoes'
-import { usoDoDia } from '@/services/contadorFirestore'
+import { atualizarSePreciso, usoEstimado } from '@/services/usoReal'
 
 export function useImportacaoLote() {
   const dublagens = useDublagensStore()
@@ -43,8 +42,11 @@ export function useImportacaoLote() {
     idAuditoria: idAuditoriaPagina,
     confirmar: (opcoes) => ui.confirmar({ grupo: 'Importar dublagens', ...opcoes }),
     dormir: (ms) => new Promise((r) => setTimeout(r, ms)),
-    gravacoesHoje: gravacoesDeHoje,
-    leiturasHoje: () => usoDoDia.value.leituras, // services/contadorFirestore.js
+    // o uso real do projeto hoje (Cloud Monitoring + o que este navegador fez depois): services/usoReal.js
+    gravacoesHoje: () => usoEstimado.value.gravacoes,
+    leiturasHoje: () => usoEstimado.value.leituras,
+    exclusoesHoje: () => usoEstimado.value.exclusoes,
+    atualizarUso: atualizarSePreciso,
   })
 
   onMounted(lote.retomarDoBanco)
