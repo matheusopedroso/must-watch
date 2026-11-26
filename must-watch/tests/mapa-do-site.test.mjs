@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  urlset, indiceDeMapas, caminhosDosTitulos, caminhosDasPessoas, caminhosDasColecoes, caminhosDosPersonagens, caminhosDosEstudios, arquivosDoMapa, arquivoDoCaminho, parteDaLista, partesDe,
+  urlset, indiceDeMapas, caminhosDosTitulos, caminhosDasPessoas, caminhosDasColecoes, caminhosDosEstudios, arquivosDoMapa, arquivoDoCaminho, parteDaLista, partesDe,
 } from '@/utils/mapaDoSite'
 
 test('títulos dublados viram endereços de título', () => {
@@ -32,7 +32,7 @@ test('divide em arquivos pelo limite', () => {
   assert.equal(partesDe(25, 10), 3)
   assert.deepEqual(parteDaLista([1, 2, 3, 4, 5], 2, 2), [3, 4])
   assert.deepEqual(arquivosDoMapa({ titulos: 25, vozes: 5 }, 10), [
-    'sitemap-paginas.xml', 'sitemap-titulos-1.xml', 'sitemap-titulos-2.xml', 'sitemap-titulos-3.xml', 'sitemap-vozes-1.xml', 'sitemap-estudios.xml', 'sitemap-colecoes.xml', 'sitemap-personagens.xml',
+    'sitemap-paginas.xml', 'sitemap-titulos-1.xml', 'sitemap-titulos-2.xml', 'sitemap-titulos-3.xml', 'sitemap-vozes-1.xml', 'sitemap-estudios.xml', 'sitemap-colecoes.xml',
   ])
 })
 
@@ -42,7 +42,8 @@ test('qual arquivo foi pedido', () => {
   assert.deepEqual(arquivoDoCaminho('/sitemap-vozes-1.xml?x=1'), { tipo: 'vozes', parte: 1 })
   assert.deepEqual(arquivoDoCaminho('/sitemap-estudios.xml'), { tipo: 'estudios' })
   assert.deepEqual(arquivoDoCaminho('/sitemap-colecoes.xml'), { tipo: 'colecoes' })
-  assert.deepEqual(arquivoDoCaminho('/sitemap-personagens.xml'), { tipo: 'personagens' })
+  // as páginas de personagem saíram do mapa (o robots.txt as fecha): o arquivo antigo não existe mais
+  assert.equal(arquivoDoCaminho('/sitemap-personagens.xml'), null)
   for (const ruim of ['/sitemap-titulos-0.xml', '/sitemap-outro.xml', '/robots.txt', '/sitemap-titulos-1.xml.bak']) {
     assert.equal(arquivoDoCaminho(ruim), null, ruim)
   }
@@ -58,13 +59,6 @@ test('coleções: a montada vai pela página dela, a do TMDB pela franquia autom
   assert.deepEqual(caminhosDasColecoes(doc), ['/franquia/1241', '/colecao/terror-80', '/colecao/sem-ordem'])
   assert.deepEqual(caminhosDasColecoes(null), [])
   assert.match(urlset(caminhosDasColecoes(doc)), /<loc>https:\/\/mustwatch\.com\.br\/franquia\/1241<\/loc>/)
-})
-
-test('personagens marcantes: só caminhos de personagem válidos, sem documento vira lista vazia', () => {
-  assert.deepEqual(caminhosDosPersonagens(null), [])
-  assert.deepEqual(caminhosDosPersonagens({ caminhos: ['/personagem/serie/37854/luffy', '/titulo/filme/1', '/personagem/filme/603/neo', '/personagem/anime/1/x'] }),
-    ['/personagem/serie/37854/luffy', '/personagem/filme/603/neo'])
-  assert.equal(caminhosDosPersonagens({ caminhos: ['/personagem/filme/1/a', '/personagem/filme/2/b'] }, 1).length, 1)
 })
 
 test('estúdios do mapa: só os do cadastro com 3+ títulos, os maiores primeiro', () => {

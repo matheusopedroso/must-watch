@@ -303,7 +303,7 @@ function dividirResumo(resumo, agora = Date.now(), alvo = ALVO_BYTES) {
 // dubladores: QuerySnapshot de dubladores/ já lido por quem chama (a função semanal reaproveita)
 // equipe: Map(slug → { d, t }) de creditosFicha.js → equipeDosEstudios (vai na parte 0 do resumo:
 // as gravações de cada dublador fazem merge nas partes e não a tiram)
-const { marcantesDoEstudio, caminhoDoPersonagem } = require('./gerado/dublagem.cjs')
+const { marcantesDoEstudio } = require('./gerado/dublagem.cjs')
 async function reconstruirEstudios(db, { gravar = false, agora = Date.now(), dubladores: lidos = null, equipe = null } = {}) {
   const [dubladores, principais, partesAtuais] = await Promise.all([
     lidos || db.collection('dubladores').get(),
@@ -312,18 +312,12 @@ async function reconstruirEstudios(db, { gravar = false, agora = Date.now(), dub
   ])
   const planos = new Map()
   const contagens = new Map() // quantos títulos e vozes cada estúdio tem (vai para indices/estudios)
-  const caminhosPersonagens = new Set() // as páginas dos personagens marcantes (o mapa do site)
   for (const [slug, resumo] of resumosCompletos(dubladores.docs.map((d) => ({ id: d.id, dados: dubladorExpandido(d.data()) })))) {
     const plano = dividirResumo(resumo, agora)
     if (equipe?.get(slug)) plano.partes[0].equipe = equipe.get(slug)
     const marcantes = marcantesDoEstudio(resumo, resumo.fotos)
     if (marcantes.length) plano.partes[0].marcantes = marcantes
     planos.set(slug, plano)
-    // as páginas dos personagens marcantes vão para o mapa do site (functions/mapaDoSite.js)
-    for (const m of marcantes) {
-      const caminho = caminhoDoPersonagem({ chave: m.o }, m.k)
-      if (caminho) caminhosPersonagens.add(caminho)
-    }
     contagens.set(slug, { obras: Object.keys(resumo.obras).length, vozes: Object.keys(resumo.dubladores).length })
   }
   const estudios = [...planos].map(([slug, p]) => ({
@@ -349,7 +343,7 @@ async function reconstruirEstudios(db, { gravar = false, agora = Date.now(), dub
     const dados = d.data() || {}
     return { id: d.id, nome: String(dados.nome || '').slice(0, 120), bytes: tamanhoDoc(dados), obras: Object.keys(dados.obras || {}).length }
   }).sort((a, b) => b.bytes - a.bytes).slice(0, 10)
-  const relatorio = { dubladores: dubladores.size, estudios, dubladoresMaiores, apagados: apagar.length, falhas: 0, caminhosPersonagens: [...caminhosPersonagens] }
+  const relatorio = { dubladores: dubladores.size, estudios, dubladoresMaiores, apagados: apagar.length, falhas: 0 }
   if (!gravar) return relatorio
 
   const escritor = db.bulkWriter()

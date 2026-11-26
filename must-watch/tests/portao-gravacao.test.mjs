@@ -1,7 +1,7 @@
 /* Antes de o admin gravar, perto do limite do dia: services/portaoDeGravacao.js + o ponto de toda gravação (contadorFirestore) */
 import { test, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
-import { criarPortao, marcarAutomacao, LIBERACAO, JANELA_DA_AUTOMACAO, _reiniciarPortao } from '@/services/portaoDeGravacao'
+import { criarPortao, marcarAutomacao, liberadoAte, voltarAPerguntar, LIBERACAO, JANELA_DA_AUTOMACAO, _reiniciarPortao } from '@/services/portaoDeGravacao'
 import { definirPortaoDeGravacao, envolverComContagem } from '@/services/contadorFirestore'
 
 const PERTO = { leituras: 0, gravacoes: 15_500, exclusoes: 0 }
@@ -27,15 +27,34 @@ test('com cota sobrando, grava sem perguntar', async () => {
 
 test('perto do limite: pergunta; "Continuar" libera por 30 min', async () => {
   const p = portao()
-  assert.equal(await p.conferir({ caminho: 'dublagens/filme:1' }), true)
+  assert.equal(await p.conferir({ caminhos: ['dublagens/filme:1'] }), true)
   assert.equal(p.perguntas.length, 1)
   assert.match(p.perguntas[0].mensagem, /dublagens\/filme:1/)
+  assert.equal(liberadoAte.value, p.relogio.t + LIBERACAO)
   p.relogio.t += LIBERACAO - 1
   assert.equal(await p.conferir(), true)
   assert.equal(p.perguntas.length, 1)
   p.relogio.t += 2
   await p.conferir()
   assert.equal(p.perguntas.length, 2)
+})
+
+test('"perguntar de novo" (a barra) desfaz a liberação', async () => {
+  const p = portao()
+  await p.conferir()
+  voltarAPerguntar()
+  assert.equal(liberadoAte.value, 0)
+  await p.conferir()
+  assert.equal(p.perguntas.length, 2)
+})
+
+test('gravação pessoal do admin (visto, nota, listas) não pergunta; num lote misto, só o do catálogo aparece', async () => {
+  const p = portao()
+  assert.equal(await p.conferir({ caminhos: ['usuarios/u1/configuracoes/uso'] }), true)
+  assert.equal(await p.conferir({ caminhos: ['avaliacoesPublicas/x', 'listasPublicas/y'] }), true)
+  assert.equal(p.perguntas.length, 0)
+  await p.conferir({ caminhos: ['usuarios/u1/a', 'dubladores/1', 'dubladores/2'] })
+  assert.match(p.perguntas[0].mensagem, /\(dubladores\/1 e mais 1\)/)
 })
 
 test('"Agora não": recusa, e as gravações seguintes da mesma ação também (sem nova pergunta)', async () => {
@@ -89,7 +108,7 @@ test('toda gravação do app passa pelo portão: recusou, nada é gravado (erro 
   const { fs, ref } = fsDeMentira(gravados)
   const c = envolverComContagem(fs)
   const pedidos = []
-  definirPortaoDeGravacao(async ({ caminho }) => { pedidos.push(caminho); return false })
+  definirPortaoDeGravacao(async ({ caminhos }) => { pedidos.push(caminhos); return false })
   await c.getDoc(ref('dublagens/a'))
   assert.equal(pedidos.length, 0)
   await assert.rejects(c.setDoc(ref('dublagens/a'), {}), { code: 'mw/cota' })
@@ -98,7 +117,7 @@ test('toda gravação do app passa pelo portão: recusou, nada é gravado (erro 
   l.set(ref('dubladores/1'), {}); l.update(ref('dubladores/2'), {})
   await assert.rejects(l.commit(), { code: 'mw/cota' })
   assert.deepEqual(gravados, [])
-  assert.deepEqual(pedidos, ['dublagens/a', 'pessoas/1', 'dubladores/1 e mais 1'])
+  assert.deepEqual(pedidos, [['dublagens/a'], ['pessoas/1'], ['dubladores/1', 'dubladores/2']])
 })
 
 test('sem portão (quem não é admin) ou liberado: grava normalmente', async () => {

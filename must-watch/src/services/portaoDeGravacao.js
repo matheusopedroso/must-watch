@@ -10,18 +10,33 @@
  *   - "Agora não": a gravação é recusada (erro com code 'mw/cota'); as outras da mesma ação, nos próximos
  *     segundos, também (sem uma pergunta para cada documento);
  *   - várias gravações juntas esperam a MESMA pergunta;
+ *   - as gravações PESSOAIS do admin (visto, nota, listas, preferências: GRAVACOES_PESSOAIS) passam direto —
+ *     a conferência é para o catálogo e a administração (dublagens, dubladores, pessoas, estúdios, índices…);
  *   - as ferramentas em lote (importação, completar dubladores, versões, amostras, nomes) já pausam sozinhas
  *     perto do limite: marcam marcarAutomacao() a cada item e passam sem pergunta.
  * Testes em tests/portao-gravacao.test.mjs.
  */
+import { ref } from 'vue'
 import { perguntaPertoDoLimite, proximaRenovacao } from '@/utils/franquiaDiaria'
 import { hora } from '@/utils/datas'
 
 export const LIBERACAO = 30 * 60 * 1000
+// coleções do uso pessoal (de qualquer pessoa, o admin incluso): não perguntam
+export const GRAVACOES_PESSOAIS = /^(usuarios|avaliacoesPublicas|listasPublicas|juntos|maratonas|tierLists|avisosPush|satisfacao|relatos|sugestoes|pedidosConvite|desempenho)\//
+export const ehGravacaoPessoal = (caminho) => GRAVACOES_PESSOAIS.test(String(caminho || ''))
+
+/* o que vai ser gravado, para a pergunta: 'dublagens/filme:603' ou 'dubladores/1 e mais 3' */
+export function descreverCaminhos(caminhos = []) {
+  const lista = caminhos.filter(Boolean)
+  if (!lista.length) return ''
+  return lista.length > 1 ? `${lista[0]} e mais ${lista.length - 1}` : lista[0]
+}
+
 export const JANELA_DA_AUTOMACAO = 5 * 60 * 1000
 const JANELA_DO_NAO = 5 * 1000
 
-let liberadoAte = 0
+// reativo: a barra "Hoje no projeto" mostra até quando está liberado (components/admin/UsoDoDia.vue)
+export const liberadoAte = ref(0)
 let automacaoAte = 0
 let negadoAte = 0
 let pendente = null
@@ -29,24 +44,30 @@ let pendente = null
 /* as ferramentas em lote: "estou rodando e cuido do limite" (vale JANELA_DA_AUTOMACAO desde a última marca) */
 export function marcarAutomacao(agora = Date.now()) { automacaoAte = agora + JANELA_DA_AUTOMACAO }
 
+/* a barra: "voltar a perguntar" antes dos 30 min */
+export function voltarAPerguntar() { liberadoAte.value = 0 }
+
 export const erroDeCota = () => Object.assign(new Error('Gravação cancelada: perto do limite grátis do dia'), { code: 'mw/cota' })
 
 /*
  * deps (para os testes): uso() → { leituras, gravacoes, exclusoes }; perguntar(opcoes) → Promise<boolean>
- * opcoes: { titulo, acao } — o texto da pergunta (sem: a genérica, com o documento que ia ser gravado)
+ * opcoes: { titulo, acao } — o texto da pergunta (sem: a genérica, com o documento que ia ser gravado);
+ *         { caminhos } — o que vai ser gravado (do contadorFirestore): só pessoais = passa direto
  * → true (pode gravar) | false
  */
 export function criarPortao({ uso, perguntar, agora = () => Date.now() }) {
-  return async function conferirAntesDeGravar(opcoes = {}) {
+  return async function conferirAntesDeGravar({ caminhos = null, ...opcoes } = {}) {
+    if (caminhos?.length && caminhos.every(ehGravacaoPessoal)) return true
     const t = agora()
-    if (t < liberadoAte || t < automacaoAte) return true
+    if (t < liberadoAte.value || t < automacaoAte) return true
     if (t < negadoAte) return false
     if (pendente) return pendente
     pendente = (async () => {
-      const pergunta = perguntaPertoDoLimite(await uso(), hora(proximaRenovacao(t)), opcoes)
+      const caminho = descreverCaminhos((caminhos || []).filter((c) => !ehGravacaoPessoal(c)))
+      const pergunta = perguntaPertoDoLimite(await uso(), hora(proximaRenovacao(t)), { caminho, ...opcoes })
       if (!pergunta) return true
       const ok = Boolean(await perguntar(pergunta))
-      if (ok) liberadoAte = agora() + LIBERACAO
+      if (ok) liberadoAte.value = agora() + LIBERACAO
       else negadoAte = agora() + JANELA_DO_NAO
       return ok
     })()
@@ -72,4 +93,4 @@ export const conferirAntesDeGravar = criarPortao({
 })
 
 // só para os testes
-export function _reiniciarPortao() { liberadoAte = 0; automacaoAte = 0; negadoAte = 0; pendente = null }
+export function _reiniciarPortao() { liberadoAte.value = 0; automacaoAte = 0; negadoAte = 0; pendente = null }

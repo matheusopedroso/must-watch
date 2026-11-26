@@ -174,11 +174,6 @@ async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
   const indiceEstudios = montarIndiceEstudios(docsEstudios.map((d) => ({ id: d.id, dados: d.data() })), agora, contagens)
   if (gravar) await db.collection('indices').doc('estudios').set(indiceEstudios)
   const listaEstudios = { total: indiceEstudios.total }
-  // 12b. as páginas dos personagens marcantes de todos os estúdios (o mapa do site: 1 documento)
-  const caminhosPersonagens = [...(estudios.caminhosPersonagens || [])].sort()
-  delete estudios.caminhosPersonagens // a lista inteira não vai para o relatório da rotina
-  if (gravar) await db.collection('indices').doc('mapaPersonagens').set({ atualizadoEm: agora, caminhos: caminhosPersonagens })
-  listaEstudios.personagensNoMapa = caminhosPersonagens.length
   // 13. "Voz oficial de" nos documentos dos dubladores (só onde mudou), com os mesmos documentos
   const vozOficial = gravar
     ? await gravarVozOficial(db, docsDubladores)
