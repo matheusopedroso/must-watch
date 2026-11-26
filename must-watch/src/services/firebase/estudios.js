@@ -281,10 +281,10 @@ export async function salvarDadosEstudioFirebase(idAtual, dados) {
 /*
  * Troca o estúdio "alvo" (slug) por "nomeNovo" dentro das dublagens: listas em
  * dublagens/{obra} e índice reverso dubladores/{id}. Com `chaves`, só nessas obras.
- * Lê só o que pertence ao estúdio — os pares (obra, dublador) de DUAS fontes juntas: a coleção
- * vinculos e o resumo da página do estúdio (estudiosObras/{slug}/partes → pares). Desde 23/11/2026
- * a vinculos está incompleta (o apagão do gatilho); o resumo é refeito pela rotina de domingo.
- * O servidor atualiza os vínculos e os resumos dos dois estúdios em seguida (espelharVinculos).
+ * Lê só o que pertence ao estúdio — os pares (obra, dublador) do resumo da página do estúdio
+ * (estudiosObras/{slug}/partes → pares; a coleção vinculos parou de ser gravada em 26/11/2026).
+ * O resumo é refeito do zero pela rotina de domingo; o servidor atualiza os resumos dos dois
+ * estúdios logo depois da troca (espelharVinculos).
  * Gravação (lição de 25/11/2026: o lote passou de 18 MB e o Firestore recusou):
  *   - no índice do dublador, só os campos que mudam (obras.<chave>.estudio / .estudios, por
  *     FieldPath): o documento continua compacto e cada gravação é pequena;
@@ -304,15 +304,9 @@ async function trocarEstudioNasDublagens(contexto, alvo, nomeNovo, chaves = null
     else atual[1] = { ...atual[1], ...dados }
   }
 
-  // só os documentos que têm o estúdio (em vez de ler as duas coleções inteiras): os pares das duas fontes
-  const [vinculos, partes] = await Promise.all([
-    getDocs(query(collection(contexto.db, 'vinculos'), where('estudios', 'array-contains', alvo))),
-    getDocs(collection(contexto.db, 'estudiosObras', alvo, 'partes')).catch(() => ({ docs: [] })),
-  ])
-  const pares = [
-    ...vinculos.docs.map((v) => ({ o: v.data()?.obraChave, d: v.data()?.dubladorId })),
-    ...partes.docs.flatMap((p) => Object.values(p.data()?.pares || {})),
-  ]
+  // só os documentos que têm o estúdio (em vez de ler as duas coleções inteiras): os pares do resumo
+  const partes = await getDocs(collection(contexto.db, 'estudiosObras', alvo, 'partes')).catch(() => ({ docs: [] }))
+  const pares = partes.docs.flatMap((p) => Object.values(p.data()?.pares || {}))
   const idsDubladores = new Set()
   const chavesObras = new Set()
   for (const par of pares) {

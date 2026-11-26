@@ -1,20 +1,20 @@
 /*
- * Coleção vinculos/: um documento por "dublador X dublou o ator Y na obra Z".
- *
- *   vinculos/{obra|ator|dublador} → {
+ * Os "vínculos": um por "dublador X dublou o ator Y na obra Z", tirados de dubladores/{id}.obras
+ * (vinculoDe / vinculosDoDublador). Formato de cada um:
  *     obraChave, tipo, obraId, titulo, poster, ano,
  *     atorId, atorNome, atorFoto, personagem, personagemImagem, observacao,
  *     dubladorId, dubladorNome, dubladorFoto,
  *     estudio, estudios: [slug], estudiosNomes: [nome],
  *     temporadas, origem, atualizadoEm
- *   }
  *
- * É um ESPELHO de dubladores/{id}.obras, mantido pela função espelharVinculos a cada
- * gravação de um dublador (qualquer caminho: importação, edição, transferência, exclusão,
- * scripts). O app nunca grava aqui. A mesma função mantém o resumo de cada estúdio
- * (estudiosObras/{slug}/partes, ver mudancasDosEstudios), que a página do estúdio lê.
- * Consultas diretas: where('estudios', 'array-contains', slug) para achar o que
- * pertence a um estúdio (renomear/transferir) e where('dubladorId', '==', id).
+ * A função espelharVinculos roda a cada gravação de um dublador (importação, edição, transferência,
+ * exclusão, scripts) e mantém o resumo de cada estúdio (estudiosObras/{slug}/partes, ver
+ * mudancasDosEstudios), que a página do estúdio e o "juntar estúdios" leem.
+ *
+ * Desde 26/11/2026 os vínculos NÃO são mais gravados na coleção vinculos/ (era 1 gravação por obra
+ * mudada, ~25% das gravações da importação, e ninguém mais lia: o juntar estúdios usa o resumo).
+ * Os documentos antigos da coleção ficaram parados. E o resumo só é regravado quando a parte dele
+ * muda (mesmoNoResumo): trocar a imagem de um personagem, por exemplo, não grava nada no estúdio.
  *
  * As funções puras ficam exportadas para o script de migração e os testes.
  */
@@ -156,14 +156,16 @@ function alteracoes(dubladorId, antes, depois) {
 }
 
 /*
- * Vínculos a gravar/apagar: { gravar: [{ id, dados }], apagar: [id] }
- * Grava só entradas novas ou alteradas; apaga as que saíram (ou ficaram inválidas).
+ * A alteração não muda nada no resumo do estúdio (os mesmos estúdios, o mesmo par, a mesma obra e o
+ * mesmo dublador): não regrava a parte. Ex.: trocar a imagem do personagem, mexer nas temporadas.
  */
-function mudancasDeVinculos(dubladorId, antes, depois, lista = alteracoes(dubladorId, antes, depois)) {
-  return {
-    gravar: lista.filter((x) => x.novo).map((x) => ({ id: x.id, dados: x.novo })),
-    apagar: lista.filter((x) => !x.novo && x.existia).map((x) => x.id),
-  }
+const resumoDoVinculo = (v) => v && JSON.stringify([
+  v.estudios, v.estudiosNomes, parDe(v),
+  [v.tipo, v.obraId, v.titulo, v.poster, v.ano],
+  [v.dubladorNome, v.dubladorFoto],
+])
+function mesmoNoResumo({ velho, novo }) {
+  return Boolean(velho && novo) && resumoDoVinculo(velho) === resumoDoVinculo(novo)
 }
 
 /*
@@ -389,24 +391,22 @@ async function registrarSaude(db, relatorio, agora = Date.now(), buscaBytes = nu
   return saude
 }
 
-// grava/apaga em lote (BulkWriter: paraleliza e repete o que falhar por concorrência)
+// grava em lote (BulkWriter: paraleliza e repete o que falhar por concorrência)
 // estudios: partes parciais (merge); principais: [slug, dados] de estúdios que ainda não tinham resumo
 const REPETIVEIS = new Set([4, 8, 10, 14]) // DEADLINE_EXCEEDED, RESOURCE_EXHAUSTED, ABORTED, UNAVAILABLE
-async function aplicarMudancas(db, { gravar = [], apagar = [], estudios = new Map(), principais = [] }, aoFalhar = () => {}) {
-  if (!gravar.length && !apagar.length && !estudios.size && !principais.length) return { gravados: 0, apagados: 0, estudios: 0, falhas: 0 }
+async function aplicarMudancas(db, { estudios = new Map(), principais = [] }, aoFalhar = () => {}) {
+  if (!estudios.size && !principais.length) return { estudios: 0, principais: 0, falhas: 0 }
   const escritor = db.bulkWriter()
   escritor.onWriteError((erro) => REPETIVEIS.has(erro.code) && erro.failedAttempts < 8)
   let falhas = 0
   // cada operação devolve uma promessa; a falha definitiva é contada e avisada (sem derrubar o lote)
   const vigiar = (promessa) => promessa.catch((erro) => { falhas++; aoFalhar(erro) })
-  for (const { id, dados } of gravar) vigiar(escritor.set(db.collection('vinculos').doc(id), dados))
-  for (const id of apagar) vigiar(escritor.delete(db.collection('vinculos').doc(id)))
   for (const [slug, dados] of principais) vigiar(escritor.set(db.collection('estudiosObras').doc(slug), dados, { merge: true }))
   for (const { slug, parte, dados } of estudios.values()) {
     vigiar(escritor.set(db.collection('estudiosObras').doc(slug).collection('partes').doc(String(parte)), dados, { merge: true }))
   }
   await escritor.close()
-  return { gravados: gravar.length, apagados: apagar.length, estudios: estudios.size, falhas }
+  return { estudios: estudios.size, principais: principais.length, falhas }
 }
 
 // registra as funções no index.js
@@ -416,14 +416,15 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   const { logger } = require('firebase-functions')
   const { FieldValue } = require('firebase-admin/firestore')
 
-  // espelha dubladores/{id} → vinculos/ e partes dos estúdios afetados
+  // espelha dubladores/{id} → partes dos estúdios afetados (o nome ficou: renomear = apagar e recriar a função)
   // 512 MiB: o dublador grande (Mauro Ramos, 1.700+ obras) tem o antes e o depois na memória ao mesmo
   // tempo; com 256 MiB, a gravação em massa da compactação (23/11/2026) estourou nos maiores
   exports.espelharVinculos = onDocumentWritten({ ...REGION_OPTIONS, document: 'dubladores/{dubladorId}', memory: '512MiB' }, async (event) => {
     const dubladorId = event.params.dubladorId
     const antes = event.data?.before?.exists ? event.data.before.data() : null
     const depois = event.data?.after?.exists ? event.data.after.data() : null
-    const lista = alteracoes(dubladorId, antes, depois)
+    const todas = alteracoes(dubladorId, antes, depois)
+    const lista = todas.filter((x) => !mesmoNoResumo(x))
     if (!lista.length) return
     // quantas partes cada estúdio tocado tem (1 leitura por estúdio; só o documento principal)
     const slugs = estudiosDe(lista)
@@ -434,10 +435,10 @@ function registrar(exports, { db, REGION_OPTIONS }) {
       versao: 2, partes: 1, atualizadoEm: Date.now(),
       nome: [...estudios.values()].find((r) => r.slug === s.id && r.nome)?.nome || null,
     }])
-    const r = await aplicarMudancas(db, { ...mudancasDeVinculos(dubladorId, antes, depois, lista), estudios, principais }, (erro) => {
+    const r = await aplicarMudancas(db, { estudios, principais }, (erro) => {
       logger.error(`falha ao gravar ${erro.documentRef?.path} (dublador ${dubladorId}): ${erro.message}`)
     })
-    logger.info(`dublador ${dubladorId}: ${r.gravados} vínculos gravados, ${r.apagados} apagados, ${r.estudios} partes de estúdio${r.falhas ? `, ${r.falhas} falhas` : ''}`)
+    logger.info(`dublador ${dubladorId}: ${todas.length} obras mudadas, ${r.estudios + r.principais} gravações de estúdio (${r.estudios} partes, ${slugs.length} leituras)${r.falhas ? `, ${r.falhas} falhas` : ''}`)
   })
 
   // toda semana: refaz os resumos dos estúdios do zero (compacta, corrige desvios, redivide os grandes)
@@ -473,7 +474,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
 module.exports = {
   nomesDoEstudio,
   limparNomeEstudio, slugEstudio, idVinculo, nomesEstudios,
-  vinculoDe, vinculosDoDublador, alteracoes, mudancasDeVinculos,
+  vinculoDe, vinculosDoDublador, alteracoes, mesmoNoResumo,
   parteDe, estudiosDe, mudancasDosEstudios, resumosCompletos, dividirResumo,
   reconstruirEstudios, registrarSaude, tamanhoDoc, aplicarMudancas, registrar,
 }

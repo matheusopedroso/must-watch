@@ -5,7 +5,7 @@ import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 const {
   limparNomeEstudio, slugEstudio, idVinculo, nomesEstudios,
-  vinculoDe, vinculosDoDublador, mudancasDeVinculos,
+  vinculoDe, vinculosDoDublador, mesmoNoResumo,
   alteracoes, mudancasDosEstudios, resumosCompletos, dividirResumo, parteDe, estudiosDe,
 } = require('../functions/vinculos.js')
 import { lerResumoEstudio } from '../src/utils/resumoEstudio.js'
@@ -65,37 +65,48 @@ test('vinculosDoDublador gera um por entrada válida', () => {
   assert.equal(lista[1].dados.tipo, 'serie')
 })
 
-test('mudancasDeVinculos grava só o que mudou e apaga o que saiu', () => {
+const ids = (lista) => lista.map((x) => x.id)
+const paraOsEstudios = (lista) => lista.filter((x) => !mesmoNoResumo(x))
+
+test('alteracoes: só o que mudou, o que saiu e o que entrou', () => {
   const antes = dublador({ a: entrada(), b: entrada({ chave: 'filme:2' }) })
   const depois = dublador({ a: entrada(), c: entrada({ chave: 'filme:3' }) })
-  const m = mudancasDeVinculos('9', antes, depois)
-  assert.deepEqual(m.gravar.map((g) => g.id), ['c|9'])
-  assert.deepEqual(m.apagar, ['b|9'])
+  const lista = alteracoes('9', antes, depois)
+  assert.deepEqual(ids(lista).sort(), ['b|9', 'c|9'])
+  assert.equal(lista.find((x) => x.id === 'b|9').novo, null)
+  assert.equal(lista.find((x) => x.id === 'c|9').velho, null)
 })
 
-test('mudancasDeVinculos detecta entrada alterada', () => {
+test('alteracoes: nome ou foto do dublador mudou = todas as obras', () => {
+  const obras = { a: entrada({ dubladorFoto: null }), b: entrada({ chave: 'filme:2', dubladorFoto: null }) }
+  assert.equal(alteracoes('9', dublador(obras), dublador(obras, { nome: 'Outro' })).length, 2)
+  assert.equal(alteracoes('9', dublador(obras), dublador(obras, { foto: '/n.jpg' })).length, 2)
+  assert.equal(alteracoes('9', dublador(obras), dublador(obras)).length, 0)
+})
+
+test('mesmoNoResumo: trocar a imagem do personagem ou as temporadas não regrava o estúdio', () => {
   const antes = dublador({ a: entrada() })
-  const depois = dublador({ a: entrada({ personagem: 'Thomas Anderson' }) })
-  assert.deepEqual(mudancasDeVinculos('9', antes, depois).gravar.map((g) => g.id), ['a|9'])
+  const imagem = alteracoes('9', antes, dublador({ a: entrada({ personagemImagem: 'https://x/y.webp' }) }))
+  assert.equal(imagem.length, 1)
+  assert.deepEqual(paraOsEstudios(imagem), [])
+  const temporadas = alteracoes('9', antes, dublador({ a: entrada({ temporadas: [1, 2] }) }))
+  assert.deepEqual(paraOsEstudios(temporadas), [])
 })
 
-test('mudancasDeVinculos regrava tudo quando nome ou foto do dublador muda', () => {
-  const obras = { a: entrada(), b: entrada({ chave: 'filme:2' }) }
-  assert.equal(mudancasDeVinculos('9', dublador(obras), dublador(obras, { nome: 'Outro' })).gravar.length, 2)
-  assert.equal(mudancasDeVinculos('9', dublador(obras), dublador(obras, { foto: '/n.jpg' })).gravar.length, 2)
-  assert.equal(mudancasDeVinculos('9', dublador(obras), dublador(obras)).gravar.length, 0)
-})
-
-test('mudancasDeVinculos: criação e exclusão do dublador', () => {
-  const doc = dublador({ a: entrada(), b: entrada({ chave: 'filme:2' }) })
-  assert.equal(mudancasDeVinculos('9', null, doc).gravar.length, 2)
-  const apagado = mudancasDeVinculos('9', doc, null)
-  assert.deepEqual(apagado, { gravar: [], apagar: ['a|9', 'b|9'] })
-})
-
-test('mudancasDeVinculos apaga entrada que ficou inválida', () => {
-  const m = mudancasDeVinculos('9', dublador({ a: entrada() }), dublador({ a: { titulo: 'sem chave' } }))
-  assert.deepEqual(m, { gravar: [], apagar: ['a|9'] })
+test('mesmoNoResumo: o que aparece na página do estúdio continua regravando', () => {
+  const antes = dublador({ a: entrada() })
+  const muda = (extra, dub = {}) => paraOsEstudios(alteracoes('9', antes, dublador({ a: entrada(extra) }, dub))).length
+  assert.equal(muda({ personagem: 'Thomas Anderson' }), 1)
+  assert.equal(muda({ atorNome: 'Outro' }), 1)
+  assert.equal(muda({ titulo: 'Matrix (1999)' }), 1)
+  assert.equal(muda({ poster: '/novo.jpg' }), 1)
+  assert.equal(muda({ estudio: 'Álamo' }), 1)
+  assert.equal(muda({ dubladorFoto: '/outra.jpg' }), 1)
+  assert.equal(muda({}, { nome: 'Outro Nome' }), 1)
+  // entrou, saiu, ficou inválida: sempre
+  assert.equal(paraOsEstudios(alteracoes('9', null, antes)).length, 1)
+  assert.equal(paraOsEstudios(alteracoes('9', antes, null)).length, 1)
+  assert.equal(paraOsEstudios(alteracoes('9', antes, dublador({ a: { titulo: 'sem chave' } }))).length, 1)
 })
 
 const APAGAR = Symbol('apagar')

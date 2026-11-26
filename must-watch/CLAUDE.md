@@ -47,6 +47,8 @@ estas regras: elas vêm de problemas que já aconteceram.
 - Documento de página aberta (`dublagens/{obra}`, `dubladores/{id}`, `atoresDublados/{id}`, `pessoas/{id}`,
   `estudiosObras/{slug}/partes`) se lê por `lerDocumentoAberto` / `lerPartesDoEstudioPelaBorda` (borda `/dados/doc/*`,
   `/dados/estudio/*`, cópia de 1 h; a borda repassa a REST e o app converte). Só o admin grava essas coleções.
+- A coleção `vinculos/` não é mais gravada (26/11/2026): o gatilho `espelharVinculos` só mantém o resumo dos
+  estúdios (`estudiosObras`), e só quando o que aparece nele muda. Não volte a ler `vinculos/` (está desatualizada).
 - Tela do admin não lê coleção inteira (`dubladores/`, `pessoas/`) para listar: use o índice da Busca
   (`stores/dubladores`) e leia documentos só dos que aparecem na tela.
 
