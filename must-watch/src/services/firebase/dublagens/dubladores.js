@@ -4,6 +4,7 @@
 */
 import { idLocalDe } from '@/utils/pessoaLocal'
 import { firebaseConfigurado, obterContextoFirestore } from '../base.js'
+import { lerDocumentoAberto } from '../indicesAbertos.js'
 import { juntarNoIndiceLocais } from '../pessoas.js'
 import { idValidoDublagem } from './obra.js'
 import { dubladorExpandido, entradaDoIndice, entradaParaGravar } from '@/utils/indiceCompacto'
@@ -13,12 +14,9 @@ import { lerVozOficial } from '@/utils/vozOficial'
 export async function carregarDubladoresDoAtorFirebase(atorId) {
   if (!firebaseConfigurado || !atorId) return []
 
-  const contexto = await obterContextoFirestore()
-  if (!contexto) return []
-
-  const { doc, getDoc } = contexto.firestore
-  const snapshot = await getDoc(doc(contexto.db, 'atoresDublados', String(atorId)))
-  const obras = snapshot.exists() ? snapshot.data()?.obras : null
+  // página aberta: pela borda (1 h) e, sem ela, 1 leitura (services/firebase/indicesAbertos.js)
+  const dados = await lerDocumentoAberto('atoresDublados', atorId)
+  const obras = dados?.obras
   if (!obras || typeof obras !== 'object') return []
   return Object.values(obras)
     .filter((o) => o?.chave && Array.isArray(o.lista) && o.lista.length)
@@ -280,14 +278,11 @@ export async function carregarPerfilEDublagensDoDubladorFirebase(dubladorId) {
   const vazio = { obras: [], perfil: null, vozesAdicionais: [] }
   if (!firebaseConfigurado || !dubladorId) return vazio
 
-  const contexto = await obterContextoFirestore()
-  if (!contexto) return vazio
+  // página aberta: pela borda (1 h) e, sem ela, 1 leitura (services/firebase/indicesAbertos.js)
+  const bruto = await lerDocumentoAberto('dubladores', dubladorId)
+  if (!bruto) return vazio
 
-  const { doc, getDoc } = contexto.firestore
-  const snapshot = await getDoc(doc(contexto.db, 'dubladores', String(dubladorId)))
-  if (!snapshot.exists()) return vazio
-
-  const dados = dubladorExpandido(snapshot.data() || {}) // o que a compactação de domingo tirou volta
+  const dados = dubladorExpandido(bruto) // o que a compactação de domingo tirou volta
   const obras = dados.obras && typeof dados.obras === 'object'
     ? Object.values(dados.obras)
       .filter((o) => o?.chave && o?.id)

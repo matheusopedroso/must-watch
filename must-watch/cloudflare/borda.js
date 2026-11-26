@@ -5,8 +5,11 @@
  *
  *   /erros   o túnel do Sentry (antes: functions/tunelErros.js)
  *   /img/*   a ponte de imagens do canvas (antes: functions/imagemProxy.js), com o cache da borda
- *   /dados/* os dados públicos (hoje: os índices abertos), lidos do Firestore e guardados 1 hora aqui —
- *            cada visitante deixa de gastar uma leitura do banco (src/utils/dadosPublicos.js)
+ *   /dados/indices/*  os índices abertos, lidos do Firestore e guardados 1 hora aqui — cada visitante
+ *                     deixa de gastar uma leitura do banco (src/utils/dadosPublicos.js)
+ *   /dados/doc/*      os documentos das páginas abertas (dublagem da obra, índice do dublador e do ator,
+ *                     complemento da pessoa) e /dados/estudio/* (o resumo do estúdio): a resposta da REST
+ *                     como veio, guardada 1 hora (etapa 2)
  *
  * As regras são as mesmas das funções (functions/sentryEnvelope.js e functions/imagemOrigem.js,
  * importadas daqui): mudou lá, muda aqui. As funções do Firebase continuam publicadas como reserva —
@@ -17,8 +20,8 @@
 import sentry from '../functions/sentryEnvelope.js'
 import imagens from '../functions/imagemOrigem.js'
 import {
-  VALIDADE_AUSENTE, VALIDADE_INDICE, VALIDADE_NAVEGADOR,
-  camposDoFirestore, enderecoFirestore, indiceDoCaminho, respostaDaBorda,
+  VALIDADE_AUSENTE, VALIDADE_DOCUMENTO, VALIDADE_INDICE, VALIDADE_NAVEGADOR,
+  camposDoFirestore, documentoDoCaminho, enderecoDasPartes, enderecoFirestore, estudioDoCaminho, indiceDoCaminho, respostaDaBorda,
 } from '../src/utils/dadosPublicos.js'
 
 const { conferir } = sentry
@@ -130,6 +133,47 @@ export async function dadosPublicos(request, { buscar = fetch, cache = globalThi
   return navegador(resposta)
 }
 
+/*
+ * /dados/doc/{colecao}/{id} e /dados/estudio/{slug}: a resposta da REST do Firestore como veio (o app
+ * converte), guardada 1 hora. Sem converter aqui: o índice de um dublador grande passa de 1 MB na REST e
+ * o Worker grátis tem 10 ms de CPU — repassar o corpo não gasta CPU.
+ *   200: o documento (ou a lista das partes) — cabeçalho X-Borda: 1
+ *   não existe: corpo "{}" e X-Existe: 0 (guardado 10 min: o que a importação criar aparece logo)
+ *   erro do Firestore: 502 sem guardar (o app lê direto do banco)
+ */
+export async function documentosPublicos(request, { buscar = fetch, cache = globalThis.caches?.default, esperar = () => {} } = {}) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return vazio(405)
+  const url = new URL(request.url)
+  const doc = documentoDoCaminho(url.pathname)
+  const estudio = doc ? null : estudioDoCaminho(url.pathname)
+  if (!doc && !estudio) return vazio(404)
+
+  const chave = new Request(`${url.origin}${url.pathname}`, { method: 'GET' })
+  const guardada = await cache?.match(chave)
+  if (guardada) return navegador(guardada)
+
+  let r
+  try {
+    r = await buscar(doc ? enderecoFirestore(doc.colecao, doc.id) : enderecoDasPartes(estudio), { headers: { accept: 'application/json' } })
+  } catch {
+    return vazio(502)
+  }
+  if (r.status !== 200 && r.status !== 404) return vazio(502)
+  const existe = r.status === 200
+  const resposta = new Response(existe ? r.body : '{}', {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': `public, max-age=${existe ? VALIDADE_DOCUMENTO : VALIDADE_AUSENTE}`, // o que a borda guarda
+      'X-Borda': '1',
+      'X-Existe': existe ? '1' : '0',
+      'X-Lido-Em': new Date().toISOString(),
+    },
+  })
+  if (cache && request.method === 'GET') esperar(cache.put(chave, resposta.clone()))
+  return navegador(resposta)
+}
+
 // o navegador guarda pouco (o app já tem a cópia do dia); a borda guarda a hora inteira
 function navegador(resposta) {
   const saida = new Response(resposta.body, resposta)
@@ -145,6 +189,9 @@ export default {
     // só /dados/indices/… é da borda; o resto de /dados/ são arquivos do site (dist/dados/titulos-populares.json,
     // gerado no deploy) e segue para o Hosting — antes a borda respondia 404 e a Busca/popularidade ficavam sem eles
     if (pathname.startsWith('/dados/indices/')) return dadosPublicos(request, { esperar: (p) => ctx.waitUntil(p) })
+    if (pathname.startsWith('/dados/doc/') || pathname.startsWith('/dados/estudio/')) {
+      return documentosPublicos(request, { esperar: (p) => ctx.waitUntil(p) })
+    }
     // rota que não é desta borda (não deveria chegar: wrangler.toml só manda estas): segue para o Firebase
     return fetch(request)
   },

@@ -44,6 +44,9 @@ estas regras: elas vêm de problemas que já aconteceram.
 - Índice aberto (a lista acima) se lê por `lerIndiceAberto` (`services/firebase/indicesAbertos.js`): primeiro a
   cópia de 1 hora da borda (Cloudflare Worker → `/dados/*`, `src/utils/dadosPublicos.js`), depois o Firestore.
   Mudou a lista nas regras, muda em `dadosPublicos.js` (há teste que confere). O admin lê sempre direto do banco.
+- Documento de página aberta (`dublagens/{obra}`, `dubladores/{id}`, `atoresDublados/{id}`, `pessoas/{id}`,
+  `estudiosObras/{slug}/partes`) se lê por `lerDocumentoAberto` / `lerPartesDoEstudioPelaBorda` (borda `/dados/doc/*`,
+  `/dados/estudio/*`, cópia de 1 h; a borda repassa a REST e o app converte). Só o admin grava essas coleções.
 - Tela do admin não lê coleção inteira (`dubladores/`, `pessoas/`) para listar: use o índice da Busca
   (`stores/dubladores`) e leia documentos só dos que aparecem na tela.
 

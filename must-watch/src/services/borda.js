@@ -1,6 +1,6 @@
 /*
  * Ler um dado público pela borda (Cloudflare Worker → /dados/*, cloudflare/borda.js) antes do
- * Firestore: a borda guarda a cópia 1 hora, então mil visitantes viram ~1 leitura do banco por hora
+ * Firestore (os índices abertos e, desde a etapa 2, os documentos das páginas abertas): a borda guarda a cópia 1 hora, então mil visitantes viram ~1 leitura do banco por hora
  * (e o visitante nem precisa baixar o SDK do Firestore para isso).
  *
  *   lerIndicePelaBorda(id) → { existe, dados } | null
@@ -10,7 +10,7 @@
  * O admin lê sempre direto do banco (ignorarBorda, ligado em stores/conta.js): vê na hora o que gravou.
  * Plano: claude/plano-dados-publicos-na-borda.md. Testes: tests/dados-publicos.test.mjs.
  */
-import { caminhoDoIndice, ehRespostaDaBorda, indicePublico } from '@/utils/dadosPublicos'
+import { camposDoFirestore, caminhoDoDocumento, caminhoDoEstudio, caminhoDoIndice, documentoPublico, ehRespostaDaBorda, indicePublico } from '@/utils/dadosPublicos'
 
 const ESPERA = 4000 // ms: borda lenta = vai direto ao banco
 let ignorar = false
@@ -37,6 +37,43 @@ export async function lerIndicePelaBorda(id, { buscar = (...a) => fetch(...a), a
   } finally {
     if (relogio) clearTimeout(relogio)
   }
+}
+
+/*
+ * Etapa 2: um documento das páginas abertas (dublagens, dubladores, atoresDublados, pessoas) ou as
+ * partes do resumo de um estúdio. A borda repassa a REST do Firestore como veio; a conversão é aqui.
+ *   lerDocumentoPelaBorda(colecao, id) → { existe, dados } | null
+ *   lerPartesDoEstudioPelaBorda(slug)  → [dados de cada parte] | null
+ * null = a borda não respondeu: quem chama lê do Firestore, como antes.
+ */
+async function pedirABorda(caminho, buscar) {
+  const controle = typeof AbortController === 'function' ? new AbortController() : null
+  const relogio = controle ? setTimeout(() => controle.abort(), ESPERA) : null
+  try {
+    const r = await buscar(caminho, { signal: controle?.signal, headers: { accept: 'application/json' } })
+    // sem o Worker, o Hosting devolve o index.html com 200: só vale com o carimbo da borda
+    if (!r.ok || r.headers.get('x-borda') !== '1') throw new Error(`borda ${r.status}`)
+    return { existe: r.headers.get('x-existe') !== '0', corpo: await r.json() }
+  } catch {
+    foraDoAr = true
+    return null
+  } finally {
+    if (relogio) clearTimeout(relogio)
+  }
+}
+
+export async function lerDocumentoPelaBorda(colecao, id, { buscar = (...a) => fetch(...a), ativa = ligada } = {}) {
+  if (!documentoPublico(colecao, id) || !ativa()) return null
+  const r = await pedirABorda(caminhoDoDocumento(colecao, id), buscar)
+  if (!r) return null
+  return r.existe && r.corpo?.fields ? { existe: true, dados: camposDoFirestore(r.corpo.fields) } : { existe: false, dados: null }
+}
+
+export async function lerPartesDoEstudioPelaBorda(slug, { buscar = (...a) => fetch(...a), ativa = ligada } = {}) {
+  if (!/^[a-z0-9-]{1,100}$/.test(String(slug || '')) || !ativa()) return null
+  const r = await pedirABorda(caminhoDoEstudio(slug), buscar)
+  if (!r) return null
+  return (r.corpo?.documents || []).map((d) => camposDoFirestore(d.fields))
 }
 
 // só para os testes

@@ -9,6 +9,7 @@ import { destaqueParaGravar } from '@/utils/vozesDaObra'
 import { REVISOES, limparFonte, montarGravacoesDublagem as montarGravacoes } from '@/utils/gravacoesDublagem'
 import { avisoDosLimites, conferirLimites, gravacoesComLimite } from '@/utils/limitesDublagem'
 import { firebaseConfigurado, obterContextoFirestore } from '../base.js'
+import { lerDocumentoAberto } from '../indicesAbertos.js'
 import { juntarNoIndiceLocais } from '../pessoas.js'
 import { dublagemInicial } from '@/services/dadosIniciais'
 import { anotarGravacoes } from '@/services/contadorGravacoes'
@@ -72,13 +73,10 @@ export async function carregarDublagensFirebase(chave) {
   if (inicial === null) return vazio
   if (inicial) return lerDocumentoDublagem(inicial)
 
-  const contexto = await obterContextoFirestore()
-  if (!contexto) return vazio
-
-  const { doc, getDoc } = contexto.firestore
-  const snapshot = await getDoc(doc(contexto.db, 'dublagens', String(chave)))
-  if (!snapshot.exists()) return vazio
-  return lerDocumentoDublagem(snapshot.data() || {})
+  // página aberta: pela borda (1 h) e, sem ela, 1 leitura (services/firebase/indicesAbertos.js)
+  const dados = await lerDocumentoAberto('dublagens', String(chave))
+  if (!dados) return vazio
+  return lerDocumentoDublagem(dados)
 }
 
 /*

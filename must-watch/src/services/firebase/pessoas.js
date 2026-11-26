@@ -8,7 +8,7 @@ import { origemBiografiaValida } from '@/utils/origemDublagem'
 import { CAMPOS_ORIGEM, codigoWikidata, limparLinks, limparOrigens } from '@/utils/origemPessoa'
 import { dividirIndiceBusca, idParteBusca, marcaDeFalecimento, montarIndiceBusca, lerIndiceBusca } from '@/utils/indiceBusca'
 import { PREFIXO_FOTO_WIKI } from '@/utils/fotoDaWiki'
-import { lerIndiceAberto } from './indicesAbertos.js'
+import { lerDocumentoAberto, lerIndiceAberto } from './indicesAbertos.js'
 import { dubladoresIncompletos, dubladoresParaDescricao, obrasParaDescricao } from '@/utils/listasAdminDubladores'
 
 /*
@@ -293,11 +293,9 @@ export function listaDeDubladores(docs = [], complementos = null) {
 
 export async function carregarPessoaFirebase(pessoaId) {
   if (!firebaseConfigurado || !pessoaId) return null
-  const contexto = await obterContextoFirestore()
-  if (!contexto) return null
-  const { doc, getDoc } = contexto.firestore
-  const snap = await getDoc(doc(contexto.db, 'pessoas', String(pessoaId)))
-  return snap.exists() ? lerComplementoPessoa(snap.data()) : null
+  // página aberta: pela borda (1 h) e, sem ela, 1 leitura (services/firebase/indicesAbertos.js)
+  const dados = await lerDocumentoAberto('pessoas', String(pessoaId))
+  return dados ? lerComplementoPessoa(dados) : null
 }
 
 /* Vários de uma vez (cartões do elenco): consultas de até 30 ids */

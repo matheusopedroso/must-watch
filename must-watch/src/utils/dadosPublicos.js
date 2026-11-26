@@ -32,6 +32,42 @@ export function indiceDoCaminho(caminho) {
   return m && indicePublico(m[1]) ? m[1] : null
 }
 
+/*
+ * Etapa 2 (26/11/2026): os documentos das páginas abertas — a dublagem de cada obra, o índice de cada
+ * dublador, o de cada ator original, o complemento de cada pessoa e o resumo de cada estúdio. As
+ * regras abrem todos para leitura (get: if true / partes: read: if true) e só o admin grava — e o
+ * admin lê sempre direto do banco. A borda passa a resposta da REST como veio (sem converter: o
+ * índice de um dublador grande tem centenas de KB e o Worker grátis tem 10 ms de CPU); quem converte é
+ * o app (camposDoFirestore). Validade: 1 hora (o visitante vê a edição do admin em até 1 h).
+ */
+const ID_DE_PESSOA = /^(\d{1,10}|mw-[a-z0-9-]{1,100})$/
+export const DOCUMENTOS_DA_BORDA = {
+  dublagens: /^(filme|serie):\d{1,10}$/,
+  dubladores: ID_DE_PESSOA,
+  atoresDublados: ID_DE_PESSOA,
+  pessoas: ID_DE_PESSOA,
+}
+export const VALIDADE_DOCUMENTO = 3600
+export const documentoPublico = (colecao, id) => Boolean(DOCUMENTOS_DA_BORDA[colecao]?.test(String(id ?? '')))
+export const caminhoDoDocumento = (colecao, id) => `/dados/doc/${colecao}/${encodeURIComponent(String(id))}`
+/* /dados/doc/{colecao}/{id} → { colecao, id } (ou null) */
+export function documentoDoCaminho(caminho) {
+  const m = /^\/dados\/doc\/([A-Za-z]{1,30})\/([^/]{1,140})$/.exec(String(caminho || ''))
+  if (!m) return null
+  let id
+  try { id = decodeURIComponent(m[2]) } catch { return null }
+  return documentoPublico(m[1], id) ? { colecao: m[1], id } : null
+}
+// o resumo da página do estúdio: estudiosObras/{slug}/partes (functions/vinculos.js → resumosCompletos)
+const SLUG_DE_ESTUDIO = /^[a-z0-9-]{1,100}$/
+export const caminhoDoEstudio = (slug) => `/dados/estudio/${slug}`
+export function estudioDoCaminho(caminho) {
+  const m = /^\/dados\/estudio\/([^/]{1,100})$/.exec(String(caminho || ''))
+  return m && SLUG_DE_ESTUDIO.test(m[1]) ? m[1] : null
+}
+export const enderecoDasPartes = (slug) =>
+  `https://firestore.googleapis.com/v1/projects/${PROJETO_FIRESTORE}/databases/(default)/documents/estudiosObras/${slug}/partes?pageSize=300&key=${CHAVE_PUBLICA}`
+
 export const enderecoFirestore = (colecao, id) =>
   `https://firestore.googleapis.com/v1/projects/${PROJETO_FIRESTORE}/databases/(default)/documents/${colecao}/${encodeURIComponent(id)}?key=${CHAVE_PUBLICA}`
 

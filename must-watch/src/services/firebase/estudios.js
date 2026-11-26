@@ -5,6 +5,7 @@ import { lerResumoEstudio } from '@/utils/resumoEstudio'
 import { limparNomeEstudio, slugEstudio } from '@/utils/nomeEstudio'
 import { aplicarNoIndiceEstudios, entradaDoEstudio, lerIndiceEstudios } from '@/utils/indiceEstudios'
 import { planoDeLotes, tamanhoAproximado } from '@/utils/lotesGravacao'
+import { lerPartesDoEstudioPelaBorda } from '@/services/borda'
 
 /*
  * Firebase — estúdios de dublagem (estudios/{slug}).
@@ -104,8 +105,13 @@ export async function carregarObrasDoEstudioFirebase(estudio) {
   const alvo = slugEstudio(nomeBase || estudio)
   if (!alvo) return { ...vazio(), nome: null }
 
-  const lerResumo = (slug) => getDocs(collection(contexto.db, 'estudiosObras', slug, 'partes'))
-    .then((snap) => lerResumoEstudio(snap.docs.map((d) => d.data())))
+  // o resumo (página aberta): pela borda (1 h) e, sem ela, as leituras das partes (services/borda.js)
+  const lerResumo = async (slug) => {
+    const daBorda = await lerPartesDoEstudioPelaBorda(slug)
+    if (daBorda) return lerResumoEstudio(daBorda)
+    const snap = await getDocs(collection(contexto.db, 'estudiosObras', slug, 'partes'))
+    return lerResumoEstudio(snap.docs.map((d) => d.data()))
+  }
   const [cadastro, resumoDoLink] = await Promise.all([
     // o cadastro é complementar: sem ele a página continua
     getDoc(doc(contexto.db, 'estudios', alvo)).then((snap) => (snap.exists() ? snap.data() || null : null)).catch(() => null),

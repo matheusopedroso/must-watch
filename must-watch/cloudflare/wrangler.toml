@@ -11,4 +11,6 @@ routes = [
   { pattern = "mustwatch.com.br/img/*", zone_name = "mustwatch.com.br" },
   # os dados públicos (src/utils/dadosPublicos.js): sem o Worker, o app lê do Firestore como antes
   { pattern = "mustwatch.com.br/dados/indices/*", zone_name = "mustwatch.com.br" },
+  { pattern = "mustwatch.com.br/dados/doc/*", zone_name = "mustwatch.com.br" },
+  { pattern = "mustwatch.com.br/dados/estudio/*", zone_name = "mustwatch.com.br" },
 ]

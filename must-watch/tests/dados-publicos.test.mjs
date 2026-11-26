@@ -167,3 +167,61 @@ test('a lista aberta é a mesma das regras (firestore.rules → indices/{indiceI
   for (const id of lista) assert.equal(indicePublico(id), true, id)
   assert.match(bloco, /indiceId\.matches\('\(creditosFicha\|dubladoresBusca\)\(-\[0-9\]\+\)\?'\)/)
 })
+
+/* etapa 2: os documentos das páginas abertas */
+test('etapa 2: só as coleções abertas e ids válidos', async () => {
+  const { documentoDoCaminho, documentoPublico, estudioDoCaminho, caminhoDoDocumento } = await import('../src/utils/dadosPublicos.js')
+  assert.deepEqual(documentoDoCaminho(caminhoDoDocumento('dublagens', 'filme:603')), { colecao: 'dublagens', id: 'filme:603' })
+  assert.deepEqual(documentoDoCaminho('/dados/doc/dubladores/mw-fulano-de-tal'), { colecao: 'dubladores', id: 'mw-fulano-de-tal' })
+  assert.deepEqual(documentoDoCaminho('/dados/doc/atoresDublados/17605'), { colecao: 'atoresDublados', id: '17605' })
+  for (const ruim of ['/dados/doc/usuarios/123', '/dados/doc/dublagens/filme:abc', '/dados/doc/dublagens/jogo:1', '/dados/doc/pessoas/../x', '/dados/doc/pessoas/%E0%A4%A']) {
+    assert.equal(documentoDoCaminho(ruim), null, ruim)
+  }
+  assert.equal(documentoPublico('vinculos', '1'), false)
+  assert.equal(estudioDoCaminho('/dados/estudio/delart'), 'delart')
+  assert.equal(estudioDoCaminho('/dados/estudio/Delart'), null)
+})
+
+test('etapa 2, borda: repassa a REST como veio (sem converter), guarda 1 h; o que não existe, 10 min', async () => {
+  const { documentosPublicos } = await import('../cloudflare/borda.js')
+  const rest = JSON.stringify({ name: 'x', fields: { nome: { stringValue: 'Mauro Ramos' } } })
+  const c = cenario(() => new Response(rest, { status: 200 }))
+  const r = await documentosPublicos(pedido('/dados/doc/dubladores/12345'), c.opcoes)
+  await Promise.all(c.tarefas)
+  assert.equal(r.headers.get('x-borda'), '1')
+  assert.equal(r.headers.get('x-existe'), '1')
+  assert.equal(await r.text(), rest)
+  assert.match(c.pedidos[0], /documents\/dubladores\/12345\?key=/)
+  assert.equal([...c.guardadas.values()][0].headers.get('cache-control'), 'public, max-age=3600')
+  await documentosPublicos(pedido('/dados/doc/dubladores/12345?x=2'), c.opcoes)
+  assert.equal(c.pedidos.length, 1, 'a segunda vem do cache')
+
+  const ausente = cenario(() => new Response('{"error":{}}', { status: 404 }))
+  const r2 = await documentosPublicos(pedido('/dados/doc/dublagens/filme:1'), ausente.opcoes)
+  await Promise.all(ausente.tarefas)
+  assert.equal(r2.headers.get('x-existe'), '0')
+  assert.equal([...ausente.guardadas.values()][0].headers.get('cache-control'), 'public, max-age=600')
+
+  const ruim = cenario(() => new Response('{}', { status: 429 }))
+  assert.equal((await documentosPublicos(pedido('/dados/doc/dublagens/filme:1'), ruim.opcoes)).status, 502)
+  assert.equal(ruim.guardadas.size, 0)
+
+  const partes = cenario(() => new Response('{"documents":[]}', { status: 200 }))
+  await documentosPublicos(pedido('/dados/estudio/delart'), partes.opcoes)
+  assert.match(partes.pedidos[0], /estudiosObras\/delart\/partes\?pageSize=300&key=/)
+  assert.equal((await documentosPublicos(pedido('/dados/doc/usuarios/1'), partes.opcoes)).status, 404)
+})
+
+test('etapa 2, app: converte no navegador; sem o carimbo da borda (index.html), cai no banco', async () => {
+  const { lerDocumentoPelaBorda, lerPartesDoEstudioPelaBorda } = await import('../src/services/borda.js')
+  _reiniciarBorda()
+  const ativa = () => true
+  const resposta = (corpo, existe = '1') => async () => new Response(JSON.stringify(corpo), { headers: { 'content-type': 'application/json', 'x-borda': '1', 'x-existe': existe } })
+  assert.deepEqual(await lerDocumentoPelaBorda('dubladores', '12345', { ativa, buscar: resposta({ fields: { nome: { stringValue: 'Mauro' }, obras: { mapValue: { fields: { a: { mapValue: { fields: { ano: { integerValue: '1999' } } } } } } } } }) }),
+    { existe: true, dados: { nome: 'Mauro', obras: { a: { ano: 1999 } } } })
+  assert.deepEqual(await lerDocumentoPelaBorda('dublagens', 'filme:1', { ativa, buscar: resposta({}, '0') }), { existe: false, dados: null })
+  assert.deepEqual(await lerPartesDoEstudioPelaBorda('delart', { ativa, buscar: resposta({ documents: [{ fields: { nome: { stringValue: 'Delart' } } }] }) }), [{ nome: 'Delart' }])
+  assert.equal(await lerDocumentoPelaBorda('usuarios', '1', { ativa, buscar: resposta({}) }), null, 'coleção fechada nem tenta')
+  assert.equal(await lerDocumentoPelaBorda('pessoas', '1', { buscar: async () => new Response('<!doctype html>', { headers: { 'content-type': 'text/html' } }) }), null)
+  _reiniciarBorda()
+})
