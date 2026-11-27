@@ -92,6 +92,22 @@ async function importarComoTipo(pagina, tipo, { dublagens, estudios, completarCo
   const seguras = linhasSeguras(melhor.resultado, melhor.anoBate)
   if (!seguras.length) return { status: 'nada-novo', ...base }
 
+  /*
+   * "Completar com o DubLanet" e a wiki não completa o elenco principal: lê o DubLanet ANTES de gravar.
+   * Fora do ar (manutenção, lento): não grava nada desta obra e o lote para (motorImportacaoLote.js →
+   * 'dublanet-fora') — senão ela ficaria só com a wiki e, já cadastrada, não seria mais completada.
+   */
+  let doDublanet = null
+  if (completarComDublanet?.() && faltariaVoz(midia, seguras, dublagens)) {
+    const { lerFichasDoDublanet } = await import('@/services/importarDublagem')
+    try {
+      doDublanet = await lerFichasDoDublanet(midia)
+    } catch (erro) {
+      if (erro?.code !== 'dublanet-fora') throw erro
+      return { status: 'dublanet-fora', ...base, mensagem: erro.message }
+    }
+  }
+
   const estudiosPagina = melhor.resultado.estudios
   const padrao = estudiosPagina.length === 1 ? estudiosPagina[0] : null
   for (const nome of estudiosUsados(seguras, padrao)) await estudios.adicionar(nome)
@@ -111,10 +127,10 @@ async function importarComoTipo(pagina, tipo, { dublagens, estudios, completarCo
   )
   if (!ok) throw new Error('A gravação foi recusada')
   const resultadoWiki = { status: 'importado', ...base, atores: seguras.length }
-  // "Completar com o DubLanet" (chip da tela): falhar aqui não desfaz a importação da wiki
-  if (!completarComDublanet?.()) return resultadoWiki
+  // "Completar com o DubLanet" (chip da tela), com as fichas já lidas: falhar aqui não desfaz a wiki
+  if (!doDublanet) return resultadoWiki
   try {
-    return { ...resultadoWiki, ...(await completarComDublanetDepois(midia, { dublagens, estudios })) }
+    return { ...resultadoWiki, ...(await completarComDublanetDepois(midia, { dublagens, estudios }, doDublanet)) }
   } catch (erro) {
     console.warn('[Must Watch] Complemento do DubLanet falhou:', erro?.message || erro)
     return { ...resultadoWiki, dublanetErro: erro?.message || String(erro) }
@@ -173,14 +189,21 @@ export async function reconferirDivergencia(chave, { dublagens }) {
   return { n: await anotarDivergencias(midia, r, { dublagens, divergenciasDoTopico, textoDasDivergencias, auditoria, limpar: true }) }
 }
 
-async function completarComDublanetDepois(midia, { dublagens, estudios }) {
+/* a wiki (as linhas seguras + o que já estava) deixaria alguém do elenco principal sem voz? */
+function faltariaVoz(midia, seguras, dublagens) {
+  const daWiki = new Set(seguras.map((l) => String(l.ator?.id ?? '')).filter(Boolean))
+  const comVoz = (atorId) => daWiki.has(String(atorId)) || dublagens.dubladoresDe(midia.chave, atorId).length > 0
+  return completudeDaDublagem(midia.elenco || [], comVoz).faltam.length > 0
+}
+
+async function completarComDublanetDepois(midia, { dublagens, estudios }, lidas = null) {
   const chave = midia.chave
   const comVoz = (atorId) => dublagens.dubladoresDe(chave, atorId).length > 0
   if (!completudeDaDublagem(midia.elenco || [], comVoz).faltam.length) return { dublanet: 0 }
   const [{ encontrarTopicoAutomatico }, { divergenciasDoTopico, textoDasDivergencias }, auditoria] = await Promise.all([
     import('@/services/importarDublagem'), import('@/utils/indiceDublanet'), import('@/services/auditoriaDublagens'),
   ])
-  const r = await encontrarTopicoAutomatico(midia, (atorId) => dublagens.dubladoresDe(chave, atorId), (atorId) => dublagens.personagemDe(chave, atorId))
+  const r = await encontrarTopicoAutomatico(midia, (atorId) => dublagens.dubladoresDe(chave, atorId), (atorId) => dublagens.personagemDe(chave, atorId), lidas)
   if (!r?.resultado) return { dublanet: 0 }
   const divergencias = await anotarDivergencias(midia, r, { dublagens, divergenciasDoTopico, textoDasDivergencias, auditoria })
   if (!r.seguras?.length) return { dublanet: 0, dublanetUrl: r.fonte?.url, divergencias: divergencias.length }

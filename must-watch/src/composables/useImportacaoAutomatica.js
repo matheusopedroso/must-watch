@@ -100,13 +100,19 @@ export function useImportacaoAutomatica(midia, ehAdmin) {
         if (midia.value?.chave === c) ui.avisar('Nada certo na wiki. Procurando no DubLanet…')
         doDublanet = await encontrarTopicoAutomatico(obra, existentesDe).catch((erro) => {
           console.warn('[Must Watch] DubLanet na importação automática:', erro?.message || erro)
-          return { motivo: 'erro', mensagem: erro?.message || String(erro) }
+          return { motivo: 'erro', mensagem: erro?.message || String(erro), foraDoAr: erro?.code === 'dublanet-fora' }
         })
         console.info('[Must Watch] DubLanet na importação automática:', doDublanet?.motivo || `${doDublanet?.seguras?.length || 0} linhas seguras`, doDublanet?.topicos || doDublanet?.topico || '')
         if (doDublanet?.seguras?.length) {
           achado = { pagina: doDublanet.fonte, resultado: doDublanet.resultado }
           seguras = doDublanet.seguras
         }
+      }
+      // o DubLanet não respondeu (manutenção, lento): não marca a tentativa nem a Auditoria — na próxima
+      // vez que abrir o título, tenta de novo (a marca "sem página" faria a obra não ser mais buscada)
+      if (!seguras.length && doDublanet?.foraDoAr) {
+        if (midia.value?.chave === c) ui.avisar('Nada certo na wiki, e o DubLanet não respondeu: tento de novo na próxima vez que abrir este título')
+        return
       }
       if (!seguras.length) {
         await dublagens.marcarTentativa(c, 'sem-pagina', achado?.pagina?.url || null)

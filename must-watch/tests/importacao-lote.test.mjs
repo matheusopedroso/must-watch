@@ -276,3 +276,23 @@ test('"concluída" salvo por engano: confere na wiki se há páginas depois da �
   assert.deepEqual(fim.chamadas.importar, [])
   assert.equal(outro.estado.value.terminou, true)
 })
+
+test('DubLanet fora do ar: o lote para na página, sem anotar nada, e continuar a importa de novo', async () => {
+  const { deps, chamadas } = wiki({
+    blocos: { inicio: { titulos: ['A', 'B', 'C'] } },
+    resultados: { B: { status: 'dublanet-fora', mensagem: 'o DubLanet não respondeu (deadline-exceeded)' } },
+  })
+  const lote = criarImportacaoLote(deps)
+  await lote.iniciar()
+  assert.deepEqual(chamadas.importar, ['A:filme', 'B:filme'])
+  assert.match(lote.atual.value, /^Pausado: o DubLanet não respondeu \(deadline-exceeded\)\. Nada de “B” foi gravado/)
+  assert.deepEqual(lote.estado.value.fila, ['B', 'C'])
+  assert.equal(lote.estado.value.ultima, 'A')
+  assert.equal(lote.estado.value.totais.processadas, 1)
+  assert.deepEqual(chamadas.registrar, []) // não vira problema na Auditoria
+  // o site voltou: continuar refaz B
+  deps.importarPagina = async (pagina) => { chamadas.importar.push(pagina); return { status: 'importado', atores: 1, chave: `filme:${pagina}` } }
+  await lote.iniciar()
+  assert.deepEqual(chamadas.importar.slice(2), ['B', 'C'])
+  assert.equal(lote.estado.value.totais.importadas, 3)
+})

@@ -417,11 +417,20 @@ export async function encontrarPaginaAutomatica(midia, existentesDe, personagemD
 export { linhasSeguras }
 
 /*
- * A 2ª tentativa da importação automática, quando a wiki não tem a dublagem: o tópico do DubLanet
- * pelo índice (utils/indiceDublanet.js), só se for um único e sem versão; lê a ficha (pelo servidor)
- * e casa como no Importar dublagem. → { fonte, topico, resultado, seguras } ou { motivo }
+ * O DubLanet fora do ar (manutenção, lento: a função desiste em 15 s): erro com code 'dublanet-fora'.
+ * A importação em lote PARA antes de gravar a obra (services/importacaoEmLote.js) — senão a obra
+ * ficaria só com a wiki, e já cadastrada, não voltaria a ser completada.
  */
-export async function encontrarTopicoAutomatico(midia, existentesDe, personagemDe) {
+export const erroDublanetFora = (causa) => Object.assign(
+  new Error(`o DubLanet não respondeu (${causa?.message || causa || 'sem resposta'})`), { code: 'dublanet-fora', causa },
+)
+
+/*
+ * A parte que depende do site: os tópicos do título no índice e as fichas deles lidas (pelo servidor).
+ * Separada para a importação em lote ler ANTES de gravar a wiki. → { topicos, paraLer, fichas: Map(tid → lido) }
+ * Falhou ao ler uma ficha: lança erroDublanetFora.
+ */
+export async function lerFichasDoDublanet(midia) {
   const [{ carregarIndiceDublanet }, { buscarFichaDublanet }, indice] = await Promise.all([
     import('@/repositorios/indiceDublanet'), import('@/repositorios/dublanet'), import('@/utils/indiceDublanet'),
   ])
@@ -430,12 +439,33 @@ export async function encontrarTopicoAutomatico(midia, existentesDe, personagemD
     animacao: indice.ehAnimacao(midia),
   }, 5)
   const paraLer = indice.topicosParaAutomatico(topicos)
+  const fichas = new Map()
+  for (const topico of paraLer) {
+    try {
+      fichas.set(topico.tid, await buscarFichaDublanet(topico.tid))
+    } catch (erro) {
+      throw erroDublanetFora(erro)
+    }
+  }
+  return { topicos, paraLer, fichas }
+}
+
+/*
+ * A 2ª tentativa da importação automática, quando a wiki não tem a dublagem: o tópico do DubLanet
+ * pelo índice (utils/indiceDublanet.js), só se for um único e sem versão; lê a ficha (pelo servidor)
+ * e casa como no Importar dublagem. → { fonte, topico, resultado, seguras } ou { motivo }
+ *   lidas: o que lerFichasDoDublanet já trouxe (a importação em lote lê antes de gravar); sem ele, lê agora
+ */
+export async function encontrarTopicoAutomatico(midia, existentesDe, personagemDe, lidas = null) {
+  const [{ topicos, paraLer, fichas }, indice] = await Promise.all([
+    lidas || lerFichasDoDublanet(midia), import('@/utils/indiceDublanet'),
+  ])
   if (!paraLer.length) return { motivo: topicos.length ? 'varias-versoes' : 'sem-topico', topicos }
   // cada tópico de mesmo nome é lido; o elenco decide (o que já está cadastrado igual também conta;
   // o ano batendo ganha): utils/indiceDublanet.js → escolherTopicoLido
   const lidos = []
   for (const topico of paraLer) {
-    const lido = await buscarFichaDublanet(topico.tid)
+    const lido = fichas.get(topico.tid)
     const resultado = await montarLinhas(lido.ficha, midia, existentesDe, { origem: 'dublanet', personagemDe })
     const seguras = indice.linhasSegurasDoTopico(resultado, topico.anoBate, linhasSeguras)
     lidos.push({ fonte: fonteDublanet(topico.tid, lido.titulo || topico.titulo), topico, resultado, seguras })
