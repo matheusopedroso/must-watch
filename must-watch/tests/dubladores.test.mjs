@@ -44,6 +44,8 @@ test('mensagens: wiki, confirmação e aviso de exclusão', () => {
   assert.equal(c.perigo, true)
   assert.doesNotMatch(confirmarExclusao({ nome: 'Ana', total: 2 }).mensagem, /some da busca/)
   assert.equal(avisoExcluido('Ana', 3), 'Ana excluído de 3 dublagens')
+  // marcador que entrou como dublador: avisa que o ator fica "sem dublador identificado"
+  assert.match(confirmarExclusao({ nome: 'Por Confirmar', total: 148, semTmdb: true }).mensagem, /^"Por Confirmar" não é uma pessoa.*148 dublagens.*"sem dublador identificado"/)
 })
 
 

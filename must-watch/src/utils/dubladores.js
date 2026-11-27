@@ -5,6 +5,7 @@
  * (composables/useAdminPessoa.js). Testes em tests/dubladores.test.mjs.
  */
 import { plural } from '@/utils/midia'
+import { naoEhNomeDePessoa } from '@/utils/nomeDePessoa'
 
 /* para todos: "Em memória" são os que faleceram (o índice marca: utils/indiceBusca.js → marcaDeFalecimento) */
 export const FILTROS_DUBLADORES = [
@@ -105,7 +106,10 @@ export function avisoDaWiki(nome, r) {
 export const confirmarExclusao = ({ nome, total, semTmdb }) => ({
   grupo: 'Dublador',
   titulo: `Excluir ${nome} das dublagens?`,
-  mensagem: `Ele sai de ${plural(total, 'dublagem', 'dublagens')} e do índice de dubladores${semTmdb ? ', e some da busca' : ''}. Os atores ficam sem esse dublador. Não dá para desfazer.`,
+  // "Por confirmar", "Por identificar"… não é gente: o ator vira "sem dublador identificado" (como na importação)
+  mensagem: naoEhNomeDePessoa(nome)
+    ? `"${nome}" não é uma pessoa: é a wiki dizendo que ninguém identificou a voz. Sai de ${plural(total, 'dublagem', 'dublagens')} e do índice de dubladores, e os atores ficam como "sem dublador identificado" — a página dos títulos continua igual. Não dá para desfazer.`
+    : `Ele sai de ${plural(total, 'dublagem', 'dublagens')} e do índice de dubladores${semTmdb ? ', e some da busca' : ''}. Os atores ficam sem esse dublador. Não dá para desfazer.`,
   confirmar: 'Excluir',
   perigo: true,
 })

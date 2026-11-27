@@ -3,6 +3,7 @@
 */
 import { dubladorExpandido } from '@/utils/indiceCompacto' // o que a compactação de domingo tirou volta
 import { idLocalDe } from '@/utils/pessoaLocal'
+import { naoEhNomeDePessoa } from '@/utils/nomeDePessoa'
 import { firebaseConfigurado, obterContextoFirestore } from '../base.js'
 import { tirarDoIndiceLocais } from '../pessoas.js'
 import { transferirDublagensFirebase } from './dubladores.js'
@@ -147,6 +148,9 @@ export async function desligarDubladorDoTmdbFirebase(pessoaId, nome) {
 /*
  * Exclui um dublador de todas as obras (ex.: pessoa inventada pela importação).
  * Lê o índice dele, tira-o das listas de cada obra e apaga o índice.
+ * Marcador que entrou como dublador ("Por confirmar", "Por identificar"… — utils/nomeDePessoa.js): o
+ * ator que fica sem ninguém ganha a marca porIdentificar da obra, como a importação faz hoje — a
+ * página do título continua mostrando "sem dublador identificado", só o card falso some.
  * Devolve { obras } ou null.
  */
 export async function excluirDubladorFirebase(dubladorId) {
@@ -158,6 +162,7 @@ export async function excluirDubladorFirebase(dubladorId) {
 
   const snapIndice = await getDoc(doc(contexto.db, 'dubladores', id))
   const entradas = Object.values(snapIndice.exists() ? dubladorExpandido(snapIndice.data() || {})?.obras || {} : {})
+  const ehMarcador = snapIndice.exists() && naoEhNomeDePessoa(snapIndice.data()?.nome)
   const porObra = new Map() // chave -> Set(atorId)
   for (const e of entradas) {
     if (!e?.chave || !e?.atorId) continue
@@ -174,16 +179,20 @@ export async function excluirDubladorFirebase(dubladorId) {
     const chave = [...porObra.keys()][i]
     const atores = snap.exists() ? snap.data()?.atores || {} : {}
     const mudancas = {}
+    const marcas = {}
     for (const atorId of porObra.get(chave)) {
       const lista = Array.isArray(atores[atorId]?.lista) ? atores[atorId].lista : []
       const nova = lista.filter((d) => chaveDoDublador(d) !== id)
       if (nova.length === lista.length) continue
       mudancas[atorId] = nova.length ? { lista: nova, atualizadoEm: Date.now() } : deleteField()
+      if (!nova.length && ehMarcador) marcas[atorId] = true
       gravacoes.push([doc(contexto.db, 'atoresDublados', atorId), {
         obras: { [String(chave)]: nova.length ? { lista: nova, atualizadoEm: Date.now() } : deleteField() },
       }])
     }
-    const valorObra = Object.keys(mudancas).length ? { chave: String(chave), atores: mudancas } : null
+    const valorObra = Object.keys(mudancas).length
+      ? { chave: String(chave), atores: mudancas, ...(Object.keys(marcas).length ? { porIdentificar: marcas } : {}) }
+      : null
     const vozesObra = comVozes.has(chave) && Array.isArray(snap.data?.()?.vozesAdicionais) ? snap.data().vozesAdicionais : null
     const vozesFicam = vozesObra ? vozesObra.filter((v) => chaveDoDublador(v) !== id) : null
     if (vozesFicam && vozesFicam.length !== vozesObra.length) {
@@ -196,5 +205,5 @@ export async function excluirDubladorFirebase(dubladorId) {
   }
   await gravarEmLotes(contexto, gravacoes)
   if (id.startsWith('mw-')) tirarDoIndiceLocais([id])
-  return { obras: [...porObra.keys()] }
+  return { obras: [...porObra.keys()], porIdentificar: ehMarcador }
 }
