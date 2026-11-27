@@ -19,7 +19,7 @@ import { lerFichaDublagem, lerInfoboxObra } from '@/services/dublagemWiki/infobo
 import { normalizarNome } from '@/services/dublagemWiki/marcacao'
 import { lembrarNomeLatino } from '@/services/nomesLatinos'
 import { nomeLatino } from '@/utils/nomeLatino'
-import { dubladorDoApp, sugestaoDeMesmaPessoa } from '@/utils/dubladorParecido'
+import { destinoDeNomeDesativado, dubladorDoApp, sugestaoDeMesmaPessoa } from '@/utils/dubladorParecido'
 import { pessoaDaBusca } from '@/utils/pessoasDaBusca'
 import { idDaPendencia } from '@/utils/pendenciasDublagem'
 import { atorLocalDaLinha, ehIdLocal, idLocalDe } from '@/utils/pessoaLocal'
@@ -106,6 +106,17 @@ async function dubladorNoTmdb({ nome: nomeLido, estudio, estudios, temporadas, o
       const p = pessoaDaBusca(provavel)
       sugestao = { id: p.id, local: p.local, nome: p.nome, foto: p.foto, obras: Number(provavel.obras) || 0 }
     }
+  }
+  /*
+   * Ia virar pessoa nova (sem TMDB) com o mesmo id de um cadastro que o admin DESATIVOU (nome errado,
+   * pedaço de célula, duplicado: "Wendel Bezera", "1.07"): não recria. Com alguém do app que parece
+   * a mesma pessoa, a voz vai para ela; sem ninguém, o nome fica de fora (desativado: a prévia avisa).
+   */
+  const destino = base ? null : destinoDeNomeDesativado(nome, desativadas, sugestao)
+  if (destino?.fora) return { id: null, local: null, nome, foto: null, desativado: true }
+  if (destino?.usar) {
+    base = { id: sugestao.id, local: sugestao.local, nome: sugestao.nome, foto: sugestao.foto }
+    sugestao = null
   }
   base ||= { id: null, nome, foto: null }
   // a prévia mostra quando o nome da wiki era outro ("escrito Mauro Rams na wiki")
@@ -275,7 +286,7 @@ async function linhaDaPrevia({ id, linha, origem, ator = null, como = null, jeit
   if (substitui.length && situacao === 'igual') situacao = 'soma'
 
   // homônimo no TMDB (só fora do elenco): vem desmarcado, para você conferir antes
-  return { id, linha, ator, como, jeito, noTmdb, dubladores, existentes, novos, situacao, origem, substitui, marcada: (situacao === 'novo' || situacao === 'soma') && jeito !== 'homonimo' }
+  return { id, linha, ator, como, jeito, noTmdb, dubladores, desativados: dubladores.desativados || [], existentes, novos, situacao, origem, substitui, marcada: (situacao === 'novo' || situacao === 'soma') && jeito !== 'homonimo' }
 }
 
 /*
@@ -296,7 +307,13 @@ export const elencoParaEscolher = (midia) => elencoDe(midia).filter((p, i, todos
 
 // duas grafias da mesma pessoa ("Tai Keplmair" e "Tatiane Kelpmair") viram uma só
 const unicos = (lidos) => lidos.filter((d, i) => lidos.findIndex((x) => mesmoDublador(x, d)) === i)
-const dubladoresNoTmdb = async (linha, validas) => unicos(await Promise.all(linha.dubladores.map((d) => dubladorNoTmdb(d, validas))))
+// os nomes de cadastros desativados (sem ninguém parecido) ficam de fora: lidos.desativados, para a prévia avisar
+async function dubladoresNoTmdb(linha, validas) {
+  const lidos = await Promise.all(linha.dubladores.map((d) => dubladorNoTmdb(d, validas)))
+  const saida = unicos(lidos.filter((d) => !d.desativado))
+  saida.desativados = lidos.filter((d) => d.desativado).map((d) => d.nome)
+  return saida
+}
 
 /*
  * A linha sem ator vira pendência (utils/pendenciasDublagem.js): os dubladores dela procurados
@@ -317,7 +334,7 @@ export async function vozesDaPrevia(nomes = [], origem = 'ficha') {
   const saida = []
   for (let i = 0; i < nomes.length; i += 6) {
     const lote = await Promise.all(nomes.slice(i, i + 6).map((nome) => dubladorNoTmdb({ nome }, []).catch(() => ({ id: null, nome, foto: null }))))
-    saida.push(...lote.map((d) => ({ id: d.id || null, local: d.local || null, nome: d.nome, foto: d.foto || null, corrigidoDe: d.corrigidoDe || null, origem })))
+    saida.push(...lote.filter((d) => !d.desativado).map((d) => ({ id: d.id || null, local: d.local || null, nome: d.nome, foto: d.foto || null, corrigidoDe: d.corrigidoDe || null, origem })))
   }
   return saida
 }

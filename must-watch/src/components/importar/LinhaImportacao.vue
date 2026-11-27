@@ -50,6 +50,12 @@ const detalhe = (d) => [props.ehSerie ? rotuloTemporadas(d.temporadas) : '', d.e
       <span v-for="d in l.dubladores" :key="d.nome" class="pilula">
         Voz: <b>{{ d.nome }}</b><small v-if="!d.id && l.ator"> (sem TMDB)</small><small v-if="d.corrigidoDe" class="corrigido"> · na wiki: “{{ d.corrigidoDe }}”</small><small v-if="detalhe(d)"> · {{ detalhe(d) }}</small>
       </span>
+      <small
+        v-for="nome in l.desativados || []"
+        :key="`x-${nome}`"
+        class="txt-color-muted"
+        title="Esse cadastro foi desativado no app e ninguém parecido foi achado: a voz não entra. Para ligar à pessoa certa, use “Trocar dublador” depois."
+      >Fora: “{{ nome }}” (desativado no app)</small>
       <template v-for="d in l.dubladores" :key="`s-${d.nome}`">
         <button
           v-if="d.sugestao"

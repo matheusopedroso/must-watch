@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { dubladorDoApp, duplicadosParecidos, nomesParecidos } from '@/utils/dubladorParecido'
+import { destinoDeNomeDesativado, dubladorDoApp, duplicadosParecidos, nomesParecidos } from '@/utils/dubladorParecido'
 
 const LISTA = [
   { id: '123', nome: 'Mauro Ramos', obras: 1000 },
@@ -131,4 +131,16 @@ test('"Não é a mesma pessoa": o par marcado sai do filtro Parecidos e o menu o
   assert.equal(alvos.size, 0, 'nem o de nome encurtado, nem o de uma letra')
   const opcoes = opcoesDoDublador({ id: 'b', nome: 'Gabriela Milani', obras: 3, estudios: [], titulos: [] }, { juntarCom: lista[0] })
   assert.deepEqual(opcoes.slice(0, 2).map((o) => o.id), ['juntar', 'nao-mesma'])
+})
+
+test('nome de um cadastro desativado não é recriado: vai para o parecido ou fica de fora', () => {
+  const desativadas = { 'mw-wendel-bezera': { n: 'Wendel Bezera' }, 'mw-1-07': { n: '1.07' }, 5509468: { n: 'Guilherme' } }
+  const wendel = { id: null, local: 'mw-wendel-bezerra', nome: 'Wendel Bezerra', foto: null, obras: 300 }
+  assert.deepEqual(destinoDeNomeDesativado('Wendel Bezera', desativadas, wendel), { usar: wendel })
+  assert.deepEqual(destinoDeNomeDesativado('Wendel Bezera', desativadas, null), { fora: true })
+  assert.deepEqual(destinoDeNomeDesativado('1.07', desativadas), { fora: true })
+  // cadastro ativo, ou só o homônimo do TMDB desativado (número): segue como antes
+  assert.equal(destinoDeNomeDesativado('Wendel Bezerra', desativadas, null), null)
+  assert.equal(destinoDeNomeDesativado('Guilherme', desativadas, null), null)
+  assert.equal(destinoDeNomeDesativado('Fulano', undefined, null), null)
 })

@@ -12,6 +12,7 @@
  * Souza" (variantesDoNome) — a wiki e o DubLanet escrevem de jeitos diferentes.
  * Só regra; testes em tests/dublador-parecido.test.mjs.
  */
+import { idLocalDe } from './pessoaLocal.js'
 import { semAcentoMinusculo } from './texto.js'
 export const normalizarParaComparar = (nome) => semAcentoMinusculo(nome).replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 
@@ -228,4 +229,16 @@ export function sugestaoDeMesmaPessoa(nome, lista = [], desativado = () => false
     if (mesmaPessoaProvavelNormalizados(alvo, nomes[i]) && (!melhor || (d.obras || 0) > (melhor.obras || 0))) melhor = d
   }
   return melhor
+}
+
+/*
+ * O nome ia virar pessoa nova (sem TMDB) com o id de um cadastro que o admin DESATIVOU ("Wendel Bezera",
+ * "1.07", "Fulano (1ª voz"): não recria (services/importarDublagem.js → dubladorNoTmdb).
+ *   nome: como vem da wiki (já corrigido); desativadas: indices/pessoasDesativadas.pessoas;
+ *   sugestao: alguém do app que parece a mesma pessoa (sugestaoDeMesmaPessoa) ou null
+ * → null (o cadastro não está desativado: segue como antes) | { usar: sugestao } | { fora: true }
+ */
+export function destinoDeNomeDesativado(nome, desativadas = {}, sugestao = null) {
+  if (!desativadas?.[idLocalDe(nome)]) return null
+  return sugestao ? { usar: sugestao } : { fora: true }
 }
