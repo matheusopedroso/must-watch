@@ -455,6 +455,20 @@ function entradaEnxuta(chaveIndice, entrada, agora) {
 //#endregion
 //#region src/utils/nomeDePessoa.js
 var semAcento$2 = semAcentoMinusculo;
+var comparavel = (t) => semAcento$2(t).replace(/[\s.,;:!?'"()[\]{}*/\\–—-]+/g, " ").trim();
+var SOBRA_DE_MARCACAO = /\[\/?[a-z]{1,6}\]|\s\[\s*$|\[\s*$|\b(colspan|rowspan|style)\b|\{\{|\}\}/i;
+var CREDITO_TECNICO = /* @__PURE__ */ new Set([
+	"placa",
+	"placas",
+	"letreiro",
+	"letreiros",
+	"inserto",
+	"insertos",
+	"insert",
+	"inserts",
+	"cartela",
+	"cartelas"
+]);
 var MARCADORES = /* @__PURE__ */ new Set([
 	"a identificar",
 	"por identificar",
@@ -505,8 +519,10 @@ var MARCADORES = /* @__PURE__ */ new Set([
 	"original"
 ]);
 function naoEhNomeDePessoa(nome) {
-	const texto = semAcento$2(nome).replace(/[\s.,;:!?'"()[\]{}*/\\–—-]+/g, " ").trim();
+	if (SOBRA_DE_MARCACAO.test(String(nome || ""))) return true;
+	const texto = comparavel(nome);
 	if (!texto) return true;
+	if (CREDITO_TECNICO.has(texto)) return true;
 	if ((texto.match(/\p{L}/gu) || []).length < 2) return true;
 	if (/^(s\d+\s*e\d+|ep\s*\d+|epis[oó]dio\s*\d+|\d+\s*x\s*\d+|temporada\s*\d+|\d+\s*temporada|parte\s*\d+)$/.test(texto)) return true;
 	return MARCADORES.has(texto);

@@ -2,7 +2,7 @@
  Ficha de dublagem colada como texto simples (fora da wiki).
 */
 import { normalizarNome } from './marcacao.js'
-import { naoEhNomeDePessoa } from '../../utils/nomeDePessoa.js'
+import { ehCreditoTecnico, ehNaoCreditado, naoEhNomeDePessoa, semMarcacaoDeForum } from '../../utils/nomeDePessoa.js'
 import { nomesDasOutrasVozes } from '../../utils/outrasVozes.js'
 
 /* ------------------------------------------------------------------
@@ -122,7 +122,8 @@ export function interpretarTextoSimples(texto) {
 
   for (const bruta of String(texto || '').split(/\r?\n/)) {
     // "• Phol: …", "- Phol: …", "* Phol: …": o marcador de lista não é nome
-    const linha = bruta.replace(/\s+/g, ' ').trim().replace(/^[•·▪◦*\-–—]\s+/, '')
+    // "[b]Fulano[/b]" (marcação de fórum) sai antes; "*Ator: …" (sem espaço) também é marcador de lista
+    const linha = semMarcacaoDeForum(bruta).replace(/\s+/g, ' ').trim().replace(/^(?:[•·▪◦*#]+\s*|[-–—]\s+)/, '')
     if (!linha || /^[.\-–—*]+$/.test(linha)) continue
 
     const secao = linha.match(/^(\d{1,2})\s*ª\s*temporada$/i)
@@ -155,8 +156,10 @@ export function interpretarTextoSimples(texto) {
     // "Ator (Personagem)", "Ator – Personagem" (ou na ordem contrária) ou só um nome
     const ap = esquerda.match(/^(.+?)\s*\((.+)\)\s*$/) || esquerda.match(/^([^()]+?)\s+[-–—]\s+([^()]+)$/)
     const original = (ap ? ap[1] : esquerda).trim()
-    const personagem = ap ? ap[2].trim() : null
-    if (semNome(original)) continue
+    const personagemTexto = ap ? ap[2].trim() : null
+    // "Placas: Marco Moreira" (quem leu os letreiros) não é papel; "(Não creditado)" fica sem o nome do personagem
+    if (semNome(original) || ehCreditoTecnico(original) || (personagemTexto && ehCreditoTecnico(personagemTexto))) continue
+    const personagem = personagemTexto && !ehNaoCreditado(personagemTexto) ? personagemTexto : null
 
     // "Jim Henshaw/ Denny Delk (Wicket)": dois atores para o mesmo personagem (um por temporada);
     // a importação procura cada um no elenco do TMDB (utils/correspondenciaWiki.js → comoCasou)

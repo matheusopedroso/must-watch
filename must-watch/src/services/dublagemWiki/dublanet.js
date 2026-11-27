@@ -2,6 +2,7 @@
  Formato "Migração Dublanet": páginas antigas em texto corrido.
 */
 import { limparMarcacao, naoEhEstudio, normalizarNome, semValor, separarNomes } from './marcacao.js'
+import { ehCreditoTecnico, ehNaoCreditado, naoEhNomeDePessoa } from '../../utils/nomeDePessoa.js'
 
 /*
  * Formato "Migração Dublanet": páginas antigas, trazidas do fórum Dublanet, em
@@ -45,7 +46,8 @@ function lerNotaDublanet(nota) {
 }
 
 export function interpretarFormatoDublanet(texto) {
-  const linhasTexto = limparMarcacao(String(texto || '').replace(/\{\{[^}]*\}\}/g, '')).split('\n').map((l) => l.trim())
+  // "*Ator (Personagem): …": o marcador de lista da wiki não é parte do nome
+  const linhasTexto = limparMarcacao(String(texto || '').replace(/\{\{[^}]*\}\}/g, '')).split('\n').map((l) => l.trim().replace(/^[*#:]+\s*/, ''))
   const ficha = {}
   const porAtor = new Map()
   const adicionais = []
@@ -92,12 +94,15 @@ export function interpretarFormatoDublanet(texto) {
     const m = linha.match(/^([^():]+?)\s*\((.*)\)\s*:\s*(.+)$/)
     if (!m) continue
     const original = m[1].trim()
-    const personagem = m[2].replace(/\s*\/\s*/g, ' / ').trim()
+    const personagemTexto = m[2].replace(/\s*\/\s*/g, ' / ').trim()
+    // "Não creditado (Velminha)": sem ator conhecido; "Placas (…)": crédito técnico — ficam de fora
+    if (naoEhNomeDePessoa(original) || ehCreditoTecnico(personagemTexto)) continue
+    const personagem = ehNaoCreditado(personagemTexto) ? '' : personagemTexto
     const dubladores = []
     for (const trecho of m[3].split(/\s*\/\s*/)) {
       const notas = [...trecho.matchAll(/\(([^)]*)\)/g)].map((x) => lerNotaDublanet(x[1]))
       const nome = trecho.replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim()
-      if (!nome || semValor(nome) || /^\?+$/.test(nome)) continue
+      if (!nome || semValor(nome) || /^\?+$/.test(nome) || naoEhNomeDePessoa(nome)) continue
       const temporadas = [...new Set(notas.flatMap((n) => n.temporadas || []))]
       const observacao = notas.map((n) => n.observacao).filter(Boolean).join('; ') || null
       dubladores.push({

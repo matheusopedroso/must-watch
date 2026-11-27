@@ -1,6 +1,7 @@
 /*
  Interpretação da página de uma obra (tabelas de elenco → linhas de dublagem).
 */
+import { ehCreditoTecnico, ehNaoCreditado } from '../../utils/nomeDePessoa.js'
 import { interpretarFormatoDublanet } from './dublanet.js'
 import { contextoDoTitulo, estudiosDoInfobox, lerFichaDublagem, lerTemporadas } from './infobox.js'
 import { ehImagem, estudioDaColuna, lerTabelas, limparMarcacao, naoEhEstudio, normalizarNome, secao, secoesQueComecam, semValor, separarNomes, separarNomesComNota } from './marcacao.js'
@@ -147,7 +148,9 @@ export function interpretarWikitexto(texto, { totalTemporadas = 0 } = {}) {
       const celulas = temCabecalho ? linha : linha.filter((c) => !ehImagem(c || ''))
       // a foto do personagem desta linha (coluna "Imagens"): o arquivo, resolvido em endereço na importação
       const imagemArquivo = arquivoDaImagem(linha.find((c) => ehImagem(c || '')) || '')
-      const personagem = limparMarcacao(celulas[iPersonagem] || '').replace(/\s*\n\s*/g, ' ')
+      const personagemCelula = limparMarcacao(celulas[iPersonagem] || '').replace(/\s*\n\s*/g, ' ')
+      if (ehCreditoTecnico(personagemCelula)) continue // "Placas": quem leu os letreiros, não um papel
+      const personagem = ehNaoCreditado(personagemCelula) ? '' : personagemCelula
       // todos os nomes da célula: o 1º é o principal; os outros ajudam a achar o ator no elenco
       const originais = separarNomes(celulas[iOriginal] || '')
       const original = originais[0] || ''

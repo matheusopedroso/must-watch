@@ -26,7 +26,7 @@ test('o leitor de fichas guarda as vozes adicionais (na mesma linha ou na de bai
   const lido = interpretarTextoSimples(fichaDoArquivoDublanet(html).ficha)
   assert.equal(lido.adicionais.length, 12)
   assert.equal(lido.adicionais[0], 'Angélica Santos')
-  assert.equal(lido.linhas.length, 10) // as linhas de elenco continuam iguais
+  assert.equal(lido.linhas.length, 9) // as linhas de elenco continuam iguais (sem a "Placas", que não é papel)
 })
 
 test('limpar e somar: pela pessoa, sem repetir, com a versão da ficha importada', () => {

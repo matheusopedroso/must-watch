@@ -2,7 +2,7 @@
  Leitura básica do wikitexto: limpar marcação, campos de infobox, seções,
  células e tabelas, nomes e estúdios.
 */
-import { naoEhNomeDePessoa } from '../../utils/nomeDePessoa.js'
+import { naoEhNomeDePessoa, semMarcacaoDeForum } from '../../utils/nomeDePessoa.js'
 import { paraComparar, soLetrasENumeros } from '@/utils/texto'
 
 /* ------------------------------------------------------------------
@@ -11,7 +11,7 @@ import { paraComparar, soLetrasENumeros } from '@/utils/texto'
 
 // Remove marcação de wiki e devolve texto simples
 export function limparMarcacao(valor) {
-  return String(valor || '')
+  return semMarcacaoDeForum(valor)
     .replace(/<ref[^>]*\/>/gi, '')
     .replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, '')
     .replace(/<!--[\s\S]*?-->/g, '')
