@@ -214,3 +214,25 @@ async function completarComDublanetDepois(midia, { dublagens, estudios }, lidas 
   if (!ok) throw new Error('a gravação do DubLanet foi recusada')
   return { dublanet: r.seguras.length, dublanetUrl: r.fonte?.url, divergencias: divergencias.length }
 }
+
+/*
+ * Auditoria → "Completar com o DubLanet": uma obra importada sozinha que ficou só com a wiki (o DubLanet
+ * estava fora quando o lote passou, antes de 27/11/2026, e o erro não parava o lote). O documento já
+ * veio lido da lista (dublagens.usarLido): aqui não há leitura do banco.
+ *   item: { chave, tipo, id, lido }
+ * → { status: 'completado' | 'completa' | 'ja-conferida' | 'sem-dublanet', titulo, vozes, divergencias }
+ * O DubLanet fora do ar lança o erro com code 'dublanet-fora' (a ferramenta pausa).
+ */
+export async function completarObraPeloDublanet(item, { dublagens, estudios }) {
+  dublagens.usarLido(item.chave, item.lido)
+  // o admin já conferiu com o DubLanet na página do título: não mexe
+  if (item.lido?.dublanetConferido) return { status: 'ja-conferida' }
+  const midia = await detalhes(item.tipo, item.id, { comNotas: false })
+  const base = { titulo: midia.titulo }
+  const comVoz = (atorId) => dublagens.dubladoresDe(item.chave, atorId).length > 0
+  if (!completudeDaDublagem(midia.elenco || [], comVoz).faltam.length) return { status: 'completa', ...base }
+  const { lerFichasDoDublanet } = await import('@/services/importarDublagem')
+  const lidas = await lerFichasDoDublanet(midia)
+  const r = await completarComDublanetDepois(midia, { dublagens, estudios }, lidas)
+  return { status: r.dublanet ? 'completado' : 'sem-dublanet', ...base, vozes: r.dublanet || 0, divergencias: r.divergencias || 0 }
+}

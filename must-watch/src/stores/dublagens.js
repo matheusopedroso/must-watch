@@ -88,22 +88,30 @@ export const useDublagensStore = defineStore('dublagens', () => {
     if (valido && !forcar) return dados.value[chave]
 
     try {
-      const { atores, fonte, autoImport, ficha, revisao, vozesAdicionais, destaque, porIdentificar, completude, dublanetConferido, dublanetDiferente } = await dadosObra.carregarDublagens(chave)
-      conferencias.value = { ...conferencias.value, [chave]: { completude: completude || null, dublanetConferido: dublanetConferido || 0, dublanetDiferente: dublanetDiferente || null } }
-      semIdentificar.value = { ...semIdentificar.value, [chave]: porIdentificar?.length ? porIdentificar : null }
-      destaques.value = { ...destaques.value, [chave]: destaque?.length ? destaque : null }
-      revisoes.value = { ...revisoes.value, [chave]: revisao }
-      vozes.value = { ...vozes.value, [chave]: vozesAdicionais?.length ? vozesAdicionais : null }
-      dados.value = { ...dados.value, [chave]: atores }
-      fontes.value = { ...fontes.value, [chave]: fonte }
-      fichas.value = { ...fichas.value, [chave]: ficha }
-      tentativas.value = { ...tentativas.value, [chave]: autoImport }
-      atualizados.value = { ...atualizados.value, [chave]: Date.now() }
-      return atores
+      return usarLido(chave, await dadosObra.carregarDublagens(chave))
     } catch (erro) {
       console.warn('[Must Watch] Não foi possível carregar as dublagens:', erro)
       return dados.value?.[chave] || {}
     }
+  }
+
+  /*
+   * Um documento já lido (no formato de carregarDublagens) entra no cache como se tivesse sido carregado:
+   * a ferramenta "Completar com o DubLanet" lê a lista e não precisa ler cada obra de novo.
+   */
+  function usarLido(chave, lido) {
+    const { atores, fonte, autoImport, ficha, revisao, vozesAdicionais, destaque, porIdentificar, completude, dublanetConferido, dublanetDiferente } = lido
+    conferencias.value = { ...conferencias.value, [chave]: { completude: completude || null, dublanetConferido: dublanetConferido || 0, dublanetDiferente: dublanetDiferente || null } }
+    semIdentificar.value = { ...semIdentificar.value, [chave]: porIdentificar?.length ? porIdentificar : null }
+    destaques.value = { ...destaques.value, [chave]: destaque?.length ? destaque : null }
+    revisoes.value = { ...revisoes.value, [chave]: revisao }
+    vozes.value = { ...vozes.value, [chave]: vozesAdicionais?.length ? vozesAdicionais : null }
+    dados.value = { ...dados.value, [chave]: atores }
+    fontes.value = { ...fontes.value, [chave]: fonte }
+    fichas.value = { ...fichas.value, [chave]: ficha }
+    tentativas.value = { ...tentativas.value, [chave]: autoImport }
+    atualizados.value = { ...atualizados.value, [chave]: Date.now() }
+    return atores
   }
 
   // Apaga toda a dublagem da obra (listas, fonte e índices) e atualiza o cache local
@@ -639,7 +647,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
     atoresLocais,
     desligarDoTmdb,
     sincronizarPessoa,
-    dados, carregar, esquecer, apagarObra, excluirDublador, fonteDe, revisaoDe, marcarConferida, fichaDe, salvarFicha, consertarVersoes,
+    dados, carregar, usarLido, esquecer, apagarObra, excluirDublador, fonteDe, revisaoDe, marcarConferida, fichaDe, salvarFicha, consertarVersoes,
     vozesDe, destaqueDe, salvarDestaque, salvarVozesAdicionais, tirarVozAdicional, vincularVozAoAtor, dubladoresDe, personagemDe, comPersonagemDublado, temDublagem,
     precisaAutoImportar, marcarTentativa, tentativaDe,
     conferenciaDe, salvarCompletude, marcarDublanetConferido, marcarDublanetDiferente,

@@ -15,6 +15,7 @@ import { computed, ref } from 'vue'
 import NumerosDoLote from '@/components/admin/NumerosDoLote.vue'
 import RegistroDoLote from '@/components/admin/RegistroDoLote.vue'
 import CompletarVersoes from '@/components/admin/CompletarVersoes.vue'
+import CompletarComDublanet from '@/components/admin/CompletarComDublanet.vue'
 import ResumoDoLote from '@/components/admin/ResumoDoLote.vue'
 import NomesPersonagens from '@/components/admin/NomesPersonagens.vue'
 import { useImportacaoLote } from '@/composables/useImportacaoLote'
@@ -124,6 +125,8 @@ function usarTitulo() {
 
     <!-- as obras já importadas: em qual dublagem cada voz está (components/admin/CompletarVersoes.vue) -->
     <CompletarVersoes />
+    <!-- as que ficaram só com a wiki quando o DubLanet estava fora (components/admin/CompletarComDublanet.vue) -->
+    <CompletarComDublanet />
 
     <!-- o nome brasileiro dos personagens das obras já importadas (components/admin/NomesPersonagens.vue) -->
     <NomesPersonagens />

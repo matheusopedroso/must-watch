@@ -347,6 +347,29 @@ export async function listarParaConferirFirebase(limite = 50) {
   }
 }
 
+/*
+ * "Completar com o DubLanet" (Auditoria): as mesmas importadas sozinhas, de 25 em 25, pela ordem do id.
+ * O documento lido já vem no formato do app (lido), para a ferramenta não ler de novo.
+ *   depoisDe: o id da última do bloco anterior ('' = do começo)
+ * → { itens: [{ chave, tipo, id, lido }], ultimo, fim }
+ */
+export async function listarParaCompletarFirebase(depoisDe = '', limite = 25) {
+  if (!firebaseConfigurado) return { itens: [], ultimo: depoisDe, fim: true }
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return { itens: [], ultimo: depoisDe, fim: true }
+  const { collection, documentId, getDocs, limit, orderBy, query, startAfter, where } = contexto.firestore
+  const partes = [where('revisao.status', '==', 'automatica'), orderBy(documentId())]
+  if (depoisDe) partes.push(startAfter(String(depoisDe)))
+  const snap = await getDocs(query(collection(contexto.db, 'dublagens'), ...partes, limit(limite)))
+  const itens = snap.docs.map((d) => {
+    const dados = d.data() || {}
+    const chave = String(dados.chave || d.id)
+    const [tipo, id] = chave.split(':')
+    return { chave, tipo, id: Number(id) || id, lido: lerDocumentoDublagem(dados) }
+  })
+  return { itens, ultimo: snap.docs.length ? snap.docs[snap.docs.length - 1].id : depoisDe, fim: snap.docs.length < limite }
+}
+
 /* Marca a tentativa de importação automática sem mexer nos dubladores */
 export async function marcarAutoImportFirebase(chave, status, pagina = null) {
   if (!firebaseConfigurado || !chave) return false
