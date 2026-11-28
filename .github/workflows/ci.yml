@@ -1,7 +1,9 @@
 # Verifica e publica o Must Watch (o app fica na pasta must-watch/ deste repositório).
 #
-# A cada push e pull request: lint, testes e build — o mesmo que o "npm run deploy" roda antes de
-# subir, para pegar código quebrado que passou na máquina de quem escreveu. O push NÃO publica.
+# A cada push e pull request: lint, testes e as functions geradas em dia — para pegar código quebrado
+# que passou na máquina de quem escreveu. O push NÃO publica, e um push novo cancela a verificação do
+# anterior (só o último importa). O build fica para a publicação (economia de minutos do Actions:
+# o repositório é privado e a franquia grátis é de 2.000 min/mês — em 11/2026 o push gastava metade).
 # Publica (o site, as regras e os índices do Firestore — e as Cloud Functions só quando algo delas
 # mudou: a pasta functions/ ou o functions/gerado/, que o build:funcoes refaz a partir de
 # src/utils/paraServidor.js):
@@ -38,9 +40,11 @@ permissions:
   contents: read
   actions: read # ver a última publicação que deu certo (Mudou algo nas functions?)
 
+# publicação (madrugada, Run workflow): uma por vez, sem cancelar a que já começou;
+# verificação de push/PR: a nova cancela a anterior do mesmo ramo
 concurrency:
-  group: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && 'deploy-producao' || github.ref }}
-  cancel-in-progress: false
+  group: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'deploy-producao' || format('verificar-{0}', github.ref) }}
+  cancel-in-progress: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
 
 defaults:
   run:
@@ -83,6 +87,18 @@ jobs:
         env:
           TZ: America/Sao_Paulo
 
+      # as functions publicam o functions/gerado/ como está no repositório: se alguém mudou o código do
+      # servidor (src/utils/paraServidor.js e o que ele usa) e não rodou o build:funcoes, o servidor
+      # subiria com o código antigo sem nenhum teste avisar
+      - name: Functions geradas em dia
+        run: |
+          npm run build:funcoes > /dev/null
+          if ! git diff --quiet -- functions/gerado; then
+            git diff --stat -- functions/gerado
+            echo "::error::functions/gerado/ está desatualizado: rode 'npm run build:funcoes' e envie o resultado."
+            exit 1
+          fi
+
       - name: Publicar?
         id: publicar
         env:
@@ -117,7 +133,8 @@ jobs:
           printf '%s\n' "$ENV_PRODUCAO" > .env.production.local
 
       - name: Build
-        # nos pull requests, sem as variáveis: só confere que compila
+        # só na publicação (o push/PR já passou por lint e testes; o build é conferido antes de subir)
+        if: steps.publicar.outputs.sim == 'true'
         run: npm run build
 
       - name: Títulos populares (o "Você quis dizer…?" da Busca)
@@ -127,6 +144,7 @@ jobs:
 
       - name: Peso da primeira abertura
         # passou do orçamento (scripts/orcamentoInicial.mjs), não publica
+        if: steps.publicar.outputs.sim == 'true'
         run: npm run orcamento
 
       - name: Mudou algo nas functions?

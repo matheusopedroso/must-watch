@@ -74,5 +74,9 @@ compara o antes e o depois, leu a entrada nova sem expandir e apagou ~130 mil v�
 
 - `npm run lint`, `TZ=America/Sao_Paulo npm test`, `npm run build` (e `npm run build:funcoes` se mexer
   em `functions/` ou em `src/utils/paraServidor.js`).
+- Depois do push, esperar a verificação do GitHub (`ci.yml`, ~3 min) passar antes de dizer que está pronto. Ela
+  também falha se `functions/gerado/` não estiver em dia (esqueceu o `build:funcoes`).
+- Minutos do Actions: o repositório é privado (franquia de 2.000 min/mês). Push seguido cancela a verificação
+  anterior e não faz build (o build é na publicação); evite workflows diários sem necessidade.
 - Push no main não publica: a publicação é a rotina diária (04:07, 05:37, 07:17 de Brasília) ou o
   disparo manual do workflow `ci.yml` (com `functions=true` quando as funções mudaram).

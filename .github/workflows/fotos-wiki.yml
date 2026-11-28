@@ -4,7 +4,8 @@
 # o <img> no app e a cópia pelo navegador do admin (que não pode mandar o Referer da wiki) falham.
 # Aqui o pedido vai com o Referer da wiki e passa.
 #
-# Todo dia, de madrugada:
+# Domingo, terça e quinta, de madrugada (era todo dia; 3 vezes por semana desde 28/11/2026, para
+# economizar minutos do Actions — o repositório é privado):
 #   1. a passada pelas fichas (scripts/fichasDosPersonagens.mjs), EM PARTES: relê a ficha da wiki de
 #      até 1200 obras já importadas e completa a foto do personagem e o papel que faltam em cada
 #      dublador; guarda onde parou (indices/passadaFichas). Acabou, só confirma isso.
@@ -16,7 +17,7 @@ name: Fotos da wiki
 
 on:
   schedule:
-    - cron: '17 9 * * *' # 06:17 em Brasília
+    - cron: '17 9 * * 0,2,4' # 06:17 em Brasília: domingo (a passada completa), terça e quinta
   workflow_dispatch:
     inputs:
       tudo:
