@@ -30,7 +30,7 @@ import { useUiStore } from '@/stores/ui'
 import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
 import { useAcoesDublador } from '@/composables/useAcoesDublador'
 import { ehIdLocal } from '@/utils/pessoaLocal'
-import { naoEhNomeDePessoa } from '@/utils/nomeDePessoa'
+import { nomeSuspeito } from '@/utils/nomeDePessoa'
 import { chaveDoPar, duplicadosDeNomeIgual, duplicadosParecidos } from '@/utils/dubladorParecido'
 import {
   FILTROS_ADMIN, FILTROS_DUBLADORES, ORDENS_DUBLADORES, apareceNaLista, linhaDoPersonagem, opcoesDoDublador, ordenarDubladores,
@@ -142,7 +142,7 @@ const listaDubladores = useListaPesquisavel(lista, {
   textoDe: (d) => [d.nome, ...d.titulos, ...d.estudios],
   filtro: (d) => apareceNaLista({
     ehAdmin: ehAdmin.value, filtro: filtro.value, desativado: pessoas.estaDesativada(d.id), semTmdb: ehIdLocal(d.id),
-    suspeito: filtro.value === 'suspeitos' && naoEhNomeDePessoa(d.nome),
+    suspeito: filtro.value === 'suspeitos' && nomeSuspeito(d.nome),
     parecido: parecidos.value.has(d.id),
     falecido: Boolean(d.falecido),
     temVoz: filtroDeVoz.value && tipoDeVozDe(d) === 'a',

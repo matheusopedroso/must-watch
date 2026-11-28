@@ -17,6 +17,10 @@ export function limparMarcacao(valor) {
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/\{\{[^{}]*\}\}/g, '')                       // predefinições simples
     .replace(/\[\[(?:Arquivo|File|Imagem|Image):[^\]]*\]\]/gi, '')
+    // categoria e link para a wiki de outra língua não são nomes ("[[Categoria:Filmes de 2011]]", "[[es:13 fantasmas]]")
+    .replace(/\[\[(?:Categoria|Category|[a-z]{2}(?:-[a-z]{2,4})?):[^\]]*\]\]/g, '')
+    // links colados ("[[Andrea Murucci]] [[Élida L'Astorina]]") são nomes diferentes
+    .replace(/\]\]\s*\[\[/g, ']]\n[[')
     .replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g, '$1')          // [[Página|Texto]] -> Texto
     .replace(/\[\[([^\]]*)\]\]/g, '$1')                   // [[Página]] -> Página
     .replace(/\[https?:\/\/\S+\s+([^\]]*)\]/g, '$1')      // [url texto] -> texto
@@ -254,6 +258,20 @@ export const semValor = (v) => !v || /^[?\-–—]+$/.test(v.trim())
  * dentro delas ("criança; ep. 18") não quebre a separação.
  * Anotação de temporada fica de fora: as temporadas já são lidas à parte.
  */
+/*
+ * "Natali Pazete e Marcela Duarte": duas pessoas. Só separa quando os dois lados têm nome e sobrenome —
+ * "Cláudio Corrêa e Castro" e "Ana Maria Nascimento e Silva" são uma pessoa só.
+ */
+function separarPeloE(trecho) {
+  const m = String(trecho).match(/^(.+?)\s+e\s+(.+)$/)
+  if (!m) return [trecho]
+  const palavras = (t) => t.replace(/⟦\d+⟧/g, '').trim().split(/\s+/).filter(Boolean).length
+  return palavras(m[1]) >= 2 && palavras(m[2]) >= 2 && /^\p{Lu}/u.test(m[2]) ? [m[1], m[2]] : [trecho]
+}
+
+// "Jaime Queiroz?", "Leandro Vila,", "Henrique Carlassara." — mas "Paulo Mathias Jr." fica
+const semPontuacaoNoFim = (nome) => nome.replace(/[\s,;:?!]+$/, '').replace(/(\p{L}{3,})\.$/u, (m, palavra) => (/^(jr|sr|filho|neto)$/i.test(palavra) ? m : palavra))
+
 export function separarNomesComNota(valor) {
   const notas = []
   const guardar = (texto) => {
@@ -268,12 +286,13 @@ export function separarNomesComNota(valor) {
   // (antes só " / " separava, e "Jim Henshaw/ Denny Delk" virava um nome só, sem ator no elenco)
   return texto
     .split(/\n|\s*\/\s*|;|,/)
+    .flatMap(separarPeloE)
     .map((trecho) => {
       const observacao = [...trecho.matchAll(/⟦(\d+)⟧/g)]
         .map((m) => notas[Number(m[1])])
         .filter((n) => n && !semValor(n) && !/temporad/i.test(n))
         .join('; ')
-      return { nome: trecho.replace(/⟦\d+⟧/g, '').replace(/\s+/g, ' ').trim(), observacao: observacao || null }
+      return { nome: semPontuacaoNoFim(trecho.replace(/⟦\d+⟧/g, '').replace(/\s+/g, ' ').trim()), observacao: observacao || null }
     })
     .filter((d) => !semValor(d.nome) && !naoEhNomeDePessoa(d.nome)) // "05", "1.01", "A identificar"
 }

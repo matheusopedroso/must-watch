@@ -516,10 +516,24 @@ var MARCADORES = /* @__PURE__ */ new Set([
 	"mesmo ator",
 	"o proprio",
 	"a propria",
-	"original"
+	"original",
+	"varios dubladores",
+	"varias dubladoras",
+	"varios dubladoras",
+	"diversos dubladores",
+	"dublagem",
+	"dubladores",
+	"locucoes",
+	"locucoes e letreiros",
+	"creditos",
+	"creditos amazon",
+	"ausentes na"
 ]);
 function naoEhNomeDePessoa(nome) {
 	if (SOBRA_DE_MARCACAO.test(String(nome || ""))) return true;
+	const cru = String(nome || "").trim();
+	if (/^(categoria|category|[a-z]{2}(-[a-z]{2,4})?):/i.test(cru)) return true;
+	if (/\d+\s*[ªº]/.test(cru) || (cru.match(/\(/g) || []).length !== (cru.match(/\)/g) || []).length) return true;
 	const texto = comparavel(nome);
 	if (!texto) return true;
 	if (CREDITO_TECNICO.has(texto)) return true;

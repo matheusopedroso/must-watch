@@ -8,7 +8,8 @@ import assert from 'node:assert/strict'
 import { interpretarWikitexto } from '@/services/dublagemWiki/interpretar'
 import { interpretarFormatoDublanet } from '@/services/dublagemWiki/dublanet'
 import { interpretarTextoSimples } from '@/services/dublagemWiki/textoSimples'
-import { ehCreditoTecnico, ehNaoCreditado, naoEhNomeDePessoa, semMarcacaoDeForum } from '@/utils/nomeDePessoa'
+import { ehCreditoTecnico, ehNaoCreditado, naoEhNomeDePessoa, nomeSuspeito, semMarcacaoDeForum } from '@/utils/nomeDePessoa'
+import { separarNomes } from '@/services/dublagemWiki/marcacao'
 
 const nomes = (r) => r.linhas.flatMap((l) => l.dubladores.map((d) => d.nome))
 
@@ -67,4 +68,32 @@ test('tabela da wiki: linha "Placas" sai; personagem "Não creditado" fica sem n
   assert.deepEqual(r.linhas.map((l) => l.original), ['Tom Kenny', 'Kate Micucci'])
   assert.equal(r.linhas[0].personagem, '')
   assert.deepEqual(nomes(r), ['André Belizar', 'Fernanda Baronne'])
+})
+
+test('separar nomes: categoria, link colado, "e" entre duas pessoas e pontuação no fim', () => {
+  assert.deepEqual(separarNomes('[[Categoria:Filmes de 2011]]'), [])
+  assert.deepEqual(separarNomes('[[es:13 fantasmas]]'), [])
+  assert.deepEqual(separarNomes("[[Andrea Murucci]] [[Élida L'Astorina]] [[Izabella Bicalho]]"), ['Andrea Murucci', "Élida L'Astorina", 'Izabella Bicalho'])
+  assert.deepEqual(separarNomes('[[Natali Pazete]] e [[Marcela Duarte]]'), ['Natali Pazete', 'Marcela Duarte'])
+  // uma pessoa só: o "e" faz parte do nome
+  assert.deepEqual(separarNomes('Cláudio Corrêa e Castro'), ['Cláudio Corrêa e Castro'])
+  assert.deepEqual(separarNomes('Ana Maria Nascimento e Silva'), ['Ana Maria Nascimento e Silva'])
+  assert.deepEqual(separarNomes('Jaime Queiroz?'), ['Jaime Queiroz'])
+  assert.deepEqual(separarNomes('Henrique Carlassara.'), ['Henrique Carlassara'])
+  assert.deepEqual(separarNomes('Paulo Mathias Jr.'), ['Paulo Mathias Jr.'])
+  assert.deepEqual(separarNomes('Vários dubladores'), [])
+  assert.deepEqual(separarNomes('Letícia Quinto<br>Locuções e letreiros:'), ['Letícia Quinto'])
+})
+
+test('a importação barra pedaços de célula; o filtro Suspeitos aponta também o que parece errado', () => {
+  for (const n of ['1ª-2ª', 'Dado Monteiro (1ª voz', 'Isis Koschdoski (1ª - 5ª', 'Categoria:Filmes', 'es:13 fantasmas', 'Vários dubladores', 'dublagem', 'Créditos Amazon']) {
+    assert.equal(naoEhNomeDePessoa(n), true, n)
+  }
+  for (const n of ['Adna CruzVanessa Alves', 'Vinicius Barros / Nando Sierpe', 'Natali Pazete e Marcela Duarte', 'Jaime Queiroz?', 'Leandro Vila,', 'Rosane Corrêa Izabel Lira Roberta Madruga']) {
+    assert.equal(nomeSuspeito(n), true, n)
+    assert.equal(naoEhNomeDePessoa(n), false, `${n} (não barra: pode ser de verdade)`)
+  }
+  for (const n of ['Grey DeLisle', 'Scott McCord', 'Mariana LeBlanc', 'Cláudio Corrêa e Castro', 'Paulo Mathias Jr.', 'Desconhecido nº 10', 'Peterson Adriano de Souza Lima']) {
+    assert.equal(nomeSuspeito(n), false, n)
+  }
 })

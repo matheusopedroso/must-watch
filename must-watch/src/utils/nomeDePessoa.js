@@ -33,11 +33,41 @@ const MARCADORES = new Set([
   'nao creditado', 'nao creditada', 'sem credito', 'nenhum', 'ninguem', 'n a', 'na', 'nd', 'tba', 'tbd',
   'unknown', 'varios', 'diversos', 'elenco', 'elenco adicional', 'vozes adicionais', 'outros',
   'sem dublagem', 'nao dublado', 'nao dublada', 'mesmo ator', 'o proprio', 'a propria', 'original',
+  // créditos coletivos ou sobras de cabeçalho (cadastrados assim até 11/2026)
+  'varios dubladores', 'varias dubladoras', 'varios dubladoras', 'diversos dubladores', 'dublagem', 'dubladores',
+  'locucoes', 'locucoes e letreiros', 'creditos', 'creditos amazon', 'ausentes na',
 ])
+
+/*
+ * Para o filtro "Suspeitos" do admin (views/DubladoresView.vue): o que naoEhNomeDePessoa barra e mais o que
+ * PARECE nome errado mas pode ser de verdade — aqui não barra a importação, só aponta para o admin olhar:
+ *   duas pessoas ("Fulano / Beltrano", "Adna CruzVanessa Alves" — célula sem a quebra de linha,
+ *   "Natali Pazete e Marcela Duarte"), pontuação no fim ("Jaime Queiroz?"), nome comprido demais.
+ */
+const PREFIXOS_COM_MAIUSCULA = /^(mc|mac|de|le|la|di|da|du|van|von|o)$/i
+export function nomeSuspeito(nome) {
+  const t = String(nome || '').trim()
+  if (naoEhNomeDePessoa(t)) return true
+  if (t.includes('/')) return true
+  // "CruzVanessa": minúscula colada numa maiúscula, com 3+ letras dos dois lados (não "McCord", "DeLisle")
+  for (const m of t.matchAll(/(\p{L}+)(\p{Lu}\p{Ll}{2,})/gu)) {
+    const antes = m[1].replace(/^\p{Lu}/u, '')
+    if (/\p{Ll}{2,}$/u.test(m[1]) && !PREFIXOS_COM_MAIUSCULA.test(m[1]) && antes.length >= 3) return true
+  }
+  const [esq, dir] = t.split(/\s+e\s+/)
+  if (dir && esq.split(/\s+/).length >= 2 && dir.split(/\s+/).length >= 2 && /^\p{Lu}/u.test(dir)) return true
+  if (/[,;:?!]$/.test(t) || /\p{L}{3,}\.$/u.test(t) && !/\b(jr|sr)\.$/i.test(t)) return true
+  return t.split(/\s+/).length >= 6
+}
 
 export function naoEhNomeDePessoa(nome) {
   // sobra de marcação ("[b]Fulano", "Fulano[/b]", "Fulano [", "colspan=2 |"): a última trava antes de gravar
   if (SOBRA_DE_MARCACAO.test(String(nome || ''))) return true
+  const cru = String(nome || '').trim()
+  // link de categoria ou de outra língua ("Categoria:Filmes de 2011", "es:13 fantasmas")
+  if (/^(categoria|category|[a-z]{2}(-[a-z]{2,4})?):/i.test(cru)) return true
+  // pedaço de "(1ª voz)", "(1ª - 5ª)", "1ª-2ª": ordinal de versão/temporada, ou o parêntese aberto
+  if (/\d+\s*[ªº]/.test(cru) || (cru.match(/\(/g) || []).length !== (cru.match(/\)/g) || []).length) return true
   const texto = comparavel(nome)
   if (!texto) return true
   if (CREDITO_TECNICO.has(texto)) return true
