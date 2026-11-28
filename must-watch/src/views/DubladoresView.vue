@@ -234,7 +234,20 @@ async function abrirVoz(d) {
 }
 const amostrasDaVoz = computed(() => (vozAberta.value ? pessoas.complementoDe(vozAberta.value.id)?.amostras || [] : []))
 
+/* "Comparar" (Parecidos): os dois lado a lado; o cartão abre a comparação em vez da página */
+const ModalCompararDubladores = defineAsyncComponent(() => import('@/components/admin/ModalCompararDubladores.vue'))
+const comparando = ref(null) // o dublador do cartão
+const parDaComparacao = computed(() => (comparando.value ? parecidos.value.get(comparando.value.id) || null : null))
+async function decidirComparacao(acao) {
+  const d = comparando.value
+  if (!d) return
+  if (acao === 'nao-mesma') await naoEhAMesma(d)
+  else await agir('juntar', d)
+  comparando.value = null
+}
+
 const escolher = (acao) => {
+  if (acao === 'comparar') { comparando.value = dubladorMenu.value; return }
   if (acao === 'nao-mesma') return naoEhAMesma(dubladorMenu.value)
   if (acao === 'voz') return abrirVoz(dubladorMenu.value)
   return agir(acao, dubladorMenu.value)
@@ -304,8 +317,8 @@ const escolher = (acao) => {
           :selo="ehAdmin && pessoas.estaDesativada(d.id) ? 'Desativado' : null"
           :em-memoria="emMemoria(d)"
           :resumo="linhaDe(d)"
-          :title="`Ver a página de ${nomeDe(d)}`"
-          @click="abrir(d)"
+          :title="filtro === 'parecidos' && ehAdmin ? `Comparar ${nomeDe(d)} com o parecido` : `Ver a página de ${nomeDe(d)}`"
+          @click="filtro === 'parecidos' && ehAdmin && parecidos.has(d.id) ? (comparando = d) : abrir(d)"
         />
         <!-- fora do retrato (que é um botão): botão dentro de botão não vale -->
         <BotaoMaisAcoes
@@ -342,6 +355,16 @@ const escolher = (acao) => {
       pode-adicionar
       pode-tirar
       @fechar="vozAberta = null"
+    />
+    <ModalCompararDubladores
+      v-if="comparando && parDaComparacao"
+      :aberto="true"
+      :a="{ ...comparando, nome: nomeDe(comparando) }"
+      :b="parDaComparacao"
+      :ocupado="Boolean(juntando)"
+      @juntar="decidirComparacao('juntar')"
+      @nao-mesma="decidirComparacao('nao-mesma')"
+      @fechar="comparando = null"
     />
     <ModalAcoes :aberto="ordensAbertas" titulo="Ordenar" subtitulo="Dubladores" :opcoes="opcoesDeOrdem" @escolher="ordem = $event" @fechar="ordensAbertas = false" />
 

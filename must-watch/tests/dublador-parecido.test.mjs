@@ -52,8 +52,11 @@ test('tela de Dubladores: filtro "Parecidos", opção "Juntar com…" no ⋮ e o
   assert.equal(apareceNaLista({ ehAdmin: true, filtro: 'parecidos', parecido: false }), false)
   const alvo = { id: '123', nome: 'Mauro Ramos', obras: 1000 }
   const opcoes = opcoesDoDublador({ id: 'mw-mauro-rams', nome: 'Mauro Rams', obras: 2, estudios: [], titulos: [] }, { semTmdb: true, juntarCom: alvo })
-  assert.equal(opcoes[0].id, 'juntar')
-  assert.equal(opcoes[0].rotulo, 'Juntar com Mauro Ramos')
+  // "Comparar" vem antes: ver os dois lado a lado antes de decidir (components/admin/ModalCompararDubladores.vue)
+  assert.equal(opcoes[0].id, 'comparar')
+  assert.equal(opcoes[0].rotulo, 'Comparar com Mauro Ramos')
+  assert.equal(opcoes[1].id, 'juntar')
+  assert.equal(opcoes[1].rotulo, 'Juntar com Mauro Ramos')
   assert.equal(opcoesDoDublador({ id: '1', nome: 'X', obras: 1 }).some((o) => o.id === 'juntar'), false)
   assert.equal(resumoDoParecido(alvo), 'Parecido com Mauro Ramos (1.000 títulos)')
 })
@@ -130,7 +133,7 @@ test('"Não é a mesma pessoa": o par marcado sai do filtro Parecidos e o menu o
   const alvos = duplicadosParecidos(lista, () => false, (x, y) => Boolean(marcados[chaveDoPar(x, y)]))
   assert.equal(alvos.size, 0, 'nem o de nome encurtado, nem o de uma letra')
   const opcoes = opcoesDoDublador({ id: 'b', nome: 'Gabriela Milani', obras: 3, estudios: [], titulos: [] }, { juntarCom: lista[0] })
-  assert.deepEqual(opcoes.slice(0, 2).map((o) => o.id), ['juntar', 'nao-mesma'])
+  assert.deepEqual(opcoes.slice(0, 3).map((o) => o.id), ['comparar', 'juntar', 'nao-mesma'])
 })
 
 test('nome de um cadastro desativado não é recriado: vai para o parecido ou fica de fora', () => {

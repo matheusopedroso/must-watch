@@ -49,6 +49,13 @@ export const resumoDoDublador = (d) => [d.estudios.join(', '), d.titulos.join(' 
 export function opcoesDoDublador(d, { semTmdb = false, temBiografia = false, juntarCom = null } = {}) {
   if (!d) return []
   return [
+    // os dois lado a lado antes de decidir (components/admin/ModalCompararDubladores.vue)
+    juntarCom && {
+      id: 'comparar',
+      icone: 'olho',
+      rotulo: `Comparar com ${juntarCom.nome}`,
+      descricao: 'Fotos, títulos, estúdios e as pistas de que são (ou não) a mesma pessoa, lado a lado',
+    },
     // duplicado com o nome escrito errado: as dublagens vão para quem tem mais títulos
     juntarCom && {
       id: 'juntar',
