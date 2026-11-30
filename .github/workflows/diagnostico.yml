@@ -96,3 +96,41 @@ jobs:
           for total, quando, dub in sorted(maiores, reverse=True)[:15]:
               print(f'{quando}  dublador {dub}: {total}')
           PY
+
+      # Quantos pedidos a função recebeu por dia da cota (dos registros de pedido do Cloud Run, 1 por pedido)
+      # e o status de cada um: serve para estimar quantas leituras ela gasta (ex.: previalink, 1 a 3 por página).
+      - name: Pedidos por dia
+        env:
+          FUNCAO: ${{ inputs.funcao }}
+          DIAS: ${{ inputs.dias }}
+        run: |
+          DESDE=$(date -u -d "-${DIAS} days" +%Y-%m-%dT%H:%M:%SZ)
+          gcloud logging read "resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"${FUNCAO}\" AND logName:\"run.googleapis.com%2Frequests\" AND timestamp>=\"${DESDE}\"" \
+            --project filmtoday-1276 --limit 200000 \
+            --format='value(timestamp,httpRequest.status,httpRequest.requestUrl,httpRequest.userAgent)' > pedidos.txt || true
+          python3 - <<'PY'
+          import collections, datetime, re
+          from zoneinfo import ZoneInfo
+          dias = collections.defaultdict(collections.Counter)
+          caminhos = collections.Counter()
+          robos = collections.Counter()
+          for linha in open('pedidos.txt', encoding='utf-8'):
+              p = linha.rstrip('\n').split('\t')
+              if len(p) < 2: continue
+              quando = datetime.datetime.fromisoformat(p[0][:19] + '+00:00').astimezone(ZoneInfo('America/Los_Angeles'))
+              d = dias[quando.date().isoformat()]
+              d['total'] += 1
+              d[str(p[1] or '?')] += 1
+              url = p[2] if len(p) > 2 else ''
+              m = re.match(r'https?://[^/]+(/[^/?]*)', url)
+              caminhos[m.group(1) if m else '?'] += 1
+              ua = p[3] if len(p) > 3 else ''
+              robo = re.search(r'(Googlebot|bingbot|facebookexternalhit|WhatsApp|Twitterbot|Applebot|YandexBot|DuckDuckBot|Slackbot|TelegramBot|Discordbot|meta-externalagent|GPTBot|ClaudeBot|PerplexityBot|Amazonbot|Bytespider|AhrefsBot|SemrushBot)', ua or '', re.I)
+              robos[robo.group(1) if robo else 'outros'] += 1
+          print('dia da cota | pedidos | por status')
+          for dia in sorted(dias):
+              c = dias[dia]
+              print(dia, '|', c['total'], '|', ', '.join(f'{k}: {v}' for k, v in c.most_common() if k != 'total'))
+          print('\ncaminhos:', ', '.join(f'{k} {v}' for k, v in caminhos.most_common(10)))
+          print('quem pede:', ', '.join(f'{k} {v}' for k, v in robos.most_common(12)))
+          PY
