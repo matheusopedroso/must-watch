@@ -40,6 +40,7 @@
 // textos e dados estruturados do SEO: os mesmos do app (src/utils/textosSeo.js, empacotado)
 const seo = require('./gerado/dublagem.cjs')
 const { comCompactacao } = require('./compactar')
+const { criarLeitor } = require('./bordaServidor')
 const { descricaoDaVoz } = seo
 
 const TMDB_API = 'https://api.themoviedb.org/3'
@@ -203,20 +204,23 @@ async function doTmdb(caminho, chave, params = '', lingua = 'pt-BR') {
  */
 const doTmdbEmIngles = (caminho, chave) => doTmdb(caminho, chave, '', 'en-US').catch(() => null)
 
-/* o mesmo, dizendo se a leitura deu certo (para mandar ao app "não tem dublagem" só quando é verdade) */
-const lerDocComCerteza = (db, colecao, id) => (db
-  ? db.collection(colecao).doc(String(id)).get().then((s) => ({ ok: true, dados: s.exists ? s.data() : null })).catch(() => ({ ok: false, dados: null }))
-  : Promise.resolve({ ok: false, dados: null }))
+/*
+ * As leituras passam pelo leitor (functions/bordaServidor.js): os documentos abertos (dublagens, dubladores,
+ * atoresDublados, pessoas, as partes do estúdio) vêm da cópia de 1 hora da borda; o resto, e a borda fora,
+ * do Firestore. Sem leitor (os testes), só o Firestore.
+ */
+const leitorSoDoBanco = (db) => criarLeitor(db, { buscar: async () => null })
 
-/* um documento do Firestore (null se não existe, sem banco ou se a leitura falhar: a página sai sem essa parte) */
-const lerDoc = (db, colecao, id) => (db
-  ? db.collection(colecao).doc(String(id)).get().then((s) => (s.exists ? s.data() : null)).catch(() => null)
-  : Promise.resolve(null))
+/* dizendo se a leitura deu certo (para mandar ao app "não tem dublagem" só quando é verdade) */
+const lerDocComCerteza = (leitor, colecao, id) => leitor.doc(colecao, id)
+
+/* um documento (null se não existe, sem banco ou se a leitura falhar: a página sai sem essa parte) */
+const lerDoc = (leitor, colecao, id) => leitor.doc(colecao, id).then((r) => r.dados).catch(() => null)
 
 /* [{ id, name }] do TMDB → [{ id, nome }] */
 const pessoasDe = (lista = []) => lista.filter((p) => p?.id && p?.name).map((p) => ({ id: p.id, nome: p.name }))
 
-async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => null }) {
+async function dadosDaRota(rota, { chaveTmdb, db, leitor = leitorSoDoBanco(db), previaPropria = async () => null }) {
   if (rota.tipo === 'titulo') {
     const serie = rota.midia === 'serie'
     const chaveObra = `${rota.midia}:${rota.id}`
@@ -227,7 +231,7 @@ async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => nu
     const pedido = seo.pedidoDetalhesTmdb(rota.midia, rota.id)
     const [d, lida] = await Promise.all([
       doTmdb(`/${pedido.caminho}`, chaveTmdb, `&${new URLSearchParams(pedido.params)}`),
-      lerDocComCerteza(db, 'dublagens', chaveObra),
+      lerDocComCerteza(leitor, 'dublagens', chaveObra),
     ])
     const dublagem = lida.dados
     const elenco = (serie ? d.aggregate_credits?.cast : d.credits?.cast || [])
@@ -273,7 +277,7 @@ async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => nu
     const pedido = seo.pedidoDetalhesTmdb(rota.midia, rota.id)
     const [d, lida] = await Promise.all([
       doTmdb(`/${pedido.caminho}`, chaveTmdb, `&${new URLSearchParams(pedido.params)}`),
-      lerDocComCerteza(db, 'dublagens', `${rota.midia}:${rota.id}`),
+      lerDocComCerteza(leitor, 'dublagens', `${rota.midia}:${rota.id}`),
     ])
     const atores = lida.dados?.atores || {}
     const elenco = [...((serie ? d.aggregate_credits?.cast : d.credits?.cast) || [])
@@ -365,11 +369,11 @@ async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => nu
     // ao mesmo tempo; o que falhar fica de fora. A página fica 1 dia no CDN: a leitura é rara
     const [d, voz, previa, complemento, dublado] = await Promise.all([
       typeof rota.id === 'number' ? doTmdb(`/person/${rota.id}`, chaveTmdb).catch((erro) => (erro.status === 404 ? { naoExiste: true } : null)) : null,
-      db.collection('dubladores').doc(String(rota.id)).get().then((s) => (s.exists ? require('./indiceDublador').dubladorExpandido(s.data()) : null)).catch(() => null),
+      lerDoc(leitor, 'dubladores', rota.id).then((d) => (d ? require('./indiceDublador').dubladorExpandido(d) : null)),
       previaPropria(rota.id).catch(() => null),
-      db.collection('pessoas').doc(String(rota.id)).get().then((s) => (s.exists ? s.data() : null)).catch(() => null),
+      lerDoc(leitor, 'pessoas', rota.id),
       // quem dubla este ator no Brasil ("Quem dubla Tom Hanks no Brasil?"): 1 leitura, 1 vez por dia no CDN
-      db.collection('atoresDublados').doc(String(rota.id)).get().then((s) => (s.exists ? s.data() : null)).catch(() => null),
+      lerDoc(leitor, 'atoresDublados', rota.id),
     ])
     const nome = (!d?.naoExiste && d?.name) || voz?.nome || ''
     // não existe no TMDB e não é voz do app: 404 de verdade
@@ -414,10 +418,9 @@ async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => nu
     // o cadastro (nome escrito pelo admin) ou o resumo da rotina: 2 leituras por estúdio por dia
     // + as partes do resumo (títulos e dubladores; 1 a 3 documentos), para a lista no HTML
     const [cadastro, resumo, partes] = await Promise.all([
-      lerDoc(db, 'estudios', rota.id),
-      lerDoc(db, 'estudiosObras', rota.id),
-      Promise.resolve().then(() => db.collection('estudiosObras').doc(rota.id).collection('partes').get())
-        .then((q) => q.docs.map((x) => x.data())).catch(() => []),
+      lerDoc(leitor, 'estudios', rota.id),
+      lerDoc(leitor, 'estudiosObras', rota.id),
+      leitor.partesDoEstudio(rota.id).catch(() => []),
     ])
     const nome = cadastro?.nome || resumo?.nome
     // nem cadastro nem resumo: o estúdio não existe (404, e não a página vazia com 200)
@@ -437,9 +440,9 @@ async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => nu
     }
   }
 
-  if (rota.tipo === 'franquia' || rota.tipo === 'colecao') return dadosDaColecao(rota, { chaveTmdb, db })
+  if (rota.tipo === 'franquia' || rota.tipo === 'colecao') return dadosDaColecao(rota, { chaveTmdb, leitor })
 
-  if (rota.tipo === 'especial') return dadosDoEspecial(rota, { db })
+  if (rota.tipo === 'especial') return dadosDoEspecial(rota, { leitor })
 
   if (rota.tipo === 'lista') {
     const doc = await db.collection('listasPublicas').doc(rota.id).get()
@@ -464,8 +467,8 @@ async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => nu
  * src/utils/especiais.js → fundoDoEspecial), e o pôster do destaque como último recurso.
  * Rascunho ou agendada para mais tarde: a prévia padrão do app (o link não adianta o que ainda não saiu).
  */
-async function dadosDoEspecial(rota, { db, agora = Date.now() }) {
-  const e = await lerDoc(db, 'especiais', rota.id)
+async function dadosDoEspecial(rota, { db, leitor = leitorSoDoBanco(db), agora = Date.now() }) {
+  const e = await lerDoc(leitor, 'especiais', rota.id)
   if (!e?.titulo || !e.publicada || (Number(e.publicarEm) > agora)) return null
   const fundo = seo.fundoDoEspecial(e) || e.emDestaque?.fundo || null
   const poster = e.emDestaque?.poster || (e.secoes || []).flatMap((s) => s?.titulos || []).find((t) => t?.poster)?.poster || null
@@ -486,7 +489,7 @@ async function dadosDoEspecial(rota, { db, agora = Date.now() }) {
  * com os mesmos números da página (src/utils/colecaoBase.js): "8 filmes · 2001 – 2011 · nota média
  * 7,8" na prévia, a cena de capa e a lista dos títulos no HTML do Google.
  */
-async function dadosDaColecao(rota, { chaveTmdb, db }) {
+async function dadosDaColecao(rota, { chaveTmdb, db, leitor = leitorSoDoBanco(db) }) {
   const franquia = rota.tipo === 'franquia'
   let ehFranquia = franquia // a coleção montada também pode ser do tipo franquia
   let nome = ''
@@ -507,7 +510,7 @@ async function dadosDaColecao(rota, { chaveTmdb, db }) {
     }))
     fundo = d.backdrop_path || titulos.find((t) => t.fundo)?.fundo || null
   } else {
-    const c = await lerDoc(db, 'colecoes', rota.id)
+    const c = await lerDoc(leitor, 'colecoes', rota.id)
     if (!c?.nome || !Array.isArray(c.titulos) || !c.titulos.length) return { naoExiste: true }
     nome = c.nome
     sinopse = c.descricao || ''
@@ -716,7 +719,10 @@ function registrar(exports, { db, REGION_OPTIONS }) {
     }
 
     try {
-      const dados = await dadosComCache(req.path, rota, { chaveTmdb: TMDB_KEY.value(), db, previaPropria }, req.get('user-agent') || '')
+      // um leitor por pedido: a borda primeiro (functions/bordaServidor.js), o Firestore se ela falhar
+      const leitor = criarLeitor(db)
+      const dados = await dadosComCache(req.path, rota, { chaveTmdb: TMDB_KEY.value(), db, leitor, previaPropria }, req.get('user-agent') || '')
+      if (leitor.contagem.banco) logger.info(`previa ${req.path}: ${leitor.contagem.borda} da borda, ${leitor.contagem.banco} do banco`)
       if (dados?.naoExiste) return naoExiste()
       if (dados?.freado) {
         // o freio puxou: robô leva 429 (volte depois); pessoa, a página do app sem as tags

@@ -3654,6 +3654,50 @@ function textosDoTikTok(legenda = "") {
 	};
 }
 //#endregion
+//#region src/utils/dadosPublicos.js
+var INDICES_ABERTOS = /* @__PURE__ */ new Set([
+	"planos",
+	"obrasDubladas",
+	"redublagens",
+	"pessoasDesativadas",
+	"legendas",
+	"tema"
+]);
+var INDICES_EM_PARTES = /^(creditosFicha|dubladoresBusca)(-[0-9]{1,2})?$/;
+var indicePublico = (id) => INDICES_ABERTOS.has(String(id)) || INDICES_EM_PARTES.test(String(id));
+var caminhoDoIndice = (id) => `/dados/indices/${encodeURIComponent(id)}`;
+var ID_DE_PESSOA = /^(\d{1,10}|mw-[a-z0-9-]{1,100})$/;
+var DOCUMENTOS_DA_BORDA = {
+	dublagens: /^(filme|serie):\d{1,10}$/,
+	dubladores: ID_DE_PESSOA,
+	atoresDublados: ID_DE_PESSOA,
+	pessoas: ID_DE_PESSOA
+};
+var documentoPublico = (colecao, id) => Boolean(DOCUMENTOS_DA_BORDA[colecao]?.test(String(id ?? "")));
+var caminhoDoDocumento = (colecao, id) => `/dados/doc/${colecao}/${encodeURIComponent(String(id))}`;
+var caminhoDoEstudio = (slug) => `/dados/estudio/${slug}`;
+function valorDoFirestore(valor) {
+	if (!valor || typeof valor !== "object") return null;
+	if ("stringValue" in valor) return valor.stringValue;
+	if ("integerValue" in valor) return Number(valor.integerValue);
+	if ("doubleValue" in valor) return Number(valor.doubleValue);
+	if ("booleanValue" in valor) return valor.booleanValue;
+	if ("nullValue" in valor) return null;
+	if ("mapValue" in valor) return camposDoFirestore(valor.mapValue?.fields);
+	if ("arrayValue" in valor) return (valor.arrayValue?.values || []).map(valorDoFirestore);
+	if ("timestampValue" in valor) return Date.parse(valor.timestampValue);
+	if ("referenceValue" in valor) return valor.referenceValue;
+	if ("geoPointValue" in valor) return { ...valor.geoPointValue };
+	if ("bytesValue" in valor) return valor.bytesValue;
+	return null;
+}
+function camposDoFirestore(campos = {}) {
+	const saida = {};
+	for (const [nome, valor] of Object.entries(campos || {})) saida[nome] = valorDoFirestore(valor);
+	return saida;
+}
+var ehRespostaDaBorda = (corpo) => corpo?.borda === 1 && typeof corpo.existe === "boolean";
+//#endregion
 exports.FUSO_AGENDA = FUSO;
 exports.LEMBRETE_ANTES_MS = LEMBRETE_ANTES_MS;
 exports.MAXIMO_PARTE_CREDITOS = MAXIMO_PARTE_CREDITOS;
@@ -3683,11 +3727,15 @@ exports.audiosQueSairam = audiosQueSairam;
 exports.avisoDoDia = avisoDoDia;
 exports.caminhoDaObra = caminhoDaObra;
 exports.caminhoDaPessoa = caminhoDaPessoa;
+exports.caminhoDoDocumento = caminhoDoDocumento;
+exports.caminhoDoEstudio = caminhoDoEstudio;
+exports.caminhoDoIndice = caminhoDoIndice;
 exports.caminhoDoPersonagem = caminhoDoPersonagem;
 exports.caminhosDasColecoes = caminhosDasColecoes;
 exports.caminhosDasPessoas = caminhosDasPessoas;
 exports.caminhosDosEstudios = caminhosDosEstudios;
 exports.caminhosDosTitulos = caminhosDosTitulos;
+exports.camposDoFirestore = camposDoFirestore;
 exports.canonicalDe = canonicalDe;
 exports.categoriaDe = categoriaDe;
 exports.chaveFotoPersonagem = chaveFotoPersonagem;
@@ -3705,9 +3753,11 @@ exports.descricaoDoPersonagem = descricaoDoPersonagem;
 exports.descricaoDosDubladoresDoAtor = descricaoDosDubladoresDoAtor;
 exports.diaEm = diaEm;
 exports.dividirIndiceBusca = dividirIndiceBusca;
+exports.documentoPublico = documentoPublico;
 exports.dubladorExpandido = dubladorExpandido;
 exports.dublagemParaHtml = dublagemParaHtml;
 exports.ehDia = ehDia;
+exports.ehRespostaDaBorda = ehRespostaDaBorda;
 exports.entradaExpandida = entradaExpandida;
 exports.entradaParaGravar = entradaParaGravar;
 exports.enxugarDetalhes = enxugarDetalhes;
@@ -3743,6 +3793,7 @@ exports.idParteCreditos = idParteCreditos;
 exports.idValidoDublagem = idValidoDublagem;
 exports.imagemCompleta = imagemCompleta;
 exports.indiceDeMapas = indiceDeMapas;
+exports.indicePublico = indicePublico;
 exports.instanteDoPost = instanteDoPost;
 exports.jaLancou = jaLancou;
 exports.lerCodigoGrupo = lerCodigoGrupo;
