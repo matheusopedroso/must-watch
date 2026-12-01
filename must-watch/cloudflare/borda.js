@@ -7,6 +7,7 @@
  *   /img/*   a ponte de imagens do canvas (antes: functions/imagemProxy.js), com o cache da borda
  *   /dados/indices/*  os índices abertos, lidos do Firestore e guardados 1 hora aqui — cada visitante
  *                     deixa de gastar uma leitura do banco (src/utils/dadosPublicos.js)
+ *   /dados/dublanet/* a página de um tópico do DubLanet, guardada 30 dias (o fórum cai com frequência)
  *   /dados/doc/*      os documentos das páginas abertas (dublagem da obra, índice do dublador e do ator,
  *                     complemento da pessoa) e /dados/estudio/* (o resumo do estúdio): a resposta da REST
  *                     como veio, guardada 1 hora (etapa 2)
@@ -174,6 +175,62 @@ export async function documentosPublicos(request, { buscar = fetch, cache = glob
   return navegador(resposta)
 }
 
+/*
+ * /dados/dublanet/{tid}: a página do tópico do DubLanet (a versão simplificada, "archive"), guardada 30 dias.
+ * O fórum cai e fica lento com frequência (12/2026: 2 s, 3 s, 8 s, 11 s, depois mais de 15 s); uma ficha
+ * de dublagem quase nunca muda. Quem lê é a função fichaDublanet (functions/dublanet.js), que lê a ficha
+ * do HTML e, se não achar ficha (página de erro guardada), pede ?esquecer=1 para apagar a cópia.
+ *   200: o HTML (X-Borda: 1; X-Da-Copia: 1 se veio da cópia)
+ *   o DubLanet não respondeu (25 s) ou deu erro: 504/502 com X-Borda: 1 (nada é guardado)
+ * Só o id numérico do tópico: o Worker não vira ponte para outro endereço.
+ */
+export const VALIDADE_DUBLANET = 30 * 24 * 3600
+const ESPERA_DUBLANET = 25_000
+const urlDoArquivo = (tid) => `https://www.dublanet.com.br/comunidade/archive/index.php?thread-${tid}.html` // = src/utils/fichaDublanet.js
+
+export async function fichasDoDublanet(request, { buscar = fetch, cache = globalThis.caches?.default, esperar = () => {}, espera = ESPERA_DUBLANET } = {}) {
+  if (request.method !== 'GET') return vazio(405)
+  const url = new URL(request.url)
+  const m = /^\/dados\/dublanet\/(\d{1,9})$/.exec(url.pathname)
+  if (!m) return vazio(404)
+  const tid = Number(m[1])
+  const chave = new Request(`${url.origin}/dados/dublanet/${tid}`, { method: 'GET' })
+  const comCarimbo = (status, extra = {}) => new Response(null, { status, headers: { 'X-Borda': '1', 'Cache-Control': 'no-store', ...extra } })
+
+  if (url.searchParams.get('esquecer') === '1') {
+    await cache?.delete(chave)
+    return comCarimbo(204)
+  }
+  const guardada = await cache?.match(chave)
+  if (guardada) {
+    const saida = new Response(guardada.body, guardada)
+    saida.headers.set('X-Da-Copia', '1')
+    return saida
+  }
+
+  let r
+  try {
+    r = await buscar(urlDoArquivo(tid), {
+      headers: { 'User-Agent': 'MustWatch/1.0 (+https://mustwatch.com.br)', Accept: 'text/html' },
+      signal: AbortSignal.timeout(espera),
+    })
+  } catch {
+    return comCarimbo(504)
+  }
+  if (!r.ok) return comCarimbo(502, { 'X-Status-Dublanet': String(r.status) })
+  const resposta = new Response(r.body, {
+    status: 200,
+    headers: {
+      'Content-Type': r.headers.get('content-type') || 'text/html; charset=utf-8',
+      'Cache-Control': `public, max-age=${VALIDADE_DUBLANET}`,
+      'X-Borda': '1',
+      'X-Lido-Em': new Date().toISOString(),
+    },
+  })
+  if (cache) esperar(cache.put(chave, resposta.clone()))
+  return resposta
+}
+
 // o navegador guarda pouco (o app já tem a cópia do dia); a borda guarda a hora inteira
 function navegador(resposta) {
   const saida = new Response(resposta.body, resposta)
@@ -189,6 +246,7 @@ export default {
     // só /dados/indices/… é da borda; o resto de /dados/ são arquivos do site (dist/dados/titulos-populares.json,
     // gerado no deploy) e segue para o Hosting — antes a borda respondia 404 e a Busca/popularidade ficavam sem eles
     if (pathname.startsWith('/dados/indices/')) return dadosPublicos(request, { esperar: (p) => ctx.waitUntil(p) })
+    if (pathname.startsWith('/dados/dublanet/')) return fichasDoDublanet(request, { esperar: (p) => ctx.waitUntil(p) })
     if (pathname.startsWith('/dados/doc/') || pathname.startsWith('/dados/estudio/')) {
       return documentosPublicos(request, { esperar: (p) => ctx.waitUntil(p) })
     }
