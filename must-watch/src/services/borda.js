@@ -10,7 +10,7 @@
  * O admin lê sempre direto do banco (ignorarBorda, ligado em stores/conta.js): vê na hora o que gravou.
  * Plano: claude/plano-dados-publicos-na-borda.md. Testes: tests/dados-publicos.test.mjs.
  */
-import { camposDoFirestore, caminhoDoDocumento, caminhoDoEstudio, caminhoDoIndice, documentoPublico, ehRespostaDaBorda, indicePublico } from '@/utils/dadosPublicos'
+import { camposDoFirestore, caminhoDasPartesDoDublador, caminhoDoDocumento, caminhoDoEstudio, caminhoDoIndice, documentoPublico, ehRespostaDaBorda, indicePublico } from '@/utils/dadosPublicos'
 
 const ESPERA = 4000 // ms: borda lenta = vai direto ao banco
 let ignorar = false
@@ -72,6 +72,14 @@ export async function lerDocumentoPelaBorda(colecao, id, { buscar = (...a) => fe
 export async function lerPartesDoEstudioPelaBorda(slug, { buscar = (...a) => fetch(...a), ativa = ligada } = {}) {
   if (!/^[a-z0-9-]{1,100}$/.test(String(slug || '')) || !ativa()) return null
   const r = await pedirABorda(caminhoDoEstudio(slug), buscar)
+  if (!r) return null
+  return (r.corpo?.documents || []).map((d) => camposDoFirestore(d.fields))
+}
+
+/* as partes do índice de um dublador dividido (dubladores/{id}/partes) → [dados] | null */
+export async function lerPartesDoDubladorPelaBorda(id, { buscar = (...a) => fetch(...a), ativa = ligada } = {}) {
+  if (!documentoPublico('dubladores', id) || !ativa()) return null
+  const r = await pedirABorda(caminhoDasPartesDoDublador(id), buscar)
   if (!r) return null
   return (r.corpo?.documents || []).map((d) => camposDoFirestore(d.fields))
 }

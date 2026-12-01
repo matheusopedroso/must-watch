@@ -369,7 +369,12 @@ async function dadosDaRota(rota, { chaveTmdb, db, leitor = leitorSoDoBanco(db), 
     // ao mesmo tempo; o que falhar fica de fora. A página fica 1 dia no CDN: a leitura é rara
     const [d, voz, previa, complemento, dublado] = await Promise.all([
       typeof rota.id === 'number' ? doTmdb(`/person/${rota.id}`, chaveTmdb).catch((erro) => (erro.status === 404 ? { naoExiste: true } : null)) : null,
-      lerDoc(leitor, 'dubladores', rota.id).then((d) => (d ? require('./indiceDublador').dubladorExpandido(d) : null)),
+      // o índice inteiro: o dividido em partes vem com as obras delas (functions/indiceDublador.js)
+      lerDoc(leitor, 'dubladores', rota.id).then(async (d) => {
+        if (!d) return null
+        const { juntarPartes, partesDoIndice } = seo
+        return require('./indiceDublador').dubladorExpandido(partesDoIndice(d) ? juntarPartes(d, await leitor.partesDoDublador(rota.id)) : d)
+      }),
       previaPropria(rota.id).catch(() => null),
       lerDoc(leitor, 'pessoas', rota.id),
       // quem dubla este ator no Brasil ("Quem dubla Tom Hanks no Brasil?"): 1 leitura, 1 vez por dia no CDN

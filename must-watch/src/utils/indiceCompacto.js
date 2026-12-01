@@ -141,3 +141,51 @@ function entradaEnxuta(chaveIndice, entrada, agora) {
   }
   return { saida, mudou }
 }
+
+/*
+ * Índice do dublador EM PARTES (plano claude/plano-indice-dublador-em-partes.md; o documento tem limite
+ * de 1 MB e o Mauro Ramos chegou a ~609 KB em 12/2026). Formato:
+ *   dubladores/{id}             o perfil (nome, foto, situação, destaques, vozesAdicionais…) e partes: N
+ *   dubladores/{id}/partes/{n}  { obras } — n de 0 a N-1; a obra mora na parte parteDaObra(chave, N)
+ * Sem "partes" (ou 0), tudo como sempre: as obras no próprio documento. Quem lê junta as partes com
+ * juntarPartes ANTES de dubladorExpandido — no app (services/firebase/indiceDoDublador.js) e no
+ * servidor (functions/indiceDublador.js); o resto do código continua vendo um documento só.
+ * Passo 1 (12/2026): só a leitura. Nenhum dublador tem partes até a migração (passo 3).
+ */
+export const OBRAS_POR_PARTE = 1200
+
+/* quantas partes o documento declara (0 = não dividido) */
+export const partesDoIndice = (dados) => {
+  const n = Math.floor(Number(dados?.partes) || 0)
+  return n > 0 && n <= 50 ? n : 0
+}
+
+/*
+ * Em que parte mora a obra (pela chave da entrada, "filme:1717|14721"): quem grava sabe a parte sem
+ * ler nada antes. FNV-1a de 32 bits — estável entre app e servidor, e espalha bem.
+ */
+export function parteDaObra(chaveIndice, partes) {
+  const n = Math.floor(Number(partes) || 0)
+  if (n <= 1) return 0
+  let h = 0x811c9dc5
+  const texto = String(chaveIndice)
+  for (let i = 0; i < texto.length; i++) {
+    h ^= texto.charCodeAt(i)
+    h = Math.imul(h, 0x01000193) >>> 0
+  }
+  return h % n
+}
+
+/* quantas partes para um total de obras (folga de 25% para crescer sem dividir de novo logo) */
+export const partesPara = (totalObras) => Math.max(1, Math.ceil((Number(totalObras) || 0) * 1.25 / OBRAS_POR_PARTE))
+
+/*
+ * O documento principal + as partes → um documento só, com todas as obras (a parte vale mais que o
+ * principal: na migração, a obra pode estar nos dois por um instante). Sem partes declaradas: o mesmo.
+ */
+export function juntarPartes(principal, partes = []) {
+  if (!principal || typeof principal !== 'object' || !partesDoIndice(principal)) return principal
+  const obras = { ...(principal.obras && typeof principal.obras === 'object' ? principal.obras : {}) }
+  for (const p of partes || []) if (p?.obras && typeof p.obras === 'object') Object.assign(obras, p.obras)
+  return { ...principal, obras }
+}

@@ -68,6 +68,18 @@ export function estudioDoCaminho(caminho) {
 export const enderecoDasPartes = (slug) =>
   `https://firestore.googleapis.com/v1/projects/${PROJETO_FIRESTORE}/databases/(default)/documents/estudiosObras/${slug}/partes?pageSize=300&key=${CHAVE_PUBLICA}`
 
+// as partes do índice de um dublador dividido (dubladores/{id}/partes, utils/indiceCompacto.js → partesDoIndice)
+export const caminhoDasPartesDoDublador = (id) => `/dados/partes/dubladores/${encodeURIComponent(String(id))}`
+export function dubladorDasPartes(caminho) {
+  const m = /^\/dados\/partes\/dubladores\/([^/]{1,140})$/.exec(String(caminho || ''))
+  if (!m) return null
+  let id
+  try { id = decodeURIComponent(m[1]) } catch { return null }
+  return documentoPublico('dubladores', id) ? id : null
+}
+export const enderecoDasPartesDoDublador = (id) =>
+  `https://firestore.googleapis.com/v1/projects/${PROJETO_FIRESTORE}/databases/(default)/documents/dubladores/${encodeURIComponent(String(id))}/partes?pageSize=60&key=${CHAVE_PUBLICA}`
+
 export const enderecoFirestore = (colecao, id) =>
   `https://firestore.googleapis.com/v1/projects/${PROJETO_FIRESTORE}/databases/(default)/documents/${colecao}/${encodeURIComponent(id)}?key=${CHAVE_PUBLICA}`
 

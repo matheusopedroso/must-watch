@@ -22,7 +22,7 @@ export { fundoDoEspecial } from './especiais'
 export { nomeGenerico, nomeDoEpisodio, algumGenerico } from './nomeEpisodio'
 // amostras de voz do dublador (functions/amostrasVoz.js): a lista gravada e o "editor só soma"
 export { limparAmostras, soSomou, audiosQueSairam, tipoDeVoz, MAX_AMOSTRAS } from './amostrasVoz'
-export { compactarIndiceDublador, entradaParaGravar, dubladorExpandido, entradaExpandida } from './indiceCompacto'
+export { compactarIndiceDublador, entradaParaGravar, dubladorExpandido, entradaExpandida, juntarPartes, partesDoIndice, parteDaObra, partesPara, OBRAS_POR_PARTE } from './indiceCompacto'
 export { montarIndiceBusca, dividirIndiceBusca, idParteBusca, marcaDeFalecimento } from './indiceBusca'
 // "Voz oficial de" (dubladores/{id}.vozOficial; rotina de domingo, functions/vozOficial.js)
 export { vozesOficiais } from './vozOficial'
@@ -61,4 +61,4 @@ export { avisoDoDia, diaEm, horaEm } from './maratona'
 // a agenda de posts do TikTok (functions/agendaTikTok.js): o horário, o que dá para agendar e os textos
 export { instanteDoPost, podeAgendar, textosDoTikTok, horarioValido, horarioDoDia, ehDia, FUSO as FUSO_AGENDA } from './agendaPosts'
 // a borda (Cloudflare) lida pelo servidor: functions/bordaServidor.js (etapa 3, plano claude/plano-dados-publicos-na-borda.md)
-export { documentoPublico, caminhoDoDocumento, caminhoDoEstudio, camposDoFirestore, caminhoDoIndice, indicePublico, ehRespostaDaBorda } from './dadosPublicos'
+export { documentoPublico, caminhoDoDocumento, caminhoDoEstudio, caminhoDasPartesDoDublador, camposDoFirestore, caminhoDoIndice, indicePublico, ehRespostaDaBorda } from './dadosPublicos'

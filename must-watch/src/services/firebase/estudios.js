@@ -327,6 +327,10 @@ async function trocarEstudioNasDublagens(contexto, alvo, nomeNovo, chaves = null
     lerPorIds('dubladores', idsDubladores),
     lerPorIds('dublagens', chavesObras),
   ])
+  // o índice dividido em partes vem com as obras delas (indiceDoDublador.js). A GRAVAÇÃO abaixo ainda mira o
+  // documento principal: muda no passo 2 do plano (claude/plano-indice-dublador-em-partes.md)
+  const { docsComPartes } = await import('./indiceDoDublador.js')
+  dubladores.docs = await docsComPartes(contexto, dubladores.docs)
 
   const { FieldPath } = contexto.firestore
   const camposDosDubladores = [] // [ref, [FieldPath, valor, FieldPath, valor…]]: só o que muda

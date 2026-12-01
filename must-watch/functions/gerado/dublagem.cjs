@@ -452,6 +452,32 @@ function entradaEnxuta(chaveIndice, entrada, agora) {
 		mudou
 	};
 }
+var OBRAS_POR_PARTE = 1200;
+var partesDoIndice = (dados) => {
+	const n = Math.floor(Number(dados?.partes) || 0);
+	return n > 0 && n <= 50 ? n : 0;
+};
+function parteDaObra(chaveIndice, partes) {
+	const n = Math.floor(Number(partes) || 0);
+	if (n <= 1) return 0;
+	let h = 2166136261;
+	const texto = String(chaveIndice);
+	for (let i = 0; i < texto.length; i++) {
+		h ^= texto.charCodeAt(i);
+		h = Math.imul(h, 16777619) >>> 0;
+	}
+	return h % n;
+}
+var partesPara = (totalObras) => Math.max(1, Math.ceil((Number(totalObras) || 0) * 1.25 / OBRAS_POR_PARTE));
+function juntarPartes(principal, partes = []) {
+	if (!principal || typeof principal !== "object" || !partesDoIndice(principal)) return principal;
+	const obras = { ...principal.obras && typeof principal.obras === "object" ? principal.obras : {} };
+	for (const p of partes || []) if (p?.obras && typeof p.obras === "object") Object.assign(obras, p.obras);
+	return {
+		...principal,
+		obras
+	};
+}
 //#endregion
 //#region src/utils/nomeDePessoa.js
 var semAcento$2 = semAcentoMinusculo;
@@ -3676,6 +3702,7 @@ var DOCUMENTOS_DA_BORDA = {
 var documentoPublico = (colecao, id) => Boolean(DOCUMENTOS_DA_BORDA[colecao]?.test(String(id ?? "")));
 var caminhoDoDocumento = (colecao, id) => `/dados/doc/${colecao}/${encodeURIComponent(String(id))}`;
 var caminhoDoEstudio = (slug) => `/dados/estudio/${slug}`;
+var caminhoDasPartesDoDublador = (id) => `/dados/partes/dubladores/${encodeURIComponent(String(id))}`;
 function valorDoFirestore(valor) {
 	if (!valor || typeof valor !== "object") return null;
 	if ("stringValue" in valor) return valor.stringValue;
@@ -3708,6 +3735,7 @@ exports.MAX_MARCANTES = MAX_MARCANTES;
 exports.MAX_MEMBROS = MAX_MEMBROS;
 exports.MINIMO_TITULOS_ESTUDIO = MINIMO_TITULOS_ESTUDIO;
 exports.NOME_SITE = NOME_SITE;
+exports.OBRAS_POR_PARTE = OBRAS_POR_PARTE;
 exports.PAGINAS_FIXAS = PAGINAS_FIXAS;
 exports.PREMIOS = PREMIOS;
 exports.PRIMEIRO_ANO = PRIMEIRO_ANO;
@@ -3727,6 +3755,7 @@ exports.audiosQueSairam = audiosQueSairam;
 exports.avisoDoDia = avisoDoDia;
 exports.caminhoDaObra = caminhoDaObra;
 exports.caminhoDaPessoa = caminhoDaPessoa;
+exports.caminhoDasPartesDoDublador = caminhoDasPartesDoDublador;
 exports.caminhoDoDocumento = caminhoDoDocumento;
 exports.caminhoDoEstudio = caminhoDoEstudio;
 exports.caminhoDoIndice = caminhoDoIndice;
@@ -3796,6 +3825,7 @@ exports.indiceDeMapas = indiceDeMapas;
 exports.indicePublico = indicePublico;
 exports.instanteDoPost = instanteDoPost;
 exports.jaLancou = jaLancou;
+exports.juntarPartes = juntarPartes;
 exports.lerCodigoGrupo = lerCodigoGrupo;
 exports.lerEdicao = lerEdicao;
 exports.limparAmostras = limparAmostras;
@@ -3827,7 +3857,10 @@ exports.obrasEVozesDoEstudio = obrasEVozesDoEstudio;
 exports.obrasParaConferir = obrasParaConferir;
 exports.ordenarPorDestaque = ordenarPorDestaque;
 exports.parteDaLista = parteDaLista;
+exports.parteDaObra = parteDaObra;
 exports.partesDe = partesDe;
+exports.partesDoIndice = partesDoIndice;
+exports.partesPara = partesPara;
 exports.pedidoDetalhesTmdb = pedidoDetalhesTmdb;
 exports.periodoDe = periodoDe;
 exports.personagemDeDestaque = personagemDeDestaque;

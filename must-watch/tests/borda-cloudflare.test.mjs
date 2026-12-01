@@ -55,3 +55,14 @@ test('o Storage pela URL pública (sem token) e o roteamento do Worker', async (
   const r = await borda.fetch(new Request('https://mustwatch.com.br/erros'), {}, ctx)
   assert.equal(r.status, 405)
 })
+
+test('borda: as partes do índice de um dublador dividido (/dados/partes/dubladores/{id})', async () => {
+  const { documentosPublicos } = await import('../cloudflare/borda.js')
+  const pedidos = []
+  const buscar = async (url) => { pedidos.push(url); return new Response('{"documents":[]}', { status: 200 }) }
+  const r = await documentosPublicos(new Request('https://mustwatch.com.br/dados/partes/dubladores/1996790'), { buscar, cache: null })
+  assert.equal(r.status, 200)
+  assert.equal(r.headers.get('x-borda'), '1')
+  assert.match(pedidos[0], /documents\/dubladores\/1996790\/partes\?pageSize=60&key=/)
+  assert.equal((await documentosPublicos(new Request('https://mustwatch.com.br/dados/partes/estudios/delart'), { buscar, cache: null })).status, 404)
+})

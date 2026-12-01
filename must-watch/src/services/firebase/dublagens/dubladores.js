@@ -7,7 +7,9 @@ import { firebaseConfigurado, obterContextoFirestore } from '../base.js'
 import { lerDocumentoAberto } from '../indicesAbertos.js'
 import { juntarNoIndiceLocais } from '../pessoas.js'
 import { idValidoDublagem } from './obra.js'
-import { dubladorExpandido, entradaDoIndice, entradaParaGravar } from '@/utils/indiceCompacto'
+import { dubladorExpandido, entradaDoIndice, entradaParaGravar, juntarPartes, partesDoIndice } from '@/utils/indiceCompacto'
+import { lerIndiceDoDublador, partesDoDublador } from '../indiceDoDublador.js'
+import { lerPartesDoDubladorPelaBorda } from '@/services/borda'
 import { trocarPessoaNasVozes } from '@/utils/vozesAdicionais'
 import { lerVozOficial } from '@/utils/vozOficial'
 
@@ -63,9 +65,14 @@ export async function sincronizarPessoaFirebase(pessoaId, { nome, foto }) {
   const lerDoc = async (colecao, docId) => {
     const caminho = `${colecao}/${docId}`
     if (!lidos.has(caminho)) {
-      const snap = await getDoc(doc(db, colecao, String(docId)))
-      // o índice do dublador na forma de sempre (o que a compactação de domingo tirou volta)
-      lidos.set(caminho, snap.exists() ? (colecao === 'dubladores' ? dubladorExpandido(snap.data() || {}) : snap.data() || {}) : null)
+      if (colecao === 'dubladores') {
+        // o índice inteiro (com as partes, se dividido) e na forma de sempre (o que a compactação tirou volta)
+        const dados = await lerIndiceDoDublador(contexto, docId)
+        lidos.set(caminho, dados ? dubladorExpandido(dados) : null)
+      } else {
+        const snap = await getDoc(doc(db, colecao, String(docId)))
+        lidos.set(caminho, snap.exists() ? snap.data() || {} : null)
+      }
     }
     return lidos.get(caminho)
   }
@@ -150,9 +157,14 @@ export async function transferirDublagensFirebase(origemId, destino, chavesIndic
   const lerDoc = async (colecao, docId) => {
     const caminho = `${colecao}/${docId}`
     if (!lidos.has(caminho)) {
-      const snap = await getDoc(doc(db, colecao, String(docId)))
-      // o índice do dublador na forma de sempre (o que a compactação de domingo tirou volta)
-      lidos.set(caminho, snap.exists() ? (colecao === 'dubladores' ? dubladorExpandido(snap.data() || {}) : snap.data() || {}) : null)
+      if (colecao === 'dubladores') {
+        // o índice inteiro (com as partes, se dividido) e na forma de sempre (o que a compactação tirou volta)
+        const dados = await lerIndiceDoDublador(contexto, docId)
+        lidos.set(caminho, dados ? dubladorExpandido(dados) : null)
+      } else {
+        const snap = await getDoc(doc(db, colecao, String(docId)))
+        lidos.set(caminho, snap.exists() ? snap.data() || {} : null)
+      }
     }
     return lidos.get(caminho)
   }
@@ -274,13 +286,23 @@ export async function transferirDublagensFirebase(origemId, destino, chavesIndic
   return { transferidas: entradas.length, vozes, atores: [...atores], obras: [...obras] }
 }
 
+/* as partes do índice de um dublador dividido: pela borda e, sem ela (ou admin), do banco */
+async function lerPartesDoDublador(dubladorId) {
+  const daBorda = await lerPartesDoDubladorPelaBorda(String(dubladorId))
+  if (daBorda) return daBorda
+  const contexto = await obterContextoFirestore()
+  return contexto ? partesDoDublador(contexto, dubladorId) : []
+}
+
 export async function carregarPerfilEDublagensDoDubladorFirebase(dubladorId) {
   const vazio = { obras: [], perfil: null, vozesAdicionais: [] }
   if (!firebaseConfigurado || !dubladorId) return vazio
 
   // página aberta: pela borda (1 h) e, sem ela, 1 leitura (services/firebase/indicesAbertos.js)
-  const bruto = await lerDocumentoAberto('dubladores', dubladorId)
-  if (!bruto) return vazio
+  const principal = await lerDocumentoAberto('dubladores', dubladorId)
+  if (!principal) return vazio
+  // o índice dividido em partes: as partes também pela borda (1 h) e, sem ela, do banco
+  const bruto = partesDoIndice(principal) ? juntarPartes(principal, await lerPartesDoDublador(dubladorId)) : principal
 
   const dados = dubladorExpandido(bruto) // o que a compactação de domingo tirou volta
   const obras = dados.obras && typeof dados.obras === 'object'

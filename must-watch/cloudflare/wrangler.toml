@@ -13,5 +13,6 @@ routes = [
   { pattern = "mustwatch.com.br/dados/indices/*", zone_name = "mustwatch.com.br" },
   { pattern = "mustwatch.com.br/dados/doc/*", zone_name = "mustwatch.com.br" },
   { pattern = "mustwatch.com.br/dados/estudio/*", zone_name = "mustwatch.com.br" },
+  { pattern = "mustwatch.com.br/dados/partes/*", zone_name = "mustwatch.com.br" },
   { pattern = "mustwatch.com.br/dados/dublanet/*", zone_name = "mustwatch.com.br" },
 ]

@@ -10,7 +10,7 @@
  *   - a resposta só vale com o carimbo da borda (X-Borda: 1), senão o Hosting devolveria o app.html.
  * Testes: tests/borda-servidor.test.mjs.
  */
-const { documentoPublico, caminhoDoDocumento, caminhoDoEstudio, camposDoFirestore, caminhoDoIndice, indicePublico, ehRespostaDaBorda } = require('./gerado/dublagem.cjs')
+const { documentoPublico, caminhoDoDocumento, caminhoDoEstudio, caminhoDasPartesDoDublador, camposDoFirestore, caminhoDoIndice, indicePublico, ehRespostaDaBorda } = require('./gerado/dublagem.cjs')
 
 const SITE = 'https://mustwatch.com.br'
 const ESPERA = 3000 // ms
@@ -32,6 +32,7 @@ async function pedir(caminho, buscar) {
  * criarLeitor(db, { buscar }) → { doc, partesDoEstudio, indice, contagem }
  *   doc(colecao, id) → { ok, dados } (dados null = não existe; ok false = nem borda nem banco responderam)
  *   partesDoEstudio(slug) → [dados de cada parte]
+ *   partesDoDublador(id) → [dados de cada parte do índice dividido]
  *   indice(id) → dados do índice ou null
  *   contagem: { borda, banco } — quantas vieram de cada lado (para o registro)
  */
@@ -78,6 +79,23 @@ function criarLeitor(db, { buscar = (...a) => fetch(...a) } = {}) {
     return db.collection('estudiosObras').doc(slug).collection('partes').get().then((q) => q.docs.map((x) => x.data())).catch(() => [])
   }
 
+  /* as partes do índice de um dublador dividido (dubladores/{id}/partes): pela borda; sem ela, do banco */
+  async function partesDoDublador(id) {
+    if (documentoPublico('dubladores', id)) {
+      const r = await pedir(caminhoDasPartesDoDublador(id), buscar)
+      if (r && r.headers.get('x-borda') === '1') {
+        try {
+          const corpo = await r.json()
+          contagem.borda++
+          return (corpo?.documents || []).map((d) => camposDoFirestore(d.fields))
+        } catch { /* vai ao banco */ }
+      }
+    }
+    if (!db) return []
+    contagem.banco++
+    return db.collection('dubladores').doc(String(id)).collection('partes').get().then((q) => q.docs.map((x) => x.data())).catch(() => [])
+  }
+
   async function indice(id) {
     if (indicePublico(id)) {
       const r = await pedir(caminhoDoIndice(id), buscar)
@@ -94,7 +112,7 @@ function criarLeitor(db, { buscar = (...a) => fetch(...a) } = {}) {
     return (await doBanco('indices', id)).dados
   }
 
-  return { doc, partesDoEstudio, indice, contagem }
+  return { doc, partesDoEstudio, partesDoDublador, indice, contagem }
 }
 
 module.exports = { criarLeitor, ESPERA }

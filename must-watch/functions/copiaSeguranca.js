@@ -119,6 +119,10 @@ function arquivosParaApagar(nomes = [], manter = MANTER) {
 async function gravarCopiaSeguranca(db, jaLidos = {}, agora = Date.now()) {
   const { getStorage } = require('firebase-admin/storage')
   const lidos = await Promise.all(COLECOES.map(async (nome) => jaLidos[nome] || (await db.collection(nome).get()).docs))
+  // o índice do dublador em partes vai inteiro na cópia (as obras das partes juntas; "partes" fica no
+  // documento: quem restaurar sabe que ele era dividido — indiceDublador.js)
+  const iDub = COLECOES.indexOf('dubladores')
+  if (iDub >= 0) lidos[iDub] = await require('./indiceDublador').comPartes(db, lidos[iDub])
   const leituras = COLECOES.reduce((total, nome, i) => total + (jaLidos[nome] ? 0 : lidos[i].length), 0)
   const docs = Object.fromEntries(COLECOES.map((nome, i) => [nome, lidos[i]]))
   const { csv, resumo } = csvEResumo(docs)

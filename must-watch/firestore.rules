@@ -240,6 +240,19 @@ service cloud.firestore {
         // os personagens em destaque (utils/personagensDaObra.js → MAX_DESTAQUES)
         && request.resource.data.get('personagensDestaque', []) is list
         && request.resource.data.get('personagensDestaque', []).size() <= 24;
+
+      // o índice grande dividido em partes (dubladores/{id}.partes = N; a obra mora na parte
+      // parteDaObra(chave, N) — utils/indiceCompacto.js; plano claude/plano-indice-dublador-em-partes.md).
+      // Leitura aberta como a do dublador (a página lê as partes de UM dublador, pela borda).
+      match /partes/{parteId} {
+        allow read: if true;
+        allow delete: if isAdmin();
+        allow create, update: if isAdmin()
+          && parteId.matches('^[0-9]{1,2}$')
+          && request.resource.data.keys().hasOnly(['obras', 'atualizadoEm'])
+          && request.resource.data.get('obras', {}) is map
+          && request.resource.data.get('obras', {}).size() <= 2600;
+      }
     }
 
     // Índice por ator: dubladores que já deram voz a cada ator (página do ator).

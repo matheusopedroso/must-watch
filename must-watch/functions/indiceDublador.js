@@ -1,10 +1,12 @@
 /*
- * Ler o índice do dublador (dubladores/{id}) no servidor: SEMPRE pela forma expandida.
+ * Ler o índice do dublador (dubladores/{id}) no servidor: SEMPRE pela forma expandida e inteira.
  * A compactação de domingo (compactarIndices.js → src/utils/indiceCompacto.js) tira de cada obra o que
  * o nome da entrada já diz (chave, tipo, id, atorId) e encurta a imagem do personagem; a volta é exata.
- * Quem lê dubladores/ passa por aqui e vê a obra como sempre foi.
+ * E o índice grande demais fica EM PARTES (dubladores/{id}/partes/{n}, plano
+ * claude/plano-indice-dublador-em-partes.md): quem lê junta as partes antes (comPartes / lerDubladorCompleto).
+ * Quem lê dubladores/ passa por aqui e vê a obra como sempre foi. Só quem tem partes custa leituras a mais.
  */
-const { dubladorExpandido } = require('./gerado/dublagem.cjs')
+const { dubladorExpandido, juntarPartes, partesDoIndice } = require('./gerado/dublagem.cjs')
 
 /* um documento (snapshot do Firestore ou o leve de lerEmPartes.js) → o leve, com os dados expandidos */
 function docExpandido(d) {
@@ -14,4 +16,33 @@ function docExpandido(d) {
 
 const docsExpandidos = (docs = []) => docs.map(docExpandido)
 
-module.exports = { dubladorExpandido, docExpandido, docsExpandidos }
+/* as partes de um dublador (só se o documento declara partes) */
+async function lerPartes(db, id) {
+  const q = await db.collection('dubladores').doc(String(id)).collection('partes').get()
+  return q.docs.map((d) => d.data() || {})
+}
+
+/*
+ * documentos de dubladores/ (snapshots ou leves) → os mesmos, e quem tem partes com as obras delas juntas
+ * (a forma leve de lerEmPartes.js). Quem não tem partes volta como veio, sem leitura.
+ */
+async function comPartes(db, docs = []) {
+  const saida = []
+  for (const d of docs) {
+    const dados = d.data() || {}
+    if (!partesDoIndice(dados)) { saida.push(d); continue }
+    const juntos = juntarPartes(dados, await lerPartes(db, d.id))
+    saida.push({ id: d.id, ref: d.ref, updateTime: d.updateTime, exists: true, data: () => juntos, get: (campo) => juntos?.[campo] })
+  }
+  return saida
+}
+
+/* um dublador inteiro e expandido (null se não existe) */
+async function lerDubladorCompleto(db, id) {
+  const snap = await db.collection('dubladores').doc(String(id)).get()
+  if (!snap.exists) return null
+  const dados = snap.data() || {}
+  return dubladorExpandido(partesDoIndice(dados) ? juntarPartes(dados, await lerPartes(db, id)) : dados)
+}
+
+module.exports = { dubladorExpandido, docExpandido, docsExpandidos, comPartes, lerPartes, lerDubladorCompleto }

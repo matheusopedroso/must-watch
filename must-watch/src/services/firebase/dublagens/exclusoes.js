@@ -4,6 +4,7 @@
 import { dubladorExpandido } from '@/utils/indiceCompacto' // o que a compactação de domingo tirou volta
 import { idLocalDe } from '@/utils/pessoaLocal'
 import { naoEhNomeDePessoa } from '@/utils/nomeDePessoa'
+import { lerIndiceDoDublador } from '../indiceDoDublador.js'
 import { firebaseConfigurado, obterContextoFirestore } from '../base.js'
 import { tirarDoIndiceLocais } from '../pessoas.js'
 import { transferirDublagensFirebase } from './dubladores.js'
@@ -53,12 +54,13 @@ async function gravarEmLotes(contexto, gravacoes) {
  * pessoas do app). O complemento pessoas/{id} é mantido (foto/biografia à mão).
  */
 async function limparOrfaos(contexto, ids) {
-  const { doc, getDoc, deleteField } = contexto.firestore
-  const snaps = await Promise.all([...ids].map((id) => getDoc(doc(contexto.db, 'dubladores', id))))
+  const { doc, deleteField } = contexto.firestore
+  // o índice INTEIRO: o dividido em partes tem o principal sem obras e não é órfão (indiceDoDublador.js)
+  const lidos = await Promise.all([...ids].map(async (id) => ({ id, dados: await lerIndiceDoDublador(contexto, id) })))
   // quem ainda tem "outras vozes" em alguma obra (vozesAdicionais) continua com a página
-  const orfaos = snaps
-    .filter((snap) => snap.exists() && !Object.keys(snap.data()?.obras || {}).length && !Object.keys(snap.data()?.vozesAdicionais || {}).length)
-    .map((snap) => snap.id)
+  const orfaos = lidos
+    .filter(({ dados }) => dados && !Object.keys(dados.obras || {}).length && !Object.keys(dados.vozesAdicionais || {}).length)
+    .map(({ id }) => id)
   if (!orfaos.length) return []
   const gravacoes = orfaos.map((id) => [doc(contexto.db, 'dubladores', id), null, true])
   const locais = orfaos.filter((id) => id.startsWith('mw-'))
@@ -133,9 +135,8 @@ export async function desligarDubladorDoTmdbFirebase(pessoaId, nome) {
   if (!firebaseConfigurado || !/^\d+$/.test(origem) || origem === '0' || !nomeLimpo) return null
   const contexto = await obterContextoFirestore()
   if (!contexto) return null
-  const { doc, getDoc } = contexto.firestore
-  const snap = await getDoc(doc(contexto.db, 'dubladores', origem))
-  const dados = snap.exists() ? dubladorExpandido(snap.data() || {}) : {}
+  const bruto = await lerIndiceDoDublador(contexto, origem) // inteiro (com as partes, se dividido)
+  const dados = bruto ? dubladorExpandido(bruto) : {}
   const chaves = Object.keys(dados.obras || {})
   const destino = { nome: nomeLimpo, local: idLocalDe(nomeLimpo) }
   // as vozes adicionais vão junto (todas): senão ficariam no ator do TMDB que não é dublador
@@ -160,9 +161,9 @@ export async function excluirDubladorFirebase(dubladorId) {
   if (!contexto) return null
   const { doc, getDoc, deleteField } = contexto.firestore
 
-  const snapIndice = await getDoc(doc(contexto.db, 'dubladores', id))
-  const entradas = Object.values(snapIndice.exists() ? dubladorExpandido(snapIndice.data() || {})?.obras || {} : {})
-  const ehMarcador = snapIndice.exists() && naoEhNomeDePessoa(snapIndice.data()?.nome)
+  const indice = await lerIndiceDoDublador(contexto, id) // inteiro (com as partes, se dividido)
+  const entradas = Object.values(indice ? dubladorExpandido(indice)?.obras || {} : {})
+  const ehMarcador = Boolean(indice) && naoEhNomeDePessoa(indice?.nome)
   const porObra = new Map() // chave -> Set(atorId)
   for (const e of entradas) {
     if (!e?.chave || !e?.atorId) continue
@@ -170,7 +171,7 @@ export async function excluirDubladorFirebase(dubladorId) {
     porObra.get(e.chave).add(String(e.atorId))
   }
   // obras em que fez "outras vozes": sai da lista de vozes adicionais de cada uma
-  const comVozes = new Set(Object.keys(snapIndice.exists() ? snapIndice.data()?.vozesAdicionais || {} : {}))
+  const comVozes = new Set(Object.keys(indice?.vozesAdicionais || {}))
   for (const c of comVozes) if (!porObra.has(c)) porObra.set(c, new Set())
 
   const snaps = await Promise.all([...porObra.keys()].map((c) => getDoc(doc(contexto.db, 'dublagens', String(c)))))

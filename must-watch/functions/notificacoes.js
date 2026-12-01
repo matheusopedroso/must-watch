@@ -391,8 +391,8 @@ async function executarAvisos(db, messaging, logger, {
   for (const dubladorId of [...seguidores.keys()].slice(0, MAX_DUBLADORES_POR_RODADA)) {
     let dados = null
     try {
-      const snap = await db.collection('dubladores').doc(dubladorId).get()
-      dados = snap.exists ? require('./indiceDublador').dubladorExpandido(snap.data()) : null
+      // o dublador inteiro (o índice em partes vem junto: indiceDublador.js)
+      dados = await require('./indiceDublador').lerDubladorCompleto(db, dubladorId)
     } catch (erro) {
       logger?.warn?.(`Avisos: dublador ${dubladorId} falhou (${erro.message})`)
       conferidas.push({ id: dubladorId, serie: `Dublador ${dubladorId}`, motivo: `erro ao ler o dublador: ${erro.message}` })

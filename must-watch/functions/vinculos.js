@@ -310,9 +310,11 @@ async function reconstruirEstudios(db, { gravar = false, agora = Date.now(), dub
     db.collection('estudiosObras').select().get(),
     db.collectionGroup('partes').select().get(),
   ])
+  // lido aqui: quem tem o índice em partes vem com as obras delas (a rotina já manda assim)
+  const docsDubladores = lidos ? dubladores.docs : await require('./indiceDublador').comPartes(db, dubladores.docs)
   const planos = new Map()
   const contagens = new Map() // quantos títulos e vozes cada estúdio tem (vai para indices/estudios)
-  for (const [slug, resumo] of resumosCompletos(dubladores.docs.map((d) => ({ id: d.id, dados: dubladorExpandido(d.data()) })))) {
+  for (const [slug, resumo] of resumosCompletos(docsDubladores.map((d) => ({ id: d.id, dados: dubladorExpandido(d.data()) })))) {
     const plano = dividirResumo(resumo, agora)
     if (equipe?.get(slug)) plano.partes[0].equipe = equipe.get(slug)
     const marcantes = marcantesDoEstudio(resumo, resumo.fotos)
@@ -339,7 +341,7 @@ async function reconstruirEstudios(db, { gravar = false, agora = Date.now(), dub
     if (!planos.has(slug) || Number(d.id) >= planos.get(slug).principal.partes) apagar.push(d.ref)
   }
   // documentos de dublador que mais crescem (fonte de tudo; limite de 1 MB cada)
-  const dubladoresMaiores = dubladores.docs.map((d) => {
+  const dubladoresMaiores = docsDubladores.map((d) => {
     const dados = d.data() || {}
     return { id: d.id, nome: String(dados.nome || '').slice(0, 120), bytes: tamanhoDoc(dados), obras: Object.keys(dados.obras || {}).length }
   }).sort((a, b) => b.bytes - a.bytes).slice(0, 10)

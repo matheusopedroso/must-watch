@@ -258,7 +258,9 @@ export async function listarDubladoresFirebase() {
   if (!contexto) return []
   const { collection, getDocs } = contexto.firestore
   const snap = await getDocs(collection(contexto.db, 'dubladores'))
-  return listaDeDubladores(snap.docs)
+  // o índice dividido em partes conta as obras delas (indiceDoDublador.js)
+  const { docsComPartes } = await import('./indiceDoDublador.js')
+  return listaDeDubladores(await docsComPartes(contexto, snap.docs))
 }
 
 /*
@@ -464,10 +466,11 @@ export async function carregarObrasParaDescricaoFirebase(ids = []) {
   if (!firebaseConfigurado || !ids.length) return {}
   const contexto = await obterContextoFirestore()
   if (!contexto) return {}
-  const { doc, getDoc } = contexto.firestore
-  const lidos = await Promise.all(ids.map((id) => getDoc(doc(contexto.db, 'dubladores', String(id)))))
+  // o índice inteiro de cada um (com as partes, se dividido: indiceDoDublador.js)
+  const { lerIndiceDoDublador } = await import('./indiceDoDublador.js')
+  const lidos = await Promise.all(ids.map((id) => lerIndiceDoDublador(contexto, id)))
   // o índice enxuto tira campos repetidos de cada obra: dubladorExpandido devolve (o título entre eles)
-  return Object.fromEntries(lidos.map((s, i) => [String(ids[i]), s.exists() ? obrasParaDescricao(dubladorExpandido(s.data() || {})) : []]))
+  return Object.fromEntries(lidos.map((dados, i) => [String(ids[i]), dados ? obrasParaDescricao(dubladorExpandido(dados)) : []]))
 }
 
 /*

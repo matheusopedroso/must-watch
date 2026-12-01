@@ -28,7 +28,7 @@
  */
 const { reconstruirEstudios, registrarSaude } = require('./vinculos')
 const { lerColecaoEmPartes } = require('./lerEmPartes')
-const { docsExpandidos } = require('./indiceDublador')
+const { docsExpandidos, comPartes } = require('./indiceDublador')
 const { gravarIndiceBusca, calcularCobertura, encontrarOrfaos, semOrfaos, limparOrfaos } = require('./indices')
 const { montarDestaquesDublagem, gravarDestaquesDublagem } = require('./destaques')
 const { montarVozesDasObras, gravarVozesDasObras, resumoDasVozes } = require('./vozes')
@@ -59,7 +59,8 @@ async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
   const compactacao = { pendentes: planoCompacto.length, compactados: 0, falhas: 0 }
   if (gravar && planoCompacto.length) Object.assign(compactacao, await gravarCompactacao(db, planoCompacto))
   // e daqui em diante, as obras na forma de sempre (indiceDublador.js: o que a compactação tirou volta)
-  const docsLidos = docsExpandidos(comCompactacao(dubladores.docs, planoCompacto))
+  // (e quem tem o índice em partes, com as obras delas juntas: indiceDublador.js → comPartes)
+  const docsLidos = docsExpandidos(await comPartes(db, comCompactacao(dubladores.docs, planoCompacto)))
 
   // 1. vínculos soltos
   const { orfaos, revisar, faltando, exemplosFaltando, ausentes, totalIndice } = encontrarOrfaos(docsLidos, dublagens.docs)

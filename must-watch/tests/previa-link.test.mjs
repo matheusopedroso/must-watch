@@ -401,3 +401,20 @@ test('endereços do site que usava o domínio antes (/en, /m) são de outro site
   for (const c of ['/en/what_i_like_about_you', '/m/054fxq', '/en', '/m/']) assert.equal(ehDeOutroSite(c), true, c)
   for (const c of ['/titulo/filme/603', '/novidades', '/estudio/delart', '/ator/mw-joao', '/entrar']) assert.equal(ehDeOutroSite(c), false, c)
 })
+
+test('dublador com o índice em partes: a prévia junta as obras das partes (plano do índice em partes)', async () => {
+  const principal = { nome: 'Mauro Ramos', partes: 2, obras: {} }
+  const partes = [{ obras: {} }, { obras: { 'serie:1|9': { chave: 'serie:1', titulo: 'Bob Esponja', ano: '2025', personagem: 'Lula Molusco' } } }]
+  const banco = { collection: (c) => ({ doc: () => ({
+    get: async () => (c === 'dubladores' ? { exists: true, data: () => principal } : { exists: false }),
+    collection: () => ({ get: async () => ({ docs: partes.map((p) => ({ data: () => p })) }) }),
+  }) }) }
+  const fetchOriginal = globalThis.fetch
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ name: 'Mauro Ramos', biography: '', profile_path: '/foto.jpg' }) })
+  try {
+    const dados = await dadosDaRota({ tipo: 'pessoa', papel: 'ator', id: 1996790 }, { chaveTmdb: 'x', db: banco })
+    assert.match(dados.descricao, /Lula Molusco \(Bob Esponja\)/)
+  } finally {
+    globalThis.fetch = fetchOriginal
+  }
+})

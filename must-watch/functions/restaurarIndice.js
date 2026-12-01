@@ -111,7 +111,8 @@ function registrar(exports, { db, REGION_OPTIONS }) {
     const gravar = request.data?.gravar === true
     try {
       const [lidos, snapObras] = await Promise.all([db.collection('dubladores').get(), db.collection('dublagens').get()])
-      const snapDubladores = { docs: require('./indiceDublador').docsExpandidos(lidos.docs), size: lidos.size }
+      const { docsExpandidos, comPartes } = require('./indiceDublador')
+      const snapDubladores = { docs: docsExpandidos(await comPartes(db, lidos.docs)), size: lidos.size }
       const { ausentes } = encontrarOrfaos(snapDubladores.docs, snapObras.docs)
       // só cria: nenhuma entrada é apagada aqui (revisar: [])
       const reparo = await prepararReparo(db, snapDubladores.docs, { revisar: [], ausentes })
@@ -149,7 +150,8 @@ function registrar(exports, { db, REGION_OPTIONS }) {
     try {
       const { fotosDosAtores } = require('./repararIndice')
       const lidos = await db.collection('dubladores').get()
-      const snap = { docs: require('./indiceDublador').docsExpandidos(lidos.docs), size: lidos.size }
+      const { docsExpandidos, comPartes } = require('./indiceDublador')
+      const snap = { docs: docsExpandidos(await comPartes(db, lidos.docs)), size: lidos.size }
       const semFoto = entradasSemFoto(snap.docs)
       const doIndice = fotosDosAtores(snap.docs)
       const refSemFoto = db.doc('indices/atoresSemFotoTmdb')

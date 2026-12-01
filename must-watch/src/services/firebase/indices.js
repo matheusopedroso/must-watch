@@ -34,7 +34,9 @@ export async function gerarIndicesDeLeituraFirebase() {
   ])
   // só o admin gera: o módulo de pessoas fica fora da abertura (main.js lê os planos daqui)
   const { gerarIndiceBuscaDubladoresFirebase, gerarIndicePessoasLocaisFirebase, listaDeDubladores } = await import('./pessoas.js')
-  const docsDubladores = dubladoresSnap.docs
+  // o índice dividido em partes conta as obras delas (indiceDoDublador.js)
+  const { docsComPartes } = await import('./indiceDoDublador.js')
+  const docsDubladores = await docsComPartes(contexto, dubladoresSnap.docs)
   // o "Em memória" (tela de Dubladores): quem faleceu, pelos complementos já lidos
   const lista = listaDeDubladores(docsDubladores, new Map(pessoasSnap.docs.map((d) => [d.id, d.data()])))
   const busca = await gerarIndiceBuscaDubladoresFirebase(lista)

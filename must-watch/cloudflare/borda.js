@@ -22,7 +22,7 @@ import sentry from '../functions/sentryEnvelope.js'
 import imagens from '../functions/imagemOrigem.js'
 import {
   VALIDADE_AUSENTE, VALIDADE_DOCUMENTO, VALIDADE_INDICE, VALIDADE_NAVEGADOR,
-  camposDoFirestore, documentoDoCaminho, enderecoDasPartes, enderecoFirestore, estudioDoCaminho, indiceDoCaminho, respostaDaBorda,
+  camposDoFirestore, documentoDoCaminho, dubladorDasPartes, enderecoDasPartes, enderecoDasPartesDoDublador, enderecoFirestore, estudioDoCaminho, indiceDoCaminho, respostaDaBorda,
 } from '../src/utils/dadosPublicos.js'
 
 const { conferir } = sentry
@@ -135,7 +135,7 @@ export async function dadosPublicos(request, { buscar = fetch, cache = globalThi
 }
 
 /*
- * /dados/doc/{colecao}/{id} e /dados/estudio/{slug}: a resposta da REST do Firestore como veio (o app
+ * /dados/doc/{colecao}/{id}, /dados/estudio/{slug} e /dados/partes/dubladores/{id}: a resposta da REST do Firestore como veio (o app
  * converte), guardada 1 hora. Sem converter aqui: o índice de um dublador grande passa de 1 MB na REST e
  * o Worker grátis tem 10 ms de CPU — repassar o corpo não gasta CPU.
  *   200: o documento (ou a lista das partes) — cabeçalho X-Borda: 1
@@ -147,7 +147,8 @@ export async function documentosPublicos(request, { buscar = fetch, cache = glob
   const url = new URL(request.url)
   const doc = documentoDoCaminho(url.pathname)
   const estudio = doc ? null : estudioDoCaminho(url.pathname)
-  if (!doc && !estudio) return vazio(404)
+  const dublador = doc || estudio ? null : dubladorDasPartes(url.pathname)
+  if (!doc && !estudio && !dublador) return vazio(404)
 
   const chave = new Request(`${url.origin}${url.pathname}`, { method: 'GET' })
   const guardada = await cache?.match(chave)
@@ -155,7 +156,8 @@ export async function documentosPublicos(request, { buscar = fetch, cache = glob
 
   let r
   try {
-    r = await buscar(doc ? enderecoFirestore(doc.colecao, doc.id) : enderecoDasPartes(estudio), { headers: { accept: 'application/json' } })
+    const endereco = doc ? enderecoFirestore(doc.colecao, doc.id) : estudio ? enderecoDasPartes(estudio) : enderecoDasPartesDoDublador(dublador)
+    r = await buscar(endereco, { headers: { accept: 'application/json' } })
   } catch {
     return vazio(502)
   }
@@ -247,7 +249,7 @@ export default {
     // gerado no deploy) e segue para o Hosting — antes a borda respondia 404 e a Busca/popularidade ficavam sem eles
     if (pathname.startsWith('/dados/indices/')) return dadosPublicos(request, { esperar: (p) => ctx.waitUntil(p) })
     if (pathname.startsWith('/dados/dublanet/')) return fichasDoDublanet(request, { esperar: (p) => ctx.waitUntil(p) })
-    if (pathname.startsWith('/dados/doc/') || pathname.startsWith('/dados/estudio/')) {
+    if (pathname.startsWith('/dados/doc/') || pathname.startsWith('/dados/estudio/') || pathname.startsWith('/dados/partes/')) {
       return documentosPublicos(request, { esperar: (p) => ctx.waitUntil(p) })
     }
     // rota que não é desta borda (não deveria chegar: wrangler.toml só manda estas): segue para o Firebase
