@@ -1521,6 +1521,16 @@ function personagemPtBr(texto) {
 	for (const [padrao, troca] of ANOTACOES) s = s.replace(padrao, troca);
 	return s.split(" / ").map((parte) => parte.split(/\s+[-–—]\s+/).filter((t) => t.trim() && !ehSiMesmo(t)).map(traduzirTrecho).join(" - ")).filter(Boolean).join(" / ");
 }
+function papelPrincipal(roles = []) {
+	const validos = (Array.isArray(roles) ? roles : []).filter((r) => String(r?.character || "").trim());
+	if (!validos.length) return null;
+	return validos.reduce((melhor, r) => {
+		const n = Number(r.episode_count) || 0;
+		const m = Number(melhor.episode_count) || 0;
+		if (n !== m) return n > m ? r : melhor;
+		return String(r.character).trim().length < String(melhor.character).trim().length ? r : melhor;
+	}).character;
+}
 var semAcento$1 = (t) => semAcentoMinusculo(t).trim();
 var FIGURACAO = [
 	/^(self|himself|herself|themselves|si mesmo|ele mesmo|ela mesma|eles mesmos|elas mesmas)$/,
@@ -3856,6 +3866,7 @@ exports.obrasDaEdicao = obrasDaEdicao;
 exports.obrasEVozesDoEstudio = obrasEVozesDoEstudio;
 exports.obrasParaConferir = obrasParaConferir;
 exports.ordenarPorDestaque = ordenarPorDestaque;
+exports.papelPrincipal = papelPrincipal;
 exports.parteDaLista = parteDaLista;
 exports.parteDaObra = parteDaObra;
 exports.partesDe = partesDe;

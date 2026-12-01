@@ -75,6 +75,24 @@ export function personagemPtBr(texto) {
 }
 
 /*
+ * O papel de quem tem vários na série (créditos agregados do TMDB: um papel por episódio, roles[]):
+ * o que aparece em MAIS episódios; no empate, o mais curto — o cadastro malfeito costuma ser o
+ * comprido ("Self - Motion Pictures, The Internet, Matthew's Longtime Friend" × "Self - Matthew's
+ * Friend", em "Aquele Sobre Matthew Perry", 12/2026). Antes era sempre o primeiro.
+ *   roles: [{ character, episode_count }] → o texto do personagem (cru, como veio) ou null
+ */
+export function papelPrincipal(roles = []) {
+  const validos = (Array.isArray(roles) ? roles : []).filter((r) => String(r?.character || '').trim())
+  if (!validos.length) return null
+  return validos.reduce((melhor, r) => {
+    const n = Number(r.episode_count) || 0
+    const m = Number(melhor.episode_count) || 0
+    if (n !== m) return n > m ? r : melhor
+    return String(r.character).trim().length < String(melhor.character).trim().length ? r : melhor
+  }).character
+}
+
+/*
  * O personagem para DESTACAR (cartões, mensagens, prévia do link): o TMDB e a Wiki trazem o papel
  * como veio do crédito ("Mario Hugo / Old Icey / Additional Voices (voice)", "Self", "Chorus").
  * Aqui sai só o que identifica alguém: sem anotações entre parênteses, sem "vozes adicionais",

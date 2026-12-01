@@ -280,7 +280,7 @@ async function buscarObraNoTmdb(chave, chaveTmdb) {
   // o personagem também: as pendências da importação casam por ele (functions/pendencias.js)
   const elenco = new Map()
   for (const p of [...(d.aggregate_credits?.cast || []), ...(d.credits?.cast || [])]) {
-    const personagem = String(p?.character || p?.roles?.[0]?.character || '').slice(0, 200) || null
+    const personagem = String(p?.character || require('./gerado/dublagem.cjs').papelPrincipal(p?.roles) || '').slice(0, 200) || null
     if (p?.id && !elenco.has(p.id)) elenco.set(p.id, { nome: String(p.name || '').slice(0, 120), foto: p.profile_path || null, personagem })
   }
   const data = serie ? d.first_air_date : d.release_date

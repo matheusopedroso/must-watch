@@ -6,7 +6,7 @@ import { lancamentosNaRegiao, videosComData } from '@/utils/novidadesTitulo'
 import { sinopseDasTraducoes } from '@/utils/sinopseTraduzida'
 import { trailersDe } from '@/utils/trailers'
 import { TIPOS } from '@/utils/midia'
-import { personagemPtBr } from '@/utils/personagem'
+import { papelPrincipal, personagemPtBr } from '@/utils/personagem'
 import { ordenarElencoDaSerie } from '@/utils/elencoDaSerie'
 import { pedidoDetalhesTmdb } from '@/utils/dadosIniciais'
 import { cenasDosCreditos } from '@/utils/cenasCreditos'
@@ -139,7 +139,7 @@ export async function detalhes(tipo, id, { comNotas = true } = {}) {
   const pessoaElenco = (p) => ({
     id: p.id,
     nome: p.name,
-    personagem: personagemPtBr(p.character || p.roles?.[0]?.character || null),
+    personagem: personagemPtBr(p.character || papelPrincipal(p.roles) || null),
     foto: p.profile_path ?? null,
     episodios: ehSerie
       ? Number(p.total_episode_count || p.episode_count || p.roles?.reduce((total, role) => total + Number(role.episode_count || 0), 0) || 0)

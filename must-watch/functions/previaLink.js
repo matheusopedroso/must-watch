@@ -236,7 +236,7 @@ async function dadosDaRota(rota, { chaveTmdb, db, leitor = leitorSoDoBanco(db), 
     const dublagem = lida.dados
     const elenco = (serie ? d.aggregate_credits?.cast : d.credits?.cast || [])
       ?.filter((p) => p?.id && p?.name)
-      .map((p) => ({ id: p.id, nome: p.name, personagem: p.character || p.roles?.[0]?.character || '' })) || []
+      .map((p) => ({ id: p.id, nome: p.name, personagem: p.character || seo.papelPrincipal(p.roles) || '' })) || []
     const direcao = pessoasDe(serie ? d.created_by : (d.credits?.crew || []).filter((p) => p.job === 'Director'))
     const generos = (d.genres || []).map((g) => g.name)
     const nome = d.title || d.name || ''
@@ -282,7 +282,7 @@ async function dadosDaRota(rota, { chaveTmdb, db, leitor = leitorSoDoBanco(db), 
     const atores = lida.dados?.atores || {}
     const elenco = [...((serie ? d.aggregate_credits?.cast : d.credits?.cast) || [])
       .filter((p) => p?.id && p?.name)
-      .map((p) => ({ id: p.id, nome: p.name, personagem: p.character || p.roles?.[0]?.character || '' })),
+      .map((p) => ({ id: p.id, nome: p.name, personagem: p.character || seo.papelPrincipal(p.roles) || '' })),
     // os atores só do Must Watch (a wiki lista, o TMDB não tem)
     ...Object.entries(atores).filter(([id, v]) => /^mw-/.test(id) && v?.nome).map(([id, v]) => ({ id, nome: v.nome, personagem: v.personagem || '' }))]
     const listaDe = (a) => (Array.isArray(atores[String(a.id)]?.lista) ? atores[String(a.id)].lista : []).filter((x) => x?.nome && !seo.naoEhNomeDePessoa(x.nome))

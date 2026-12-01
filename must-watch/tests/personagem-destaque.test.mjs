@@ -82,3 +82,19 @@ test('cartões e mensagem: personagens limpos e os marcados de início sem repet
   assert.deepEqual(carreira.map((o) => o.chave), ['filme:3', 'serie:2', 'filme:4'])
   assert.deepEqual(destaquesIniciais(carreira), ['filme:3', 'filme:4'])
 })
+
+test('papel de quem tem vários na série: o de mais episódios; no empate, o mais curto', async () => {
+  const { papelPrincipal, personagemPtBr } = await import('@/utils/personagem')
+  // "Aquele Sobre Matthew Perry" (TMDB 333533): um papel por episódio, o primeiro cadastrado errado
+  const kevin = [
+    { character: "Self - Motion Pictures, The Internet, Matthew's Longtime Friend", episode_count: 1 },
+    { character: "Self - Matthew's Friend", episode_count: 1 },
+    { character: 'Self - Co-Star, "The Whole Nine Yards"', episode_count: 1 },
+  ]
+  assert.equal(personagemPtBr(papelPrincipal(kevin)), "Matthew's Friend")
+  const jeff = [{ character: 'Self - Writer/Producer, "Friends"', episode_count: 1 }, { character: 'Self - Writer/Producer, "Friends" Season 1', episode_count: 2 }]
+  assert.equal(papelPrincipal(jeff), 'Self - Writer/Producer, "Friends" Season 1')
+  assert.equal(papelPrincipal([{ character: '', episode_count: 9 }, { character: 'Ross', episode_count: 1 }]), 'Ross')
+  assert.equal(papelPrincipal([]), null)
+  assert.equal(papelPrincipal(undefined), null)
+})

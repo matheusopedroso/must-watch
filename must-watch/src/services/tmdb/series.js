@@ -2,7 +2,7 @@
  Séries: resumo, temporadas, episódios, elenco da temporada e participação
  de uma pessoa na série.
 */
-import { personagemPtBr } from '@/utils/personagem'
+import { papelPrincipal, personagemPtBr } from '@/utils/personagem'
 import { detalhesEpisodioCache, temporadasCache, tmdb } from './cliente.js'
 import { episodioResumo } from './detalhes.js'
 import { algumGenerico, nomeDoEpisodio, nomeGenerico } from '@/utils/nomeEpisodio'
@@ -79,7 +79,7 @@ export async function elencoDaTemporada(serieId, numero) {
   const elenco = (d.cast || []).map((p) => ({
     id: p.id,
     nome: p.name,
-    personagem: personagemPtBr(p.roles?.[0]?.character || p.character || null),
+    personagem: personagemPtBr(papelPrincipal(p.roles) || p.character || null),
     foto: p.profile_path ?? null,
     episodios: Number(p.total_episode_count || p.roles?.reduce((t, r) => t + Number(r.episode_count || 0), 0) || 0),
   }))
@@ -299,7 +299,7 @@ export async function detalhesEpisodio(serieId, temporada, episodio) {
   const normalizarPessoaElenco = (p, ordemPadrao = 9999) => ({
     id: p.id,
     nome: p.name,
-    personagem: personagemPtBr(p.character || p.roles?.[0]?.character || null),
+    personagem: personagemPtBr(p.character || papelPrincipal(p.roles) || null),
     foto: p.profile_path || null,
     ordem: Number.isFinite(Number(p.order)) ? Number(p.order) : ordemPadrao,
   })
