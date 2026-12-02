@@ -134,3 +134,70 @@ jobs:
           print('\ncaminhos:', ', '.join(f'{k} {v}' for k, v in caminhos.most_common(10)))
           print('quem pede:', ', '.join(f'{k} {v}' for k, v in robos.most_common(12)))
           PY
+
+      # Prévia de link: quantos documentos vieram da borda e quantos do banco, por dia da cota. A função só
+      # registra "previa /x: N da borda, M do banco" quando leu do banco (M > 0): as que leram só da borda
+      # ficam de fora — elas são os pedidos do dia menos as execuções listadas aqui.
+      - name: Prévia — borda × banco por dia
+        if: inputs.funcao == 'previalink'
+        env:
+          DIAS: ${{ inputs.dias }}
+        run: |
+          DESDE=$(date -u -d "-${DIAS} days" +%Y-%m-%dT%H:%M:%SZ)
+          gcloud logging read "resource.labels.service_name=\"previalink\" AND timestamp>=\"${DESDE}\" AND (textPayload:\"do banco\" OR jsonPayload.message:\"do banco\")" \
+            --project filmtoday-1276 --limit 100000 \
+            --format='value(timestamp,textPayload,jsonPayload.message)' > previas.txt || true
+          python3 - <<'PY'
+          import collections, datetime, re
+          from zoneinfo import ZoneInfo
+          dias = collections.defaultdict(collections.Counter)
+          caminhos = collections.Counter()
+          for linha in open('previas.txt', encoding='utf-8'):
+              m = re.search(r'previa (\S+): (\d+) da borda, (\d+) do banco', linha)
+              if not m: continue
+              quando = datetime.datetime.fromisoformat(linha[:19] + '+00:00').astimezone(ZoneInfo('America/Los_Angeles'))
+              d = dias[quando.date().isoformat()]
+              d['execucoes'] += 1; d['borda'] += int(m.group(2)); d['banco'] += int(m.group(3))
+              caminhos[re.sub(r'/[^/]+$', '/…', m.group(1))] += int(m.group(3))
+          print('dia da cota | execuções que leram do banco | docs da borda | docs do banco')
+          for dia in sorted(dias):
+              c = dias[dia]
+              print(f"{dia} | {c['execucoes']} | {c['borda']} | {c['banco']}")
+          print('\nleituras do banco por caminho:', ', '.join(f'{k} {v}' for k, v in caminhos.most_common(10)))
+          PY
+
+      # Leituras, gravações e exclusões do Firestore por dia da cota (Cloud Monitoring), sempre ao menos 10 dias
+      - name: Firestore por dia
+        env:
+          DIAS: ${{ inputs.dias }}
+        run: |
+          N=$(( DIAS > 10 ? DIAS : 10 ))
+          FIM=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          INICIO=$(date -u -d "-${N} days" +%Y-%m-%dT%H:%M:%SZ)
+          TOKEN=$(gcloud auth print-access-token)
+          for M in read write delete; do
+            curl -sG "https://monitoring.googleapis.com/v3/projects/filmtoday-1276/timeSeries" \
+              -H "Authorization: Bearer ${TOKEN}" \
+              --data-urlencode "filter=metric.type=\"firestore.googleapis.com/document/${M}_count\"" \
+              --data-urlencode "interval.startTime=${INICIO}" --data-urlencode "interval.endTime=${FIM}" \
+              --data-urlencode "aggregation.alignmentPeriod=3600s" --data-urlencode "aggregation.perSeriesAligner=ALIGN_SUM" \
+              --data-urlencode "aggregation.crossSeriesReducer=REDUCE_SUM" > "uso-${M}.json" || true
+          done
+          python3 - <<'PY'
+          import collections, datetime, json
+          from zoneinfo import ZoneInfo
+          dias = collections.defaultdict(collections.Counter)
+          for m in ('read', 'write', 'delete'):
+              try: dados = json.load(open(f'uso-{m}.json'))
+              except Exception as e: print(m, 'sem dados:', e); continue
+              if 'error' in dados: print(m, 'erro:', dados['error'].get('message')); continue
+              for serie in dados.get('timeSeries', []):
+                  for p in serie.get('points', []):
+                      fim = datetime.datetime.fromisoformat(p['interval']['endTime'].replace('Z', '+00:00'))
+                      dia = (fim - datetime.timedelta(seconds=1)).astimezone(ZoneInfo('America/Los_Angeles')).date().isoformat()
+                      dias[dia][m] += int(p['value'].get('int64Value', 0))
+          print('dia da cota | leituras | gravações | exclusões')
+          for dia in sorted(dias):
+              c = dias[dia]
+              print(f"{dia} | {c['read']} | {c['write']} | {c['delete']}")
+          PY
