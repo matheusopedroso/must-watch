@@ -127,6 +127,8 @@ function lerDocumentoDublagem(dados) {
     // o quanto está completa (utils/completudeDublagem.js) e quando o admin conferiu no DubLanet
     completude: dados.completude && typeof dados.completude === 'object' ? dados.completude : null,
     dublanetConferido: Number(dados.dublanetConferido) || 0,
+    // o DubLanet estava fora do ar quando a obra foi importada: está na fila "Completar com o DubLanet"
+    faltaDublanet: dados.faltaDublanet === true,
     // o DubLanet traz outro dublador para quem já tem voz (o lote anota; o admin vê no título)
     dublanetDiferente: dados.dublanetDiferente?.n
       ? { n: Number(dados.dublanetDiferente.n), url: dados.dublanetDiferente.url || null, texto: String(dados.dublanetDiferente.texto || ''), itens: itensDaDiferenca(dados.dublanetDiferente.itens), topico: topicoLimpo(dados.dublanetDiferente.topico) }
@@ -348,17 +350,22 @@ export async function listarParaConferirFirebase(limite = 50) {
 }
 
 /*
- * "Completar com o DubLanet" (Auditoria): as mesmas importadas sozinhas, de 25 em 25, pela ordem do id.
+ * "Completar com o DubLanet" (Importar dublagens), de 25 em 25, pela ordem do id:
+ *   fila 'dublanet': as que ficaram esperando o DubLanet (faltaDublanet == true; saem ao completar);
+ *   fila 'conferir': todas as importadas sozinhas e ainda não conferidas.
  * O documento lido já vem no formato do app (lido), para a ferramenta não ler de novo.
  *   depoisDe: o id da última do bloco anterior ('' = do começo)
  * → { itens: [{ chave, tipo, id, lido }], ultimo, fim }
  */
-export async function listarParaCompletarFirebase(depoisDe = '', limite = 25) {
+const FILTRO_DA_FILA = { dublanet: ['faltaDublanet', true], conferir: ['revisao.status', 'automatica'] }
+
+export async function listarParaCompletarFirebase(depoisDe = '', limite = 25, fila = 'conferir') {
   if (!firebaseConfigurado) return { itens: [], ultimo: depoisDe, fim: true }
   const contexto = await obterContextoFirestore()
   if (!contexto) return { itens: [], ultimo: depoisDe, fim: true }
   const { collection, documentId, getDocs, limit, orderBy, query, startAfter, where } = contexto.firestore
-  const partes = [where('revisao.status', '==', 'automatica'), orderBy(documentId())]
+  const [campo, valor] = FILTRO_DA_FILA[fila] || FILTRO_DA_FILA.conferir
+  const partes = [where(campo, '==', valor), orderBy(documentId())]
   if (depoisDe) partes.push(startAfter(String(depoisDe)))
   const snap = await getDocs(query(collection(contexto.db, 'dublagens'), ...partes, limit(limite)))
   const itens = snap.docs.map((d) => {
@@ -368,6 +375,25 @@ export async function listarParaCompletarFirebase(depoisDe = '', limite = 25) {
     return { chave, tipo, id: Number(id) || id, lido: lerDocumentoDublagem(dados) }
   })
   return { itens, ultimo: snap.docs.length ? snap.docs[snap.docs.length - 1].id : depoisDe, fim: snap.docs.length < limite }
+}
+
+/* quantas esperam o DubLanet (a contagem do Firestore: 1 leitura a cada 1.000) */
+export async function contarFaltaDublanetFirebase() {
+  if (!firebaseConfigurado) return 0
+  const contexto = await obterContextoFirestore()
+  const { collection, getCount, query, where } = contexto?.firestore || {}
+  if (typeof getCount !== 'function') return 0
+  return (await getCount(query(collection(contexto.db, 'dublagens'), where('faltaDublanet', '==', true)))).data().count
+}
+
+/* põe a obra na fila "Completar com o DubLanet" (true) ou tira (false), sem mexer nos dubladores */
+export async function marcarFaltaDublanetFirebase(chave, falta = true) {
+  if (!firebaseConfigurado || !chave) return false
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return false
+  const { doc, setDoc, deleteField } = contexto.firestore
+  await setDoc(doc(contexto.db, 'dublagens', String(chave)), { chave: String(chave), faltaDublanet: falta ? true : deleteField() }, { merge: true })
+  return true
 }
 
 /* Marca a tentativa de importação automática sem mexer nos dubladores */

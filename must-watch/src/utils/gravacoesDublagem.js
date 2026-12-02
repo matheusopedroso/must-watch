@@ -274,6 +274,8 @@ export function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras 
       em: agora,
     }
   }
+  // o DubLanet estava fora do ar: a obra entra na fila "Completar com o DubLanet" (true) ou sai dela (false)
+  if (typeof extras.faltaDublanet === 'boolean') docObra.faltaDublanet = extras.faltaDublanet ? true : deleteField()
   gravacoes.push([`dublagens/${chave}`, docObra])
   for (const [id, dados] of porDublador) {
     const valor = {}

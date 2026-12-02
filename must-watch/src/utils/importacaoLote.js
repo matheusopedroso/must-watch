@@ -132,12 +132,13 @@ export function somarResultado(totais, { status, atores, dublanet } = {}) {
 
 /* a linha enxuta de "Últimas páginas": só o que a lista mostra */
 export function entradaDoRegistro(pagina, resultado, agora = Date.now()) {
-  const { status, titulo, chave, tipo, id, atores, mensagem, dublanet, dublanetUrl, divergencias, dublanetErro } = resultado
+  const { status, titulo, chave, tipo, id, atores, mensagem, dublanet, dublanetUrl, divergencias, dublanetErro, dublanetPendente } = resultado
   return {
     pagina, status, titulo, chave, tipo, id, atores, mensagem: mensagem ? String(mensagem).slice(0, 160) : undefined, em: agora,
     // o complemento do DubLanet: "+N do DubLanet", o tópico e as divergências mandadas à Auditoria
     ...(dublanet ? { dublanet } : {}), ...(dublanetUrl ? { dublanetUrl } : {}), ...(divergencias ? { divergencias } : {}),
     ...(dublanetErro ? { dublanetErro: String(dublanetErro).slice(0, 120) } : {}),
+    ...(dublanetPendente ? { dublanetPendente: true } : {}), // o DubLanet fora: ficou na fila para completar
   }
 }
 

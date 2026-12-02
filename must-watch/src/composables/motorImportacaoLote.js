@@ -27,7 +27,8 @@ import { hora } from '@/utils/datas'
  * deps: {
  *   listarPaginas(categoria, continuar, { aPartirDe }) → { titulos, pageids, continuar }
  *   importarPagina(pagina, tipo) → { status, titulo, chave, tipo, id, atores, mensagem }
- *     status 'dublanet-fora': o DubLanet não respondeu e nada foi gravado → o lote pausa nessa página
+ *     dublanetPendente: o DubLanet estava fora do ar; a wiki foi gravada e a obra ficou na fila do
+ *     "Completar com o DubLanet" (o lote segue)
  *   urlDaPagina(titulo), paginasJaImportadas({ pageids, urls }) → { pageids: Set, urls: Set }
  *   carregarProgresso(categoria), salvarProgresso(categoria, progresso)
  *   listarErros({ depoisDe, limite }) → { itens, fim }   (a Auditoria)
@@ -202,14 +203,7 @@ export function criarImportacaoLote(deps) {
         const pagina = estado.value.fila[0]
         atual.value = pagina
         try {
-          const resultado = await deps.importarPagina(pagina, categoriaAtual.value.tipo)
-          // o DubLanet não respondeu (manutenção, lento): nada desta página foi gravado; ela continua
-          // na fila (não vira "vista") e o lote para — continuar depois a importa inteira
-          if (resultado?.status === 'dublanet-fora') {
-            atual.value = `Pausado: ${resultado.mensagem || 'o DubLanet não respondeu'}. Nada de “${pagina}” foi gravado; continue quando o site voltar.`
-            break
-          }
-          anotar(pagina, resultado)
+          anotar(pagina, await deps.importarPagina(pagina, categoriaAtual.value.tipo))
           errosSeguidos = 0
         } catch (erro) {
           anotar(pagina, { status: 'erro', mensagem: erro?.message || String(erro) })

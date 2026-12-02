@@ -19,6 +19,7 @@ defineProps({ registro: { type: Array, required: true } })
           <small v-if="r.dublanet"> · <a :href="r.dublanetUrl" target="_blank" rel="noopener">+{{ r.dublanet }} do DubLanet</a></small>
           <small v-if="r.divergencias"> · {{ r.divergencias }} {{ r.divergencias === 1 ? 'divergência' : 'divergências' }} na Auditoria</small>
           <small v-if="r.dublanetErro"> · DubLanet: {{ r.dublanetErro }}</small>
+          <small v-if="r.dublanetPendente"> · DubLanet fora do ar: na fila do “Completar com o DubLanet”</small>
           <small v-if="r.mensagem"> · {{ r.mensagem }}</small>
         </span>
         <a class="wiki" :href="urlDaPagina(r.pagina)" target="_blank" rel="noopener" title="Abrir na wiki">wiki</a>

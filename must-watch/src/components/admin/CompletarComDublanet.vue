@@ -1,20 +1,27 @@
 <script setup>
 /*
- * Admin → Auditoria: "Completar com o DubLanet".
- * Até 27/11/2026 o lote importava a wiki e, se o DubLanet estivesse fora do ar, seguia em frente: a obra
- * ficava só com a wiki e, já cadastrada, não voltava a ser completada. Esta ferramenta passa pelas
- * importadas sozinhas e ainda não conferidas ("Para conferir"), de 25 em 25: a que tem alguém do elenco
- * principal sem voz consulta o DubLanet e grava o que for seguro (as mesmas regras do lote).
- * Custo: 1 leitura por obra da lista (o documento lido é usado direto) e 1 gravação por obra que ganhar voz.
- * O DubLanet fora do ar pausa (a obra fica para o próximo "Continuar"). Cursor e totais neste navegador.
+ * Importar dublagens → "Completar com o DubLanet". Duas filas:
+ *   - "Esperando o DubLanet" (padrão): as obras gravadas enquanto o site estava fora do ar (`faltaDublanet`:
+ *     o lote grava a wiki e guarda a obra; a automática do título guarda a que não achou nada na wiki).
+ *     Cada uma resolvida sai da fila; por isso cada rodada começa do início (as que deram erro voltam).
+ *   - "Todas para conferir": as importadas sozinhas e ainda não conferidas (a de antes de 27/11/2026,
+ *     quando o lote seguia em frente sem o DubLanet). Esta guarda o ponto onde parou.
+ * De 25 em 25: a que tem alguém do elenco principal sem voz consulta o DubLanet e grava o que for seguro
+ * (as mesmas regras do lote). Custo: 1 leitura por obra da lista (o documento lido é usado direto), 1 gravação
+ * por obra que ganhar voz (já tirando da fila) ou 1 para só tirar da fila; a contagem da fila, 1 leitura.
+ * O DubLanet fora do ar pausa (a obra fica na fila). Cursor e totais neste navegador.
  */
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useLocalStorage } from '@vueuse/core'
 import { useDublagensStore } from '@/stores/dublagens'
 import { useEstudiosStore } from '@/stores/estudios'
 import { useUiStore } from '@/stores/ui'
 import { useFranquiaDoDia } from '@/composables/useFranquiaDoDia'
+import { dublanetFora } from '@/services/estadoDublanet'
+import { hora } from '@/utils/datas'
+import { numero } from '@/utils/numeros'
+import CaixaAviso from '@/components/CaixaAviso.vue'
 
 const dublagens = useDublagensStore()
 const estudios = useEstudiosStore()
@@ -24,8 +31,13 @@ const PAUSA = 1500 // ms entre obras: não sobrecarrega o DubLanet
 const ROTULOS = { completado: 'completado', completa: 'completa', 'ja-conferida': 'já conferida', 'sem-dublanet': 'nada no DubLanet', erro: 'erro' }
 const totaisIniciais = () => ({ lidas: 0, completadas: 0, vozes: 0, completas: 0, semDublanet: 0, erros: 0 })
 
-// cursor: o id da última obra vista; fila: as do bloco lido que faltam processar (com o documento)
-const estado = useLocalStorage('mustwatch:completar-dublanet', { cursor: '', fim: false, totais: totaisIniciais() }, { mergeDefaults: true })
+// qual: a fila escolhida; cursor: o id da última obra vista; fila: as do bloco lido que faltam processar
+const estado = useLocalStorage('mustwatch:completar-dublanet', { qual: 'dublanet', cursor: '', fim: false, totais: totaisIniciais() }, { mergeDefaults: true })
+const FILAS = [
+  { valor: 'dublanet', rotulo: 'Esperando o DubLanet' },
+  { valor: 'conferir', rotulo: 'Todas para conferir' },
+]
+const naFila = ref(null) // quantas esperam o DubLanet (null: ainda não contou)
 const registro = useLocalStorage('mustwatch:completar-dublanet-registro', [])
 const fila = ref([])
 
@@ -46,9 +58,26 @@ function anotar(item, r) {
   else t.completas++
 }
 
+async function contarFila() {
+  try {
+    const { contarFaltaDublanet } = await import('@/repositorios/dublagens/obra')
+    naFila.value = await contarFaltaDublanet()
+  } catch {
+    naFila.value = null
+  }
+}
+onMounted(contarFila)
+
+function escolherFila(qual) {
+  if (rodando.value || estado.value.qual === qual) return
+  estado.value = { qual, cursor: '', fim: false, totais: totaisIniciais() }
+  fila.value = []
+  atual.value = ''
+}
+
 async function proximoBloco() {
   const { listarParaCompletar } = await import('@/repositorios/dublagens/obra')
-  const r = await listarParaCompletar(estado.value.cursor)
+  const r = await listarParaCompletar(estado.value.cursor, 25, estado.value.qual)
   fila.value = r.itens
   if (r.fim) estado.value.fim = true
   return r.itens.length > 0
@@ -59,6 +88,8 @@ async function iniciar() {
   rodando.value = true
   parar = false
   let errosSeguidos = 0
+  // a fila do DubLanet encolhe a cada obra resolvida: cada rodada começa do início
+  if (estado.value.qual === 'dublanet') { estado.value.cursor = ''; estado.value.fim = false; fila.value = [] }
   try {
     const { completarObraPeloDublanet } = await import('@/services/importacaoEmLote')
     while (!parar) {
@@ -77,7 +108,7 @@ async function iniciar() {
       } catch (erro) {
         // o DubLanet fora do ar: para nesta obra (ela fica na fila para o "Continuar")
         if (erro?.code === 'dublanet-fora') {
-          atual.value = `Pausado: ${erro.message}. Continue quando o site voltar.`
+          atual.value = `Pausado: ${erro.message}. A obra continua na fila; continue quando o site voltar.`
           parar = true
           break
         }
@@ -97,6 +128,7 @@ async function iniciar() {
     atual.value = `Pausado: não deu para ler a lista (${erro?.message || erro}).`
   } finally {
     rodando.value = false
+    contarFila()
     if (estado.value.fim && !fila.value.length) atual.value = 'Lista concluída ✓'
     else if (parar && !atual.value.startsWith('Pausado')) atual.value = 'Pausado.'
   }
@@ -109,8 +141,8 @@ function pausar() {
 
 async function recomecar() {
   if (rodando.value) return
-  if (!(await ui.confirmar({ grupo: 'Completar com o DubLanet', titulo: 'Recomeçar do início?', mensagem: 'Passa de novo por todas as importadas sozinhas e ainda não conferidas (1 leitura por obra).', confirmar: 'Recomeçar' }))) return
-  estado.value = { cursor: '', fim: false, totais: totaisIniciais() }
+  if (!(await ui.confirmar({ grupo: 'Completar com o DubLanet', titulo: 'Recomeçar do início?', mensagem: 'Zera os totais e passa de novo pela lista do começo (1 leitura por obra).', confirmar: 'Recomeçar' }))) return
+  estado.value = { qual: estado.value.qual, cursor: '', fim: false, totais: totaisIniciais() }
   fila.value = []
   registro.value = []
   atual.value = ''
@@ -123,12 +155,23 @@ onBeforeUnmount(() => { parar = true })
   <section class="cartao">
     <h2>Completar com o DubLanet</h2>
     <p class="texto">
-      Até 27/11 o lote seguia em frente quando o DubLanet estava fora do ar, e a obra ficava só com a wiki. Esta
-      ferramenta passa pelas importadas sozinhas e ainda não conferidas: quem tem alguém do elenco principal sem voz
-      consulta o DubLanet e ganha o que for seguro. Custa 1 leitura por obra da lista e 1 gravação por obra que ganhar voz.
+      Quando o DubLanet está fora do ar, a importação grava o que a wiki tem e guarda a obra aqui. Quando o site voltar,
+      passe por esta fila: quem tem alguém do elenco principal sem voz consulta o DubLanet e ganha o que for seguro.
+      Custa 1 leitura por obra da lista e 1 gravação por obra.
     </p>
+    <CaixaAviso v-if="dublanetFora" tipo="atencao" titulo="O DubLanet está fora do ar" class="m-b-default">
+      Desde {{ hora(dublanetFora.desde) }}. A próxima tentativa é depois das {{ hora(dublanetFora.ate) }}: continue por aqui quando o site voltar.
+    </CaixaAviso>
+    <div class="d-flex gap-sx m-b-default" role="radiogroup" aria-label="Qual lista">
+      <button
+        v-for="f in FILAS" :key="f.valor" type="button" class="chip" role="radio"
+        :aria-checked="estado.qual === f.valor" :class="{ ativo: estado.qual === f.valor }" :disabled="rodando" @click="escolherFila(f.valor)"
+      >
+        {{ f.rotulo }}<template v-if="f.valor === 'dublanet' && naFila !== null"> ({{ numero(naFila) }})</template>
+      </button>
+    </div>
     <div class="acoes">
-      <button v-if="!rodando" class="btn-principal" type="button" :disabled="estado.fim && !fila.length && comecou" @click="iniciar">
+      <button v-if="!rodando" class="btn-principal" type="button" :disabled="estado.qual === 'dublanet' ? naFila === 0 : (estado.fim && !fila.length && comecou)" @click="iniciar">
         {{ comecou ? 'Continuar' : 'Iniciar' }}
       </button>
       <button v-else class="btn-principal" type="button" @click="pausar">Pausar</button>

@@ -108,10 +108,12 @@ export function useImportacaoAutomatica(midia, ehAdmin) {
           seguras = doDublanet.seguras
         }
       }
-      // o DubLanet não respondeu (manutenção, lento): não marca a tentativa nem a Auditoria — na próxima
-      // vez que abrir o título, tenta de novo (a marca "sem página" faria a obra não ser mais buscada)
+      // o DubLanet não respondeu (manutenção, lento): não marca a tentativa nem a Auditoria (a marca "sem
+      // página" faria a obra não ser mais buscada) e guarda a obra na fila do "Completar com o DubLanet"
+      // (Importar dublagens) — ela também é tentada de novo na próxima vez que abrir o título
       if (!seguras.length && doDublanet?.foraDoAr) {
-        if (midia.value?.chave === c) ui.avisar('Nada certo na wiki, e o DubLanet não respondeu: tento de novo na próxima vez que abrir este título')
+        await dublagens.marcarFaltaDublanet(c, true).catch(() => false)
+        if (midia.value?.chave === c) ui.avisar('Nada certo na wiki, e o DubLanet está fora do ar: o título ficou na fila do “Completar com o DubLanet”')
         return
       }
       if (!seguras.length) {

@@ -754,6 +754,7 @@ function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras = {}, {
 		pagina: textoDublagem(extras.autoImport.pagina, 300),
 		em: agora
 	};
+	if (typeof extras.faltaDublanet === "boolean") docObra.faltaDublanet = extras.faltaDublanet ? true : deleteField();
 	gravacoes.push([`dublagens/${chave}`, docObra]);
 	for (const [id, dados] of porDublador) {
 		const valor = {};

@@ -94,17 +94,18 @@ async function importarComoTipo(pagina, tipo, { dublagens, estudios, completarCo
 
   /*
    * "Completar com o DubLanet" e a wiki não completa o elenco principal: lê o DubLanet ANTES de gravar.
-   * Fora do ar (manutenção, lento): não grava nada desta obra e o lote para (motorImportacaoLote.js →
-   * 'dublanet-fora') — senão ela ficaria só com a wiki e, já cadastrada, não seria mais completada.
+   * Fora do ar (manutenção, lento): grava a wiki e guarda a obra para depois (`faltaDublanet`, na mesma
+   * gravação) — a ferramenta "Completar com o DubLanet" a completa quando o site voltar. O lote segue.
    */
   let doDublanet = null
+  let faltaDublanet = false
   if (completarComDublanet?.() && faltariaVoz(midia, seguras, dublagens)) {
     const { lerFichasDoDublanet } = await import('@/services/importarDublagem')
     try {
       doDublanet = await lerFichasDoDublanet(midia)
     } catch (erro) {
       if (erro?.code !== 'dublanet-fora') throw erro
-      return { status: 'dublanet-fora', ...base, mensagem: erro.message }
+      faltaDublanet = true
     }
   }
 
@@ -123,10 +124,11 @@ async function importarComoTipo(pagina, tipo, { dublagens, estudios, completarCo
       revisao: 'automatica', // entra na lista "Para conferir" da Auditoria
       ficha,
       porIdentificar: melhor.resultado.porIdentificar, // a wiki diz "Por identificar": sem dublador ainda
+      ...(faltaDublanet ? { faltaDublanet: true } : {}),
     },
   )
   if (!ok) throw new Error('A gravação foi recusada')
-  const resultadoWiki = { status: 'importado', ...base, atores: seguras.length }
+  const resultadoWiki = { status: 'importado', ...base, atores: seguras.length, ...(faltaDublanet ? { dublanetPendente: true } : {}) }
   // "Completar com o DubLanet" (chip da tela), com as fichas já lidas: falhar aqui não desfaz a wiki
   if (!doDublanet) return resultadoWiki
   try {
@@ -196,10 +198,16 @@ function faltariaVoz(midia, seguras, dublagens) {
   return completudeDaDublagem(midia.elenco || [], comVoz).faltam.length > 0
 }
 
-async function completarComDublanetDepois(midia, { dublagens, estudios }, lidas = null) {
+/*
+ *   extras: vão junto na gravação do DubLanet (a ferramenta: { faltaDublanet: false }, a obra sai da fila)
+ *   A obra ainda sem dublagem nenhuma (a automática do título guardou para depois) ganha a fonte e a ficha
+ *   do tópico, como na importação automática.
+ */
+async function completarComDublanetDepois(midia, { dublagens, estudios }, lidas = null, extras = {}) {
   const chave = midia.chave
   const comVoz = (atorId) => dublagens.dubladoresDe(chave, atorId).length > 0
   if (!completudeDaDublagem(midia.elenco || [], comVoz).faltam.length) return { dublanet: 0 }
+  const nova = !dublagens.temDublagem(chave)
   const [{ encontrarTopicoAutomatico }, { divergenciasDoTopico, textoDasDivergencias }, auditoria] = await Promise.all([
     import('@/services/importarDublagem'), import('@/utils/indiceDublanet'), import('@/services/auditoriaDublagens'),
   ])
@@ -209,30 +217,38 @@ async function completarComDublanetDepois(midia, { dublagens, estudios }, lidas 
   if (!r.seguras?.length) return { dublanet: 0, dublanetUrl: r.fonte?.url, divergencias: divergencias.length }
   const padrao = r.resultado.estudios.length === 1 ? r.resultado.estudios[0] : null
   for (const nome of estudiosUsados(r.seguras, padrao)) await estudios.adicionar(nome)
-  const { entradas } = entradasDaImportacao(r.seguras, padrao, null, dublagens.fichaDe(chave))
-  const ok = await dublagens.definirLote(chave, entradas, midia, { revisao: 'automatica' })
+  const { entradas, ficha } = entradasDaImportacao(r.seguras, padrao, nova ? r.resultado.ficha : null, dublagens.fichaDe(chave))
+  const daNova = nova && r.fonte?.url ? { fonte: r.fonte, autoImport: { status: 'importado', pagina: r.fonte.url }, ficha } : {}
+  const ok = await dublagens.definirLote(chave, entradas, midia, { revisao: 'automatica', ...daNova, ...extras })
   if (!ok) throw new Error('a gravação do DubLanet foi recusada')
-  return { dublanet: r.seguras.length, dublanetUrl: r.fonte?.url, divergencias: divergencias.length }
+  return { dublanet: r.seguras.length, dublanetUrl: r.fonte?.url, divergencias: divergencias.length, gravou: true }
 }
 
 /*
- * Auditoria → "Completar com o DubLanet": uma obra importada sozinha que ficou só com a wiki (o DubLanet
- * estava fora quando o lote passou, antes de 27/11/2026, e o erro não parava o lote). O documento já
+ * "Completar com o DubLanet": uma obra que ficou só com a wiki (ou sem nada) porque o DubLanet estava fora
+ * do ar — a marcada com `faltaDublanet`, ou qualquer importada sozinha ainda não conferida. O documento já
  * veio lido da lista (dublagens.usarLido): aqui não há leitura do banco.
  *   item: { chave, tipo, id, lido }
  * → { status: 'completado' | 'completa' | 'ja-conferida' | 'sem-dublanet', titulo, vozes, divergencias }
- * O DubLanet fora do ar lança o erro com code 'dublanet-fora' (a ferramenta pausa).
+ * Resolvida (qualquer status), a obra sai da fila — junto com a gravação do DubLanet, quando há uma.
+ * O DubLanet fora do ar lança o erro com code 'dublanet-fora' (a ferramenta pausa; a obra fica na fila).
  */
 export async function completarObraPeloDublanet(item, { dublagens, estudios }) {
   dublagens.usarLido(item.chave, item.lido)
+  const naFila = Boolean(item.lido?.faltaDublanet)
+  const sairDaFila = async (r) => {
+    if (naFila && !r.gravou) await dublagens.marcarFaltaDublanet(item.chave, false)
+    return r
+  }
   // o admin já conferiu com o DubLanet na página do título: não mexe
-  if (item.lido?.dublanetConferido) return { status: 'ja-conferida' }
+  if (item.lido?.dublanetConferido) return sairDaFila({ status: 'ja-conferida' })
   const midia = await detalhes(item.tipo, item.id, { comNotas: false })
   const base = { titulo: midia.titulo }
   const comVoz = (atorId) => dublagens.dubladoresDe(item.chave, atorId).length > 0
-  if (!completudeDaDublagem(midia.elenco || [], comVoz).faltam.length) return { status: 'completa', ...base }
+  if (!completudeDaDublagem(midia.elenco || [], comVoz).faltam.length) return sairDaFila({ status: 'completa', ...base })
   const { lerFichasDoDublanet } = await import('@/services/importarDublagem')
   const lidas = await lerFichasDoDublanet(midia)
-  const r = await completarComDublanetDepois(midia, { dublagens, estudios }, lidas)
+  const r = await completarComDublanetDepois(midia, { dublagens, estudios }, lidas, naFila ? { faltaDublanet: false } : {})
+  await sairDaFila(r)
   return { status: r.dublanet ? 'completado' : 'sem-dublanet', ...base, vozes: r.dublanet || 0, divergencias: r.divergencias || 0 }
 }

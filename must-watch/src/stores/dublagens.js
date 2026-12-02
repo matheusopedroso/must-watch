@@ -100,8 +100,8 @@ export const useDublagensStore = defineStore('dublagens', () => {
    * a ferramenta "Completar com o DubLanet" lê a lista e não precisa ler cada obra de novo.
    */
   function usarLido(chave, lido) {
-    const { atores, fonte, autoImport, ficha, revisao, vozesAdicionais, destaque, porIdentificar, completude, dublanetConferido, dublanetDiferente } = lido
-    conferencias.value = { ...conferencias.value, [chave]: { completude: completude || null, dublanetConferido: dublanetConferido || 0, dublanetDiferente: dublanetDiferente || null } }
+    const { atores, fonte, autoImport, ficha, revisao, vozesAdicionais, destaque, porIdentificar, completude, dublanetConferido, dublanetDiferente, faltaDublanet } = lido
+    conferencias.value = { ...conferencias.value, [chave]: { completude: completude || null, dublanetConferido: dublanetConferido || 0, dublanetDiferente: dublanetDiferente || null, faltaDublanet: Boolean(faltaDublanet) } }
     semIdentificar.value = { ...semIdentificar.value, [chave]: porIdentificar?.length ? porIdentificar : null }
     destaques.value = { ...destaques.value, [chave]: destaque?.length ? destaque : null }
     revisoes.value = { ...revisoes.value, [chave]: revisao }
@@ -211,6 +211,13 @@ export const useDublagensStore = defineStore('dublagens', () => {
       console.warn('[Must Watch] Não foi possível guardar a completude:', erro?.message || erro)
       return false
     }
+  }
+  // o DubLanet estava fora do ar: a obra entra (ou sai) da fila "Completar com o DubLanet" — só grava se muda
+  async function marcarFaltaDublanet(chave, falta = true) {
+    if (!chave || Boolean(conferenciaDe(chave).faltaDublanet) === Boolean(falta)) return true
+    const ok = await dadosObra.marcarFaltaDublanet(chave, falta)
+    if (ok) conferencias.value = { ...conferencias.value, [chave]: { ...conferenciaDe(chave), faltaDublanet: Boolean(falta) } }
+    return ok
   }
   async function marcarDublanetConferido(chave, conferido = true) {
     const quando = conferido ? Date.now() : 0
@@ -460,6 +467,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
         for (const v of [...extras.vozesAdicionais, ...vozesDe(chave)]) esquecerDublador(idDaPessoa(v))
         vozes.value = { ...vozes.value, [chave]: extras.vozesAdicionais.length ? extras.vozesAdicionais : null }
       }
+      if (typeof extras.faltaDublanet === 'boolean' && !viaEditor()) conferencias.value = { ...conferencias.value, [chave]: { ...conferenciaDe(chave), faltaDublanet: extras.faltaDublanet } }
       if (extras.autoImport?.status) tentativas.value = { ...tentativas.value, [chave]: { status: extras.autoImport.status, em: Date.now() } }
       if (extras.revisao && !viaEditor()) revisoes.value = { ...revisoes.value, [chave]: { status: extras.revisao, em: Date.now() } }
       return aviso ? { ok: true, aviso } : true
@@ -650,7 +658,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
     dados, carregar, usarLido, esquecer, apagarObra, excluirDublador, fonteDe, revisaoDe, marcarConferida, fichaDe, salvarFicha, consertarVersoes,
     vozesDe, destaqueDe, salvarDestaque, salvarVozesAdicionais, tirarVozAdicional, vincularVozAoAtor, dubladoresDe, personagemDe, comPersonagemDublado, temDublagem,
     precisaAutoImportar, marcarTentativa, tentativaDe,
-    conferenciaDe, salvarCompletude, marcarDublanetConferido, marcarDublanetDiferente,
+    conferenciaDe, salvarCompletude, marcarDublanetConferido, marcarDublanetDiferente, marcarFaltaDublanet,
     definir, definirLote, obrasDublada, obrasEmCache, carregarDadosDublador, carregarPerfilDublador, salvarPerfilDublador, salvarDestaquesDoDublador, dubladoresDoAtor,
   }
 })

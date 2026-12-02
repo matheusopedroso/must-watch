@@ -23,6 +23,8 @@ import { destinoDeNomeDesativado, dubladorDoApp, sugestaoDeMesmaPessoa } from '@
 import { pessoaDaBusca } from '@/utils/pessoasDaBusca'
 import { idDaPendencia } from '@/utils/pendenciasDublagem'
 import { atorLocalDaLinha, ehIdLocal, idLocalDe } from '@/utils/pessoaLocal'
+import { dublanetForaAgora, marcarDublanetFora, marcarDublanetNoAr } from '@/services/estadoDublanet'
+import { hora } from '@/utils/datas'
 export { atorLocalDaLinha }
 import { avaliarPagina, casarLinha, comoCasou, linhasSeguras, completarNomesDoElenco as completarNomes, ordenarCandidatas, tituloDaPagina, titulosProvaveis } from '@/utils/correspondenciaWiki'
 
@@ -417,9 +419,9 @@ export async function encontrarPaginaAutomatica(midia, existentesDe, personagemD
 export { linhasSeguras }
 
 /*
- * O DubLanet fora do ar (manutenção, lento: a função desiste em 15 s): erro com code 'dublanet-fora'.
- * A importação em lote PARA antes de gravar a obra (services/importacaoEmLote.js) — senão a obra
- * ficaria só com a wiki, e já cadastrada, não voltaria a ser completada.
+ * O DubLanet fora do ar (manutenção, lento: o servidor desiste em 25 s): erro com code 'dublanet-fora'.
+ * Quem chama grava a wiki e guarda a obra para depois (`faltaDublanet`: services/importacaoEmLote.js e
+ * composables/useImportacaoAutomatica.js → a ferramenta "Completar com o DubLanet").
  */
 export const erroDublanetFora = (causa) => Object.assign(
   new Error(`o DubLanet não respondeu (${causa?.message || causa || 'sem resposta'})`), { code: 'dublanet-fora', causa },
@@ -440,13 +442,18 @@ export async function lerFichasDoDublanet(midia) {
   }, 5)
   const paraLer = indice.topicosParaAutomatico(topicos)
   const fichas = new Map()
+  // falhou há pouco (services/estadoDublanet.js): nem tenta — não espera os 25 s de novo a cada título
+  const fora = paraLer.length ? dublanetForaAgora() : null
+  if (fora) throw erroDublanetFora(`fora do ar desde ${hora(fora.desde)}; tento de novo às ${hora(fora.ate)}`)
   for (const topico of paraLer) {
     try {
       fichas.set(topico.tid, await buscarFichaDublanet(topico.tid))
     } catch (erro) {
+      marcarDublanetFora(erro?.message || String(erro))
       throw erroDublanetFora(erro)
     }
   }
+  if (paraLer.length) marcarDublanetNoAr()
   return { topicos, paraLer, fichas }
 }
 

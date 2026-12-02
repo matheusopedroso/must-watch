@@ -7,8 +7,12 @@
  * Até a primeira consulta (ou se ela falhar), mostra a estimativa do navegador, marcada com "~".
  * Depois de um "Continuar mesmo assim" perto do limite (services/portaoDeGravacao.js), mostra até quando as
  * gravações estão liberadas, com "perguntar de novo" para voltar a conferir antes dos 30 min.
+ * O DubLanet fora do ar (services/estadoDublanet.js): "DubLanet fora desde HH:MM", com o link para a fila
+ * do "Completar com o DubLanet" (Importar dublagens).
  */
 import { computed, onBeforeUnmount, ref } from 'vue'
+import { RouterLink } from 'vue-router'
+import { dublanetFora } from '@/services/estadoDublanet'
 import { usarUsoReal } from '@/services/usoReal'
 import { liberadoAte, voltarAPerguntar } from '@/services/portaoDeGravacao'
 import { FRANQUIA_EXCLUSOES, FRANQUIA_GRAVACOES, FRANQUIA_LEITURAS, motivoDaPausa, proximaRenovacao } from '@/utils/franquiaDiaria'
@@ -32,6 +36,7 @@ const dica = computed(() => [
   `A franquia renova às ${renova.value}.`,
   pausando.value ? 'Perto do limite: as ferramentas automáticas estão pausando.' : '',
   liberado.value ? `Você escolheu continuar: as gravações não perguntam até ${liberado.value}.` : '',
+  dublanetFora.value ? `O DubLanet não responde desde ${hora(dublanetFora.value.desde)}: as importações gravam a wiki e guardam a obra para completar depois.` : '',
 ].filter(Boolean).join(' '))
 </script>
 
@@ -48,6 +53,10 @@ const dica = computed(() => [
       <span class="liberado">Liberado até {{ liberado }}</span>
       <button type="button" class="btn-link" @click="voltarAPerguntar">perguntar de novo</button>
     </template>
+    <template v-if="dublanetFora">
+      <span aria-hidden="true">·</span>
+      <RouterLink class="fora" :to="{ name: 'importacao-lote' }">DubLanet fora desde {{ hora(dublanetFora.desde) }}</RouterLink>
+    </template>
   </p>
 </template>
 
@@ -55,7 +64,7 @@ const dica = computed(() => [
 .uso-do-dia { color: var(--muted); font-size: 0.75rem; white-space: nowrap; }
 .uso-do-dia strong { color: var(--cream); }
 .uso-do-dia.pausando, .uso-do-dia.pausando strong { color: var(--erro); }
-.uso-do-dia .liberado { color: rgb(var(--alerta-atencao-rgb)); }
+.uso-do-dia .liberado, .uso-do-dia .fora { color: rgb(var(--alerta-atencao-rgb)); }
 /* celular: o topo do admin não cabe o "hoje no projeto" (a dica ao tocar explica) */
 @media (max-width: 560px) { .uso-do-dia.compacto { font-size: 0.6875rem; } .uso-do-dia.compacto .onde, .uso-do-dia.compacto .btn-link { display: none; } }
 </style>

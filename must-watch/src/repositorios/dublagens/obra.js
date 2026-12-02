@@ -22,4 +22,6 @@ export {
   marcarDublanetConferidoFirebase as marcarDublanetConferido,
   marcarDublanetDiferenteFirebase as marcarDublanetDiferente,
   listarIncompletasFirebase as listarIncompletas,
+  marcarFaltaDublanetFirebase as marcarFaltaDublanet,
+  contarFaltaDublanetFirebase as contarFaltaDublanet,
 } from '@/services/firebase/dublagens/obra.js'
