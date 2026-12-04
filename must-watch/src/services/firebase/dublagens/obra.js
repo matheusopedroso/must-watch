@@ -8,6 +8,7 @@ import { limparVozes } from '@/utils/vozesAdicionais'
 import { destaqueParaGravar } from '@/utils/vozesDaObra'
 import { REVISOES, limparFonte, montarGravacoesDublagem as montarGravacoes } from '@/utils/gravacoesDublagem'
 import { avisoDosLimites, conferirLimites, gravacoesComLimite } from '@/utils/limitesDublagem'
+import { esquecerRegistroDePartes, rotearParaAsPartes } from '../indiceDoDublador.js'
 import { firebaseConfigurado, obterContextoFirestore } from '../base.js'
 import { lerDocumentoAberto } from '../indicesAbertos.js'
 import { juntarNoIndiceLocais } from '../pessoas.js'
@@ -244,7 +245,10 @@ export async function salvarDublagensEmLoteFirebase(chave, entradas = [], obra =
   if (!contexto) return false
 
   const { doc, writeBatch, deleteField } = contexto.firestore
-  const { gravacoes, locais } = montarGravacoesDublagem(chave, entradas, obra, extras, { apagar: deleteField })
+  const montadas = montarGravacoesDublagem(chave, entradas, obra, extras, { apagar: deleteField })
+  const { locais } = montadas
+  // o índice de quem é dividido em partes vai para a parte certa (indiceDoDublador.js; sem ninguém dividido, igual)
+  const gravacoes = await rotearParaAsPartes(contexto, montadas.gravacoes)
 
   // lotes de até 450 gravações (limite do Firestore é 500)
   for (let i = 0; i < gravacoes.length; i += 450) {
@@ -281,6 +285,13 @@ async function motivoDaRecusa(contexto, lote, obra = {}) {
     const comLimite = gravacoesComLimite(lote)
     const lidos = await Promise.all(comLimite.map(([caminho]) => getDoc(doc(contexto.db, ...caminho.split('/')))))
     const atuais = Object.fromEntries(comLimite.map(([caminho], i) => [caminho, lidos[i].exists() ? lidos[i].data() : null]))
+    // o índice de um dublador foi dividido em partes com esta tela aberta (o registro guardado era velho):
+    // as regras recusam obras no principal. Relê o registro: a próxima tentativa já vai para a parte certa
+    const dividido = comLimite.find(([caminho, valor]) => /^dubladores\/[^/]+$/.test(caminho) && valor?.obras && Number(atuais[caminho]?.partes) > 0)
+    if (dividido) {
+      esquecerRegistroDePartes()
+      return `Não salvou: o índice de ${atuais[dividido[0]]?.nome || dividido[0].split('/')[1]} acabou de ser dividido em partes. Tente de novo.`
+    }
     const apagar = deleteField()
     const excedidos = conferirLimites(lote, atuais, (v) => typeof v?.isEqual === 'function' && v.isEqual(apagar))
       .map((e) => (e.caminho.startsWith('dublagens/') ? { ...e, nome: obra.titulo || e.nome } : e))

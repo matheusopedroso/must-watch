@@ -24,7 +24,8 @@
  * editores/{uid}, que é o que vale aqui). Testes em tests/editores-servidor.test.mjs.
  */
 const { HttpsError } = require('firebase-functions/v2/https')
-const { montarGravacoesDublagem, normalizarFicha, idLocalDe, limparNomeEstudio, slugEstudio, nomesDoEstudio } = require('./gerado/dublagem.cjs')
+const { montarGravacoesDublagem, normalizarFicha, idLocalDe, limparNomeEstudio, slugEstudio, nomesDoEstudio, rotearGravacoesDoDublador } = require('./gerado/dublagem.cjs')
+const { lerRegistroDePartes } = require('./indiceDublador')
 
 const LIMITE_PADRAO = 30
 const CHAMADAS_POR_OBRA = 10        // chamadas por dia = limite de obras × isto
@@ -347,6 +348,9 @@ function registrar(exports, { db, REGION_OPTIONS }) {
     // editor ligado e sem pressa: o intervalo vale antes de qualquer consulta
     const editor = await editorAtivoRequired(db, uid, { intervalo: 'ultimaTentativa' })
     const { obra, elenco } = await tmdbDaObra(chave)
+    // o índice de quem é dividido em partes: a entrada vai para a parte certa (indiceDublador.js; o Admin SDK
+    // não passa pelas regras, então a consulta é aqui — sem ninguém dividido, a gravação é a de sempre)
+    const partesDe = await lerRegistroDePartes(db)
 
     const resultado = await db.runTransaction(async (t) => {
       const refObra = db.doc(`dublagens/${chave}`)
@@ -370,7 +374,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
         { pessoas: pessoasCriadas.length, estudios: estudiosCriados.length })
       if (!conta.pode) return { ok: false, motivo: 'limite', erro: conta.erro }
 
-      for (const [caminho, valor, opcoes] of gravacoesDoEditor(chave, conferido, obra, atual, existentes, apagar)) {
+      for (const [caminho, valor, opcoes] of rotearGravacoesDoDublador(gravacoesDoEditor(chave, conferido, obra, atual, existentes, apagar), partesDe)) {
         if (opcoes?.substituirFicha) {
           // a ficha troca a anterior inteira (o merge juntaria os campos das versões); os atores
           // vão por caminho ("atores.6384"), senão o update trocaria o mapa de atores todo

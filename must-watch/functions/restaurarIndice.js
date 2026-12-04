@@ -104,7 +104,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   const { FieldValue } = require('firebase-admin/firestore')
   const { encontrarOrfaos } = require('./indices')
   const { prepararReparo } = require('./repararIndice')
-  const { entradaParaGravar } = require('./gerado/dublagem.cjs')
+  const { entradaParaGravar, partesDosDocs, rotearGravacoesDoDublador } = require('./gerado/dublagem.cjs')
 
   exports.restaurarIndiceDubladores = onCall({ ...REGION_OPTIONS, timeoutSeconds: 540, memory: '2GiB' }, async (request) => {
     adminRequired(request)
@@ -126,12 +126,16 @@ function registrar(exports, { db, REGION_OPTIONS }) {
       if (gravar && ids.length) {
         const apagar = () => FieldValue.delete()
         const escritor = db.bulkWriter()
+        const partesDe = partesDosDocs(snapDubladores.docs)
         for (const id of ids) {
           const { nome, foto, obras } = porDublador[id]
           const valor = { obras: Object.fromEntries(Object.entries(obras).map(([k, e]) => [k, entradaParaGravar(e, apagar)])) }
           if (!nomes[id] && nome) valor.nome = nome // documento que nem existia mais
           if (foto) valor.foto = foto
-          escritor.set(db.collection('dubladores').doc(id), valor, { merge: true }).catch(() => { falhas++ })
+          // o dividido em partes: cada entrada no documento onde mora (src/utils/indiceCompacto.js)
+          for (const [caminho, v] of rotearGravacoesDoDublador([[`dubladores/${id}`, valor]], partesDe)) {
+            escritor.set(db.doc(caminho), v, { merge: true }).catch(() => { falhas++ })
+          }
         }
         await escritor.close()
       }
@@ -175,8 +179,11 @@ function registrar(exports, { db, REGION_OPTIONS }) {
       const porDublador = gravacoesDeFotos(semFoto, fotos)
       let falhas = 0
       const escritor = db.bulkWriter()
+      const partesDe = partesDosDocs(snap.docs) // o dividido em partes: cada entrada onde mora
       for (const [id, valor] of Object.entries(porDublador)) {
-        escritor.set(db.collection('dubladores').doc(id), valor, { merge: true }).catch(() => { falhas++ })
+        for (const [caminho, v] of rotearGravacoesDoDublador([[`dubladores/${id}`, valor]], partesDe)) {
+          escritor.set(db.doc(caminho), v, { merge: true }).catch(() => { falhas++ })
+        }
       }
       await escritor.close()
       const comFoto = semFoto.filter((s) => fotos.has(s.atorId)).length

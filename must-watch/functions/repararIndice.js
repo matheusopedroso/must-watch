@@ -148,7 +148,10 @@ async function prepararReparo(db, docsDubladores, encontrados, agora = Date.now(
 }
 
 /* Grava: primeiro as entradas que faltam, depois apaga as do ator errado. → { falhas } */
-async function gravarReparo(db, { prontas = [], apagaveis = [] }) {
+// partesDe(id): quantas partes o dublador tem (0 = não dividido; indiceDublador.js) — a entrada vai para onde mora
+async function gravarReparo(db, { prontas = [], apagaveis = [] }, partesDe = () => 0) {
+  const { atualizacoesPorDocumento } = require('./indiceDublador')
+  const { rotearGravacoesDoDublador } = require('./gerado/dublagem.cjs')
   const { FieldPath, FieldValue } = require('firebase-admin/firestore')
   let falhas = 0
   const vigiar = (p) => p.catch(() => { falhas++ })
@@ -158,17 +161,18 @@ async function gravarReparo(db, { prontas = [], apagaveis = [] }) {
   // set com merge: cria o documento de quem ainda não tinha; a obra vai enxuta e a foto do
   // dublador fica no documento (src/utils/indiceCompacto.js)
   for (const p of prontas) {
-    const ref = db.collection('dubladores').doc(String(p.dubladorId))
     const foto = p.entrada?.dubladorFoto
-    vigiar(escritor.set(ref, {
+    const gravacao = [`dubladores/${p.dubladorId}`, {
       ...(p.nome ? { nome: p.nome } : {}),
       ...(foto ? { foto } : {}),
       obras: { [p.chaveIndice]: entradaParaGravar(p.entrada, apagar) },
-    }, { merge: true }))
+    }]
+    for (const [caminho, valor] of rotearGravacoesDoDublador([gravacao], partesDe)) vigiar(escritor.set(db.doc(caminho), valor, { merge: true }))
   }
   await escritor.flush()
   for (const a of apagaveis) {
-    vigiar(escritor.update(db.collection('dubladores').doc(String(a.dubladorId)), new FieldPath('obras', a.chaveIndice), FieldValue.delete()))
+    const docs = atualizacoesPorDocumento(db, a.dubladorId, [a], partesDe(String(a.dubladorId)), (x) => [new FieldPath('obras', x.chaveIndice), FieldValue.delete()])
+    for (const { ref, pares } of docs) vigiar(escritor.update(ref, ...pares))
   }
   await escritor.close()
   return { falhas }

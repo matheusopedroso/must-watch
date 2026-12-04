@@ -199,7 +199,9 @@ function semOrfaos(docsDubladores, orfaos) {
 }
 
 // apaga as entradas soltas (a função espelharVinculos tira os vínculos e os pares dos estúdios)
-async function limparOrfaos(db, orfaos) {
+// partesDe(id): quantas partes o dublador tem (0 = não dividido; indiceDublador.js) — a entrada sai de onde mora
+async function limparOrfaos(db, orfaos, partesDe = () => 0) {
+  const { atualizacoesPorDocumento } = require('./indiceDublador')
   const { FieldPath, FieldValue } = require('firebase-admin/firestore')
   const porDublador = new Map()
   for (const o of orfaos) {
@@ -209,8 +211,8 @@ async function limparOrfaos(db, orfaos) {
   const escritor = db.bulkWriter()
   let falhas = 0
   for (const [id, chaves] of porDublador) {
-    const pares = chaves.flatMap((c) => [new FieldPath('obras', c), FieldValue.delete()])
-    escritor.update(db.collection('dubladores').doc(id), ...pares).catch(() => { falhas++ })
+    const docs = atualizacoesPorDocumento(db, id, chaves.map((c) => ({ chaveIndice: c })), partesDe(id), ({ chaveIndice: c }) => [new FieldPath('obras', c), FieldValue.delete()])
+    for (const { ref, pares } of docs) escritor.update(ref, ...pares).catch(() => { falhas++ })
   }
   await escritor.close()
   return { dubladores: porDublador.size, falhas }

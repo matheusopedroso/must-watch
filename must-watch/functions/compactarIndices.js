@@ -8,12 +8,15 @@
  * (lastUpdateTime): se alguém gravou no meio, fica para o domingo seguinte. A função
  * espelharVinculos (vinculos.js) não regrava os vínculos, porque eles saem iguais.
  */
-const { compactarIndiceDublador } = require('./gerado/dublagem.cjs')
+const { compactarIndiceDublador, partesDoIndice } = require('./gerado/dublagem.cjs')
 
 /* docs: QueryDocumentSnapshot de dubladores/ → [{ ref, updateTime, dados: { obras, foto } }] dos que mudam */
 function planoDeCompactacao(docs = [], agora = Date.now()) {
   const plano = []
   for (const d of docs) {
+    // o dividido em partes não passa por aqui: a troca do mapa `obras` inteiro seria no principal, que não tem
+    // obras (elas foram enxutas na divisão, e o app já grava enxuto)
+    if (partesDoIndice(d.data() || {})) continue
     const r = compactarIndiceDublador(d.data() || {}, agora)
     if (!r.mudou) continue
     plano.push({ id: d.id, ref: d.ref, updateTime: d.updateTime, dados: { obras: r.obras, ...(r.foto ? { foto: r.foto } : {}) } })

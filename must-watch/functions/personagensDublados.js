@@ -84,15 +84,17 @@ function comPersonagens(docsDubladores, correcoes) {
 }
 
 // grava só os campos que mudaram em cada entrada (a foto que saiu é apagada)
-async function gravarPersonagens(db, correcoes) {
+// partesDe(id): quantas partes o dublador tem (0 = não dividido; indiceDublador.js)
+async function gravarPersonagens(db, correcoes, partesDe = () => 0) {
+  const { atualizacoesPorDocumento } = require('./indiceDublador')
   const { FieldPath, FieldValue } = require('firebase-admin/firestore')
   const mapa = porDublador(correcoes)
   const escritor = db.bulkWriter()
   let falhas = 0
   for (const [id, lista] of mapa) {
-    const pares = lista.flatMap((c) => Object.entries(camposDe(c))
+    const docs = atualizacoesPorDocumento(db, id, lista, partesDe(id), (c) => Object.entries(camposDe(c))
       .flatMap(([campo, valor]) => [new FieldPath('obras', c.chaveIndice, campo), valor ?? FieldValue.delete()]))
-    escritor.update(db.collection('dubladores').doc(id), ...pares).catch(() => { falhas++ })
+    for (const { ref, pares } of docs) escritor.update(ref, ...pares).catch(() => { falhas++ })
   }
   await escritor.close()
   return { dubladores: mapa.size, falhas }

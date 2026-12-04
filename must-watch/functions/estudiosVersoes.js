@@ -179,7 +179,9 @@ function comCorrecoes(docsDubladores, correcoes) {
 }
 
 // grava só os dois campos de cada entrada (a função espelharVinculos leva para vinculos/ e estúdios)
-async function gravarCorrecoes(db, correcoes) {
+// partesDe(id): quantas partes o dublador tem (0 = não dividido; indiceDublador.js)
+async function gravarCorrecoes(db, correcoes, partesDe = () => 0) {
+  const { atualizacoesPorDocumento } = require('./indiceDublador')
   const { FieldPath, FieldValue } = require('firebase-admin/firestore')
   const ouApaga = (v) => (v === null || v === undefined || (Array.isArray(v) && !v.length) ? FieldValue.delete() : v) // vazio não fica no índice
   const porDublador = new Map()
@@ -190,11 +192,11 @@ async function gravarCorrecoes(db, correcoes) {
   const escritor = db.bulkWriter()
   let falhas = 0
   for (const [id, lista] of porDublador) {
-    const pares = lista.flatMap((c) => [
+    const docs = atualizacoesPorDocumento(db, id, lista, partesDe(id), (c) => [
       new FieldPath('obras', c.chaveIndice, 'estudio'), ouApaga(c.estudio),
       new FieldPath('obras', c.chaveIndice, 'estudios'), ouApaga(c.estudios),
     ])
-    escritor.update(db.collection('dubladores').doc(id), ...pares).catch(() => { falhas++ })
+    for (const { ref, pares } of docs) escritor.update(ref, ...pares).catch(() => { falhas++ })
   }
   await escritor.close()
   return { dubladores: porDublador.size, falhas }

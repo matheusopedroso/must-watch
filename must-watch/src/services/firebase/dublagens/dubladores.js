@@ -8,7 +8,7 @@ import { lerDocumentoAberto } from '../indicesAbertos.js'
 import { juntarNoIndiceLocais } from '../pessoas.js'
 import { idValidoDublagem } from './obra.js'
 import { dubladorExpandido, entradaDoIndice, entradaParaGravar, juntarPartes, partesDoIndice } from '@/utils/indiceCompacto'
-import { lerIndiceDoDublador, partesDoDublador } from '../indiceDoDublador.js'
+import { lerIndiceDoDublador, partesDoDublador, rotearParaAsPartes } from '../indiceDoDublador.js'
 import { lerPartesDoDubladorPelaBorda } from '@/services/borda'
 import { trocarPessoaNasVozes } from '@/utils/vozesAdicionais'
 import { lerVozOficial } from '@/utils/vozOficial'
@@ -41,7 +41,7 @@ export async function sincronizarPessoaFirebase(pessoaId, { nome, foto }) {
   const contexto = await obterContextoFirestore()
   if (!contexto) return 0
 
-  const { doc, getDoc, writeBatch } = contexto.firestore
+  const { doc, getDoc } = contexto.firestore
   const db = contexto.db
   const nomeLimpo = String(nome).slice(0, 120)
   const fotoLimpa = foto ? String(foto).slice(0, 300) : null
@@ -116,13 +116,25 @@ export async function sincronizarPessoaFirebase(pessoaId, { nome, foto }) {
     }
   }
 
-  const lista = [...gravacoes.values()]
+  const lista = await gravarComPartes(contexto, gravacoes)
+  return lista.length
+}
+
+/*
+ * Grava o Map(caminho → [ref, valor]) em lotes de 450 (set com merge), com as obras de quem é dividido em
+ * partes na parte certa (indiceDoDublador.js → rotearParaAsPartes; sem ninguém dividido, igual a antes).
+ * → a lista gravada [[ref, valor]]
+ */
+async function gravarComPartes(contexto, gravacoes) {
+  const { doc, writeBatch } = contexto.firestore
+  const roteadas = await rotearParaAsPartes(contexto, [...gravacoes].map(([caminho, [, valor]]) => [caminho, valor]))
+  const lista = roteadas.map(([caminho, valor]) => [gravacoes.get(caminho)?.[0] || doc(contexto.db, ...caminho.split('/')), valor])
   for (let i = 0; i < lista.length; i += 450) {
-    const batch = writeBatch(db)
+    const batch = writeBatch(contexto.db)
     for (const [ref, valor] of lista.slice(i, i + 450)) batch.set(ref, valor, { merge: true })
     await batch.commit()
   }
-  return lista.length
+  return lista
 }
 
 /*
@@ -147,7 +159,7 @@ export async function transferirDublagensFirebase(origemId, destino, chavesIndic
   const contexto = await obterContextoFirestore()
   if (!contexto) return vazio
 
-  const { doc, getDoc, writeBatch, deleteField } = contexto.firestore
+  const { doc, getDoc, deleteField } = contexto.firestore
   const db = contexto.db
   const nomeDestino = String(destino.nome).slice(0, 120)
   const fotoDestino = destino.foto ? String(destino.foto).slice(0, 300) : null
@@ -276,20 +288,18 @@ export async function transferirDublagensFirebase(origemId, destino, chavesIndic
     juntar('indices', 'pessoasLocais', { pessoas: { [destinoLocalId]: { n: String(nomeDestino).slice(0, 120) } }, atualizadoEm: Date.now() })
   }
 
-  const lista = [...gravacoes.values()]
-  for (let i = 0; i < lista.length; i += 450) {
-    const batch = writeBatch(db)
-    for (const [ref, valor] of lista.slice(i, i + 450)) batch.set(ref, valor, { merge: true })
-    await batch.commit()
-  }
+  await gravarComPartes(contexto, gravacoes)
   if (destinoLocalId && (entradas.length || vozes)) juntarNoIndiceLocais({ [destinoLocalId]: { n: String(nomeDestino).slice(0, 120) } })
   return { transferidas: entradas.length, vozes, atores: [...atores], obras: [...obras] }
 }
 
-/* as partes do índice de um dublador dividido: pela borda e, sem ela (ou admin), do banco */
-async function lerPartesDoDublador(dubladorId) {
+/*
+ * as partes do índice de um dublador dividido: pela borda e, sem ela (ou admin), do banco. A borda guarda 1 h:
+ * logo depois da divisão ela pode ter a lista vazia de antes — com menos partes que as `esperadas`, vai ao banco
+ */
+async function lerPartesDoDublador(dubladorId, esperadas = 0) {
   const daBorda = await lerPartesDoDubladorPelaBorda(String(dubladorId))
-  if (daBorda) return daBorda
+  if (daBorda && daBorda.length >= esperadas) return daBorda
   const contexto = await obterContextoFirestore()
   return contexto ? partesDoDublador(contexto, dubladorId) : []
 }
@@ -302,7 +312,7 @@ export async function carregarPerfilEDublagensDoDubladorFirebase(dubladorId) {
   const principal = await lerDocumentoAberto('dubladores', dubladorId)
   if (!principal) return vazio
   // o índice dividido em partes: as partes também pela borda (1 h) e, sem ela, do banco
-  const bruto = partesDoIndice(principal) ? juntarPartes(principal, await lerPartesDoDublador(dubladorId)) : principal
+  const bruto = partesDoIndice(principal) ? juntarPartes(principal, await lerPartesDoDublador(dubladorId, partesDoIndice(principal))) : principal
 
   const dados = dubladorExpandido(bruto) // o que a compactação de domingo tirou volta
   const obras = dados.obras && typeof dados.obras === 'object'

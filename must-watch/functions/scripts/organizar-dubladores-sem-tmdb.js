@@ -35,6 +35,13 @@ async function main() {
   }
   initializeApp({ credential: applicationDefault(), projectId: PROJETO })
   const db = getFirestore()
+  // este script grava as obras no documento principal: com algum índice dividido em partes (dez/2026,
+  // claude/plano-indice-dublador-em-partes.md), ele gravaria no lugar errado. Recusa.
+  const registro = await db.collection('indices').doc('partesDosDubladores').get()
+  if (Object.keys(registro.data()?.dubladores || {}).length) {
+    console.error('Há dubladores com o índice dividido em partes: este script não sabe gravar nas partes. Nada foi feito.')
+    process.exit(1)
+  }
 
   const gravacoes = new Map() // caminho -> { ref, valor }
   const juntar = (ref, valor) => {

@@ -29,6 +29,7 @@
 const { reconstruirEstudios, registrarSaude } = require('./vinculos')
 const { lerColecaoEmPartes } = require('./lerEmPartes')
 const { docsExpandidos, comPartes } = require('./indiceDublador')
+const { partesDosDocs } = require('./gerado/dublagem.cjs')
 const { gravarIndiceBusca, calcularCobertura, encontrarOrfaos, semOrfaos, limparOrfaos } = require('./indices')
 const { montarDestaquesDublagem, gravarDestaquesDublagem } = require('./destaques')
 const { montarVozesDasObras, gravarVozesDasObras, resumoDasVozes } = require('./vozes')
@@ -61,6 +62,9 @@ async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
   // e daqui em diante, as obras na forma de sempre (indiceDublador.js: o que a compactação tirou volta)
   // (e quem tem o índice em partes, com as obras delas juntas: indiceDublador.js → comPartes)
   const docsLidos = docsExpandidos(await comPartes(db, comCompactacao(dubladores.docs, planoCompacto)))
+  // quantas partes cada dublador tem (dos documentos já lidos, sem leitura): toda gravação no índice abaixo
+  // vai para o documento onde a entrada mora — o principal ou a parte (src/utils/indiceCompacto.js)
+  const partesDe = partesDosDocs(docsLidos)
 
   // 1. vínculos soltos
   const { orfaos, revisar, faltando, exemplosFaltando, ausentes, totalIndice } = encontrarOrfaos(docsLidos, dublagens.docs)
@@ -74,7 +78,7 @@ async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
   }
   let docsDubladores = docsLidos
   if (gravar && podeLimpar) {
-    const r = await limparOrfaos(db, orfaos)
+    const r = await limparOrfaos(db, orfaos, partesDe)
     limpeza.removidos = orfaos.length
     limpeza.falhas = r.falhas
     docsDubladores = semOrfaos(docsLidos, orfaos) // a reconstrução já usa os dados limpos
@@ -87,7 +91,7 @@ async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
   const reparo = await prepararReparo(db, docsDubladores, { revisar, ausentes }, agora)
   const reparoSeguro = reparo.apagadas <= limite // a mesma trava da limpeza
   reparo.falhas = 0
-  if (gravar && reparoSeguro && (reparo.criadas || reparo.apagadas)) reparo.falhas = (await gravarReparo(db, reparo)).falhas
+  if (gravar && reparoSeguro && (reparo.criadas || reparo.apagadas)) reparo.falhas = (await gravarReparo(db, reparo, partesDe)).falhas
   if (reparoSeguro) docsDubladores = comReparo(docsDubladores, reparo.prontas, reparo.apagaveis)
   limpeza.reparo = {
     criadas: reparo.criadas, apagadas: reparo.apagadas, semDados: reparo.semDados, falhas: reparo.falhas, pulado: !reparoSeguro,
@@ -98,7 +102,7 @@ async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
   const correcoes = correcoesDeEstudios(docsDubladores, dublagens.docs)
   const versoes = { ...resumoDasVersoes(dublagens.docs), corrigidas: correcoes.length, exemplosCorrigidas: correcoes.slice(0, 5).map((c) => `${c.dubladorId} → ${c.chaveIndice}: ${(c.estudios || [c.estudio]).join(', ')}`), falhas: 0 }
   if (correcoes.length) {
-    if (gravar) versoes.falhas = (await gravarCorrecoes(db, correcoes)).falhas
+    if (gravar) versoes.falhas = (await gravarCorrecoes(db, correcoes, partesDe)).falhas
     docsDubladores = comCorrecoes(docsDubladores, correcoes) // o resumo dos estúdios já sai certo
   }
   // 1c. o personagem no índice: o nome brasileiro, o papel de quem fez outro personagem do mesmo ator
@@ -106,7 +110,7 @@ async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
   const nomes = correcoesDePersonagens(docsDubladores, dublagens.docs)
   const personagensBr = { trocados: nomes.length, exemplos: nomes.slice(0, 5).map((c) => `${c.dubladorId} → ${c.chaveIndice}: ${c.personagem ?? (c.personagemImagem ? 'foto do personagem' : 'sem foto do personagem')}`), falhas: 0 }
   if (nomes.length) {
-    if (gravar) personagensBr.falhas = (await gravarPersonagensNoIndice(db, nomes)).falhas
+    if (gravar) personagensBr.falhas = (await gravarPersonagensNoIndice(db, nomes, partesDe)).falhas
     docsDubladores = comPersonagens(docsDubladores, nomes) // a busca por personagem (10) já sai com eles
   }
   // 1d. a foto dos dubladores só do app nas obras e no índice (só grava o que mudou)

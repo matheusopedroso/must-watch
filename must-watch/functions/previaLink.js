@@ -373,7 +373,7 @@ async function dadosDaRota(rota, { chaveTmdb, db, leitor = leitorSoDoBanco(db), 
       lerDoc(leitor, 'dubladores', rota.id).then(async (d) => {
         if (!d) return null
         const { juntarPartes, partesDoIndice } = seo
-        return require('./indiceDublador').dubladorExpandido(partesDoIndice(d) ? juntarPartes(d, await leitor.partesDoDublador(rota.id)) : d)
+        return require('./indiceDublador').dubladorExpandido(partesDoIndice(d) ? juntarPartes(d, await leitor.partesDoDublador(rota.id, partesDoIndice(d))) : d)
       }),
       previaPropria(rota.id).catch(() => null),
       lerDoc(leitor, 'pessoas', rota.id),

@@ -189,3 +189,78 @@ export function juntarPartes(principal, partes = []) {
   for (const p of partes || []) if (p?.obras && typeof p.obras === 'object') Object.assign(obras, p.obras)
   return { ...principal, obras }
 }
+
+/*
+ * ---- Passo 2: as gravações (plano claude/plano-indice-dublador-em-partes.md) ----
+ * Quem grava não lê o documento antes: sabe quantas partes cada dublador tem pelo registro
+ * indices/partesDosDubladores ({ dubladores: { [id]: N } }, gravado pela divisão — passo 3) ou, na rotina,
+ * pelos documentos que ela já leu. N = 0 (ou ausente): o dublador não é dividido e a gravação sai IDÊNTICA
+ * à de sempre. O firestore.rules recusa obras no principal de quem tem partes: um registro velho no
+ * navegador do admin falha alto (o lote inteiro), em vez de gravar no lugar errado.
+ */
+export const REGISTRO_DE_PARTES = 'partesDosDubladores' // indices/partesDosDubladores
+
+/* o registro lido → partesDe(id) → N (0 = não dividido) */
+export function partesDoRegistro(dados) {
+  const mapa = dados?.dubladores && typeof dados.dubladores === 'object' ? dados.dubladores : {}
+  return (id) => partesDoIndice({ partes: mapa[String(id)] })
+}
+
+/* os documentos já lidos (com o campo `partes` do principal) → partesDe(id) */
+export function partesDosDocs(docs = []) {
+  const mapa = new Map()
+  for (const d of docs) {
+    const n = partesDoIndice(typeof d?.data === 'function' ? d.data() : d?.dados)
+    if (n) mapa.set(String(d.id), n)
+  }
+  return (id) => mapa.get(String(id)) || 0
+}
+
+/* o documento onde mora a entrada: 'dubladores/{id}' ou 'dubladores/{id}/partes/{p}' */
+export function caminhoDaEntrada(id, chaveIndice, partes) {
+  const n = partesDoIndice({ partes })
+  return n ? `dubladores/${id}/partes/${parteDaObra(chaveIndice, n)}` : `dubladores/${id}`
+}
+
+/*
+ * As gravações [[caminho, valor, ...resto]] (set com merge) com as obras de cada dublador dividido
+ * levadas para a parte certa: o principal fica com o resto (nome, foto, vozesAdicionais…) e cada parte
+ * recebe { obras: { …só as dela }, atualizadoEm }. Quem não é dividido (partesDe → 0) sai como veio,
+ * no mesmo lugar da lista. Nunca manda mapa vazio (no set com merge, `campo: {}` troca o campo inteiro).
+ */
+export function rotearGravacoesDoDublador(gravacoes = [], partesDe = () => 0, agora = Date.now()) {
+  const saida = []
+  for (const item of gravacoes) {
+    const [caminho, valor, ...resto] = item
+    const m = /^dubladores\/([^/]+)$/.exec(String(caminho))
+    const n = m ? partesDoIndice({ partes: partesDe(m[1]) }) : 0
+    const obras = valor && typeof valor === 'object' ? valor.obras : null
+    if (!n || !obras || typeof obras !== 'object' || !Object.keys(obras).length) { saida.push(item); continue }
+    const { obras: _obras, ...principal } = valor
+    if (Object.keys(principal).length) saida.push([caminho, principal, ...resto])
+    const porParte = new Map()
+    for (const [chaveIndice, entrada] of Object.entries(obras)) {
+      const p = parteDaObra(chaveIndice, n)
+      if (!porParte.has(p)) porParte.set(p, {})
+      porParte.get(p)[chaveIndice] = entrada
+    }
+    for (const [p, daParte] of [...porParte].sort((a, b) => a[0] - b[0])) {
+      saida.push([`${caminho}/partes/${p}`, { obras: daParte, atualizadoEm: agora }, ...resto])
+    }
+  }
+  return saida
+}
+
+/*
+ * Atualizações por campo dentro de `obras` (FieldPath('obras', chaveIndice, …) no servidor e no "trocar
+ * estúdio"): [{ chaveIndice, ... }] → Map(caminho → [itens]) — cada item no documento onde a entrada mora.
+ */
+export function agruparPorDocumento(id, itens = [], partes = 0, chaveDe = (x) => x.chaveIndice) {
+  const grupos = new Map()
+  for (const item of itens) {
+    const caminho = caminhoDaEntrada(id, chaveDe(item), partes)
+    if (!grupos.has(caminho)) grupos.set(caminho, [])
+    grupos.get(caminho).push(item)
+  }
+  return grupos
+}

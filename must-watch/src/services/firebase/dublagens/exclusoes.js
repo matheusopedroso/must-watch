@@ -1,10 +1,10 @@
 /*
  Exclusões (admin): apagar a dublagem de uma obra, desligar do TMDB e excluir dublador.
 */
-import { dubladorExpandido } from '@/utils/indiceCompacto' // o que a compactação de domingo tirou volta
+import { dubladorExpandido, partesDoIndice } from '@/utils/indiceCompacto' // o que a compactação de domingo tirou volta
 import { idLocalDe } from '@/utils/pessoaLocal'
 import { naoEhNomeDePessoa } from '@/utils/nomeDePessoa'
-import { lerIndiceDoDublador } from '../indiceDoDublador.js'
+import { lerIndiceDoDublador, rotearParaAsPartes } from '../indiceDoDublador.js'
 import { firebaseConfigurado, obterContextoFirestore } from '../base.js'
 import { tirarDoIndiceLocais } from '../pessoas.js'
 import { transferirDublagensFirebase } from './dubladores.js'
@@ -26,8 +26,11 @@ const tamanhoEstimado = (valor) => {
   try { return JSON.stringify(valor ?? null).length * 2 } catch { return 2048 }
 }
 
-async function gravarEmLotes(contexto, gravacoes) {
-  const { writeBatch } = contexto.firestore
+async function gravarEmLotes(contexto, gravacoesAntes) {
+  const { doc, writeBatch } = contexto.firestore
+  // as obras de quem é dividido em partes vão para a parte certa (indiceDoDublador.js; sem ninguém dividido, igual)
+  const roteadas = await rotearParaAsPartes(contexto, gravacoesAntes.map(([ref, valor, apagar]) => [ref.path, valor, apagar, ref]))
+  const gravacoes = roteadas.map(([caminho, valor, apagar, ref]) => [ref?.path === caminho ? ref : doc(contexto.db, ...caminho.split('/')), valor, apagar])
   let batch = writeBatch(contexto.db)
   let escritas = 0
   let bytes = 0
@@ -49,6 +52,15 @@ async function gravarEmLotes(contexto, gravacoes) {
   await enviar()
 }
 
+/* apagar o índice de um dublador: o principal e, se dividido, cada parte → [[ref, null, true]] */
+function apagarDublador(contexto, id, partes = 0) {
+  const { doc } = contexto.firestore
+  return [
+    ...Array.from({ length: partes }, (_, n) => [doc(contexto.db, 'dubladores', String(id), 'partes', String(n)), null, true]),
+    [doc(contexto.db, 'dubladores', String(id)), null, true],
+  ]
+}
+
 /*
  * Dubladores que ficaram sem nenhuma obra somem do índice (e da busca, se forem
  * pessoas do app). O complemento pessoas/{id} é mantido (foto/biografia à mão).
@@ -62,7 +74,9 @@ async function limparOrfaos(contexto, ids) {
     .filter(({ dados }) => dados && !Object.keys(dados.obras || {}).length && !Object.keys(dados.vozesAdicionais || {}).length)
     .map(({ id }) => id)
   if (!orfaos.length) return []
-  const gravacoes = orfaos.map((id) => [doc(contexto.db, 'dubladores', id), null, true])
+  // o dividido em partes sai inteiro: o principal e cada parte (no mesmo lote; o gatilho das partes tira os vínculos)
+  const partesDe = new Map(lidos.map(({ id, dados }) => [id, partesDoIndice(dados)]))
+  const gravacoes = orfaos.flatMap((id) => apagarDublador(contexto, id, partesDe.get(id)))
   const locais = orfaos.filter((id) => id.startsWith('mw-'))
   if (locais.length) {
     gravacoes.push([doc(contexto.db, 'indices', 'pessoasLocais'), {
@@ -200,7 +214,7 @@ export async function excluirDubladorFirebase(dubladorId) {
       gravacoes.push([doc(contexto.db, 'dublagens', String(chave)), { ...(valorObra || { chave: String(chave) }), vozesAdicionais: vozesFicam.length ? vozesFicam : deleteField() }])
     } else if (valorObra) gravacoes.push([doc(contexto.db, 'dublagens', String(chave)), valorObra])
   })
-  gravacoes.push([doc(contexto.db, 'dubladores', id), null, true])
+  gravacoes.push(...apagarDublador(contexto, id, partesDoIndice(indice)))
   if (id.startsWith('mw-')) {
     gravacoes.push([doc(contexto.db, 'indices', 'pessoasLocais'), { pessoas: { [id]: deleteField() }, atualizadoEm: Date.now() }])
   }

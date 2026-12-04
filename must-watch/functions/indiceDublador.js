@@ -6,7 +6,7 @@
  * claude/plano-indice-dublador-em-partes.md): quem lê junta as partes antes (comPartes / lerDubladorCompleto).
  * Quem lê dubladores/ passa por aqui e vê a obra como sempre foi. Só quem tem partes custa leituras a mais.
  */
-const { dubladorExpandido, juntarPartes, partesDoIndice } = require('./gerado/dublagem.cjs')
+const { dubladorExpandido, juntarPartes, partesDoIndice, partesDoRegistro, REGISTRO_DE_PARTES, agruparPorDocumento } = require('./gerado/dublagem.cjs')
 
 /* um documento (snapshot do Firestore ou o leve de lerEmPartes.js) → o leve, com os dados expandidos */
 function docExpandido(d) {
@@ -45,4 +45,24 @@ async function lerDubladorCompleto(db, id) {
   return dubladorExpandido(partesDoIndice(dados) ? juntarPartes(dados, await lerPartes(db, id)) : dados)
 }
 
-module.exports = { dubladorExpandido, docExpandido, docsExpandidos, comPartes, lerPartes, lerDubladorCompleto }
+/*
+ * Passo 2, as gravações (plano claude/plano-indice-dublador-em-partes.md): quantas partes cada dublador tem.
+ * O registro indices/partesDosDubladores (1 leitura por execução) → partesDe(id) → N (0 = não dividido).
+ * Na rotina, que já leu os documentos, use partesDosDocs (src/utils/indiceCompacto.js), sem leitura.
+ * O Admin SDK passa por cima das regras: quem grava no servidor SEMPRE consulta um dos dois.
+ */
+async function lerRegistroDePartes(db) {
+  const snap = await db.doc(`indices/${REGISTRO_DE_PARTES}`).get()
+  return partesDoRegistro(snap.exists ? snap.data() : null)
+}
+
+/*
+ * Atualizações por campo dentro de `obras` de um dublador, cada uma no documento onde a entrada mora:
+ *   itens: [{ chaveIndice, ... }] · pares(item) → [FieldPath, valor, FieldPath, valor…]
+ *   → [{ ref, pares }] (um por documento: o principal ou cada parte; N = 0 → só o principal, como sempre)
+ */
+function atualizacoesPorDocumento(db, id, itens, partes, pares) {
+  return [...agruparPorDocumento(String(id), itens, partes)].map(([caminho, doDoc]) => ({ ref: db.doc(caminho), pares: doDoc.flatMap(pares) }))
+}
+
+module.exports = { dubladorExpandido, docExpandido, docsExpandidos, comPartes, lerPartes, lerDubladorCompleto, lerRegistroDePartes, atualizacoesPorDocumento }

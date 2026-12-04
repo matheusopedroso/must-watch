@@ -22,7 +22,7 @@ export { fundoDoEspecial } from './especiais'
 export { nomeGenerico, nomeDoEpisodio, algumGenerico } from './nomeEpisodio'
 // amostras de voz do dublador (functions/amostrasVoz.js): a lista gravada e o "editor só soma"
 export { limparAmostras, soSomou, audiosQueSairam, tipoDeVoz, MAX_AMOSTRAS } from './amostrasVoz'
-export { compactarIndiceDublador, entradaParaGravar, dubladorExpandido, entradaExpandida, juntarPartes, partesDoIndice, parteDaObra, partesPara, OBRAS_POR_PARTE } from './indiceCompacto'
+export { compactarIndiceDublador, entradaParaGravar, dubladorExpandido, entradaExpandida, juntarPartes, partesDoIndice, parteDaObra, partesPara, OBRAS_POR_PARTE, REGISTRO_DE_PARTES, partesDoRegistro, partesDosDocs, caminhoDaEntrada, rotearGravacoesDoDublador, agruparPorDocumento } from './indiceCompacto'
 export { montarIndiceBusca, dividirIndiceBusca, idParteBusca, marcaDeFalecimento } from './indiceBusca'
 // "Voz oficial de" (dubladores/{id}.vozOficial; rotina de domingo, functions/vozOficial.js)
 export { vozesOficiais } from './vozOficial'

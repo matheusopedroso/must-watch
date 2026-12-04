@@ -32,7 +32,7 @@ async function pedir(caminho, buscar) {
  * criarLeitor(db, { buscar }) → { doc, partesDoEstudio, indice, contagem }
  *   doc(colecao, id) → { ok, dados } (dados null = não existe; ok false = nem borda nem banco responderam)
  *   partesDoEstudio(slug) → [dados de cada parte]
- *   partesDoDublador(id) → [dados de cada parte do índice dividido]
+ *   partesDoDublador(id, esperadas) → [dados de cada parte do índice dividido]
  *   indice(id) → dados do índice ou null
  *   contagem: { borda, banco } — quantas vieram de cada lado (para o registro)
  */
@@ -80,14 +80,19 @@ function criarLeitor(db, { buscar = (...a) => fetch(...a) } = {}) {
   }
 
   /* as partes do índice de um dublador dividido (dubladores/{id}/partes): pela borda; sem ela, do banco */
-  async function partesDoDublador(id) {
+  // esperadas: quantas partes o principal declara — a borda (1 h) com menos que isso (a lista de antes da
+  // divisão) não serve: vai ao banco
+  async function partesDoDublador(id, esperadas = 0) {
     if (documentoPublico('dubladores', id)) {
       const r = await pedir(caminhoDasPartesDoDublador(id), buscar)
       if (r && r.headers.get('x-borda') === '1') {
         try {
           const corpo = await r.json()
-          contagem.borda++
-          return (corpo?.documents || []).map((d) => camposDoFirestore(d.fields))
+          const partes = (corpo?.documents || []).map((d) => camposDoFirestore(d.fields))
+          if (partes.length >= esperadas) {
+            contagem.borda++
+            return partes
+          }
         } catch { /* vai ao banco */ }
       }
     }

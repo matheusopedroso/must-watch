@@ -7,7 +7,7 @@
  *   comPartesDosDubladores(contexto, docs) → [{ id, dados }] (de uma lista já lida: só quem tem partes lê a mais)
  *   partesDoDublador(contexto, id) → [dados de cada parte]
  */
-import { juntarPartes, partesDoIndice } from '@/utils/indiceCompacto'
+import { juntarPartes, partesDoIndice, partesDoRegistro, REGISTRO_DE_PARTES, rotearGravacoesDoDublador } from '@/utils/indiceCompacto'
 
 export async function partesDoDublador(contexto, id) {
   const { collection, getDocs } = contexto.firestore
@@ -44,4 +44,31 @@ export async function docsComPartes(contexto, docs = []) {
     saida.push({ id: d.id, ref: d.ref, exists: () => true, data: () => juntos, get: (campo) => juntos?.[campo] })
   }
   return saida
+}
+
+/*
+ * Passo 2, as gravações: quantas partes cada dublador tem (indices/partesDosDubladores), lido no máximo
+ * a cada VALIDADE_DO_REGISTRO enquanto o admin grava — 1 leitura, não uma por dublador. Sem o registro
+ * (ninguém dividido): tudo como sempre. Um registro velho (a divisão aconteceu com a tela aberta) não
+ * grava no lugar errado: o firestore.rules recusa o lote, e esquecerRegistroDePartes() força a releitura.
+ */
+export const VALIDADE_DO_REGISTRO = 5 * 60 * 1000
+let registro = null
+let lidoEm = 0
+
+export async function partesDosDubladores(contexto, agora = Date.now()) {
+  if (registro && agora - lidoEm < VALIDADE_DO_REGISTRO) return registro
+  const { doc, getDoc } = contexto.firestore
+  const snap = await getDoc(doc(contexto.db, 'indices', REGISTRO_DE_PARTES))
+  registro = partesDoRegistro(snap.exists() ? snap.data() : null)
+  lidoEm = agora
+  return registro
+}
+
+export function esquecerRegistroDePartes() { registro = null; lidoEm = 0 }
+
+/* as gravações [[caminho, valor, …]] com as obras de quem é dividido na parte certa (utils/indiceCompacto.js) */
+export async function rotearParaAsPartes(contexto, gravacoes = []) {
+  if (!gravacoes.some(([caminho]) => /^dubladores\/[^/]+$/.test(String(caminho)))) return gravacoes
+  return rotearGravacoesDoDublador(gravacoes, await partesDosDubladores(contexto))
 }

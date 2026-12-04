@@ -478,6 +478,66 @@ function juntarPartes(principal, partes = []) {
 		obras
 	};
 }
+var REGISTRO_DE_PARTES = "partesDosDubladores";
+function partesDoRegistro(dados) {
+	const mapa = dados?.dubladores && typeof dados.dubladores === "object" ? dados.dubladores : {};
+	return (id) => partesDoIndice({ partes: mapa[String(id)] });
+}
+function partesDosDocs(docs = []) {
+	const mapa = /* @__PURE__ */ new Map();
+	for (const d of docs) {
+		const n = partesDoIndice(typeof d?.data === "function" ? d.data() : d?.dados);
+		if (n) mapa.set(String(d.id), n);
+	}
+	return (id) => mapa.get(String(id)) || 0;
+}
+function caminhoDaEntrada(id, chaveIndice, partes) {
+	const n = partesDoIndice({ partes });
+	return n ? `dubladores/${id}/partes/${parteDaObra(chaveIndice, n)}` : `dubladores/${id}`;
+}
+function rotearGravacoesDoDublador(gravacoes = [], partesDe = () => 0, agora = Date.now()) {
+	const saida = [];
+	for (const item of gravacoes) {
+		const [caminho, valor, ...resto] = item;
+		const m = /^dubladores\/([^/]+)$/.exec(String(caminho));
+		const n = m ? partesDoIndice({ partes: partesDe(m[1]) }) : 0;
+		const obras = valor && typeof valor === "object" ? valor.obras : null;
+		if (!n || !obras || typeof obras !== "object" || !Object.keys(obras).length) {
+			saida.push(item);
+			continue;
+		}
+		const { obras: _obras, ...principal } = valor;
+		if (Object.keys(principal).length) saida.push([
+			caminho,
+			principal,
+			...resto
+		]);
+		const porParte = /* @__PURE__ */ new Map();
+		for (const [chaveIndice, entrada] of Object.entries(obras)) {
+			const p = parteDaObra(chaveIndice, n);
+			if (!porParte.has(p)) porParte.set(p, {});
+			porParte.get(p)[chaveIndice] = entrada;
+		}
+		for (const [p, daParte] of [...porParte].sort((a, b) => a[0] - b[0])) saida.push([
+			`${caminho}/partes/${p}`,
+			{
+				obras: daParte,
+				atualizadoEm: agora
+			},
+			...resto
+		]);
+	}
+	return saida;
+}
+function agruparPorDocumento(id, itens = [], partes = 0, chaveDe = (x) => x.chaveIndice) {
+	const grupos = /* @__PURE__ */ new Map();
+	for (const item of itens) {
+		const caminho = caminhoDaEntrada(id, chaveDe(item), partes);
+		if (!grupos.has(caminho)) grupos.set(caminho, []);
+		grupos.get(caminho).push(item);
+	}
+	return grupos;
+}
 //#endregion
 //#region src/utils/nomeDePessoa.js
 var semAcento$2 = semAcentoMinusculo;
@@ -3751,8 +3811,10 @@ exports.PAGINAS_FIXAS = PAGINAS_FIXAS;
 exports.PREMIOS = PREMIOS;
 exports.PRIMEIRO_ANO = PRIMEIRO_ANO;
 exports.RANKING_GERAL = RANKING_GERAL;
+exports.REGISTRO_DE_PARTES = REGISTRO_DE_PARTES;
 exports.SITE = SITE;
 exports.VERSAO_INDICE_ESTUDIOS = VERSAO_INDICE_ESTUDIOS;
+exports.agruparPorDocumento = agruparPorDocumento;
 exports.algumGenerico = algumGenerico;
 exports.analisarPersonagem = analisarPersonagem;
 exports.anosDoPremio = anosDoPremio;
@@ -3764,6 +3826,7 @@ exports.arquivoDoCaminho = arquivoDoCaminho;
 exports.arquivosDoMapa = arquivosDoMapa;
 exports.audiosQueSairam = audiosQueSairam;
 exports.avisoDoDia = avisoDoDia;
+exports.caminhoDaEntrada = caminhoDaEntrada;
 exports.caminhoDaObra = caminhoDaObra;
 exports.caminhoDaPessoa = caminhoDaPessoa;
 exports.caminhoDasPartesDoDublador = caminhoDasPartesDoDublador;
@@ -3872,6 +3935,8 @@ exports.parteDaLista = parteDaLista;
 exports.parteDaObra = parteDaObra;
 exports.partesDe = partesDe;
 exports.partesDoIndice = partesDoIndice;
+exports.partesDoRegistro = partesDoRegistro;
+exports.partesDosDocs = partesDosDocs;
 exports.partesPara = partesPara;
 exports.pedidoDetalhesTmdb = pedidoDetalhesTmdb;
 exports.periodoDe = periodoDe;
@@ -3889,6 +3954,7 @@ exports.premioDe = premioDe;
 exports.resumir = resumir;
 exports.robotsDoEstudio = robotsDoEstudio;
 exports.rotaPersonagem = rotaPersonagem;
+exports.rotearGravacoesDoDublador = rotearGravacoesDoDublador;
 exports.scriptDadosIniciais = scriptDadosIniciais;
 exports.situacaoDoBolao = situacaoDoBolao;
 exports.slugEstudio = slugEstudio;

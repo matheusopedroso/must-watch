@@ -387,6 +387,30 @@ async function registrarSaude(db, relatorio, agora = Date.now(), buscaBytes = nu
   return saude
 }
 
+/*
+ * O índice dividido em partes (dubladores/{id}.partes = N; as obras em dubladores/{id}/partes/{n} — plano
+ * claude/plano-indice-dublador-em-partes.md). O principal de quem é dividido NÃO tem obras (o firestore.rules
+ * recusa), então:
+ *   - no gatilho do principal, as obras dele só contam quando NÃO há partes antes nem depois. Na divisão o
+ *     principal perde as obras (que foram para as partes, no mesmo lote): sem esta regra, o gatilho leria
+ *     "todas as obras saíram" e tiraria o dublador dos estúdios — o mesmo tipo de erro de 23/11/2026;
+ *   - o nome ou a foto mudando num dividido: obrasDasPartes (lidas pelo gatilho) entram dos dois lados;
+ *   - a parte: o perfil (nome, foto) é o do principal atual, igual nos dois lados.
+ */
+const { partesDoIndice } = require('./gerado/dublagem.cjs')
+const ehDividido = (antes, depois) => Boolean(partesDoIndice(antes) || partesDoIndice(depois))
+const mudouPerfil = (antes, depois) => Boolean(antes && depois) && (String(antes.nome || '') !== String(depois.nome || '') || String(antes.foto || '') !== String(depois.foto || ''))
+const precisaDasPartes = (antes, depois) => ehDividido(antes, depois) && mudouPerfil(antes, depois)
+function alteracoesDoPrincipal(dubladorId, antes, depois, obrasDasPartes = null) {
+  if (!ehDividido(antes, depois)) return obrasDasPartes ? [] : alteracoes(dubladorId, antes, depois)
+  if (!obrasDasPartes) return []
+  return alteracoes(dubladorId, { ...antes, obras: obrasDasPartes }, { ...depois, obras: obrasDasPartes })
+}
+function alteracoesDaParte(dubladorId, perfil, antes, depois) {
+  const { obras: _obras, ...semObras } = perfil || {}
+  return alteracoes(dubladorId, antes ? { ...semObras, obras: antes.obras || {} } : null, depois ? { ...semObras, obras: depois.obras || {} } : null)
+}
+
 // grava em lote (BulkWriter: paraleliza e repete o que falhar por concorrência)
 // estudios: partes parciais (merge); principais: [slug, dados] de estúdios que ainda não tinham resumo
 const REPETIVEIS = new Set([4, 8, 10, 14]) // DEADLINE_EXCEEDED, RESOURCE_EXHAUSTED, ABORTED, UNAVAILABLE
@@ -415,11 +439,8 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   // espelha dubladores/{id} → partes dos estúdios afetados (o nome ficou: renomear = apagar e recriar a função)
   // 512 MiB: o dublador grande (Mauro Ramos, 1.700+ obras) tem o antes e o depois na memória ao mesmo
   // tempo; com 256 MiB, a gravação em massa da compactação (23/11/2026) estourou nos maiores
-  exports.espelharVinculos = onDocumentWritten({ ...REGION_OPTIONS, document: 'dubladores/{dubladorId}', memory: '512MiB' }, async (event) => {
-    const dubladorId = event.params.dubladorId
-    const antes = event.data?.before?.exists ? event.data.before.data() : null
-    const depois = event.data?.after?.exists ? event.data.after.data() : null
-    const todas = alteracoes(dubladorId, antes, depois)
+  // as alterações de um dublador → as partes dos resumos dos estúdios tocados (só o que muda no resumo)
+  async function espelhar(dubladorId, todas, origem) {
     const lista = todas.filter((x) => !mesmoNoResumo(x))
     if (!lista.length) return
     // quantas partes cada estúdio tocado tem (1 leitura por estúdio; só o documento principal)
@@ -434,7 +455,35 @@ function registrar(exports, { db, REGION_OPTIONS }) {
     const r = await aplicarMudancas(db, { estudios, principais }, (erro) => {
       logger.error(`falha ao gravar ${erro.documentRef?.path} (dublador ${dubladorId}): ${erro.message}`)
     })
-    logger.info(`dublador ${dubladorId}: ${todas.length} obras mudadas, ${r.estudios + r.principais} gravações de estúdio (${r.estudios} partes, ${slugs.length} leituras)${r.falhas ? `, ${r.falhas} falhas` : ''}`)
+    logger.info(`dublador ${dubladorId}${origem}: ${todas.length} obras mudadas, ${r.estudios + r.principais} gravações de estúdio (${r.estudios} partes, ${slugs.length} leituras)${r.falhas ? `, ${r.falhas} falhas` : ''}`)
+  }
+
+  // espelha dubladores/{id} → partes dos estúdios afetados (o nome ficou: renomear = apagar e recriar a função)
+  // 512 MiB: o dublador grande (Mauro Ramos, 1.700+ obras) tem o antes e o depois na memória ao mesmo
+  // tempo; com 256 MiB, a gravação em massa da compactação (23/11/2026) estourou nos maiores
+  exports.espelharVinculos = onDocumentWritten({ ...REGION_OPTIONS, document: 'dubladores/{dubladorId}', memory: '512MiB' }, async (event) => {
+    const dubladorId = event.params.dubladorId
+    const antes = event.data?.before?.exists ? event.data.before.data() : null
+    const depois = event.data?.after?.exists ? event.data.after.data() : null
+    await espelhar(dubladorId, alteracoesDoPrincipal(dubladorId, antes, depois, null), '')
+    // dividido em partes e o nome ou a foto mudou: cada vínculo leva os dois, então lê as partes (N leituras)
+    if (precisaDasPartes(antes, depois)) {
+      const { lerPartes } = require('./indiceDublador')
+      const obras = Object.assign({}, ...(await lerPartes(db, dubladorId)).map((p) => p?.obras || {}))
+      await espelhar(dubladorId, alteracoesDoPrincipal(dubladorId, antes, depois, obras), ' (perfil, nas partes)')
+    }
+  })
+
+  // espelha dubladores/{id}/partes/{n} (o índice grande dividido: plano claude/plano-indice-dublador-em-partes.md).
+  // O perfil (nome, foto) vem do principal: 1 leitura. A divisão (as obras chegando nas partes) regrava os
+  // pares iguais nos estúdios; o principal perdendo as obras na mesma hora não apaga nada (alteracoesDoPrincipal).
+  exports.espelharPartesDoDublador = onDocumentWritten({ ...REGION_OPTIONS, document: 'dubladores/{dubladorId}/partes/{parteId}', memory: '512MiB' }, async (event) => {
+    const dubladorId = event.params.dubladorId
+    const antes = event.data?.before?.exists ? event.data.before.data() : null
+    const depois = event.data?.after?.exists ? event.data.after.data() : null
+    const principal = await db.collection('dubladores').doc(dubladorId).get()
+    const perfil = principal.exists ? principal.data() || {} : {}
+    await espelhar(dubladorId, alteracoesDaParte(dubladorId, perfil, antes, depois), ` (parte ${event.params.parteId})`)
   })
 
   // toda semana: refaz os resumos dos estúdios do zero (compacta, corrige desvios, redivide os grandes)
@@ -470,7 +519,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
 module.exports = {
   nomesDoEstudio,
   limparNomeEstudio, slugEstudio, idVinculo, nomesEstudios,
-  vinculoDe, vinculosDoDublador, alteracoes, mesmoNoResumo,
+  vinculoDe, vinculosDoDublador, alteracoes, mesmoNoResumo, alteracoesDoPrincipal, alteracoesDaParte, precisaDasPartes,
   parteDe, estudiosDe, mudancasDosEstudios, resumosCompletos, dividirResumo,
   reconstruirEstudios, registrarSaude, tamanhoDoc, aplicarMudancas, registrar,
 }

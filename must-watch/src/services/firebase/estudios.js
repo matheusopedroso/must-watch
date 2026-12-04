@@ -327,9 +327,10 @@ async function trocarEstudioNasDublagens(contexto, alvo, nomeNovo, chaves = null
     lerPorIds('dubladores', idsDubladores),
     lerPorIds('dublagens', chavesObras),
   ])
-  // o índice dividido em partes vem com as obras delas (indiceDoDublador.js). A GRAVAÇÃO abaixo ainda mira o
-  // documento principal: muda no passo 2 do plano (claude/plano-indice-dublador-em-partes.md)
+  // o índice dividido em partes vem com as obras delas (indiceDoDublador.js), e a gravação vai para o
+  // documento onde cada entrada mora (o principal ou a parte: utils/indiceCompacto.js → agruparPorDocumento)
   const { docsComPartes } = await import('./indiceDoDublador.js')
+  const { agruparPorDocumento, partesDoIndice } = await import('@/utils/indiceCompacto')
   dubladores.docs = await docsComPartes(contexto, dubladores.docs)
 
   const { FieldPath } = contexto.firestore
@@ -337,14 +338,18 @@ async function trocarEstudioNasDublagens(contexto, alvo, nomeNovo, chaves = null
   for (const snap of dubladores.docs) {
     const obras = dubladorExpandido(snap.data() || {})?.obras // a forma de sempre (o que a compactação tirou volta)
     if (!obras || typeof obras !== 'object') continue
-    const campos = []
+    const mudancas = [] // [{ chaveIndice, campos }]
     for (const [chave, obra] of Object.entries(obras)) {
       const nosEstudios = Array.isArray(obra?.estudios) && obra.estudios.some(ehAlvo)
       if ((!ehAlvo(obra?.estudio) && !nosEstudios) || !permitida(obra.chave)) continue
+      const campos = []
       if (ehAlvo(obra?.estudio)) campos.push(new FieldPath('obras', chave, 'estudio'), nomeNovo)
       if (nosEstudios) campos.push(new FieldPath('obras', chave, 'estudios'), obra.estudios.map((n) => (ehAlvo(n) ? nomeNovo : n)))
+      mudancas.push({ chaveIndice: chave, campos })
     }
-    if (campos.length) camposDosDubladores.push([doc(contexto.db, 'dubladores', snap.id), campos])
+    for (const [caminho, itens] of agruparPorDocumento(snap.id, mudancas, partesDoIndice(snap.data()))) {
+      camposDosDubladores.push([doc(contexto.db, ...caminho.split('/')), itens.flatMap((m) => m.campos)])
+    }
   }
 
   for (const snap of dublagens.docs) {

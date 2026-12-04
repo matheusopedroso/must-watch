@@ -11,7 +11,8 @@
  * Custo do dia sem nada resolvido: 1 leitura + 1 gravação. pendenciasAgora: o admin roda na hora.
  * Testes da regra em tests/pendencias-dublagem.test.mjs.
  */
-const { planejarPendencias, aplicarPlano, aplicarNoIndicePendencias, obrasParaConferir } = require('./gerado/dublagem.cjs')
+const { planejarPendencias, aplicarPlano, aplicarNoIndicePendencias, obrasParaConferir, rotearGravacoesDoDublador } = require('./gerado/dublagem.cjs')
+const { lerRegistroDePartes } = require('./indiceDublador')
 const { buscarObraNoTmdb, gravacoesDoEditor } = require('./editores')
 
 const MAXIMO_POR_DIA = 150
@@ -20,7 +21,9 @@ const SIMULTANEAS = 5
 const elencoEmLista = (elenco) => [...elenco].map(([id, v]) => ({ id, ...v }))
 
 /* grava o que casou numa obra e atualiza as pendências dela → { itens, gravados, sugeridos } */
-async function resolverObra(db, FieldValue, chave, obra, elenco, agora) {
+// partesDe(id): quantas partes cada dublador tem (indiceDublador.js; sem ela, lê o registro — 1 leitura)
+async function resolverObra(db, FieldValue, chave, obra, elenco, agora, partesDe = null) {
+  const partes = partesDe || await lerRegistroDePartes(db)
   return db.runTransaction(async (t) => {
     const refPendencias = db.doc(`pendencias/${chave}`)
     const refObra = db.doc(`dublagens/${chave}`)
@@ -42,7 +45,7 @@ async function resolverObra(db, FieldValue, chave, obra, elenco, agora) {
       const refsPessoas = previa.map(([c]) => c).filter((c) => c.startsWith('dubladores/') || c.startsWith('atoresDublados/')).map((c) => db.doc(c))
       const snaps = refsPessoas.length ? await t.getAll(...refsPessoas) : []
       const existentes = new Set(snaps.filter((s) => s.exists).map((s) => s.ref.path))
-      for (const [caminho, valor] of gravacoesDoEditor(chave, conferido, obra, atual, existentes, apagar, agora, mais)) {
+      for (const [caminho, valor] of rotearGravacoesDoDublador(gravacoesDoEditor(chave, conferido, obra, atual, existentes, apagar, agora, mais), partes)) {
         t.set(db.doc(caminho), valor, { merge: true })
       }
     }
@@ -62,6 +65,9 @@ async function conferirPendencias(db, chaveTmdb, { FieldValue, logger = console,
   if (!obras.length) return resumo
 
   const mudancas = []
+  // quantas partes cada dublador tem: 1 leitura para a rodada toda, só se alguma obra for gravada (indiceDublador.js)
+  let registro = null
+  const registroDePartes = () => (registro ||= lerRegistroDePartes(db))
   for (let i = 0; i < obras.length; i += SIMULTANEAS) {
     await Promise.all(obras.slice(i, i + SIMULTANEAS).map(async (entrada) => {
       try {
@@ -73,7 +79,7 @@ async function conferirPendencias(db, chaveTmdb, { FieldValue, logger = console,
           mudancas.push({ chave: entrada.chave, conferidoEm: agora })
           return
         }
-        const r = await resolverObra(db, FieldValue, entrada.chave, obra, lista, agora)
+        const r = await resolverObra(db, FieldValue, entrada.chave, obra, lista, agora, await registroDePartes())
         resumo.gravados += r.gravados
         resumo.sugeridos += r.sugeridos
         mudancas.push({ chave: entrada.chave, obra, itens: r.itens, conferidoEm: agora })

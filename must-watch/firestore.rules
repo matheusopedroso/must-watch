@@ -239,7 +239,11 @@ service cloud.firestore {
         && request.resource.data.get('vozesAdicionais', {}).size() <= 2000
         // os personagens em destaque (utils/personagensDaObra.js → MAX_DESTAQUES)
         && request.resource.data.get('personagensDestaque', []) is list
-        && request.resource.data.get('personagensDestaque', []).size() <= 24;
+        && request.resource.data.get('personagensDestaque', []).size() <= 24
+        // dividido em partes (partes = N): as obras moram nas partes, nunca no principal. Um admin com o registro
+        // de partes velho (a divisão aconteceu com a tela aberta) tem o lote recusado, em vez de gravar no lugar
+        // errado (services/firebase/indiceDoDublador.js → esquecerRegistroDePartes)
+        && (request.resource.data.get('partes', 0) == 0 || request.resource.data.get('obras', {}).size() == 0);
 
       // o índice grande dividido em partes (dubladores/{id}.partes = N; a obra mora na parte
       // parteDaObra(chave, N) — utils/indiceCompacto.js; plano claude/plano-indice-dublador-em-partes.md).
