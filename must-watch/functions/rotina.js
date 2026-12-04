@@ -65,6 +65,8 @@ async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
   // quantas partes cada dublador tem (dos documentos já lidos, sem leitura): toda gravação no índice abaixo
   // vai para o documento onde a entrada mora — o principal ou a parte (src/utils/indiceCompacto.js)
   const partesDe = partesDosDocs(docsLidos)
+  // e o registro que o app e as funções consultam antes de gravar fica igual aos documentos (dividirIndice.js)
+  const registroDePartes = await require('./dividirIndice').conferirRegistroDePartes(db, docsLidos, { gravar, agora })
 
   // 1. vínculos soltos
   const { orfaos, revisar, faltando, exemplosFaltando, ausentes, totalIndice } = encontrarOrfaos(docsLidos, dublagens.docs)
@@ -183,7 +185,7 @@ async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
   const vozOficial = gravar
     ? await gravarVozOficial(db, docsDubladores)
     : (({ mudancas, comVozOficial, atores }) => ({ dubladores: comVozOficial, atores, gravados: mudancas.length }))(mudancasDaVozOficial(docsDubladores))
-  return { listaEstudios, compactacao, estudios, limpeza, versoes, cobertura, busca, saude, destaques, vozes, creditosFicha, vinculosWiki, revisao, personagens, personagensBr, fotosLocais, redublagens, vozOficial, orfaos, revisar, leituras: dubladores.size + dublagens.size + docsEstudios.length + reparo.leituras + fotosLocais.leituras }
+  return { listaEstudios, compactacao, estudios, limpeza, versoes, cobertura, busca, saude, destaques, vozes, creditosFicha, vinculosWiki, revisao, personagens, personagensBr, fotosLocais, redublagens, vozOficial, orfaos, revisar, registroDePartes, leituras: dubladores.size + dublagens.size + docsEstudios.length + reparo.leituras + fotosLocais.leituras + 1 }
 }
 
 module.exports = { executarRotina, limiteDeLimpeza }

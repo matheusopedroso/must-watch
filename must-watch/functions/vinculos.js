@@ -341,9 +341,14 @@ async function reconstruirEstudios(db, { gravar = false, agora = Date.now(), dub
     if (!planos.has(slug) || Number(d.id) >= planos.get(slug).principal.partes) apagar.push(d.ref)
   }
   // documentos de dublador que mais crescem (fonte de tudo; limite de 1 MB cada)
+  // o dividido em partes (o índice veio juntado): conta o tamanho médio de uma parte, que é o que tem o limite
+  // de 1 MB — senão o aviso de "documento grande" continuaria para sempre depois da divisão
+  const { partesDoIndice } = require('./gerado/dublagem.cjs')
   const dubladoresMaiores = docsDubladores.map((d) => {
     const dados = d.data() || {}
-    return { id: d.id, nome: String(dados.nome || '').slice(0, 120), bytes: tamanhoDoc(dados), obras: Object.keys(dados.obras || {}).length }
+    const partes = partesDoIndice(dados)
+    const bytes = partes ? Math.round(tamanhoDoc(dados) / partes) : tamanhoDoc(dados)
+    return { id: d.id, nome: String(dados.nome || '').slice(0, 120), bytes, obras: Object.keys(dados.obras || {}).length, ...(partes ? { partes } : {}) }
   }).sort((a, b) => b.bytes - a.bytes).slice(0, 10)
   const relatorio = { dubladores: dubladores.size, estudios, dubladoresMaiores, apagados: apagar.length, falhas: 0 }
   if (!gravar) return relatorio
@@ -497,10 +502,11 @@ function registrar(exports, { db, REGION_OPTIONS }) {
     ...REGION_OPTIONS, schedule: 'every sunday 04:00', timeZone: 'America/Sao_Paulo', timeoutSeconds: 540, memory: '2GiB',
   }, async () => {
     const { executarRotina } = require('./rotina') // aqui dentro: rotina.js também usa este arquivo
-    const { compactacao, estudios: r, limpeza, versoes, cobertura, busca, saude, vozes, creditosFicha, vinculosWiki, leituras } = await executarRotina(db, { gravar: true })
+    const { compactacao, estudios: r, limpeza, versoes, cobertura, busca, saude, vozes, creditosFicha, vinculosWiki, registroDePartes, leituras } = await executarRotina(db, { gravar: true })
     // a cópia de segurança roda antes, às 3h30, em função própria (copiaSeguranca.js)
     if (compactacao.pendentes) logger.info(`índice enxuto: ${compactacao.compactados} de ${compactacao.pendentes} dubladores compactados${compactacao.falhas ? ` (${compactacao.falhas} ficam para o próximo domingo)` : ''}`)
     logger.info(`rotina semanal (${leituras} leituras): ${r.estudios.length} estúdios, ${r.apagados} sobras de resumo apagadas, ${r.falhas} falhas; índice da Busca com ${busca.busca} dubladores; cobertura: ${cobertura.obras} obras; vínculos soltos removidos: ${limpeza.removidos}; reparo: ${limpeza.reparo.criadas} criadas, ${limpeza.reparo.apagadas} com ator trocado acertadas; estúdio por versão: ${versoes.corrigidas} entradas acertadas; vozes das obras: ${vozes.obras} obras em ${vozes.partes} parte(s); direção e tradução: ${creditosFicha.pessoas} pessoas; vínculos com a wiki: ${vinculosWiki.total}${vinculosWiki.cortado ? ` (${vinculosWiki.cortado} cortados)` : ''}`)
+    if (registroDePartes?.mudou) logger.warn(`registro de partes acertado: ${registroDePartes.dubladores} dublador(es) dividido(s)`)
     if (limpeza.pulada) logger.warn(`limpeza pulada: ${limpeza.orfaos} vínculos soltos passam do limite de ${limpeza.limite} (conferir antes de apagar)`)
     const perto = [
       ...r.estudios.filter((e) => e.maiorParte > 0.7 * LIMITE_DOC).map((e) => `estúdio ${e.slug}`),

@@ -1,0 +1,53 @@
+# Dividir o índice de UM dublador grande em partes (passo 3 do plano claude/plano-indice-dublador-em-partes.md;
+# functions/dividirIndice.js). Sem "gravar": só mostra o plano (1 leitura). Com "gravar": 1 lote de N+2 gravações.
+# Rodar só depois de publicar as functions (o script confere se o gatilho das partes existe).
+# Depois: Actions → Diagnóstico com funcao=espelharpartesdodublador, e a página do dublador.
+name: Dividir índice do dublador
+
+on:
+  workflow_dispatch:
+    inputs:
+      dublador:
+        description: Id do dublador (o do TMDB, ou mw-…)
+        required: true
+      gravar:
+        description: Gravar (desmarcado = só o plano)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dividir-indice
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: must-watch
+
+jobs:
+  dividir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: must-watch/functions/package-lock.json
+
+      - name: Instalar dependências
+        run: (cd functions && npm ci --omit=dev)
+
+      - uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Dividir
+        env:
+          DUBLADOR: ${{ inputs.dublador }}
+        run: node scripts/dividirIndice.cjs --id "$DUBLADOR" $([ "${{ inputs.gravar }}" = "true" ] && echo --gravar)
