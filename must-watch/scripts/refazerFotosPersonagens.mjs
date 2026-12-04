@@ -153,10 +153,13 @@ async function principal() {
   if (PEQUENAS && resumo.obrasSemPequenas && !SIMULAR) {
     const { correcoesDePersonagens, gravarPersonagens } = doFunctions('./personagensDublados.js')
     const [dublagens, dubladores] = await Promise.all([db.collection('dublagens').get(), db.collection('dubladores').get()])
-    // o índice na forma de sempre (a compactação de domingo encurta: functions/indiceDublador.js)
-    const correcoes = correcoesDePersonagens(doFunctions('./indiceDublador.js').docsExpandidos(dubladores.docs), dublagens.docs)
+    // o índice na forma de sempre (a compactação de domingo encurta) e inteiro (com as partes de quem é
+    // dividido); cada correção vai para o documento onde a entrada mora (functions/indiceDublador.js)
+    const { docsExpandidos, comPartes } = doFunctions('./indiceDublador.js')
+    const docs = docsExpandidos(await comPartes(db, dubladores.docs))
+    const correcoes = correcoesDePersonagens(docs, dublagens.docs)
     resumo.indice = correcoes.length
-    if (correcoes.length) resumo.falhas += (await gravarPersonagens(db, correcoes)).falhas
+    if (correcoes.length) resumo.falhas += (await gravarPersonagens(db, correcoes, doFunctions('./gerado/dublagem.cjs').partesDosDocs(docs))).falhas
   }
   console.log('Resumo:', JSON.stringify(resumo))
 }

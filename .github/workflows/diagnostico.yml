@@ -58,14 +58,15 @@ jobs:
       # Quanto o espelho do dublador (functions/vinculos.js → espelharVinculos) gravou por dia da cota
       # (meia-noite do Pacífico). Lê só os registros de resumo (1 por execução); serve para conferir de onde
       # vêm as gravações do painel. Formato antigo (até 26/11/2026): "N vínculos gravados, A apagados, P partes";
-      # novo: "N obras mudadas, W gravações de estúdio (P partes, L leituras)".
+      # novo: "N obras mudadas, W gravações de estúdio (P partes, L leituras)". Desde 04/12/2026 também o gatilho
+      # das partes do índice dividido (espelharPartesDoDublador: "dublador X (parte n): …"); os dois juntos.
       - name: Espelho do dublador — gravações por dia
-        if: inputs.funcao == 'espelharvinculos'
+        if: inputs.funcao == 'espelharvinculos' || inputs.funcao == 'espelharpartesdodublador'
         env:
           DIAS: ${{ inputs.dias }}
         run: |
           DESDE=$(date -u -d "-${DIAS} days" +%Y-%m-%dT%H:%M:%SZ)
-          gcloud logging read "resource.labels.service_name=\"espelharvinculos\" AND timestamp>=\"${DESDE}\" AND (textPayload:\"vínculos gravados\" OR textPayload:\"obras mudadas\" OR jsonPayload.message:\"vínculos gravados\" OR jsonPayload.message:\"obras mudadas\")" \
+          gcloud logging read "(resource.labels.service_name=\"espelharvinculos\" OR resource.labels.service_name=\"espelharpartesdodublador\") AND timestamp>=\"${DESDE}\" AND (textPayload:\"vínculos gravados\" OR textPayload:\"obras mudadas\" OR jsonPayload.message:\"vínculos gravados\" OR jsonPayload.message:\"obras mudadas\")" \
             --project filmtoday-1276 --limit 200000 --order asc \
             --format='value(timestamp,textPayload,jsonPayload.message)' > espelho.txt || true
           python3 - <<'PY'
@@ -84,7 +85,7 @@ jobs:
                   g, a, p = map(int, m.group(2, 3, 4)); total = g + p
                   d.update(execucoes=1, vinculos=g, apagados=a, partes=p, gravacoes=total, exclusoes=a)
               else:
-                  m = re.search(r'dublador (\S+): (\d+) obras mudadas, (\d+) gravações de estúdio \((\d+) partes, (\d+) leituras', texto)
+                  m = re.search(r'dublador (\S+(?: \([^)]*\))?): (\d+) obras mudadas, (\d+) gravações de estúdio \((\d+) partes, (\d+) leituras', texto)
                   if not m: continue
                   total = int(m.group(3))
                   d.update(execucoes=1, obras=int(m.group(2)), partes=int(m.group(4)), gravacoes=total, leituras=int(m.group(5)))

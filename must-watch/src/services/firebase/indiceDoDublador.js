@@ -59,10 +59,16 @@ let lidoEm = 0
 export async function partesDosDubladores(contexto, agora = Date.now()) {
   if (registro && agora - lidoEm < VALIDADE_DO_REGISTRO) return registro
   const { doc, getDoc } = contexto.firestore
-  const snap = await getDoc(doc(contexto.db, 'indices', REGISTRO_DE_PARTES))
-  registro = partesDoRegistro(snap.exists() ? snap.data() : null)
-  lidoEm = agora
-  return registro
+  try {
+    const snap = await getDoc(doc(contexto.db, 'indices', REGISTRO_DE_PARTES))
+    registro = partesDoRegistro(snap.exists() ? snap.data() : null)
+    lidoEm = agora
+    return registro
+  } catch {
+    // sem o registro (rede, permissão): grava como sempre, sem guardar. É seguro: se alguém já for dividido, as
+    // regras recusam as obras no principal dele e o lote falha alto, sem gravar no lugar errado
+    return () => 0
+  }
 }
 
 export function esquecerRegistroDePartes() { registro = null; lidoEm = 0 }

@@ -236,8 +236,11 @@ async function principal() {
 
   // 3. fotos dos personagens nas dublagens
   const [dublagens, dubladoresLidos] = await Promise.all([db.collection('dublagens').get(), db.collection('dubladores').get()])
-  // o índice dos dubladores na forma de sempre (a compactação de domingo encurta: functions/indiceDublador.js)
-  const dubladores = { docs: require('../functions/indiceDublador.js').docsExpandidos(dubladoresLidos.docs), size: dubladoresLidos.size }
+  // o índice dos dubladores na forma de sempre (a compactação de domingo encurta) e inteiro (com as partes de
+  // quem é dividido: functions/indiceDublador.js); partesDe leva cada gravação para onde a entrada mora
+  const { docsExpandidos, comPartes } = require('../functions/indiceDublador.js')
+  const dubladores = { docs: docsExpandidos(await comPartes(db, dubladoresLidos.docs)), size: dubladoresLidos.size }
+  const partesDe = require('../functions/gerado/dublagem.cjs').partesDosDocs(dubladores.docs)
   const imagens = imagensDePersonagens(dublagens.docs)
   console.log(`Imagens de personagem da wiki: ${imagens.size}`)
   const copias = new Map()
@@ -282,7 +285,7 @@ async function principal() {
   const { correcoesDePersonagens, gravarPersonagens } = require(path.join(__dirname, '..', 'functions', 'personagensDublados.js'))
   const personagens = correcoesDePersonagens(dubladores.docs, docsAtuais)
   console.log(`Personagens no índice dos dubladores: ${personagens.length} entradas`)
-  if (!simular && personagens.length) resumo.falhas += (await gravarPersonagens(db, personagens)).falhas
+  if (!simular && personagens.length) resumo.falhas += (await gravarPersonagens(db, personagens, partesDe)).falhas
   resumo.indicePersonagens = personagens.length
   console.log('Resumo:', JSON.stringify(resumo))
   return resumo
