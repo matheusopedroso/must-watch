@@ -1,5 +1,6 @@
 {
   "name": "must-watch-functions",
+  "license": "AGPL-3.0-or-later",
   "private": true,
   "main": "index.js",
   "engines": {

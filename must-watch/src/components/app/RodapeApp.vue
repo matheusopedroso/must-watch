@@ -2,14 +2,14 @@
 /*
  * O rodapé de todas as telas (App.vue): o logo e o que é o app, "Instalar o app" (para quem ainda
  * não instalou; leva ao guia, /instalar), as redes (utils/dominio.js → REDES), três colunas de
- * links e, embaixo, o ano e os créditos dos dados (TMDB, Dublagem Wiki, Trakt) com o contato.
+ * links (com o "Código-fonte", que a licença AGPL pede — utils/dominio.js → REPOSITORIO) e, embaixo, o ano e os créditos dos dados (TMDB, Dublagem Wiki, Trakt) com o contato.
  * Quem não tem conta (páginas abertas de dublador, estúdio…) não vê os links das telas fechadas.
  * Largura do conteúdo do site (--largura-conteudo / --margem-lateral), como a Início.
  */
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import IconeApp from '@/components/IconeApp.vue'
-import { EMAIL_CONTATO, REDES, mailtoContato } from '@/utils/dominio'
+import { EMAIL_CONTATO, REDES, REPOSITORIO, mailtoContato } from '@/utils/dominio'
 import { useInstalacaoStore } from '@/stores/instalacao'
 import { useContaStore } from '@/stores/conta'
 import { useUiStore } from '@/stores/ui'
@@ -89,6 +89,7 @@ const redes = REDES.filter((r) => r.url)
           <RouterLink class="link-rodape" :to="{ name: 'instalar' }">Instalar o app</RouterLink>
           <button class="link-rodape p-0" type="button" @click="ui.abrirRelato()">Reportar um problema</button>
           <a class="link-rodape" :href="mailtoContato('Contato pelo Must Watch')">Contato</a>
+          <a v-if="REPOSITORIO" class="link-rodape" :href="REPOSITORIO" target="_blank" rel="noopener">Código-fonte (AGPL)</a>
         </div>
       </nav>
     </div>

@@ -11,6 +11,9 @@ export const DOMINIOS_ANTIGOS = ['mustwatch-app.web.app', 'mustwatch-app.firebas
 
 /* o e-mail de contato (dubladores, parcerias, imprensa): rodapé, Sobre, pedido de correção e mensagens */
 export const EMAIL_CONTATO = `contato@${DOMINIO}`
+// o código-fonte (AGPL-3.0: quem usa o app pela rede tem direito a ele — o "Código-fonte" do rodapé).
+// Vazio esconde o link (o repositório voltou a ser privado).
+export const REPOSITORIO = 'https://github.com/matheusopedroso/must-watch'
 export const mailtoContato = (assunto = '') => `mailto:${EMAIL_CONTATO}${assunto ? `?subject=${encodeURIComponent(assunto)}` : ''}`
 
 /*
