@@ -22,7 +22,7 @@ import sentry from '../functions/sentryEnvelope.js'
 import imagens from '../functions/imagemOrigem.js'
 import {
   VALIDADE_AUSENTE, VALIDADE_DOCUMENTO, VALIDADE_INDICE, VALIDADE_NAVEGADOR,
-  camposDoFirestore, documentoDoCaminho, dubladorDasPartes, enderecoDasPartes, enderecoDasPartesDoDublador, enderecoFirestore, estudioDoCaminho, indiceDoCaminho, respostaDaBorda,
+  camposDoFirestore, TOKEN_DE_PAGINA, documentoDoCaminho, dubladorDasPartes, enderecoDasPartes, enderecoDasPartesDoDublador, enderecoFirestore, estudioDoCaminho, indiceDoCaminho, respostaDaBorda,
 } from '../src/utils/dadosPublicos.js'
 
 const { conferir } = sentry
@@ -149,15 +149,18 @@ export async function documentosPublicos(request, { buscar = fetch, cache = glob
   const estudio = doc ? null : estudioDoCaminho(url.pathname)
   const dublador = doc || estudio ? null : dubladorDasPartes(url.pathname)
   if (!doc && !estudio && !dublador) return vazio(404)
+  // as listas vêm em páginas (a REST corta por tamanho): ?pagina=<nextPageToken> é a próxima, guardada à parte
+  const pagina = url.searchParams.get('pagina')
+  if (pagina !== null && (doc || !TOKEN_DE_PAGINA.test(pagina))) return vazio(400)
 
-  const chave = new Request(`${url.origin}${url.pathname}`, { method: 'GET' })
+  const chave = new Request(`${url.origin}${url.pathname}${pagina ? `?pagina=${encodeURIComponent(pagina)}` : ''}`, { method: 'GET' })
   const guardada = await cache?.match(chave)
   if (guardada) return navegador(guardada)
 
   let r
   try {
     const endereco = doc ? enderecoFirestore(doc.colecao, doc.id) : estudio ? enderecoDasPartes(estudio) : enderecoDasPartesDoDublador(dublador)
-    r = await buscar(endereco, { headers: { accept: 'application/json' } })
+    r = await buscar(pagina ? `${endereco}&pageToken=${encodeURIComponent(pagina)}` : endereco, { headers: { accept: 'application/json' } })
   } catch {
     return vazio(502)
   }

@@ -10,7 +10,7 @@
  * O admin lê sempre direto do banco (ignorarBorda, ligado em stores/conta.js): vê na hora o que gravou.
  * Plano: claude/plano-dados-publicos-na-borda.md. Testes: tests/dados-publicos.test.mjs.
  */
-import { camposDoFirestore, caminhoDasPartesDoDublador, caminhoDoDocumento, caminhoDoEstudio, caminhoDoIndice, documentoPublico, ehRespostaDaBorda, indicePublico } from '@/utils/dadosPublicos'
+import { camposDoFirestore, caminhoDasPartesDoDublador, caminhoDoDocumento, caminhoDoEstudio, caminhoDoIndice, comPagina, documentoPublico, ehRespostaDaBorda, indicePublico, MAX_PAGINAS } from '@/utils/dadosPublicos'
 
 const ESPERA = 4000 // ms: borda lenta = vai direto ao banco
 let ignorar = false
@@ -69,19 +69,32 @@ export async function lerDocumentoPelaBorda(colecao, id, { buscar = (...a) => fe
   return r.existe && r.corpo?.fields ? { existe: true, dados: camposDoFirestore(r.corpo.fields) } : { existe: false, dados: null }
 }
 
+/*
+ * uma lista (as partes de um estúdio ou de um dublador), seguindo as páginas: a REST corta por tamanho (a
+ * Delart vem em 2). Uma página que falhar = null (quem chama lê do Firestore): nunca meia lista.
+ */
+async function lerListaPelaBorda(caminho, buscar) {
+  const documentos = []
+  let token = null
+  for (let i = 0; i < MAX_PAGINAS; i++) {
+    const r = await pedirABorda(comPagina(caminho, token), buscar)
+    if (!r) return null
+    documentos.push(...(r.corpo?.documents || []))
+    token = r.corpo?.nextPageToken || null
+    if (!token) return documentos.map((d) => camposDoFirestore(d.fields))
+  }
+  return null
+}
+
 export async function lerPartesDoEstudioPelaBorda(slug, { buscar = (...a) => fetch(...a), ativa = ligada } = {}) {
   if (!/^[a-z0-9-]{1,100}$/.test(String(slug || '')) || !ativa()) return null
-  const r = await pedirABorda(caminhoDoEstudio(slug), buscar)
-  if (!r) return null
-  return (r.corpo?.documents || []).map((d) => camposDoFirestore(d.fields))
+  return lerListaPelaBorda(caminhoDoEstudio(slug), buscar)
 }
 
 /* as partes do índice de um dublador dividido (dubladores/{id}/partes) → [dados] | null */
 export async function lerPartesDoDubladorPelaBorda(id, { buscar = (...a) => fetch(...a), ativa = ligada } = {}) {
   if (!documentoPublico('dubladores', id) || !ativa()) return null
-  const r = await pedirABorda(caminhoDasPartesDoDublador(id), buscar)
-  if (!r) return null
-  return (r.corpo?.documents || []).map((d) => camposDoFirestore(d.fields))
+  return lerListaPelaBorda(caminhoDasPartesDoDublador(id), buscar)
 }
 
 // só para os testes

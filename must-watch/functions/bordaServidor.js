@@ -10,7 +10,7 @@
  *   - a resposta só vale com o carimbo da borda (X-Borda: 1), senão o Hosting devolveria o app.html.
  * Testes: tests/borda-servidor.test.mjs.
  */
-const { documentoPublico, caminhoDoDocumento, caminhoDoEstudio, caminhoDasPartesDoDublador, camposDoFirestore, caminhoDoIndice, indicePublico, ehRespostaDaBorda } = require('./gerado/dublagem.cjs')
+const { documentoPublico, caminhoDoDocumento, caminhoDoEstudio, caminhoDasPartesDoDublador, camposDoFirestore, caminhoDoIndice, indicePublico, ehRespostaDaBorda, comPagina, MAX_PAGINAS } = require('./gerado/dublagem.cjs')
 
 const SITE = 'https://mustwatch.com.br'
 const ESPERA = 3000 // ms
@@ -65,14 +65,31 @@ function criarLeitor(db, { buscar = (...a) => fetch(...a) } = {}) {
     return doBanco(colecao, id)
   }
 
-  async function partesDoEstudio(slug) {
-    const r = await pedir(caminhoDoEstudio(slug), buscar)
-    if (r && r.headers.get('x-borda') === '1') {
+  // uma lista pela borda, seguindo as páginas (a REST corta por tamanho: a Delart vem em 2). Qualquer página
+  // que falhar = null (vai ao banco): nunca meia lista
+  async function listaDaBorda(caminho) {
+    const documentos = []
+    let token = null
+    for (let i = 0; i < MAX_PAGINAS; i++) {
+      const r = await pedir(comPagina(caminho, token), buscar)
+      if (!r || r.headers.get('x-borda') !== '1') return null
       try {
         const corpo = await r.json()
-        contagem.borda++
-        return (corpo?.documents || []).map((d) => camposDoFirestore(d.fields))
-      } catch { /* vai ao banco */ }
+        documentos.push(...(corpo?.documents || []))
+        token = corpo?.nextPageToken || null
+      } catch {
+        return null
+      }
+      if (!token) return documentos.map((d) => camposDoFirestore(d.fields))
+    }
+    return null
+  }
+
+  async function partesDoEstudio(slug) {
+    const daBorda = await listaDaBorda(caminhoDoEstudio(slug))
+    if (daBorda) {
+      contagem.borda++
+      return daBorda
     }
     if (!db) return []
     contagem.banco++
@@ -84,16 +101,10 @@ function criarLeitor(db, { buscar = (...a) => fetch(...a) } = {}) {
   // divisão) não serve: vai ao banco
   async function partesDoDublador(id, esperadas = 0) {
     if (documentoPublico('dubladores', id)) {
-      const r = await pedir(caminhoDasPartesDoDublador(id), buscar)
-      if (r && r.headers.get('x-borda') === '1') {
-        try {
-          const corpo = await r.json()
-          const partes = (corpo?.documents || []).map((d) => camposDoFirestore(d.fields))
-          if (partes.length >= esperadas) {
-            contagem.borda++
-            return partes
-          }
-        } catch { /* vai ao banco */ }
+      const partes = await listaDaBorda(caminhoDasPartesDoDublador(id))
+      if (partes && partes.length >= esperadas) {
+        contagem.borda++
+        return partes
       }
     }
     if (!db) return []

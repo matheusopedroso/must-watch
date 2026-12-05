@@ -3773,6 +3773,8 @@ var DOCUMENTOS_DA_BORDA = {
 var documentoPublico = (colecao, id) => Boolean(DOCUMENTOS_DA_BORDA[colecao]?.test(String(id ?? "")));
 var caminhoDoDocumento = (colecao, id) => `/dados/doc/${colecao}/${encodeURIComponent(String(id))}`;
 var caminhoDoEstudio = (slug) => `/dados/estudio/${slug}`;
+var MAX_PAGINAS = 30;
+var comPagina = (caminho, token) => token ? `${caminho}?pagina=${encodeURIComponent(token)}` : caminho;
 var caminhoDasPartesDoDublador = (id) => `/dados/partes/dubladores/${encodeURIComponent(String(id))}`;
 function valorDoFirestore(valor) {
 	if (!valor || typeof valor !== "object") return null;
@@ -3804,6 +3806,7 @@ exports.MAX_AMOSTRAS = MAX_AMOSTRAS;
 exports.MAX_GRUPOS = MAX_GRUPOS;
 exports.MAX_MARCANTES = MAX_MARCANTES;
 exports.MAX_MEMBROS = MAX_MEMBROS;
+exports.MAX_PAGINAS = MAX_PAGINAS;
 exports.MINIMO_TITULOS_ESTUDIO = MINIMO_TITULOS_ESTUDIO;
 exports.NOME_SITE = NOME_SITE;
 exports.OBRAS_POR_PARTE = OBRAS_POR_PARTE;
@@ -3843,6 +3846,7 @@ exports.canonicalDe = canonicalDe;
 exports.categoriaDe = categoriaDe;
 exports.chaveFotoPersonagem = chaveFotoPersonagem;
 exports.chaveTmdb = chaveTmdb;
+exports.comPagina = comPagina;
 exports.compactarIndiceDublador = compactarIndiceDublador;
 exports.creditosDaObra = creditosDaObra;
 exports.descricaoDaColecao = descricaoDaColecao;

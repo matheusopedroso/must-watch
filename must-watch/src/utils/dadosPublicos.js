@@ -61,6 +61,15 @@ export function documentoDoCaminho(caminho) {
 // o resumo da página do estúdio: estudiosObras/{slug}/partes (functions/vinculos.js → resumosCompletos)
 const SLUG_DE_ESTUDIO = /^[a-z0-9-]{1,100}$/
 export const caminhoDoEstudio = (slug) => `/dados/estudio/${slug}`
+
+/*
+ * As listas (as partes de um estúdio, as de um dublador) vêm em páginas: a REST do Firestore corta a resposta
+ * por tamanho (a Delart, ~11 MB, vem em 2 páginas: 4 + 3 partes) e manda nextPageToken. A borda aceita
+ * ?pagina=<token> e guarda cada página; quem lê segue as páginas até o fim (MAX_PAGINAS).
+ */
+export const MAX_PAGINAS = 30
+export const TOKEN_DE_PAGINA = /^[A-Za-z0-9_\-+/=.~]{1,1000}$/
+export const comPagina = (caminho, token) => (token ? `${caminho}?pagina=${encodeURIComponent(token)}` : caminho)
 export function estudioDoCaminho(caminho) {
   const m = /^\/dados\/estudio\/([^/]{1,100})$/.exec(String(caminho || ''))
   return m && SLUG_DE_ESTUDIO.test(m[1]) ? m[1] : null
