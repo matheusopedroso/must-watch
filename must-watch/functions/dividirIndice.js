@@ -98,4 +98,40 @@ async function conferirRegistroDePartes(db, docs, { gravar = false, agora = Date
   return { mudou, dubladores: Object.keys(certo).length }
 }
 
-module.exports = { planoDeDivisao, dividirIndice, conferirRegistroDePartes, MINIMO_DE_ENTRADAS }
+/*
+ * A rotina de domingo divide sozinha quem passou de LIMITE_PARA_DIVIDIR entradas (no máximo MAX_POR_ROTINA
+ * por domingo; o resto fica para o próximo). Roda no FIM da rotina: os passos anteriores gravam com o
+ * partesDe calculado no começo, e um dividido no meio receberia obras no principal.
+ * docs: os documentos lidos (o índice já juntado). Cada um é relido na hora (1 leitura) e só é gravado se
+ * não mudou desde então. → { divididos: [{ id, nome, total, n }], pulados: [{ id, motivo }], restantes }
+ */
+const LIMITE_PARA_DIVIDIR = 1500
+const MAX_POR_ROTINA = 5
+
+function candidatosParaDividir(docs, limite = LIMITE_PARA_DIVIDIR) {
+  return docs
+    .map((d) => ({ id: String(d.id), dados: d.data() || {} }))
+    .filter(({ dados }) => !partesDoIndice(dados) && Object.keys(dados.obras || {}).length >= limite)
+    .map(({ id, dados }) => ({ id, nome: dados.nome || id, total: Object.keys(dados.obras || {}).length }))
+    .sort((a, b) => b.total - a.total)
+}
+
+async function dividirOsGrandes(db, docs, { gravar = false, agora = Date.now(), FieldValue, limite = LIMITE_PARA_DIVIDIR, max = MAX_POR_ROTINA } = {}) {
+  const candidatos = candidatosParaDividir(docs, limite)
+  const divididos = []
+  const pulados = []
+  if (!gravar) return { divididos: candidatos.slice(0, max).map(({ id, nome, total }) => ({ id, nome, total, simulado: true })), pulados, restantes: Math.max(0, candidatos.length - max) }
+  for (const c of candidatos.slice(0, max)) {
+    try {
+      const r = await dividirIndice(db, c.id, { gravar: true, agora, FieldValue })
+      if (r.gravado) divididos.push({ id: c.id, nome: r.nome || c.nome, total: r.total, n: r.n })
+      else pulados.push({ id: c.id, motivo: r.motivo })
+    } catch (erro) {
+      // alguém gravou no meio (lastUpdateTime) ou falhou: fica para o próximo domingo, nada mudou
+      pulados.push({ id: c.id, motivo: erro?.message || String(erro) })
+    }
+  }
+  return { divididos, pulados, restantes: Math.max(0, candidatos.length - max) }
+}
+
+module.exports = { planoDeDivisao, dividirIndice, conferirRegistroDePartes, candidatosParaDividir, dividirOsGrandes, MINIMO_DE_ENTRADAS, LIMITE_PARA_DIVIDIR, MAX_POR_ROTINA }

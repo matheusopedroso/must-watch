@@ -3,11 +3,14 @@
  * Admin → Base de dados: tamanho dos documentos que crescem com o cadastro (limite de 1 MB cada).
  * Lê indices/saude (1 leitura), gravado pelo servidor na rotina semanal (functions/rotina.js),
  * junto com o resultado da limpeza de vínculos soltos.
- *   - dublador: dubladores/{id} guarda todas as obras dele (fonte de tudo)
+ *   - dublador: dubladores/{id} guarda todas as obras dele (fonte de tudo); passou de 1.500, a rotina divide
+ *     o índice em partes (functions/dividirIndice.js) e o tamanho mostrado é o de uma parte
+ *   - saude.divisao: quem a rotina dividiu neste domingo (ou deixou para o próximo)
  *   - estúdio: maior parte do resumo (o servidor divide sozinho quando cresce)
  *   - índice da Busca: indices/dubladoresBusca (sem fotos se passar de ~900 KB)
  */
 import Carregando from '@/components/Carregando.vue'
+import CaixaAviso from '@/components/CaixaAviso.vue'
 import { computed, onMounted, ref } from 'vue'
 import { carregarSaude } from '@/repositorios/indices'
 import { dataHora } from '@/utils/datas'
@@ -36,7 +39,8 @@ const linhas = computed(() => {
   if (!s) return []
   return [
     ...(s.dubladores || []).slice(0, 3).map((d) => ({
-      id: `d-${d.id}`, tipo: 'Dublador', nome: d.nome || d.id, bytes: d.bytes, extra: `${d.obras} vínculos`,
+      id: `d-${d.id}`, tipo: 'Dublador', nome: d.nome || d.id, bytes: d.bytes,
+      extra: d.partes ? `${numero(d.obras)} vínculos em ${d.partes} partes (o tamanho é o de uma parte)` : `${numero(d.obras)} vínculos`,
     })),
     ...(s.estudios || []).slice(0, 3).map((e) => ({
       id: `e-${e.slug}`, tipo: 'Estúdio', nome: e.slug, bytes: e.maiorParte,
@@ -54,7 +58,8 @@ const alerta = computed(() => linhas.value.some((l) => nivel(l.bytes) !== 'ok'))
     <h2>Tamanho dos documentos</h2>
     <p class="texto">
       Cada documento do Firestore aceita até 1 MB. Estes são os que crescem com o cadastro.
-      Os estúdios se dividem sozinhos; dublador e índice da Busca pedem ajuste quando passam de 50% (chega aviso no seu celular, se ligado em Tema e integrações). O dublador trava em 2600 obras.
+      Os estúdios e os dubladores se dividem sozinhos (o dublador, ao passar de 1.500 vínculos, na rotina de domingo).
+      O índice da Busca pede ajuste quando passa de 50% (chega aviso no seu celular, se ligado em Tema e integrações).
     </p>
 
     <Carregando v-if="carregando" texto="Carregando…" />
@@ -76,6 +81,15 @@ const alerta = computed(() => linhas.value.some((l) => nivel(l.bytes) !== 'ok'))
         {{ saude.totais?.estudios }} estúdios. Atualizado em {{ atualizado }}.
         <strong v-if="alerta" class="atencao">Algum documento passou de 70%: vale planejar a divisão.</strong>
       </p>
+      <CaixaAviso v-if="saude.divisao?.divididos?.length || saude.divisao?.pulados?.length" tipo="info" titulo="Índices divididos neste domingo" class="m-b-default">
+        <template v-if="saude.divisao.divididos.length">
+          {{ saude.divisao.divididos.map((d) => `${d.nome} (${numero(d.total)} vínculos em ${d.n} partes)`).join(', ') }}.
+        </template>
+        <template v-if="saude.divisao.pulados.length">
+          {{ saude.divisao.pulados.length }} {{ saude.divisao.pulados.length === 1 ? 'ficou' : 'ficaram' }} para o próximo domingo (alguém gravou no meio).
+        </template>
+        <template v-if="saude.divisao.restantes">Mais {{ saude.divisao.restantes }} na fila (até 5 por domingo).</template>
+      </CaixaAviso>
       <p v-if="saude.limpeza" class="texto">
         Limpeza semanal: {{ saude.limpeza.removidos }} {{ saude.limpeza.removidos === 1 ? 'vínculo solto removido' : 'vínculos soltos removidos' }}
         (estavam na página da pessoa/estúdio, mas não na do título).

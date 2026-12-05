@@ -185,7 +185,15 @@ async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
   const vozOficial = gravar
     ? await gravarVozOficial(db, docsDubladores)
     : (({ mudancas, comVozOficial, atores }) => ({ dubladores: comVozOficial, atores, gravados: mudancas.length }))(mudancasDaVozOficial(docsDubladores))
-  return { listaEstudios, compactacao, estudios, limpeza, versoes, cobertura, busca, saude, destaques, vozes, creditosFicha, vinculosWiki, revisao, personagens, personagensBr, fotosLocais, redublagens, vozOficial, orfaos, revisar, registroDePartes, leituras: dubladores.size + dublagens.size + docsEstudios.length + reparo.leituras + fotosLocais.leituras + 1 }
+  // 14. por último: divide o índice de quem passou de 1.500 entradas (functions/dividirIndice.js). No FIM, porque
+  // os passos acima gravaram com o partesDe do começo; os gatilhos das partes atualizam os estúdios depois
+  const { FieldValue } = require('firebase-admin/firestore')
+  const divisao = await require('./dividirIndice').dividirOsGrandes(db, docsLidos, { gravar, agora, FieldValue })
+  if (gravar && (divisao.divididos.length || divisao.pulados.length)) {
+    // aparece no admin com a saúde dos documentos (indices/saude)
+    await db.collection('indices').doc('saude').set({ divisao: { ...divisao, em: agora } }, { merge: true })
+  }
+  return { listaEstudios, compactacao, estudios, limpeza, versoes, cobertura, busca, saude, destaques, vozes, creditosFicha, vinculosWiki, revisao, personagens, personagensBr, fotosLocais, redublagens, vozOficial, orfaos, revisar, registroDePartes, divisao, leituras: dubladores.size + dublagens.size + docsEstudios.length + reparo.leituras + fotosLocais.leituras + 1 + (gravar ? divisao.divididos.length + divisao.pulados.length : 0) }
 }
 
 module.exports = { executarRotina, limiteDeLimpeza }

@@ -105,3 +105,23 @@ test('rotina: o registro fica igual aos documentos (grava só se mudou)', async 
   assert.deepEqual(await conferirRegistroDePartes(db, [], { gravar: false }), { mudou: true, dubladores: 0 })
   assert.deepEqual(db.docs.get('indices/partesDosDubladores').dados.dubladores, { 7: 3 }) // sem gravar, não mexe
 })
+
+test('rotina: divide sozinha quem passou de 1.500 (o maior primeiro, até 5), pula o que já é dividido', async () => {
+  const { candidatosParaDividir, dividirOsGrandes, LIMITE_PARA_DIVIDIR, MAX_POR_ROTINA } = require('../functions/dividirIndice.js')
+  assert.equal(LIMITE_PARA_DIVIDIR, 1500)
+  assert.equal(MAX_POR_ROTINA, 5)
+  const doc = (id, n, extra = {}) => ({ id, data: () => ({ ...indice(n), ...extra }) })
+  const docs = [doc('1', 1600), doc('2', 1499), doc('3', 2000, { partes: 2 }), doc('4', 1800)]
+  assert.deepEqual(candidatosParaDividir(docs).map((c) => c.id), ['4', '1'])
+  // simulando: não lê nem grava
+  const db = banco(null)
+  const simulado = await dividirOsGrandes(db, docs, { gravar: false })
+  assert.deepEqual(simulado.divididos.map((d) => d.id), ['4', '1'])
+  assert.equal(db.lotes.length, 0)
+  // gravando: cada um relido e gravado no seu lote; quem falhar fica para o próximo
+  const db2 = banco(indice(1600)) // só o "7" existe no banco de mentira
+  const r = await dividirOsGrandes(db2, [doc('7', 1600), doc('9', 1700)], { gravar: true, FieldValue: { delete: () => APAGAR } })
+  assert.deepEqual(r.divididos.map((d) => [d.id, d.n]), [['7', 2]])
+  assert.deepEqual(r.pulados.map((d) => d.id), ['9'])
+  assert.equal(db2.lotes.length, 1)
+})
