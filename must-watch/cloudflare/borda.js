@@ -187,6 +187,8 @@ export async function documentosPublicos(request, { buscar = fetch, cache = glob
  * do HTML e, se não achar ficha (página de erro guardada), pede ?esquecer=1 para apagar a cópia.
  *   200: o HTML (X-Borda: 1; X-Da-Copia: 1 se veio da cópia)
  *   o DubLanet não respondeu (25 s) ou deu erro: 504/502 com X-Borda: 1 (nada é guardado)
+ *   ?soCopia=1: só a cópia guardada, sem pedir ao fórum (com o DubLanet fora, o app ainda completa o que o
+ *     vigia guardou: functions/vigiaDublanet.js); sem cópia, 404 com X-Borda: 1 e X-Sem-Copia: 1
  * Só o id numérico do tópico: o Worker não vira ponte para outro endereço.
  */
 export const VALIDADE_DUBLANET = 30 * 24 * 3600
@@ -212,6 +214,7 @@ export async function fichasDoDublanet(request, { buscar = fetch, cache = global
     saida.headers.set('X-Da-Copia', '1')
     return saida
   }
+  if (url.searchParams.get('soCopia') === '1') return comCarimbo(404, { 'X-Sem-Copia': '1' })
 
   let r
   try {

@@ -62,3 +62,4 @@ export { avisoDoDia, diaEm, horaEm } from './maratona'
 export { instanteDoPost, podeAgendar, textosDoTikTok, horarioValido, horarioDoDia, ehDia, FUSO as FUSO_AGENDA } from './agendaPosts'
 // a borda (Cloudflare) lida pelo servidor: functions/bordaServidor.js (etapa 3, plano claude/plano-dados-publicos-na-borda.md)
 export { documentoPublico, caminhoDoDocumento, caminhoDoEstudio, caminhoDasPartesDoDublador, camposDoFirestore, caminhoDoIndice, indicePublico, ehRespostaDaBorda, comPagina, MAX_PAGINAS } from './dadosPublicos'
+export { topicosDoTitulo, topicosParaAutomatico, entradasDoIndice as entradasDoIndiceDublanet, GENERO_ANIMACAO } from './indiceDublanet'

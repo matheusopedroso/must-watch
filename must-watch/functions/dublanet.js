@@ -11,7 +11,10 @@
  *   - espera até 25 s (era 15: com o fórum lento, cortava respostas que chegariam);
  *   - a borda fora (sem o carimbo X-Borda): lê direto do DubLanet, como antes;
  *   - cópia guardada sem ficha (uma página de erro do fórum): apaga a cópia e lê de novo.
- *   fichaDublanet({ tid }) → { tid, titulo, ficha, respostas: [{ autor, texto }], url }
+ *   - soCopia: só a cópia guardada na borda, sem pedir ao fórum (o app, com o DubLanet fora, completa o que o
+ *     vigia guardou — functions/vigiaDublanet.js); sem cópia → DublanetFora('sem cópia guardada').
+ *   fichaDublanet({ tid, soCopia? }) → { tid, titulo, ficha, respostas: [{ autor, texto }], url, daCopia }
+ *   daCopia: veio da cópia (o fórum não foi incomodado) — o app só espaça os pedidos que foram ao fórum.
  */
 const { fichaDoArquivoDublanet, urlArquivoDublanet, urlDoTopicoDublanet } = require('./gerado/dublagem.cjs')
 
@@ -26,8 +29,15 @@ class DublanetFora extends Error {}
  * O HTML do tópico: primeiro a borda; ela fora, o DubLanet direto.
  *   → { html, daCopia }  |  lança DublanetFora (o fórum não respondeu ou deu erro)
  */
-async function lerTopico(tid, { buscar = (...a) => fetch(...a), fresco = false } = {}) {
+async function lerTopico(tid, { buscar = (...a) => fetch(...a), fresco = false, soCopia = false } = {}) {
   let r = null
+  if (soCopia) {
+    try {
+      r = await buscar(`${BORDA}/${tid}?soCopia=1`, { headers: CABECALHOS, signal: AbortSignal.timeout(8000) })
+    } catch { r = null }
+    if (r?.ok && r.headers?.get('x-borda') === '1') return { html: (await r.text()).slice(0, MAX_BYTES), daCopia: true }
+    throw new DublanetFora('fora do ar, e este tópico não tem cópia guardada')
+  }
   try {
     if (fresco) await buscar(`${BORDA}/${tid}?esquecer=1`, { signal: AbortSignal.timeout(5000) }).catch(() => null)
     r = await buscar(`${BORDA}/${tid}`, { headers: CABECALHOS, signal: AbortSignal.timeout(ESPERA + 3000) })
@@ -50,10 +60,16 @@ async function lerTopico(tid, { buscar = (...a) => fetch(...a), fresco = false }
 
 /* a ficha do tópico; a cópia guardada sem ficha (página de erro do fórum) é apagada e lida de novo */
 async function lerFicha(tid, opcoes = {}) {
+  return (await lerFichaComOrigem(tid, opcoes)).ficha
+}
+
+/* → { ficha, daCopia } (daCopia: o fórum não foi incomodado) */
+async function lerFichaComOrigem(tid, opcoes = {}) {
   const primeira = await lerTopico(tid, opcoes)
   const ficha = fichaDoArquivoDublanet(primeira.html)
-  if (ficha || !primeira.daCopia) return ficha
-  return fichaDoArquivoDublanet((await lerTopico(tid, { ...opcoes, fresco: true })).html)
+  if (ficha || !primeira.daCopia || opcoes.soCopia) return { ficha, daCopia: primeira.daCopia }
+  const segunda = await lerTopico(tid, { ...opcoes, fresco: true })
+  return { ficha: fichaDoArquivoDublanet(segunda.html), daCopia: segunda.daCopia }
 }
 
 function registrar(exports, { REGION_OPTIONS }) {
@@ -69,15 +85,16 @@ function registrar(exports, { REGION_OPTIONS }) {
     if (!Number.isInteger(tid) || tid <= 0 || tid > 999_999_999) throw new HttpsError('invalid-argument', 'Link do DubLanet inválido.')
 
     let ficha
+    let daCopia = false
     try {
-      ficha = await lerFicha(tid)
+      ({ ficha, daCopia } = await lerFichaComOrigem(tid, { soCopia: request.data?.soCopia === true }))
     } catch (erro) {
       if (erro instanceof DublanetFora) throw new HttpsError('unavailable', `O DubLanet ${erro.message}.`)
       throw erro
     }
     if (!ficha) throw new HttpsError('not-found', 'Não achei a ficha nesse tópico (apagado ou sem texto).')
-    return { tid, url: urlDoTopicoDublanet(tid), ...ficha }
+    return { tid, url: urlDoTopicoDublanet(tid), ...ficha, daCopia }
   })
 }
 
-module.exports = { registrar, lerTopico, lerFicha, DublanetFora }
+module.exports = { registrar, lerTopico, lerFicha, lerFichaComOrigem, DublanetFora, CABECALHOS, BORDA }

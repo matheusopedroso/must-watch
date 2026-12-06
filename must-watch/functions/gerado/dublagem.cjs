@@ -3798,7 +3798,95 @@ function camposDoFirestore(campos = {}) {
 }
 var ehRespostaDaBorda = (corpo) => corpo?.borda === 1 && typeof corpo.existe === "boolean";
 //#endregion
+//#region src/utils/indiceDublanet.js
+var FORUNS_DUBLANET = {
+	32: "filme",
+	35: "serie",
+	36: "serie",
+	33: "ambos",
+	34: "ambos",
+	45: "ambos"
+};
+function entradasDoIndice(docs = []) {
+	return docs.flatMap((d) => {
+		try {
+			const lista = JSON.parse(d?.dados || "[]");
+			return Array.isArray(lista) ? lista.filter((e) => Array.isArray(e) && Number(e[0]) > 0 && e[1]) : [];
+		} catch {
+			return [];
+		}
+	});
+}
+function lerTituloDoTopico(titulo) {
+	let texto = String(titulo || "").trim();
+	let versao = "";
+	let ano = null;
+	const sufixo = texto.match(/\s+-\s+([^()]*)$/);
+	if (sufixo) {
+		const s = sufixo[1].trim();
+		if (/^(19|20)\d{2}$/.test(s)) ano = Number(s);
+		else if (/dublage|vers[aã]o/i.test(s)) versao = s;
+		texto = texto.slice(0, sufixo.index).trim();
+	}
+	const nomes = [];
+	for (const m of texto.matchAll(/\(([^()]*)\)/g)) {
+		const dentro = m[1].trim();
+		if (/^(19|20)\d{2}$/.test(dentro)) {
+			ano = ano || Number(dentro);
+			continue;
+		}
+		nomes.push(...dentro.split(/\s+\/\s+/));
+	}
+	const principal = texto.replace(/\([^()]*\)/g, " ").trim();
+	return {
+		nomes: [...new Set([principal, ...nomes].map(paraComparar).filter(Boolean))],
+		ano,
+		versao
+	};
+}
+var FORUNS_ANIMACAO = /* @__PURE__ */ new Set([
+	33,
+	34,
+	45
+]);
+var GENERO_ANIMACAO = 16;
+function topicosDoTitulo(entradas, { titulo, tituloOriginal, ano = null, tipo = "filme", animacao = null } = {}, max = 3) {
+	const alvos = new Set([titulo, tituloOriginal].map(paraComparar).filter(Boolean));
+	if (!alvos.size) return [];
+	const anoAlvo = Number(String(ano || "").slice(0, 4)) || null;
+	const achados = [];
+	for (const [tid, tituloTopico, forum] of entradas || []) {
+		const tipoForum = FORUNS_DUBLANET[forum];
+		if (tipoForum && tipoForum !== "ambos" && tipoForum !== tipo) continue;
+		const deAnimacao = FORUNS_ANIMACAO.has(Number(forum));
+		if (animacao === false && deAnimacao) continue;
+		const lido = lerTituloDoTopico(tituloTopico);
+		if (!lido.nomes.some((n) => alvos.has(n))) continue;
+		if (anoAlvo && lido.ano && Math.abs(lido.ano - anoAlvo) > 1) continue;
+		achados.push({
+			tid: Number(tid),
+			titulo: tituloTopico,
+			forum: Number(forum) || null,
+			versao: lido.versao,
+			anoBate: Boolean(anoAlvo && lido.ano),
+			nota: (anoAlvo && lido.ano ? 4 : 0) + (animacao && deAnimacao ? 2 : 0) + (lido.versao ? 0 : 1)
+		});
+	}
+	return achados.sort((a, b) => b.nota - a.nota || b.tid - a.tid).slice(0, max).map(({ tid, titulo: t, forum, versao, anoBate }) => ({
+		tid,
+		titulo: t,
+		forum,
+		versao,
+		anoBate
+	}));
+}
+function topicosParaAutomatico(topicos = []) {
+	if (!topicos.length || topicos.some((t) => t.versao)) return [];
+	return topicos.slice(0, 3);
+}
+//#endregion
 exports.FUSO_AGENDA = FUSO;
+exports.GENERO_ANIMACAO = GENERO_ANIMACAO;
 exports.LEMBRETE_ANTES_MS = LEMBRETE_ANTES_MS;
 exports.MAXIMO_PARTE_CREDITOS = MAXIMO_PARTE_CREDITOS;
 exports.MAXIMO_POR_ARQUIVO = MAXIMO_POR_ARQUIVO;
@@ -3867,6 +3955,7 @@ exports.ehDia = ehDia;
 exports.ehRespostaDaBorda = ehRespostaDaBorda;
 exports.entradaExpandida = entradaExpandida;
 exports.entradaParaGravar = entradaParaGravar;
+exports.entradasDoIndiceDublanet = entradasDoIndice;
 exports.enxugarDetalhes = enxugarDetalhes;
 exports.escaparHtml = escaparHtml;
 exports.esquemaColecao = esquemaColecao;
@@ -3974,6 +4063,8 @@ exports.tituloDaTemporada = tituloDaTemporada;
 exports.tituloDoEpisodio = tituloDoEpisodio;
 exports.tituloDoEstudio = tituloDoEstudio;
 exports.tituloDoPersonagem = tituloDoPersonagem;
+exports.topicosDoTitulo = topicosDoTitulo;
+exports.topicosParaAutomatico = topicosParaAutomatico;
 exports.unidadeDosTitulos = unidadeDosTitulos;
 exports.urlArquivoDublanet = urlArquivoDublanet;
 exports.urlDoTopicoDublanet = urlDoTopicoDublanet;

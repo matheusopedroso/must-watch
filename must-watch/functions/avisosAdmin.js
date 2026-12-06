@@ -20,8 +20,8 @@ const DOC_PREFERENCIAS = ['admin', 'avisos']
 // falecimentos: a rotina semanal do Wikidata (falecimentos.js) marcou ou pede conferência
 // documentos: a rotina de domingo (vinculos.js) achou um documento acima de 50% de 1 MB
 // custo: o freio de custo ligou sozinho (freioDeCusto.js)
-const TIPOS = ['relatos', 'editores', 'lista', 'falecimentos', 'documentos', 'custo']
-const PADRAO = { relatos: true, editores: true, lista: true, falecimentos: true, documentos: true, custo: true }
+const TIPOS = ['relatos', 'editores', 'lista', 'falecimentos', 'documentos', 'custo', 'dublanet']
+const PADRAO = { relatos: true, editores: true, lista: true, falecimentos: true, documentos: true, custo: true, dublanet: true }
 const LIMITE_DOC = 1_048_576
 const ALERTA_DOC = 0.5
 

@@ -79,3 +79,5 @@ require('./streamingLinks').registrar(exports, { db, REGION_OPTIONS })
 require('./saindoDoStreaming').registrar(exports, { db, REGION_OPTIONS })
 // a ficha do DubLanet pelo link do tópico (importar dublagem → colar o link)
 require('./dublanet').registrar(exports, { REGION_OPTIONS })
+// o vigia do DubLanet: de hora em hora vê se o fórum voltou e guarda as fichas da fila "Esperando o DubLanet"
+require('./vigiaDublanet').registrar(exports, { db, REGION_OPTIONS, TMDB_KEY })

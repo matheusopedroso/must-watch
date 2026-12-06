@@ -30,8 +30,8 @@ test('quemRecebe: só quem ligou, com o tipo ligado, e nunca quem criou', () => 
 })
 
 test('limparPreferencias: só os tipos conhecidos e o ligado, em booleano', () => {
-  assert.deepEqual(limparPreferencias({ ativo: true, relatos: false, lixo: 'x' }), { ativo: true, relatos: false, editores: true, lista: true, falecimentos: true, documentos: true, custo: true })
-  assert.deepEqual(limparPreferencias(), { ativo: true, relatos: true, editores: true, lista: true, falecimentos: true, documentos: true, custo: true })
+  assert.deepEqual(limparPreferencias({ ativo: true, relatos: false, lixo: 'x' }), { ativo: true, relatos: false, editores: true, lista: true, falecimentos: true, documentos: true, custo: true, dublanet: true })
+  assert.deepEqual(limparPreferencias(), { ativo: true, relatos: true, editores: true, lista: true, falecimentos: true, documentos: true, custo: true, dublanet: true })
 })
 
 test('regras: de admin/ o app só lê o resumo e o freio de custo; avisos, Zernio e gravações ficam com o servidor', () => {

@@ -442,9 +442,17 @@ export async function lerFichasDoDublanet(midia) {
   }, 5)
   const paraLer = indice.topicosParaAutomatico(topicos)
   const fichas = new Map()
-  // falhou há pouco (services/estadoDublanet.js): nem tenta — não espera os 25 s de novo a cada título
+  // falhou há pouco (services/estadoDublanet.js): não pede ao fórum (nem espera os 25 s de novo a cada título),
+  // mas usa as cópias guardadas na borda (o vigia guarda as da fila quando o site volta: functions/vigiaDublanet.js)
   const fora = paraLer.length ? dublanetForaAgora() : null
-  if (fora) throw erroDublanetFora(`fora do ar desde ${hora(fora.desde)}; tento de novo às ${hora(fora.ate)}`)
+  if (fora) {
+    try {
+      for (const topico of paraLer) fichas.set(topico.tid, await buscarFichaDublanet(topico.tid, { soCopia: true }))
+      return { topicos, paraLer, fichas, daCopia: true }
+    } catch {
+      throw erroDublanetFora(`fora do ar desde ${hora(fora.desde)}; tento de novo às ${hora(fora.ate)}`)
+    }
+  }
   for (const topico of paraLer) {
     try {
       fichas.set(topico.tid, await buscarFichaDublanet(topico.tid))
