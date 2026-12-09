@@ -5,9 +5,10 @@
  *   sugestao sugestão de usuário aceita no painel
  *   wiki     importado da Dublagem Wiki (CC BY-SA: crédito + mesma licença)
  *   dublanet ficha do DubLanet lida pelo link do tópico (crédito com o link na obra)
+ *   anilist  dubladores de anime do AniList (utils/fichaAnilist.js; crédito na obra)
  * Vínculos antigos, de antes deste campo, ficam sem origem (null).
  */
-export const ORIGENS_DUBLAGEM = ['manual', 'ficha', 'sugestao', 'wiki', 'dublanet']
+export const ORIGENS_DUBLAGEM = ['manual', 'ficha', 'sugestao', 'wiki', 'dublanet', 'anilist']
 
 export const ROTULO_ORIGEM = {
   manual: 'Manual',
@@ -15,6 +16,7 @@ export const ROTULO_ORIGEM = {
   sugestao: 'Sugestão',
   wiki: 'Wiki',
   dublanet: 'DubLanet',
+  anilist: 'AniList',
 }
 
 export const origemValida = (origem) => (ORIGENS_DUBLAGEM.includes(origem) ? origem : null)

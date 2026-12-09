@@ -92,7 +92,8 @@ var ORIGENS_DUBLAGEM = [
 	"ficha",
 	"sugestao",
 	"wiki",
-	"dublanet"
+	"dublanet",
+	"anilist"
 ];
 var origemValida = (origem) => ORIGENS_DUBLAGEM.includes(origem) ? origem : null;
 //#endregion

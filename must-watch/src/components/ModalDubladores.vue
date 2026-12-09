@@ -20,7 +20,7 @@ const props = defineProps({
   ator: { type: Object, default: null },
   titulo: { type: String, default: '' },
   lista: { type: Array, default: () => [] },
-  fonte: { type: Object, default: null }, // { nome, url } da página de origem na wiki
+  fonte: { type: Object, default: null }, // { nome, url } da página de origem (wiki, DubLanet, AniList)
   // versões da ficha ({ id, estudio, ano }): quem está em mais de uma mostra o estúdio de cada uma
   versoes: { type: Array, default: () => [] },
   // o outro papel procurado na busca do Elenco ("Gonbe"): o grupo dele vem primeiro, destacado
@@ -193,7 +193,7 @@ async function puxarDaWiki(d) {
         </div>
       </section>
     </div>
-    <CreditoDublagem :url="fonte?.url || ''" />
+    <CreditoDublagem :url="fonte?.url || ''" :nome="fonte?.nome || ''" :anilist="lista.some((d) => d.origem === 'anilist')" />
   </ModalBase>
 
   <ModalAmostrasVoz

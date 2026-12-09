@@ -8,9 +8,11 @@ import SeletorEstudio from '@/components/SeletorEstudio.vue'
 import { WIKI_NOME } from '@/utils/fontes'
 import { fonteDublanet, idDoTopicoDublanet, soLinkDublanet, urlDoTopicoDublanet } from '@/utils/fichaDublanet'
 import { useTopicosDublanet } from '@/composables/useTopicosDublanet'
+import { ANILIST_NOME, ehAnime, fonteAnilist, idDoLinkAnime, rotuloDoCandidato, soLinkAnime } from '@/utils/fichaAnilist'
 import { buscarPaginasWiki, fonteDaPagina, obterWikitexto } from '@/services/dublagemWiki/api'
 import { elencoParaEscolher, entradasDaImportacao, escolherAtor, estudiosUsados, listaDaPendencia, montarLinhas, vozesDaPrevia } from '@/services/importarDublagem'
 import { pessoaDaVoz } from '@/utils/vozesAdicionais'
+import { numero } from '@/utils/numeros'
 import { idDaPendencia, linkElencoNoTmdb, pendenciaDaLinha } from '@/utils/pendenciasDublagem'
 import { useContaStore } from '@/stores/conta'
 import { registrarEdicaoVista } from '@/utils/paginasAlteradas'
@@ -235,6 +237,10 @@ async function usarTextoColado() {
   processando.value = true
   erro.value = ''
   respostasDublanet.value = []
+  if (soLinkAnime(texto)) {
+    processando.value = false
+    return usarAnimeAnilist(idDoLinkAnime(texto))
+  }
   try {
     const tid = idDoTopicoDublanet(texto)
     if (tid && soLinkDublanet(texto)) {
@@ -262,6 +268,48 @@ function usarTopicoDublanet(tid) {
   modoColar.value = true
   textoColado.value = urlDoTopicoDublanet(tid)
   return usarTextoColado()
+}
+
+/*
+ * AniList (utils/fichaAnilist.js): os dubladores de anime em português. No anime japonês, a busca
+ * mostra os animes achados (1 pedido); escolher um, ou colar o link do AniList/MyAnimeList, lê os
+ * personagens (25 por pedido, 1 a cada 2 s: services/anilist.js) e segue pela mesma prévia.
+ */
+const candidatosAnilist = ref([])
+const progressoAnilist = ref('')
+const avisoAnilist = ref(null) // { personagens, linhas, portugal } do anime lido
+async function procurarAnilist() {
+  candidatosAnilist.value = []
+  if (!ehAnime(props.midia)) return
+  try {
+    const { buscarAnimesNoAnilist } = await import('@/services/anilist')
+    candidatosAnilist.value = await buscarAnimesNoAnilist(props.midia)
+  } catch (e) {
+    console.warn('[Must Watch] AniList indisponível:', e?.message || e)
+  }
+}
+async function usarAnimeAnilist(alvo) {
+  if (!alvo || processando.value) return
+  processando.value = true
+  erro.value = ''
+  progressoAnilist.value = 'Lendo os personagens no AniList…'
+  try {
+    const { lerFichaDoAnilist } = await import('@/services/anilist')
+    const r = await lerFichaDoAnilist(alvo, {
+      aoAvancar: (n) => { progressoAnilist.value = `Lendo os personagens no AniList… ${numero(n)}` },
+    })
+    if (!r) { erro.value = 'Esse anime não está no AniList. Confira o link.'; return }
+    if (!r.linhas) { erro.value = `O AniList não tem dubladores brasileiros para ${r.titulo || 'esse anime'}.`; return }
+    progressoAnilist.value = 'Procurando os dubladores no TMDB…'
+    // muitas linhas (anime longo): sem a busca de cada ator fora do elenco no TMDB (centenas de consultas)
+    await montarPrevia(r.texto, fonteAnilist(r.id, r.titulo), 'anilist', { foraDoElenco: false })
+    if (etapa.value === 'previa') avisoAnilist.value = r
+  } catch (e) {
+    erro.value = `Não deu para ler o AniList (${e?.message || e}). Tente de novo em 1 minuto.`
+  } finally {
+    processando.value = false
+    progressoAnilist.value = ''
+  }
 }
 
 const ehSerie = computed(() => props.midia?.tipo === 'serie')
@@ -294,15 +342,16 @@ async function mandarCaso() {
 const porIdentificar = ref([]) // atores que a wiki marca "Por identificar" (sem dublador ainda)
 const fichaDublagem = ref(null) // direção, tradução e mídia lidas da página/ficha
 
-async function montarPrevia(wikitexto, fonteEscolhida, origem = 'ficha') {
+async function montarPrevia(wikitexto, fonteEscolhida, origem = 'ficha', { foraDoElenco = true } = {}) {
   textoDaPrevia.value = wikitexto
+  avisoAnilist.value = null
   casoAberto.value = false
   notaCaso.value = ''
   // o admin: as escolhas à mão de importações anteriores desta obra (1 leitura)
   const escolhas = guardaPendencias.value
     ? await import('@/repositorios/dublagens/pendencias').then((m) => m.lerEscolhas(props.midia?.chave)).catch(() => ({}))
     : {}
-  const resultado = await montarLinhas(wikitexto, props.midia, existentesDe, { escolhas, origem, personagemDe, foraDoElenco: true })
+  const resultado = await montarLinhas(wikitexto, props.midia, existentesDe, { escolhas, origem, personagemDe, foraDoElenco })
   if (!resultado.linhas.length && !resultado.adicionais?.length) {
     erro.value = 'Não encontrei dubladores no texto. Na ficha, use uma linha por ator: "Ator: Dublador".'
     return
@@ -372,12 +421,15 @@ async function importar() {
   const { entradas, ficha, vozesAdicionais } = entradasDaImportacao(selecionadas.value, padrao, fichaDublagem.value, dublagens.fichaDe(chave), opcoesVozes)
   // o "Só LOCAL" antigo que virou o ator do TMDB: as vozes já foram para ele (existentes), o local sai
   const locaisQueSaem = selecionadas.value.flatMap((l) => (l.substitui || []).map((id) => ({ ator: { id, nome: l.linha.original, personagem: l.linha.personagem || null }, lista: [] })))
+  // o AniList não troca o crédito que a obra já tem (a wiki pede o crédito: CC BY-SA); o dele aparece
+  // pela origem de cada dublador (CreditoDublagem.vue)
+  const gravarFonte = fonte.value && !(fonte.value.nome === ANILIST_NOME && dublagens.fonteDe(chave))
   const r = await dublagens.definirLote(
     chave,
     [...entradas, ...locaisQueSaem],
     props.midia,
     // com a prévia na tela, quem importa confere: a dublagem já entra como conferida
-    { ...(fonte.value ? { fonte: fonte.value } : {}), ...(ficha ? { ficha } : {}), ...(vozesAdicionais ? { vozesAdicionais } : {}), ...(porIdentificar.value.length ? { porIdentificar: porIdentificar.value } : {}), revisao: 'conferida' },
+    { ...(gravarFonte ? { fonte: fonte.value } : {}), ...(ficha ? { ficha } : {}), ...(vozesAdicionais ? { vozesAdicionais } : {}), ...(porIdentificar.value.length ? { porIdentificar: porIdentificar.value } : {}), revisao: 'conferida' },
   )
 
   const ok = r === true || Boolean(r?.ok)
@@ -407,12 +459,15 @@ watch(() => props.aberto, (v) => {
   paginas.value = []
   linhas.value = []
   fonte.value = null
+  avisoAnilist.value = null
+  candidatosAnilist.value = []
   termo.value = props.midia?.titulo || ''
   if (props.pagina) escolherPagina({ titulo: props.pagina })
   else if (props.dublanet) usarTopicoDublanet(props.dublanet)
   else {
     buscarPaginas(true)
     procurarTopicos() // a sugestão do DubLanet ao lado da busca da wiki (utils/indiceDublanet.js)
+    procurarAnilist() // anime japonês: os animes do AniList
   }
 }, { immediate: true })
 </script>
@@ -448,6 +503,14 @@ watch(() => props.aberto, (v) => {
           </button>
         </div>
 
+        <!-- anime: os animes achados no AniList (o mais provável primeiro) -->
+        <div v-if="candidatosAnilist.length" class="paginas">
+          <button v-for="c in candidatosAnilist" :key="c.id" class="pagina" type="button" :disabled="processando" @click="usarAnimeAnilist({ anilist: c.id })">
+            <span>AniList: {{ rotuloDoCandidato(c) }}<template v-if="c.provavel"> ✓</template></span>
+            <IconeApp nome="seta-direita" />
+          </button>
+        </div>
+
         <div v-if="paginas.length" class="paginas">
           <button
             v-for="p in paginas"
@@ -468,18 +531,18 @@ watch(() => props.aberto, (v) => {
           v-model="textoColado"
           class="campo area"
           rows="8"
-          placeholder="Cole o link do tópico no DubLanet, a ficha de dublagem ou o código da página da wiki:&#10;&#10;https://www.dublanet.com.br/comunidade/showthread.php?tid=43616&#10;&#10;ESTÚDIO: UniDub&#10;Ator (Personagem): Dublador"
+          placeholder="Cole o link do tópico no DubLanet, o link do anime no AniList ou no MyAnimeList, a ficha de dublagem ou o código da página da wiki:&#10;&#10;https://www.dublanet.com.br/comunidade/showthread.php?tid=43616&#10;https://anilist.co/anime/20&#10;&#10;ESTÚDIO: UniDub&#10;Ator (Personagem): Dublador"
         ></textarea>
         <button class="btn-principal w-full m-t-sx" type="button" :aria-busy="processando" :disabled="processando || !textoColado.trim()" @click="usarTextoColado">
-          {{ soLinkDublanet(textoColado.trim()) ? 'Buscar no DubLanet' : 'Ler texto' }}
+          {{ soLinkDublanet(textoColado.trim()) ? 'Buscar no DubLanet' : soLinkAnime(textoColado.trim()) ? 'Buscar no AniList' : 'Ler texto' }}
         </button>
       </div>
 
-      <Carregando v-if="processando" texto="Lendo a página e procurando os dubladores no TMDB…" />
+      <Carregando v-if="processando" :texto="progressoAnilist || 'Lendo a página e procurando os dubladores no TMDB…'" />
       <CaixaAviso v-if="erro" class="m-t-default" tipo="erro">{{ erro }}</CaixaAviso>
 
       <button class="alternar" type="button" @click="modoColar = !modoColar; erro = ''">
-        {{ modoColar ? 'Buscar a página na wiki' : 'Colar uma ficha, o link do DubLanet ou o código da página' }}
+        {{ modoColar ? 'Buscar a página na wiki' : 'Colar uma ficha, o link do DubLanet, do AniList ou o código da página' }}
       </button>
     </template>
 
@@ -513,6 +576,11 @@ watch(() => props.aberto, (v) => {
         </details>
       </CaixaAviso>
 
+      <CaixaAviso v-if="avisoAnilist" class="m-t-sx" tipo="info" titulo="Dados do AniList, feitos por fãs">
+        {{ numero(avisoAnilist.linhas) }} {{ avisoAnilist.linhas === 1 ? 'personagem' : 'personagens' }} com voz em português.
+        Confira antes de importar: o mesmo personagem pode trazer vozes de dublagens diferentes (a clássica e a redublagem).
+        <template v-if="avisoAnilist.portugal"> {{ numero(avisoAnilist.portugal) }} {{ avisoAnilist.portugal === 1 ? 'voz de Portugal ficou' : 'vozes de Portugal ficaram' }} de fora.</template>
+      </CaixaAviso>
       <CaixaAviso v-if="nadaNovo" class="m-t-default" titulo="Nada novo nesta página">Tudo o que ela traz já está cadastrado.</CaixaAviso>
       <CaixaAviso v-if="limite" class="m-t-default" :tipo="limite.passou ? 'erro' : 'atencao'" :titulo="limite.titulo">{{ limite.texto }}</CaixaAviso>
 

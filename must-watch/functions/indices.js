@@ -60,7 +60,7 @@ function chaveDoDublador(d) {
  * da obra): { obras, filmes, series, obrasWiki, vinculos, comEstudio, porOrigem, dubladores }
  */
 function calcularCobertura(docsDublagens = []) {
-  const r = { obras: 0, filmes: 0, series: 0, obrasWiki: 0, vinculos: 0, comEstudio: 0, porOrigem: { manual: 0, ficha: 0, sugestao: 0, wiki: 0, dublanet: 0, sem: 0 } }
+  const r = { obras: 0, filmes: 0, series: 0, obrasWiki: 0, vinculos: 0, comEstudio: 0, porOrigem: { manual: 0, ficha: 0, sugestao: 0, wiki: 0, dublanet: 0, anilist: 0, sem: 0 } }
   const pessoas = new Set()
   for (const d of docsDublagens) {
     const dados = (typeof d.data === 'function' ? d.data() : d.dados) || {}

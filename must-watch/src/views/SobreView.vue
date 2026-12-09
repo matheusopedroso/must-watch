@@ -68,7 +68,8 @@ const build = __APP_BUILD__
         </li>
         <li>
           <b>Dublagem:</b> parte vem da <a :href="WIKI_BASE" target="_blank" rel="noopener">{{ WIKI_NOME }}</a>, feita por fãs, sob a licença
-          <a :href="WIKI_LICENCA.url" target="_blank" rel="noopener">{{ WIKI_LICENCA.nome }}</a>; o resto é cadastrado e revisado no próprio app.
+          <a :href="WIKI_LICENCA.url" target="_blank" rel="noopener">{{ WIKI_LICENCA.nome }}</a>; nos animes, parte vem do
+          <a href="https://anilist.co" target="_blank" rel="noopener">AniList</a>; o resto é cadastrado e revisado no próprio app.
           Pode haver erros ou informações incompletas.
         </li>
         <li><b>Notas do IMDb, Rotten Tomatoes e Metacritic:</b> via OMDb.</li>

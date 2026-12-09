@@ -36,7 +36,7 @@ export function pendenciaDaLinha(linhaPrevia, lista = [], agora = Date.now()) {
     original: texto(l.original, 120),
     originais: Array.isArray(l.originais) ? l.originais.map((n) => texto(n, 120)).filter(Boolean).slice(0, 4) : [],
     personagem: texto(l.personagem, 160),
-    origem: ['wiki', 'dublanet'].includes(linhaPrevia?.origem) ? linhaPrevia.origem : 'ficha',
+    origem: ['wiki', 'dublanet', 'anilist'].includes(linhaPrevia?.origem) ? linhaPrevia.origem : 'ficha',
     lista: (lista || []).filter((d) => d?.nome).slice(0, 10),
     em: agora,
   }

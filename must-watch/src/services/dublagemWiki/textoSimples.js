@@ -166,6 +166,12 @@ export function interpretarTextoSimples(texto) {
     const originais = separarForaDeParenteses(original)
     const chave = normalizarNome(original)
     const atual = porAtor.get(chave) || { personagem, original: originais[0] || original, originais, dubladores: [] }
+    // o mesmo ator original em outro personagem (anime: a seiyū do Goku também faz o Gohan; ficha do
+    // AniList ou do DubLanet): o dublador que entra agora leva o papel dele, como na wiki (interpretar.js)
+    const outroPersonagem = personagem && atual.personagem
+      && !normalizarNome(atual.personagem).includes(normalizarNome(personagem))
+      && !normalizarNome(personagem).includes(normalizarNome(atual.personagem))
+    if (personagem && !atual.personagem) atual.personagem = personagem
     for (const parte of separarForaDeParenteses(direita)) {
       const obs = (parte.match(/\((.*)\)/) || [])[1]?.trim() || null
       // o ponto final da frase não é do nome ("Robson Kumode."); abreviação fica ("Jr.", "Ph.D.")
@@ -178,7 +184,7 @@ export function interpretarTextoSimples(texto) {
         existente.temporadas = [...new Set([...existente.temporadas, ...temporadas])].sort((a, b) => a - b)
         if (obs) existente.observacao = [existente.observacao, obs].filter(Boolean).join(' / ').slice(0, 300)
       } else {
-        atual.dubladores.push({ nome, estudio: null, temporadas, observacao: obs })
+        atual.dubladores.push({ nome, estudio: null, temporadas, observacao: obs, ...(outroPersonagem ? { papel: personagem } : {}) })
       }
     }
     if (atual.dubladores.length) porAtor.set(chave, atual)
