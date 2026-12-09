@@ -675,6 +675,35 @@ function limparListaDublagem(lista, tipo) {
 	if (limpa.length === 1) limpa[0].temporadas = [];
 	return limpa;
 }
+var chaveDaPessoa = (d) => idValidoDublagem(d?.id) ? `t${idValidoDublagem(d.id)}` : d?.local ? `l${d.local}` : d?.nome ? `n${idLocalDe(d.nome)}` : null;
+function juntarEntradasDoMesmoAtor(entradas = []) {
+	const porAtor = /* @__PURE__ */ new Map();
+	const saida = [];
+	for (const e of entradas) {
+		const id = idDoAtorDublagem(e?.ator?.id);
+		const ja = id ? porAtor.get(String(id)) : null;
+		if (!ja) {
+			const nova = {
+				...e,
+				lista: [...Array.isArray(e?.lista) ? e.lista : []],
+				anteriores: [...e?.anteriores || []]
+			};
+			if (id) porAtor.set(String(id), nova);
+			saida.push(nova);
+			continue;
+		}
+		const vistas = new Set(ja.lista.map(chaveDaPessoa).filter(Boolean));
+		for (const d of Array.isArray(e.lista) ? e.lista : []) {
+			const k = chaveDaPessoa(d);
+			if (k && vistas.has(k)) continue;
+			if (k) vistas.add(k);
+			ja.lista.push(d);
+		}
+		const antes = new Set(ja.anteriores.map(chaveDaPessoa).filter(Boolean));
+		for (const d of e.anteriores || []) if (!antes.has(chaveDaPessoa(d))) ja.anteriores.push(d);
+	}
+	return saida;
+}
 function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras = {}, { apagar = () => ({ __apagar: true }), agora = Date.now(), nomeDoAtor = (a) => a?.nome || "" } = {}) {
 	const deleteField = apagar;
 	const tipo = obra.tipo === "serie" ? "serie" : "filme";
@@ -702,7 +731,7 @@ function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras = {}, {
 		if (!porDublador.has(id)) porDublador.set(id, { obras: {} });
 		return porDublador.get(id);
 	};
-	for (const { ator, lista, anteriores = [] } of entradas) {
+	for (const { ator, lista, anteriores = [] } of juntarEntradasDoMesmoAtor(entradas)) {
 		const atorId = idDoAtorDublagem(ator?.id);
 		if (!atorId) continue;
 		const atorLocal = ehIdLocal(atorId);
@@ -4018,6 +4047,32 @@ function montarIndiceLigacoes(docs = []) {
 	};
 }
 //#endregion
+//#region src/utils/suspeitosDeCasamento.js
+var RELACAO_PT = /^(m[ãa]e|pai|irm[ãa]o?|filh[oa]|av[óôo]|vov[óôo]|tio|tia|amig[oa]|espos[ao]|marido|mulher|namorad[oa]|prim[oa]|sobrinh[oa]|net[oa]|cunhad[oa]|sogr[oa]|madrasta|padrasto|entead[oa]|noiv[oa]|ex-(mulher|marido|namorad[oa]|espos[ao]))\s+(d[oae]s?)\s+\S/i;
+var RELACAO_EN = /['’]s\s+(mom|mum|mother|dad|father|wife|husband|friend|brother|sister|son|daughter|boyfriend|girlfriend|grandma|grandmother|grandpa|grandfather|uncle|aunt)\b/i;
+var pareceRelacao = (personagem) => {
+	const t = String(personagem || "").trim();
+	return Boolean(t) && (RELACAO_PT.test(t) || RELACAO_EN.test(t));
+};
+function suspeitosDeCasamento(docs = [], max = 200) {
+	const saida = [];
+	for (const d of docs) {
+		const dados = (typeof d?.data === "function" ? d.data() : d?.dados) || {};
+		const chave = dados.chave || d?.id;
+		for (const [atorId, valor] of Object.entries(dados.atores || {})) {
+			if (!valor || valor.local || valor.foraDoElenco || !pareceRelacao(valor.personagem)) continue;
+			if (saida.length >= max) return saida;
+			saida.push({
+				chave,
+				atorId,
+				personagem: String(valor.personagem).slice(0, 120),
+				dubladores: (valor.lista || []).map((x) => x?.nome).filter(Boolean).slice(0, 4)
+			});
+		}
+	}
+	return saida;
+}
+//#endregion
 exports.FUSO_AGENDA = FUSO;
 exports.GENERO_ANIMACAO = GENERO_ANIMACAO;
 exports.LEMBRETE_ANTES_MS = LEMBRETE_ANTES_MS;
@@ -4188,6 +4243,7 @@ exports.situacaoDoBolao = situacaoDoBolao;
 exports.slugEstudio = slugEstudio;
 exports.slugPersonagem = slugPersonagem;
 exports.soSomou = soSomou;
+exports.suspeitosDeCasamento = suspeitosDeCasamento;
 exports.textoDoPeriodo = textoDoPeriodo;
 exports.textosDoTikTok = textosDoTikTok;
 exports.tipoDeVoz = tipoDeVoz;

@@ -105,6 +105,40 @@ function limparListaDublagem(lista, tipo) {
 }
 
 /*
+ * Duas entradas para o MESMO ator numa gravação (duas linhas da ficha casaram com ele: "Teo Yoo (Hae Sung)" pelo
+ * nome e "Mãe do Hae Sung" pelo personagem): antes a 2ª sobrescrevia a 1ª na obra — a voz certa sumia da obra e
+ * ficava solta no índice dela (a limpeza de domingo apagava). Agora as listas se juntam: nada some; quem já está
+ * (mesmo id do TMDB, mesmo id do app ou mesmo nome) não repete. O nome brasileiro do personagem fica o da 1ª
+ * (a 2ª pode ser de outro personagem: "Mãe do Hae Sung" não vira o nome do Hae Sung).
+ * Tests em tests/gravacoes-mesmo-ator.test.mjs.
+ */
+const chaveDaPessoa = (d) => (idValidoDublagem(d?.id) ? `t${idValidoDublagem(d.id)}` : d?.local ? `l${d.local}` : d?.nome ? `n${idLocalDe(d.nome)}` : null)
+export function juntarEntradasDoMesmoAtor(entradas = []) {
+  const porAtor = new Map()
+  const saida = []
+  for (const e of entradas) {
+    const id = idDoAtorDublagem(e?.ator?.id)
+    const ja = id ? porAtor.get(String(id)) : null
+    if (!ja) {
+      const nova = { ...e, lista: [...(Array.isArray(e?.lista) ? e.lista : [])], anteriores: [...(e?.anteriores || [])] }
+      if (id) porAtor.set(String(id), nova)
+      saida.push(nova)
+      continue
+    }
+    const vistas = new Set(ja.lista.map(chaveDaPessoa).filter(Boolean))
+    for (const d of Array.isArray(e.lista) ? e.lista : []) {
+      const k = chaveDaPessoa(d)
+      if (k && vistas.has(k)) continue
+      if (k) vistas.add(k)
+      ja.lista.push(d)
+    }
+    const antes = new Set(ja.anteriores.map(chaveDaPessoa).filter(Boolean))
+    for (const d of e.anteriores || []) if (!antes.has(chaveDaPessoa(d))) ja.anteriores.push(d)
+  }
+  return saida
+}
+
+/*
  * As gravações de uma dublagem, sem gravar: [[caminho, valor]] — cada documento uma vez só.
  * O admin grava direto (acima); o editor manda estas mesmas gravações para o servidor
  * (functions/editores.js → salvarDublagemEditor), que confere antes de gravar.
@@ -140,7 +174,7 @@ export function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras 
     return porDublador.get(id)
   }
 
-  for (const { ator, lista, anteriores = [] } of entradas) {
+  for (const { ator, lista, anteriores = [] } of juntarEntradasDoMesmoAtor(entradas)) {
     const atorId = idDoAtorDublagem(ator?.id)
     if (!atorId) continue
     const atorLocal = ehIdLocal(atorId)
