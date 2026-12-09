@@ -4,8 +4,9 @@
  * (scripts/corpusImportacao.mjs --atualizar) chamam ESTA função — o mesmo cálculo dos dois lados.
  *
  * Arquivos de um caso (tests/corpus/):
- *   casos.json            [{ id, chave, origem: 'wiki'|'anilist'|'ficha', pagina?, anilist?, descricao }]
- *   fontes/{id}.txt       o wikitexto ou a ficha; fontes/{id}.json: os personagens do AniList (compactos)
+ *   casos.json            [{ id, chave, origem: 'wiki'|'anilist'|'dublanet'|'ficha', pagina?, anilist?, descricao }]
+ *   fontes/{id}.txt       o wikitexto ou a ficha; fontes/{id}.json: os personagens do AniList (compactos);
+ *                         fontes/{id}.html: a página do tópico do DubLanet (a versão simplificada, como a borda guarda)
  *   elencos/{id}.json     { tipo, temporadas: [n], elenco: [{ id, nome, personagem }], outrosNomes: { id: [nomes] } }
  *   esperado/{id}.json    o resumo abaixo
  */
@@ -13,6 +14,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { lerECasar } from '@/utils/lerECasar'
 import { fichaDosPersonagens } from '@/utils/fichaAnilist'
+import { fichaDoArquivoDublanet } from '@/utils/fichaDublanet'
 
 export const PASTA = import.meta.dirname
 const ler = (...p) => readFileSync(join(PASTA, ...p), 'utf8')
@@ -31,6 +33,7 @@ export const edgesDoCorpus = (lista) => lista.map((e) => ({
 /* o texto que a importação lê, para a origem do caso */
 export function textoDoCaso(caso) {
   if (caso.origem === 'anilist') return fichaDosPersonagens(edgesDoCorpus(lerJson('fontes', `${caso.id}.json`))).texto
+  if (caso.origem === 'dublanet') return fichaDoArquivoDublanet(ler('fontes', `${caso.id}.html`)).ficha
   return ler('fontes', `${caso.id}.txt`)
 }
 

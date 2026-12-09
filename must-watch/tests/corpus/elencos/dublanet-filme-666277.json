@@ -1,0 +1,212 @@
+{
+ "tipo": "filme",
+ "titulo": "Vidas Passadas",
+ "temporadas": [],
+ "elenco": [
+  {
+   "id": 1260481,
+   "nome": "Greta Lee",
+   "personagem": "Nora"
+  },
+  {
+   "id": 1387126,
+   "nome": "Teo Yoo",
+   "personagem": "Hae Sung"
+  },
+  {
+   "id": 37154,
+   "nome": "John Magaro",
+   "personagem": "Arthur"
+  },
+  {
+   "id": 2309873,
+   "nome": "Moon Seung-ah",
+   "personagem": "Young Nora"
+  },
+  {
+   "id": 3888559,
+   "nome": "Leem Seung-min",
+   "personagem": "Young Hae Sung"
+  },
+  {
+   "id": 109646,
+   "nome": "윤지혜",
+   "personagem": "Nora's Mom"
+  },
+  {
+   "id": 1258630,
+   "nome": "최원영",
+   "personagem": "Nora's Dad"
+  },
+  {
+   "id": 1696022,
+   "nome": "안민영",
+   "personagem": "Hae Sung's Mom"
+  },
+  {
+   "id": 1998038,
+   "nome": "서연우",
+   "personagem": "Young Si Young"
+  },
+  {
+   "id": 2519070,
+   "nome": "장기하",
+   "personagem": "Hae Sung's Friend 1"
+  },
+  {
+   "id": 4039664,
+   "nome": "신희철",
+   "personagem": "Hae Sung's Friend 2"
+  },
+  {
+   "id": 4064869,
+   "nome": "박준혁",
+   "personagem": "Hae Sung's Friend 3"
+  },
+  {
+   "id": 3359748,
+   "nome": "Jack Alberts",
+   "personagem": "CBP Officer"
+  },
+  {
+   "id": 3617066,
+   "nome": "Jane Yubin Kim",
+   "personagem": "Actress"
+  },
+  {
+   "id": 4499213,
+   "nome": "Noo Ri Song",
+   "personagem": "Na Young's Childhood Friend 1"
+  },
+  {
+   "id": 4499214,
+   "nome": "Si Ah Jin",
+   "personagem": "Na Young's Childhood Friend 2"
+  },
+  {
+   "id": 4499215,
+   "nome": "Yoon Seo Choi",
+   "personagem": "Na Young's Childhood Friend 3"
+  },
+  {
+   "id": 1106149,
+   "nome": "황승언",
+   "personagem": "Hae Sung's Girlfriend"
+  },
+  {
+   "id": 2135069,
+   "nome": "Jojo T. Gibbs",
+   "personagem": "Janice"
+  },
+  {
+   "id": 1412150,
+   "nome": "Emily Cass McDonnell",
+   "personagem": "Rachel"
+  },
+  {
+   "id": 1146865,
+   "nome": "Federico Rodriguez",
+   "personagem": "Robert"
+  },
+  {
+   "id": 3888568,
+   "nome": "Conrad Schott",
+   "personagem": "Peter"
+  },
+  {
+   "id": 2296776,
+   "nome": "Kristen Sieh",
+   "personagem": "Heather"
+  },
+  {
+   "id": 4499221,
+   "nome": "Oge Agulué",
+   "personagem": "Ferry Line Security Guard"
+  },
+  {
+   "id": 2420169,
+   "nome": "Chase Sui Wonders",
+   "personagem": "Girl (voz)"
+  },
+  {
+   "id": 2564137,
+   "nome": "Isaac Powell",
+   "personagem": "Guy (voz)"
+  }
+ ],
+ "outrosNomes": {
+  "109646": [
+   "윤지혜",
+   "윤지혜",
+   "Ji-hye Yun",
+   "Yun Ji-hye",
+   "Yun Ji Hye",
+   " Yoon Ji Hye",
+   "Yoon Ji-hae",
+   "尹智慧",
+   "Ji Hye Yoon"
+  ],
+  "1106149": [
+   "황승언",
+   "황승언",
+   "Seung-eon Hwang",
+   "Hwang Seung-un",
+   "黄胜妍",
+   "Seung Un Hwang"
+  ],
+  "1258630": [
+   "최원영",
+   "최원영",
+   "Choi Won-yeong",
+   "崔元英",
+   "Choi Sung-wook",
+   "Choi Seong-wook",
+   "최성욱",
+   "Choi Seong-uk",
+   "Choi Seong-wuk",
+   "Choe Won-young",
+   "Choe Won-yeong",
+   "Choe Seong-wook",
+   "Choe Seong-uk",
+   "چوی وون-یونگ",
+   "چوی وون یونگ",
+   "Won Young Ahn"
+  ],
+  "1696022": [
+   "안민영",
+   "Anjella An",
+   "Ahn Min-young",
+   "Ahn Min-yeong",
+   "Ahn Min-Young",
+   "An Min-yeong",
+   "Ann Min-young",
+   "Min Young Ahn"
+  ],
+  "1998038": [
+   "서연우",
+   "서연우",
+   "徐妍宇",
+   "Yeon Woo Seo"
+  ],
+  "2519070": [
+   "장기하",
+   "장기하",
+   "Chang Kiha",
+   "Jang Gi-ha ",
+   "张基河",
+   "Kiha Chang"
+  ],
+  "4039664": [
+   "신희철",
+   "Shin Hee-chul",
+   "Sin Hee-cheol",
+   "Sin Hui-cheol",
+   "Sin Hui-chul"
+  ],
+  "4064869": [
+   "박준혁",
+   "박준혁",
+   "Jun Hyuk Park"
+  ]
+ }
+}

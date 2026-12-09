@@ -232,3 +232,13 @@ test('casarLinha: na ficha a ordem ator/personagem pode vir trocada; na wiki nã
   assert.equal(rotuloDoCasamento({ como: 'escolha', jeito: 'manual' }).texto, 'Escolhido por você')
   assert.equal(rotuloDoCasamento({ como: 'escolha', jeito: 'lembrada' }).texto, 'Escolhido por você numa importação anterior')
 })
+
+test('personagem: "Mãe do X", "Pai da X", "X\'s Mom", "Friend of X" não são o X (Vidas Passadas, pelo corpus)', () => {
+  assert.equal(mesmoPersonagem('Mãe do Hae Sung', 'Hae Sung'), false)
+  assert.equal(mesmoPersonagem('Pai da Nora Moon', 'Nora Moon'), false)
+  assert.equal(mesmoPersonagem("Hae Sung's Mom", 'Hae Sung'), false)
+  assert.equal(mesmoPersonagem('Friend of Hae Sung', 'Hae Sung'), false)
+  // o mesmo personagem com algo a mais continua casando
+  assert.equal(mesmoPersonagem('Young Hae Sung', 'Hae Sung'), true)
+  assert.equal(mesmoPersonagem('Anakin Skywalker / Darth Vader', 'Darth Vader'), true)
+})

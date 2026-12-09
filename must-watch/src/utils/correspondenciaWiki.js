@@ -52,8 +52,19 @@ export function mesmoPersonagem(a, b) {
   if (!x || !y) return false
   if (x === y) return true
   const [menor, maior] = x.length < y.length ? [x, y] : [y, x]
-  return menor.split(' ').length >= 2 && ` ${maior} `.includes(` ${menor} `)
+  if (menor.split(' ').length < 2) return false
+  const texto = ` ${maior} `
+  const i = texto.indexOf(` ${menor} `)
+  if (i < 0) return false
+  /*
+   * "Mãe do Hae Sung", "Pai da Nora", "Friend of Hae Sung", "Hae Sung's Mom" contêm o nome, mas são OUTRO
+   * personagem (o corpus pegou em Vidas Passadas: a voz da mãe ia para o Hae Sung). "Young Hae Sung" é o mesmo.
+   */
+  const antes = texto.slice(0, i).trim().split(' ').pop()
+  const depois = texto.slice(i + menor.length + 2).trim().split(' ')[0]
+  return !LIGA_A_OUTRO.has(antes) && depois !== 's'
 }
+const LIGA_A_OUTRO = new Set(['do', 'da', 'de', 'dos', 'das', 'of'])
 
 /*
  * Tratamento na frente do nome do personagem, que o TMDB põe e a ficha não ("Uncle Phol" na

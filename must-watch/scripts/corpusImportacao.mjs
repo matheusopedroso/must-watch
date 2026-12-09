@@ -103,6 +103,10 @@ async function baixar(caso) {
     escrever(`fontes/${caso.id}.json`, lista)
     const { edgesDoCorpus } = await import('../tests/corpus/rodar.mjs')
     texto = fichaDosPersonagens(edgesDoCorpus(lista)).texto
+  } else if (caso.origem === 'dublanet') {
+    // a página do tópico, guardada à mão (o fórum bloqueia servidor): a mesma leitura do app
+    const { fichaDoArquivoDublanet } = await import('@/utils/fichaDublanet')
+    texto = fichaDoArquivoDublanet(readFileSync(join(PASTA, 'fontes', `${caso.id}.html`), 'utf8')).ficha
   } else {
     texto = readFileSync(join(PASTA, 'fontes', `${caso.id}.txt`), 'utf8') // ficha: guardada à mão
   }

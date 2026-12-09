@@ -2591,8 +2591,22 @@ function mesmoPersonagem(a, b) {
 	if (!x || !y) return false;
 	if (x === y) return true;
 	const [menor, maior] = x.length < y.length ? [x, y] : [y, x];
-	return menor.split(" ").length >= 2 && ` ${maior} `.includes(` ${menor} `);
+	if (menor.split(" ").length < 2) return false;
+	const texto = ` ${maior} `;
+	const i = texto.indexOf(` ${menor} `);
+	if (i < 0) return false;
+	const antes = texto.slice(0, i).trim().split(" ").pop();
+	const depois = texto.slice(i + menor.length + 2).trim().split(" ")[0];
+	return !LIGA_A_OUTRO.has(antes) && depois !== "s";
 }
+var LIGA_A_OUTRO = /* @__PURE__ */ new Set([
+	"do",
+	"da",
+	"de",
+	"dos",
+	"das",
+	"of"
+]);
 var TRATAMENTOS = /* @__PURE__ */ new Set([
 	"uncle",
 	"aunt",
