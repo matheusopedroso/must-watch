@@ -502,12 +502,14 @@ function registrar(exports, { db, REGION_OPTIONS }) {
     ...REGION_OPTIONS, schedule: 'every sunday 04:00', timeZone: 'America/Sao_Paulo', timeoutSeconds: 540, memory: '2GiB',
   }, async () => {
     const { executarRotina } = require('./rotina') // aqui dentro: rotina.js também usa este arquivo
-    const { compactacao, estudios: r, limpeza, versoes, cobertura, ligacoes, busca, saude, vozes, creditosFicha, vinculosWiki, registroDePartes, divisao, leituras } = await executarRotina(db, { gravar: true })
+    const { compactacao, estudios: r, limpeza, versoes, cobertura, ligacoes, suspeitos, busca, saude, vozes, creditosFicha, vinculosWiki, registroDePartes, divisao, leituras } = await executarRotina(db, { gravar: true })
     // a cópia de segurança roda antes, às 3h30, em função própria (copiaSeguranca.js)
     if (compactacao.pendentes) logger.info(`índice enxuto: ${compactacao.compactados} de ${compactacao.pendentes} dubladores compactados${compactacao.falhas ? ` (${compactacao.falhas} ficam para o próximo domingo)` : ''}`)
     logger.info(`rotina semanal (${leituras} leituras): ${r.estudios.length} estúdios, ${r.apagados} sobras de resumo apagadas, ${r.falhas} falhas; índice da Busca com ${busca.busca} dubladores; cobertura: ${cobertura.obras} obras; vínculos soltos removidos: ${limpeza.removidos}; reparo: ${limpeza.reparo.criadas} criadas, ${limpeza.reparo.apagadas} com ator trocado acertadas; estúdio por versão: ${versoes.corrigidas} entradas acertadas; vozes das obras: ${vozes.obras} obras em ${vozes.partes} parte(s); direção e tradução: ${creditosFicha.pessoas} pessoas; vínculos com a wiki: ${vinculosWiki.total}${vinculosWiki.cortado ? ` (${vinculosWiki.cortado} cortados)` : ''}`)
     // o registro de identidades em simulação (plano claude/plano-registro-de-identidades.md): o tamanho do índice, sem gravar
     if (ligacoes) logger.info(`ligações (simulação, nada gravado): ${ligacoes.total} obras, ${Math.round(ligacoes.bytes / 1024)} KB; wiki ${ligacoes.porFonte.wiki} com o número da página e ${ligacoes.wikiSemPageid} pelo título; DubLanet ${ligacoes.porFonte.dublanet}; AniList ${ligacoes.porFonte.anilist}`)
+    // a conferência das importações antigas: a lista vai inteira para o log (o Diagnóstico mostra; o script confirma no TMDB)
+    if (suspeitos?.length) logger.warn(`casamentos para conferir (${suspeitos.length}): ${JSON.stringify(suspeitos.map((x) => [x.chave, x.atorId, x.personagem, x.dubladores.join(' / ')]))}`)
     for (const d of divisao?.divididos || []) logger.warn(`índice dividido: ${d.nome} (${d.id}), ${d.total} entradas em ${d.n} partes`)
     for (const d of divisao?.pulados || []) logger.warn(`índice não dividido: ${d.id} — ${d.motivo}`)
     if (registroDePartes?.mudou) logger.warn(`registro de partes acertado: ${registroDePartes.dubladores} dublador(es) dividido(s)`)

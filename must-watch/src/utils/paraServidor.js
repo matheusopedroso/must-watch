@@ -65,3 +65,5 @@ export { documentoPublico, caminhoDoDocumento, caminhoDoEstudio, caminhoDasParte
 export { topicosDoTitulo, topicosParaAutomatico, entradasDoIndice as entradasDoIndiceDublanet, GENERO_ANIMACAO } from './indiceDublanet'
 // o registro de identidades das obras (plano claude/plano-registro-de-identidades.md): o índice que a rotina monta
 export { montarIndiceLigacoes, ligacoesDaObra } from './ligacoesObra'
+// a conferência das importações antigas ("Mãe do X" casado com o X): a rotina lista os candidatos
+export { suspeitosDeCasamento } from './suspeitosDeCasamento'

@@ -29,7 +29,7 @@
 const { reconstruirEstudios, registrarSaude } = require('./vinculos')
 const { lerColecaoEmPartes } = require('./lerEmPartes')
 const { docsExpandidos, comPartes } = require('./indiceDublador')
-const { partesDosDocs, montarIndiceLigacoes } = require('./gerado/dublagem.cjs')
+const { partesDosDocs, montarIndiceLigacoes, suspeitosDeCasamento } = require('./gerado/dublagem.cjs')
 const { gravarIndiceBusca, calcularCobertura, encontrarOrfaos, semOrfaos, limparOrfaos } = require('./indices')
 const { montarDestaquesDublagem, gravarDestaquesDublagem } = require('./destaques')
 const { montarVozesDasObras, gravarVozesDasObras, resumoDasVozes } = require('./vozes')
@@ -143,6 +143,10 @@ async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
   // SIMULAÇÃO — só calcula o índice com as obras já lidas (0 leituras a mais) e relata; ainda não grava
   // indices/ligacoes. Depois de conferir o relatório no Diagnóstico, o passo 3 do plano liga a gravação.
   const { dados: _dadosLigacoes, ...ligacoes } = montarIndiceLigacoes(dublagens.docs)
+  // 3c. a conferência das importações antigas (utils/suspeitosDeCasamento.js): os atores com o nome de um parente de
+  // outro personagem ("Mãe do Hae Sung"). Só relata (0 leituras, nada gravado); a confirmação é pelo TMDB
+  // (scripts/conferirCasamentos.mjs, com a lista do log).
+  const suspeitos = suspeitosDeCasamento(dublagens.docs)
   let busca = null
   if (gravar) {
     busca = await gravarIndiceBusca(db, docsDubladores, agora)
@@ -197,7 +201,7 @@ async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
     // aparece no admin com a saúde dos documentos (indices/saude)
     await db.collection('indices').doc('saude').set({ divisao: { ...divisao, em: agora } }, { merge: true })
   }
-  return { listaEstudios, compactacao, estudios, limpeza, versoes, cobertura, ligacoes, busca, saude, destaques, vozes, creditosFicha, vinculosWiki, revisao, personagens, personagensBr, fotosLocais, redublagens, vozOficial, orfaos, revisar, registroDePartes, divisao, leituras: dubladores.size + dublagens.size + docsEstudios.length + reparo.leituras + fotosLocais.leituras + 1 + (gravar ? divisao.divididos.length + divisao.pulados.length : 0) }
+  return { listaEstudios, compactacao, estudios, limpeza, versoes, cobertura, ligacoes, suspeitos, busca, saude, destaques, vozes, creditosFicha, vinculosWiki, revisao, personagens, personagensBr, fotosLocais, redublagens, vozOficial, orfaos, revisar, registroDePartes, divisao, leituras: dubladores.size + dublagens.size + docsEstudios.length + reparo.leituras + fotosLocais.leituras + 1 + (gravar ? divisao.divididos.length + divisao.pulados.length : 0) }
 }
 
 module.exports = { executarRotina, limiteDeLimpeza }
