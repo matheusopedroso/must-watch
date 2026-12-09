@@ -87,3 +87,15 @@ test('AniList: origem dos vínculos', () => {
   assert.ok(ORIGENS_DUBLAGEM.includes('anilist'))
   assert.equal(origemValida('anilist'), 'anilist')
 })
+
+test('AniList no Importar dublagem: completa os nomes latinos do elenco e não guarda pendência', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { join } = await import('node:path')
+  const raiz = join(import.meta.dirname, '..', 'src')
+  const servico = readFileSync(join(raiz, 'services', 'importarDublagem.js'), 'utf8')
+  const modal = readFileSync(join(raiz, 'components', 'ModalImportarDublagem.vue'), 'utf8')
+  assert.match(servico, /if \(ehWiki \|\| origemDaFicha === 'anilist'\) await completarNomesDoElenco/)
+  assert.match(modal, /guardaPendencias\.value && !daAnilist\.value \?/)
+  // o crédito da wiki não é trocado pelo do AniList
+  assert.match(modal, /fonte\.value\.nome === ANILIST_NOME && dublagens\.fonteDe\(chave\)/)
+})

@@ -210,7 +210,10 @@ export async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = 
     : interpretarTextoSimples(wikitexto)
 
   const elenco = elencoDe(midia)
-  if (ehWiki) await completarNomesDoElenco([...lido.linhas, ...(lido.porIdentificar || [])], elenco)
+  // o nome latino do elenco em outro alfabeto (朝倉あき → Aki Asakura): a wiki e a ficha do AniList, que
+  // escrevem o seiyū em letras latinas (até 60 consultas ao TMDB, em cache; antes, no AniList, só o
+  // personagem casava: Dragon Ball, 9 → 17 pelo nome do ator no teste de 09/12/2026)
+  if (ehWiki || origemDaFicha === 'anilist') await completarNomesDoElenco([...lido.linhas, ...(lido.porIdentificar || [])], elenco)
   if (ehWiki) await resolverImagensDosPersonagens(lido.linhas)
 
   const origem = ehWiki ? 'wiki' : origemDaFicha // a ficha colada ou a do DubLanet (pelo link)

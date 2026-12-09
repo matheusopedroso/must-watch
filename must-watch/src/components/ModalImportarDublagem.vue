@@ -61,7 +61,13 @@ const selecionadas = computed(() => linhas.value.filter((l) => l.marcada))
  * guarda como pendência, e a rotina diária grava quando o ator aparecer (utils/pendenciasDublagem.js).
  */
 const guardaPendencias = computed(() => Boolean(conta.usuario?.admin))
-const pendentes = computed(() => (guardaPendencias.value ? linhas.value.filter((l) => l.situacao === 'sem-ator') : []))
+/*
+ * Do AniList não fica pendência: o anime lista centenas de seiyūs de figurante que o TMDB nunca vai
+ * pôr no elenco (One Piece: ~218 linhas sem ator) — encheriam pendencias/ e indices/pendencias à toa.
+ * A linha sem ator fica para escolher na hora ("quem é no elenco" ou "Só LOCAL").
+ */
+const daAnilist = computed(() => fonte.value?.nome === ANILIST_NOME)
+const pendentes = computed(() => (guardaPendencias.value && !daAnilist.value ? linhas.value.filter((l) => l.situacao === 'sem-ator') : []))
 const elencoNoTmdb = computed(() => linkElencoNoTmdb(props.midia?.chave))
 /*
  * Escolher à mão o ator de uma linha que não casou ("quem é Kittisak?"): a linha passa a gravar
@@ -620,7 +626,7 @@ watch(() => props.aberto, (v) => {
             />
             <Carregando v-if="escolhendo === l.id" em-linha texto="Procurando as vozes no TMDB…" />
             <small v-else-if="l.situacao === 'sem-ator'" class="previa-pendente txt-color-muted">
-              {{ guardaPendencias ? 'Não está no elenco do TMDB: escolha "Só LOCAL" ou deixe pendente (entra sozinho quando aparecer).' : 'Não está no elenco do TMDB: escolha o ator para importar.' }}
+              {{ daAnilist ? 'Não está no elenco do TMDB: escolha o ator ou "Só LOCAL" (do AniList, não fica pendente).' : guardaPendencias ? 'Não está no elenco do TMDB: escolha "Só LOCAL" ou deixe pendente (entra sozinho quando aparecer).' : 'Não está no elenco do TMDB: escolha o ator para importar.' }}
               <a v-if="elencoNoTmdb" :href="elencoNoTmdb" target="_blank" rel="noopener">Completar no TMDB ↗</a>
             </small>
             </div>
