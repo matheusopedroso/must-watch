@@ -107,7 +107,7 @@ async function rodarVigia(db, { buscar = (...a) => fetch(...a), chaveTmdb = '', 
     await avisar({
       titulo: 'O DubLanet voltou',
       corpo: `${obras}${obras >= MAX_OBRAS ? '+' : ''} ${obras === 1 ? 'obra esperando' : 'obras esperando'} o DubLanet; ${guardadas + jaGuardadas} ${guardadas + jaGuardadas === 1 ? 'ficha guardada' : 'fichas guardadas'}. Complete em Importar dublagens.`,
-      link: '/admin/dublagens',
+      link: '/admin/dublagens?aba=dublanet', // a aba do "Completar com o DubLanet" (ImportacaoLoteView)
       tag: 'dublanet',
     }).catch(() => 0)
   }

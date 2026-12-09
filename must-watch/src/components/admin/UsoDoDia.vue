@@ -55,7 +55,7 @@ const dica = computed(() => [
     </template>
     <template v-if="dublanetFora">
       <span aria-hidden="true">·</span>
-      <RouterLink class="fora" :to="{ name: 'importacao-lote' }">DubLanet fora desde {{ hora(dublanetFora.desde) }}</RouterLink>
+      <RouterLink class="fora" :to="{ name: 'importacao-lote', query: { aba: 'dublanet' } }">DubLanet fora desde {{ hora(dublanetFora.desde) }}</RouterLink>
     </template>
   </p>
 </template>
