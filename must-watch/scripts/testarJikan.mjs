@@ -52,7 +52,8 @@ async function pedir(caminho) {
       res = await fetch(BASE + caminho, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(20000) })
     } catch (e) {
       stats.erros++
-      console.log(`  ✗ ${caminho}: ${e.message}`)
+      console.log(`  ✗ ${caminho}: ${e.message}${e.cause ? ' — ' + (e.cause.code || '') + ' ' + (e.cause.message || '') : ''}`)
+      if (stats.erros >= 6 && stats.pedidos === 0) throw new Error('Jikan inalcançável — parando', { cause: e })
       continue
     }
     stats.pedidos++
