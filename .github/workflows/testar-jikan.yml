@@ -27,7 +27,9 @@ jobs:
       - name: Conexão (DNS, TLS, status)
         continue-on-error: true
         run: |
-          getent hosts api.jikan.moe || echo 'sem DNS'
+          echo "A: $(dig +short A api.jikan.moe | tr '\n' ' ')"
+          echo "AAAA: $(dig +short AAAA api.jikan.moe | tr '\n' ' ')"
+          curl -4 -sS -o /dev/null -w 'IPv4: HTTP %{http_code} em %{time_total}s (ip %{remote_ip})\n' --max-time 20 https://api.jikan.moe/v4/anime/1 || true
           curl -sS -o /dev/null -w 'api.jikan.moe: HTTP %{http_code} em %{time_total}s (ip %{remote_ip})\n' --max-time 20 https://api.jikan.moe/v4/anime/1 || true
           curl -sS -o /dev/null -w 'jikan.moe: HTTP %{http_code}\n' --max-time 20 https://jikan.moe/ || true
           curl -sS -o /dev/null -w 'myanimelist.net: HTTP %{http_code}\n' --max-time 20 https://myanimelist.net/anime/1 || true
