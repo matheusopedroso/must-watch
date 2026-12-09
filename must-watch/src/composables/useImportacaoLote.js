@@ -15,6 +15,7 @@ import { listarProblemasDublagem } from '@/repositorios/auditoria'
 import { importarPaginaDaWiki } from '@/services/importacaoEmLote'
 import { idAuditoriaPagina, registrarProblemaDublagem, resolverProblemaDublagem } from '@/services/auditoriaDublagens'
 import { criarImportacaoLote } from '@/composables/motorImportacaoLote'
+import { criarSimulacaoLote } from '@/composables/simularImportacaoLote'
 import { listarNovidades, tipoDaNovidade } from '@/services/novidadesWiki'
 import { categoriaPorNome } from '@/utils/importacaoLote'
 import { atualizarSePreciso, usoEstimado } from '@/services/usoReal'
@@ -55,7 +56,28 @@ export function useImportacaoLote() {
     atualizarUso: atualizarSePreciso,
   })
 
+  /*
+   * "Simular": as próximas páginas pela mesma importação, sem gravar nada (composables/simularImportacaoLote.js);
+   * o cursor do lote não anda. As páginas lembradas neste navegador ficam de fora, como no lote.
+   */
+  const simulacao = criarSimulacaoLote({
+    dublagens,
+    estudios,
+    listarPaginas: (categoria, continuar, opcoes) => {
+      const c = categoriaPorNome(categoria)
+      if (c.novidades) return listarNovidades(categoria, continuar, opcoes)
+      if (c.todas) return listarTodasAsDublagens(continuar)
+      return listarPaginasDaCategoria(categoria, continuar, opcoes)
+    },
+    paginasJaImportadas,
+    urlDaPagina,
+    importarPagina: async (pagina, tipo, contexto) => importarPaginaDaWiki(pagina, tipo === 'pelaCategoria' ? await tipoDaNovidade(pagina) : tipo, contexto),
+    usoHoje: () => usoEstimado.value.gravacoes,
+    vistas: () => lote.vistas.value || {},
+  })
+  const simular = () => simulacao.simular(lote.estado.value, lote.categoriaAtual.value.tipo)
+
   onMounted(lote.retomarDoBanco)
-  onBeforeUnmount(lote.interromper)
-  return { ...lote, completarDublanet }
+  onBeforeUnmount(() => { lote.interromper(); simulacao.pararSimulacao() })
+  return { ...lote, completarDublanet, ...simulacao, simular }
 }

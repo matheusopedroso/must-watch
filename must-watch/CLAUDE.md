@@ -69,6 +69,13 @@ compara o antes e o depois, leu a entrada nova sem expandir e apagou ~130 mil v�
 - Gravação em massa (rotina, migração, lote): primeiro em UM documento, conferir os registros dos
   gatilhos (workflow Diagnóstico) e só então o resto. Dizer antes quantas leituras/gravações/exclusões
   vai custar.
+- Leitura de página/ficha e casamento com o elenco: `utils/lerECasar.js` (o mesmo código no app e nos
+  testes). O corpus `tests/corpus/` (31 páginas reais: wiki, AniList, ficha, com o elenco do TMDB guardado)
+  tem que dar o resultado esperado. Mudou de propósito: `node --import ./tests/registrar.mjs
+  scripts/corpusImportacao.mjs --atualizar` e conferir o diff de `tests/corpus/esperado/` antes do commit.
+- Importação em lote: o "Simular" (composables/simularImportacaoLote.js) passa as próximas páginas pela
+  importação de verdade sem gravar (stores só de leitura) e diz quanto o lote gastaria. Método novo da
+  dublagem usado pela importação em lote entra na versão só leitura (há teste que barra).
 
 ## Antes de entregar
 
@@ -76,7 +83,7 @@ compara o antes e o depois, leu a entrada nova sem expandir e apagou ~130 mil v�
   em `functions/` ou em `src/utils/paraServidor.js`).
 - Depois do push, esperar a verificação do GitHub (`ci.yml`, ~3 min) passar antes de dizer que está pronto. Ela
   também falha se `functions/gerado/` não estiver em dia (esqueceu o `build:funcoes`).
-- Minutos do Actions: o repositório é privado (franquia de 2.000 min/mês). Push seguido cancela a verificação
-  anterior e não faz build (o build é na publicação); evite workflows diários sem necessidade.
+- Minutos do Actions: desde 12/2026 o repositório é público (AGPL) e o Actions não gasta franquia. Mesmo
+  assim, push seguido cancela a verificação anterior e não faz build (o build é na publicação).
 - Push no main não publica: a publicação é a rotina diária (04:07, 05:37, 07:17 de Brasília) ou o
   disparo manual do workflow `ci.yml` (com `functions=true` quando as funções mudaram).

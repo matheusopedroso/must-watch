@@ -15,6 +15,9 @@
  */
 import { computed, onMounted, ref, watch } from 'vue'
 import CampoSelect from '@/components/campos/CampoSelect.vue'
+import CaixaAviso from '@/components/CaixaAviso.vue'
+import Carregando from '@/components/Carregando.vue'
+import { PAGINAS_DA_SIMULACAO } from '@/utils/simulacaoLote'
 import NumerosDoLote from '@/components/admin/NumerosDoLote.vue'
 import RegistroDoLote from '@/components/admin/RegistroDoLote.vue'
 import CompletarVersoes from '@/components/admin/CompletarVersoes.vue'
@@ -31,7 +34,10 @@ import { numero } from '@/utils/numeros'
 const {
   estado, registro, rodando, esperando, gravacoes, limite, atual, retomadoDoBanco, buscandoErros, jaComecou, totalVistas, categoriaAtual, completarDublanet,
   iniciar, pausar, trocarCategoria, recomecar, esquecerVistas, refazerErros, comecarAPartirDe,
+  simulando, progresso: progressoSimulacao, resultado: simulacao, simular, pararSimulacao,
 } = useImportacaoLote()
+// o resultado da simulação por coleção, em texto ("dublagens 8 · dubladores 120 · estudios 1")
+const porColecao = computed(() => Object.entries(simulacao.value?.porColecao || {}).map(([c, n]) => `${c} ${numero(n)}`).join(' · '))
 
 const mil = (n) => `${numero(n / 1000, 1)} mil`
 
@@ -105,11 +111,36 @@ function usarTitulo() {
         <button v-if="!rodando" class="btn-secundario" type="button" :title="`Espera a franquia grátis do dia renovar (${renova}) e começa sozinho`" @click="iniciar({ madrugada: true })">
           Começar de madrugada
         </button>
+        <button
+          v-if="!simulando"
+          class="btn-secundario"
+          type="button"
+          :disabled="rodando"
+          :title="`As próximas ${PAGINAS_DA_SIMULACAO} páginas pela importação de verdade, sem gravar nada: quanto o lote gastaria`"
+          @click="simular"
+        >Simular</button>
+        <button v-else class="btn-secundario" type="button" @click="pararSimulacao">Parar a simulação</button>
         <button class="btn-secundario" type="button" :disabled="rodando || !jaComecou" @click="recomecar">Recomeçar</button>
         <button class="btn-secundario" type="button" :disabled="rodando || buscandoErros" title="Tenta de novo as páginas que deram erro (lista da Auditoria)" @click="refazerErros">
           {{ buscandoErros ? 'Buscando…' : 'Refazer os erros' }}
         </button>
       </div>
+      <Carregando v-if="simulando" class="m-t-default" :texto="progressoSimulacao || 'Simulando…'" />
+      <CaixaAviso v-else-if="simulacao" class="m-t-default" tipo="info" :titulo="`Simulação: ${numero(simulacao.paginas)} ${simulacao.paginas === 1 ? 'página' : 'páginas'} (nada foi gravado)`">
+        <template v-if="!simulacao.paginas">Nenhuma página nova na frente do lote.</template>
+        <template v-else>
+          {{ numero(simulacao.importariam) }} {{ simulacao.importariam === 1 ? 'importaria' : 'importariam' }};
+          gravaria <b>{{ numero(simulacao.gravacoes) }}</b> {{ simulacao.gravacoes === 1 ? 'documento' : 'documentos' }}
+          ({{ numero(simulacao.dubladores) }} {{ simulacao.dubladores === 1 ? 'dublador' : 'dubladores' }}),
+          ≈ <b>{{ numero(simulacao.custo) }}</b> na franquia com o espelho do servidor — ≈ {{ numero(simulacao.porPagina, 1) }} por página.
+          <template v-if="simulacao.cabemHoje !== null">
+            <template v-if="simulacao.passouDaPausa"> Hoje o lote já está pausado pelo limite: começa depois das {{ renova }}.</template>
+            <template v-else> Até a pausa de hoje cabem ≈ {{ numero(simulacao.cabemHoje) }} páginas.</template>
+          </template>
+          <small class="d-block m-t-sx txt-color-muted">{{ porColecao }}<template v-if="completarDublanet"> · sem o complemento do DubLanet</template></small>
+          <small v-for="e in simulacao.erros" :key="e" class="d-block txt-color-muted">Erro: {{ e }}</small>
+        </template>
+      </CaixaAviso>
       <p class="memoria">
         Gravações hoje no projeto: {{ mil(gravacoes) }} de {{ mil(limite) }} (todas as fontes, pelo Cloud Monitoring; a franquia grátis renova às {{ renova }}). Perto do limite, pausa e continua sozinho depois.
       </p>

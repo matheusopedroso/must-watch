@@ -318,7 +318,7 @@ export function criarImportacaoLote(deps) {
   }
 
   return {
-    estado, registro, rodando, esperando, gravacoes, limite, atual, retomadoDoBanco, buscandoErros, categoriaAtual, jaComecou, totalVistas,
+    estado, registro, vistas, rodando, esperando, gravacoes, limite, atual, retomadoDoBanco, buscandoErros, categoriaAtual, jaComecou, totalVistas,
     iniciar, pausar, interromper, retomarDoBanco, trocarCategoria, recomecar, esquecerVistas, refazerErros, comecarAPartirDe,
   }
 }
