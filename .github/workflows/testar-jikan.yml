@@ -1,0 +1,28 @@
+# Teste da Jikan (MyAnimeList) a partir de um servidor: se responde, se os dados batem com a página
+# do MAL e se a busca por título acha o anime certo. Só leitura — não usa segredos nem grava nada.
+# Rodar pelo "Run workflow" (aba Actions); o resultado sai no resumo da execução.
+name: Testar a Jikan
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: must-watch
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Testar
+        run: node scripts/testarJikan.mjs
