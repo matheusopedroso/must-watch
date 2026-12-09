@@ -289,3 +289,24 @@ test('DubLanet fora do ar: o lote não para (a wiki foi gravada e a obra ficou n
   assert.equal(lote.registro.value.find((r) => r.pagina === 'B')?.dublanetPendente, true)
   assert.deepEqual(chamadas.registrar, []) // não vira problema na Auditoria
 })
+
+test('dez/2026: as categorias novas, "Todas as dublagens" e a situação de cada uma na lista', async () => {
+  const { CATEGORIAS, CATEGORIAS_DA_WIKI, situacaoDasCategorias, ehCategoriaDeJogo, CATEGORIAS_DAS_DECADAS } = await import('../src/utils/importacaoLote.js')
+  for (const nome of ['Anime', 'Documentários', 'Reality Show', 'Curtas animados', 'Todas as dublagens']) assert.ok(CATEGORIAS.some((c) => c.nome === nome), nome)
+  assert.equal(CATEGORIAS_DA_WIKI.some((c) => c.todas || c.novidades), false) // a Cobertura só conta categorias de verdade
+  assert.equal(CATEGORIAS_DAS_DECADAS.length, 8)
+  assert.equal(ehCategoriaDeJogo('Categoria:Jogos Eletrônicos'), true)
+  assert.equal(ehCategoriaDeJogo('Jogos para PC'), true)
+  assert.equal(ehCategoriaDeJogo('Filmes'), false)
+  const s = situacaoDasCategorias({
+    Filmes: { terminou: true, ultima: 'Zorro' },
+    Séries: { terminou: false, ultima: 'Lost' },
+    'Novidades da wiki': { terminou: true },
+    Anime: { terminou: false, ultima: '', continuar: null },
+  })
+  assert.equal(s.Filmes, 'concluida')
+  assert.equal(s['Séries'], 'andamento')
+  assert.equal(s['Novidades da wiki'], '') // recomeça sozinha: nunca "concluída"
+  assert.equal(s.Anime, '')
+  assert.equal(s.Telefilmes, '')
+})

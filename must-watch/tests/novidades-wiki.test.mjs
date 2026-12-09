@@ -27,5 +27,14 @@ test('novidades no lote: primeira da lista, sem entrar na contagem da Cobertura'
   assert.ok(n.novidades && n.repetir && n.tipo === 'pelaCategoria')
   assert.equal(CATEGORIAS[0], n)
   assert.ok(!CATEGORIAS_DA_WIKI.includes(n))
-  assert.equal(CATEGORIAS_DA_WIKI.length, CATEGORIAS.length - 1)
+  assert.equal(CATEGORIAS_DA_WIKI.length, CATEGORIAS.length - 2) // sem as Novidades e sem "Todas as dublagens"
+})
+
+test('dez/2026: página sem categoria de tipo mas dublada entra (série ou filme); jogo nunca', () => {
+  assert.equal(tipoPelasCategorias(['Dublagens dos anos 2020', 'Dublagens para Streaming']), 'ambos')
+  assert.equal(tipoPelasCategorias(['Anime', 'Dublagens dos anos 2010']), 'ambos')
+  assert.equal(tipoPelasCategorias(['Reality Show']), 'serie')
+  assert.equal(tipoPelasCategorias(['Jogos Eletrônicos', 'Dublagens dos anos 2020']), null)
+  assert.equal(tipoPelasCategorias(['Filmes', 'Jogos para PC']), null)
+  assert.equal(tipoPelasCategorias(['Dubladores do Brasil']), null)
 })

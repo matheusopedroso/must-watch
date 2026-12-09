@@ -121,7 +121,9 @@ export function criarImportacaoLote(deps) {
   // wiki tem páginas depois da última feita (1 consulta à wiki, nada no banco) antes de acreditar
   let fimConferido = false
   async function proximoBloco() {
-    if (estado.value.terminou && !fimConferido && estado.value.ultima && !categoriaAtual.value.novidades && !estado.value.fila.length) {
+    // a conferência do fim (as páginas criadas depois da última) é por título: não serve às Novidades nem a
+    // "Todas as dublagens" (várias categorias)
+    if (estado.value.terminou && !fimConferido && estado.value.ultima && !categoriaAtual.value.novidades && !categoriaAtual.value.todas && !estado.value.fila.length) {
       fimConferido = true
       const depois = await deps.listarPaginas(estado.value.categoria, null, { aPartirDe: estado.value.ultima })
       if (depois.titulos.some((t) => t !== estado.value.ultima)) {
@@ -134,7 +136,7 @@ export function criarImportacaoLote(deps) {
     let bloco = await deps.listarPaginas(estado.value.categoria, estado.value.continuar, { aPartirDe: estado.value.aPartirDe })
     // lista vazia vindo de um cursor (que pode ter vencido): antes de dar a categoria por concluída,
     // tenta de novo a partir da última página feita (a ordem é alfabética)
-    if (vinhaDeUmCursor && !bloco.titulos.length && !bloco.continuar && estado.value.ultima) {
+    if (vinhaDeUmCursor && !bloco.titulos.length && !bloco.continuar && estado.value.ultima && !categoriaAtual.value.todas) {
       bloco = await deps.listarPaginas(estado.value.categoria, null, { aPartirDe: estado.value.ultima })
     }
     estado.value.continuar = bloco.continuar

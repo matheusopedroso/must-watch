@@ -18,6 +18,7 @@
 */
 import { chamarFuncaoFirebase } from '@/services/firebase/base'
 import { WIKI_BASE, WIKI_NOME } from '@/utils/fontes'
+import { CATEGORIAS_DAS_DECADAS, ehCategoriaDeJogo } from '@/utils/importacaoLote'
 import { tituloDaPagina } from '@/utils/correspondenciaWiki'
 import { lerInfoboxObra } from './infobox.js'
 import { consultaDoLote, imagensDaResposta, nomesDosArquivos, urlsBoas } from '@/utils/imagensWiki'
@@ -237,6 +238,48 @@ export async function listarPaginasDaCategoria(categoria, continuar = null, { aP
   const pageids = {}
   titulos.forEach((t, i) => { const id = numeroWiki(resultado.pageids?.[i]); if (id) pageids[t] = id })
   return { titulos, pageids, continuar: resultado.continuar || null }
+}
+
+/*
+ * "Todas as dublagens" (utils/importacaoLote.js): as páginas das "Dublagens dos anos …", uma década depois
+ * da outra, 50 por vez, SEM os jogos (a mesma consulta traz se a página está numa categoria de jogo).
+ * continuar: '<índice da década>|<cursor da wiki>' (texto, como o das outras categorias).
+ * Página repetida entre décadas (redublagem) é pulada pelo banco, como nas outras.
+ */
+const CATEGORIAS_DE_JOGO = ['Categoria:Jogos Eletrônicos', 'Categoria:Jogos para PC']
+export async function listarTodasAsDublagens(continuar = null) {
+  const [indiceTexto, ...resto] = String(continuar || '0|').split('|')
+  let indice = Math.max(0, Number(indiceTexto) || 0)
+  let cursor = resto.join('|') || null
+  while (indice < CATEGORIAS_DAS_DECADAS.length) {
+    const params = {
+      action: 'query',
+      generator: 'categorymembers',
+      gcmtitle: `Categoria:${CATEGORIAS_DAS_DECADAS[indice]}`,
+      gcmlimit: '50',
+      gcmnamespace: '0',
+      gcmtype: 'page',
+      prop: 'categories',
+      clcategories: CATEGORIAS_DE_JOGO.join('|'),
+      cllimit: 'max',
+    }
+    if (cursor) params.gcmcontinue = cursor
+    const dados = await chamarApiJsonp(params)
+    if (dados?.error) throw new Error(`a wiki recusou a lista (${dados.error.code || 'sem resposta'})`)
+    const paginas = Object.values(dados?.query?.pages || {})
+      .filter((p) => !(p.categories || []).some((c) => ehCategoriaDeJogo(c.title)))
+      .sort((a, b) => String(a.title).localeCompare(String(b.title)))
+    const proximo = dados?.continue?.gcmcontinue || null
+    const continuarDepois = proximo ? `${indice}|${proximo}` : (indice + 1 < CATEGORIAS_DAS_DECADAS.length ? `${indice + 1}|` : null)
+    if (paginas.length || !continuarDepois) {
+      const pageids = {}
+      for (const p of paginas) { const id = numeroWiki(p.pageid); if (id) pageids[p.title] = id }
+      return { titulos: paginas.map((p) => String(p.title)), pageids, continuar: continuarDepois }
+    }
+    // o bloco só tinha jogos: segue sem voltar ao motor (que pararia num bloco vazio)
+    ;[indice, cursor] = proximo ? [indice, proximo] : [indice + 1, null]
+  }
+  return { titulos: [], pageids: {}, continuar: null }
 }
 
 /*

@@ -70,6 +70,16 @@ export async function carregarProgressoLoteFirebase(categoria) {
   return snap.exists() ? snap.data()?.categorias?.[categoria] || null : null
 }
 
+/* o progresso de todas as categorias (a lista com ✓ das concluídas): o mesmo documento, 1 leitura */
+export async function carregarProgressosLoteFirebase() {
+  if (!firebaseConfigurado) return {}
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return {}
+  const { doc, getDoc } = contexto.firestore
+  const snap = await getDoc(doc(contexto.db, 'indices', 'importacaoLote'))
+  return snap.exists() ? snap.data()?.categorias || {} : {}
+}
+
 export async function salvarProgressoLoteFirebase(categoria, progresso) {
   if (!firebaseConfigurado || !categoria) return false
   const contexto = await obterContextoFirestore()

@@ -7,5 +7,6 @@ export {
   paginasJaImportadasFirebase as paginasJaImportadas,
   obrasComDublagemFirebase as obrasComDublagem,
   carregarProgressoLoteFirebase as carregarProgressoLote,
+  carregarProgressosLoteFirebase as carregarProgressosLote,
   salvarProgressoLoteFirebase as salvarProgressoLote,
 } from '@/services/firebase/dublagens/importacao.js'

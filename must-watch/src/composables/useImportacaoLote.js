@@ -9,7 +9,7 @@ import { useLocalStorage } from '@vueuse/core'
 import { useDublagensStore } from '@/stores/dublagens'
 import { useEstudiosStore } from '@/stores/estudios'
 import { useUiStore } from '@/stores/ui'
-import { listarPaginasDaCategoria, urlDaPagina } from '@/services/dublagemWiki/api'
+import { listarPaginasDaCategoria, listarTodasAsDublagens, urlDaPagina } from '@/services/dublagemWiki/api'
 import { carregarProgressoLote, paginasJaImportadas, salvarProgressoLote } from '@/repositorios/dublagens/importacao'
 import { listarProblemasDublagem } from '@/repositorios/auditoria'
 import { importarPaginaDaWiki } from '@/services/importacaoEmLote'
@@ -30,7 +30,13 @@ export function useImportacaoLote() {
 
   const lote = criarImportacaoLote({
     // "Novidades da wiki": as páginas criadas/editadas desde a última vez (services/novidadesWiki.js)
-    listarPaginas: (categoria, ...resto) => (categoriaPorNome(categoria).novidades ? listarNovidades(categoria, ...resto) : listarPaginasDaCategoria(categoria, ...resto)),
+    listarPaginas: (categoria, continuar, ...resto) => {
+      const c = categoriaPorNome(categoria)
+      if (c.novidades) return listarNovidades(categoria, continuar, ...resto)
+      // "Todas as dublagens": as "Dublagens dos anos …", sem os jogos (services/dublagemWiki/api.js)
+      if (c.todas) return listarTodasAsDublagens(continuar)
+      return listarPaginasDaCategoria(categoria, continuar, ...resto)
+    },
     importarPagina: async (pagina, tipo) => importarPaginaDaWiki(pagina, tipo === 'pelaCategoria' ? await tipoDaNovidade(pagina) : tipo, { dublagens, estudios, completarComDublanet: () => completarDublanet.value }),
     urlDaPagina,
     paginasJaImportadas: paginasJaImportadas,

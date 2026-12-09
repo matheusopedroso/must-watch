@@ -7,7 +7,7 @@
  * categorias de filmes e séries e importa as que ainda não estão no banco. Página editada que já
  * foi importada é pulada: a Auditoria → "Páginas que mudaram na wiki" cuida dela.
  */
-import { CATEGORIAS } from './importacaoLote.js'
+import { CATEGORIAS, ehCategoriaDeJogo } from './importacaoLote.js'
 
 const DIA = 24 * 60 * 60 * 1000
 export const PRIMEIRA_VEZ_DIAS = 30 // na 1ª vez, olha o último mês
@@ -28,11 +28,15 @@ export function desdeDasNovidades(guardado, agora = Date.now()) {
  */
 export function tipoPelasCategorias(categorias = []) {
   const nomes = new Set((categorias || []).map((c) => String(c).trim()))
+  // jogo não existe no TMDB (e casaria errado com o filme de mesmo nome)
+  if ([...nomes].some(ehCategoriaDeJogo)) return null
   const exata = CATEGORIAS.find((c) => !c.novidades && nomes.has(c.nome))
   if (exata) return exata.tipo
   for (const nome of nomes) {
     if (/^Filmes\b/i.test(nome)) return 'filme'
     if (/^(Séries|Novelas|Minisséries|Animes)\b/i.test(nome)) return 'serie'
   }
+  // sem categoria de tipo, mas é uma produção dublada (dez/2026: ~9% das páginas): tenta série e filme
+  if ([...nomes].some((n) => /^Dublagens dos anos \d/i.test(n))) return 'ambos'
   return null
 }

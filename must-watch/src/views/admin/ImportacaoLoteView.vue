@@ -10,8 +10,11 @@
  * Gravações do dia: perto do limite grátis do Firestore, pausa e continua quando a franquia renova
  * (4h em Brasília); "Começar de madrugada" já começa esperando (utils/franquiaDiaria.js).
  * No computador (tela larga), o resumo de tudo na coluna ao lado (components/admin/ResumoDoLote.vue).
+ * As categorias numa lista (CampoSelect), com ✓ nas concluídas e "em andamento" nas começadas: o progresso
+ * de todas vem de indices/importacaoLote (1 leitura ao abrir e ao parar).
  */
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import CampoSelect from '@/components/campos/CampoSelect.vue'
 import NumerosDoLote from '@/components/admin/NumerosDoLote.vue'
 import RegistroDoLote from '@/components/admin/RegistroDoLote.vue'
 import CompletarVersoes from '@/components/admin/CompletarVersoes.vue'
@@ -19,7 +22,7 @@ import CompletarComDublanet from '@/components/admin/CompletarComDublanet.vue'
 import ResumoDoLote from '@/components/admin/ResumoDoLote.vue'
 import NomesPersonagens from '@/components/admin/NomesPersonagens.vue'
 import { useImportacaoLote } from '@/composables/useImportacaoLote'
-import { CATEGORIAS, LIMITE_VISTAS } from '@/utils/importacaoLote'
+import { CATEGORIAS, LIMITE_VISTAS, situacaoDasCategorias } from '@/utils/importacaoLote'
 import { proximaRenovacao } from '@/utils/franquiaDiaria'
 import { dataHora, hora } from '@/utils/datas'
 import { desdeAtual } from '@/services/novidadesWiki'
@@ -31,6 +34,29 @@ const {
 } = useImportacaoLote()
 
 const mil = (n) => `${numero(n / 1000, 1)} mil`
+
+// a lista das categorias: ✓ nas concluídas, "em andamento" nas começadas (indices/importacaoLote, 1 leitura)
+const progressos = ref({})
+async function lerProgressos() {
+  const { carregarProgressosLote } = await import('@/repositorios/dublagens/importacao')
+  progressos.value = await carregarProgressosLote().catch(() => progressos.value)
+}
+onMounted(lerProgressos)
+watch(rodando, (agora) => { if (!agora) lerProgressos() })
+const COMPLEMENTO = { concluida: '✓ concluída', andamento: 'em andamento' }
+const opcoesCategorias = computed(() => {
+  const situacao = situacaoDasCategorias(progressos.value)
+  return CATEGORIAS.map((c) => ({
+    valor: c.nome,
+    rotulo: c.nome,
+    complemento: COMPLEMENTO[situacao[c.nome]] || '',
+    descricao: c.novidades ? 'O que mudou na wiki desde a última vez' : c.todas ? 'O que não está em nenhuma categoria acima (sem os jogos)' : '',
+  }))
+})
+const categoriaEscolhida = computed({
+  get: () => estado.value.categoria,
+  set: (nome) => { if (nome && nome !== estado.value.categoria) trocarCategoria(nome) },
+})
 // "Novidades da wiki": desde quando lê as mudanças (services/novidadesWiki.js); relido ao parar
 const desdeNovidades = computed(() => {
   void rodando.value
@@ -56,18 +82,12 @@ function usarTitulo() {
         atores do elenco que ainda não têm dublador. Títulos que já têm dublagem não são tocados.
         O progresso fica salvo: dá para pausar, fechar a aba e continuar depois.
       </p>
-      <div class="d-flex flex-wrap gap-sx">
-        <button
-          v-for="c in CATEGORIAS"
-          :key="c.nome"
-          class="chip"
-          :class="{ ativa: estado.categoria === c.nome }"
-          type="button"
-          :disabled="rodando"
-          @click="trocarCategoria(c.nome)"
-        >{{ c.nome }}</button>
-      </div>
+      <CampoSelect v-model="categoriaEscolhida" :opcoes="opcoesCategorias" rotulo="Categoria" :desativado="rodando" class="categoria" />
 
+      <p v-if="categoriaAtual.todas" class="dica m-t-default">
+        Percorre as páginas das "Dublagens dos anos …" (toda produção dublada tem) e importa as que ainda não estão no app, sem os jogos:
+        pega os filmes e séries que a wiki não pôs em nenhuma categoria acima. As já importadas são puladas pelo banco.
+      </p>
       <p v-if="categoriaAtual.novidades" class="dica m-t-default">
         Lê as páginas de filmes e séries criadas ou editadas na wiki desde <b>{{ desdeNovidades }}</b> e importa as que ainda não estão no app.
         As já importadas que mudaram ficam na Auditoria → "Páginas que mudaram na wiki". Rode uma vez por semana: a wiki guarda as mudanças por uns 90 dias.
@@ -102,7 +122,7 @@ function usarTitulo() {
         <template v-else>Parou em <b>{{ estado.ultima }}</b>.</template>
         <template v-if="retomadoDoBanco"> (progresso recuperado do banco)</template>
       </p>
-      <div v-if="!categoriaAtual.novidades" class="inicio d-flex gap-sx m-t-sx">
+      <div v-if="!categoriaAtual.novidades && !categoriaAtual.todas" class="inicio d-flex gap-sx m-t-sx">
         <input
           v-model="tituloInicio"
           class="campo"
@@ -137,12 +157,7 @@ function usarTitulo() {
 </template>
 
 <style scoped>
-.chip {
-  padding: 8px 16px; border-radius: var(--raio-pilula); border: 1px solid rgba(var(--cream-rgb), 0.12);
-  background: rgba(var(--cream-rgb), 0.03); color: var(--muted); font-family: var(--ui); font-size: 0.75rem; font-weight: 700; cursor: pointer;
-}
-.chip.ativa { color: var(--cream); border-color: rgba(var(--selecao-rgb), 0.5); background: rgba(var(--selecao-rgb), 0.1); }
-.chip:disabled { cursor: default; }
+.categoria { max-width: 400px; }
 .inicio .campo { flex: 1; min-width: 0; }
 /* no celular, o campo com a largura toda e o "Usar" embaixo (lado a lado o campo ficava espremido) */
 @media (max-width: 560px) { .inicio { flex-direction: column; } }

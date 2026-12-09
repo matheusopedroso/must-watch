@@ -14,6 +14,12 @@
  * Tamanhos em nov/2026: Filmes 6.388 · Séries 1.793 · Desenhos animados 2.215 · Séries Animadas
  * 1.587 · Filmes Animados 1.158 · Séries de anime 739 · Novelas 430 · Filmes de anime 292 ·
  * Dramas Coreanos 228 · Minisséries 132 · Telefilmes 74.
+ * Dez/2026: numa amostra de 8.196 páginas dubladas, 739 filmes e séries não estavam em nenhuma das acima —
+ * Anime (233 de fora), Reality Show (219), Documentários (153), Curtas animados (127) e páginas sem
+ * categoria de tipo nenhuma. Para essas, "Todas as dublagens" percorre as "Dublagens dos anos …" (toda
+ * produção dublada tem), sem os jogos (que não existem no TMDB).
+ *   todas: a lista vem de várias categorias (services/dublagemWiki/api.js → listarTodasAsDublagens);
+ *          não dá para começar a partir de um título.
  */
 export const CATEGORIAS = [
   // não é uma categoria: as páginas criadas ou editadas na wiki desde a última vez, de qualquer
@@ -31,10 +37,33 @@ export const CATEGORIAS = [
   { nome: 'Minisséries', tipo: 'serie' },
   { nome: 'Dramas Coreanos', tipo: 'serie' },
   { nome: 'Telefilmes', tipo: 'filme' },
+  { nome: 'Anime', tipo: 'ambos' },
+  { nome: 'Documentários', tipo: 'ambos' },
+  { nome: 'Reality Show', tipo: 'serie' },
+  { nome: 'Curtas animados', tipo: 'ambos' },
+  { nome: 'Todas as dublagens', tipo: 'ambos', todas: true },
 ]
+/* as categorias da wiki que "Todas as dublagens" percorre, nesta ordem (as mais novas primeiro) */
+export const CATEGORIAS_DAS_DECADAS = ['Dublagens dos anos 2020', 'Dublagens dos anos 2010', 'Dublagens dos anos 2000', 'Dublagens dos anos 90', 'Dublagens dos anos 80', 'Dublagens dos anos 70', 'Dublagens dos anos 60', 'Dublagens dos anos 50']
+/* página de jogo (não existe no TMDB: pode casar errado com o filme de mesmo nome) */
+export const ehCategoriaDeJogo = (nome) => /^(Categoria:)?Jogos\b/i.test(String(nome || ''))
 export const categoriaPorNome = (nome) => CATEGORIAS.find((c) => c.nome === nome) || CATEGORIAS[0]
 /* as categorias de verdade da wiki (sem as Novidades): a Cobertura conta as páginas delas */
-export const CATEGORIAS_DA_WIKI = CATEGORIAS.filter((c) => !c.novidades)
+export const CATEGORIAS_DA_WIKI = CATEGORIAS.filter((c) => !c.novidades && !c.todas)
+
+/*
+ * A situação de cada categoria para a lista (o progresso salvo em indices/importacaoLote: 1 leitura):
+ * 'concluida' | 'andamento' | '' — as Novidades nunca "concluem" (recomeçam sozinhas).
+ */
+export function situacaoDasCategorias(progressos = {}) {
+  const saida = {}
+  for (const c of CATEGORIAS) {
+    const p = progressos?.[c.nome]
+    saida[c.nome] = !p || c.novidades ? '' : p.terminou ? 'concluida' : (p.ultima || p.continuar) ? 'andamento' : ''
+  }
+  return saida
+}
+export const rotuloDaCategoria = (nome, situacao) => `${nome}${situacao === 'concluida' ? ' ✓' : situacao === 'andamento' ? ' (em andamento)' : ''}`
 
 export const PAUSA_ENTRE_PAGINAS = 1200 // ms — não sobrecarrega a wiki nem o TMDB
 export const SALVAR_A_CADA = 10 // páginas (além de a cada bloco e ao pausar)
