@@ -37,7 +37,7 @@ test('fonte dublanet: o contrato e o registro das fontes', () => {
   assert.equal(fonte.origem, 'dublanet')
   assert.equal(fonte.nome, 'DubLanet')
   for (const f of ['procurar', 'candidatasDaObra', 'ler', 'lerDaObra']) assert.equal(typeof fonte[f], 'function')
-  assert.deepEqual(Object.keys(FONTES), ['wiki', 'dublanet'])
+  assert.deepEqual(Object.keys(FONTES), ['wiki', 'dublanet', 'anilist'])
 })
 
 test('fonte dublanet: ler — a ficha, o texto e o crédito com o link do tópico', async () => {

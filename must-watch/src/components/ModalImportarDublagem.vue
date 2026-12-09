@@ -8,7 +8,8 @@ import SeletorEstudio from '@/components/SeletorEstudio.vue'
 import { WIKI_NOME } from '@/utils/fontes'
 import { fonteDublanet, idDoTopicoDublanet, soLinkDublanet, urlDoTopicoDublanet } from '@/utils/fichaDublanet'
 import { useTopicosDublanet } from '@/composables/useTopicosDublanet'
-import { ANILIST_NOME, ehAnime, fonteAnilist, idDoLinkAnime, rotuloDoCandidato, soLinkAnime } from '@/utils/fichaAnilist'
+import { ANILIST_NOME, idDoLinkAnime, rotuloDoCandidato, soLinkAnime } from '@/utils/fichaAnilist'
+import { fonteDoAnilist } from '@/services/fontes/anilist'
 import { fonteDaWiki } from '@/services/fontes/wiki'
 import { elencoParaEscolher, entradasDaImportacao, escolherAtor, estudiosUsados, listaDaPendencia, montarLinhas, vozesDaPrevia } from '@/services/importarDublagem'
 import { pessoaDaVoz } from '@/utils/vozesAdicionais'
@@ -282,10 +283,9 @@ const progressoAnilist = ref('')
 const avisoAnilist = ref(null) // { personagens, linhas, portugal } do anime lido
 async function procurarAnilist() {
   candidatosAnilist.value = []
-  if (!ehAnime(props.midia)) return
   try {
-    const { buscarAnimesNoAnilist } = await import('@/services/anilist')
-    candidatosAnilist.value = await buscarAnimesNoAnilist(props.midia)
+    // só anime japonês (a fonte confere): services/fontes/anilist.js
+    candidatosAnilist.value = await fonteDoAnilist.procurar(props.midia)
   } catch (e) {
     console.warn('[Must Watch] AniList indisponível:', e?.message || e)
   }
@@ -296,15 +296,14 @@ async function usarAnimeAnilist(alvo) {
   erro.value = ''
   progressoAnilist.value = 'Lendo os personagens no AniList…'
   try {
-    const { lerFichaDoAnilist } = await import('@/services/anilist')
-    const r = await lerFichaDoAnilist(alvo, {
+    const r = await fonteDoAnilist.ler(alvo, {
       aoAvancar: (n) => { progressoAnilist.value = `Lendo os personagens no AniList… ${numero(n)}` },
     })
     if (!r) { erro.value = 'Esse anime não está no AniList. Confira o link.'; return }
     if (!r.linhas) { erro.value = `O AniList não tem dubladores brasileiros para ${r.titulo || 'esse anime'}.`; return }
     progressoAnilist.value = 'Procurando os dubladores no TMDB…'
     // muitas linhas (anime longo): sem a busca de cada ator fora do elenco no TMDB (centenas de consultas)
-    await montarPrevia(r.texto, fonteAnilist(r.id, r.titulo), 'anilist', { foraDoElenco: false })
+    await montarPrevia(r.texto, r.fonte, 'anilist', { foraDoElenco: false })
     if (etapa.value === 'previa') avisoAnilist.value = r
   } catch (e) {
     erro.value = `Não deu para ler o AniList (${e?.message || e}). Tente de novo em 1 minuto.`
