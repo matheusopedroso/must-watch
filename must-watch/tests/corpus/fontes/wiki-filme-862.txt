@@ -1,0 +1,436 @@
+{{Infobox de produção
+|image1=Toy Story - Um Mundo de Aventuras.jpg 
+|título_alternativo=''Toy Story: Um Mundo de Aventuras''
+|idioma_original=Inglês {{Bandeira|Estados Unidos}}
+|lugar_de_dublagem=Rio de Janeiro, RJ {{Bandeira|Rio de Janeiro}}
+|país_de_origem=Estados Unidos {{Bandeira|Estados Unidos}}
+|estúdio_de_dublagem=[[Double Sound]]
+|direção_de_dublagem=[[Garcia Neto]]
+|tradução=
+|direção_musical=[[Marcelo Coutinho]]
+|adaptação_musical=[[Renato Rosenberg]]
+|diretor_criativo=[[Garcia Júnior]]
+|engenheiro=[[Luiz Guilherme D'Orey]] 
+|duração=1h 20min
+|sucessor=[[Toy Story 2]]
+|dublagem_em_português_produzido_por=[[Arquivo:Disney Character Voices International Logo.png|120px|link=Disney Character Voices International]]
+|ano=1995 {{Bandeira|EUA}}
+1996 {{Bandeira|Brasil}}
+|data_de_gravação=1995
+|tradução_e_adaptação=[[Renato Rosenberg]]}}'''''Toy Story''''' é um filme de comédia de animação americano de 1995 produzido pela [[Pixar Animation Studios]] para a Walt Disney Pictures. Primeira parcela da [[Toy Story (Franquia)|franquia de mesmo nome]], foi o primeiro longa-metragem inteiramente animado por computador, bem como o primeiro longa-metragem da Pixar. O filme foi dirigido por John Lasseter (em sua estreia na direção), escrito por Joss Whedon, Andrew Stanton, Joel Cohen e Alec Sokolow baseado em uma história de Lasseter, Stanton, Pete Docter e Joe Ranft, produzido por Bonnie Arnold e Ralph Guggenheim, e conta com as vozes de [[Tom Hanks]], [[Tim Allen]], [[Annie Potts]], [[John Ratzenberger]], [[Don Rickles]], [[Wallace Shawn]] e [[Jim Varney]].
+
+Foi o filme de maior bilheteria durante seu fim de semana de estreia, eventualmente arrecadando mais de US$ 373 milhões em todo o mundo, tornando-se o segundo filme de maior bilheteria de 1995. O filme foi aclamado pela crítica, com elogios direcionados à inovação técnica da animação, roteiro, trilha sonora de Randy Newman, apelo a todas as faixas etárias e performances de voz (principalmente Hanks e Allen), e possui 100% de aprovação no site de agregação ''Rotten Tomatoes''. O filme é frequentemente elogiado como um dos melhores filmes de animação já feitos e, devido ao seu status como o primeiro filme de animação por computador, um dos filmes mais importantes da história do meio e do cinema em geral. 
+
+O filme recebeu três indicações ao Oscar - Melhor Roteiro Original (o primeiro filme de animação a ser indicado ao prêmio), Melhor Canção Original por "You've Got a Friend in Me" e Melhor Trilha Sonora Original - além de sendo homenageado com um Oscar não competitivo de Realização Especial. O sucesso de Toy Story lançou uma franquia multimídia, gerando três sequências (e uma quarta sequência planejada), começando com ''[[Toy Story 2]]'' (1999), um filme spin-off ''[[Lightyear]]'' (2022) e vários curtas-metragens. O filme também teve um relançamento em 3D nos cinemas em 2009, como parte de um filme duplo com o segundo filme.
+
+{{Sinopse|O aniversário do garoto Andy está chegando e seus brinquedos ficam nervosos, temendo que ele ganhe novos brinquedos que possam substituí-los. Liderados pelo caubói Woody, o brinquedo predileto de Andy, eles recebem Buzz Lightyear, o boneco de um patrulheiro espacial, que logo passa a receber mais atenção do garoto. Com ciúmes, Woody tenta ensiná-lo uma lição, mas Buzz cai pela janela. É o início da aventura do caubói, que precisa resgatar Buzz para limpar sua barra com os outros brinquedos.}}
+
+==Elenco==
+{| class="wikitable-large"
+|-
+! width="50" |Imagens
+!Personagens
+!Vozes Originais
+!Dubladores
+! width="5" |Áudios
+|-
+|[[Arquivo:Woody - TSR.png|80px]]
+|[[Woody]]
+|[[Tom Hanks]]
+|[[Alexandre Lippiani]]
+|{{Audio|Woody (TS).mp3|130}}
+|-
+|[[Arquivo:Buzz - TSR.png|80px]]
+|[[Buzz Lightyear]]
+|[[Tim Allen]]
+|[[Guilherme Briggs]]
+|{{Audio|Buzz Lightyear (TS).mp3|130}}
+|-
+|[[Arquivo:Sr Cara de Papa - TSR.png|80px]]
+|[[Sr. Cabeça de Batata]]
+|[[Don Rickles]]
+|[[Antônio Patiño]]
+|{{Audio|Sr. Cabeça de Batata (TS).mp3|130}}
+|-
+|[[Arquivo:Rex - TSR.png|80px]]
+|[[Rex]]
+|[[Wallace Shawn]]
+|[[Marco Antônio Costa]]
+|{{Audio|Rex (TS).mp3|130}}
+|-
+|[[Arquivo:Hamm - TSR.png|80px]]
+|[[Porquinho]]
+|[[John Ratzenberger]]
+|[[Renato Rosenberg]]
+|{{Audio|Porquinho (TS).mp3|130}}
+|-
+|[[Arquivo:Slinky - TSR.png|80px]]
+|Slinky
+|[[Jim Varney]]
+|[[Chico José|Francisco José]]
+|{{Audio|Slinky (TS).mp3|130}}
+|-
+|[[Arquivo:Betty - TSR.png|80px]]
+|[[Bo Peep|Betty]]
+|[[Annie Potts]]
+|[[Telma da Costa]]
+|{{Audio|Betty (TS).mp3|130}}
+|-
+|[[Arquivo:Andy - TSR.png|80px]]
+|Andy Davis
+|[[John Morris]]
+|[[Bruno Miguel]]
+|{{Audio|Andy (TS).mp3|130}}
+|-
+|[[Arquivo:Sid - TSR.png|80px]]
+|Sid Philips
+|[[Erik von Detten]]
+|[[Patrick de Oliveira]]
+|{{Audio|Sid (TS).mp3|130}}
+|-
+|[[Arquivo:Sargento - TSR.png|80px]]
+|Sargento
+|[[R. Lee Ermey]]
+|[[Carlos Seidl]]
+|{{Audio|Sargento (TS).mp3|130}}
+|-
+|[[Arquivo:Hannah - TSR.png|80px]]
+|Hannah Philips
+|[[Sarah Freeman]]
+|[[Carmen Caroline]]
+|{{Audio|Hannah (TS).mp3|130}}
+|-
+| rowspan="2" |[[Arquivo:Marcianitos - TSR.png|80px]]
+| rowspan="3" |Aliens
+|[[Jeff Pidgeon]]
+|[[Marcelo Coutinho]]
+| rowspan="2" |{{Audio|Aliens (TS).mp3|130}}
+|-
+|[[Debi Derryberry]]
+|[[Claudio Galvan]]
+|-
+|[[Arquivo:Marcianito (John Lasseter) - TSR.png|80px]]
+|John Lasseter 
+|[[Marcelo Coutinho]]
+|{{Audio|Alien escolhido pelo garra (TS).mp3|130}}
+|-
+|[[Arquivo:Robot - TSR.png|80px]]
+|Robô
+| rowspan="2" |[[Jeff Pidgeon]]
+| ?
+|{{Audio|Robô (TS).mp3|130}}
+|-
+|[[Arquivo:Sr Deletreador - TSR.png|80px]]
+|Mr. Spell
+|?
+|{{Audio|Mr. Spell (TS).mp3|130}}
+|-
+|[[Arquivo:Andy Mom - TSR.png|80px]]
+|Sra. Davis
+|[[Laurie Metcalf]]
+|[[Sheila Dorfman]]
+|{{Audio|Sra. Davis (TS).mp3|130}}
+|-
+|[[Arquivo:Lenny - TSR.png|80px]]
+|Olho Vivo
+| [[Joe Ranft]]
+|[[Alexandre Moreno]]
+|{{Audio|Olho Vivo (TS).mp3|130}}
+|-
+|[[Arquivo:Tiburón - TSR.png|80px]]
+|Tubarão
+|[[Jack Angel]]
+|[[Luiz Feier Motta]] 
+|{{Audio|Tubarão (TS).mp3|130}}
+|-
+|[[Arquivo:Soldado - TSR.png|80px]]
+|Soldado ferido
+|[[Spencer Aste]]
+|[[Marcelo Coutinho]]
+|{{Audio|Soldado ferido (TS).mp3|130}}
+|-
+|[[Arquivo:Toy-story-logo-wallpaper.jpg|80px]]
+|Sra. Phillips
+|[[Mickie McGowan]]
+|?
+|-
+|[[Arquivo:Toy-story-logo-wallpaper.jpg|80px]]
+|A voz da criança no comercial do Buzz Lightyear
+|[[Ryan O'Donohue]]
+|?
+| rowspan="5" |{{Audio|Comercial do Buzz Lightyear (TS).mp3|130}}
+|-
+| rowspan="1" |[[Arquivo:TV - TSR.png|80px]]
+| rowspan="4" |Locutor da TV
+|[[Penn Jillette]]
+| rowspan="4" |[[Luiz Feier Motta]]
+|-
+|[[Arquivo:TV4 - TSR.png|80px]]
+|[[Andrew Stanton]]<hr>[[John Lasseter]]
+|-
+|[[Arquivo:TV2 - TSR.png|80px]]
+|Bill Farmer
+|-
+|[[Arquivo:TV3 - TSR.png|80px]]
+|Greg Berg
+|-
+|[[Arquivo:Toy-story-logo-wallpaper.jpg|80px]]
+|Homem no posto de gasolina
+|[[Jan Rabson]]
+|[[José Luiz Barbeito]]
+|{{Audio|Homem no posto (TS).mp3|130}}
+|}
+
+===Vozes Adicionais===   
+*[[Garcia Júnior]]
+*[[Marcelo Coutinho]]
+*[[Marco Ribeiro]]
+*[[Mauro Ramos]] e [[Pedro de Saint Germain]] (Trecho de Hakuna Matata tocando no rádio)
+
+==Canções== 
+*'''"Amigo Estou Aqui"'''
+**Interpretada por: [[Zé da Viola]]
+[[Arquivo:ToyStory-Amigo,EstouAqui.mp3]]
+
+*'''"Coisas Estranhas"'''
+**Interpretada por: [[Zé da Viola]], [[Aline Cabral]], [[Kika Tristão]] e [[Fernanda Cappelli]]
+[[Arquivo:ToyStory-CoisasEstranhas.MP3]]
+
+*'''"Voar Eu Não Vou Nunca Mais"'''
+**Interpretada por: [[Zé da Viola]]
+[[Arquivo:ToyStory-VoarEuNãoVouNuncaMais.MP3]]
+
+*'''"Amigo Estou Aqui" (Créditos Finais)'''
+**Interpretada por: [[Zé da Viola]] e [[Marcelo Coutinho]]
+[[Arquivo:ToyStory-AmigoEstouAqui(Dueto).mp3]]
+
+==Galeria==
+
+===Textos Localizados===
+
+===Créditos de Dublagem (Cinema/VHS/DVD Original do Filme, de 2000)===
+<gallery>
+ts1.jpg
+ts2.jpg
+ts3.jpg
+ts4.jpg
+ts5.jpg
+</gallery>
+
+===Créditos de Dublagem (DVD - Edição de 10º Aniversário)===
+<gallery>
+Toy Story - Créditos de Dublagem 1.jpg
+Toy Story - Créditos de Dublagem 2.jpg
+Toy Story - Créditos de Dublagem 3.jpg
+Toy Story - Créditos de Dublagem 4.jpg
+Toy Story - Créditos de Dublagem 5.jpg
+</gallery>
+
+=== Trilha Sonora ===
+<gallery>
+Arquivo:ToyStory.TrilhaCapa.jpg|Capa do álbum da trilha sonora do filme lançado em 1996 pela Walt Disney Records.
+</gallery>
+
+==Notas==
+*[[Guilherme Briggs]], [[Garcia Júnior]], [[Luiz Feier Motta]], [[Paulo Flores]], e [[Francisco Milani]] fizeram testes para dublar o [[Buzz Lightyear]].
+*[[Alexandre Lippiani]], [[Nizo Neto]], [[Selton Mello]] e [[Danton Mello]] fizeram testes para dublar o [[Woody]].
+*Com a morte do dublador [[Alexandre Lippiani]] em 1997, quem seguiu dando voz ao personagem Woody foi o dublador [[Marco Ribeiro]].
+*Foi o único trabalho de [[Garcia Neto]] como diretor de dublagem em uma produção da [[Pixar Animation Studios|Pixar]]. Seu filho, [[Garcia Júnior]], foi quem o sucedeu na direção das dublagens de grande parte das produções da empresa nos anos seguintes.
+*Foi [[Garcia Neto]] quem convidou [[Telma da Costa]] para dublar a personagem [[Bo Peep|Betty]], abrindo assim, várias oportunidades para um futuro na dublagem para ela.
+*Foi o único filme da franquia [[Toy Story (franquia)|Toy Story]] em que [[Antônio Patiño]] deu voz ao Sr. Cabeça de Batata, devido a sua aposentadoria da dublagem em 1998, 1 ano antes do lançamento do [[Toy Story 2|segundo filme]].
+
+==Transmissão==
+===Cinema===
+{| class="wikitable-large"
+|-
+! width="50" |Empresa
+!Data
+!Categoria
+!Formato
+!Classificação
+!País
+|-
+|[[Arquivo:Buena Vista International Logo 1985-2007.png|80px]]<hr>{{LogoPreta|Pixar Animation Studios logo.png|80px}}
+|12 de janeiro de 1996
+| rowspan="3" |Filmes da Pixar
+|Analógico
+| rowspan="3" |{{CI|Livre}}
+| rowspan="3" |{{Bandeira|Brasil}}
+|-
+| rowspan="2" |[[Arquivo:Walt Disney Studios Motion Pictures.png|80px]]<hr>{{LogoPreta|Pixar Animation Studios logo.png|80px}}
+|26 de fevereiro de 2010 <br><small>(Relançamento em 3D)</small>
+| rowspan="2" |Digital
+|-
+|11 de setembro de 2025<br><small>(Relançamento 30 Anos)</small>
+|}
+
+=== Trilha Sonora ===
+{| class="wikitable-large"
+! width="50" |Empresa
+!Data
+!Nome do Álbum
+!N° de Faixas
+!Duração
+|-
+| rowspan="2" |{{LogoPreta|Walt Disney Records logo.webp|80px}}
+|1996
+| rowspan="2" |Toy Story (Uma Trilha Sonora da Walt Disney Records)
+| rowspan="2" |16
+| rowspan="2" |51min44s
+|-
+|10 de março de 2010<br><small>(Relançamento com a Edição Especial em DVD)</small>
+|}
+
+===Home Vídeo===
+{| class="wikitable-large"
+|-
+! width="50" |Empresa
+!Data 
+! Categoria
+!Mídia
+!Classificação
+!País
+|-
+|[[Arquivo:Abril Vídeo.png|80px]]
+|Outubro de 1996
+| rowspan="7" |Filmes da Pixar
+| rowspan="2" |{{LogoPreta|VHS.png|80px}}
+| rowspan="7" |{{CI|Livre}}
+| rowspan="7" |{{Bandeira|Brasil}}
+|-
+| rowspan="2" |{{LogoPreta|Walt Disney Home Video Logo 1986-2001.png|80px}} 
+|Novembro de 1999<br><small>(Relançamento em VHS)</small>
+|-
+|13 de dezembro de 2000
+| rowspan="3" |{{LogoPreta|DVD.png|80px}} 
+|-
+|[[Arquivo:Buena Vista Home Entertainment Logo (1998–2007).png|80px]]
+|23 de novembro de 2005<br><small>(Edição de 10º Aniversário)</small>
+|-
+| rowspan="3" |[[Arquivo:Walt Disney Studios Home Entertainment logo.svg.png|80px]]
+|10 de março de 2010 <br><small>(Relançamento em Edição Especial)</small>
+|-
+| 10 de março de 2010<ref>[https://www.blu-ray.com/movies/Toy-Story-Blu-ray/118638/ Blu-ray]</ref>
+|{{Arquivo|Blu Ray Disc}}
+|-
+|7 de dezembro de 2011<ref>[https://www.blu-ray.com/movies/Toy-Story-3D-Blu-ray/53906/ 3D]</ref>
+|{{Arquivo|Blu-ray 3D}}
+|}
+
+===Televisão===
+{| class="wikitable-large"
+|-
+! width="50" |Canal
+!Data
+!Categoria
+!Mídia
+!Formato
+!Classificação
+!País
+|-
+|[[Arquivo:Disney Channel 2001-2003.svg|80px]]<br>[[Arquivo:Disney Channel LA (2003) (Transparente).png|80px]]<br>[[Arquivo:Disney Channel 2002.svg|80px]]<br>[[Arquivo:DisneyChannel2010.png|80px]]<br>[[Arquivo:DisneyChannel2014.png|80px]]<br>[[Arquivo:DisneyChannel2017.png|80px]]<br>{{Arquivo|Disney Channel}}
+|2001 - 2020
+| rowspan="12" |Filmes da Pixar
+|TV Paga
+| rowspan="12" |?
+| rowspan="12" |{{CI|Livre}}
+| rowspan="12" |{{Bandeira|Brasil}}
+|-
+|[[Arquivo:Globo (2005).png|80px]]
+| 30 de julho de 2006<ref>[https://tvglobo.fandom.com/pt-br/wiki/Filmes_In%C3%A9ditos_em_TV_Aberta_na_Globo Exibição inédita em TV Aberta na Globo]</ref>
+|TV Aberta
+|-
+|{{Arquivo|Playhouse Disney Channel}}
+|2008-2011
+| rowspan="10" |TV Paga
+|-
+|[[Arquivo:DisneyXD 2009.png|80px]]
+|7 de setembro de 2010
+|-
+|[[Arquivo:Telecine 1997.webp|80px]]
+|2011
+|-
+|{{Arquivo|Disney Junior}}
+|5 de junho de 2011
+|-
+|{{LogoPreta|HBO.png|80px}}
+|?
+|-
+|{{LogoPreta|Cinemax 1997.svg|80px}}
+|29 de setembro de 2012
+|-
+|{{Arquivo|HBO 2}}
+|?
+|-
+|[[Arquivo:TNT2011.png|80px]]
+|7 de março de 2013
+|-
+|{{LogoPreta|TBS2011.png|80px}}
+|6 de setembro de 2014
+|-
+|[[Arquivo:WarnerChannel2015.png|80px]]
+|19 de agosto de 2018
+|}
+
+===Streaming===
+{| class="wikitable-large"
+|-
+! width="50" |Serviço
+!Data
+!Categoria
+!Formato
+!Classificação
+!País
+|-
+|{{Arquivo|Netflix}}
+|? - 15 de setembro de 2020<ref>[https://cinepop.com.br/toy-story-trilogia-sera-removida-da-netflix-em-setembro-265488/]</ref>
+| rowspan="3" |Filmes da Pixar
+| rowspan="3" |Digital
+| rowspan="3" |{{CI|Livre}}
+| rowspan="3" |{{Bandeira|Brasil}}
+|-
+|[[Arquivo:Amazon Prime Video Logo.jpg|80px]]
+|2019-2020
+|-
+|{{Arquivo|Disney+}}
+|17 de novembro de 2020
+|}
+
+==Referências==
+*{{Wikipédia| # = Toy_Story}}
+*{{Dublanet| # =|1=comunidade/showthread.php?tid=14729&pid=339081#pid339081|título=Toy Story}}
+*[https://a-memoria-da-dublagem.weebly.com/dublagem-toy-story.html A Memória da Dublagem]
+<references />
+
+==Veja Mais==
+{{PixarNav}}
+{{DisneyNav}}
+
+[[de:Toy Story]]
+[[es:Toy Story]]
+[[fr:Toy Story]]
+[[it:Toy Story: Il mondo dei giocattoli]]
+[[tr:Oyuncak Hikâyesi]]
+[[Categoria:Filmes Animados]]
+[[Categoria:Filmes Animados de 1995]]
+[[Categoria:Filmes Animados dos anos 1990]]
+[[Categoria:Filmes da Pixar Animation Studios]]
+[[Categoria:Filmes animados da Disney]]
+[[Categoria:Filmes e séries disponíveis no Disney+ Brasil]]
+[[Categoria:Dublagens do Rio de Janeiro]]
+[[Categoria:Dublagens para Cinema]]
+[[Categoria:Dublagens com músicas adaptadas]]
+[[Categoria:Dublagens dos anos 90]]
+[[Categoria:Dublagens realizadas pela Disney Character Voices Brasil]]
+[[Categoria:Desenhos da Disney]]
+[[Categoria:Produções exibidas no Disney Channel]]
+[[Categoria:Produções exibidas na Rede Globo]]
+[[Categoria:Produções exibidas no Playhouse Disney]]
+[[Categoria:Produções exibidas no Disney XD]]
+[[Categoria:Produções exibidas na Rede Telecine]]
+[[Categoria:Produções exibidas no Disney Junior]]
+[[Categoria:Produções exibidas no Cinemax]]
+[[Categoria:Produções exibidas na HBO]]
+[[Categoria:Produções exibidas na TNT]]
+[[Categoria:Produções exibidas no TBS]]
+[[Categoria:Produções exibidas na Warner Channel]]

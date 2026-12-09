@@ -1,0 +1,582 @@
+{
+ "tipo": "serie",
+ "titulo": "Dragon Ball Z",
+ "temporadas": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "elenco": [
+  {
+   "id": 90496,
+   "nome": "Masako Nozawa",
+   "personagem": "Son Goku / Son Gohan / Son Goten (voz)"
+  },
+  {
+   "id": 122501,
+   "nome": "Ryo Horikawa",
+   "personagem": "Vegeta (voz)"
+  },
+  {
+   "id": 85286,
+   "nome": "Toshio Furukawa",
+   "personagem": "Piccolo (voz)"
+  },
+  {
+   "id": 65510,
+   "nome": "Mayumi Tanaka",
+   "personagem": "Krillin / Uranai Baba (voz)"
+  },
+  {
+   "id": 122193,
+   "nome": "鶴ひろみ",
+   "personagem": "Bulma / Bulla"
+  },
+  {
+   "id": 122373,
+   "nome": "Naoki Tatsuta",
+   "personagem": "Oolong / Karin (voz)"
+  },
+  {
+   "id": 40327,
+   "nome": "Toru Furuya",
+   "personagem": "Yamcha (voz)"
+  },
+  {
+   "id": 617,
+   "nome": "永井一郎",
+   "personagem": "Karin (voz)"
+  },
+  {
+   "id": 1680,
+   "nome": "Mami Koyama",
+   "personagem": "Lunch (voz)"
+  },
+  {
+   "id": 619,
+   "nome": "八奈見乗児",
+   "personagem": "Dr. Briefs (voz)"
+  },
+  {
+   "id": 100124,
+   "nome": "Hirotaka Suzuoki",
+   "personagem": "Tien Shinhan (voz)"
+  },
+  {
+   "id": 122660,
+   "nome": "Miki Ito",
+   "personagem": "Android 18 (voz)"
+  },
+  {
+   "id": 122191,
+   "nome": "郷里大輔",
+   "personagem": "Mr. Satan / Vinegar (voz)"
+  },
+  {
+   "id": 81852,
+   "nome": "青野武",
+   "personagem": "Kami (voz)"
+  },
+  {
+   "id": 85287,
+   "nome": "鈴木富子",
+   "personagem": "Marron (voz)"
+  },
+  {
+   "id": 126690,
+   "nome": "大友龍三郎",
+   "personagem": "Dabura (voz)"
+  },
+  {
+   "id": 554387,
+   "nome": "佐藤正治",
+   "personagem": "Saichourou (voz)"
+  },
+  {
+   "id": 100126,
+   "nome": "塩屋浩三",
+   "personagem": "Majin Buu (voz)"
+  },
+  {
+   "id": 618,
+   "nome": "宮内幸平",
+   "personagem": "Master Roshi (voz)"
+  },
+  {
+   "id": 552600,
+   "nome": "小林優子",
+   "personagem": "Marron (voz)"
+  },
+  {
+   "id": 150131,
+   "nome": "三ツ矢雄二",
+   "personagem": "East Kaioshin (voz)"
+  },
+  {
+   "id": 122192,
+   "nome": "渡辺菜生子",
+   "personagem": "Puar / Chi-Chi (voz)"
+  },
+  {
+   "id": 122663,
+   "nome": "増岡弘",
+   "personagem": "Master Roshi (voz)"
+  },
+  {
+   "id": 1156655,
+   "nome": "川浪葉子",
+   "personagem": "Mama (voz)"
+  },
+  {
+   "id": 122482,
+   "nome": "江森浩子",
+   "personagem": "Mama / Chaozu / Bulma / Bulla (voz)"
+  },
+  {
+   "id": 1449819,
+   "nome": "荘真由美",
+   "personagem": "Chi-Chi (voz)"
+  },
+  {
+   "id": 553785,
+   "nome": "野本礼三",
+   "personagem": "Rō Kaiōshin (voz)"
+  },
+  {
+   "id": 110669,
+   "nome": "西尾徳",
+   "personagem": "Mr. Popo (voz)"
+  },
+  {
+   "id": 1244241,
+   "nome": "向井真理子",
+   "personagem": "Mama (voz)"
+  },
+  {
+   "id": 1241620,
+   "nome": "山本圭子",
+   "personagem": "Higashi no Kaio (voz)"
+  },
+  {
+   "id": 224683,
+   "nome": "青森伸",
+   "personagem": "Kibit (voz)"
+  },
+  {
+   "id": 122726,
+   "nome": "Hikaru Midorikawa",
+   "personagem": "Android 16 (voz)"
+  },
+  {
+   "id": 115790,
+   "nome": "島田敏",
+   "personagem": "West Kai (voz)"
+  },
+  {
+   "id": 115305,
+   "nome": "中尾隆聖",
+   "personagem": "Freeza (voz)"
+  },
+  {
+   "id": 83930,
+   "nome": "内海賢二",
+   "personagem": "Shenron (voz)"
+  },
+  {
+   "id": 122654,
+   "nome": "Hisao Egawa",
+   "personagem": "Spopovich (voz)"
+  },
+  {
+   "id": 126279,
+   "nome": "Jumpei Takiguchi",
+   "personagem": "Uranai Baba (voz)"
+  },
+  {
+   "id": 65509,
+   "nome": "よこざわけい子",
+   "personagem": "Annin (voz)"
+  },
+  {
+   "id": 122502,
+   "nome": "優希比呂",
+   "personagem": "Dende (voz)"
+  },
+  {
+   "id": 1244242,
+   "nome": "Megumi Urawa",
+   "personagem": "Erasa (voz)"
+  },
+  {
+   "id": 1686,
+   "nome": "草尾毅",
+   "personagem": "Trunks (voz)"
+  },
+  {
+   "id": 592910,
+   "nome": "中原茂",
+   "personagem": "Android 17 (voz)"
+  },
+  {
+   "id": 547989,
+   "nome": "森功至",
+   "personagem": "Nail (voz)"
+  },
+  {
+   "id": 105816,
+   "nome": "千葉繁",
+   "personagem": "Garlic Jr."
+  },
+  {
+   "id": 84504,
+   "nome": "若本規夫",
+   "personagem": "Cell"
+  },
+  {
+   "id": 226637,
+   "nome": "Hideyuki Hori",
+   "personagem": "Captain Ginyu (voz)"
+  },
+  {
+   "id": 1244239,
+   "nome": "岸野幸正",
+   "personagem": "Burter"
+  },
+  {
+   "id": 101912,
+   "nome": "堀之紀",
+   "personagem": "Dodoria"
+  },
+  {
+   "id": 144773,
+   "nome": "Show Hayami",
+   "personagem": "Zarbon"
+  },
+  {
+   "id": 550820,
+   "nome": "田中和実",
+   "personagem": "Jeice"
+  },
+  {
+   "id": 85285,
+   "nome": "大塚周夫",
+   "personagem": "Tao Pai Pai (voz)"
+  },
+  {
+   "id": 223309,
+   "nome": "飯塚昭三",
+   "personagem": "Nappa"
+  },
+  {
+   "id": 90569,
+   "nome": "皆口裕子",
+   "personagem": "Videl, Pan (voz)"
+  },
+  {
+   "id": 554536,
+   "nome": "松尾銀三",
+   "personagem": "Noufu (voz)"
+  },
+  {
+   "id": 6503764,
+   "nome": "大野由佳",
+   "personagem": "Woman (voz)"
+  },
+  {
+   "id": 6490681,
+   "nome": "増田有宏",
+   "personagem": "Driver (voz)"
+  }
+ ],
+ "outrosNomes": {
+  "617": [
+   "永井一郎",
+   "Ichirou Nagai",
+   "永井 一郎",
+   "Ichirô Nagai ",
+   "Nagai Ichirou",
+   "Нагай Итиро"
+  ],
+  "618": [
+   "宮内幸平",
+   "Kouhei Miyauchi",
+   "宮内幸平",
+   "宮内 幸平",
+   "Kōhei Miyauchi"
+  ],
+  "619": [
+   "八奈見乗児",
+   "八奈見 乗児",
+   "Jouji Yanami",
+   "Johji Yanami",
+   "Янами Дзёдзи",
+   "야나미 조지",
+   "Shigemitsu Shirato",
+   "白土 繁満",
+   "Joji Yanami",
+   "八奈美乗児",
+   "八奈见乘儿"
+  ],
+  "1686": [
+   "草尾毅",
+   "草尾 毅"
+  ],
+  "65509": [
+   "よこざわけい子",
+   "難波 啓子",
+   "קייקו יוקוזאווה",
+   "横沢啓子"
+  ],
+  "81852": [
+   "青野武",
+   "あおの たけし",
+   "아오노 다케시"
+  ],
+  "83930": [
+   "内海賢二",
+   "内海 賢二"
+  ],
+  "84504": [
+   "若本規夫",
+   "Wakamoto Norio",
+   "Wakamoto Noriaki",
+   "若本纪昭",
+   "若本紀昭",
+   "Noriaki Wakamoto",
+   "若本 規夫"
+  ],
+  "85285": [
+   "大塚周夫",
+   "大塚周夫",
+   "Оцука Тикао",
+   "Ootsuka Chikao",
+   "Chikao Ōtsuka",
+   "Chikao Otsuka",
+   "Chikao Ootsuka",
+   "Chikao Ôtsuka",
+   "오오츠카 치카오"
+  ],
+  "85287": [
+   "鈴木富子"
+  ],
+  "90569": [
+   "皆口裕子",
+   "知子 水口",
+   "Minaguchi Yuko",
+   "Tomoko Minaguchi",
+   "Minaguchi Tomoko",
+   "皆口 裕子",
+   "Yuuko Minaguchi",
+   "Yûko Minaguchi",
+   "Yūko Minaguchi",
+   "یوکو میناگوچی"
+  ],
+  "100126": [
+   "塩屋浩三",
+   "Kōzō Shioya",
+   "Kôzô Shioya",
+   "しおや こうぞう",
+   "塩谷浩三",
+   "Kouzou Shioya",
+   "Kouzo Shioya"
+  ],
+  "101912": [
+   "堀之紀"
+  ],
+  "105816": [
+   "千葉繁",
+   "前田正治",
+   "Maeda Masaharu",
+   "千葉 繁",
+   "千葉繫",
+   "شیگرو چیبا"
+  ],
+  "110669": [
+   "西尾徳"
+  ],
+  "115305": [
+   "中尾隆聖",
+   "Tomoharu Minamiya",
+   "Ryûsei Nakao",
+   "Tomoharu Takeo",
+   "竹尾智晴",
+   "南谷智晴",
+   "なかお りゅうせい",
+   "みなみや ともはる",
+   "たけお ともはる",
+   "Ryuusei Nakao",
+   "Takeo Tomoharu ",
+   "中尾 隆聖",
+   "中尾竜生",
+   "ریوسی ناکائو"
+  ],
+  "115790": [
+   "島田敏",
+   "しまだ びん",
+   "岛田敏"
+  ],
+  "122191": [
+   "郷里大輔",
+   "郷里 大輔",
+   "Gōri Daisuke",
+   "Yoshio Nagahori",
+   "長堀 芳夫",
+   "Nagahori Yoshio",
+   "ごうり だいすけ",
+   " Daisuke Gohri",
+   "Daisuke Gore",
+   "Daisuke Gouri",
+   "Daisuke Gôsato",
+   "Daisuke Kyôri",
+   "고리 다이스케",
+   "乡里大辅"
+  ],
+  "122192": [
+   "渡辺菜生子",
+   "渡辺 菜生子",
+   "渡边菜生子",
+   "わたなべ なおこ"
+  ],
+  "122193": [
+   "鶴ひろみ",
+   "鶴ひろみ",
+   "هیرومی تسورو"
+  ],
+  "122482": [
+   "江森浩子",
+   "江森 浩子",
+   " Emori Hiroko"
+  ],
+  "122502": [
+   "優希比呂",
+   "Hiro Yūki",
+   "Hiro Yûki",
+   "結城比呂",
+   "ゆうき ひろ",
+   "Teruhisa Tsuyusaki",
+   "照久 露崎",
+   "優希 比呂",
+   "유우키 히로",
+   "結城 比呂",
+   "Hiro Yuki"
+  ],
+  "122663": [
+   "増岡弘",
+   "増岡弘",
+   "Масуока Хироси"
+  ],
+  "126690": [
+   "大友龍三郎",
+   "Ryuzaburo Ohtomo",
+   "大友龍三郎",
+   "Ryuzaburo Otomo",
+   "Ryuzaburou Otomo",
+   "Ryuzaburou Ohtomo",
+   "Ryuzaburou Ootomo",
+   "おおとも りゅうざぶろう",
+   "大友龙三郎",
+   "Ryûzaburô Ôtomo",
+   "오오토모 류자부로"
+  ],
+  "150131": [
+   "三ツ矢雄二",
+   "三ツ矢 雄二",
+   "Yuuji Mitsuya",
+   "Yūji Mitsuya",
+   "Yûji Mitsuya",
+   "미츠야 유지",
+   "Mitsuya Yuuji"
+  ],
+  "223309": [
+   "飯塚昭三",
+   "Shôzô Îzuka",
+   "飯塚 昭三",
+   "Shouzou Iizuka",
+   "Iizuka Shouzou",
+   "饭冢昭三"
+  ],
+  "224683": [
+   "青森伸",
+   "Kazuo Ichinohe",
+   "あおもり しん",
+   "一戸 和男",
+   "いちのへ かずお"
+  ],
+  "547989": [
+   "森功至",
+   "田中 雪弥",
+   "Сэцуя Танака",
+   "Мори Кацудзи",
+   "森 功至",
+   "کاتسوجی موری",
+   "森功至"
+  ],
+  "550820": [
+   "田中和実"
+  ],
+  "552600": [
+   "小林優子",
+   "Yūko Kobayashi",
+   "小林 優子",
+   "Yuuko Kobayashi"
+  ],
+  "553785": [
+   "野本礼三",
+   "Reizô Nomoto"
+  ],
+  "554387": [
+   "佐藤正治",
+   "佐藤 正治",
+   "Masaharu Satou",
+   "さとう まさはる",
+   "Masaharu Sato",
+   "Masaharu Satô"
+  ],
+  "554536": [
+   "松尾銀三",
+   "Matsuo Koichi",
+   "松尾廣一",
+   "Matsuo Ginzou",
+   "Ginzō Matsuo",
+   "Ginzô Matsuo"
+  ],
+  "592910": [
+   "中原茂",
+   "中原 茂"
+  ],
+  "1156655": [
+   "川浪葉子",
+   "Youko Kawanami",
+   "Yohko Kawanami",
+   "川浪 葉子"
+  ],
+  "1241620": [
+   "山本圭子",
+   "山本 圭子"
+  ],
+  "1244239": [
+   "岸野幸正"
+  ],
+  "1244241": [
+   "向井真理子"
+  ],
+  "1449819": [
+   "荘真由美",
+   "Mayumi Shō",
+   "Mayumi Shô",
+   "荘 真由美"
+  ],
+  "6490681": [
+   "増田有宏"
+  ],
+  "6503764": [
+   "大野由佳"
+  ]
+ }
+}

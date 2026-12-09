@@ -1,0 +1,380 @@
+{
+ "tipo": "serie",
+ "titulo": "Naruto",
+ "temporadas": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "elenco": [
+  {
+   "id": 82055,
+   "nome": "竹内順子",
+   "personagem": "Naruto Uzumaki (voz)"
+  },
+  {
+   "id": 82056,
+   "nome": "Noriaki Sugiyama",
+   "personagem": "Sasuke Uchiha (voz)"
+  },
+  {
+   "id": 82057,
+   "nome": "中村千絵",
+   "personagem": "Sakura Haruno (voz)"
+  },
+  {
+   "id": 89968,
+   "nome": "Kazuhiko Inoue",
+   "personagem": "Kakashi Hatake (voz)"
+  },
+  {
+   "id": 1213848,
+   "nome": "柴田秀勝",
+   "personagem": "Hiruzen Sarutobi (3º Hokage) (voz)"
+  },
+  {
+   "id": 550662,
+   "nome": "遠近孝一",
+   "personagem": "Neji Hyuga (voz)"
+  },
+  {
+   "id": 24651,
+   "nome": "Nana Mizuki",
+   "personagem": "Hinata Hyuga (voz)"
+  },
+  {
+   "id": 90571,
+   "nome": "関俊彦",
+   "personagem": "Iruka Umino (voz)"
+  },
+  {
+   "id": 81243,
+   "nome": "Romi Park",
+   "personagem": "Temari (voz)"
+  },
+  {
+   "id": 122647,
+   "nome": "Kohsuke Toriumi",
+   "personagem": "Kiba Inuzuka (voz)"
+  },
+  {
+   "id": 203268,
+   "nome": "田村ゆかり",
+   "personagem": "Tenten (voz)"
+  },
+  {
+   "id": 9714,
+   "nome": "Showtaro Morikubo",
+   "personagem": "Shikamaru Nara (voz)"
+  },
+  {
+   "id": 114906,
+   "nome": "Ryoka Yuzuki",
+   "personagem": "Ino Yamanaka (voz)"
+  },
+  {
+   "id": 70098,
+   "nome": "小杉十郎太",
+   "personagem": "Asuma Sarutobi (voz)"
+  },
+  {
+   "id": 124482,
+   "nome": "神奈延年",
+   "personagem": "Kabuto Yakushi (voz)"
+  },
+  {
+   "id": 1244721,
+   "nome": "Shinji Kawada",
+   "personagem": "Shino Aburame (voz)"
+  },
+  {
+   "id": 81363,
+   "nome": "伊藤健太郎",
+   "personagem": "Choji Akimichi (voz)"
+  },
+  {
+   "id": 111531,
+   "nome": "江原正士",
+   "personagem": "Might Guy (voz)"
+  },
+  {
+   "id": 89971,
+   "nome": "増川洋一",
+   "personagem": "Rock Lee (voz)"
+  },
+  {
+   "id": 1242970,
+   "nome": "落合るみ",
+   "personagem": "Kurenai Yuhi (voz)"
+  },
+  {
+   "id": 1241505,
+   "nome": "Kujira",
+   "personagem": "Orochimaru (voz)"
+  },
+  {
+   "id": 552683,
+   "nome": "Hochu Otsuka",
+   "personagem": "Jiraiya (voz)"
+  },
+  {
+   "id": 73044,
+   "nome": "Ikue Otani",
+   "personagem": "Konohamaru Sarutobi (voz)"
+  },
+  {
+   "id": 222387,
+   "nome": "江川大輔",
+   "personagem": "Dosu Kinuta (voz)"
+  },
+  {
+   "id": 222385,
+   "nome": "奥田啓人",
+   "personagem": "Zaku Abumi (voz)"
+  },
+  {
+   "id": 1252616,
+   "nome": "小池亜希子",
+   "personagem": "Kin Tsuchi (voz)"
+  },
+  {
+   "id": 115792,
+   "nome": "勝生真沙子",
+   "personagem": "Tsunade (voz)"
+  },
+  {
+   "id": 9720,
+   "nome": "石川英郎",
+   "personagem": "Itachi Uchiha (voz)"
+  },
+  {
+   "id": 934837,
+   "nome": "根本圭子",
+   "personagem": "Shizune (voz)"
+  },
+  {
+   "id": 1244461,
+   "nome": "檀臣幸",
+   "personagem": "Kisame Hoshigaki (voz)"
+  },
+  {
+   "id": 1681,
+   "nome": "Tessyo Genda",
+   "personagem": "Kyuubi (voz)"
+  },
+  {
+   "id": 1243319,
+   "nome": "渡部猛",
+   "personagem": "Gamabunta (voz)"
+  },
+  {
+   "id": 81244,
+   "nome": "Akira Ishida",
+   "personagem": "Gaara (voz)"
+  },
+  {
+   "id": 68916,
+   "nome": "Unsho Ishizuka",
+   "personagem": "Zabuza Momochi"
+  },
+  {
+   "id": 111375,
+   "nome": "Yasuyuki Kase",
+   "personagem": "Kankuro (voz)"
+  },
+  {
+   "id": 215271,
+   "nome": "浅野まゆみ",
+   "personagem": "Haku (voz)"
+  },
+  {
+   "id": 1252710,
+   "nome": "翠準子",
+   "personagem": "Koharu Utatane (voz)"
+  },
+  {
+   "id": 9721,
+   "nome": "Junichi Suwabe",
+   "personagem": "Seimei (voz)"
+  },
+  {
+   "id": 1241463,
+   "nome": "坪井智浩",
+   "personagem": "Izumo Kamizuki (voz)"
+  },
+  {
+   "id": 84505,
+   "nome": "Hiroaki Hirata",
+   "personagem": "Genma Shiranui (voz)"
+  },
+  {
+   "id": 1252951,
+   "nome": "河野智之",
+   "personagem": "Kotetsu Hagane (voz)"
+  }
+ ],
+ "outrosNomes": {
+  "9720": [
+   "石川英郎",
+   "이시카와 히데오",
+   "いしかわ ひでお",
+   "石川英郎",
+   "هیدئو ایشیکاوا"
+  ],
+  "70098": [
+   "小杉十郎太",
+   "Jurouta Kosugi",
+   "Juurouta Kosugi",
+   "Jyurota Kosugi",
+   "Jurota Kosugi",
+   "Kosugi, Jurōta",
+   "小杉 十郎太 ",
+   "Jûrôta Kosugi",
+   "Kosugi Juurouta / 小杉 十郎太",
+   "Hamagorou / 浜五郎",
+   "小杉十郎太"
+  ],
+  "81363": [
+   "伊藤健太郎",
+   "Kentarou Ito",
+   "Kentaro Itou",
+   "Kentarou Itou",
+   "Kentaroh Ito",
+   "Kentaro Itoh",
+   "Kentaroh Itoh",
+   "Kentarō Itō",
+   "Kentarô Itô",
+   "いとう けんたろう",
+   "Itou Kentarou / 伊藤 健太郎",
+   "Hai Kyoutarou / 胚 京太郎",
+   "Herushii Tarou / ヘルシー 太郎",
+   "Sakanoue Hidemaro / 坂ノ上 秀麻呂",
+   "Seiichirou / 請一郎",
+   "伊藤 健太郎"
+  ],
+  "82055": [
+   "竹内順子",
+   "竹内 順子",
+   "타케우치 준코",
+   "Takeuchi Junko",
+   "جونكو تاكه اوچی"
+  ],
+  "82057": [
+   "中村千絵",
+   "چی ناکامورا"
+  ],
+  "89971": [
+   "増川洋一"
+  ],
+  "90571": [
+   "関俊彦",
+   "せき としひこ",
+   "关俊彦",
+   "関 俊彦"
+  ],
+  "111531": [
+   "江原正士",
+   "Эбара Масаси",
+   " 江原正士"
+  ],
+  "115792": [
+   "勝生真沙子",
+   "Katsuki Masako",
+   "勝生 真沙子",
+   "Kawashita Masami ",
+   "川下雅美",
+   "Nekomi Ai",
+   "猫魅 愛",
+   "胜生真沙子",
+   "ماساکو کاتسوکی"
+  ],
+  "124482": [
+   "神奈延年",
+   "Nobutoshi Hayashi",
+   "林 延年",
+   "Nobutoshi Kanna",
+   "神奈 延年"
+  ],
+  "203268": [
+   "田村ゆかり",
+   "田村 由香里",
+   "田村 ゆかり",
+   "Yukarin",
+   "田村 由加莉",
+   "یوکاری تامورا"
+  ],
+  "215271": [
+   "浅野まゆみ",
+   "あさの まゆみ",
+   "浅野真由美",
+   "浅野 まゆみ",
+   "浅沼喜久子"
+  ],
+  "222385": [
+   "奥田啓人",
+   "Keiji Okuda",
+   "奥田 啓人"
+  ],
+  "222387": [
+   "江川大輔",
+   "えがわ だいすけ",
+   "Daisuke Ekawa"
+  ],
+  "550662": [
+   "遠近孝一",
+   "Kouichi Toochika",
+   "遠近孝一",
+   "Koichi Tochika",
+   "远近孝一"
+  ],
+  "934837": [
+   "根本圭子",
+   "根本 圭子",
+   "ねもと けいこ"
+  ],
+  "1213848": [
+   "柴田秀勝",
+   "柴田 秀勝 ",
+   "Hidekathu Shibata"
+  ],
+  "1241463": [
+   "坪井智浩",
+   "つぼい ともひろ",
+   "坪井 智浩"
+  ],
+  "1241505": [
+   "Kujira",
+   "和香子 松本",
+   "Wakako Matsumoto",
+   "くじら",
+   "Вакако Мацумото",
+   "鯨"
+  ],
+  "1242970": [
+   "落合るみ"
+  ],
+  "1243319": [
+   "渡部猛",
+   "渡部 猛",
+   "Watabe Takeshi"
+  ],
+  "1244461": [
+   "檀臣幸",
+   "檀 臣幸",
+   "だん ともゆき",
+   "田中 良雄",
+   "たなか よしお"
+  ],
+  "1252616": [
+   "小池亜希子"
+  ],
+  "1252710": [
+   "翠準子"
+  ],
+  "1252951": [
+   "河野智之",
+   "Tomoyuki Kono"
+  ]
+ }
+}

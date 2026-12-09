@@ -1,0 +1,604 @@
+{{Infobox de produção
+|título_original=''The Incredibles''
+|idioma_original=Inglês {{Bandeira|Estados Unidos}}
+|estúdio_de_dublagem=[[Delart]]
+|direção_de_dublagem=[[Garcia Júnior]]
+|tradução_e_adaptação=[[Garcia Júnior]]
+|operador_técnico=[[Sérgio de la Riva]]
+|engenheiro_de_gravação=[[André Luiz Dias]]
+|edição_de_diálogo=[[Cláudio Alves]]
+|diretor_criativo=[[Garcia Júnior]]
+|dublagem_em_português_produzido_por=[[Arquivo:Disney Character Voices International Logo.png|120px|link=Disney Character Voices International]]
+|país_de_origem=Estados Unidos {{Bandeira|Estados Unidos}}
+|placas=[[Leonardo Serrano]] <small>(Material Adicional)</small>|lugar_de_dublagem=Rio de Janeiro, RJ {{Bandeira|RJ}}
+|ano=2004
+|sucessor=[[Os Incríveis 2]]
+|image1 = Os Incríveis.jpg
+|duração=1h55min
+|data_de_gravação=2004 <small>(Delart)</small><br>2009 <small>(Delart)</small>
+}}'''Os Incríveis''' (''The Incredibles'') é um filme de animação americano de super-heróis de 2004 produzido pela [[Pixar Animation Studios]] e lançado pela Walt Disney Pictures. Escrito e dirigido por [[Brad Bird]], é estrelado pelas vozes de [[Craig T. Nelson]], [[Holly Hunter]], [[Sarah Vowell]], [[Spencer Fox]], [[Jason Lee]], [[Samuel L. Jackson]] e [[Elizabeth Peña]].
+
+O filme arrecadou US$ 632  milhões em todo o mundo, terminando sua exibição nos cinemas como o quarto filme de maior bilheteria de 2004. Os Incríveis recebeu ampla aclamação da crítica, com elogios por sua animação, roteiro, sequências de ação, design de som, humor, música, e é frequentemente considerado um dos maiores filmes de super-heróis de todos os tempos. O filme ganhou Melhor Filme de Animação e Melhor Edição de Som no 77º Oscar, com duas indicações adicionais para Melhor Roteiro Original e Melhor Mixagem de Som, bem como o Prêmio Annie de Melhor Filme de Animação. Foi o primeiro filme inteiramente de animação a ganhar o prestigiado Prêmio Hugo de Melhor Apresentação Dramática. Uma sequência, ''[[Os Incríveis 2]]'', foi lançada em junho de 2018, e um terceiro filme está em desenvolvimento, com estreia prevista para 2028.
+
+{{Sinopse|Depois que o governo baniu o uso de superpoderes, o maior herói do planeta, o Sr. Incrível, vive agora uma vida normal e pacata com sua família. Apesar de feliz com a vida doméstica, o Sr. Incrível ainda sente falta dos tempos em que viveu como super-herói, e sua grande chance de entrar em ação novamente surge quando um velho inimigo volta a atacar. Só que agora ele terá que contar com a ajuda de toda a família para vencer o vilão!}}
+
+== História da Dublagem ==
+A primeira dublagem foi realizada em 2004 na [[Delart]], tendo sido somente licenciada para reprodução no cinema. Porém, pelo contrato não prever o uso da dublagem em outras mídias, como DVD e VHS, a equipe de dublagem abriu um processo contra a [[Disney]] e a [[Delart]] em 2006.<ref>[https://www.migalhas.com.br/quentes/154737/dubladores-do-filme--os-incriveis--serao-indenizados-pela-disney Notícia sobre o processo realizado pelos dubladores].</ref> A dubladora [[Márcia Coutinho]] revelou que os dubladores haviam ganhado o processo em uma primeira instância, porém, durante o andamento do processo, a Disney escolheu redublar o filme em 2009, não precisando pagar a indenização pedida pelos dubladores.<ref>[https://www.youtube.com/watch?v=QK04Fwnmu8A Márcia Coutinho comentando sobre a redublagem e o fim do processo.]</ref> Todas as novas mídias e transmissões do filme a partir de então passaram a usar a redublagem.
+
+==Elenco==
+{| class="wikitable-large"
+|-
+! rowspan="2" width="50" |Imagens
+! rowspan="2" |Personagens
+! rowspan="2" | Vozes Originais
+! colspan="2" |Dubladores
+|-
+![[Delart]]<br>(2004)
+![[Delart]]<br>(2009)
+|-
+| style="padding:0;" |[[File:Robert_Bob_Parr_-_TIR.png|80px]]<br>[[File:Mr_Increíble_-_TIR.png|80px]]<br>[[File:Mr_Increíble_(Classic_suit)_-_TIR.png|80px]]
+|Roberto "Beto" Pêra'' / ''Sr. Incrível
+|[[Craig T. Nelson]]
+|[[Márcio Seixas]]
+|[[Luiz Feier Motta]]
+|-
+| style="padding:0;" |[[File:Helen_Parr_-_TIR.png|80px]]<br>[[File:Elasticgirl.png|80px]]<br>[[File:Elastigirl_(Classic_suit)_-_TIR.png|80px]]
+|Helena Pêra / Mulher Elástica
+|[[Holly Hunter]]
+| colspan="2" |[[Márcia Coutinho]]
+|-
+| style="padding:0;" |[[File:Violeta_Parr_-_TIR.png|80px]]<br>[[File:Violet_Parr.png|80px]]<br>[[File:Violeta_Parr_(Emo)_-_TIR.png|80px]]
+|Violeta Pêra
+|[[Sarah Vowell]]
+| colspan="2" |[[Lina Mendes]]
+|-
+| style="padding:0;" |[[File:Dash_Parr_I_-_TIR.png|80px]]<br>[[File:46328527_351520532277080_6694754404051976192_n.png|80px]]
+|Flecha Roberto Pêra
+|[[Spencer Fox]]
+|[[Bernardo Coutinho]]
+|[[Matheus Perissé]]
+|-
+| style="padding:0;" |[[File:Lucio_Best_-_TIR.png|80px]]<br>[[File:46473212_2143803019219562_2265887375135604736_n.png|80px]]<br>[[File:Lucio_Best_(joven)_-_TIR.png|80px]]
+|Lúcio Barros / Gelado
+|[[Samuel L. Jackson]] 
+|[[Luiz Carlos Persy]]
+|[[Márcio Simões]]
+|-
+| style="padding:0;" |[[File:46482537_657470534647226_8378793896649424896_n.png|80px]]
+|Síndrome
+| rowspan="2" |[[Jason Lee]]
+| colspan="2" |[[Alexandre Moreno]]
+|-
+| style="padding:0;" |[[File:Buddy_Pines_-_TIR.png|80px]]
+|Bochecha / Gurincrível
+|[[César Cardadeiro]]
+|[[Yan Gesteira]]
+|-
+| style="padding:0;" |[[File:46325549_205474437019204_1977886504856322048_n.png|80px]]
+|Mirage
+|[[Elizabeth Peña]]
+| colspan="2" |[[Andrea Murucci]]
+|-
+| style="padding:0;" |[[File:46302893_522108964967877_8684109416481423360_n.png|80px]]
+|Edna Moda
+|[[Brad Bird]]
+| colspan="2" |[[Nádia Carvalho]]
+|-
+| style="padding:0;" |[[File:46477152_2120155608235291_4936216268458950656_n.png|80px]]
+|Ricardo Dicker
+|[[Bud Luckey]]
+| colspan="2" |[[Ednaldo Lucena]]
+|-
+| style="padding:0;" | [[File:Gilbert_Huph__Sr._Rabia_2__Los_Increíbles.png|80px]]
+|Gilberto Lima
+|[[Wallace Shawn]]
+| colspan="2" |[[Júlio Chaves]]
+|-
+| style="padding:0;" |[[File:Tony_Rydinger_-_TIR.png|80px]]
+|Toninho Rodrigues
+|[[Michael Bird]]
+|[[Peterson Adriano]]
+|[[Marcos Souza]]
+|-
+| style="padding:0;" |[[File:46290389_1336948919773841_2455544532402438144_n.png|80px]]
+|Karen
+|[[Bret Parker]]
+| colspan="2" |[[Izabella Bicalho]]
+|-
+| style="padding:0;" |[[File:46457992_191011218476401_4579411684250091520_n.png|80px]]
+|Dona Alzira
+|[[Jean Sincere]]
+| colspan="2" |[[Ruth Gonçalves]]
+|-
+| style="padding:0;" |[[File:46479623_315209412649859_8604024988128772096_n.png|80px]]
+|Bernardo Braga
+|[[Lou Romano]]
+| colspan="2" |[[Guilherme Briggs]]
+|-
+| style="padding:0;" |[[File:46333710_506308123184093_5622777356344098816_n.png|80px]]
+|Diretor John Walker
+| [[Wayne Canney]]
+| colspan="2" | [[Leonardo Serrano]]
+|-
+| style="padding:0;" |[[File:Bomb_Voyage_-_TIR.png|80px]]
+|Bomb Voyage
+|[[Dominique Louis]]
+| rowspan="2" colspan="2" |[[Garcia Júnior]] 
+|-
+| style="padding:0;" |[[File:46447684_315170099079052_1903790588059189248_n.png|80px]]
+|Escavador
+|[[John Ratzenberger]]
+|-
+| style="padding:0;" |[[File:Honey_Voices_The_Incredibles.png|80px]]
+|Mel, mulher do Gelado
+|[[Kimberly Adair Clark]]
+|[[Márcia Morelli]]
+| [[Bia Barros]]
+|-
+| style="padding:0;" |[[File:Rusty_McAllister_-_TIR.png|80px]]
+|Rusty McAllister
+|[[Nicholas Bird]]
+|[[Matheus Costa]]
+|[[Eduardo Drummond]]
+|-
+| style="padding:0;" |[[File:Frank_-_TIR.png|80px]]
+|Frank 
+|[[Frank Thomas]]
+| colspan="2" |[[Mário Monjardim]]
+|-
+| style="padding:0;" |[[File:Ollie_-_TIR.png|80px]]
+|Ollie
+|[[Ollie Johnston]]
+| colspan="2" |[[Carlos de la Riva]]
+|-
+| style="padding:0;" |[[File:Sacerdote_-_TIR.png|80px]]
+|Padre
+|[[John Walker]] 
+| colspan="2" |[[Garcia Júnior]] (?)
+|-
+| style="padding:0;" |[[File:Narrador_de_Newsreel_-_TIR.png|80px]]
+|Locutor do Noticiário
+|[[Teddy Newton]]
+| colspan="2" |[[Carlos Alberto]]
+|-
+| style="padding:0;" |[[Arquivo:Sr Tosco .png|80x80px]]
+|Olivério Tosco
+|[[Patrick Pinney]]
+| colspan="2" |[[Guilherme Briggs]]
+|-
+| style="padding:0;" |[[Arquivo:Advogado do Sr Tosco .png|80x80px]]
+|Advogado do Sr. Tosco
+| [[Gilbert Lachance]]
+| colspan="2" |[[Leonardo Serrano]]
+|-
+| style="padding:0;" |[[File:Justino_-_TIR.png|80px]]
+|Zé
+|?
+| colspan="2" |[[Garcia Júnior]]
+|-
+| style="padding:0;" |[[File:Ave_(voz)_-_TIR.png|80px]]
+|Pássaro robô
+|[[Dennis 'D.J.' Jennings]]
+| colspan="2" |[[Carlos Gesteira]]
+|-
+| style="padding:0;" |[[Arquivo:Amigo Toninho1.jpg|80px]]
+| rowspan="2" |Amigos de Toninho
+|?
+| colspan="2" |[[Caio César]]
+|-
+| style="padding:0;" |[[Arquivo:Amigo Toninho2.jpg|80px]]
+|?
+| colspan="2" |[[Felipe Drummond]]
+|}
+
+=== Vozes Adicionais===
+====[[Delart]] (2004)====
+<div style="column-count:3;-moz-column-count:3;-webkit-column-count:3"> 
+*[[Andreas Avancini]]
+*[[Caio César]]
+*[[Carlos de la Riva]]
+*[[Carlos Gesteira]]
+*[[Eduardo Dascar]]
+*[[Felipe Drummond]] 
+*[[Fernanda Crispim]]
+*[[Guilherme Briggs]]
+*[[Leonardo Serrano]]
+*[[Luisa Palomanes]]
+*[[Marcus Júnior]]
+*[[Mário Monjardim]]
+*[[Matheus Costa]]
+*[[Selma Lopes]]
+</div>
+
+====[[Delart]] (2009)====
+<div style="column-count:3;-moz-column-count:3;-webkit-column-count:3"> 
+*[[Caio César de Melo|Caio César]]
+*[[Carlos de la Riva]]
+*[[Carlos Gesteira]]
+*[[Eduardo Dascar]]
+*[[Eduardo Drummond]]
+*[[Felipe Drummond]]
+*[[Fernanda Crispim]]
+*[[Gabriella Bicalho]] 
+*[[Mário Monjardim]]
+*[[Selma Lopes]]
+*[[Sylvia Salustti]]
+</div>
+
+=== Material Adicional (DVD) ===
+{| class="wikitable-small"
+|-
+! width="5" |'''Imagens'''
+!'''Personagens''' 
+!'''Vozes Originais'''
+!'''Dubladores''' 
+|-
+! colspan="4" |'''Arquivos Secretos da ANS'''
+|-
+| style="padding:0;" |[[File:46477152_2120155608235291_4936216268458950656_n.png|80px]]
+|Ricardo Dicker
+|[[Bud Luckey]]
+|[[Ednaldo Lucena]]
+|-
+| style="padding:0;" |[[Arquivo:Sr.Incrível.OsIncríveis.(DVD).png|83x83px]]
+|Roberto "Beto" Pêra / Sr. Incrível
+|[[Craig T. Nelson]]
+|[[Márcio Seixas]]
+|-
+| style="padding:0;" |[[Arquivo:MulherElástica.OsIncríveis.(DVD).png|83x83px]]
+| Helena Pêra / Mulher Elástica
+|[[Holly Hunter]]
+|[[Márcia Coutinho]]
+|-
+| style="padding:0;" |[[Arquivo:Gelado.OsIncríveis.(DVD).png|83x83px]]
+| Lúcio Barros / Gelado
+|[[Samuel L. Jackson]]
+|[[Luiz Carlos Persy]]
+|-
+| style="padding:0;" |[[Arquivo:Apogeu.OsIncríveis.(DVD).png|83x83px]]
+|Apogeu
+| rowspan="6" |?
+|[[Teresa Cristina]]
+|-
+| style="padding:0;" |[[Arquivo:Pinga-Fogo.OsIncríveis.(DVD).png|83x83px]]
+|Pinga-Fogo
+|[[Carla Pompílio]]
+|-
+| style="padding:0;" |[[Arquivo:Isóbaro.OsIncríveis.(DVD).png|83x83px]]
+| Isobar / Isóbaro
+|[[Élcio Romar]]
+|-
+| style="padding:0;" |[[Arquivo:Garoto-Jóia.OsIncríveis.(DVD).png|83x83px]]
+|Garoto-Jóia
+|[[Peterson Adriano]]
+|-
+| style="padding:0;" |[[Arquivo:Tudovê.OsIncríveis.(DVD).png|83x83px]]
+|Tudovê
+|[[Paulo Vignolo]]
+|-
+| style="padding:0;" |[[Arquivo:OlhoLaser.OsIncríveis.(DVD).png|80x80px]]
+|Olho Laser
+|[[Luiz Feier Motta]]
+|-
+| style="padding:0;" |[[Arquivo:Dinamite.OsIncríveis.(DVD).png|83x83px]]
+|Dinamite
+|[[Sam Black]]
+|[[Lauro Fabiano]]
+|-
+| style="padding:0;" |[[Arquivo:Homem-Universal.OsIncríveis.(DVD).png|83x83px]]
+|Homem-Universal
+|[[Joe Ranft]]
+|[[Mauro Ramos]]
+|-
+| style="padding:0;" |[[Arquivo:Hiper-Choque.OsIncríveis.(DVD).png|83x83px]]
+|Hiper-Choque
+| rowspan="5" |?
+|[[Marcelo Garcia]]
+|-
+| style="padding:0;" |[[Arquivo:Fala-Mansa.OsIncríveis.(DVD).png|83x83px]]
+|Fala-Mansa
+|[[Ricardo Schnetzer]]
+|-
+| style="padding:0;" |[[Arquivo:Psíquica.OsIncríveis.(DVD).png|83x83px]]
+|Psíquica
+|[[Mariangela Cantú]]
+|-
+| style="padding:0;" |[[Arquivo:Estormicida.OsIncríveis.(DVD).png|83x83px]]
+|Estormicida
+|[[Marisa Leal]]
+|-
+| style="padding:0;" |[[Arquivo:Homem-Trovão.OsIncríveis.(DVD).png|83x83px]]
+|Homem-Trovão
+|[[Waldyr Sant'Anna]]
+|-
+! colspan="4" |'''Cenas Deletadas'''
+|-
+|
+|Roberto "Beto" Pêra / Sr. Incrível
+|[[Craig T. Nelson]]
+|[[Márcio Seixas]]
+|-
+|
+|Helena Pêra / Mulher Elástica
+|[[Holly Hunter]]
+|[[Márcia Coutinho]]
+|-
+|
+|Mike
+| rowspan="3" |?
+|[[Renato Rosenberg]]
+|-
+|
+|Beth
+|[[Lina Rossana]]
+|-
+|
+|Dick Schaffer
+|[[Alfredo Martins]]
+|-
+|
+|Síndrome
+|[[Jason Lee]]
+|[[Alexandre Moreno]]
+|-
+|
+|Zé
+|?
+|[[Guilherme Briggs]]
+|-
+|
+|Flecha Roberto Pêra
+|[[Spencer Fox]]
+|[[Bernardo Coutinho]]
+|-
+|
+|Violeta Pêra
+|[[Sarah Vowell]]
+|[[Lina Mendes]]
+|-
+|
+| rowspan="2" |Capangas do Síndrome
+| rowspan="5" |?
+|[[Maurício Berger]]
+|-
+|
+|[[Leonardo Serrano]]
+|-
+|
+| rowspan="2" |Policais
+|[[Guilherme Briggs]]
+|-
+|
+|[[Maurício Berger]]
+|-
+|
+|Motoristas
+|[[Guilherme Briggs]]
+|}
+
+==Elenco (trailer)==
+{| class="wikitable-small"
+|-
+! width="50" |Imagens
+!Personagens
+!Vozes Originais
+!Dubladores 
+|-
+| style="padding:0;" |[[File:Robert_Bob_Parr_-_TIR.png|80px]]<br>[[File:Mr_Increíble_-_TIR.png|80px]]
+|Roberto "Beto" Pêra / Sr. Incrível
+|[[Craig T. Nelson]]
+|[[Luiz Carlos Persy]] <small>(Teaser)</small>
+|-
+| style="padding:0;" |[[File:Dash_Parr_I_-_TIR.png|80px]]<br>[[File:46328527_351520532277080_6694754404051976192_n.png|80px]]
+|Flecha Roberto Pêra
+|[[Spencer Fox]]
+|[[Eduardo Drummond]]<br><small>(trailer do Blu-Ray)</small>
+|-
+| style="padding:0;" |
+|Voz que anuncia "autodestruição"
+|[[Teddy Newton]]
+|[[Garcia Júnior]]
+|-
+| style="padding:0;" |
+|Narrador
+|?
+|[[Luiz Feier Motta]]
+|}
+
+==Galeria==
+===Textos Localizados===
+<gallery>
+Arquivo:Os Incríveis - Título.jpg
+</gallery>
+===Créditos de Dublagem===
+
+==== Delart (2004) ====
+<gallery>
+I1.png
+I2.png
+I3.png
+I4.png
+I5.png
+</gallery>
+
+==Transmissão==
+===Cinema===
+{| class="wikitable-large"
+|-
+! width="50" |Empresa
+!Data
+!Dublagem
+!Formato
+!Classificação
+!País 
+|-
+| style="padding:0;" |[[Arquivo:Buena Vista International Logo 1985-2007.png|80px]]<hr>{{LogoPreta|Pixar Animation Studios logo.png|80px}}
+|10 de dezembro de 2004
+|[[Delart]] (2004)
+|Digital
+|{{CI|Livre}}
+|{{Bandeira|Brasil}}
+|}
+
+===Home Vídeo===
+{| class="wikitable-large"
+|-
+! width="50" |Empresa
+! Data
+!Dublagem
+!Formato
+!Classificação
+!País 
+|-
+| rowspan="4" style="padding:0;" |[[Arquivo:Buena Vista Home Entertainment Logo (1998–2007).png|80px]]
+| rowspan="2" |6 de abril de 2005
+| rowspan="3" |[[Delart]] (2004)
+|{{LogoPreta|VHS.png|80px}}
+| rowspan="5" |{{CI|Livre}}
+| rowspan="5" |{{Bandeira|Brasil}} 
+|-
+| rowspan="3" |{{LogoPreta|DVD.png|80px}}
+|-
+|6 de abril de 2005<ref>[https://www.blu-ray.com/dvd/The-Incredibles-DVD/179027/ DVD]</ref> <br><small>(1ª Edição)</small>
+|-
+|2009 <br><small>(2ª Edição)</small>
+| rowspan="2" |[[Delart]] (2009)
+|-
+|[[Arquivo:Walt Disney Studios Home Entertainment logo.svg.png|80px]]
+|24 de novembro de 2011
+|{{Arquivo|Blu Ray Disc}}
+|}
+
+===Televisão===
+{| class="wikitable-large"
+|-
+! width="50" |Canal
+!Data
+!Dublagem
+!Formato
+!Classificação
+!País
+|-
+| style="padding:0;" |{{LogoPreta|HBO.png|80px}}
+|1º de abril de 2006
+|[[Delart]] (2004)
+| rowspan="3" |TV Paga
+| rowspan="12" |{{CI|Livre}}
+| rowspan="12" |{{Bandeira|Brasil}}
+|-
+| style="padding:0;" |[[Arquivo:Disney Channel 2002.svg|80px]]<br>[[Arquivo:DisneyChannel2010.png|80px]]<br>[[Arquivo:DisneyChannel2014.png|80px]]<br>[[Arquivo:DisneyChannel2017.png|80px]]<br>{{Arquivo|Disney Channel}}
+|8 de julho de 2007 - 2020
+|[[Delart]] (2004)<br><small>(8/7/2007 - 2008)</small><hr>[[Delart]] (2009)<br><small>(14/3/2009 - 2020)</small>
+|-
+| style="padding:0;" |[[Arquivo:DisneyXD 2009.png|80px]]<br>{{Arquivo|DisneyXD}}
+|3 de julho de 2009 - 2020
+| rowspan="4" |[[Delart]] (2009)
+|-
+| style="padding:0;" |[[Arquivo:Globo2008.png|80px]]
+|27 de julho de 2009<ref>[https://tvglobo.fandom.com/pt-br/wiki/Filmes_In%C3%A9ditos_em_TV_Aberta_na_Globo Exibição inédita em TV Aberta na Globo]</ref>
+|TV Aberta
+|-
+| style="padding:0;" |[[Arquivo:Telecine 1997.webp|80px]]<br>{{Arquivo|Telecine}}
+|2011-2020
+| rowspan="8" |TV Paga
+|-
+| style="padding:0;" |[[Arquivo:Megapix2011.png|80px]]
+|2012
+|-
+| style="padding:0;" |[[Arquivo:HBOFamily2012.svg|80px]]
+|17 de agosto de 2012
+| rowspan="4" |[[Delart]] (2004)
+|-
+| style="padding:0;" |{{LogoPreta|Cinemax 1997.svg|80px}}
+|16 de março de 2013
+|-
+| style="padding:0;" |[[Arquivo:TNT2011.png|80px]]
+|2 de novembro de 2013
+|-
+| style="padding:0;" |{{LogoPreta|TBS2011.png|80px}}
+|21 de fevereiro de 2015
+|-
+| style="padding:0;" |{{Arquivo|Disney Junior}}
+|10 de maio de 2018 - 2020
+|[[Delart]] (2009)
+|-
+| style="padding:0;" |[[Arquivo:WarnerChannel2018.png|80px]]
+|24 de novembro de 2019
+|[[Delart]] (2004)
+|}
+
+===Streaming===
+{| class="wikitable-large"
+|-
+! width="50" |Serviço 
+!Data
+!Dublagem
+!Formato
+!Classificação
+!País
+|-
+| style="padding:0;" |{{Arquivo|Netflix}}
+| rowspan="6" |?
+| rowspan="7" |[[Delart]] (2009)
+| rowspan="7" |Digital
+| rowspan="7" |{{CI|Livre}}
+| rowspan="7" |{{Bandeira|Brasil}}
+|-
+| style="padding:0;" |{{Arquivo|Looke}}
+|-
+| style="padding:0;" |{{Arquivo|Crackle}}
+|-
+| style="padding:0;" |{{Arquivo|YouTube}}
+|-
+| style="padding:0;" |{{Arquivo|Prime Video}}
+|-
+| style="padding:0;" |{{Arquivo|Globoplay}}
+|-
+| style="padding:0;" |{{Arquivo|Disney+ Logo}}
+|17 de novembro de 2020
+|}
+
+==Notas==
+*Mesmo tendo sido redublado pro lançamento do Blu-ray em 2009, o filme ainda tem os créditos de dublagem originais listando os dubladores da primeira versão em seu lançamento em streaming, inclusive no Disney+. Ainda é desconhecido se também aparecem no lançamento em Blu-ray.
+
+==Referências==
+*{{Wikipédia| # = The_Incredibles}}
+*1ª Dublagem - {{Dublanet|#=forum1/showthread.php?17182-Os-Incr%EDveis-(The-Incredibles)&highlight=incr%EDveis}}
+*2ª Dublagem - {{Dublanet|#=forum1/showthread.php?17183-Os-Incr%EDveis-(The-Incredibles)-Redublagem}}
+<references />
+
+==Veja Mais==
+{{PixarNav}}
+{{DisneyNav}}
+
+[[ca:Els Increïbles]]
+[[de:Die Unglaublichen]]
+[[es:Los Increíbles]]
+[[fr:Les Indestructibles]]
+[[it:Gli Incredibili - Una "normale" famiglia di supereroi]]
+[[Categoria:Filmes Animados]]
+[[Categoria:Filmes Animados de 2004]]
+[[Categoria:Filmes Animados dos anos 2000]]
+[[Categoria:Filmes da Pixar Animation Studios]]
+[[Categoria:Filmes animados da Disney]]
+[[Categoria:Filmes e séries disponíveis no Disney+ Brasil]]
+[[Categoria:Filmes dos Estados Unidos]]
+[[Categoria:Dublagens dos anos 2000]]
+[[Categoria:Dublagens do Rio de Janeiro]]
+[[Categoria:Dublagens para Cinema]]
+[[Categoria:Dublagens para Home-Vídeo]][[Categoria:Produções com 2 dublagens]]
+[[Categoria:Dublagens realizadas pela Disney Character Voices Brasil]]
+[[Categoria:Redublagem]]
+[[Categoria:Desenhos animados]]
+[[Categoria:Animações em computação gráfica]]
+[[Categoria:Produções exibidas na HBO]]
+[[Categoria:Produções exibidas no Disney Channel]]
+[[Categoria:Produções exibidas no Disney XD]]
+[[Categoria:Produções exibidas na Rede Globo]]
+[[Categoria:Produções exibidas na Rede Telecine]]
+[[Categoria:Produções exibidas no Megapix]]
+[[Categoria:Produções exibidas no Cinemax]]
+[[Categoria:Produções exibidas na TNT]]
+[[Categoria:Produções exibidas no TBS]]
+[[Categoria:Produções exibidas no Disney Junior]]
+[[Categoria:Produções exibidas na Warner Channel]]

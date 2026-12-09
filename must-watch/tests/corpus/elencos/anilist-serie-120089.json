@@ -1,0 +1,953 @@
+{
+ "tipo": "serie",
+ "titulo": "SPY x FAMILY",
+ "temporadas": [
+  1,
+  2,
+  3
+ ],
+ "elenco": [
+  {
+   "id": 1248374,
+   "nome": "Takuya Eguchi",
+   "personagem": "Loid Forger (voz)"
+  },
+  {
+   "id": 1588597,
+   "nome": "Atsumi Tanezaki",
+   "personagem": "Anya Forger (voz)"
+  },
+  {
+   "id": 221773,
+   "nome": "Saori Hayami",
+   "personagem": "Yor Forger (voz)"
+  },
+  {
+   "id": 1264226,
+   "nome": "Kenichirou Matsuda",
+   "personagem": "Bond Forger (voz)"
+  },
+  {
+   "id": 2766434,
+   "nome": "Shomaru Zouza",
+   "personagem": "WISE Agent (voz)"
+  },
+  {
+   "id": 1717126,
+   "nome": "Hana Sato",
+   "personagem": "Emile Elman (voz)"
+  },
+  {
+   "id": 2810845,
+   "nome": "Masafumi Kobatake",
+   "personagem": "State Security Service Agent (voz)"
+  },
+  {
+   "id": 3249610,
+   "nome": "大井麻利衣",
+   "personagem": "Gram Gretcher (voz)"
+  },
+  {
+   "id": 2446055,
+   "nome": "Takaaki Torashima",
+   "personagem": "Heymann (voz)"
+  },
+  {
+   "id": 2019924,
+   "nome": "Motoki Sakuma",
+   "personagem": "Bondman's Commander (voz)"
+  },
+  {
+   "id": 3062238,
+   "nome": "熊谷海麗",
+   "personagem": "Sharon (voz)"
+  },
+  {
+   "id": 1157126,
+   "nome": "加藤英美里",
+   "personagem": "Becky Blackbell (voz)"
+  },
+  {
+   "id": 1315195,
+   "nome": "Hiroki Goto",
+   "personagem": "WISE Agent (voz)"
+  },
+  {
+   "id": 1566512,
+   "nome": "Emiko Takeuchi",
+   "personagem": "Eden College Student (voz)"
+  },
+  {
+   "id": 222340,
+   "nome": "Yuhko Kaida",
+   "personagem": "Sylvia Sherwood (voz)"
+  },
+  {
+   "id": 1157642,
+   "nome": "Shinya Takahashi",
+   "personagem": "WISE Agent (voz)"
+  },
+  {
+   "id": 1717121,
+   "nome": "Natsumi Fujiwara",
+   "personagem": "Damian Desmond (voz)"
+  },
+  {
+   "id": 3216837,
+   "nome": "岡村明香",
+   "personagem": "Ewen Egeberg (voz)"
+  },
+  {
+   "id": 2381700,
+   "nome": "Katsunori Okai",
+   "personagem": "Doctor (voz)"
+  },
+  {
+   "id": 1065297,
+   "nome": "Kensho Ono",
+   "personagem": "Yuri Briar (voz)"
+  },
+  {
+   "id": 552339,
+   "nome": "Kazuhiro Yamaji",
+   "personagem": "Henry Henderson (voz)"
+  },
+  {
+   "id": 225996,
+   "nome": "Hiroyuki Yoshino",
+   "personagem": "Franky Franklin (voz)"
+  },
+  {
+   "id": 2019889,
+   "nome": "Kento Shiraishi",
+   "personagem": "WISE Agent (voz)"
+  },
+  {
+   "id": 992869,
+   "nome": "Ayane Sakura",
+   "personagem": "Fiona Frost (voz)"
+  },
+  {
+   "id": 1835721,
+   "nome": "Manaka Iwami",
+   "personagem": "Millie (voz)"
+  },
+  {
+   "id": 1182773,
+   "nome": "Umeka Shouji",
+   "personagem": "Camilla (voz)"
+  },
+  {
+   "id": 1255697,
+   "nome": "Shohei Kajikawa",
+   "personagem": "Dominic (voz)"
+  },
+  {
+   "id": 111375,
+   "nome": "Yasuyuki Kase",
+   "personagem": "State Security Service Lieutenant (voz)"
+  },
+  {
+   "id": 2845549,
+   "nome": "Taisuke Nakano",
+   "personagem": "Bondman (voz)"
+  },
+  {
+   "id": 2644897,
+   "nome": "Serika Hiromatsu",
+   "personagem": "Eden College Student (voz)"
+  },
+  {
+   "id": 2789587,
+   "nome": "Ai Kaneta",
+   "personagem": "Red Circus Survivor (voz)"
+  },
+  {
+   "id": 1222060,
+   "nome": "Kenyu Horiuchi",
+   "personagem": "Matthew McMahon (voz)"
+  },
+  {
+   "id": 216448,
+   "nome": "Hiroki Yasumoto",
+   "personagem": "Bill Watkins (voz)"
+  },
+  {
+   "id": 2019928,
+   "nome": "引坂理絵",
+   "personagem": "Eden College Student (voz)"
+  },
+  {
+   "id": 125618,
+   "nome": "Showko Tsuda",
+   "personagem": "Martha Marriott (voz)"
+  },
+  {
+   "id": 9721,
+   "nome": "Junichi Suwabe",
+   "personagem": "Shopkeeper from Garden (voz)"
+  },
+  {
+   "id": 223687,
+   "nome": "Aya Endo",
+   "personagem": "Olka Gretcher (voz)"
+  },
+  {
+   "id": 2019896,
+   "nome": "Kouichi Souma",
+   "personagem": "Police Officer (voz)"
+  },
+  {
+   "id": 1613374,
+   "nome": "寺島惇太",
+   "personagem": "Furseal Grey (voz)"
+  },
+  {
+   "id": 1659532,
+   "nome": "佐々健太",
+   "personagem": "Thomas Austin (voz)"
+  },
+  {
+   "id": 2864076,
+   "nome": "Kazuya Saji",
+   "personagem": "WISE Agent (voz)"
+  },
+  {
+   "id": 1898456,
+   "nome": "清都ありさ",
+   "personagem": "Eden College Student (voz)"
+  },
+  {
+   "id": 1254260,
+   "nome": "Kazuyuki Okitsu",
+   "personagem": "Informant (voz)"
+  },
+  {
+   "id": 122647,
+   "nome": "Kohsuke Toriumi",
+   "personagem": "Assassin Leader (voz)"
+  },
+  {
+   "id": 1922640,
+   "nome": "Shun Horie",
+   "personagem": "George Glooman (voz)"
+  },
+  {
+   "id": 1120526,
+   "nome": "斉藤次郎",
+   "personagem": "State Security Service Chief (voz)"
+  },
+  {
+   "id": 1619867,
+   "nome": "Takayuki Nakatsukasa",
+   "personagem": "Citizen (voz)"
+  },
+  {
+   "id": 1483501,
+   "nome": "Saima Nakano",
+   "personagem": "Eden College Student (voz)"
+  },
+  {
+   "id": 2929817,
+   "nome": "岸本百恵",
+   "personagem": "Neighbor (voz)"
+  },
+  {
+   "id": 40451,
+   "nome": "Akio Otsuka",
+   "personagem": "WISE Director (voz)"
+  },
+  {
+   "id": 1241498,
+   "nome": "Daisuke Ono",
+   "personagem": "Winston Wheeler (voz)"
+  },
+  {
+   "id": 219752,
+   "nome": "高橋広樹",
+   "personagem": "Keith Kepler (voz)"
+  },
+  {
+   "id": 111373,
+   "nome": "土師孝也",
+   "personagem": "Donovan Desmond (voz)"
+  },
+  {
+   "id": 551981,
+   "nome": "Issei Futamata",
+   "personagem": "State Security Service Captain (voz)"
+  },
+  {
+   "id": 2463606,
+   "nome": "Yuki Ominami",
+   "personagem": "Passenger (voz)"
+  },
+  {
+   "id": 1247770,
+   "nome": "星野貴紀",
+   "personagem": "Billy Squire (voz)"
+  },
+  {
+   "id": 1652653,
+   "nome": "Hiroshi Shirokuma",
+   "personagem": "Mr. Green (voz)"
+  },
+  {
+   "id": 3042847,
+   "nome": "Minami Hinata",
+   "personagem": "Eden College Student (voz)"
+  },
+  {
+   "id": 5479160,
+   "nome": "大八木アンナ",
+   "personagem": "Eden College Student (voz)"
+  },
+  {
+   "id": 1452028,
+   "nome": "Reina Ueda",
+   "personagem": "Sonia (voz)"
+  },
+  {
+   "id": 84508,
+   "nome": "Takehito Koyasu",
+   "personagem": "Gerald Gorey (voz)"
+  },
+  {
+   "id": 224413,
+   "nome": "Satoshi Hino",
+   "personagem": "Vincent (voz)"
+  },
+  {
+   "id": 101913,
+   "nome": "Kikuko Inoue",
+   "personagem": "Melinda Desmond (voz)"
+  },
+  {
+   "id": 144773,
+   "nome": "Show Hayami",
+   "personagem": "Loid's Father (voz)"
+  },
+  {
+   "id": 2206133,
+   "nome": "Sayumi Suzushiro",
+   "personagem": "Chloe (voz)"
+  },
+  {
+   "id": 1264228,
+   "nome": "Yoji Ueda",
+   "personagem": "Cavi Campbell (voz)"
+  },
+  {
+   "id": 1307031,
+   "nome": "津田美波",
+   "personagem": "Loid Forger as a Child (voz)"
+  },
+  {
+   "id": 2603957,
+   "nome": "Yuuki Shin",
+   "personagem": "Carrol Campbell (voz)"
+  },
+  {
+   "id": 1096527,
+   "nome": "最上嗣生",
+   "personagem": "Gascoigne (voz)"
+  },
+  {
+   "id": 1564654,
+   "nome": "Satsumi Matsuda",
+   "personagem": "Kim Campbell (voz)"
+  },
+  {
+   "id": 1563028,
+   "nome": "Fuminori Komatsu",
+   "personagem": "Swordsman (voz)"
+  },
+  {
+   "id": 2787672,
+   "nome": "玉井勇輝",
+   "personagem": "Old Man (voz)"
+  },
+  {
+   "id": 2887841,
+   "nome": "Satoru Ito",
+   "personagem": "Assassin (voz)"
+  },
+  {
+   "id": 1253730,
+   "nome": "Jin Urayama",
+   "personagem": "Murdoch Swan (voz)"
+  },
+  {
+   "id": 1962032,
+   "nome": "Yuji Murai",
+   "personagem": "Nguyen (voz)"
+  },
+  {
+   "id": 1695708,
+   "nome": "小牧未侑",
+   "personagem": "Princess Honey (voz)"
+  },
+  {
+   "id": 1124206,
+   "nome": "清水はる香",
+   "personagem": "Loid's Mother (voz)"
+  },
+  {
+   "id": 2804471,
+   "nome": "川島慶嗣",
+   "personagem": "WISE Agent (voz)"
+  },
+  {
+   "id": 3565077,
+   "nome": "安齋紗彩",
+   "personagem": "Eden College Student (voz)"
+  },
+  {
+   "id": 2687556,
+   "nome": "Kentaro Takano",
+   "personagem": "Terrorist (voz)"
+  },
+  {
+   "id": 3152509,
+   "nome": "槙野旦",
+   "personagem": "Sniper (voz)"
+  },
+  {
+   "id": 1221114,
+   "nome": "Yuichi Nakamura",
+   "personagem": "Daybreak (voz)"
+  },
+  {
+   "id": 135524,
+   "nome": "Kenjiro Tsuda",
+   "personagem": "Westalian Army Intelligence Man (voz)"
+  },
+  {
+   "id": 1350418,
+   "nome": "Yusuke Kobayashi",
+   "personagem": "Conrad (voz)"
+  },
+  {
+   "id": 2480717,
+   "nome": "Soshiro Hori",
+   "personagem": "State Security Service Agent (voz)"
+  },
+  {
+   "id": 81860,
+   "nome": "Ai Orikasa",
+   "personagem": "Donna Schlag (voz)"
+  },
+  {
+   "id": 1252647,
+   "nome": "Atsushi Ono",
+   "personagem": "Edgar (voz)"
+  },
+  {
+   "id": 126282,
+   "nome": "中博史",
+   "personagem": "Franklin Perkin's Father (voz)"
+  },
+  {
+   "id": 115302,
+   "nome": "岸尾だいすけ",
+   "personagem": "Red Circus Survivor (voz)"
+  },
+  {
+   "id": 1922613,
+   "nome": "Aoi Ichikawa",
+   "personagem": "Demetrius Desmond (voz)"
+  },
+  {
+   "id": 1222145,
+   "nome": "家中宏",
+   "personagem": "Walter Evans (voz)"
+  },
+  {
+   "id": 2158087,
+   "nome": "田所陽向",
+   "personagem": "Franklin Perkin (voz)"
+  },
+  {
+   "id": 2019932,
+   "nome": "Ryo Sugisaki",
+   "personagem": "Citizen (voz)"
+  },
+  {
+   "id": 1221102,
+   "nome": "Yoshihisa Kawahara",
+   "personagem": "Construction Worker (voz)"
+  },
+  {
+   "id": 1254100,
+   "nome": "Yohei Tadano",
+   "personagem": "Eden College Headmaster (voz)"
+  },
+  {
+   "id": 3943324,
+   "nome": "Taihi Kimura",
+   "personagem": "Corporal as a Teenager (voz)"
+  },
+  {
+   "id": 2674264,
+   "nome": "Yuuki Sanpei",
+   "personagem": "Jonas Wellman (voz)"
+  },
+  {
+   "id": 554420,
+   "nome": "真山亜子",
+   "personagem": "Thomas's Wife (voz)"
+  },
+  {
+   "id": 2415366,
+   "nome": "野口瑠璃子",
+   "personagem": "Hall Announcement (voz)"
+  },
+  {
+   "id": 2440369,
+   "nome": "Yuki Ishikari",
+   "personagem": "Embassy Staffer (voz)"
+  },
+  {
+   "id": 554538,
+   "nome": "坂東尚樹",
+   "personagem": "Brantz (voz)"
+  },
+  {
+   "id": 555180,
+   "nome": "佐々木優子",
+   "personagem": "Old Woman (voz)"
+  },
+  {
+   "id": 2603954,
+   "nome": "Masato Niwa",
+   "personagem": "Sniper (voz)"
+  },
+  {
+   "id": 2241361,
+   "nome": "佐藤日向",
+   "personagem": "Eden College Student (voz)"
+  },
+  {
+   "id": 2481858,
+   "nome": "Kyo Yaoya",
+   "personagem": "Franklin Perkin's Landlord (voz)"
+  },
+  {
+   "id": 2742494,
+   "nome": "広瀬さや",
+   "personagem": "Passenger (voz)"
+  },
+  {
+   "id": 3363963,
+   "nome": "Taiki Yamashita",
+   "personagem": "Bob (voz)"
+  },
+  {
+   "id": 2724031,
+   "nome": "宮園拓夢",
+   "personagem": "Jeffrey (voz)"
+  },
+  {
+   "id": 2923370,
+   "nome": "藤原聖侑",
+   "personagem": "Poison Mist Spitter (voz)"
+  },
+  {
+   "id": 2881737,
+   "nome": "河村梨恵",
+   "personagem": "Passenger (voz)"
+  },
+  {
+   "id": 2261331,
+   "nome": "Koji Seki",
+   "personagem": "Rahden (voz)"
+  },
+  {
+   "id": 3774774,
+   "nome": "照井悠希",
+   "personagem": "Eden College Student (voz)"
+  },
+  {
+   "id": 2955668,
+   "nome": "内山茉莉",
+   "personagem": "Eden College Examinee (voz)"
+  },
+  {
+   "id": 3478628,
+   "nome": "Mikoto Nakai",
+   "personagem": "Eden College Student (voz)"
+  },
+  {
+   "id": 3984777,
+   "nome": "山本悠有希",
+   "personagem": "Biddy Squire (voz)"
+  },
+  {
+   "id": 3000607,
+   "nome": "唯野あかり",
+   "personagem": "Monica McBride (voz)"
+  },
+  {
+   "id": 1911904,
+   "nome": "日野未歩",
+   "personagem": "WISE Agent (voz)"
+  },
+  {
+   "id": 2942047,
+   "nome": "住谷哲栄",
+   "personagem": "Major as a Teenager (voz)"
+  },
+  {
+   "id": 2802888,
+   "nome": "川口桜",
+   "personagem": "Citizen (voz)"
+  },
+  {
+   "id": 3055017,
+   "nome": "陣谷遥",
+   "personagem": "Eden College Student (voz)"
+  },
+  {
+   "id": 2825963,
+   "nome": "藤田曜子",
+   "personagem": "Eden College Examinee (voz)"
+  },
+  {
+   "id": 126706,
+   "nome": "橘U子",
+   "personagem": "WISE Contact (voz)"
+  },
+  {
+   "id": 2877454,
+   "nome": "伊吹茅紘",
+   "personagem": "Head Nurse (voz)"
+  },
+  {
+   "id": 5318608,
+   "nome": "中川華緒",
+   "personagem": "Passerby (voz)"
+  },
+  {
+   "id": 3442459,
+   "nome": "佐野尚美",
+   "personagem": "Announcer (voz)"
+  },
+  {
+   "id": 5490647,
+   "nome": "小林達也",
+   "personagem": "Eden College Teacher (voz)"
+  },
+  {
+   "id": 5387179,
+   "nome": "Toshiharu Yajima",
+   "personagem": "General as a Teenager (voz)"
+  },
+  {
+   "id": 3151618,
+   "nome": "栗田樹",
+   "personagem": "Eden College Examiner (voz)"
+  }
+ ],
+ "outrosNomes": {
+  "111373": [
+   "土師孝也",
+   "土師 孝也",
+   "Takaya Katou",
+   "Takaya Katō",
+   "土師孝也",
+   "土师孝也"
+  ],
+  "115302": [
+   "岸尾だいすけ",
+   "きしお だいすけ",
+   "岸尾 だいすけ",
+   "岸尾 大輔",
+   "Taiyou Sorano",
+   "空乃太陽",
+   "키시오 다이스케"
+  ],
+  "126282": [
+   "中博史",
+   "中 博史",
+   "Hiroaki Nakamura",
+   "仲浩",
+   "中村 博昭"
+  ],
+  "126706": [
+   "橘U子",
+   "橘 U子",
+   "Yūko Tachibana",
+   "Yuko Tachibana",
+   "Yuuko Tachibana",
+   "合志 真理",
+   "Mari Koshi",
+   "Mari Koushi",
+   "たちばな ゆーこ",
+   "타치바나 유코"
+  ],
+  "219752": [
+   "高橋広樹",
+   "高橋 広樹",
+   "高橋広樹",
+   "たかはし ひろき",
+   "Хірокі Такахаші",
+   "Такахаші, Хірокі",
+   "Takahashi, Hiroki",
+   "Хірокі Такахасі",
+   "Хироки Такахаси",
+   "高桥广树",
+   "高橋廣樹",
+   "هیروکی تاکاهاشی"
+  ],
+  "554420": [
+   "真山亜子",
+   "水原 リン",
+   "真山 亜子",
+   "川人 康代",
+   "Rin Mizuhara",
+   "Yasuyo Kawando"
+  ],
+  "554538": [
+   "坂東尚樹",
+   "Naoki Bandou",
+   "Naoki Bandō",
+   "坂東 耕一郎",
+   "Kōichirō Bandō",
+   "Kouichirou Bandou",
+   "ばんどう こういちろう",
+   "ばんどう なおき",
+   "坂東 尚樹"
+  ],
+  "555180": [
+   "佐々木優子",
+   "Yūko Sasaki",
+   "Yuuko Sasaki",
+   "Yûko Sasaki",
+   "佐々木 優子"
+  ],
+  "1096527": [
+   "最上嗣生",
+   "Tsuguo Nakajima",
+   "なかじま つぐお",
+   "もがみ つぐお",
+   "中島 嗣生",
+   "最上 嗣生",
+   "مُوغامي تسوغوؤو"
+  ],
+  "1120526": [
+   "斉藤次郎",
+   "Jirou Saitou",
+   "さいとう じろう",
+   "斉藤 次郎"
+  ],
+  "1124206": [
+   "清水はる香"
+  ],
+  "1157126": [
+   "加藤英美里",
+   "Emiri Katou",
+   " Emiri Katō",
+   "Като Эмири",
+   "かとう えみり",
+   "加藤 英美里"
+  ],
+  "1222145": [
+   "家中宏",
+   "家中 宏",
+   "야나카 히로시"
+  ],
+  "1247770": [
+   "星野貴紀",
+   "星野 貴紀 ",
+   "Hoshino Takanori"
+  ],
+  "1307031": [
+   "津田美波",
+   "Tsuda Minami",
+   "津田 美波",
+   "مینامی تسودا"
+  ],
+  "1613374": [
+   "寺島惇太",
+   "寺島 惇太",
+   "เทราชิมะ จุนตะ",
+   "五日天峰",
+   "五日 天峰"
+  ],
+  "1659532": [
+   "佐々健太",
+   "佐々 健太"
+  ],
+  "1695708": [
+   "小牧未侑",
+   "小牧 未侑"
+  ],
+  "1898456": [
+   "清都ありさ",
+   "きよと ありさ",
+   "清都亞理沙",
+   "清都 ありさ"
+  ],
+  "1911904": [
+   "日野未歩",
+   "ひの みほ",
+   "日野 未歩"
+  ],
+  "2019928": [
+   "引坂理絵",
+   "引坂 理絵"
+  ],
+  "2158087": [
+   "田所陽向",
+   "たどころ ひなた"
+  ],
+  "2241361": [
+   "佐藤日向",
+   "Hinata Satō",
+   "Hinata Satou",
+   "Hinata Satoh",
+   "さとう ひなた"
+  ],
+  "2415366": [
+   "野口瑠璃子",
+   "野口 瑠璃子",
+   "のぐち るりこ"
+  ],
+  "2724031": [
+   "宮園拓夢",
+   "みやぞの たくむ",
+   "宮園 拓夢"
+  ],
+  "2742494": [
+   "広瀬さや",
+   "磯野りゑ",
+   "ひろせ さや",
+   "いその りえ",
+   "Rie Isono"
+  ],
+  "2787672": [
+   "玉井勇輝",
+   "Yuuki Tamai",
+   "たまい ゆうき",
+   "Yūki Tamai",
+   "玉井 勇輝"
+  ],
+  "2802888": [
+   "川口桜",
+   "川口 桜"
+  ],
+  "2804471": [
+   "川島慶嗣",
+   "かわしま よしつぐ",
+   "川島 慶嗣"
+  ],
+  "2825963": [
+   "藤田曜子",
+   "Youko Fujita",
+   "藤田 曜子",
+   "Yōko Fujita",
+   "ふじた ようこ"
+  ],
+  "2877454": [
+   "伊吹茅紘",
+   "伊吹 茅紘"
+  ],
+  "2881737": [
+   "河村梨恵",
+   "かわむら りえ",
+   "カワムラ リエ"
+  ],
+  "2923370": [
+   "藤原聖侑",
+   "ふじわら せいゆう",
+   "후지와라 세이유",
+   "Seiyuu Fujiwara"
+  ],
+  "2929817": [
+   "岸本百恵",
+   "岸本 百恵",
+   "きしもと ももえ"
+  ],
+  "2942047": [
+   "住谷哲栄"
+  ],
+  "2955668": [
+   "内山茉莉",
+   "内山 茉莉"
+  ],
+  "3000607": [
+   "唯野あかり",
+   "ただの あかり",
+   "唯野 あかり"
+  ],
+  "3055017": [
+   "陣谷遥",
+   "陣谷 遥",
+   "じんや はるか",
+   "Haruka Jin'ya",
+   " Haruka Jintani"
+  ],
+  "3062238": [
+   "熊谷海麗",
+   "熊谷 海麗"
+  ],
+  "3151618": [
+   "栗田樹"
+  ],
+  "3152509": [
+   "槙野旦",
+   "槙野 旦",
+   "まきの ただし"
+  ],
+  "3216837": [
+   "岡村明香",
+   "岡村 明香",
+   "Okamura Haruka",
+   "おかむら はるか"
+  ],
+  "3249610": [
+   "大井麻利衣",
+   "大井 麻利衣",
+   "おおい まりえ",
+   "Marie Ōi",
+   "Marie Oi"
+  ],
+  "3442459": [
+   "佐野尚美",
+   "さの なおみ"
+  ],
+  "3565077": [
+   "安齋紗彩",
+   "安齋 紗彩",
+   "Anzai Saaya"
+  ],
+  "3774774": [
+   "照井悠希",
+   "照井 悠希",
+   "Yūki Terui",
+   "Yuuki Terui",
+   "てるい ゆうき"
+  ],
+  "3984777": [
+   "山本悠有希",
+   "山本 悠有希",
+   "やまもと ゆうき",
+   "यूकी यामामोतो "
+  ],
+  "5318608": [
+   "中川華緒",
+   "中川 華緒"
+  ],
+  "5479160": [
+   "大八木アンナ",
+   "大八木 アンナ",
+   "An'na Ōyagi",
+   "Anna Oyagi",
+   "Anna Ohyagi"
+  ],
+  "5490647": [
+   "小林達也",
+   "小林 達也"
+  ]
+ }
+}

@@ -93,8 +93,12 @@ test('AniList no Importar dublagem: completa os nomes latinos do elenco e não g
   const { join } = await import('node:path')
   const raiz = join(import.meta.dirname, '..', 'src')
   const servico = readFileSync(join(raiz, 'services', 'importarDublagem.js'), 'utf8')
+  const regra = await import('@/utils/lerECasar')
   const modal = readFileSync(join(raiz, 'components', 'ModalImportarDublagem.vue'), 'utf8')
-  assert.match(servico, /if \(ehWiki \|\| origemDaFicha === 'anilist'\) await completarNomesDoElenco/)
+  assert.equal(regra.completaNomes(false, 'anilist'), true)
+  assert.equal(regra.completaNomes(false, 'dublanet'), false)
+  assert.equal(regra.completaNomes(true, 'ficha'), true)
+  assert.match(servico, /lerECasar\(wikitexto, midia, \{ origem: origemDaFicha, completarNomes: completarNomesDoElenco \}\)/)
   assert.match(modal, /guardaPendencias\.value && !daAnilist\.value \?/)
   // o crédito da wiki não é trocado pelo do AniList
   assert.match(modal, /fonte\.value\.nome === ANILIST_NOME && dublagens\.fonteDe\(chave\)/)

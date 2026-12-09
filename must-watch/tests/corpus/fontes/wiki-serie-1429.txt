@@ -1,0 +1,1526 @@
+{{Infobox de produção
+|image1=Attack on Titan.png
+|título_original=進撃の巨人<br>(''Shingeki no Kyojin'')
+|idioma_original=Japonês {{Bandeira|Japão}}
+|título_alternativo=Ataque dos Titãs|estúdio_de_dublagem=[[DuBrasil]]
+|direção_de_dublagem=[[Bruno Sangregório]]<br>[[Guilherme Marques]]
+|tradução=[[Clara Campos]]
+|adaptação=[[Luana Stteger]]
+|coordenação técnica=[[Anderson Carvalho]]
+|coordenação de produção=[[Bruno Sangregório]]
+|engenheiro_de_gravação=[[Aline Santos]]<br>[[Keoma Laurini]]
+|técnico_de_mixagem=[[Anderson Carvalho]]<br>[[Lucas Mendes]]<br>[[Miguel Vulcano]]
+|técnico de captação=[[Keoma Laurini]]<br>[[Lucas Eduardo]]<br>[[Pedro Del Rio]]
+|produção=[[Bruno Casemiro]]
+|gerente_de_produção=[[Bruno Sangregório]]
+|dublagem_em_português_produzido_por=[[Arquivo:Funimation Logo.png|150px|link=Funimation]]
+|lugar_de_dublagem=São Paulo, SP {{Bandeira|São Paulo}}
+|país_de_origem=Japão {{Bandeira|Japão}}
+|duração episódio=23-24 min
+|data_de_gravação=2020-2022
+|ano=2013-2022 {{Bandeira|Japão}}
+2020-2022 {{Bandeira|Brasil}}
+|episódios=87
+|temporadas=4
+}}'''Attack on Titan''' (進撃の巨人 ''Shingeki no Kyojin'') é uma adaptação de anime de 87 episódios para uma série de televisão baseada na série de mangá de ação e drama de Hajime Isayama. O anime é do estúdio Wit Studio (1ª a 3ª Temporadas) e MAPPA (4ª temporada em diante), com Shūhei Yabuta, Tetsurō Araki (Wit Studio) e Yūichirō Hayashi (MAPPA) como diretores. Ele estreou no Japão em 7 de abril de 2013 e foi finalizado em 2022. 
+
+{{Sinopse|Anos atrás, a humanidade foi forçada a abrigar-se atrás das imponentes muralhas de uma cidade para escapar de titãs devoradores de humanos que vagam pela terra fora de sua fortaleza. Somente os membros heroicos da Divisão de Reconhecimento ousavam se afastar da segurança das muralhas — mas mesmo aqueles bravos guerreiros raramente voltavam vivos aos seus lares. Os habitantes da cidade se apegaram a uma vida pacífica até o dia em que essa ilusão foi completamente destruída por um titã de 60 metros de altura que criou um buraco na muralha, desencadeando uma invasão de titãs na cidade.}}
+
+==História da Dublagem==
+Em meados de 2019, a [[FUNimation Entertainment|Funimation]] encomedou demos de Attack on Titan juntamente com [[My Hero Academia]] em alguns estúdios brasileiros, que segundo relatos, seriam entre outros, a [[Centauro Comunicaciones|Centauro]], a [[Vox Mundi]], a [[DuBrasil|Dubrasil]] em São Paulo, também a [[Bravo Studios]], no Rio de Janeiro, e o [[The Kitchen Inc.]], em Miami.
+
+O estúdio escolhido para dublar a série então seria a [[DuBrasil]], onde as gravações se iniciaram no começo de 2020. O anime então viria a ser veiculado como um dos carros-chefe do serviço de streaming da [[FUNimation Entertainment|Funimation]]. As 3 primeiras temporadas da série foram lançadas com dublagem de forma completa na plataforma da Funimation em novembro de 2020. 
+
+Em janeiro de 2021, foi anunciado que a temporada final da série, no momento então em plena exibição no Japão, ganharia uma versão brasileira indo ao ar na plataforma da Funimation com um intervalo de aproximadamente 1 mês em relação à transmissão na televisão japonesa. Tal estreia se deu no dia 12 de janeiro de 2021 e cobriu a primeira metade da temporada. Em fevereiro de 2022, começou-se a se transmitir a segunda parte pela Funimation. 
+
+==Elenco==
+{| class="wikitable-large"
+|-
+! width="50" |Imagem
+!Personagem
+!Seiyū
+!Dubladores
+|-
+! colspan="4" align="center" |Personagens Principais
+|-
+| style="padding: 0;" |[[Arquivo:Eren Jaeger-0.png|80px]]
+| rowspan="3" |Eren Jaeger
+| rowspan="3" |[[Yūki Kaji]]
+| rowspan="3" |[[Lucas Almeida]]
+|-
+|style="padding: 0;" |[[Arquivo:Eren Jaeger 2 (AoT).png|80px]]
+|-
+|style="padding: 0;" |[[Arquivo:Eren Jaeger criança (AoT).png|80px]]
+|-
+| style="padding: 0;" |[[Arquivo:Mikasa Ackerman AOT.png|80px]]
+| rowspan="3" |Mikasa Ackerman
+| rowspan="3" |[[Yui Ishikawa]]
+| rowspan="3" |[[Mayara Stefane]]
+|-
+|style="padding: 0;" |[[Arquivo:Mikasa Ackerman 2 (AoT).png|80px]]
+|-
+|style="padding: 0;" |[[Arquivo:Mikasa Ackerman criança (AoT).png|80px]]
+|-
+| style="padding: 0;" |[[Arquivo:Armin Arlelt.png|80px]]
+| rowspan="3" |Armin Arlert
+| rowspan="3" |[[Marina Inoue]]
+| rowspan="3" |[[Pedro Volpato]]
+|-
+|style="padding: 0;" |[[Arquivo:Armin Arlelt 2 (AoT).png|80px]]
+|-
+|style="padding: 0;" |[[Arquivo:Armin Arlelt criança (AoT).png|80px]]
+|- 
+! colspan="4" align="center" |Personagens Secundários
+|-
+| style="padding: 0;" |[[Arquivo:Reiner Braun AOT.png|80px]]
+| rowspan="2" |Reiner Braun
+|[[Yoshimasa Hosoya]]
+|[[Dláigelles Silva]]
+|-
+| style="padding: 0;" |[[Arquivo:Reiner Criança AOT.jpg|80px]]
+|[[Junya Enoki]]<br><small>(jovem)</small>
+|[[Yago Contatori]]
+|-
+| style="padding: 0;" |[[Arquivo:Annie Leonhart.png|80px]]
+| rowspan="2" |Annie Leonhart
+| rowspan="2" |[[Yū Shimamura]]
+| rowspan="2" |[[Maitê Cunha]]
+|-
+| style="padding: 0;" |[[Arquivo:Annie Criança AOT.jpg|80px]]
+|-
+| style="padding: 0;" |[[Arquivo:Bertolt Hoover.png|80px]]
+| rowspan="2" |Bertolt Hoover
+|[[Tomohisa Hashizume]]
+|[[Rodrigo Martim]]
+|-
+| style="padding: 0;" |[[Arquivo:Berthold Criança AOT.jpg|80px]]
+|[[Noriaki Kanze]]<br><small>(jovem)</small>
+|[[Matheus Azri]]
+|-
+| style="padding: 0;" |[[Arquivo:Ymir.png|80px]]
+|Ymir
+|[[Saki Fujita]]
+|[[Ana Maria Morais]]
+|-
+| style="padding: 0;" |[[Arquivo:Krista Lenz.png|80px]]
+|Historia Reiss / Krista Lenz
+|[[Shiori Mikami]]
+|[[Giulia de Brito]]
+|-
+| style="padding: 0;" |[[Arquivo:Jean Kirstein.png|80px]]
+|Jean Kirstein
+|[[Kishō Taniyama]]
+|[[Bernardo Berro]]
+|-
+| style="padding: 0;" |[[Arquivo:Sasha Braus.png|80px]]
+|Sasha Braus
+|[[Yū Kobayashi]]
+|[[Ana Paula Cadamuro]]
+|-
+| style="padding: 0;" |[[Arquivo:Conny Springer.png|80px]]
+|Connie Springer
+|[[Hiro Shimono]]
+|[[Diego Diniz]]
+|-
+| style="padding: 0;" |[[Arquivo:Marco_Bott.png|80px]]
+|Marco Bodt
+|[[Ryōta Osaka]]
+|[[Thiago Córdova]]
+|- 
+! colspan="4" align="center" |Militares
+|-
+| style="padding: 0;" |[[Arquivo:Darius_Zackly.png|80px]]
+|Dhalis Zachary
+|[[Hideaki Tezuka]]
+|[[Gilberto Baroli]]
+|- 
+! colspan="4" align="center" |Divisão de Reconhecimento
+|-
+| style="padding: 0;" |[[Arquivo:Levi Ackerman (AoT).jpg|80px]]
+| rowspan="2" |Levi Ackerman
+| rowspan="2" |[[Hiroshi Kamiya]]
+| rowspan="2" |[[Bruno Sangregório]]
+|-
+|style="padding: 0;" |[[Arquivo:Levi Ackerman criança (AoT).png|80px]]
+|-
+| style="padding: 0;" |[[Arquivo:Hange Zoë.png|80px]]
+|Hange Zoë
+|[[Romi Park]]
+|[[Paola Molinari]]
+|-
+|style="padding: 0;" |[[Arquivo:Erwin Smith SNK.png|80px]]
+|Erwin Smith
+|[[Daisuke Ono]]
+|[[Guilherme Marques]]
+|-
+| style="padding: 0;" |[[Arquivo:Floch Forster (AoT).png|80px]]
+|Floch Forster
+|[[Kenshō Ono]]
+|[[Adrian Tatini]]
+|-
+| style="padding: 0;" |[[Arquivo:Mike_Zacharius.png|80px]]
+|Miche Zacharius
+|[[Kenta Miyake]]
+|[[Wilken Mazzei]]
+|-
+| style="padding: 0;" |[[Arquivo:Moblit Berner (Anime) character image.png|80px]]
+|Moblitt Berner
+|[[Rintarō Nishi]]
+|[[Alexander Vestri]]
+|-
+| style="padding: 0;" |[[Arquivo:Erd_Gin.png|80px]]
+|Eld Jinn
+|[[Susumu Chiba]]
+|[[Spencer Toth]]
+|-
+| style="padding: 0;" |[[Arquivo:Auruo_Brossard.png|80px]]
+|Oruo Bozad
+|[[Shinji Kawada]]
+|[[Adriano Paixão]]
+|-
+| style="padding: 0;" |[[Arquivo:Petra_Ral.png|80px]]
+|Petra Ral
+|[[Natsuki Aikawa]]
+|[[Mari Haruno]]
+|-
+| style="padding: 0;" |[[Arquivo:Gunther_Schultz.png|80px]]
+|Gunther Schultz
+|[[Kōzō Mito]]
+|[[Leandro Machado]]
+|-
+| style="padding: 0;" |[[Arquivo:Nanaba.png|80px]]
+|Nanaba
+|[[Asami Shimoda]]
+|[[Luciana Baroli]]
+|-
+| style="padding: 0;" |[[Arquivo:Dieter Ness AOT.png|80px]]
+|Dieter Ness
+|[[Kōichi Sakaguchi]]
+|[[Roberto Garcia]]
+|-
+| style="padding: 0;" |[[Arquivo:Abel AOT.png|80px]]
+|Abel
+|[[Kiyohito Yoshikawa]]
+|[[Roberto Rocha]]
+|-
+| style="padding: 0;" |[[Arquivo:Keiji AOT.png|80px]]
+|Keiji
+|[[Shuhei Matsuda]]
+|[[Alessandro Imperador]]
+|-
+| style="padding: 0;" |[[Arquivo:Dirk.jpg|80px]]
+|Dirk
+|[[Yasuhiro Mamiya]]
+|[[Thonny Cavaglieri]]
+|-
+| style="padding: 0;" |[[Arquivo:Peer AOT.png|80px]]
+|Peer
+|[[Daichi Endō]]
+|[[Caio César Oliveira]]
+|-
+| style="padding: 0;" |[[Arquivo:Nifa-aot.png|80px]]
+|Nifa
+|[[Sayaka Senbongi]]
+|[[Carol Ruis]]
+|-
+| style="padding: 0;" |[[Arquivo:Lobov-AOT.png|80px]]
+|Lobov
+|[[Takahiro Fujiwara]]
+|[[Henrique Canales]]
+|- 
+! colspan="4" align="center" |Divisão de Guarnição
+|-
+| style="padding: 0;" |[[Arquivo:24.Dot_Pixis.png|80px]]
+|Dot Pyxis
+|[[Masahiko Tanaka]]
+|[[Hélio Vaccari]]
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Hannes.png|80px]]
+| rowspan="2" |Hannes
+|[[Keiji Fujiwara]]<br><small>(1ª temporada)</small>
+| rowspan="2" |[[Thiago Zambrano]]
+|-
+|[[Kenjirō Tsuda]]<br><small>(2ª temporada)</small>
+|-
+| style="padding: 0;" |[[Arquivo:25.Kitz_Weilman.png|80px]]
+|Kitz Woermann
+|[[Tomoyuki Shimura]]
+|[[Frank Brabo]]
+|-
+| style="padding: 0;" |[[Arquivo:26.Rico_Brzenska.png|80px]]
+|Rico Brzenska
+|[[Michiko Kaiden]]
+|[[Juliana Yamada]]
+|-
+| style="padding: 0;" |[[Arquivo:Ian_Dietrich.png|80px]]
+|Ian Dietrich
+|[[Yūya Murakami]]
+|[[Samuel Mota]]
+|-
+| style="padding: 0;" |[[Arquivo:Anka Rheinberger.png|80px]]
+|Anka Rheinberger 
+|[[Ikumi Hayama]]
+|[[Veridiana Benassi]]
+|-
+| style="padding: 0;" |[[Arquivo:Gustav (AoT).png|80px]]
+|Gustav
+|[[Gō Shinomiya]]
+|[[Jonas Falcão]]
+|-
+| style="padding: 0;" |[[Arquivo:Phil (AoT).png|80px]]
+|Phil
+|[[Yukari Shimotsuki]]
+|?
+|- 
+! colspan="4" align="center" |Polícia Militar
+|-
+| style="padding: 0;" |[[Arquivo:Nile_Dok.png|80px]]
+|Nile Dok
+|[[Anri Katsu]]
+|[[Yuri Martins]]
+|-
+| style="padding: 0;" |[[Arquivo:Marlo_Sand.png|80px]]
+|Marlo Freudenberg
+|[[Tomokazu Sugita]]
+|[[Caio Guarnieri]]
+|-
+| style="padding: 0;" |[[Arquivo:Hitch_Dreyse.png|80px]]
+|Hitch Dreyse
+|[[Akeno Watanabe]]
+|[[Isabella Guarnieri]]
+|-
+| style="padding: 0;" |[[Arquivo:Kenny Ackerman.png|80px]]
+| Kenny Ackerman
+|[[Kazuhiro Yamaji]]
+|[[Luiz Antônio Lobue]]
+|-
+| style="padding: 0;" |[[Arquivo:Roeg (AoT).png|80px]]
+|Roeg 
+|[[Toshihiro Okubo]]
+|[[Eudes Carvalho]]
+|-
+| style="padding: 0;" |[[Arquivo:Caven (AoT).png|80px]]
+|Caven
+|[[Saori Terai]]
+|[[Júlia Ribas]]
+|-
+| style="padding: 0;" |[[Arquivo:Djel Sannes.png|80px]]
+|Djel Sannes
+|[[Masaki Terasoma]]
+|[[Thiago Marques]]
+|-
+! colspan="4" align="center" |104º Esquadrão de Recrutas
+|-
+| style="padding: 0;" |[[Arquivo:Keith_Shadis.png|80px]]
+|Keith Shadis
+|[[Tsuguo Mogami]]
+|[[Cassiano Ávila]]
+|-
+| style="padding: 0;" |[[Arquivo:Dazz_AoT.jpg|80px]]
+|Daz
+|[[Shuhei Takubo]]
+|[[Matheus Tayti]]
+|- 
+! colspan="4" align="center" |Igreja das Muralhas
+|-
+| style="padding: 0;" |[[Arquivo:Pastor_Nick.png|80px]]
+|Pastor Nick
+|[[Tomohisa Asō]]
+|[[Gilmar Lourenço]]
+|- 
+! colspan="4" align="center" |Civis
+|-
+| style="padding: 0;" |[[Arquivo:Grisha_Jaeger.png|80px]]
+| rowspan="2" |Grisha Jaeger
+|[[Hiroshi Tsuchida]]
+|[[Sérgio Moreno]]
+|-
+| style="padding: 0;" |[[Arquivo:Grisha Jaeger Young.png|80px]]
+|[[Yūto Uemura]]<br><small>(jovem)</small>
+|[[Yago Contatori]]
+|-
+| style="padding: 0;" |[[Arquivo:Carla_Jaeger.png|80px]]
+|Carla Jaeger
+|[[Yoshino Takamori]]
+|[[Amazyles de Almeida]]
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Sr. Leonhart.png|80x80px]]
+| rowspan="2" |Sr. Leonhart
+|[[Unshō Ishizuka]]<br><small>(1ª temporada)</small>
+| rowspan="2" |[[Henrique Canales]]
+|-
+| [[Kōji Ishii]]<br><small>(Temporada Final)</small>
+|-
+| style="padding: 0;" |[[Arquivo:Artur Braus AOT.png|80px]]
+| rowspan="2" |Artur Braus
+|[[Hiroshi Naka]]<br><small>(2ª Temporada)</small>
+| rowspan="2" |[[Paulo Porto]]
+|-
+| style="padding: 0;" |[[Arquivo:Artur Braus AOTFS.png|80px]]
+|[[Otoya Kawano]]<br><small>(Temporada Final)</small>
+|-
+| style="padding: 0;" |[[Arquivo:Mãe da Sasha AOT.png|80px]]
+|Lisa Braus
+|[[Junko Iwao]]
+|[[Gisele Magri]]
+|-
+| style="padding:0;' " |[[Arquivo:Kaya AOT.png|80px]]
+|Kaya
+|[[Nana Hamasaki]]
+|[[Luy Campos]]
+|-
+| style="padding: 0;" |[[Arquivo:Flegel Reeves.png|80px]]
+|Flegel Reeves
+|[[Tasuku Hatanaka]]
+|[[André Rinaldi]]
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Dimo Reeves.png|80px]]
+| rowspan="2" |Dimo Reeves
+| rowspan="2" |[[Daichi Endō]] 
+|[[Paulo Carvalho]] <small>(ep. 02)</small>
+|-
+| [[Ricardo Fábio]] <small>(eps. 6-)</small>
+|-
+| style="padding: 0;" |[[Arquivo:Roy.png|80px]]
+|Roy
+|[[Takashi Onozuka]]
+|[[Luiz Nunes]]
+|-
+| style="padding: 0;" |[[Arquivo:Peaure.png|80px]]
+|Peaure
+|[[Kenji Takahashi]]
+|[[Tadeu Bovo]]
+|- 
+! colspan="4" align="center" |Marley
+|-
+| style="padding: 0;" |[[Arquivo:42.Zeke.png|80px]]
+| rowspan="4" |Zeke Jaeger
+|[[Takehito Koyasu]]
+|[[Pierre Bittencourt]]
+|-
+| style="padding: 0;" |[[Arquivo:Zeke Jovem AOT.jpg|80px]]
+| rowspan="3" |[[Daiki Yamashita]]
+|[[Daniel Bertolucci]]<br><small>(jovem)</small>
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Zeke Jaeger criança (AoT).png|80px]]
+|[[Monalisa Capella]]<br><small>(criança; ep. 57)</small>
+|-
+|[[Nicolas Mattos]] <small>(ep. 74)</small>
+|-
+| style="padding: 0;" |[[Arquivo:Gabi Braun AOT.png|80px]]
+|Gabi Braun
+|[[Ayane Sakura]]
+|[[Stephany Custodi]]
+|-
+| style="padding: 0;" |[[Arquivo:Falco Grice AOT.png|80px]]
+|Falco Grice
+| [[Natsuki Hanae]]
+|[[Gabriel Martins]]
+|-
+| style="padding: 0;" |[[Arquivo:Colt Grice AOT.png|80px]]
+|Colt Grice 
+|[[Masaya Matsukaze]]
+|[[Lucas Gama]]
+|-
+| style="padding: 0;" |[[Arquivo:Udo AOT.png|80px]]
+|Udo
+|[[Ayumu Murase]]
+|[[João Vitor Mafra]]
+|-
+| style="padding: 0;" |[[Arquivo:Theo Magath AOT.png|80px]]
+|Theo Magath
+|[[Jirō Saitō]]
+|[[Leonardo Camilo]]
+|-
+| style="padding: 0;" |[[Arquivo:Zofia AOT.png|80px]]
+|Zofia
+|[[Yūmi Kawashima]]
+|[[Nina Carvalho]]
+|-
+| style="padding: 0;" |[[Arquivo:Yelena AOT.jpg|80x80px]]
+|Yelena
+|[[Mitsuki Saiga]]
+|[[Shallana Costa]]
+|-
+| style="padding: 0;" |[[Arquivo:Porco Galliard AOT.jpg|80px]]
+| rowspan="2" |Porco Galliard
+| rowspan="2" |[[Toshiki Masuda]]
+|[[Fábio Campos]]
+|-
+| style="padding: 0;" |[[Arquivo:Porco Galliard criança (AoT).png|80x80px]]
+|[[Carloz Magno]]<br><small>(jovem)</small>
+|-
+| style="padding: 0;" |[[Arquivo:GriorAOT.jpg|80px]]
+|Greiz
+|[[Jun Miyamoto]]
+|[[Renan Vidal]]
+|-
+| style="padding: 0;" |[[Arquivo:Pieck Finger AOT.jpg|80px]]
+|Pieck Finger
+|[[Manami Numakura]]
+|[[Patt Souza]]
+|-
+| style="padding: 0;" |[[Arquivo:Onyankopon-AOT.png|80px]]
+|Onyankopon
+|[[Kōji Hiwatari]]
+|[[Wallace Raj]]
+|-
+| style="padding: 0;" |[[Arquivo:Nicolo-AOT.png|80px]]
+|Niccolo
+
+|[[Eiji Hanawa]]
+|[[Filipe Teófilo]]
+|-
+| style="padding: 0;" |[[Arquivo:Willy Tybur AOT.png|80px]]
+|Willy Tibur
+|[[Kazuhiko Inoue]]
+|[[Christiano Torreão]]
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Tom Xaver-AOT.png|80px]]
+| rowspan="2" |Tom Ksaver
+| rowspan="2" |[[Kenji Hamada]]
+|? <small>(ep. 56)</small>
+|-
+| [[Ricardo Juarez]] <small>(eps. 73-74)</small>
+|-
+| style="padding: 0;" |[[Arquivo:Dina Fritz.png|80px]]
+| Dina Fritz
+|[[Nozomi Kishimoto]]
+|[[Renata Ruggero]]
+|-
+| style="padding: 0;" |[[Arquivo:Marcel.png|80px]]
+|Marcel Galliard
+|[[Masamichi Kitada]]
+|[[Victor Moreno]]
+|-
+| style="padding: 0;" |[[Arquivo:Koslow AOT.jpg|80px]]
+|Koslow
+|[[Tōru Nara]]
+|[[Tatá Guarnieri]]
+|-
+| style="padding: 0;" |[[File:Mr._Jaeger.png|80px]]
+|Pai do Grisha 
+|[[Seirō Ogino]]
+|[[Renan Gonçalves]]
+|-
+| rowspan="2" style="padding: 0;" | [[File:Grisha's_mother.png|80px]]
+| rowspan="2" |Mãe do Grisha
+| rowspan="2" |[[Tomo Sakurai]]
+|[[Ana Menezes]] <small>(ep. 57)</small> 
+|-
+|[[Selma Campanile]] <small>(ep. 74)</small>
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Grice (Attack on Titan).png|80px]]
+| rowspan="2" | Grice
+| rowspan="2" |[[Tatsuhisa Suzuki]]
+|[[Fábio Campos]] <small>(ep. 57)</small>
+|-
+|[[Celso Henrique]] <small>(ep. 74)</small>
+|-
+| style="padding: 0;" |[[Arquivo:Karina Braun AOT.png|80px]]
+| Karina Braun
+|[[Atsuko Yuya]]
+|[[Suzete Piloto]]
+|- 
+! colspan="4" align="center" |Nobreza das Muralhas
+|-
+| style="padding: 0;" |[[Arquivo:Rod Reiss.png|80px]]
+|Rod Reiss
+|[[Yusaku Yara]]
+|[[Mauro Medeiros]]
+|-
+| style="padding: 0;" |[[Arquivo:Frieda Reiss.png|80px]]
+|Frieda Reiss
+|[[Yōko Hikasa]]
+|[[Camila Cristina]]
+|-
+| style="padding: 0;" |[[Arquivo:Uri Reiss.png|80px]]
+|Uri Reiss
+|[[Toshio Furukawa]]
+|[[André Schmidt]]
+|-
+| style="padding: 0;" |[[Arquivo:Aurille.png|80px]]
+|Aurille
+|[[Yoshikazu Nagano]]
+|[[Marco Faustino]]
+|-
+| style="padding: 0;" |[[Arquivo:Gerald-0.png|80px]]
+|Gerald
+|[[Toshitsugu Takashina]]
+|[[Rodolfo Marinho]]
+|-
+| style="padding: 0;" |[[Arquivo:Roderich AOT.png|80px]]
+|Roderich
+|[[Takahiro Sumi]]
+|[[Luiz Amorim]]
+|-
+| style="padding: 0;" |[[Arquivo:Deltoff AOT.png|80px]]
+|Deltoff
+|[[Masaaki Ihara]]
+|[[Luiz Nunes]]
+|-
+| style="padding: 0;" |[[Arquivo:Fritz AOT.png|80px]]
+|Rei Fritz
+|[[Osamu Sonoe]]
+|[[Juliano Lopes]]
+|-
+! colspan="4" align="center" |Nação de Hizuru
+|-
+| style="padding: 0;" |[[Arquivo:Kiyomi Azumabito (AoT).png|80px]]
+| Kiyomi Azumabito
+|[[Kiri Yoshizawa]]
+|[[Luiza Viegas]]
+|}
+
+===Participações por Episódios===
+{| class="wikitable-large"
+|-
+! width="50" |Imagem
+!Personagem
+!Seiyū
+!Dubladores
+! width="50" |Episodio
+|- 
+! colspan="5" align="center" | 1ª Temporada
+|-
+| style="padding: 0;" |[[Arquivo:Moses AOT.jpg|80px]]
+|Moses 
+|[[Takuya Masumoto]]
+|[[Rodolfo Novaes]]
+| rowspan="2" |1
+|-
+| style="padding: 0;" |[[Arquivo:Mãe do Moses.jpg|80px]]
+|Mãe do Moses
+|[[Kyōko Terase]]
+|[[Vera Bonilha]]
+|-
+| style="padding: 0;" |[[File:Hugo_AOT.png|80px]]
+|Hugo
+|[[Akio Suyama]]
+|[[Celso Henrique]]
+|1-2, 33
+|-
+| style="padding: 0;" |[[Arquivo:Grandfather_Arlert.png|80px]]
+|Avô do Armin
+|[[Masaharu Satō]]
+|[[Hélio Vaccari]]
+| rowspan="3" |2
+|-
+| style="padding: 0;" |
+|Membro do Comitê
+|[[Daichi Endō]]
+|?
+|-
+| style="padding: 0;" |
+|Pregador
+|[[Kunihiko Yasui]]
+|?
+|-
+| style="padding: 0;" |
+|Instrutor Assistente
+| style="background:lightgrey;" |
+|[[Filipe Teófilo]]
+|3
+|-
+| style="padding: 0;" |[[Arquivo:Samuel_Linke-Jackson.png|80px]]
+|Samuel Linke-Jackson
+|[[Kenji Takahashi]]
+|[[Gabriel Neves]]
+| 3-4
+|-
+| style="padding: 0;" |[[Arquivo:Instrutor do Corpo de Cadetes.jpg|80x80px]]
+|Instrutor do Corpo de Cadetes
+|[[Yūya Murakami]]
+|[[Samuel Mota]]
+|3, 5
+|-
+| style="padding: 0;" |[[Arquivo:Thomas_Wagner.png|80px]]
+|Thomas Wagner 
+|[[Shigeyuki Susaki]]
+|[[Raan Alves]]
+| rowspan="2" |3-5
+|-
+| style="padding: 0;" |[[Arquivo:Mina_Carolina.png|80px]]
+|Mina Carolina
+|[[Chika Anzai]]
+|[[Luana Stteger]]
+|-
+| style="padding: 0;" |[[Arquivo:Franz_Kefka.png|80px]]
+|Franz Kefka
+|[[Kenta Ōkuma]]
+|[[Thiago Marques]]
+| rowspan="2" |3-6
+|-
+| style="padding: 0;" |[[File:Hanna_Diament.png|80px]]
+|Hanna Diament
+|[[Megumi Satō]]
+|[[Aline Penteado]]
+|-
+| style="padding: 0;" |[[Arquivo:Milieus Zeremski AoT.jpg|80px]]
+|Milieus Zeremski 
+|[[Kazuhiro Fusegawa]]
+|[[Celso Henrique]]
+| rowspan="3" |5
+|-
+| style="padding: 0;" |[[File:Nack_Tierce.png|80px]]
+|Nack Tierce
+|[[Tomoyuki Higuchi]]
+| ?
+|-
+| style="padding: 0;" |[[Arquivo:Wald AOT.png|80px]]
+|Lorde Bart 
+|[[Kōsuke Takaguchi]]
+|[[Paulo Carvalho]]
+|-
+| style="padding: 0;" |[[Arquivo:Mrs._Ackerman.png|80px]]
+|Sra. Ackerman
+|[[Yūka Hirose]]
+|[[Vera Bonilha]]
+| rowspan="5" |6
+|-
+| style="padding: 0;" |[[Arquivo:Mr._Ackerman.png|80px]]
+|Sr. Ackerman
+|[[Daichi Endō]]
+|[[Alex Morales]]
+|-
+| style="padding: 0;" |
+|Bandido #1 
+|[[Shintarō Ohata]]
+|[[Arnaldo Santini]]
+|-
+| style="padding: 0;" |
+|Bandido #2
+|[[Gō Shinomiya]]
+|[[João Barbosa]]
+|-
+| style="padding: 0;" |
+|Bandido #3
+|[[Hiroki Maeda]]
+|[[Rodolfo Novaes]]
+|-
+| style="padding: 0;" |[[File:Tom_(Attack_on_Titan).png|80px]]
+|Tom
+|[[Shigeyuki Susaki]]
+|[[Nalin Júnior]]
+| rowspan="6" |7
+|-
+| style="padding: 0;" |
+|Soldado de reforço #1
+|[[Kazuhiro Fusegawa]]
+|[[Cláudio Bovo]]
+|-
+| style="padding: 0;" |
+|Soldado de reforço #2
+|[[Meiko Kawasaki]]
+|[[Mari Haruno]]
+|-
+| style="padding: 0;" |
+|Soldado #1
+|[[Hitoshi Yanai]]
+|[[Leo Antunes]]
+|-
+| style="padding: 0;" |
+|Soldado #2
+|[[Mai Murakami]]
+|[[Fernanda Moraes]]
+|-
+| style="padding: 0;" |
+|Soldado de treinamento
+|[[Ryōta Asari]]
+|[[Teco Cheganças]]
+|-
+| style="padding: 0;" |
+|Soldado
+|[[Kazuhiro Fusegawa]]
+|[[Alex Morales]]
+| rowspan="5" |8
+|-
+| style="padding: 0;" |
+|Soldado de treinamento
+|[[Shintarō Ohata]]
+|?
+|-
+| style="padding: 0;" |
+|Soldado de reforço #1
+|[[Shōta Chōnan]]
+|?
+|-
+| style="padding: 0;" |
+|Soldado de reforço #2
+|[[Yoshihito Sasaki]]
+|?
+|-
+| style="padding: 0;" |
+|Soldado de reforço #3
+|[[Hiroki Maeda]]
+|?
+|-
+| style="padding: 0;" |
+|Soldado #1
+|[[Nobuyori Sagara]]
+|?
+| rowspan="2" |10
+|-
+| style="padding: 0;" |
+|Soldado #2
+|[[Taketo Yamamoto]]
+|?
+|-
+| style="padding: 0;" |
+| Soldada de Treinamento 
+|[[Natsuki Aikawa]]
+|?
+|11
+|-
+| style="padding: 0;" |[[Arquivo:Mitabi Jarnach.png|80px]]
+|Mitabi Jarnach
+|[[Takanori Hoshino]]
+|[[Rodrigo Firmo]]
+|11-13
+|-
+| style="padding: 0;" |
+|Membro do Esquadrão de Elite #1
+|[[Kazuhiro Fusegawa]]
+|?
+| rowspan="2" |12
+|-
+| style="padding: 0;" |
+|Membro do Esquadrão de Elite #2
+|[[Shigeyuki Susaki]]
+| ?
+|-
+| style="padding: 0;" |
+|Soldada
+|[[Rei Shimoda]]
+|?
+|13
+|-
+| style="padding: 0;" |
+|Guarda
+|[[Kazuhiro Fusegawa]]
+| ?
+| rowspan="2" |14
+|-
+| style="padding: 0;" |
+|Soldado
+|[[Shigeyuki Susaki]]
+|?
+|-
+| style="padding: 0;" |[[Arquivo:Sawney.jpg|80x80px]]
+|Sawney
+|[[Kenta Okuma]]
+|?
+| rowspan="2" |15
+|-
+| style="padding: 0;" |
+|Soldado
+|[[Kazuhiro Fusegawa]]
+|?
+|-
+| style="padding: 0;" |
+|Membro da Polícia Militar
+|[[Shigeyuki Susaki]]
+|?
+| rowspan="4" |16
+|-
+| style="padding: 0;" |
+|Soldado de Treinamento
+|[[Takuya Masumoto]]
+|?
+|-
+| style="padding: 0;" |
+|Soldada
+|[[Yuka Maruyama]]
+|?
+|-
+| style="padding: 0;" |
+|Irmã
+|[[Miyuki Kobori]]
+|?
+|-
+| style="padding: 0;" |[[Arquivo:Darius Baer Walbrunn Attack On Titan.png|80px]]
+|Darius Baer Walburnn
+|[[Akimitsu Takase]]
+|[[Ramon Campos]]
+|16-17
+|-
+| style="padding: 0;" |[[Arquivo:Luke Cis AOT.png|80px]]
+|Luke Cis
+|[[Masamichi Kitada]]
+|[[Marcelo Bosco]]
+| rowspan="3" |17
+|-
+| style="padding: 0;" |
+|Guarda #1
+|[[Kazuhiro Fusegawa]]
+|[[Vanderson Padilha]]
+|-
+| style="padding: 0;" |
+|Guarda #2
+| rowspan="2" |[[Shigeyuki Susaki]]
+|[[Artenísio Teixeira]]
+|-
+| style="padding: 0;" |
+|Soldado #1
+|[[Diego Chimenes]]
+| rowspan="2" |19
+|-
+| style="padding: 0;" |
+|Soldado #2
+|[[Kenta Okuma]]
+|[[Artenísio Teixeira]]
+|-
+| style="padding: 0;" |
+|Soldado
+|[[Kazuhiro Fusegawa]]
+|[[Régis Nunes]]
+|20
+|-
+| style="padding: 0;" |[[Arquivo:Dieter AOT.png|80px]]
+|Dieter
+|[[Yoshihito Sasaki]]
+|[[Fabrício Rinaldi]]
+| rowspan="10" |22
+|-
+| style="padding: 0;" |[[Arquivo:Jurgen AOT.png|80px]]
+|Jurgen
+|[[Kazuhiro Fusegawa]]
+|?
+|-
+| style="padding: 0;" |
+|Avô do Gunther
+|[[Shuhei Takubo]]
+|[[Juliano Lopes]]
+|-
+| style="padding: 0;" |
+|Esposa do Eld
+|[[Yuka Kirishima]]
+|[[Margot Gouveia]]
+|-
+| style="padding: 0;" |
+| Mãe do Eld
+|[[Michiko Kaiden]]
+| rowspan="2" |[[Marcela de Barros]]
+|-
+| style="padding: 0;" |
+|Mãe do Gunther
+|[[Yoshino Otori]]
+|-
+| style="padding: 0;" |
+|Mãe do Oruo
+|[[Yuki Kodaira]]
+|[[Zodja Pereira]]
+|-
+| style="padding: 0;" |
+|Pai do Oruo
+|[[Yōhei Nishina]]
+|[[Mário Luiz]]
+|-
+| style="padding: 0;" |[[Arquivo:Pai da Petra.jpg|80x80px]]
+|Pai da Petra
+|[[Masaki Terasoma]]
+|[[Reinaldo Rodriguez]]
+|-
+| style="padding: 0;" |
+|Garoto
+|[[Yū Shimamura]]
+|[[Andressa Bodê]]
+|-
+| style="padding: 0;" |[[Arquivo:Boris_Feulner.png|80px]]
+|Boris Feulner
+|[[Yuichi Karasuma]]
+|[[Ítalo Luiz]]
+| rowspan="7" |23
+|-
+| style="padding: 0;" |[[Arquivo:Dennis Aiblinger.png|80px]]
+|Dennis Aiblinger
+|[[Seirō Ogino]]
+|?
+|-
+| style="padding: 0;" |
+|Residente de Stohess #1
+|[[Kiyohito Yoshikai]]
+|[[Renan Gonçalves]]
+|-
+| style="padding: 0;" |
+|Residente de Stohess #2
+|[[Yoshihito Sasaki]]
+|[[Reinaldo Rodriguez]]
+|-
+| style="padding: 0;" |
+|Residente de Stohess #3
+|[[Shigeyuki Susaki]]
+|[[Mário Luiz]]
+|-
+| style="padding: 0;" |
+| Adorador das Muralhas
+|[[Kazuhiro Fusegawa]]
+|[[Juliano Lopes]]
+|-
+| style="padding: 0;" |
+|Senhora
+|[[Yuka Maruyama]]
+|[[Margot Gouveia]]
+|-
+| style="padding: 0;" |[[Arquivo:Waltz.png|80px]]
+|Waltz
+|[[Ryōta Asari]]
+|?
+| rowspan="4" |24
+|-
+| style="padding: 0;" |
+|Soldado
+|[[Kiyohito Yoshikai]]
+|?
+|-
+| style="padding: 0;" |
+|Membro da Tropa
+|[[Shigeyuki Susaki]]
+|[[Henrique Canales]]
+|-
+| style="padding: 0;" |
+|Cidadão
+|[[Kosuke Otsuba]]
+|?
+|-
+| style="padding: 0;" |
+|Soldado #1
+|[[Kousuke Takaguchi]]
+|?
+| rowspan="4" |25
+|-
+| style="padding: 0;" |
+|Soldado #2
+|[[Kazuhiro Fusegawa]]
+|?
+|-
+| style="padding: 0;" |
+|Soldado da Polícia Militar
+|[[Shigeyuki Susaki]]
+|?
+|-
+| style="padding: 0;" |
+|Prefeito de Stohess 
+| style="background:lightgrey;" |
+|[[Caio César Oliveira]]
+|- 
+! colspan="5" align="center" |3ª Temporada
+|-
+| style="padding: 0;" |[[Arquivo:Lynne AOT.png|80px]]
+|Lynne
+|[[Risa Shimizu]]
+|[[Luciane Romanovski]]
+| rowspan="2" |26-29
+|-
+| style="padding: 0;" |[[Arquivo:Gelgar AOT.png|80px]]
+|Gelgar
+|[[Yasuyuki Kase]]
+|[[Márcio Marconato]]
+|-
+| style="padding: 0;" |[[Arquivo:Ralph (AoT).png|80px]]
+|Ralph 
+|[[Kōsuke Takaguchi]]
+|[[Tatá Guarnieri]]
+|38-40
+|-
+| style="padding: 0;" |[[Arquivo:Roger (AoT).png|80px]]
+|Roger
+|[[Isshin Chiba]]
+| ?
+|40-41
+|-
+| style="padding: 0;" |
+|Homem #1
+|[[Kenichi Mochizuki]]
+|?
+| rowspan="3" |42
+|-
+| style="padding: 0;" |
+|Homem #2
+|[[Gō Shinomiya]]
+|[[Jonas Falcão]]
+|-
+| style="padding: 0;" |
+|Policial Militar
+|[[Keiichi Sonobe]]
+|?
+|-
+|style="padding: 0;" |[[Arquivo:Abel Reiss.jpg|80x80px]]
+|Abel Reiss
+|[[Chiyuki Miura]]
+|[[Maria Luiza Grantaine]]
+| rowspan="3" |43-44
+|-
+|style="padding: 0;" |[[Arquivo:Ulklyn Reiss.jpg|80x80px]]
+|Ulklyn Reiss
+|[[Shōhei Kajikawa]]
+|[[Felipe Galvão]]
+|-
+|style="padding: 0;" |[[Arquivo:Dirk Reiss.jpg|80x80px]]
+|Dirk Reiss
+|[[Kōsuke Tanabe]]
+|[[Mari Guedes]]
+|-
+| style="padding: 0;" |[[Arquivo:Carsten.png|80px]]
+|Carsten
+|[[Keikō Sakai]]
+|[[Juliano Lopes]]
+|45-46
+|-
+| style="padding: 0;" |[[File:Fay_Jaeger.png|80px]]
+|Fay Jaeger 
+|[[Chiyuki Miura]]
+|[[Monalisa Capella]]
+|56-57
+|-
+|style="padding: 0;" |[[File:Gross_(Attack_on_Titan).png|80px]]
+|Gross
+|[[Ikkyū Juku]]
+|[[Carlos Seidl]]
+| rowspan="2" |57
+|-
+| style="padding: 0;" |
+|Guarda de Marley
+|[[Shinnosuke Oogami]]
+|[[Luiz Amorim]]
+|-
+|style="padding: 0;" |[[Arquivo:Eren Kruger.png|80px]]
+|Eren Kruger
+|[[Yasunori Matsumoto]]
+|[[Jorge Destez]]
+|57-59
+|-
+! colspan="5" align="center" |4ª Temporada
+|-
+| style="padding: 0;" |[[Arquivo:Calvi AOT.png|80px]]
+|General Calvi
+|[[Kiyomitsu Mizuchi]]
+|[[Armando Tiraboschi]]
+|61
+|-
+| style="padding: 0;" |[[Arquivo:Ogweno (AoT).png|80px]]
+|Ogweno 
+|[[Kōsuke Tanabe]]
+|[[Reinaldo Rodriguez]]
+| rowspan="2" |63
+|-
+| style="padding: 0;" |[[Arquivo:Nambia AOT.png|80px]]
+|Nambia
+|[[Ayako Moriya]]
+|?
+|-
+| style="padding: 0;" |[[Arquivo:Carlo_(Anime).png|80px]]
+|Carlo
+|[[Keitaro Tanaka]]
+|[[Leonardo Kitsune]]
+|64-66
+|-
+| style="padding: 0;" |[[Arquivo:Layla Tybur-AOT.png|80px]]
+|Lara Tybur
+|[[Mamiko Noto]]
+|[[Gabi Xavier]]
+| rowspan="3" |65
+|-
+| style="padding: 0;" |[[Arquivo:Fine Tybur AOT.jpg|80px]]
+|Fine Tybur
+|[[Mariko Nagai]]
+|[[Marcella Almeida]]
+|-
+| style="padding: 0;" |
+|Esposa do Willy Tybur 
+| style="background:lightgrey;" |
+|[[Fernanda Bock]]
+|-
+| style="padding: 0;" |[[Arquivo:Varis-AOT.jpg|80px]]
+| Varis
+|[[Kōsuke Tanabe]]
+|[[Raul Rosa]] 
+|72-73
+|-
+|style="padding: 0;" |[[Arquivo:Surma (AoT).png|80x80px]]
+|Surma
+|[[Shōgo Sakata]]
+|[[Celso Henrique]]
+|73, 77, 81-82
+|-
+| style="padding: 0;" |[[Arquivo:Ymir Fritz (AOT).png|80px]]
+|Ymir Fritz
+|[[Chiyuki Miura]]
+|[[Bianca Lua]]
+| rowspan="2" |80
+|-
+| style="padding: 0;" |[[Arquivo:Rei Fritz (AOT).png|80px]]
+|Fritz
+|[[Eizō Tsuda]]
+|[[Reinaldo Rodriguez]]
+|}
+
+===Narração e Texto Adicional===
+{| class="wikitable" style="font-size:85%; text-align:center;" width="50%"
+|-
+!
+!Original
+! Dublagem
+|-
+!Narração
+|[[Marina Inoue]]
+|[[Pedro Volpato]]
+|}
+
+===Vozes Adicionais===
+<div style="column-count:4;-moz-column-count:4;-webkit-column-count:4"> 
+*[[Aline Penteado]]
+*[[Alessandro Imperador]]
+*[[Alex Morales]]
+*[[Alexander Vestri]]
+*[[Alexandre Soares]]
+*[[André Colozio]]
+*[[André Schmidt]]
+*[[André Ragazzi]]
+*[[Andrei Scafi]]
+*[[Andressa Bodê]]
+*[[Aristeu Tenório]]
+*[[Arnaldo Santini]]
+*[[Artenísio Teixeira]]
+*[[Augusto de Souza]]
+*[[Bianca Lua]]
+*[[Bruna Martins]]
+*[[Bruno Casemiro]]
+*[[Bruno Porto]]
+*[[Bruno Sangregório]]
+*[[Camila Cristina]]
+*[[Camila Silva]]
+*[[Caio César Oliveira]]
+*[[Carlos Moura]]
+*[[Carloz Magno]]
+*[[Carol Ruis]]
+*[[Celo Carvalho]]
+*[[Celso Henrique]]
+*[[César Cantão]]
+*[[César Emilio]]
+*[[César Figueiredo]]
+*[[Charles Dalla]]
+*[[Claudio Bovo]]
+*[[Cláudio Silva]]
+*[[Dado Monteiro]]
+*[[Daniel Bertolucci]]
+*[[Daniel César]]
+*[[Danilo Diniz]]
+*[[Danilo Lemes]]
+*[[Diego Chimenes]]
+*[[Douglas Guedes]]
+*[[Ênio Vivona]]
+*[[Erica Kou]]
+*[[Ériko Carvalho]]
+*[[Eudes Carvalho]]
+*[[Fábio Campos]]
+*[[Fábio Matsuoka]]
+*[[Felipe Galvão]]
+*[[Felipe Marques]]
+*[[Fernanda Bock]]
+*[[Fernanda Moraes]]
+*[[Fernando Morata]]
+*[[Fernando Prado]]
+*[[Filipe Teófilo]]
+*[[Flávio Bueno]]
+*[[Francisco Velloso]]
+*[[Frank Brabo]]
+*[[Gab Romúti]]
+*[[Gabriel Claudino]]
+*[[Gabriel Neves]]
+*[[Giovanni Mamede]]
+*[[Giuliano Barbaro]]
+*[[Gilmar Lourenço]]
+*[[Gisele Magri]]
+*[[Glauco Marques]]
+*[[Guilherme Conradi]]
+*[[Guilherme de Barros]]
+*[[Gustavo Vergani]]
+*[[Gustavo Xella]]
+*[[Gutemberg Barros]]
+*[[Heitor Goldflus]]
+*[[Hellen Vasconcellos]]
+*[[Hellen Polastre]]
+*[[Henrique Canales]]
+*[[Hugo Myara]]
+*[[Iris Bassi]]
+*[[JJ Erenberg]]
+*[[João Barbosa]]
+*[[João Lambert]]
+*[[João Pedro Uvo]]
+*[[Jonas Falcão]]
+*[[Juliana Yamada]]
+*[[Layo Comenda]]
+*[[Leandro Triviño]]
+*[[Leo Antunes]]
+*[[Letícia Reis]]
+*[[Lino Reis]]
+*[[Luana Stteger]]
+*[[Lucas Viana]]
+*[[Luciane Romanovski]]
+*[[Luciano Ribeiro]]
+*[[Luiz Amorim]]
+*[[Luiz Nunes]]
+*[[Luiz Rodolfo]]
+*[[Luy Campos]]
+*[[Marcela de Barros]]
+*[[Marcelo Bosco]]
+*[[Margot Gouveia]]
+*[[Mário Luiz]]
+*[[Matheus Ferreira]]
+*[[Mauro Gasperini]]
+*[[Melissa Maia]]
+*[[Nalin Júnior]]
+*[[Nina Carvalho]]
+*[[Paulo Carvalho]]
+*[[Phil Miler]]
+*[[Raphael Ferreira]]
+*[[Reinaldo Rodriguez]]
+*[[Régis Nunes]]
+*[[Renan Gonçalves]]
+*[[Renan Vidal]]
+*[[Renata Ruggero]]
+*[[Ricardo Daunt]]
+*[[Ricardo Sawaya]]
+*[[Roberto Rocha]]
+*[[Rodolfo Marinho]]
+*[[Rodolfo Novaes]]
+*[[Rodrygo Gomes]]
+*[[Rony Frauches]]
+*[[Samuel Fernandes]]
+*[[Samuel Mota]]
+*[[Sandra Feltrin]]
+*[[Silvia Maciel]]
+*[[Tadeu Bovo]]
+*[[Teco Cheganças]]
+*[[Thiago Córdova]]
+*[[Thiago Marques]]
+*[[Thiago Toledo]]
+*[[Thonny Cavaglieri]]
+*[[Urion Braga]]
+*[[Vanderson Padilha]]
+*[[Vera Bonilha]]
+*[[Victor Moreno]]
+*[[Will Arruda]]
+*[[Yuri Volpe]]
+</div>
+
+== Notas==
+* Primeiros protagonistas de anime de [[Mayara Stefane]] e [[Pedro Volpato]].
+*Não havia créditos oficiais disponíveis na transmissão via streaming da Funimation. Por outro lado, na exibição televisiva no canal Loading, os créditos eram disponibilizados ao final dos episódios, porém na metade de 2021, a Funimation colocou os créditos no final dos episódios das 3 primeiras temporadas.
+** Em 2022, a série estreou dublada na [[Crunchyroll]] com os créditos de dublagem inclusos em todos os episódios das 3 primeiras temporadas.
+*A 4ª temporada foi exibida dublada no serviço da Funimation com um intervalo curto em relação à exibição japonesa, num espaço de 4 episódios entre uma exibição e outra.
+
+==='''Demos de Som'''===
+Antes da série ser efetivamente dublada em português na Dubrasil para lançamento na Funimation, foram realizadas demos de som em São Paulo, Rio de Janeiro e Miami: 
+*[[DuBrasil]]: Sem dados de elenco e direção divulgados. 
+*[[Centauro Comunicaciones]]: Com [[Francisco Júnior]] no personagem Hannes.
+*[[Vox Mundi]]: Direção de [[Fábio Lucindo]].
+*[[The Kitchen Inc.|The Kitchen Inc]]: Direção de [[Luciano Monteiro]], que também dublou o personagem Eren e [[Mike Morais]] no Erwin Smith.
+*[[Universal Cinergia Dubbing]]: Com direção da [[Marta Rhaulin]] e [[Mike Morais]] dublando o Eren.
+*[[Bravo Studios]]: Com [[Pedro Azevedo]] no personagem Erwin Smith.
+*[[Crystaldub]]: Sem dados de elenco e direção divulgados. [https://vimeo.com/353021296?fl=pl&fe=sh]
+
+== Galeria==
+===Trailers===
+<gallery hideaddbutton="true">
+ATTACK ON TITAN - Trailer Dublado
+</gallery>
+
+===Créditos de Dublagem===
+<tabber>
+|-|1ª Temporada=
+<gallery widths="135" columns="4" spacing="small" hideaddbutton="true">
+AOT-Creditos-1.08.png|Episódio 8
+AOT-Creditos-1.09.png|Episódio 9
+AOT-Creditos-1.10.png|Episódio 10
+AOT-Creditos-1.11.png|Episódio 11
+AOT-Creditos-1.12.png|Episódio 12
+AOT-Creditos-1.13.png|Episódio 13
+AOT-Creditos-1.14.png|Episódio 14
+AOT-Creditos-1.15.png|Episódio 15
+AOT-Creditos-1.16.png|Episódio 16
+AOT-Creditos-1.17.png|Episódio 17
+AOT-Creditos-1.18.png|Episódio 18
+AOT-Creditos-1.19.png|Episódio 19
+AOT-Creditos-1.20.png|Episódio 20
+AOT-Creditos-1.21.png|Episódio 21
+AOT-Creditos-1.22.png|Episódio 22
+AOT-Creditos-1.23.png|Episódio 23
+AOT-Creditos-1.24.png|Episódio 24
+AOT-Creditos-1.25.png|Episódio 25
+</gallery>
+
+|-|2ª Temporada=
+<gallery widths="135" columns="4" spacing="small" hideaddbutton="true">
+AOT-Creditos-2.01.png|Episódio 1
+AOT-Creditos-2.02.png|Episódio 2
+AOT-Creditos-2.03.png|Episódio 3
+AOT-Creditos-2.04.png|Episódio 4
+AOT-Creditos-2.05.png|Episódio 5
+AOT-Creditos-2.06.png|Episódio 6
+AOT-Creditos-2.07.png|Episódio 7
+AOT-Creditos-2.08.png|Episódio 8
+AOT-Creditos-2.09.png|Episódio 9
+AOT-Creditos-2.10.png|Episódio 10
+AOT-Creditos-2.11.png|Episódio 11
+</gallery>
+
+|-|3ª Temporada=
+<gallery widths="135" columns="4" spacing="small" hideaddbutton="true">
+AOT-Creditos-3.01.png|Episódio 1
+AOT-Creditos-3.02.png|Episódio 2
+AOT-Creditos-3.03.png|Episódio 3
+AOT-Creditos-3.04.png|Episódio 4
+AOT-Creditos-3.05.png|Episódio 5
+AOT-Creditos-3.06.png|Episódio 6
+AOT-Creditos-3.07.png|Episódio 7
+AOT-Creditos-3.08.png|Episódio 8
+AOT-Creditos-3.09.png|Episódio 9
+AOT-Creditos-3.10.png|Episódio 10
+AOT-Creditos-3.11.png|Episódio 11
+AOT-Creditos-3.12.png|Episódio 12
+AOT-Creditos-3.13.png|Episódio 13
+AOT-Creditos-3.14.png|Episódio 14
+AOT-Creditos-3.15.png|Episódio 15
+AOT-Creditos-3.16.png|Episódio 16
+AOT-Creditos-3.17.png|Episódio 17
+AOT-Creditos-3.18.png|Episódio 18
+AOT-Creditos-3.19.png|Episódio 19
+AOT-Creditos-3.20.png|Episódio 20
+AOT-Creditos-3.21.png|Episódio 21
+AOT-Creditos-3.22.png|Episódio 22
+</gallery>
+</tabber>
+
+===Divulgação de Elenco===
+<gallery widths="135" columns="4" spacing="small" hideaddbutton="true">
+Dubrasil-AOT-Eren.png
+Dubrasil-AOT-Mikasa.png
+Dubrasil-AOT-Armin.png
+Dubrasil-AOT-Levi.png
+Dubrasil-AOT-Connie.png
+Dubrasil-AOT-Sasha.png
+Dubrasil-AOT-Ymir.png
+Dubrasil-AOT-Krista.png
+Dubrasil-AOT-Erwin.png
+Dubrasil-AOT-Dot.png
+Dubrasil-AOT-Hannes.png
+Dubrasil-AOT-Hange.png
+Dubrasil-AOT-Jean.png
+Dubrasil-AOT-Berthold.png
+Dubrasil-AOT-Reiner.png
+Dubrasil-AOT-Annie.png
+Dubrasil-AOT-Kenny.png
+Dubrasil-AOT-Gross.png
+Dubrasil-AOT-Traute.png
+Dubrasil-AOT-Carla.png
+Dubrasil-AOT-Floch.png
+Dubrasil-AOT-Grisha.png
+Dubrasil-AOT-Krueger.png
+Dubrasil-AOT-Keith.png
+Dubrasil-AOT-Darius.png
+Dubrasil-AOT-2.png
+Dubrasil-AOT-3.png
+Dubrasil-AOT-4.png
+Dubrasil-AOT-5.png
+Dubrasil-AOT-6.png
+</gallery>
+
+==Transmissão==
+===Televisão===
+{| class="wikitable-large"
+|-
+! width="50" |Canal
+!Data
+!Categoria
+!Mídia
+!Classificação 
+!País
+|-
+| style="padding: 0;" |{{LogoPreta|Loading Logo.png|80px|alt=Loading}}
+| 8 de Dezembro de 2020
+|Animes
+|TV Aberta
+|{{CI|16}}
+|{{Bandeira|Brasil}}
+|}
+
+=== Streaming===
+{| class="wikitable-large"
+|-
+! width="50" |Serviço 
+!Data
+! width="50" |Temporada
+! width="50" |Parte
+!Categoria
+!Formato
+!Classificação
+!País
+|-
+| rowspan="3" style="padding: 0;" |{{Arquivo|Funimation2}}
+|18 de Novembro de 2020
+| colspan="2" |1ª-3ª
+| rowspan="5" |Animes
+| rowspan="5" |Digital
+| rowspan="5" |{{CI|16}}
+| rowspan="5" |{{Bandeira|Brasil}}
+|-
+|12 de Janeiro de 2021 - 27 de Abril de 2021
+| rowspan="2" |4ª
+| 1ª
+|-
+|13 de Fevereiro de 2022 - 1° de Maio de 2022
+|2ª
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Crunchyroll.png|80x80px]]
+|21 de Dezembro de 2021
+|1ª-4ª
+|1ª
+|-
+|13 de Fevereiro de 2022 - 1° de Maio de 2022
+|4ª
+|2ª
+|}
+
+==Referências==
+*{{ANN|#=encyclopedia/anime.php?id=14950}}
+*{{Dublanet|#=forum1/showthread.php?44883-Attack-on-Titan-%28Shingeki-no-Kyojin%29}}
+
+== Ver Também==
+
+==== Longas ====
+*[[Lista de Filmes e Especiais de Attack on Titan|Attack on Titan: O Arco e Flecha Escarlate]] (2014)
+*[[Lista de Filmes e Especiais de Attack on Titan|Attack on Titan: Asas da Liberdade]] (2015)
+*[[Lista de Filmes e Especiais de Attack on Titan|Attack on Titan: O Rugido do Despertar]] (2018)
+*[[Lista de Filmes e Especiais de Attack on Titan|Attack on Titan: O Último Ataque]] (2024)
+
+==== OVAs e Especiais ====
+*[[Lista de Filmes e Especiais de Attack on Titan|Attack on Titan: O Diário de Ilse]] (2013-2014)
+*[[Lista de Filmes e Especiais de Attack on Titan|Attack on Titan: Sem Arrependimentos]] (2014-2015)
+*[[Lista de Filmes e Especiais de Attack on Titan|Attack on Titan: Lost Girls - Adeus, Muralha Sina]] (2017-2018)
+*[[Lista de Filmes e Especiais de Attack on Titan#Attack on Titan: Final Season - THE FINAL CHAPTERS|Attack on Titan: Final Season - THE FINAL CHAPTERS]] (2023) - Episódios Finais
+
+==Veja Mais==
+{{AoTNav}}
+{{CrunchyrollNav}}
+
+[[en:Attack on Titan]]
+[[es:Attack on Titan]]
+[[Categoria:Anime]]
+[[Categoria:Animes dos anos 2010]]
+[[Categoria:Dublagens de São Paulo]]
+[[Categoria:Dublagens dos anos 2020]]
+[[Categoria:Dublagens com palavrões]]
+[[Categoria:Animes do Wit Studio]]
+[[Categoria:Animes da Production I.G]]
+[[Categoria:Animes da MAPPA]]
+[[Categoria:Animes da Kodansha]]
+[[Categoria:Séries e Filmes da Dentsu]]
+[[Categoria:Animes da Pony Canyon]]
+[[Categoria:Filmes e séries disponíveis na Funimation]]
+[[Categoria:Filmes e séries disponíveis na Crunchyroll]]
+[[Categoria:Produções com dublagem creditada]]
+[[Categoria:Dublagens para Streaming]]
+[[Categoria:Produções exibidas na Loading]]
+[[Categoria:Dublagens com Gravações Remotas]]{{FunimationNav}}

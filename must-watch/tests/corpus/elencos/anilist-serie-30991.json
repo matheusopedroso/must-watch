@@ -1,0 +1,981 @@
+{
+ "tipo": "serie",
+ "titulo": "Cowboy Bebop",
+ "temporadas": [
+  1
+ ],
+ "elenco": [
+  {
+   "id": 20664,
+   "nome": "Koichi Yamadera",
+   "personagem": "Spike Spiegel / Ein (voz)"
+  },
+  {
+   "id": 68916,
+   "nome": "Unsho Ishizuka",
+   "personagem": "Jet Black (voz)"
+  },
+  {
+   "id": 40325,
+   "nome": "Megumi Hayashibara",
+   "personagem": "Faye Valentine (voz)"
+  },
+  {
+   "id": 68917,
+   "nome": "多田葵",
+   "personagem": "Edward Wong Hau Pepelu Tivruski IV (voz)"
+  },
+  {
+   "id": 126283,
+   "nome": "Isshin Chiba",
+   "personagem": "Man 2 (voz)"
+  },
+  {
+   "id": 126282,
+   "nome": "中博史",
+   "personagem": "Jobim (voz)"
+  },
+  {
+   "id": 126484,
+   "nome": "長沢美樹",
+   "personagem": "Judy (voz)"
+  },
+  {
+   "id": 1321165,
+   "nome": "垂木勉",
+   "personagem": "Punch (voz)"
+  },
+  {
+   "id": 126287,
+   "nome": "中嶋聡彦",
+   "personagem": "Carlos (voz)"
+  },
+  {
+   "id": 207804,
+   "nome": "平尾仁",
+   "personagem": "Antonio (voz)"
+  },
+  {
+   "id": 65438,
+   "nome": "辻親八",
+   "personagem": "Sou (voz)"
+  },
+  {
+   "id": 1241507,
+   "nome": "中田和宏",
+   "personagem": "Man A (voz)"
+  },
+  {
+   "id": 84504,
+   "nome": "若本規夫",
+   "personagem": "Vicious (voz)"
+  },
+  {
+   "id": 1243645,
+   "nome": "水内清光",
+   "personagem": "Man B (voz)"
+  },
+  {
+   "id": 1789711,
+   "nome": "小山武宏",
+   "personagem": "Laughing Bull (voz)"
+  },
+  {
+   "id": 126286,
+   "nome": "Mitsuki Saiga",
+   "personagem": "Mascot (voz)"
+  },
+  {
+   "id": 20663,
+   "nome": "高島雅羅",
+   "personagem": "Julia (voz)"
+  },
+  {
+   "id": 83933,
+   "nome": "Yutaka Nakano",
+   "personagem": "Bob (voz)"
+  },
+  {
+   "id": 550911,
+   "nome": "巻島直樹",
+   "personagem": "Comrade B (voz)"
+  },
+  {
+   "id": 548002,
+   "nome": "室園丈裕",
+   "personagem": "Man (voz)"
+  },
+  {
+   "id": 1222060,
+   "nome": "Kenyu Horiuchi",
+   "personagem": "Gren (voz)"
+  },
+  {
+   "id": 122726,
+   "nome": "Hikaru Midorikawa",
+   "personagem": "Lin (voz)"
+  },
+  {
+   "id": 90137,
+   "nome": "Nobuyuki Hiyama",
+   "personagem": "Shin (voz)"
+  },
+  {
+   "id": 554432,
+   "nome": "Katsuhisa Houki",
+   "personagem": "Bartender (voz)"
+  },
+  {
+   "id": 114739,
+   "nome": "藤本譲",
+   "personagem": "Doctor (voz)"
+  },
+  {
+   "id": 1171638,
+   "nome": "中村秀利",
+   "personagem": "Otto (voz)"
+  },
+  {
+   "id": 554537,
+   "nome": "一城みゆ希",
+   "personagem": "Annie (voz)"
+  },
+  {
+   "id": 548004,
+   "nome": "島香裕",
+   "personagem": "Dig (voz)"
+  },
+  {
+   "id": 554541,
+   "nome": "田口昻",
+   "personagem": "Wang (voz)"
+  },
+  {
+   "id": 3994831,
+   "nome": "連洋子",
+   "personagem": "Announcer B (voz) (como Yoko Ren)"
+  },
+  {
+   "id": 4069967,
+   "nome": "Yayoi Kuroda",
+   "personagem": "Zuzu (voz)"
+  },
+  {
+   "id": 1243200,
+   "nome": "内川藍維",
+   "personagem": "Muriel (voz)"
+  },
+  {
+   "id": 1244459,
+   "nome": "茂呂田かおる",
+   "personagem": "Child 2 (voz)"
+  },
+  {
+   "id": 9711,
+   "nome": "Maaya Sakamoto",
+   "personagem": "Stella Bonnaro (voz)"
+  },
+  {
+   "id": 68472,
+   "nome": "Kappei Yamaguchi",
+   "personagem": "Rhint (voz)"
+  },
+  {
+   "id": 40451,
+   "nome": "Akio Otsuka",
+   "personagem": "Whitney Hagas Matsumoto (voz)"
+  },
+  {
+   "id": 62318,
+   "nome": "Shin-ichiro Miki",
+   "personagem": "Herman (voz)"
+  },
+  {
+   "id": 1681,
+   "nome": "Tessyo Genda",
+   "personagem": "Domino Walker (voz)"
+  },
+  {
+   "id": 9708,
+   "nome": "Keiji Fujiwara",
+   "personagem": "Tattoed Man (voz)"
+  },
+  {
+   "id": 552683,
+   "nome": "Hochu Otsuka",
+   "personagem": "Shaft (voz) (como Yoshitada Ôtsuka)"
+  },
+  {
+   "id": 148447,
+   "nome": "Sayaka Ohara",
+   "personagem": "TV Host B (voz)"
+  },
+  {
+   "id": 105816,
+   "nome": "千葉繁",
+   "personagem": "Video Maniac (voz)"
+  },
+  {
+   "id": 202806,
+   "nome": "Yui Horie",
+   "personagem": "Girl A (voz)"
+  },
+  {
+   "id": 122481,
+   "nome": "Banjo Ginga",
+   "personagem": "Tongpu (voz)"
+  },
+  {
+   "id": 23987,
+   "nome": "中田譲治",
+   "personagem": "MPU (voz)"
+  },
+  {
+   "id": 34923,
+   "nome": "田中敦子",
+   "personagem": "Coffy (voz)"
+  },
+  {
+   "id": 115305,
+   "nome": "中尾隆聖",
+   "personagem": "Roco Bonnaro (voz)"
+  },
+  {
+   "id": 122373,
+   "nome": "Naoki Tatsuta",
+   "personagem": "Dr. Yuuri Kellerman (voz)"
+  },
+  {
+   "id": 87583,
+   "nome": "Chafurin",
+   "personagem": "Harrison (voz)"
+  },
+  {
+   "id": 111373,
+   "nome": "土師孝也",
+   "personagem": "Teddy Bomber (voz)"
+  },
+  {
+   "id": 1241939,
+   "nome": "水田わさび",
+   "personagem": "Child 1 (voz)"
+  },
+  {
+   "id": 122191,
+   "nome": "郷里大輔",
+   "personagem": "Fatty River (voz)"
+  },
+  {
+   "id": 83930,
+   "nome": "内海賢二",
+   "personagem": "Appledelhi Siniz Hesap Lütfen (voz)"
+  },
+  {
+   "id": 81852,
+   "nome": "青野武",
+   "personagem": "Doohan (voz)"
+  },
+  {
+   "id": 550663,
+   "nome": "Koji Ishii",
+   "personagem": "Ruth (voz)"
+  },
+  {
+   "id": 126690,
+   "nome": "大友龍三郎",
+   "personagem": "Abdul Hakim (voz)"
+  },
+  {
+   "id": 76396,
+   "nome": "土井美加",
+   "personagem": "Elisa (voz)"
+  },
+  {
+   "id": 85285,
+   "nome": "大塚周夫",
+   "personagem": "Dr. Londes (voz) (como Chikao Ohtsuka)"
+  },
+  {
+   "id": 81858,
+   "nome": "冬馬由美",
+   "personagem": "Wen (voz)"
+  },
+  {
+   "id": 548015,
+   "nome": "小川真司",
+   "personagem": "Gordon (voz)"
+  },
+  {
+   "id": 215919,
+   "nome": "Motomu Kiyokawa",
+   "personagem": "Syndicate Man (voz)"
+  },
+  {
+   "id": 1241536,
+   "nome": "掛川裕彦",
+   "personagem": "Announcer 1 (voz)"
+  },
+  {
+   "id": 111531,
+   "nome": "江原正士",
+   "personagem": "Cowboy Andy von de Oniyate (voz)"
+  },
+  {
+   "id": 592910,
+   "nome": "中原茂",
+   "personagem": "Macintyre (voz)"
+  },
+  {
+   "id": 553286,
+   "nome": "広瀬正志",
+   "personagem": "Fad (voz)"
+  },
+  {
+   "id": 12199,
+   "nome": "大木民夫",
+   "personagem": "Pao Puzi (voz)"
+  },
+  {
+   "id": 551966,
+   "nome": "富田耕生",
+   "personagem": "Doctor Baccus (voz) (como Kousei Tomita)"
+  },
+  {
+   "id": 235337,
+   "nome": "塩屋翼",
+   "personagem": "Miles (voz)"
+  },
+  {
+   "id": 1149055,
+   "nome": "小島幸子",
+   "personagem": "Angel (voz)"
+  },
+  {
+   "id": 554420,
+   "nome": "真山亜子",
+   "personagem": "Pet Shop Owner (voz)"
+  },
+  {
+   "id": 553784,
+   "nome": "菅原淳一",
+   "personagem": "TV Host A (voz)"
+  },
+  {
+   "id": 222392,
+   "nome": "西凜太朗",
+   "personagem": "Asimov Solensan (voz) (como Tarô Nishi)"
+  },
+  {
+   "id": 553794,
+   "nome": "Takashi Nagasako",
+   "personagem": "George (voz)"
+  },
+  {
+   "id": 1243044,
+   "nome": "日野由利加",
+   "personagem": "Katrina Solensan (voz)"
+  },
+  {
+   "id": 1244239,
+   "nome": "岸野幸正",
+   "personagem": "Jonathan (voz)"
+  },
+  {
+   "id": 1243319,
+   "nome": "渡部猛",
+   "personagem": "Chessmaster Hex (voz)"
+  },
+  {
+   "id": 571503,
+   "nome": "谷育子",
+   "personagem": "Sally Yung (voz)"
+  },
+  {
+   "id": 1245661,
+   "nome": "Hiroshi Iwasaki",
+   "personagem": "Julius (voz)"
+  },
+  {
+   "id": 553952,
+   "nome": "山野井仁",
+   "personagem": "Police Officer 1 (voz)"
+  },
+  {
+   "id": 1246266,
+   "nome": "Arisa Ogasawara",
+   "personagem": "Meifa Puzi (voz)"
+  },
+  {
+   "id": 554435,
+   "nome": "相沢まさき",
+   "personagem": "Case Officer (voz)"
+  },
+  {
+   "id": 1244458,
+   "nome": "田原アルノ",
+   "personagem": "Chief Minister (voz)"
+  },
+  {
+   "id": 1239111,
+   "nome": "長克巳",
+   "personagem": "Bartender (voz)"
+  },
+  {
+   "id": 1191494,
+   "nome": "幹本雄之",
+   "personagem": "Pilot (voz)"
+  },
+  {
+   "id": 1244350,
+   "nome": "片岡富枝",
+   "personagem": "V.T. (voz)"
+  },
+  {
+   "id": 1155301,
+   "nome": "松岡文雄",
+   "personagem": "Donnelly (voz)"
+  },
+  {
+   "id": 1241363,
+   "nome": "鈴鹿千春",
+   "personagem": "Nurse Manley (voz)"
+  },
+  {
+   "id": 1221874,
+   "nome": "吉住梢",
+   "personagem": "Girl B (voz)"
+  },
+  {
+   "id": 1251550,
+   "nome": "小室正幸",
+   "personagem": "Man 1 (voz)"
+  },
+  {
+   "id": 1120476,
+   "nome": "仲木隆司",
+   "personagem": "Giraffe (voz)"
+  },
+  {
+   "id": 1253052,
+   "nome": "Hiromichi Kogami",
+   "personagem": "Newscaster (voz) (como Hiriomichi Ogami)"
+  },
+  {
+   "id": 1253087,
+   "nome": "まるたまり",
+   "personagem": "Announcer A (voz)"
+  },
+  {
+   "id": 1252706,
+   "nome": "堀越真己",
+   "personagem": "Clara (voz)"
+  },
+  {
+   "id": 126288,
+   "nome": "岡本嘉子",
+   "personagem": "Punches Mother (voz)"
+  },
+  {
+   "id": 2640119,
+   "nome": "廣田行生",
+   "personagem": "Udai Taxim (voz)"
+  },
+  {
+   "id": 1222059,
+   "nome": "伊藤和晃",
+   "personagem": "Mao Yenrai (voz)"
+  },
+  {
+   "id": 2675820,
+   "nome": "佐々木敏",
+   "personagem": "Elroy (voz)"
+  },
+  {
+   "id": 1256807,
+   "nome": "鈴木英一郎",
+   "personagem": "Nero (voz)"
+  },
+  {
+   "id": 4069968,
+   "nome": "児玉孝子",
+   "personagem": "Convidado (voz)"
+  },
+  {
+   "id": 2558641,
+   "nome": "Mari Arita",
+   "personagem": "'Twinkle' Maria Murdock (voz)"
+  },
+  {
+   "id": 2681749,
+   "nome": "友川まり",
+   "personagem": "Reporter (voz)"
+  },
+  {
+   "id": 3779786,
+   "nome": "Michiko Sato",
+   "personagem": "Child B (voz)"
+  },
+  {
+   "id": 4034515,
+   "nome": "Hitoshi Ohya",
+   "personagem": "Tucan (voz) (como Hitoshi Oya)"
+  },
+  {
+   "id": 5234594,
+   "nome": "Masaru Hachinohe",
+   "personagem": "Ronny Spangen (voz)"
+  },
+  {
+   "id": 3994844,
+   "nome": "Dia Suharuto",
+   "personagem": "Gate Announcer (voz)"
+  },
+  {
+   "id": 1466656,
+   "nome": "深水由美",
+   "personagem": "Child (voz)"
+  },
+  {
+   "id": 555202,
+   "nome": "はやみけい",
+   "personagem": "Dewey (voz)"
+  },
+  {
+   "id": 126281,
+   "nome": "百々麻子",
+   "personagem": "Announcer 2 (voz)"
+  },
+  {
+   "id": 1243822,
+   "nome": "浅野るり",
+   "personagem": "Sally's Granddaughter (voz)"
+  },
+  {
+   "id": 1247439,
+   "nome": "喜田あゆ美",
+   "personagem": "Cain (voz)"
+  },
+  {
+   "id": 1255900,
+   "nome": "奥島和美",
+   "personagem": "Sean (voz)"
+  }
+ ],
+ "outrosNomes": {
+  "12199": [
+   "大木民夫",
+   "Tamio Ooki",
+   "大木 民夫",
+   "Tamio Ouki",
+   "Tamio Ōki",
+   "Tamio Ôki",
+   "大木 多美男",
+   "오오키 타미오"
+  ],
+  "20663": [
+   "高島雅羅",
+   "たかしま がら",
+   "高島 雅羅",
+   "Masara Takashima"
+  ],
+  "23987": [
+   "中田譲治",
+   "Hitoshi Nakata",
+   "Jôji Nakata",
+   "Joji Nakata",
+   "Джьоджі Наката",
+   "なかた じょうじ",
+   "中田讓治",
+   "中田 譲治"
+  ],
+  "34923": [
+   "田中敦子",
+   "たなか あつこ",
+   "Atsuko Satō",
+   "田中 敦子",
+   "佐藤敦子",
+   "佐藤 敦子",
+   "Atsuko Sato"
+  ],
+  "65438": [
+   "辻親八",
+   "辻亲八",
+   "Shinichi Kotani",
+   "小谷慎一",
+   "つじ しんぱち",
+   "Shin'ichi Kotani",
+   "辻󠄀親八",
+   "辻󠄁親八",
+   "Shinpachi Tsuji"
+  ],
+  "68917": [
+   "多田葵"
+  ],
+  "76396": [
+   "土井美加",
+   "Mika Itou",
+   "土井美加",
+   "どい みか"
+  ],
+  "81852": [
+   "青野武",
+   "あおの たけし",
+   "아오노 다케시"
+  ],
+  "81858": [
+   "冬馬由美",
+   "Yumi Tohma",
+   "Yumi Tôma",
+   "Yumi Nakagawa",
+   "Yumi Yoshida",
+   "とうま ゆみ",
+   "中川由美",
+   "吉田由美",
+   "冬馬 由美"
+  ],
+  "83930": [
+   "内海賢二",
+   "内海 賢二"
+  ],
+  "84504": [
+   "若本規夫",
+   "Wakamoto Norio",
+   "Wakamoto Noriaki",
+   "若本纪昭",
+   "若本紀昭",
+   "Noriaki Wakamoto",
+   "若本 規夫"
+  ],
+  "85285": [
+   "大塚周夫",
+   "大塚周夫",
+   "Оцука Тикао",
+   "Ootsuka Chikao",
+   "Chikao Ōtsuka",
+   "Chikao Otsuka",
+   "Chikao Ootsuka",
+   "Chikao Ôtsuka",
+   "오오츠카 치카오"
+  ],
+  "87583": [
+   "Chafurin",
+   "Clafurin",
+   "Hirotaka Shimasawa",
+   "Fûrin Cha",
+   "Furin Cha",
+   "Chafu-rin",
+   "Chafuhrin",
+   "Chafûrin",
+   "Chafuurin",
+   "邪風林",
+   "Jafuurin",
+   "邪封淋",
+   "島沢弘隆",
+   "嶋沢弘隆",
+   "嶋澤弘隆",
+   "嶋澤 弘隆"
+  ],
+  "105816": [
+   "千葉繁",
+   "前田正治",
+   "Maeda Masaharu",
+   "千葉 繁",
+   "千葉繫",
+   "شیگرو چیبا"
+  ],
+  "111373": [
+   "土師孝也",
+   "土師 孝也",
+   "Takaya Katou",
+   "Takaya Katō",
+   "土師孝也",
+   "土师孝也"
+  ],
+  "111531": [
+   "江原正士",
+   "Эбара Масаси",
+   " 江原正士"
+  ],
+  "114739": [
+   "藤本譲",
+   "藤本譲",
+   "藤本 譲",
+   "藤本让"
+  ],
+  "115305": [
+   "中尾隆聖",
+   "Tomoharu Minamiya",
+   "Ryûsei Nakao",
+   "Tomoharu Takeo",
+   "竹尾智晴",
+   "南谷智晴",
+   "なかお りゅうせい",
+   "みなみや ともはる",
+   "たけお ともはる",
+   "Ryuusei Nakao",
+   "Takeo Tomoharu ",
+   "中尾 隆聖",
+   "中尾竜生",
+   "ریوسی ناکائو"
+  ],
+  "122191": [
+   "郷里大輔",
+   "郷里 大輔",
+   "Gōri Daisuke",
+   "Yoshio Nagahori",
+   "長堀 芳夫",
+   "Nagahori Yoshio",
+   "ごうり だいすけ",
+   " Daisuke Gohri",
+   "Daisuke Gore",
+   "Daisuke Gouri",
+   "Daisuke Gôsato",
+   "Daisuke Kyôri",
+   "고리 다이스케",
+   "乡里大辅"
+  ],
+  "126282": [
+   "中博史",
+   "中 博史",
+   "Hiroaki Nakamura",
+   "仲浩",
+   "中村 博昭"
+  ],
+  "126287": [
+   "中嶋聡彦",
+   "中嶋 聡彦",
+   "Накадзима Тосихико",
+   "Satohiko Nakajima"
+  ],
+  "126484": [
+   "長沢美樹",
+   "長沢 美樹",
+   "Nagasawa Miki"
+  ],
+  "126690": [
+   "大友龍三郎",
+   "Ryuzaburo Ohtomo",
+   "大友龍三郎",
+   "Ryuzaburo Otomo",
+   "Ryuzaburou Otomo",
+   "Ryuzaburou Ohtomo",
+   "Ryuzaburou Ootomo",
+   "おおとも りゅうざぶろう",
+   "大友龙三郎",
+   "Ryûzaburô Ôtomo",
+   "오오토모 류자부로"
+  ],
+  "207804": [
+   "平尾仁",
+   "平尾仁彰",
+   "Jinshō Hirao",
+   "Jinshou Hirao",
+   "Jinsho Hirao"
+  ],
+  "222392": [
+   "西凜太朗",
+   "西 凜太朗",
+   "Rintaroh Nishi",
+   "Kazuaki Kurita",
+   "栗田 和晃",
+   "Rintarou Nishi",
+   "Rintarō Nishi"
+  ],
+  "235337": [
+   "塩屋翼",
+   "塩屋 翼 ",
+   "しおや よく",
+   "Tsubasa Shioya",
+   "盐屋翼",
+   "塩谷翼"
+  ],
+  "548002": [
+   "室園丈裕",
+   "室園 丈裕",
+   "むろぞの たけひろ"
+  ],
+  "548004": [
+   "島香裕",
+   "Yutaka Shimaka",
+   "Yuu Shimaka",
+   "Yū Shimaka",
+   "島香 裕"
+  ],
+  "548015": [
+   "小川真司",
+   "Haruhiko Ogawa",
+   "小川治彦",
+   "小川真司",
+   "おがわ しんじ"
+  ],
+  "550911": [
+   "巻島直樹",
+   "巻島 直樹"
+  ],
+  "551966": [
+   "富田耕生",
+   "富田耕生",
+   "Tomita Kousei",
+   "Kōsei Tomita",
+   "Kousei Tomita"
+  ],
+  "553286": [
+   "広瀬正志",
+   "廣瀨正志",
+   "ひろせ まさし",
+   "Hirose Masashi",
+   "広瀬 正志"
+  ],
+  "553784": [
+   "菅原淳一",
+   "Jun'ichi Sugawara",
+   "Sugawara Junichi",
+   "菅原 淳一"
+  ],
+  "553952": [
+   "山野井仁",
+   "山野井 仁",
+   "やまのい じん"
+  ],
+  "554420": [
+   "真山亜子",
+   "水原 リン",
+   "真山 亜子",
+   "川人 康代",
+   "Rin Mizuhara",
+   "Yasuyo Kawando"
+  ],
+  "554435": [
+   "相沢まさき",
+   "相沢正輝",
+   "あいざわ まさき",
+   "ماساکی آیزاوا"
+  ],
+  "554537": [
+   "一城みゆ希",
+   "Miyuki Ichijô",
+   "一条みゆ希",
+   "いちじょう みゆき",
+   "Miyuki Ichijō",
+   "Miyuki Ichijo"
+  ],
+  "554541": [
+   "田口昻",
+   "田口 昂",
+   "たぐち たかし"
+  ],
+  "571503": [
+   "谷育子",
+   "たに いくこ",
+   "谷 育子"
+  ],
+  "592910": [
+   "中原茂",
+   "中原 茂"
+  ],
+  "1149055": [
+   "小島幸子",
+   "小島 幸子",
+   "こじま さちこ"
+  ],
+  "1155301": [
+   "松岡文雄",
+   "松岡 文雄"
+  ],
+  "1171638": [
+   "中村秀利"
+  ],
+  "1191494": [
+   "幹本雄之",
+   "Yūji Mikimoto",
+   "Yuuji Mikimoto",
+   "Yuji Mikimoto",
+   "幹本 雄之",
+   "宮下勝",
+   "Masaru Miyashita"
+  ],
+  "1239111": [
+   "長克巳",
+   "Katsumi Chō",
+   "Katsumi Chou"
+  ],
+  "1241363": [
+   "鈴鹿千春",
+   "鈴鹿ちはる"
+  ],
+  "1241507": [
+   "中田和宏",
+   "나카타 카즈히로",
+   "中田 和宏",
+   "中多 和宏（本名）"
+  ],
+  "1241536": [
+   "掛川裕彦",
+   "かけがわ ひろひこ",
+   "掛川 裕彦"
+  ],
+  "1241939": [
+   "水田わさび",
+   "みずた わさび",
+   "Mizuta, Wasabi"
+  ],
+  "1243044": [
+   "日野由利加",
+   "ひの ゆりか"
+  ],
+  "1243200": [
+   "内川藍維",
+   "Yuka Uchikawa",
+   "Uchikawa Yuka",
+   "Yuuka Uchikawa",
+   "うちかわ あい",
+   "Uchikawa Ai / 内川 藍維",
+   "Kamata Chitose / 鎌田 千歳",
+   "Uchikawa Yuuka / 内川優香"
+  ],
+  "1243319": [
+   "渡部猛",
+   "渡部 猛",
+   "Watabe Takeshi"
+  ],
+  "1243645": [
+   "水内清光",
+   "水内 清光",
+   "みずうち きよみつ",
+   "水內 清光"
+  ],
+  "1244239": [
+   "岸野幸正"
+  ],
+  "1244350": [
+   "片岡富枝",
+   "片岡 富枝"
+  ],
+  "1244458": [
+   "田原アルノ",
+   "Tomomitsu Ishida",
+   "石田知充",
+   "田原阿諾",
+   "田原阿诺",
+   "田原阿爾諾",
+   "いしだ ともみつ",
+   "たはら あるの"
+  ],
+  "1244459": [
+   "茂呂田かおる",
+   "Морота Каору"
+  ],
+  "1321165": [
+   "垂木勉"
+  ],
+  "1789711": [
+   "小山武宏",
+   "小山 武宏"
+  ],
+  "3994831": [
+   "連洋子",
+   "Yôko Ren",
+   "Youko Ren"
+  ]
+ }
+}

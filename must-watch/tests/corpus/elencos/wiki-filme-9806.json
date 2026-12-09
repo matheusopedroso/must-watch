@@ -1,0 +1,313 @@
+{
+ "tipo": "filme",
+ "titulo": "Os Incríveis",
+ "temporadas": [],
+ "elenco": [
+  {
+   "id": 8977,
+   "nome": "Craig T. Nelson",
+   "personagem": "Bob Parr / Mr. Incredible (voz)"
+  },
+  {
+   "id": 18686,
+   "nome": "Holly Hunter",
+   "personagem": "Helen Parr / Elastigirl (voz)"
+  },
+  {
+   "id": 59361,
+   "nome": "Sarah Vowell",
+   "personagem": "Violet Parr (voz)"
+  },
+  {
+   "id": 59360,
+   "nome": "Spencer Fox",
+   "personagem": "Dashiell 'Dash' Parr (voz)"
+  },
+  {
+   "id": 11662,
+   "nome": "Jason Lee",
+   "personagem": "Buddy Pine / Syndrome (voz)"
+  },
+  {
+   "id": 2231,
+   "nome": "Samuel L. Jackson",
+   "personagem": "Lucius Best / Frozone (voz)"
+  },
+  {
+   "id": 7430,
+   "nome": "Elizabeth Peña",
+   "personagem": "Mirage (voz)"
+  },
+  {
+   "id": 59358,
+   "nome": "Eli Fucile",
+   "personagem": "Jack-Jack Parr (voz)"
+  },
+  {
+   "id": 59359,
+   "nome": "Maeve Andrews",
+   "personagem": "Jack-Jack Parr (voz)"
+  },
+  {
+   "id": 7087,
+   "nome": "Brad Bird",
+   "personagem": "Edna 'E' Mode (voz)"
+  },
+  {
+   "id": 7891,
+   "nome": "Dominique Louis",
+   "personagem": "Bomb Voyage (voz)"
+  },
+  {
+   "id": 59357,
+   "nome": "Teddy Newton",
+   "personagem": "Newsreel Narrator (voz)"
+  },
+  {
+   "id": 155917,
+   "nome": "Jean Sincere",
+   "personagem": "Mrs. Hogenson (voz)"
+  },
+  {
+   "id": 12900,
+   "nome": "Wallace Shawn",
+   "personagem": "Gilbert Huph (voz)"
+  },
+  {
+   "id": 7962,
+   "nome": "Lou Romano",
+   "personagem": "Bernie Kropp (voz)"
+  },
+  {
+   "id": 1075147,
+   "nome": "Wayne Canney",
+   "personagem": "Principal (voz)"
+  },
+  {
+   "id": 1075148,
+   "nome": "Michael Bird",
+   "personagem": "Tony Rydinger (voz)"
+  },
+  {
+   "id": 7918,
+   "nome": "Bud Luckey",
+   "personagem": "Rick Dicker (voz)"
+  },
+  {
+   "id": 7998,
+   "nome": "Bret Parker",
+   "personagem": "Kari (voz)"
+  },
+  {
+   "id": 1338319,
+   "nome": "Kimberly Adair Clark",
+   "personagem": "Honey (voz)"
+  },
+  {
+   "id": 7907,
+   "nome": "John Ratzenberger",
+   "personagem": "Underminer (voz)"
+  },
+  {
+   "id": 126638,
+   "nome": "Mark Andrews",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 981048,
+   "nome": "Nicholas Bird",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 2005099,
+   "nome": "Louis Martin Braga III",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 4648201,
+   "nome": "Mary Elizabeth Clark",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 12890,
+   "nome": "Pete Docter",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 7982,
+   "nome": "Louis Gonzales",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 1484864,
+   "nome": "Elizabeth Greenberg",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 2005100,
+   "nome": "Juliet Greenberg",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 2005101,
+   "nome": "Billy Guardino",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 2002707,
+   "nome": "Dennis 'D.J.' Jennings",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 143786,
+   "nome": "Ollie Johnston",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 32532,
+   "nome": "Bradford Lewis",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 225977,
+   "nome": "Ted Mathot",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 1599,
+   "nome": "Jazzie Mahannah",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 2005102,
+   "nome": "Randy Nelson",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 10,
+   "nome": "Bob Peterson",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 7882,
+   "nome": "Jeff Pidgeon",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 1719099,
+   "nome": "Juliet Pokorny",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 7911,
+   "nome": "Joe Ranft",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 225986,
+   "nome": "Lori Richardson",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 1443479,
+   "nome": "A.J. Riebli III",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 8066,
+   "nome": "Katherine Ringgold",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 59363,
+   "nome": "Stephen Schaffer",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 954958,
+   "nome": "Bob Scott",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 21198,
+   "nome": "Peter Sohn",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 7,
+   "nome": "Andrew Stanton",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 63646,
+   "nome": "Frank Thomas",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 932193,
+   "nome": "Pamela Gaye Walker",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 1117784,
+   "nome": "Patrick Walker",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 8082,
+   "nome": "Deirdre Warin",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 78317,
+   "nome": "Bob Bergen",
+   "personagem": "Firefighters (voz) (não creditado)"
+  },
+  {
+   "id": 84493,
+   "nome": "Mickie McGowan",
+   "personagem": "Citizen Mother (voz) (não creditado)"
+  },
+  {
+   "id": 109670,
+   "nome": "Said Faraj",
+   "personagem": "Edna Mode Security Guard (voz) (não creditado)"
+  },
+  {
+   "id": 82806,
+   "nome": "Mathew Horne",
+   "personagem": "Metroville Man (não creditado)"
+  },
+  {
+   "id": 5524,
+   "nome": "Andrew Adamson",
+   "personagem": "Firefighters (voz) (não creditado)"
+  },
+  {
+   "id": 156963,
+   "nome": "Toshi Toda",
+   "personagem": "Firefighters (voz) (não creditado)"
+  },
+  {
+   "id": 61969,
+   "nome": "Phil Proctor",
+   "personagem": "Police Officer (voz) (não creditado)"
+  },
+  {
+   "id": 84495,
+   "nome": "Jess Harnell",
+   "personagem": "Police Officer (voz) (não creditado)"
+  },
+  {
+   "id": 52699,
+   "nome": "Danny Mann",
+   "personagem": "Firefighters (voz) (não creditado)"
+  },
+  {
+   "id": 58769,
+   "nome": "Stephen Colbert",
+   "personagem": "Train Passengers (voz) (não creditado)"
+  }
+ ],
+ "outrosNomes": {}
+}

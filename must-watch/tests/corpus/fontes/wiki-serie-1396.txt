@@ -1,0 +1,1267 @@
+{{Construção}}{{Infobox de produção
+|image1=Breaking Bad.png
+|título_alternativo=''Breaking Bad: A Química do Mal''
+|idioma_original_1=Inglês {{Bandeira|EUA}}|estúdio_de_dublagem=[[Dublavídeo]]
+|direção_de_dublagem=[[Leonardo Camillo]]<br><small>(1.01-5.08)</small><hr style="border: none; border-top: 1px solid #b5c9d8; margin: 5px 0;">[[Vanessa Alves]]<br><small>(5.09-5.16)</small>|tradução_e_adaptação=[[Renata Costa]]
+|locutor=[[Sérgio Marques]]
+|placas=[[Sérgio Marques]]
+|coordenação=[[Mauri Ribeiro da Silva]]|data_de_gravação=2012<br><small>(3ª temporada)</small><hr style="border: none; border-top: 1px solid #b5c9d8; margin: 5px 0;">2013-2014<br><small>(série completa)</small>
+|dublagem_em_português_produzido_por=[[Arquivo:Sony Logo.png|80px|link=Sony]]
+|lugar_de_dublagem=São Paulo, SP {{Bandeira|SP}}
+|direção_de_dublagem_1=|direção_de_dublagem_2=|país_de_origem=Estados Unidos {{Bandeira|EUA}}
+|idioma_original_2=Espanhol {{Bandeira|México}}|ano=2008-2013 {{Bandeira|EUA}}
+2014-2015 {{Bandeira|Brasil}}
+|duração episódio=43-58min
+|episódios=62
+|temporadas=5
+|antecessor=[[Better Call Saul]]
+|sucessor=[[El Camino]]
+}}'''''Breaking Bad''''' é uma série de televisão americana de drama e humor negro para a rede AMC criada por Vince Gilligan e estrelada por [[Bryan Cranston]] e [[Aaron Paul]]. Foi lançada em 20 de janeiro de 2008, a série é composta por 5 temporadas e 62 episódios. A série também conta com [[Anna Gunn]], [[Dean Norris]], [[RJ Mitte]], [[Betsy Brandt]], [[Giancarlo Esposito]], [[Jonathan Banks]] e [[Bob Odenkirk]] no elenco.
+
+A primeira temporada de ''Breaking Bad'' recebeu críticas geralmente positivas, enquanto as temporadas subsequentes (especialmente a quinta e última) receberam aclamação universal da crítica, com elogios às atuações, direção, cinematografia, roteiro, história e desenvolvimento dos personagens. A série teve uma audiência razoável em suas três primeiras temporadas, mas a quarta e a quinta temporadas viram um aumento moderado na audiência quando foi disponibilizada na Netflix pouco antes da estreia da quarta temporada. A audiência aumentou exponencialmente após a estreia da segunda metade da quinta temporada em 2013. Quando o episódio final da série foi ao ar, ela estava entre os programas a cabo mais assistidos da televisão americana.
+
+Desde o seu término, a série tem sido aclamada pela crítica como uma das maiores séries de televisão de todos os tempos. Ela também conquistou um público fiel e recebeu inúmeros prêmios, incluindo 16 Primetime Emmy Awards, 8 Satellite Awards, 2 Globos de Ouro, 2 Peabody Awards, 2 Critics' Choice Awards, 4 prêmios da Associação de Críticos de Televisão e 1 BAFTA (British Academy Television Award). Cranston ganhou o Primetime Emmy de Melhor Ator em Série Dramática quatro vezes, Paul ganhou o Primetime Emmy de Melhor Ator Coadjuvante em Série Dramática três vezes e Gunn ganhou o Primetime Emmy de Melhor Atriz Coadjuvante em Série Dramática duas vezes.
+
+A série deu origem à franquia Breaking Bad. ''[[Better Call Saul]]'', uma série derivada com Odenkirk, Banks e Esposito reprisando seus papéis de ''Breaking Bad'', além de muitos outros em participações especiais e recorrentes, estreou na AMC em 8 de fevereiro de 2015 e terminou em 15 de agosto de 2022. ''[[El Camino]]'', uma sequência estrelada por Paul, foi lançado na Netflix e nos cinemas em 11 de outubro de 2019.
+
+{{Sinopse|Walter é um professor de química normal e pouco carismático que descobre sua nova paixão pela vida após desobrir seu câncer terminal. Ele já foi um químico de sucesso, mas agora ele ensina o ensino médio em Albuquerque, Novo México e trabalha meio período em um lava-jato para sustentar sua família: sua esposa Skyler, que ganha uma renda modesta com a venda de e comprando itens no eBay, e seu filho Walter Jr., um forte adolescente de 15 anos que sofre de paralisia cerebral. Percebendo que ele não tem nada além de sua família para viver, seu senso de propósito o torna um homem de ação enquanto embarca em uma excitante vida de crime, buscando prover aqueles que ama.}}
+
+==Elenco==
+{| class="wikitable-large"
+|-
+! width="50" |'''Imagens'''
+!'''Personagens'''
+!'''Intérpretes Originais'''
+!'''Dubladores'''
+!'''Temporadas'''
+!'''Episódios'''
+|-
+! colspan="6" align="center" |'''Personagens Principais'''
+|-
+| style="padding: 0;" |[[Arquivo:Walter White 1 (BB).jpg|80px]]
+| rowspan="3" |Walter Hartwell White<br>"''Heisenberg''"
+| rowspan="3" |[[Bryan Cranston]]
+| rowspan="3" |[[Armando Tiraboschi]]
+| colspan="2" rowspan="3" |1ª-5ª
+|-
+| style="padding: 0;" |[[Arquivo:Walter White 2 (BB).jpg|80px]]
+|-
+| style="padding: 0;" |[[Arquivo:Walter White 3 (BB).jpg|80px]]
+|-
+| style="padding: 0;" |[[Arquivo:Jesse Pinkman 1 (BB).jpg|80px]]
+| rowspan="2" |Jesse Bruce Pinkman<br>"''Diesel / Capitão Cook''"
+| rowspan="2" |[[Aaron Paul]]
+| rowspan="2" |[[Felipe Zilse]]
+| colspan="2" rowspan="2" |1ª-5ª
+|-
+| style="padding: 0;" |[[Arquivo:Jesse Pinkman 2 (BB).jpg|80px]]
+|-
+| style="padding: 0;" |[[Arquivo:Skyler Lambert-White (BB).jpg|80px]]
+|Skyler Lambert-White
+|[[Anna Gunn]]
+|[[Cláudia Carli]]
+| colspan="2" |1ª-5ª
+|-
+| style="padding: 0;" |[[Arquivo:Hank Schrader (BB).jpg|80px]]
+|Henry R. "Hank" Schrader
+|[[Dean Norris]]
+|[[Luiz Antônio Lobue]]
+| colspan="2" |1ª-5ª
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Marie Lambert-Schrader (BB).jpg|80px]]
+| rowspan="2" |Marie Lambert-Schrader
+| rowspan="2" |[[Betsy Brandt]]
+|[[Paloma Mendonça]]
+| colspan="2" |1ª-5ª
+|-
+|[[Silvia Goiabeira]]
+|5ª
+|9-16
+|-
+| style="padding: 0;" |[[Arquivo:Walter Jr. (BB).jpg|80px]]
+|Walter Hartwell "Flynn" White Jr.
+|[[RJ Mitte]]
+|[[Thiago Longo]]
+| colspan="2" |1ª-5ª
+|-
+| style="padding: 0;" |[[Arquivo:Saul Goodman (BB).jpg|80px]]
+|Saul Goodman
+|[[Bob Odenkirk]]
+|[[Francisco Brêtas]]
+| colspan="2" |2ª-5ª
+|-
+| style="padding: 0;" |[[Arquivo:Mike Ehrmantraut (BB).jpg|80px]]
+|Michael "Mike" Ehrmantraut
+|[[Jonathan Banks]]
+|[[Luiz Carlos de Moraes]]
+| colspan="2" |2ª-5ª
+|-
+| style="padding: 0;" |[[Arquivo:Gus Fring (BB).jpg|80px]]
+|Gustavo "Gus" Fring
+|[[Giancarlo Esposito]]
+|[[Marcelo Pissardini]]
+| colspan="2" |2ª-4ª
+|-
+| style="padding: 0;" |[[Arquivo:Lydia Rodarte-Quayle (BB).jpg|80px]]
+|Lydia Rodarte-Quayle
+|[[Laura Fraser]]
+|[[Raquel Marinho]]
+| colspan="2" |5ª
+|-
+| style="padding: 0;" |[[Arquivo:Todd Alquist (BB).jpg|80px]]
+|Todd Alquist
+|[[Jesse Plemons]]
+|[[Gabriel Noya]]
+| colspan="2" |5ª
+|-
+! colspan="6" align="center" |'''Personagens Secundários'''
+|-
+| style="padding: 0;" |[[Arquivo:Gomez 1 (BB).jpg|80px]]<br />[[Arquivo:Gomez 2 (BB).jpg|80px]]
+|Steven Gomez
+|[[Steven Michael Quezada]]
+|[[Ricardo Sawaya]]
+| colspan="2" |1ª-5ª
+|-
+| style="padding: 0;" |[[Arquivo:Skinny Pete (BB).jpg|80px]]
+|Peter "Skinny Pete"
+|[[Charles Baker]]
+|[[Silvio Giraldi]]
+| colspan="2" |1ª-5ª
+|-
+| style="padding: 0;" |[[Arquivo:Badger (BB).jpg|80px]]
+|Brandon "Badger" Mayhew
+|[[Matt Jones]]
+|[[Wendel Bezerra]]
+| colspan="2" |1ª-5ª
+|-
+| style="padding: 0;" | [[Arquivo:Tuco (BB).jpg|80px]]
+| Tuco Salamanca
+|[[Raymond Cruz]]
+|[[Luiz Laffey]]
+| colspan="2" |1ª-2ª
+|-
+| style="padding: 0;" |[[Arquivo:Jane (BB).jpg|80px]]
+| Jane Margolis 
+|[[Krysten Ritter]]
+|[[Tarsila Amorim]]
+| colspan="2" |2ª-3ª
+|-
+| style="padding: 0;" |[[Arquivo:Andrea (BB).jpg|80px]]
+|Andrea Cantillo
+|[[Emily Rios]]
+|[[Priscilla Concepcion]]
+| colspan="2" |3ª-5ª
+|-
+|[[Arquivo:BrockCantillo.jpeg|80x80px]]
+|Brock Cantillo
+|[[Ian Posada]]
+|[[Gabriel Martins]]
+| colspan="2" |3ª-5ª
+|-
+| style="padding: 0;" |[[Arquivo:Ted Beneke (BB).jpg|80px]]
+|Ted Beneke
+|[[Christopher Cousins]]
+|[[Leonardo Camillo]]
+| colspan="2" |2ª-5ª
+|-
+| style="padding: 0;" |[[Arquivo:Merkert (BB).jpg|80px]]
+|George Merkert
+|[[Michael Shamus Wiles]]
+|[[Hélio Vaccari]]
+| colspan="2" |2ª-5ª
+|-
+| style="padding: 0;" |[[Arquivo:Hector Salamanca 1 (BB).jpg|80px]]
+|Hector Salamanca
+|[[Mark Margolis]]
+|[[Gilberto Baroli]]
+| colspan="2" |2ª-4ª<ref>Apenas uma fala dublada em 4.08</ref>
+|-
+|
+|Leonel Salamanca
+|[[Daniel Moncada]]
+|[[Rogério Viggiani]] (?)
+| colspan="2" rowspan="2" |3ª<ref>Apenas uma fala dublada cada em 3.07</ref>
+|-
+|
+|Marco Salamanca
+|[[Luis Moncada]]
+|[[Bernardo Berro]] (?)
+|-
+|
+|Juan Bolsa
+|[[Javier Grajeda]]
+|[[Fábio de Castro]]
+| colspan="2" |3ª-4ª<ref>Dublado apenas em 3.08</ref>
+|-
+| style="padding: 0;" | [[Arquivo:Gale (BB).jpg|80px]]
+| Gale "Major Tom" Boetticher 
+|[[David Costabile]]
+|[[Luiz Laffey]]
+| colspan="2" |3ª-4ª
+|-
+|[[Arquivo:FrancescaLiddy.jpeg|80x80px]]
+|Francesca Liddy
+|[[Tina Parker]]
+|[[Adna Cruz]]
+| colspan="2" |2ª-5ª
+|-
+| style="padding: 0;" |[[Arquivo:Huell (BB).jpg|80px]]
+| Huell Babineaux
+|[[Lavell Crawford]]
+|[[Paulo Porto]]
+| colspan="2" |4ª-5ª
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Kuby (BB).jpg|80px]]
+| rowspan="2" |Patrick Kuby
+| rowspan="2" |[[Bill Burr]]
+|[[Roberto Leite]]
+|4ª
+|3
+|-
+|[[Élcio Sodré]]
+| colspan="2" |4ª-5ª
+|-
+| style="padding: 0;" |[[Arquivo:Jack Welker (BB).jpg|80px]]
+|Jack Welker
+|[[Michael Bowen]]
+|[[Fábio de Castro]]
+| colspan="2" |5ª
+|-
+! colspan="6" align="center" |'''Personagens Recorrentes'''
+|-
+| style="padding: 0;" |[[Arquivo:Combo (BB).jpg|80px]]
+|Christian Ortega<br>"Combo" 
+|[[Rodney Rush]]
+|[[Ramon Campos]]
+| colspan="2" |1ª-3ª
+|-
+| style="padding: 0;" |[[Arquivo:Gretchen (BB).jpg|80px]]
+|Gretchen Schwartz 
+|[[Jessica Hecht]]
+|[[Silvia Suzy]]
+| colspan="2" |1ª-2ª, 5ª
+|-
+| style="padding: 0;" |[[Arquivo:Elliott (BB).jpg|80px]]
+|Elliott Schwartz
+|[[Adam Godley]]
+|[[Leonardo Camillo]]
+| colspan="2" |1ª, 5ª
+|-
+|[[Arquivo:BogdanWolynetz.jpeg|80x80px]]
+|Bogdan Wolynetz
+|[[Marius Stan]]
+|[[Carlos Silveira]]
+| colspan="2" |1ª, 3ª-4ª
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Carmen (BB).jpg|80px]]
+| rowspan="2" |Diretora Carmen Molina
+| rowspan="2" |[[Carmen Serano]]
+|[[Raquel Marinho]]
+| colspan="2" |1ª-3ª
+|-
+|[[Cássia Bisceglia]]
+|5ª
+|15
+|-
+| style="padding: 0;" |[[Arquivo:Diane Pinkman (BB).jpg|80px]]
+|Diane Pinkman
+|[[Tess Harper]]
+|[[Rosa Maria Baroli]]
+| colspan="2" |1ª-3ª
+|-
+| style="padding: 0;" |[[Arquivo:Adam Pinkman (BB).jpg|80px]]
+|Adam Pinkman
+|[[Michael Bofshever]]
+|[[Hamilton Ricardo]]
+| colspan="2" |1ª-3ª
+|-
+| rowspan="2" |[[Arquivo:LouisCorbett.jpeg|80x80px]]
+| rowspan="2" |Louis Corbett
+|[[Kyle Swimmer]]
+|[[Robson Kumode]]
+|1ª
+|5
+|-
+|[[Caleb Landry Jones]]
+|[[Diego Lima]]
+| colspan="2" |2ª-3ª
+|-
+| style="padding: 0;" |[[Arquivo:Wendy (BB).jpg|80px]]
+|Wendy
+|[[Julia Minesci]]
+|[[Márcia Regina]]
+| colspan="2" | 1ª-3ª
+|-
+| style="padding: 0;" |[[Arquivo:Krazy-8 (BB).jpg|80px]]
+|Krazy-8
+|[[Max Arciniega]]
+|[[Sérgio Corcetti]]
+| colspan="2" |1ª
+|-
+| style="padding: 0;" |[[Arquivo:Emilio Koyama (BB).jpg|80px]]
+|Emilio Koyama
+|[[John Koyama]]
+|[[Élcio Sodré]]
+| colspan="2" |1ª
+|-
+|[[Arquivo:No-Doze.jpeg|80x80px]]
+|No-Doze
+|[[Cesar Garcia]]
+|[[Guilherme Marques]]
+| colspan="2" |1ª-2ª
+|-
+|[[Arquivo:Gonzo BB.jpeg|80x80px]]
+|Gonzo
+|[[Jesus Payan]]
+|[[Fábio de Castro]]
+| colspan="2" |1ª-2ª
+|-
+| style="padding: 0;" |[[Arquivo:Dr. Delcavoli (BB).jpg|80px]]
+|Dr. Delcavoli
+|[[David House]]
+|[[Wellington Lima]]
+| colspan="2" |1ª-2ª
+|-
+| style="padding: 0;" |[[Arquivo:Tortuga (BB).jpg|80px]]
+|Tortuga
+|[[Danny Trejo]]
+|[[Antônio Moreno]]
+| colspan="2" |2ª-3ª
+|-
+| style="padding: 0;" |[[Arquivo:Clovis (BB).jpg|80px]]
+|Clovis
+|[[Tom Kiesche]]
+|[[Matheo Novaes]]
+| colspan="2" |2ª-3ª
+|-
+|[[Arquivo:AustinRamey.jpeg|80x80px]]
+|Austin Ramey
+|[[Todd Terry]]
+|[[Adriano Paixão]]
+| colspan="2" |2ª, 5ª
+|-
+| style="padding: 0;" |[[Arquivo:Donald Margolis (BB).jpg|80px]]
+|Donald Margolis
+|[[John de Lancie]]
+| rowspan="2" |[[Hamilton Ricardo]]
+| colspan="2" |2ª-3ª
+|-
+| style="padding: 0;" |[[Arquivo:Tim Roberts (BB).jpg|80px]]
+|Detetive Tim Roberts
+|[[Nigel Gibbs]]
+| colspan="2" |2ª, 4ª 
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Victor (BB).jpg|80px]]
+| rowspan="2" |Victor
+| rowspan="2" |[[Jeremiah Bitsui]]
+|[[Heitor Assali]]
+|2ª
+|11
+|-
+|[[Élcio Sodré]]
+| colspan="2" |3ª-4ª
+|-
+|
+|Cynthia, gerente do Los Pollos
+|Ashley Kajiki
+|[[Teca Pinkovai]]
+| colspan="2" |2ª-4ª
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Líder do grupo (BB).jpg|80px]]
+| rowspan="2" |Líder do grupo de reabilitação
+| rowspan="2" |[[Jere Burns]]
+|[[Élcio Sodré]]
+|3ª
+|1
+|-
+|[[Sérgio Rufino]]
+| colspan="2" |3.09-4ª
+|-
+|
+|Kaylee Ehrmantraut
+|Kaija Roze Bales
+|[[Sicília Vidal]]
+| colspan="2" |3ª, 5ª
+|-
+|
+|Advogada Pamela Orbic
+|[[Julie Dretzin]]
+|[[Fátima Noya]]
+| colspan="2" |3ª
+|-
+| style="padding: 0;" |[[Arquivo:Velho Joe (BB).jpg|80px]]
+|Velho Joe
+|[[Larry Hankin]]
+|[[Carlos Silveira]]
+| colspan="2" |3ª, 5ª
+|-
+| style="padding: 0;" |[[Arquivo:Tyrus Kitt (BB).jpg|80px]]
+|Tyrus Kitt
+|[[Ray Campbell]]
+|[[Ramon Campos]]
+| colspan="2" |4ª
+|-
+|[[Arquivo:Gaff.jpeg|80x80px]]
+|Gaff
+|[[Maurice Compte]]
+|[[Marco Aurélio Campos]]
+| colspan="2" |4ª
+|-
+| rowspan="2" |[[Arquivo:DennisMarkowski.jpeg|80x80px]]
+| rowspan="2" |Dennis Markowski
+| rowspan="2" |[[Mike Batayeh]]
+|[[Sérgio Rufino]]
+|4ª
+|11
+|-
+|[[Rogério Viggiani]]
+| colspan="2" |5ª
+|-
+| rowspan="2" |[[Arquivo:Lawson.jpeg|80x80px]]
+| rowspan="2" |Lawson
+| rowspan="2" |[[Jim Beaver]]
+|[[Hamilton Ricardo]]
+|4ª
+|2
+|-
+|[[Carlos Campanile]]
+|5ª
+|1
+|-
+| style="padding: 0;" |[[Arquivo:Kenny (BB).jpg|80px]]
+|Kenny 
+|[[Kevin Rankin]]
+|[[Fritz Gianvito]]
+| colspan="2" |5ª
+|-
+| style="padding: 0;" |[[Arquivo:Declan (BB).jpg|80px]]
+|Declan
+|[[Louis Ferreira]]
+|[[Alexandre Marconato]]
+| colspan="2" |5ª
+|-
+| style="padding: 0;" |[[Arquivo:Dan Wachsberger (BB).jpg|80px]]
+|Daniel "Dan" Wachsberger
+|[[Chris Freihofer]]
+|[[Eudes Carvalho]]
+| colspan="2" |5ª
+|}
+
+===Participações por Episódios===
+{| class="wikitable-large"
+|-
+! width="50" |'''Imagens'''
+!'''Personagens'''
+!'''Intérpretes Originais'''
+!'''Dubladores'''
+!'''Episódios'''
+|-
+! colspan="5" align="center" |'''1ª Temporada'''
+|-
+| style="padding: 0;" |[[Arquivo:MedicoEp1 BB.jpeg|80x80px]]
+|Dr. Belknap
+|[[Gregory Chase]]
+|[[Carlos Campanile]]
+|1
+|-
+| style="padding: 0;" |[[Arquivo:MHansen.jpeg|80x80px]]
+|Obstetra
+|[[Shane Marinson]]
+|[[Denise Reis]]
+|2
+|-
+| style="padding: 0;" |[[Arquivo:Sapateira BB.jpeg|80x80px]]
+|Vendedora de sapatos
+|[[Anna Felix]]
+|[[Andressa Andreatto]]
+|3
+|-
+| style="padding: 0;" |[[Arquivo:A véia da caixa.jpeg|80x80px]]
+|Caixa
+|[[Tish Rayburn-Miller]]
+| [[Fátima Silva]]
+| rowspan="2" | 4
+|-
+| style="padding: 0;" |[[Arquivo:KenWins.jpeg|80x80px]]
+|Ken Wins
+|[[Kyle Bornheimer]]
+|[[Marco Antônio Abreu]]
+|-
+| style="padding: 0;" |[[Arquivo:Farley BB.jpeg|80x80px]]
+| Farley
+|[[Marc Mouchet]]
+|[[Paulo Celestino]]
+| rowspan="4" |5
+|-
+|[[Arquivo:Soren.jpeg|80x80px]]
+|Soren
+|[[Robert Arrington]]
+|[[Thiago Keplmair]]
+|-
+|[[Arquivo:PolicialdeFolga.jpeg|80x80px]]
+|Policial de folga
+|[[Frederic Doss]]
+|[[Fernando Peron]] (?)
+|-
+| style="padding: 0;" |[[Arquivo:Gerente BB.jpeg|80x80px]]
+|Gerente
+|[[William Sterchi]]
+|[[Walter Cruz]]
+|-
+| style="padding: 0;" |[[Arquivo:HugoArchilleya.jpeg|80x80px]]
+| Hugo Archilleya 
+|[[Pierre Barrera]]
+|[[Marco Antônio Abreu]]
+| rowspan="2" |6
+|-
+| style="padding: 0;" |[[Arquivo:SraPope.jpeg|80x80px]]
+|Sra. Pope
+|[[Vivian Nesbitt]]
+|[[Isabel de Sá]]
+|-
+|[[Arquivo:Caixa BB.jpeg|80x80px]]
+|M. Hansen
+|[[Judith Rane]]
+|[[Rosaly Papadopol]]
+|6, 2.05
+|-
+| style="padding: 0;" |[[Arquivo:Joji.jpeg|80x80px]]
+|Jodi Nichols 
+|[[Beth Bailey]]
+|[[Márcia Regina]]
+| rowspan="3" |7
+|-
+| style="padding: 0;" |[[Arquivo:PolícialPreso BB.jpeg|80x80px]]
+|Oficial policial
+|[[Geoffrey Rivas]]
+|[[Ricardo Teles]]
+|-
+| style="padding: 0;" |[[Arquivo:VendedorJoias.jpeg|80x80px]]
+|Vendedor de jóias
+|[[Mike Miller]]
+|[[Gilberto Baroli]]
+|-
+! colspan="5" align="center" |'''2ª Temporada'''
+|-
+|[[Arquivo:Menino vizinhança.jpeg|80x80px]]
+|Menino da vizinhança
+|[[Ryan Scott Lee]]
+|[[Rafael Garcia]]
+|1
+|-
+|[[Arquivo:DraSoper.jpeg|80x80px]]
+|Dra. Soper
+|[[Kat Sawyer-Young]]
+|[[Maria Cláudia Cardoso]]
+| rowspan="4" |3
+|-
+|[[Arquivo:DrChavez.jpeg|80x80px]]
+|Dr. Chavez
+|[[Harry Groener]]
+|[[Faduli Costa]]
+|-
+|[[Arquivo:Enfermeiro BB.jpeg|80x80px]]
+|Enfermeiro
+|[[Christopher Dempsey]]
+|[[Alex Morales]]
+|-
+|[[Arquivo:EnfermeiraHector.jpeg|80x80px]]
+|Enfermeira do Hector
+|[[Sheran Keyton]]
+|[[Amazyles de Almeida]]
+|-
+| rowspan="2" |[[Arquivo:SrGardiner.jpeg|80x80px]]
+| rowspan="2" |Sr. Gardiner
+| rowspan="2" |[[Dan Desmond]]
+|[[Carlos Campanile]]
+|4
+|-
+|[[Hélio Vaccari]]
+|3.02
+|-
+|[[Arquivo:MendigoWino.jpeg|80x80px]]
+|Wino, mendigo
+|[[Argos MacCallum]]
+|[[Gileno Santoro]]
+| rowspan="4" |4
+|-
+|[[Arquivo:PaulTyree.jpeg|80x80px]]
+|Paul Tyree
+|[[Drew Waters]]
+|[[Márcio Araújo]]
+|-
+|[[Arquivo:SaraTyree.jpeg|80x80px]]
+|Sara Tyree
+|[[Shauna McLean]]
+|[[Renata Villaça]]
+|-
+|[[Arquivo:HenryTyree.jpeg|80x80px]]
+|Henry Tyree
+|[[Liam Ruggles]]
+|[[Enrico Espada]]
+|-
+|[[Arquivo:AgenteBuddy.jpeg|80x80px]]
+|Agente Buddy
+|[[Lawrence Varnado]]
+|[[Leonardo Camillo]]
+|5
+|-
+|[[Arquivo:Spooge (BB).jpg|80px]]
+|Spooge
+|[[David Ury]]
+|[[César Marchetti]]
+| rowspan="2" |5-6
+|-
+|[[Arquivo:MulherSpooge.jpeg|80x80px]]
+|Mulher do Spooge
+|[[Dale Dickey]]
+|[[Amazyles de Almeida]]
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:FilhoSpooge.jpeg|80x80px]]
+| rowspan="2" |Filho do Spooge
+|[[Dilan Carr]]
+| rowspan="2" |[[Enrico Espada]]
+| rowspan="4" |6
+|-
+|[[Brandon Carr]]
+|-
+|[[Arquivo:Carteira.jpeg|80x80px]]
+|Carteira
+|[[Cocoa Brown]]
+|[[Rosaly Papadopol]]
+|-
+|[[Arquivo:ApresentadorCompras.jpeg|80x80px]]
+|Apresentador do canal de compras
+|?
+|[[Leonardo Camillo]]
+|-
+| rowspan="2" |[[Arquivo:Barry BB.jpeg|80x80px]]
+| rowspan="2" |Barry
+| rowspan="2" |[[Jonathan Ragsdale]]
+|[[Gabriel Noya]]
+|7
+|-
+|[[Silas Borges]]
+|3.01
+|-
+|
+|Vanco
+|[[J.D. Garfield]]
+|[[Marco Antônio Abreu]]
+| rowspan="2" |7
+|-
+|
+|Chefe em El Paso
+|[[Paul J. Porter]]
+|[[Fritz Gianvito]]
+|-
+| rowspan="2" |
+| rowspan="2" |Margaret
+| rowspan="2" |[[Catherine Haun]]
+|[[Priscila Franco]]
+|7
+|-
+|[[Letícia Quinto]]
+|3.04
+|-
+| style="padding: 0;" |[[Arquivo:Getz.jpeg|80x80px]]
+|Getz
+|[[DJ Qualls]]
+|[[Yuri Chessman]]
+| rowspan="4" |8
+|-
+|
+|Ladrão no anúncio
+|[[Shenoah Allen]]
+|[[Bernardo Berro]]
+|-
+|
+|Motorista no anúncio
+|[[Drew Pollock]]
+|[[Gabriel Noya]]
+|-
+|
+|Policial no anúncio
+|[[Casey Cerutti]]
+|[[Michelle Zampieri]]
+|-
+|
+|Homem no mictório
+|[[Jeff Fenter]]
+|[[Fritz Gianvito]]
+| rowspan="2" |9
+|-
+|
+|Técnico
+|[[Marcus M. Mauldin]]
+|[[Marco Antônio Abreu]]
+|-
+|
+|Bob, funcionário
+|Carl Savering
+|[[Paulo Celestino]]
+| rowspan="3" |10
+|-
+|
+|Viciado na loja
+|[[Shannon McCormick]]
+|[[Glauco Marques]]
+|-
+|
+|Traficante no estacionamento
+|KA Beesler
+|[[Fábio de Castro]]
+|-
+|
+|Dr. Victor Bravenec
+|[[Sam McMurray]]
+|[[Paulo Celestino]]
+|11, 13
+|-
+|
+|Jill, empregada do Los Pollos
+|Erin Miller-Gibbs
+|[[Rebeca Modena]] (?)
+|11
+|-
+|
+|Enfermeira
+|Wendy Scott
+|[[Ângela Couto]] (?)
+| rowspan="3" |12
+|-
+|
+|Viciado da Narcóticos Anônimos
+|Tony Whitecrow
+|[[Glauco Marques]]
+|-
+|
+|Falante da Narcóticos Anônimos
+|Erik J. Bockemeier
+|[[Paulo Celestino]]
+|-
+|
+|Paul Canterna
+|Richard Williams
+|[[Carlos Campanile]]
+| rowspan="7" |13
+|-
+|
+|Andrew Kaufman
+|Daniel Halleck
+| rowspan="2" |[[Gilberto Baroli]]
+|-
+|
+|Stew
+|Richard Christie
+|-
+|
+|Enfermeira
+|Ravenna Fahey
+|[[Teca Pinkovai]] (?)
+|-
+|
+|Paramédico
+|Philip Howell
+|[[Glauco Marques]]
+|-
+|
+|Médica legista
+|Juliet Lopez
+|[[Veridiana Benassi]] (?)
+|-
+|
+|Entrevistadora
+|Kieran Sequoia
+|[[Samira Fernandes]]
+|-
+! colspan="5" |'''3ª Temporada'''
+|-
+|
+| colspan="2" |Jeff Maher, primeiro âncora
+|[[Silas Borges]]
+| rowspan="7" |1
+|-
+|
+| colspan="2" |Ashleigh Banfield, segunda âncora
+|[[Angélica Santos]]
+|-
+|
+| colspan="2" |Marla Tellez, terceira âncora
+|[[Renata Villaça]]
+|-
+|
+| colspan="2" |Dana Cortez, quarta âncora
+|[[Letícia Quinto]]
+|-
+|
+|Mulher entrevistada
+|Robin Dearden
+|[[Marina Sirabello]]
+|-
+|
+|Aluna
+|Taylor Cranston
+|?
+|-
+|
+|Aluno
+|Galen Hutchinson
+|[[Diego Lima]]
+|-
+|
+|Policial Cavanaugh
+|J. Taylor
+|[[Renan Gonçalves]]
+|2
+|-
+|
+|Policial Saxton
+|[[Stoney Westmoreland]]
+|[[César Emilio]]
+| rowspan="5" |3
+|-
+|
+|Policial novato
+|Daniel Champine
+|[[Renan Gonçalves]]
+|-
+|
+|Velha cadeirante
+|Shari Rhodes
+|[[Rosa Maria Baroli]]
+|-
+|
+|Briguento do bar
+|Keith Jardine
+|[[Hélio Vaccari|Helio Vaccari]]
+|-
+| style="padding: 0;" |[[Arquivo:Mestre_Shake_Breaking_Bad.png|80px]]
+|[[Mestre Shake]]
+|[[Dana Snyder]] <small>(Arquivo)</small>
+|[[Hélio Vaccari|Helio Vaccari]]<br><small>(Arquivo de [[Uma Família da Pesada]])</small>
+|-
+|
+|Cara
+|Jolene Purdy
+|[[Samira Fernandes]]
+| rowspan="3" |4
+|-
+|
+|Antonio
+|Parker Sisty
+|[[César Emilio]]
+|-
+|
+|Russell
+|Mark Hanson
+|[[Wendel Bezerra]]
+|-
+|
+|Janice
+|Mary Sue Evans
+|[[Lúcia Helena]]
+| rowspan="5" |5
+|-
+|
+|Sra. Ortega
+|Carole Gutierrez
+|[[Adna Cruz]]
+|-
+|
+|Senhor jogando poker
+|Michael McCormick
+|[[Hélio Vaccari|Helio Vaccari]]
+|-
+|
+|Senhora jogando poker
+|Kathy Rose Center
+|[[Teca Pinkovai]]
+|-
+|
+|Garçonete
+|Amanda Schofield
+|[[Samira Fernandes]]
+|-
+|
+|Bobby Kee
+|Jose Avila
+|[[Fábio Moura]]
+| rowspan="4" |6
+|-
+|
+|Janet
+|''Não creditado''
+|[[Samira Fernandes]]
+|-
+|
+|Agente imobiliário
+|Frank Bond
+|[[Fernando Peron]]
+|-
+|
+|Mãe no Los Pollos
+|Jui Hise
+|[[Letícia Quinto]]
+|-
+|[[Arquivo:TraficanteArmas.jpeg|80x80px]]
+|Traficante de armas
+|[[Nate Mooney]]
+|[[Sérgio Corcetti]]
+| rowspan="9" |7
+|-
+|
+|Policial na cena
+|''Não creditado''
+|[[Roberto Leite]]
+|-
+|
+|Detetive apoiando Hank
+|''Não creditado''
+|[[Fábio de Castro]]
+|-
+|
+| rowspan="2" |Detetives apoiando Jesse
+|Mark Sivertsen
+|[[Leonardo Camillo]]
+|-
+|
+|Chris Ranney
+|[[César Emilio]]
+|-
+| rowspan="2" |
+| rowspan="2" |Oficial da OPR
+| rowspan="2" |Steve Cormier
+|[[Leonardo Camillo]] (1ª fala)
+|-
+|[[João Francisco Garcia]] (2ª fala)
+|-
+|
+|Voz que alerta Hank
+|?
+|[[Fábio de Castro]]
+|-
+|
+|Vítima dos gêmeos
+|Matthew Feight
+|[[Rogério Viggiani]]
+|-
+|
+|Enfermeiro
+|Steve Corona
+|[[Bernardo Berro]]
+| rowspan="8" |8
+|-
+| rowspan="2" |
+| rowspan="2" |Paramédico
+| rowspan="2" |Christopher Dempsey
+|[[Sérgio Corcetti]] (1ª cena)
+|-
+|[[Sérgio Rufino]] (2ª cena)
+|-
+|
+|Paramédica
+|Lora Cunningham
+|?
+|-
+|
+|Médico principal da cirurgia
+|John Welker
+|[[Sérgio Rufino]]
+|-
+|
+|Médico de emergência
+|Brian Lax
+|[[Paulo Celestino]] (?)
+|-
+|
+|Médico terapeuta
+|Michael Bryan French
+|[[Leonardo Camillo]]
+|-
+|
+|Agente da Narcóticos
+|Ken Thomas
+|[[Paulo Celestino]]
+|-
+|
+|Narrador do Los Pollos
+|Fernando Escandon
+|[[César Emilio]]
+| rowspan="4" |9
+|-
+|
+|Médico
+|[[Mark Harelik]]
+|[[Roberto Leite]]
+|-
+|
+|Administradora hospitalar
+|Cynthia Ruffin
+|[[Karen Ramalho]]
+|-
+|
+|Mulher na reabilitação
+|Laina Loucks
+|?
+|-
+|
+|Fisioterapeuta
+|Rebecca Crago
+|[[Márcia Regina]]
+| rowspan="3" |11
+|-
+|
+|Avó Cantillo
+|Virginia Montero
+|[[Rosa Maria Baroli]]
+|-
+|
+|Tomás Cantillo
+|Angelo Martinez
+|[[Gabriel Martins]] (?)
+|-
+|
+|Âncora
+|''Não creditado''
+|[[Tarsila Amorim]]
+|12
+|-
+|
+|Duane Chow
+|James Ning
+|[[Gileno Santoro]]
+|13, 5.02
+|-
+|
+|Peng
+|Tiley Chao
+|[[Márcia Regina]]
+| rowspan="5" |13
+|-
+|
+|Stan, agente imobiliário
+|Louis Herthum
+|[[Fernando Peron]]
+|-
+|
+|Stacey Ehrmantraut
+|''Não creditado''
+|[[Rosa Maria Baroli]]
+|-
+|
+| rowspan="2" |Assassinos do cartel
+|Eddie J. Fernandez
+|[[Marco Antônio Abreu]]
+|-
+|
+|Ben Bray
+|[[Hamilton Ricardo]]
+|-
+! colspan="5" align="center" |'''4ª Temporada'''
+|-
+|
+|Vizinho de Gale
+|John Barbour
+|[[Gileno Santoro]]
+|1
+|-
+|[[Arquivo:ScarrySkell.jpeg|80x80px]]
+|Maloqueiro
+|[[Damon Herriman]]
+|[[Sérgio Corcetti]]
+| rowspan="2" |6
+|-
+|[[Arquivo:Tucker.jpeg|80x80px]]
+|Tucker
+|[[Blake Berris]]
+|[[Marco Aurélio Campos]]
+|-
+| style="padding: 0;" |[[Arquivo:JamesPicarus.jpeg|80x80px]]
+|Agente Especial James Picarus
+|[[Rob Brownstein]]
+|[[Eudes Carvalho]]
+|9
+|-
+! colspan="5" |'''5ª Temporada'''
+|-
+|[[Arquivo:Ira BB.jpeg|80x80px]]
+|Ira
+|[[Franc Ross]]
+|[[Eudes Carvalho]]
+| rowspan="3" |3
+|-
+|[[Arquivo:Darla.jpeg|80x80px]]
+|Darla
+|''Não creditado''
+|[[Marilza Batista]]
+|-
+|[[Arquivo:Toni Montana BB.jpeg|80x80px]]
+|[[Scarface|Tony Montana]]
+|[[Al Pacino]] <small>(Arquivo)</small>
+|[[Rogério Viggiani]]
+|-
+|[[Arquivo:EdGalbraith.jpeg|80x80px]]
+|Ed Galbraith
+|[[Robert Forster]]
+|[[Luiz Carlos de Moraes]]
+|15
+|}
+
+===Vozes Adicionais===
+<div style="column-count:3;-moz-column-count:3;-webkit-column-count:3"> 
+*[[Adna Cruz]]
+*[[Adriano Paixão]]
+*[[Alessandra Merz]]
+*[[Alex Morales]]
+*[[Andressa Bodê]]
+*[[Ângela Couto]]
+*[[Antônio Moreno]]
+*[[Arlete Montenegro]]
+*[[Bernardo Berro]]
+*[[Carlos Campanile]]
+*[[Carlos Silveira]]
+*[[Cássia Bisceglia]]
+*[[César Emilio]]
+*[[Denise Reis]]
+*[[Eudes Carvalho]]
+*[[Fábio Campos]]
+*[[Fábio de Castro]]
+*[[Fábio Moura]]
+*[[Faduli Costa]]
+*[[Fátima Noya]]
+*[[Fátima Silva]]
+*[[Fernando Peron]]
+*[[Fernando Prata]]
+*[[Fritz Gianvito]]
+*[[Gabriel Manetti]]
+*[[Gabriel Noya]]
+*[[Gilberto Baroli]]
+*[[Gileno Santoro]]
+*[[Glauco Marques]]
+*[[Guilherme Marques]]
+*[[Hamilton Ricardo]]
+*[[Heitor Assali]]
+*[[Hermes Baroli]]
+*[[Juliana Gonçalves]]
+*[[Juliana Reis]]
+*[[Karen Ramalho]]
+*[[Léo Caldas]]
+*[[Leonardo Camillo]]
+*[[Lúcia Helena]]
+*[[Luciana Baroli]]
+*[[Luiz Carlos de Moraes]]*
+*[[Marcelo Salsicha]]
+*[[Márcio Araújo]]
+*[[Marcio Vaz]]
+*[[Marco Antônio Abreu]]
+*[[Marco Aurélio Campos]]
+*[[Marilza Batista]]
+*[[Marina Sirabello]]
+*[[Matheo Novaes]]
+*[[Melissa Lucena]]
+*[[Michelle Zampieri]]
+*[[Nestor Chiesse]]
+*[[Paulo Celestino]]
+*[[Paulo Porto]]
+*[[Priscila Bonvino]]
+*[[Priscila Franco]]
+*[[Rafael Garcia]]
+*[[Ramon Campos]]
+*[[Raphael Ferreira]]
+*[[Rebeca Modena]]
+*[[Renan Gonçalves]]
+*[[Renata Villaça]]
+*[[Ricardo Teles]]
+*[[Roberto Leite]]
+*[[Robson Kumode]]
+*[[Rodrigo Araújo]]
+*[[Rogério Viggiani]]
+*[[Rosa Maria Baroli]]
+*[[Rosaly Papadopol]]
+*[[Samira Fernandes]]
+*[[Sérgio Corcetti]]
+*[[Sérgio Rufino]]
+*[[Shallana Costa]]
+*[[Silvia Goiabeira]]
+*[[Silvio Giraldi]]
+*[[Teca Pinkovai]]
+*[[Thiago Keplmair]]
+*[[Thiago Zambrano]]
+*[[Vanessa Alves]]
+*[[Veridiana Benassi]]
+*[[Wendel Bezerra]]
+*[[Zeca Rodrigues]]
+</div>* inclui um arquivo de [[Uma Família da Pesada]] em 3.03
+
+==Galeria==
+===Créditos===
+<gallery>
+Breaking Bad - Créditos 3ª Temporada.jpg|Créditos da 3ª Temporada
+</gallery>
+== Notas e Curiosidades ==
+
+* Diversas reações do áudio original em inglês são mantidas na dublagem.
+* Segundo [[Armando Tiraboschi]], o processo de dublagem deu início a partir da 3ª temporada da série, no ano de 2012. 
+* Por razões desconhecidas, ao invés de dublarem a cena de [[Aqua Teen: O Esquadrão Força Total]] no terceiro episódio da terceira temporada da série, optaram por reaproveitar um trecho do episódio 4 da sexta temporada de [[Uma Família da Pesada]], que também havia sido dublado pelo estúdio [[Dublavídeo]].
+* No áudio original, existiam alguns momentos que os personagens falavam palavrões e palavras de baixo calão como um todo, algo que na dublagem foi relativamente suavizado com adaptações e escolhas mais leves de tradução no texto, algo que muitos fãs criticaram na época do lançamento.
+
+==Transmissão==
+===Televisão===
+{| class="wikitable-large"
+|-
+! width="50" |Empresa
+!Data
+!Serviço
+!Classificação
+!País
+|-
+|{{Arquivo|Sony Channel}}
+|2012
+|TV Paga
+| rowspan="3" |{{CI|16}}
+| rowspan="3" |{{Bandeira|Brasil}}
+|-
+| style="padding: 0;" |[[Arquivo:Record Logo.png|80px]]
+|14 de janeiro de 2014 - 2015
+| rowspan="2" |TV Aberta
+|-
+| style="padding: 0;" |[[Arquivo:Band Logo.png|80px]]
+|10 de julho de 2022 - Presente
+|}
+
+===Streaming===
+{| class="wikitable-large"
+|-
+! width="50" |Serviço
+!Data
+!Temporada
+!Classificação
+!País
+|-
+| style="padding: 0;" |{{Arquivo|Netflix}}
+|1° de março de 2014<ref>[https://filmes-netflix.blogspot.com/2014/01/netflix-define-data-de-chegada-do-final.html?m=1 Estreia na Netflix]</ref>
+|1ª-5ª
+|{{CI|A16}}
+|{{Bandeira|Brasil}}
+|}
+
+==Veja Mais== 
+*[[Better Call Saul]] (2015-2022)
+*[[El Camino]] (2019)
+*[https://record.r7.com/breaking-bad/breaking-bad-conheca-o-dublador-de-walter-white-24112016/ R7 entrevista Armando Tiraboschi no dia de estreia da série na Record]
+
+[[es:Breaking Bad]]
+[[Categoria:Séries]]
+[[Categoria:Séries dos anos 2000]]
+[[Categoria:Séries americanas]]
+[[Categoria:Séries da Sony Pictures Television]]
+[[Categoria:Séries da AMC]]
+[[Categoria:Filmes e séries disponíveis na Netflix]]
+[[Categoria:Dublagens de São Paulo]]
+[[Categoria:Dublagens dos anos 2010]]
+[[Categoria:Dublagens com palavrões]]
+[[Categoria:Dublagens para televisão]]
+[[Categoria:Dublagens para Streaming]]
+[[Categoria:Produções com Créditos de Dublagem]]
+[[Categoria:Produções com dublagem creditada]]

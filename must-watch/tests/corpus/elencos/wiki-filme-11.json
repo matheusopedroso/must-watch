@@ -1,0 +1,537 @@
+{
+ "tipo": "filme",
+ "titulo": "Guerra nas Estrelas",
+ "temporadas": [],
+ "elenco": [
+  {
+   "id": 2,
+   "nome": "Mark Hamill",
+   "personagem": "Luke Skywalker"
+  },
+  {
+   "id": 3,
+   "nome": "Harrison Ford",
+   "personagem": "Han Solo"
+  },
+  {
+   "id": 4,
+   "nome": "Carrie Fisher",
+   "personagem": "Princess Leia Organa"
+  },
+  {
+   "id": 5,
+   "nome": "Peter Cushing",
+   "personagem": "Grand Moff Tarkin"
+  },
+  {
+   "id": 12248,
+   "nome": "Alec Guinness",
+   "personagem": "Obi-Wan \"Ben\" Kenobi"
+  },
+  {
+   "id": 6,
+   "nome": "Anthony Daniels",
+   "personagem": "C-3PO"
+  },
+  {
+   "id": 130,
+   "nome": "Kenny Baker",
+   "personagem": "R2-D2"
+  },
+  {
+   "id": 24343,
+   "nome": "Peter Mayhew",
+   "personagem": "Chewbacca"
+  },
+  {
+   "id": 24342,
+   "nome": "David Prowse",
+   "personagem": "Darth Vader (performer)"
+  },
+  {
+   "id": 15152,
+   "nome": "James Earl Jones",
+   "personagem": "Darth Vader (voz) (não creditado)"
+  },
+  {
+   "id": 33032,
+   "nome": "Phil Brown",
+   "personagem": "Uncle Owen"
+  },
+  {
+   "id": 131625,
+   "nome": "Shelagh Fraser",
+   "personagem": "Aunt Beru"
+  },
+  {
+   "id": 132538,
+   "nome": "Jack Purvis",
+   "personagem": "Chief Jawa"
+  },
+  {
+   "id": 216087,
+   "nome": "Alex McCrindle",
+   "personagem": "General Dodonna"
+  },
+  {
+   "id": 69249,
+   "nome": "Eddie Byrne",
+   "personagem": "General Willard"
+  },
+  {
+   "id": 47401,
+   "nome": "Drewe Henley",
+   "personagem": "Red Leader"
+  },
+  {
+   "id": 47698,
+   "nome": "Denis Lawson",
+   "personagem": "Red Two (Wedge Antilles)"
+  },
+  {
+   "id": 17356,
+   "nome": "Garrick Hagon",
+   "personagem": "Red Three (Biggs Darklighter)"
+  },
+  {
+   "id": 162432,
+   "nome": "Jack Klaff",
+   "personagem": "Red Four (John \"D\")"
+  },
+  {
+   "id": 663,
+   "nome": "William Hootkins",
+   "personagem": "Red Six (Porkins)"
+  },
+  {
+   "id": 58475,
+   "nome": "Angus MacInnes",
+   "personagem": "Gold Leader"
+  },
+  {
+   "id": 151819,
+   "nome": "Jeremy Sinden",
+   "personagem": "Gold Two"
+  },
+  {
+   "id": 202276,
+   "nome": "Graham Ashley",
+   "personagem": "Gold Five"
+  },
+  {
+   "id": 42570,
+   "nome": "Don Henderson",
+   "personagem": "General Taggi"
+  },
+  {
+   "id": 12829,
+   "nome": "Richard LeParmentier",
+   "personagem": "General Motti"
+  },
+  {
+   "id": 79489,
+   "nome": "Leslie Schofield",
+   "personagem": "Commander #1"
+  },
+  {
+   "id": 1729623,
+   "nome": "Michael Leader",
+   "personagem": "Stormtrooper"
+  },
+  {
+   "id": 1216947,
+   "nome": "David Ankrum",
+   "personagem": "Red Two, Wedge Antilles (voz) (não creditado)"
+  },
+  {
+   "id": 3044,
+   "nome": "Scott Beach",
+   "personagem": "Stormtrooper (voz) (não creditado)"
+  },
+  {
+   "id": 1271059,
+   "nome": "Lightning Bear",
+   "personagem": "Stormtrooper (não creditado)"
+  },
+  {
+   "id": 1271060,
+   "nome": "Jon Berg",
+   "personagem": "Cantina Alien (não creditado)"
+  },
+  {
+   "id": 1271061,
+   "nome": "Doug Beswick",
+   "personagem": "Cantina Alien (não creditado)"
+  },
+  {
+   "id": 199356,
+   "nome": "Paul Blake",
+   "personagem": "Greedo (não creditado)"
+  },
+  {
+   "id": 1271062,
+   "nome": "Janice Burchette",
+   "personagem": "Nabrun Leids (não creditado)"
+  },
+  {
+   "id": 1271063,
+   "nome": "Ted Burnett",
+   "personagem": "Wuher (não creditado)"
+  },
+  {
+   "id": 1271064,
+   "nome": "John Chapman",
+   "personagem": "Drifter (Red 12) (não creditado)"
+  },
+  {
+   "id": 1271065,
+   "nome": "Gilda Cohen",
+   "personagem": "Cantina Patron (não creditado)"
+  },
+  {
+   "id": 1178140,
+   "nome": "Tim Condren",
+   "personagem": "Stormtrooper (não creditado)"
+  },
+  {
+   "id": 186229,
+   "nome": "Barry Copping",
+   "personagem": "Wioslea (não creditado)"
+  },
+  {
+   "id": 1271066,
+   "nome": "Alfie Curtis",
+   "personagem": "Dr. Evazan (não creditado)"
+  },
+  {
+   "id": 1271067,
+   "nome": "Robert Davies",
+   "personagem": "Cantina Patron (não creditado)"
+  },
+  {
+   "id": 104149,
+   "nome": "Maria De Aragon",
+   "personagem": "Greedo (não creditado)"
+  },
+  {
+   "id": 1271068,
+   "nome": "Robert A. Denham",
+   "personagem": "Hrchek Kal Fas (não creditado)"
+  },
+  {
+   "id": 1271069,
+   "nome": "Frazer Diamond",
+   "personagem": "Jawa (não creditado)"
+  },
+  {
+   "id": 53587,
+   "nome": "Peter Diamond",
+   "personagem": "Stormtrooper / Tusken Raider / Death Star Trooper / Garouf Lafoe (não creditado)"
+  },
+  {
+   "id": 1271070,
+   "nome": "Warwick Diamond",
+   "personagem": "Jawa (não creditado)"
+  },
+  {
+   "id": 1271071,
+   "nome": "Sadie Eden",
+   "personagem": "Garindan (não creditado)"
+  },
+  {
+   "id": 1271072,
+   "nome": "Kim Falkinburg",
+   "personagem": "Djas Puhr (não creditado)"
+  },
+  {
+   "id": 202402,
+   "nome": "Harry Fielder",
+   "personagem": "Death Star Trooper (não creditado)"
+  },
+  {
+   "id": 1271073,
+   "nome": "Ted Gagliano",
+   "personagem": "Stormtrooper with Binoculars (não creditado)"
+  },
+  {
+   "id": 1271074,
+   "nome": "Salo Gardner",
+   "personagem": "Cantina Patron (não creditado)"
+  },
+  {
+   "id": 1195602,
+   "nome": "Steve Gawley",
+   "personagem": "Death Star Trooper (não creditado)"
+  },
+  {
+   "id": 1271075,
+   "nome": "Barry Gnome",
+   "personagem": "Kabe (não creditado)"
+  },
+  {
+   "id": 252527,
+   "nome": "Rusty Goffe",
+   "personagem": "Kabe / Jawa / GONK Droid (não creditado)"
+  },
+  {
+   "id": 1271076,
+   "nome": "Isaac Grand",
+   "personagem": "Cantina Patron (não creditado)"
+  },
+  {
+   "id": 1271078,
+   "nome": "Reg Harding",
+   "personagem": "Stormtrooper (não creditado)"
+  },
+  {
+   "id": 964699,
+   "nome": "Alan Harris",
+   "personagem": "Leia's Rebel Escort (não creditado)"
+  },
+  {
+   "id": 1271079,
+   "nome": "Frank Henson",
+   "personagem": "Stormtrooper (não creditado)"
+  },
+  {
+   "id": 1271081,
+   "nome": "Arthur Howell",
+   "personagem": "Stormtrooper (não creditado)"
+  },
+  {
+   "id": 1271082,
+   "nome": "Tommy Ilsley",
+   "personagem": "Ponda Baba (não creditado)"
+  },
+  {
+   "id": 4945,
+   "nome": "Joe Johnston",
+   "personagem": "Spacetrooper / Death Star gunner (não creditado)"
+  },
+  {
+   "id": 1148750,
+   "nome": "Linda Jones",
+   "personagem": "Chall Bekan (não creditado)"
+  },
+  {
+   "id": 201344,
+   "nome": "Joe Kaye",
+   "personagem": "Solomohal (não creditado)"
+  },
+  {
+   "id": 1271085,
+   "nome": "Colin Michael Kitchens",
+   "personagem": "Stormtrooper (voz) (não creditado)"
+  },
+  {
+   "id": 1271086,
+   "nome": "Melissa Kurtz",
+   "personagem": "Jawa (não creditado)"
+  },
+  {
+   "id": 1190780,
+   "nome": "Tiffany Hillkurtz",
+   "personagem": "Jawa (não creditado)"
+  },
+  {
+   "id": 190453,
+   "nome": "Al Lampert",
+   "personagem": "Daine Jir (não creditado)"
+  },
+  {
+   "id": 1012562,
+   "nome": "Anthony Lang",
+   "personagem": "BoShek (não creditado)"
+  },
+  {
+   "id": 1271092,
+   "nome": "Derek Lyons",
+   "personagem": "Temple Guard / Medal Bearer (não creditado)"
+  },
+  {
+   "id": 1271095,
+   "nome": "Mahjoub",
+   "personagem": "Jawa (não creditado)"
+  },
+  {
+   "id": 1271096,
+   "nome": "Alf Mangan",
+   "personagem": "Takeel (não creditado)"
+  },
+  {
+   "id": 1271102,
+   "nome": "Grant McCune",
+   "personagem": "Death Star Gunner (não creditado)"
+  },
+  {
+   "id": 1271104,
+   "nome": "Geoffrey Moon",
+   "personagem": "Cantina Patron (não creditado)"
+  },
+  {
+   "id": 1271106,
+   "nome": "Mandy Morton",
+   "personagem": "Swilla Corey (não creditado)"
+  },
+  {
+   "id": 1271107,
+   "nome": "Lorne Peterson",
+   "personagem": "Massassi Base Rebel Scout (não creditado)"
+  },
+  {
+   "id": 1183443,
+   "nome": "Marcus Powell",
+   "personagem": "Rycar Ryjerd (não creditado)"
+  },
+  {
+   "id": 10657,
+   "nome": "Shane Rimmer",
+   "personagem": "InCom Engineer (não creditado)"
+  },
+  {
+   "id": 1271116,
+   "nome": "Pam Rose",
+   "personagem": "Leesub Sirln (não creditado)"
+  },
+  {
+   "id": 110319,
+   "nome": "George Roubicek",
+   "personagem": "Cmdr. Praji (Imperial Officer #2 on rebel ship) (não creditado)"
+  },
+  {
+   "id": 1271121,
+   "nome": "Erica Simmons",
+   "personagem": "Tawss Khaa (não creditado)"
+  },
+  {
+   "id": 1271122,
+   "nome": "Angela Staines",
+   "personagem": "Senni Tonnika (não creditado)"
+  },
+  {
+   "id": 1271123,
+   "nome": "George Stock",
+   "personagem": "Cantina Patron (não creditado)"
+  },
+  {
+   "id": 1271124,
+   "nome": "Roy Straite",
+   "personagem": "Cantina Patron (não creditado)"
+  },
+  {
+   "id": 1271125,
+   "nome": "Peter Sturgeon",
+   "personagem": "Sai'torr Kal Fas (não creditado)"
+  },
+  {
+   "id": 187398,
+   "nome": "Peter Sumner",
+   "personagem": "Lt. Pol Treidum (não creditado)"
+  },
+  {
+   "id": 1271126,
+   "nome": "John Sylla",
+   "personagem": "Cantina Voices (voz) (não creditado)"
+  },
+  {
+   "id": 390158,
+   "nome": "Tom Sylla",
+   "personagem": "Massassi Outpost Announcer / Various Voices (voz) (não creditado)"
+  },
+  {
+   "id": 166258,
+   "nome": "Malcolm Tierney",
+   "personagem": "Lt. Shann Childsen (não creditado)"
+  },
+  {
+   "id": 7727,
+   "nome": "Phil Tippett",
+   "personagem": "Cantina Alien (não creditado)"
+  },
+  {
+   "id": 184980,
+   "nome": "Burnell Tucker",
+   "personagem": "Del Goren (não creditado)"
+  },
+  {
+   "id": 160947,
+   "nome": "Morgan Upton",
+   "personagem": "Stormtrooper (voz) (não creditado)"
+  },
+  {
+   "id": 161301,
+   "nome": "Jerry Walter",
+   "personagem": "Stormtrooper (voz) (não creditado)"
+  },
+  {
+   "id": 1271127,
+   "nome": "Hal Wamsley",
+   "personagem": "Jawa (não creditado)"
+  },
+  {
+   "id": 1271128,
+   "nome": "Diana Sadley Way",
+   "personagem": "Thuku (não creditado)"
+  },
+  {
+   "id": 24278,
+   "nome": "Bill Weston",
+   "personagem": "Stormtrooper (não creditado)"
+  },
+  {
+   "id": 1271131,
+   "nome": "Fred Wood",
+   "personagem": "Cantina Patron (não creditado)"
+  },
+  {
+   "id": 301657,
+   "nome": "Colin Higgins",
+   "personagem": "Rebel Pilot, Col. Takbright (não creditado)"
+  },
+  {
+   "id": 1490615,
+   "nome": "Ron Tarr",
+   "personagem": "Jabba's Henchman (não creditado)"
+  },
+  {
+   "id": 227857,
+   "nome": "Anthony Forrest",
+   "personagem": "Sandtrooper / Fixer (não creditado)"
+  },
+  {
+   "id": 1230632,
+   "nome": "John Cannon",
+   "personagem": "Stormtrooper (não creditado)"
+  },
+  {
+   "id": 4242581,
+   "nome": "Larry Ward",
+   "personagem": "Greedo (voz) (não creditado)"
+  },
+  {
+   "id": 1452480,
+   "nome": "Eddie Eddon",
+   "personagem": "Pello Scrambas (não creditado)"
+  },
+  {
+   "id": 19801,
+   "nome": "Rick McCallum",
+   "personagem": "Stormtrooper (não creditado)"
+  },
+  {
+   "id": 60207,
+   "nome": "Steve Williams",
+   "personagem": "Mos Eisley Citizen (não creditado)"
+  },
+  {
+   "id": 2328136,
+   "nome": "Ian Selby",
+   "personagem": "General Hurst Romodi (não creditado)"
+  }
+ ],
+ "outrosNomes": {
+  "1271095": [
+   "Mahjoub"
+  ]
+ }
+}

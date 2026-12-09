@@ -1,0 +1,618 @@
+{{Infobox de produção
+|image1=<gallery>
+Arcane.png|
+Arcane 2021.png|1ª Temporada
+Arcane 2024.png|2ª Temporada
+</gallery>
+|título_alternativo=''Arcane: League of Legends''
+|idioma_original=Inglês {{Bandeira|Estados Unidos}}
+|estúdio_de_dublagem=[[UniDub]] <small>(Iyuno-SDI Group)</small>
+|direção_de_dublagem=[[Glauco Marques]]
+|tradução=[[Guy Demke]]
+|equipe_técnica='''Engenheiro de Áudio:'''<br>Ademir Domingues<br>Charles Fragoso<br>Márcio Henrique<br>{{traço}}'''Engenheiro de Mixagem:'''<br>Ewa Majcherczyk<br>Przemyslaw Kunda<br>Bartolomiej Majewicz
+|direção_musical=[[Cidalia Castro]] <small>(1ª Temporada)</small><br>{{traço}}[[Felipe Firmo]] <small>(2ª Temporada)
+|lugar_de_dublagem=São Paulo, SP {{Bandeira|São Paulo}}<br>{{traço}}Rio de Janeiro, RJ {{Bandeira|Rio de Janeiro}}
+|data_de_gravação=2021 <small>(1ª Temporada)</small><br>{{traço}}2024 <small>(2ª Temporada)
+|produção_de_dublagem={{Logotipo|Iyuno.svg|120px}}
+|dublagem_em_português_produzido_por=[[Arquivo:Netflix Logo.svg|130px|link=Netflix]]
+|país_de_origem_1=França {{Bandeira|França}}
+|país_de_origem_2=Estados Unidos {{Bandeira|EUA}}
+|ano=2021-2024
+|duração episódio=39 - 44 Minutos
+|episódios=18
+|temporadas=2
+}}'''''Arcane''''' (intitulado na tela como ''Arcane: League of Legends'') é uma série animada baseada em [[League of Legends]]. Foi desenvolvido e produzido pela ''Riot Games'', e animado pelo estúdio francês ''Fortiche Productions'' e se concentra em vários personagens dos jogos, principalmente ''Vi'' e ''Jinx''.
+
+A série foi lançada pela primeira vez em novembro de 2021. Uma segunda temporada será lançada em novembro de 2024.
+
+{{Sinopse|A história se passa no passado para contar as origens de vários personagens de Piltover e Zaun.
+Em meio ao conflito entre as cidades-gêmeas de Piltover e Zaun, duas irmãs lutam em lados opostos de uma guerra entre tecnologias mágicas e convicções incompatíveis.}}
+
+== Elenco ==
+{| class="wikitable-large"
+|-
+! width="50" |Imagens
+!Personagens
+!Vozes Originais
+!Dubladores
+!Temporadas
+!Episódios
+|-
+! colspan="6" align="center" |Personagens Principais
+|-
+| [[Arquivo:Jinx arcane.jpg|80px]] [[Arquivo:Jinx arcane2.png|80px]] [[Arquivo:Jinx Powder arcane2.png|80px]]
+| rowspan="3" |Powder / Jinx
+|[[Ella Purnell]]
+|[[Fernanda Bullara]]
+| colspan="2" |1ª-2ª 
+|-
+| rowspan="2" |[[Arquivo:Jinx Crinça arcane.png|80px]]
+| rowspan="2" |[[Mia Sinclair Jenness]]<br /><small>(criança)</small>
+|[[Isa Cavalcante]]
+|1ª
+|1-3
+|-
+|[[Rafaela Bullara]]
+|2ª
+|16
+|-
+|[[Arquivo:Vi arcane.jpg|80px]] [[Arquivo:Vi arcane2.png|80px]]
+| rowspan="2" |Violet "Vi"
+| rowspan="2" |[[Hailee Steinfeld]]
+| rowspan="2" |[[Tatiane Keplmair]]
+| colspan="2" |1ª-2ª
+|-
+|[[Arquivo:Vi jovem arcane.png|80px]]
+|1ª
+|1-3
+|-
+|[[Arquivo:Jayce arcane.png|80px]] [[Arquivo:Jayce arcane2.png|80px]] [[Arquivo:Jayce astral arcane2.png|80px]]
+| rowspan="2" |Jayce Talis
+|[[Kevin Alejandro]]
+|[[Fernando Mendonça]]
+| colspan="2" |1ª-2ª
+|-
+| [[Arquivo:Jayce jovem arcane.png|80px]]
+|[[Faustino Duran]]<br /><small>(criança)</small>
+|[[Ma Zink]]
+|1ª
+|2
+|-
+| [[Arquivo:Viktor arcane.png|80px]] [[Arquivo:Viktor arcane2.png|80px]] [[Arquivo:Viktor forma final arcane2.png|80px]] [[Arquivo:Viktor astral arcane2.png|80px]]
+| rowspan="2" |Viktor
+|[[Harry Lloyd]]
+|[[André Rinaldi]]
+| colspan="2" |1ª-2ª
+|-
+|[[Arquivo:Viktor niño arcane.png|80x80px]]
+|[[Edan Hayhurst]]<br><small>(criança)</small>
+|[[Caio Mariano]]
+|1ª
+|6
+|-
+|[[Arquivo:Caitlyn Kiraman arcane.png|80x80px]] [[Arquivo:Caitlyn arcane2.png|80px]]
+| rowspan="2" |Caitlyn Kiraman
+|[[Katie Leung]]
+| rowspan="2" |[[Carina Eiras]]
+| colspan="2" |1ª-2ª
+|-
+|[[Arquivo:Caitlyn arcane.png|80px]]
+|[[Molly Harris]]<br><small>(jovem)</small>
+|1ª
+|2
+|-
+|[[Arquivo:Ekko 2 arcane.png|80x80px]] [[Arquivo:Ekko arcane2.png|80px]]
+| rowspan="3" |Ekko
+| rowspan="2" |[[Reed Shannon]]
+| rowspan="2" |[[Cadu Paschoal]]
+| colspan="2" rowspan="2" |1ª-2ª
+|-
+|[[Arquivo:L% 3Fder de los Firelight arcane.png|80x80px]]
+|-
+|[[Arquivo:Ekko arcane.png|80px]]
+|[[Miles Brown]]
+|[[Victor Hugo Fernandes]]<br><small>(criança)<small>
+|1ª
+|1-3
+|-
+|[[Arquivo:Mel arcane.jpg|80px]] [[Arquivo:Mel arcane2.png|80px]] [[Arquivo:Mel mage arcane2.png|80px]]
+| rowspan="2" |Mel Medarda
+|[[Toks Olagundoye]]
+|[[Morgana Bernabucci]]
+| colspan="2" |1ª-2ª
+|-
+|[[Arquivo:Mel niña arcane.png|80x80px]]
+|[[Imogen Faires]]
+|[[Valenthina Rodarte]]
+|1ª
+|8
+|-
+|[[Arquivo:Vander arcane.png|80px]]
+| rowspan="3" |Vander / Warwick
+| rowspan="3" |[[J.B. Blanc]]
+|[[Armando Tiraboschi]]
+| colspan="2" |1ª-2ª
+|-
+| rowspan="2" |[[File:Warwick_arcane.webp|80px]] [[Arquivo:Warwick arcane2.png|80px]]
+|[[Glauco Marques]]
+|2ª
+|13
+|-
+|[[Rafael Guidini]]
+|2ª
+|15
+|-
+|[[Arquivo:Silco arcane.png|80px]]
+|Silco
+|[[Jason Spisak]]
+|[[Marcelo Pissardini]]
+| colspan="2" |1ª-2ª
+|-
+! colspan="6" align="center" |Personagens Secundários
+|-
+| rowspan="2" |[[Arquivo:Heimerdinger arcane.png|80px]] [[Arquivo:Heimerdinger arcane2.png|80px]]
+| rowspan="2" |Heimerdinger
+| rowspan="2" |[[Mick Wingert]]
+|[[Carlos Silveira]]
+| colspan="2" |1ª-2ª
+|-
+|[[Felipe Firmo]]<br><small>(canção)<small>
+|2ª
+|16
+|-
+|[[Arquivo:Sevika arcane.jpg|80px]] [[Arquivo:Sevika arcane2.png|80px]]
+|Sevika
+|[[Amirah Vann]]
+|[[Fernanda Keller]]
+| colspan="2" |1ª-2ª
+|-
+|[[Arquivo:Ambessa arcane.png|80px]] [[Arquivo:Ambessa arcane2.png|80px]]
+|Ambessa Medarda
+|[[Ellen Thomas]]
+|[[Marilza Batista]]
+| colspan="2" |1ª-2ª
+|-
+|[[Arquivo:Singed arcane.png|80px]]
+| rowspan="2" |Singed
+| rowspan="2" |[[Brett Tucker]]
+| rowspan="2" |[[Carlos Seidl]]
+| colspan="2" rowspan="2" |1ª-2ª
+|-
+|[[Arquivo:Singed 2 arcane.png|80px]]
+|-
+|[[Arquivo:Senhora Kiraman arcane.png|80px]]
+|Cassandra Kiramman
+|[[Abigail Marlowe]]
+|[[Mara Lídia Manetti]]
+| colspan="2" |1ª-2ª
+|-
+|[[Arquivo:Marcus arcane.png|80px]]
+|Marcus
+|[[Remy Hii]]
+|[[Alfredo Rollo]]
+| colspan="2" |1ª
+|-
+|[[Arquivo:Mylo arcane.png|80px]]
+|Mylo
+|[[Yuri Lowenthal]]
+|[[João Victor Granja]]
+| colspan="2" |1ª
+|-
+| [[Arquivo:Claggor arcane.png|80px]]
+|Claggor
+|[[Roger Craig Smith]]
+|[[Raphael Ferreira]]
+| colspan="2" |1ª
+|-
+|[[Arquivo:Grayson arcane.png|80px]]
+|Grayson
+|[[Shohreh Aghdashloo]]
+|[[Maria Cláudia Cardoso]]
+| colspan="2" |1ª
+|-
+| [[File:Maddie_Nolen_arcane.webp|80px]]
+|Maddie Nolen
+|[[Katy Townsend]]
+|[[Luiza Porto]]
+| colspan="2" |2ª
+|-
+|[[File:Loris_arcane.webp|80px]]
+|Loris
+|[[Earl Baylon]]
+|[[Wilken Mazzei]]
+| colspan="2" |2ª
+|-
+|[[File:Isha_arcane.webp|80px]]
+|Isha
+|[[Lucy Lowe]]
+|?
+| colspan="2" |2ª
+|-
+|[[File:Rictus_arcane.webp|80px]]
+|Rictus
+|[[Stewart Scudamore]]
+|[[Wellington Lima]]
+| colspan="2" |2ª
+|- 
+! colspan="6" align="center" |Personagens Recorrentes
+|-
+|[[Arquivo:Senhor Kiramman arcane.jpg|80px]]
+|Tobias Kiramman
+|[[Remy Hii]]
+|[[Ian Luz]]
+| colspan="2" |1ª-2ª
+|-
+|[[Arquivo:Elora arcane.jpg|80px]]
+|Elora
+|[[Erica Lindbeck]]
+|[[Maíra Paris]]
+| colspan="2" |1ª-2ª
+|-
+|[[Arquivo:Salo arcane.png|80px]] [[Arquivo:Salo arcane2.png|80px]]
+|Salo
+|[[Josh Keaton]]
+|[[Diego Marques]]
+| colspan="2" |1ª-2ª
+|-
+|[[Arquivo:Shoolav arcane.png|80px]]
+|Shoola
+|[[Mara Junot]]
+|[[Priscilla Concepcion]]
+| colspan="2" |1ª-2ª
+|-
+|[[Arquivo:Sky Young arcane.png|80px]] [[Arquivo:Sky arcane2.png|80px]]
+|Sky Young
+|[[Kimberly Brooks]]
+|[[Lia Mello]]
+| colspan="2" |1ª-2ª
+|-
+|[[Arquivo:Huck arcane.png|80px]]
+| rowspan="2" |Huck
+| rowspan="2" |[[Bill Lobley]]
+|[[Marco Ribeiro]]
+| colspan="2" |1ª-2ª
+|-
+| [[Arquivo:Huck arcane2.png|80px]]
+|[[Pedro Alcântara]]
+|2ª
+|15
+|-
+| [[Arquivo:Renni arcane.png|80px]]
+|Renni
+|[[Abigail Marlowe]]
+|[[Maíra Paris]]
+| colspan="2" |1ª-2ª
+|-
+| [[Arquivo:Amara arcane.png|80px]]
+|Amara
+|[[Salli Saffioti]]
+|[[Amazyles de Almeida]]
+| colspan="2" |1ª-2ª
+|-
+|[[Arquivo:Benzo arcane.png|80px]]
+|Benzo
+|[[Fred Tatasciore]]
+| rowspan="2" |[[Ramon Campos]]
+| colspan="2" |1ª
+|-
+|[[Arquivo:Guarda da Prisão arcane.png|80px]]
+|Guarda de Aguamansa
+| rowspan="2" |[[Dave B. Mitchell]]
+| colspan="2" |1ª-2ª
+|-
+|[[Arquivo:Hoskel arcane.png|80px]]
+|Torman Hoskel
+|[[Faduli Costa]]
+| colspan="2" |1ª
+|-
+|[[Arquivo:Bolbok arcane.jpg|80px]]
+|Irius Bolbok
+|[[JB Blanc]]
+|[[Cassiano Ávila]]
+| colspan="2" |1ª
+|-
+|[[Arquivo:Finn aracane.png|80px]]
+|Finn
+|[[Miyavi]]
+|[[Diego Marques]]
+| colspan="2" |1ª
+|-
+|[[Arquivo:Deckard arcane.png|80px]]
+|Deckard
+|[[Josh Keaton]]
+|[[Yuri Chesman]]
+| colspan="2" |1ª
+|-
+|[[Arquivo:Asistente arcane.png|80px]]
+|Burly 
+|[[Robin Atkin Downes]]
+| [[Cassiano Ávila]]
+| colspan="2" |1ª
+|-
+|[[File:Lest_arcane.webp|80px]]
+|Lest
+|[[Eve Lindley]]
+|[[Wallie Ruy]]
+| colspan="2" |2ª
+|-
+|[[File:Heenot_arcane.webp|80px]]
+|Heenot
+|[[Mick Wingert]]
+|[[Yuri Chesman]]
+| colspan="2" |2ª
+|-
+|[[File:scar-arcane.jpg|80px]]
+|Scar
+|[[Robbie Daymond]]
+|[[Ian Luz]]
+| colspan="2" |1ª-2ª
+|}
+
+===Participações por Episódio===
+{| class="wikitable-large"
+|-
+! width="50" |Imagens
+!Personagens
+!Vozes Originais
+!Dubladores
+!Episódio
+|-
+! colspan="5" |1ª Temporada
+|-
+|[[Arquivo:Verne arcane.png|80px]]
+|Verne
+|[[Davi B. Mitchell]]
+|[[Maurício Berger]]
+| rowspan="2" |1
+|-
+|[[Arquivo:Jules arcane.png|80px]]
+|Jules
+|[[Mara Junot]]
+|[[Giovanna Calegaretti]]
+|-
+|[[Arquivo:Ximena arcane.jpg|80px]]
+|Ximena Talis
+|[[Krizia Bajos]]
+|[[Amazyles de Almeida]]
+| rowspan="2" |2
+|-
+|[[Arquivo:Crafter arcane.png|80px]]
+|Crafter
+|[[Fred Tatasciore]]
+| [[Luiz Laffey]]
+|-
+| [[Arquivo:Harold arcane.png|80px]]
+|Harold
+|[[Dave B. Mitchell]]
+|[[Faduli Costa]]
+|3
+|-
+|[[Arquivo:Supervisor arcane.png|80px]]
+|Supervisor
+|[[Josh Keaton]]
+|[[Sérgio Rufino]]
+|4
+|-
+| [[Arquivo:Ren arcane.png|80px]]
+|Ren 
+|[[Sophia Jeffords]]
+|[[Lia Mello]]
+| rowspan="2" |5
+|-
+| [[Arquivo:Babette arcane.png|80px]]
+|Babette
+|[[Mira Furlan]]
+|[[Suzete Piloto]]
+|-
+|[[Arquivo:Thieram arcane.png|80px]]
+|Thieram
+|[[Joe Zieja]]
+|[[Thiago Longo]]
+| rowspan="2" |6
+|-
+|[[Arquivo:Farmacêutico arcane.png|80px]]
+|Boticário
+|[[Amirah Vann]]
+|[[Maíra Paris]]
+|-
+! colspan="5" |2ª Temporada
+|-
+|[[File:Líder_tatuado_arcane.webp|80px]]
+|Lider Tatuado
+| rowspan="2" |[[Lex Lang]]
+|[[Rex Nunes]]
+|10
+|-
+|[[File:Chross_arcane.webp|80px]]
+|Chross
+|[[Luiz Carlos de Moraes]]
+| rowspan="3" |11
+|-
+|[[File:Margot_arcane.webp|80px]]
+|Margot
+|[[Kimberly Brooks]]
+|[[Samira Fernandes]]
+|-
+|[[File:Smeech_arcane.webp|80px]]
+|Smeech
+|[[Lenny Citrano]]
+|[[Mckeidy Lisita]]
+|-
+|[[File:Kino_Medarda_arcane.webp|80px]]
+| Kino Medarda
+|[[Keston John]]
+|[[Felipe Zilse]]
+| rowspan="3" |14
+|-
+|[[File:Hechicera_Ilusoria_arcane.webp|80px]]
+|Feiticeira Ilusória
+|[[Minnie Driver]]
+|[[Letícia Quinto]]
+|-
+|[[File:Felicia_arcane.webp|80px]]
+|Felicia
+|[[Jeannie Tirado]]
+|[[Samira Fernandes]]
+|}
+
+===Vozes Adicionais===
+{|
+| valign="top" width="25%" |<div style="font-size:90%;"> 
+*[[Amazyles de Almeida]]
+*[[Arthur Miazato]]
+*[[Caio Santos]]
+*[[Carlos Seidl]]
+*[[Cassiano Ávila]]
+*[[Dado Monteiro]]
+*[[Danylo Miazato]]
+*[[Diego Marques]]
+*[[Diego Rezende]]
+*[[Faduli Costa]]
+*[[Fátima Silva]]
+*[[Giovanna Calegaretti]]
+*[[Ian Luz]]
+*[[João Victor Granja]]
+*[[Jonatas Carmona]]
+</div>
+| valign="top" width="25%" |<div style="font-size:90%;"> 
+*[[Leandro Westin]]
+*[[Letícia Quinto]]
+*[[Lia Mello]]
+*[[Lucas Funchal]]
+*[[Luciana Baroli]]
+*[[Luís Pimenta]]
+*[[Luiz Carlos de Moraes]]
+*[[Luiz Laffey]]
+*[[Maíra Paris]]
+*[[Marco Ribeiro]]
+*[[Ma Zink]]
+*[[Maurício Berger]]
+*[[Nathalia Guillen]]
+*[[Nélio Costa]]
+*[[Priscilla Concepcion]]
+</div>
+| valign="top" width="25%" |<div style="font-size:90%;"> 
+*[[Raan Alves]]
+*[[Rafael Guidini]]
+*[[Ramon Campos]]
+*[[Raphael Ferreira]]
+*[[Régis Nunes]]
+*[[Rita Almeida]]
+*[[Samira Fernandes]]
+*[[Sérgio Rufino]]
+*[[Suzete Piloto]]
+*[[Thay Marciano]]
+*[[Thiago Longo]]
+*[[Vii Zedek]]
+*[[Vinícius Falabella]]
+*[[Yuri Chesman]]
+*[[Wellington Lima]]
+|}
+
+==Notas==
+
+===Elenco===  
+*[[Tatiane Keplmair]] e [[Fernanda Bullara]] como Vi e Jinx foram as únicas escalações da dublagem do [[League of Legends|game original]] mantidas na série, enquanto [[André Bellisar]], [[Mabel Cezar]], [[Malta Júnior]], [[Francisco José]] (que dubla tanto Viktor quanto Singed) e [[Marcelo Campos]] foram substituídos respectivamente por [[Carlos Silveira]], [[Carina Eiras]], [[Fernando Mendonça]], [[André Rinaldi]], [[Carlos Seidl]] e [[Cadu Paschoal]] nas vozes de Heimerdinger, Caitlyn, Jayce, Viktor, Singed e Ekko, que até então interpretavam no game original.
+*Diversas Reações não foram dubladas.
+*Essa é a segunda vez em que [[Isa Cavalcante]] interpreta a versão criança de uma personagem da [[Fernanda Bullara]], a primeira sendo com Asuka na dublagem da [[VSI Vox Mundi|Vox Mundi]] de [[Neon Genesis Evangelion]].
+**A partir da segunda temporada, a Jinx criança começa a ser feita pela dubladora [[Rafaela Bullara]], a filha da Fernanda.
+
+===Adaptação===
+==Galeria==
+
+===Trailers===
+<gallery hideaddbutton="true">
+Arquivo:Arcane - Trailer oficial - Netflix
+Arquivo:Arcane - Trailer final - Netflix
+Arquivo:Arcane- Temporada 2 - Teaser oficial - Netflix
+Arquivo:Arcane- Temporada 2 - Trailer oficial - Netflix
+</gallery>
+
+====Créditos de dublagem====
+<gallery hideaddbutton="false">
+ArcaneS01E01.png|Episódio 01
+A - Créditos 1.png|Episódio 02 #1
+A - Créditos 2.png|Episódio 02 #2
+A - Créditos 3.png|Episódio 03 #1
+A - Créditos 4.png|Episódio 04 #1
+A - Créditos 5.png|Episódio 04 #2
+A - Créditos 6.png|Episódio 05 #1
+A - Créditos 7.png|Episódio 05 #2
+A - Créditos 8.png|Episódio 06 #1
+A - Créditos 9.png|Episódio 06 #2
+A - Créditos 10.png|Episódio 07 #1
+A - Créditos 11.png|Episódio 07 #2
+A - Créditos 12.png|Episódio 08 #1
+A - Créditos 13.png|Episódio 08 #2
+A - Créditos 14.png|Episódio 09 #1
+A - Créditos 15.png|Episódio 09 #2
+</gallery>
+
+==Transmissão==
+===Streaming===
+{| class="wikitable-large"
+|-
+! width="50" |'''Serviço'''
+!'''Data'''
+!'''Temporadas'''
+!'''Episódios'''
+!'''Classificação'''
+!'''País'''
+|-
+| rowspan="6" |{{Arquivo|Netflix}}
+|6 de Novembro de 2021
+| rowspan="3" |1ª
+|1-3<br><small>(ato 1)</small>
+| rowspan="3" |{{CI|14}}
+| rowspan="6" |{{Bandeira|Brasil}}
+|-
+|13 de Novembro de 2021
+|4-6<br><small>(ato 2)</small>
+|-
+|20 de Novembro de 2021
+|7-9<br><small>(ato 3)</small>
+|-
+|9 de Novembro de 2024
+| rowspan="3" |2ª
+|1-3<br><small>(ato 1)</small>
+| rowspan="3" |{{CI|A16}}
+|-
+|16 de Novembro de 2024
+|4-6<br><small>(ato 2)</small>
+|-
+|23 de Novembro de 2024
+|7-9<br><small>(ato 3)</small>
+|}
+
+==Referências Externas== 
+*{{Wikipédia|#=Arcane_(s%C3%A9rie_de_televis%C3%A3o)}}
+
+==Ver Também==
+*[[League of Legends]]
+*[[Legends of Runeterra]]
+*[[League of Legends: Lendas]]
+*[[Contos de Runeterra]]
+*[[League of Legends: Wild Rift]]
+*[[League of Legends: Teamfight Tactics]]
+*[[Blitzcrank's Poro Roundup]]
+
+==Veja Mais==
+{{NetflixNav}}
+{{RiotNav}}
+
+[[Categoria:Desenhos animados]]
+[[Categoria:Animações dos anos 2020]]
+[[Categoria:Dublagens dos anos 2020]]
+[[Categoria:Dublagens para Streaming]]
+[[Categoria:Animações em computação gráfica]]
+[[Categoria:Séries Animadas]]
+[[Categoria:Séries Animadas dos anos 2020]]
+[[Categoria:Produções Originais Netflix]]
+[[Categoria:Dublagens SP-RJ]]
+[[es:Arcane]]
+[[Categoria:Séries baseadas em videogames]]
+[[Categoria:Dublagens com palavrões]]
+[[Categoria:Dublagens com Gravações Remotas]]
+[[Categoria:Dublagens com músicas adaptadas]]
+[[Categoria:Dublagens produzidas pela Iyuno Media Group]]
+[[Categoria:Animações Francesas]]

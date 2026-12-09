@@ -1,0 +1,418 @@
+{
+ "tipo": "filme",
+ "titulo": "O Poderoso Chefão",
+ "temporadas": [],
+ "elenco": [
+  {
+   "id": 3084,
+   "nome": "Marlon Brando",
+   "personagem": "Don Vito Corleone"
+  },
+  {
+   "id": 1158,
+   "nome": "Al Pacino",
+   "personagem": "Michael Corleone"
+  },
+  {
+   "id": 3085,
+   "nome": "James Caan",
+   "personagem": "Sonny Corleone"
+  },
+  {
+   "id": 3087,
+   "nome": "Robert Duvall",
+   "personagem": "Tom Hagen"
+  },
+  {
+   "id": 3086,
+   "nome": "Richard S. Castellano",
+   "personagem": "Clemenza"
+  },
+  {
+   "id": 3092,
+   "nome": "Diane Keaton",
+   "personagem": "Kay Adams"
+  },
+  {
+   "id": 3094,
+   "nome": "Talia Shire",
+   "personagem": "Connie Corleone Rizzi"
+  },
+  {
+   "id": 3095,
+   "nome": "Gianni Russo",
+   "personagem": "Carlo Rizzi"
+  },
+  {
+   "id": 3088,
+   "nome": "Sterling Hayden",
+   "personagem": "Captain McCluskey"
+  },
+  {
+   "id": 3142,
+   "nome": "John Marley",
+   "personagem": "Jack Woltz"
+  },
+  {
+   "id": 3090,
+   "nome": "Richard Conte",
+   "personagem": "Barzini"
+  },
+  {
+   "id": 3091,
+   "nome": "Al Lettieri",
+   "personagem": "Sollozzo"
+  },
+  {
+   "id": 3093,
+   "nome": "Abe Vigoda",
+   "personagem": "Sal Tessio"
+  },
+  {
+   "id": 3096,
+   "nome": "John Cazale",
+   "personagem": "Fredo Corleone"
+  },
+  {
+   "id": 3143,
+   "nome": "Rudy Bond",
+   "personagem": "Cuneo"
+  },
+  {
+   "id": 3144,
+   "nome": "Al Martino",
+   "personagem": "Johnny Fontane"
+  },
+  {
+   "id": 933716,
+   "nome": "Morgana King",
+   "personagem": "Mama Corleone"
+  },
+  {
+   "id": 106811,
+   "nome": "Lenny Montana",
+   "personagem": "Luca Brasi"
+  },
+  {
+   "id": 99724,
+   "nome": "John Martino",
+   "personagem": "Paulie Gatto"
+  },
+  {
+   "id": 1195877,
+   "nome": "Salvatore Corsitto",
+   "personagem": "Bonasera"
+  },
+  {
+   "id": 3174,
+   "nome": "Richard Bright",
+   "personagem": "Neri"
+  },
+  {
+   "id": 20752,
+   "nome": "Alex Rocco",
+   "personagem": "Moe Greene"
+  },
+  {
+   "id": 3414,
+   "nome": "Tony Giorgio",
+   "personagem": "Bruno Tattaglia"
+  },
+  {
+   "id": 82779,
+   "nome": "Vito Scotti",
+   "personagem": "Nazorine"
+  },
+  {
+   "id": 982089,
+   "nome": "Tere Livrano",
+   "personagem": "Theresa Hagen"
+  },
+  {
+   "id": 3413,
+   "nome": "Victor Rendina",
+   "personagem": "Philip Tattaglia"
+  },
+  {
+   "id": 167363,
+   "nome": "Jeannie Linero",
+   "personagem": "Lucy Mancini"
+  },
+  {
+   "id": 160728,
+   "nome": "Julie Gregg",
+   "personagem": "Sandra Corleone"
+  },
+  {
+   "id": 4111331,
+   "nome": "Ardell Sheridan",
+   "personagem": "Mrs. Clemenza"
+  },
+  {
+   "id": 3145,
+   "nome": "Simonetta Stefanelli",
+   "personagem": "Apollonia - Sicilian Sequence"
+  },
+  {
+   "id": 27647,
+   "nome": "Angelo Infanti",
+   "personagem": "Fabrizio - Sicilian Sequence"
+  },
+  {
+   "id": 24604,
+   "nome": "Corrado Gaipa",
+   "personagem": "Don Tommasino - Sicilian Sequence"
+  },
+  {
+   "id": 44860,
+   "nome": "Franco Citti",
+   "personagem": "Calo - Sicilian Sequence"
+  },
+  {
+   "id": 119431,
+   "nome": "Saro Urzì",
+   "personagem": "Vitelli - Sicilian Sequence"
+  },
+  {
+   "id": 38803,
+   "nome": "Roman Coppola",
+   "personagem": "Boy on Street Who Attended Funeral (não creditado)"
+  },
+  {
+   "id": 1769,
+   "nome": "Sofia Coppola",
+   "personagem": "Michael Francis Rizzi (não creditado)"
+  },
+  {
+   "id": 1209294,
+   "nome": "Don Costello",
+   "personagem": "Don Victor Stracci (não creditado)"
+  },
+  {
+   "id": 126072,
+   "nome": "Italia Coppola",
+   "personagem": "Extra in Wedding Scene (não creditado)"
+  },
+  {
+   "id": 2870,
+   "nome": "Gray Frederickson",
+   "personagem": "Cowboy on the Set at Woltz's Studio (não creditado)"
+  },
+  {
+   "id": 160621,
+   "nome": "Ron Gilbert",
+   "personagem": "Usher in Bridal Party (não creditado)"
+  },
+  {
+   "id": 1233541,
+   "nome": "Sonny Grosso",
+   "personagem": "Cop Outside Hospital (não creditado)"
+  },
+  {
+   "id": 20973,
+   "nome": "Louis Guss",
+   "personagem": "Don Zaluchi (não creditado)"
+  },
+  {
+   "id": 1068099,
+   "nome": "Randy Jurgensen",
+   "personagem": "Sonny's Killer #1 (não creditado)"
+  },
+  {
+   "id": 55672,
+   "nome": "Tony King",
+   "personagem": "Tony - Stablehand (não creditado)"
+  },
+  {
+   "id": 61241,
+   "nome": "Tony Lip",
+   "personagem": "Wedding Guest (não creditado)"
+  },
+  {
+   "id": 1503036,
+   "nome": "Joe Lo Grippo",
+   "personagem": "Sonny's Bodyguard (não creditado)"
+  },
+  {
+   "id": 106187,
+   "nome": "Lou Martini Jr.",
+   "personagem": "Boy at Wedding (não creditado)"
+  },
+  {
+   "id": 100503,
+   "nome": "Raymond Martino",
+   "personagem": "Corleone Family Member (não creditado)"
+  },
+  {
+   "id": 1503035,
+   "nome": "Joseph Medaglia",
+   "personagem": "Priest at Baptism (não creditado)"
+  },
+  {
+   "id": 2313192,
+   "nome": "Carol Morley",
+   "personagem": "Night Nurse (não creditado)"
+  },
+  {
+   "id": 1290895,
+   "nome": "Rick Petrucelli",
+   "personagem": "Lou - Sollozzo's Driver (não creditado)"
+  },
+  {
+   "id": 1237372,
+   "nome": "Sal Richards",
+   "personagem": "Drunk (não creditado)"
+  },
+  {
+   "id": 1213795,
+   "nome": "Tom Rosqui",
+   "personagem": "Rocco Lampone (não creditado)"
+  },
+  {
+   "id": 11480,
+   "nome": "Frank Sivero",
+   "personagem": "Street Extra (não creditado)"
+  },
+  {
+   "id": 1209678,
+   "nome": "Filomena Spagnuolo",
+   "personagem": "Extra in Wedding Scene (não creditado)"
+  },
+  {
+   "id": 16525,
+   "nome": "Joe Spinell",
+   "personagem": "Willi Cicci (não creditado)"
+  },
+  {
+   "id": 138211,
+   "nome": "Gabriele Torrei",
+   "personagem": "Enzo the Baker (não creditado)"
+  },
+  {
+   "id": 78336,
+   "nome": "Nick Vallelonga",
+   "personagem": "Wedding Party Guest (não creditado)"
+  },
+  {
+   "id": 1234848,
+   "nome": "Conrad Yama",
+   "personagem": "Fruit Vendor (não creditado)"
+  },
+  {
+   "id": 1507690,
+   "nome": "Frank Albanese",
+   "personagem": "Hitman (não creditado)"
+  },
+  {
+   "id": 2764731,
+   "nome": "Chris Anastasio",
+   "personagem": "Policeman (não creditado)"
+  },
+  {
+   "id": 3713556,
+   "nome": "John Blower",
+   "personagem": "Police Officer Outside Hospital (não creditado)"
+  },
+  {
+   "id": 178006,
+   "nome": "Max Brandt",
+   "personagem": "Extra in Furniture-Moving Scene (não creditado)"
+  },
+  {
+   "id": 2735187,
+   "nome": "Tybee Brascia",
+   "personagem": "Dancer in Wedding Scene (não creditado)"
+  },
+  {
+   "id": 3486315,
+   "nome": "Garrett Cassell",
+   "personagem": "Chef (não creditado)"
+  },
+  {
+   "id": 2872,
+   "nome": "Carmine Coppola",
+   "personagem": "Piano Player in Montage (não creditado)"
+  },
+  {
+   "id": 1757777,
+   "nome": "Gian-Carlo Coppola",
+   "personagem": "Baptism Observer (não creditado)"
+  },
+  {
+   "id": 1394703,
+   "nome": "Robert Dahdah",
+   "personagem": "Crowd Extra (não creditado)"
+  },
+  {
+   "id": 1632879,
+   "nome": "Richard Fass",
+   "personagem": "Tom Hagen's Son (não creditado)"
+  },
+  {
+   "id": 4560099,
+   "nome": "Bobra Harris",
+   "personagem": "Woman (não creditado)"
+  },
+  {
+   "id": 1914406,
+   "nome": "Mickey Humm",
+   "personagem": "Wedding Guest (não creditado)"
+  },
+  {
+   "id": 4371031,
+   "nome": "Merril E. Joels",
+   "personagem": "Toll Booth Collector (não creditado)"
+  },
+  {
+   "id": 14507,
+   "nome": "Paul Lambert",
+   "personagem": "Mobster at Funeral with Barzini (não creditado)"
+  },
+  {
+   "id": 5541813,
+   "nome": "Dave Moskin",
+   "personagem": "Child (não creditado)"
+  },
+  {
+   "id": 1721503,
+   "nome": "Joe Petrullo",
+   "personagem": "Pallbearer (não creditado)"
+  },
+  {
+   "id": 3595346,
+   "nome": "Burt Richards",
+   "personagem": "Floral Designer (não creditado)"
+  },
+  {
+   "id": 22479,
+   "nome": "Giacomo Rossi Stuart",
+   "personagem": "G.I. (não creditado)"
+  },
+  {
+   "id": 3385272,
+   "nome": "Nino Ruggeri",
+   "personagem": "Mobster at Funeral with Barzini (não creditado)"
+  },
+  {
+   "id": 5373069,
+   "nome": "Palombizio Anthony V.",
+   "personagem": "Bodyguard (não creditado)"
+  },
+  {
+   "id": 2111689,
+   "nome": "Ron Veto",
+   "personagem": "Extra in Hospital Scene (não creditado)"
+  },
+  {
+   "id": 1585627,
+   "nome": "Matthew Vlahakis",
+   "personagem": "Clemenza's Son (não creditado)"
+  },
+  {
+   "id": 1325672,
+   "nome": "Sal Carollo",
+   "personagem": "Carmine Cuneo (não creditado)"
+  }
+ ],
+ "outrosNomes": {}
+}

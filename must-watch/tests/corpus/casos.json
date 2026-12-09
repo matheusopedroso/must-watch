@@ -1,0 +1,218 @@
+[
+ {
+  "id": "wiki-filme-238",
+  "chave": "filme:238",
+  "origem": "wiki",
+  "pagina": "O Poderoso Chefão",
+  "descricao": "filme clássico, várias redublagens"
+ },
+ {
+  "id": "wiki-filme-8587",
+  "chave": "filme:8587",
+  "origem": "wiki",
+  "pagina": "O Rei Leão",
+  "descricao": "animação, elenco de vozes"
+ },
+ {
+  "id": "wiki-filme-862",
+  "chave": "filme:862",
+  "origem": "wiki",
+  "pagina": "Toy Story",
+  "descricao": "animação com redublagem"
+ },
+ {
+  "id": "wiki-filme-808",
+  "chave": "filme:808",
+  "origem": "wiki",
+  "pagina": "Shrek",
+  "descricao": "animação, nomes de personagem traduzidos"
+ },
+ {
+  "id": "wiki-filme-597",
+  "chave": "filme:597",
+  "origem": "wiki",
+  "pagina": "Titanic",
+  "descricao": "filme com elenco grande (65 atores)"
+ },
+ {
+  "id": "wiki-filme-603",
+  "chave": "filme:603",
+  "origem": "wiki",
+  "pagina": "Matrix",
+  "descricao": "filme com mais de uma versão"
+ },
+ {
+  "id": "wiki-filme-671",
+  "chave": "filme:671",
+  "origem": "wiki",
+  "pagina": "Harry Potter e a Pedra Filosofal",
+  "descricao": "filme de franquia"
+ },
+ {
+  "id": "wiki-filme-12",
+  "chave": "filme:12",
+  "origem": "wiki",
+  "pagina": "Procurando Nemo",
+  "descricao": "animação"
+ },
+ {
+  "id": "wiki-filme-105",
+  "chave": "filme:105",
+  "origem": "wiki",
+  "pagina": "De Volta para o Futuro",
+  "descricao": "filme com versões antigas (VHS/TV)"
+ },
+ {
+  "id": "wiki-filme-11",
+  "chave": "filme:11",
+  "origem": "wiki",
+  "pagina": "Star Wars Episódio IV: Uma Nova Esperança",
+  "descricao": "várias dublagens ao longo das décadas"
+ },
+ {
+  "id": "wiki-filme-120",
+  "chave": "filme:120",
+  "origem": "wiki",
+  "pagina": "O Senhor dos Anéis: A Sociedade do Anel",
+  "descricao": "filme com elenco grande"
+ },
+ {
+  "id": "wiki-filme-9806",
+  "chave": "filme:9806",
+  "origem": "wiki",
+  "pagina": "Os Incríveis",
+  "descricao": "animação com artistas convidados"
+ },
+ {
+  "id": "wiki-filme-129",
+  "chave": "filme:129",
+  "origem": "wiki",
+  "pagina": "A Viagem de Chihiro",
+  "descricao": "anime (filme): seiyūs com nome japonês no TMDB"
+ },
+ {
+  "id": "wiki-filme-10681",
+  "chave": "filme:10681",
+  "origem": "wiki",
+  "pagina": "WALL·E",
+  "descricao": "animação com poucas falas"
+ },
+ {
+  "id": "wiki-serie-1668",
+  "chave": "serie:1668",
+  "origem": "wiki",
+  "pagina": "Friends",
+  "descricao": "série longa, estúdios por temporada"
+ },
+ {
+  "id": "wiki-serie-1396",
+  "chave": "serie:1396",
+  "origem": "wiki",
+  "pagina": "Breaking Bad",
+  "descricao": "série com elenco grande"
+ },
+ {
+  "id": "wiki-serie-66732",
+  "chave": "serie:66732",
+  "origem": "wiki",
+  "pagina": "Stranger Things",
+  "descricao": "série com temporadas e estúdios"
+ },
+ {
+  "id": "wiki-serie-12971",
+  "chave": "serie:12971",
+  "origem": "wiki",
+  "pagina": "Dragon Ball Z",
+  "descricao": "anime na wiki"
+ },
+ {
+  "id": "wiki-serie-46260",
+  "chave": "serie:46260",
+  "origem": "wiki",
+  "pagina": "Naruto",
+  "descricao": "anime longo na wiki"
+ },
+ {
+  "id": "wiki-serie-1429",
+  "chave": "serie:1429",
+  "origem": "wiki",
+  "pagina": "Attack on Titan",
+  "descricao": "anime com várias temporadas"
+ },
+ {
+  "id": "wiki-serie-2316",
+  "chave": "serie:2316",
+  "origem": "wiki",
+  "pagina": "The Office",
+  "descricao": "sitcom"
+ },
+ {
+  "id": "wiki-serie-94605",
+  "chave": "serie:94605",
+  "origem": "wiki",
+  "pagina": "Arcane",
+  "descricao": "animação recente"
+ },
+ {
+  "id": "wiki-serie-615",
+  "chave": "serie:615",
+  "origem": "wiki",
+  "pagina": "Futurama",
+  "descricao": "animação longa, vozes que fazem vários personagens"
+ },
+ {
+  "id": "wiki-serie-4613",
+  "chave": "serie:4613",
+  "origem": "wiki",
+  "pagina": "Band of Brothers: Irmãos de Guerra",
+  "descricao": "minissérie"
+ },
+ {
+  "id": "anilist-serie-12609",
+  "chave": "serie:12609",
+  "origem": "anilist",
+  "anilist": 223,
+  "descricao": "Dragon Ball: vozes de Portugal e redublagens"
+ },
+ {
+  "id": "anilist-serie-46260",
+  "chave": "serie:46260",
+  "origem": "anilist",
+  "anilist": 20,
+  "descricao": "Naruto: elenco do TMDB pequeno"
+ },
+ {
+  "id": "anilist-serie-65930",
+  "chave": "serie:65930",
+  "origem": "anilist",
+  "anilist": 21459,
+  "descricao": "My Hero Academia"
+ },
+ {
+  "id": "anilist-serie-13916",
+  "chave": "serie:13916",
+  "origem": "anilist",
+  "anilist": 1535,
+  "descricao": "Death Note"
+ },
+ {
+  "id": "anilist-serie-120089",
+  "chave": "serie:120089",
+  "origem": "anilist",
+  "anilist": 140960,
+  "descricao": "Spy x Family: já completo"
+ },
+ {
+  "id": "anilist-serie-30991",
+  "chave": "serie:30991",
+  "origem": "anilist",
+  "anilist": 1,
+  "descricao": "Cowboy Bebop"
+ },
+ {
+  "id": "ficha-heroes-dublanet",
+  "chave": "serie:1639",
+  "origem": "ficha",
+  "descricao": "ficha do DubLanet colada (Heroes)"
+ }
+]

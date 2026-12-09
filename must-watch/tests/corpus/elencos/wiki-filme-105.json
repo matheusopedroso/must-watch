@@ -1,0 +1,273 @@
+{
+ "tipo": "filme",
+ "titulo": "De Volta para o Futuro",
+ "temporadas": [],
+ "elenco": [
+  {
+   "id": 521,
+   "nome": "Michael J. Fox",
+   "personagem": "Marty McFly"
+  },
+  {
+   "id": 1062,
+   "nome": "Christopher Lloyd",
+   "personagem": "Emmett Brown"
+  },
+  {
+   "id": 1064,
+   "nome": "Crispin Glover",
+   "personagem": "George McFly"
+  },
+  {
+   "id": 1063,
+   "nome": "Lea Thompson",
+   "personagem": "Lorraine Baines"
+  },
+  {
+   "id": 1066,
+   "nome": "Claudia Wells",
+   "personagem": "Jennifer Parker"
+  },
+  {
+   "id": 1065,
+   "nome": "Thomas F. Wilson",
+   "personagem": "Biff Tannen"
+  },
+  {
+   "id": 1067,
+   "nome": "Marc McClure",
+   "personagem": "Dave McFly"
+  },
+  {
+   "id": 1068,
+   "nome": "Wendie Jo Sperber",
+   "personagem": "Linda McFly"
+  },
+  {
+   "id": 1069,
+   "nome": "George DiCenzo",
+   "personagem": "Sam Baines"
+  },
+  {
+   "id": 1070,
+   "nome": "Frances Lee McCain",
+   "personagem": "Stella Baines"
+  },
+  {
+   "id": 1072,
+   "nome": "James Tolkan",
+   "personagem": "Mr. Strickland"
+  },
+  {
+   "id": 11673,
+   "nome": "J.J. Cohen",
+   "personagem": "Skinhead"
+  },
+  {
+   "id": 1953,
+   "nome": "Casey Siemaszko",
+   "personagem": "3-D"
+  },
+  {
+   "id": 1954,
+   "nome": "Billy Zane",
+   "personagem": "Match"
+  },
+  {
+   "id": 1074,
+   "nome": "Harry Waters, Jr.",
+   "personagem": "Marvin Berry"
+  },
+  {
+   "id": 84494,
+   "nome": "Donald Fullilove",
+   "personagem": "Goldie Wilson"
+  },
+  {
+   "id": 97708,
+   "nome": "Lisa Freeman",
+   "personagem": "Babs"
+  },
+  {
+   "id": 1116544,
+   "nome": "Cristen Kauffman",
+   "personagem": "Betty"
+  },
+  {
+   "id": 172280,
+   "nome": "Elsa Raven",
+   "personagem": "Clocktower Lady"
+  },
+  {
+   "id": 97718,
+   "nome": "Will Hare",
+   "personagem": "Pa Peabody"
+  },
+  {
+   "id": 129319,
+   "nome": "Ivy Bethune",
+   "personagem": "Ma Peabody"
+  },
+  {
+   "id": 184030,
+   "nome": "Jason Marin",
+   "personagem": "Sherman Peabody"
+  },
+  {
+   "id": 1200788,
+   "nome": "Katherine Britton",
+   "personagem": "Peabody Daughter"
+  },
+  {
+   "id": 94500,
+   "nome": "Jason Hervey",
+   "personagem": "Milton Baines"
+  },
+  {
+   "id": 139044,
+   "nome": "Maia Brewton",
+   "personagem": "Sally Baines"
+  },
+  {
+   "id": 18708,
+   "nome": "Courtney Gains",
+   "personagem": "Dixon"
+  },
+  {
+   "id": 238572,
+   "nome": "Richard L. Duran",
+   "personagem": "Terrorist"
+  },
+  {
+   "id": 1020340,
+   "nome": "Jeff O'Haco",
+   "personagem": "Terrorist Van Driver"
+  },
+  {
+   "id": 21065,
+   "nome": "Johnny Green",
+   "personagem": "Scooter Kid #1"
+  },
+  {
+   "id": 158713,
+   "nome": "Jamie Abbott",
+   "personagem": "Scooter Kid #2"
+  },
+  {
+   "id": 7139,
+   "nome": "Norman Alden",
+   "personagem": "Lou"
+  },
+  {
+   "id": 99725,
+   "nome": "Read Morgan",
+   "personagem": "Cop"
+  },
+  {
+   "id": 77874,
+   "nome": "Sachi Parker",
+   "personagem": "Bystander #1"
+  },
+  {
+   "id": 160343,
+   "nome": "Robert Krantz",
+   "personagem": "Bystander #2"
+  },
+  {
+   "id": 3038,
+   "nome": "Gary Riley",
+   "personagem": "Guy #1"
+  },
+  {
+   "id": 175060,
+   "nome": "Karen Petrasek",
+   "personagem": "Girl #1"
+  },
+  {
+   "id": 54564,
+   "nome": "George Buck Flower",
+   "personagem": "Bum"
+  },
+  {
+   "id": 1200791,
+   "nome": "Tommy Thomas",
+   "personagem": "Starlighter"
+  },
+  {
+   "id": 1200792,
+   "nome": "Granville 'Danny' Young",
+   "personagem": "Starlighter"
+  },
+  {
+   "id": 1200793,
+   "nome": "David Harold Brown",
+   "personagem": "Starlighter"
+  },
+  {
+   "id": 1200794,
+   "nome": "Lloyd L. Tolbert",
+   "personagem": "Starlighter"
+  },
+  {
+   "id": 964124,
+   "nome": "Paul Hanson",
+   "personagem": "Pinhead"
+  },
+  {
+   "id": 1200796,
+   "nome": "Lee Brownfield",
+   "personagem": "Pinhead"
+  },
+  {
+   "id": 180468,
+   "nome": "Robert DeLapp",
+   "personagem": "Pinhead"
+  },
+  {
+   "id": 1212833,
+   "nome": "Tony Pope",
+   "personagem": "1985 Radio Announcer (voz) (não creditado)"
+  },
+  {
+   "id": 9971,
+   "nome": "Charles L. Campbell",
+   "personagem": "1955 Radio Announcer (voz) (não creditado)"
+  },
+  {
+   "id": 168702,
+   "nome": "Huey Lewis",
+   "personagem": "High School Band Audition Judge (não creditado)"
+  },
+  {
+   "id": 1261,
+   "nome": "Hal Gausman",
+   "personagem": "Mayor Red Thomas (não creditado)"
+  },
+  {
+   "id": 100600,
+   "nome": "Deborah Harmon",
+   "personagem": "TV Newscaster (não creditado)"
+  },
+  {
+   "id": 1208039,
+   "nome": "Arthur Tovey",
+   "personagem": "Wilbur (não creditado)"
+  },
+  {
+   "id": 553735,
+   "nome": "Tom Tangen",
+   "personagem": "Student (não creditado)"
+  },
+  {
+   "id": 1884036,
+   "nome": "Tom Willett",
+   "personagem": "Pedestrian in Town Square (não creditado)"
+  },
+  {
+   "id": 7036,
+   "nome": "Eric Stoltz",
+   "personagem": "Marty McFly (não creditado)"
+  }
+ ],
+ "outrosNomes": {}
+}

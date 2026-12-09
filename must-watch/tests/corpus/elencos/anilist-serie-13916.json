@@ -1,0 +1,307 @@
+{
+ "tipo": "serie",
+ "titulo": "Death Note",
+ "temporadas": [
+  1
+ ],
+ "elenco": [
+  {
+   "id": 93803,
+   "nome": "Mamoru Miyano",
+   "personagem": "Light Yagami (voz)"
+  },
+  {
+   "id": 68472,
+   "nome": "Kappei Yamaguchi",
+   "personagem": "L (voz)"
+  },
+  {
+   "id": 72202,
+   "nome": "Shido Nakamura",
+   "personagem": "Ryuk (voz)"
+  },
+  {
+   "id": 144650,
+   "nome": "Aya Hirano",
+   "personagem": "Misa Amane (voz)"
+  },
+  {
+   "id": 55662,
+   "nome": "Noriko Hidaka",
+   "personagem": "Near (voz)"
+  },
+  {
+   "id": 1679,
+   "nome": "佐々木望",
+   "personagem": "Mello (voz)"
+  },
+  {
+   "id": 84507,
+   "nome": "Kazuya Nakai",
+   "personagem": "Kanzo Mogi (voz)"
+  },
+  {
+   "id": 9708,
+   "nome": "Keiji Fujiwara",
+   "personagem": "Shuichi Aizawa (voz)"
+  },
+  {
+   "id": 224462,
+   "nome": "Naoya Uchida",
+   "personagem": "Soichiro Yagami (voz)"
+  },
+  {
+   "id": 1241603,
+   "nome": "Kimiko Saito",
+   "personagem": "Rem (voz)"
+  },
+  {
+   "id": 558672,
+   "nome": "内藤玲",
+   "personagem": "Touta Matsuda (voz)"
+  },
+  {
+   "id": 1133286,
+   "nome": "さとうあい",
+   "personagem": "Sachiko Yagami (voz)"
+  },
+  {
+   "id": 1241659,
+   "nome": "工藤晴香",
+   "personagem": "Sayu Yagami (voz)"
+  },
+  {
+   "id": 82508,
+   "nome": "小林清志",
+   "personagem": "Watari (voz)"
+  },
+  {
+   "id": 87585,
+   "nome": "松井菜桜子",
+   "personagem": "Naomi Misora (voz)"
+  },
+  {
+   "id": 87583,
+   "nome": "Chafurin",
+   "personagem": "Hitoshi Demegawa (voz)"
+  },
+  {
+   "id": 9720,
+   "nome": "石川英郎",
+   "personagem": "Raye Penber (voz)"
+  },
+  {
+   "id": 1906067,
+   "nome": "岡村麻純",
+   "personagem": "Kiyomi Takada (voz)"
+  },
+  {
+   "id": 1220947,
+   "nome": "Ami Koshimizu",
+   "personagem": "Yuri (voz)"
+  },
+  {
+   "id": 79037,
+   "nome": "松山ケンイチ",
+   "personagem": "Geius (voz)"
+  },
+  {
+   "id": 1221026,
+   "nome": "Hirofumi Nojima",
+   "personagem": "Reiji Namikawa (voz)"
+  },
+  {
+   "id": 216454,
+   "nome": "Kiyoyuki Yanada",
+   "personagem": "Takeshi Ooi"
+  },
+  {
+   "id": 551981,
+   "nome": "Issei Futamata",
+   "personagem": "Kyousuke Higuchi (voz)"
+  },
+  {
+   "id": 554432,
+   "nome": "Katsuhisa Houki",
+   "personagem": "Kiichiro Osoreda (voz)"
+  },
+  {
+   "id": 550910,
+   "nome": "池田勝",
+   "personagem": "Koreyoshi Kitamura (voz)"
+  },
+  {
+   "id": 225655,
+   "nome": "Hidenobu Kiuchi",
+   "personagem": "Hirokazu Ukita (voz)"
+  },
+  {
+   "id": 222392,
+   "nome": "西凜太朗",
+   "personagem": "Eiichi Takahashi (voz)"
+  },
+  {
+   "id": 554867,
+   "nome": "西村朋紘",
+   "personagem": "Shibuimaru Takuo (voz)"
+  },
+  {
+   "id": 1241942,
+   "nome": "Takeharu Onishi",
+   "personagem": "Gukku (voz)"
+  },
+  {
+   "id": 554435,
+   "nome": "相沢まさき",
+   "personagem": "Masahiko Kida (voz)"
+  },
+  {
+   "id": 1248141,
+   "nome": "後藤哲夫",
+   "personagem": "Deridovely (voz)"
+  },
+  {
+   "id": 3177396,
+   "nome": "水野龍司",
+   "personagem": "Shussekisha B (voz)"
+  },
+  {
+   "id": 552517,
+   "nome": "横尾博之",
+   "personagem": "Suguru Shimura (voz)"
+  },
+  {
+   "id": 1510897,
+   "nome": "西健亮",
+   "personagem": "Hideki Ryuuga (voz)"
+  }
+ ],
+ "outrosNomes": {
+  "1679": [
+   "佐々木望",
+   "佐々木 望",
+   "ささき のぞむ",
+   "佐佐木望"
+  ],
+  "9720": [
+   "石川英郎",
+   "이시카와 히데오",
+   "いしかわ ひでお",
+   "石川英郎",
+   "هیدئو ایشیکاوا"
+  ],
+  "79037": [
+   "松山ケンイチ",
+   "Мацуяма Кэнъити",
+   "Ken'ichi Matsuyama",
+   "마츠야마 켄이치",
+   "Matsuyama Kenichi"
+  ],
+  "82508": [
+   "小林清志",
+   "小林清志"
+  ],
+  "87583": [
+   "Chafurin",
+   "Clafurin",
+   "Hirotaka Shimasawa",
+   "Fûrin Cha",
+   "Furin Cha",
+   "Chafu-rin",
+   "Chafuhrin",
+   "Chafûrin",
+   "Chafuurin",
+   "邪風林",
+   "Jafuurin",
+   "邪封淋",
+   "島沢弘隆",
+   "嶋沢弘隆",
+   "嶋澤弘隆",
+   "嶋澤 弘隆"
+  ],
+  "87585": [
+   "松井菜桜子",
+   "松井 菜桜子",
+   "松井菜樱子",
+   "Kuroki Mayu / 黒木 まゆ",
+   "Matsui Naoko / 松井 菜桜子",
+   "松井菜櫻子",
+   "نائکو ماتسویی"
+  ],
+  "222392": [
+   "西凜太朗",
+   "西 凜太朗",
+   "Rintaroh Nishi",
+   "Kazuaki Kurita",
+   "栗田 和晃",
+   "Rintarou Nishi",
+   "Rintarō Nishi"
+  ],
+  "550910": [
+   "池田勝",
+   "池田胜",
+   "池田 勝"
+  ],
+  "552517": [
+   "横尾博之",
+   "博之 横尾",
+   "Yokoo Hiroyuki",
+   "横尾博之",
+   "Hiroyuki Yoko'o"
+  ],
+  "554435": [
+   "相沢まさき",
+   "相沢正輝",
+   "あいざわ まさき",
+   "ماساکی آیزاوا"
+  ],
+  "554867": [
+   "西村朋紘",
+   "にしむら ともひろ",
+   "西村 朋紘"
+  ],
+  "558672": [
+   "内藤玲",
+   "Ryō Naitō",
+   "ないとう りょう",
+   "内藤 玲"
+  ],
+  "1133286": [
+   "さとうあい",
+   "Ai Satoh",
+   "さとう あい",
+   "Ai Sato",
+   "Ai Satô",
+   "Kiyoko Satou",
+   "佐藤紀代子",
+   "Kiyoko Satō",
+   "Kiyoko Sato",
+   "Ai Satō",
+   "佐藤蓝"
+  ],
+  "1241659": [
+   "工藤晴香",
+   "Haruka Kudoh",
+   "Haruka Kudō",
+   "くどう はるか"
+  ],
+  "1248141": [
+   "後藤哲夫",
+   "Tetsuo Gotou",
+   "Tetsuo Gotô",
+   "後藤 哲夫"
+  ],
+  "1510897": [
+   "西健亮"
+  ],
+  "1906067": [
+   "岡村麻純",
+   "岡村 麻純",
+   "冈村麻纯"
+  ],
+  "3177396": [
+   "水野龍司",
+   " Ryûji Mizuno"
+  ]
+ }
+}

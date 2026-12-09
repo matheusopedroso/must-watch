@@ -1,0 +1,475 @@
+{
+ "tipo": "serie",
+ "titulo": "Arcane",
+ "temporadas": [
+  1,
+  2
+ ],
+ "elenco": [
+  {
+   "id": 130640,
+   "nome": "Hailee Steinfeld",
+   "personagem": "Vi (voz)"
+  },
+  {
+   "id": 989325,
+   "nome": "Ella Purnell",
+   "personagem": "Jinx (voz)"
+  },
+  {
+   "id": 116474,
+   "nome": "Kevin Alejandro",
+   "personagem": "Jayce (voz)"
+  },
+  {
+   "id": 205258,
+   "nome": "Harry Lloyd",
+   "personagem": "Viktor (voz)"
+  },
+  {
+   "id": 234933,
+   "nome": "Katie Leung",
+   "personagem": "Caitlyn (voz)"
+  },
+  {
+   "id": 1256258,
+   "nome": "Toks Olagundoye",
+   "personagem": "Mel Medarda (voz)"
+  },
+  {
+   "id": 216973,
+   "nome": "Jason Spisak",
+   "personagem": "Silco (voz)"
+  },
+  {
+   "id": 136152,
+   "nome": "JB Blanc",
+   "personagem": "Vander (voz)"
+  },
+  {
+   "id": 1224188,
+   "nome": "Brett Tucker",
+   "personagem": "Singed (voz)"
+  },
+  {
+   "id": 20903,
+   "nome": "Josh Keaton",
+   "personagem": "Salo (voz)"
+  },
+  {
+   "id": 1522168,
+   "nome": "Amirah Vann",
+   "personagem": "Sevika (voz)"
+  },
+  {
+   "id": 1347947,
+   "nome": "Remy Hii",
+   "personagem": "Marcus (voz)"
+  },
+  {
+   "id": 971877,
+   "nome": "Mick Wingert",
+   "personagem": "Heimerdinger (voz)"
+  },
+  {
+   "id": 30434,
+   "nome": "Ellen Thomas",
+   "personagem": "Ambessa Medarda (voz)"
+  },
+  {
+   "id": 1664570,
+   "nome": "Mia Sinclair Jenness",
+   "personagem": "Powder (voz)"
+  },
+  {
+   "id": 1714807,
+   "nome": "Reed Shannon",
+   "personagem": "Ekko (voz)"
+  },
+  {
+   "id": 179012,
+   "nome": "Abigail Marlowe",
+   "personagem": "Mrs. Kiramman (voz)"
+  },
+  {
+   "id": 1082094,
+   "nome": "Dave B. Mitchell",
+   "personagem": "Hoskel (voz)"
+  },
+  {
+   "id": 2815827,
+   "nome": "Mara Junot",
+   "personagem": "Shoola (voz)"
+  },
+  {
+   "id": 4425829,
+   "nome": "Abigail Ludrof",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 75038,
+   "nome": "Roger Craig Smith",
+   "personagem": "Claggor (voz)"
+  },
+  {
+   "id": 127387,
+   "nome": "Yuri Lowenthal",
+   "personagem": "Mylo (voz)"
+  },
+  {
+   "id": 54427,
+   "nome": "Kimberly Brooks",
+   "personagem": "Sky (voz)"
+  },
+  {
+   "id": 130081,
+   "nome": "Robin Atkin Downes",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 1599422,
+   "nome": "Erica Lindbeck",
+   "personagem": "Elora (voz)"
+  },
+  {
+   "id": 1533640,
+   "nome": "Katy Townsend",
+   "personagem": "Maddie (voz)"
+  },
+  {
+   "id": 186605,
+   "nome": "Terri Douglas",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 589709,
+   "nome": "Jonathan Lipow",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 1999054,
+   "nome": "Arthur Ortiz",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 1178794,
+   "nome": "Bill Lobley",
+   "personagem": "Huck (voz)"
+  },
+  {
+   "id": 4065795,
+   "nome": "Lucy Lowe",
+   "personagem": "Isha (voz)"
+  },
+  {
+   "id": 21041,
+   "nome": "Shohreh Aghdashloo",
+   "personagem": "Grayson (voz)"
+  },
+  {
+   "id": 60279,
+   "nome": "Fred Tatasciore",
+   "personagem": "Benzo (voz)"
+  },
+  {
+   "id": 25095,
+   "nome": "Stewart Scudamore",
+   "personagem": "Rictus (voz)"
+  },
+  {
+   "id": 54698,
+   "nome": "Marcella Lentz-Pope",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 1534824,
+   "nome": "Earl Baylon",
+   "personagem": "Loris (voz)"
+  },
+  {
+   "id": 6613,
+   "nome": "Minnie Driver",
+   "personagem": "Illusionary Sorceress (voz)"
+  },
+  {
+   "id": 116315,
+   "nome": "Kari Wahlgren",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 1449707,
+   "nome": "Piotr Michael",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 25113,
+   "nome": "Shelby Young",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 87176,
+   "nome": "David Boat",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 138897,
+   "nome": "Michael Ralph",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 1407495,
+   "nome": "Miles Brown",
+   "personagem": "Young Ekko (voz)"
+  },
+  {
+   "id": 1391420,
+   "nome": "MIYAVI",
+   "personagem": "Finn (voz)"
+  },
+  {
+   "id": 1417124,
+   "nome": "Ashley Holliday Tavares",
+   "personagem": "Gert (voz)"
+  },
+  {
+   "id": 82630,
+   "nome": "Ashley Peldon",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 2666823,
+   "nome": "David Heckel",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 1535105,
+   "nome": "Patty Connolly",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 2784056,
+   "nome": "Erin Myles",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 1714878,
+   "nome": "Joe Zieja",
+   "personagem": "Punk (voz)"
+  },
+  {
+   "id": 1542616,
+   "nome": "Kimberly Bailey",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 2597021,
+   "nome": "Jason Linere-White",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 113916,
+   "nome": "Scott Menville",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 81378,
+   "nome": "Salli Saffioti",
+   "personagem": "Amara (voz)"
+  },
+  {
+   "id": 1152021,
+   "nome": "Keston John",
+   "personagem": "Kino (voz)"
+  },
+  {
+   "id": 80823,
+   "nome": "Andrew Morgado",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 229434,
+   "nome": "Robbie Daymond",
+   "personagem": "Scar (voz)"
+  },
+  {
+   "id": 571309,
+   "nome": "Lex Lang",
+   "personagem": "Chross (voz)"
+  },
+  {
+   "id": 1593894,
+   "nome": "Jeannie Tirado",
+   "personagem": "Felicia (voz)"
+  },
+  {
+   "id": 1538801,
+   "nome": "Eve Lindley",
+   "personagem": "Lest (voz)"
+  },
+  {
+   "id": 1528972,
+   "nome": "Shondalia White",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 2518975,
+   "nome": "Molly Harris",
+   "personagem": "Young Caitlyn (voz)"
+  },
+  {
+   "id": 131352,
+   "nome": "Chantelle Barry",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 184314,
+   "nome": "Mark Sussman",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 3887230,
+   "nome": "Alana Webster",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 4304925,
+   "nome": "Sophia Jeffords",
+   "personagem": "Ren (voz)"
+  },
+  {
+   "id": 83105,
+   "nome": "Debra Wilson",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 1225592,
+   "nome": "Jim Pirri",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 73016,
+   "nome": "Debi Derryberry",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 94820,
+   "nome": "Jessica DiCicco",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 21402,
+   "nome": "Adam Wylie",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 1382187,
+   "nome": "Kaitlyn Robrock",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 1610317,
+   "nome": "Krizia Bajos",
+   "personagem": "Ximena (voz)"
+  },
+  {
+   "id": 36217,
+   "nome": "Mira Furlan",
+   "personagem": "Babette (voz)"
+  },
+  {
+   "id": 71520,
+   "nome": "Scott Whyte",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 183066,
+   "nome": "Daniel Booko",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 183507,
+   "nome": "John Eric Bentley",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 1217658,
+   "nome": "Julie Nathanson",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 582209,
+   "nome": "Devika Parikh",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 81382,
+   "nome": "Kirk Thornton",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 1471378,
+   "nome": "Helen Sadler",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 1217803,
+   "nome": "Arif S. Kinchen",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 1477958,
+   "nome": "Matt Lowe",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 104617,
+   "nome": "David Michie",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 190611,
+   "nome": "Clay Savage",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 64448,
+   "nome": "Richard Miro",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 155963,
+   "nome": "Lenny Citrano",
+   "personagem": "Smeech (voz)"
+  },
+  {
+   "id": 2031074,
+   "nome": "Edan Hayhurst",
+   "personagem": "Young Viktor (voz)"
+  },
+  {
+   "id": 3990626,
+   "nome": "Jill Smith",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 2710328,
+   "nome": "Imogen Faires",
+   "personagem": "Young Mel (voz)"
+  },
+  {
+   "id": 2224723,
+   "nome": "Faustino Duran",
+   "personagem": "Young Jayce (voz)"
+  }
+ ],
+ "outrosNomes": {
+  "1391420": [
+   "MIYAVI",
+   "Takamasa Ishihara",
+   "Miyavi",
+   "Miyavi Lee Ishihara",
+   "石原貴雅",
+   "石原贵雅"
+  ]
+ }
+}

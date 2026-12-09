@@ -1,0 +1,143 @@
+{
+ "tipo": "filme",
+ "titulo": "O Rei Leão",
+ "temporadas": [],
+ "elenco": [
+  {
+   "id": 4756,
+   "nome": "Matthew Broderick",
+   "personagem": "Simba (voz)"
+  },
+  {
+   "id": 20005,
+   "nome": "Moira Kelly",
+   "personagem": "Nala (voz)"
+  },
+  {
+   "id": 16940,
+   "nome": "Jeremy Irons",
+   "personagem": "Scar (voz)"
+  },
+  {
+   "id": 78729,
+   "nome": "Nathan Lane",
+   "personagem": "Timon (voz)"
+  },
+  {
+   "id": 69415,
+   "nome": "Ernie Sabella",
+   "personagem": "Pumbaa (voz)"
+  },
+  {
+   "id": 15152,
+   "nome": "James Earl Jones",
+   "personagem": "Mufasa (voz)"
+  },
+  {
+   "id": 8294,
+   "nome": "Robert Guillaume",
+   "personagem": "Rafiki (voz)"
+  },
+  {
+   "id": 10730,
+   "nome": "Rowan Atkinson",
+   "personagem": "Zazu (voz)"
+  },
+  {
+   "id": 2395,
+   "nome": "Whoopi Goldberg",
+   "personagem": "Shenzi (voz)"
+  },
+  {
+   "id": 11159,
+   "nome": "Cheech Marin",
+   "personagem": "Banzai (voz)"
+  },
+  {
+   "id": 12077,
+   "nome": "Jim Cummings",
+   "personagem": "Ed (voz)"
+  },
+  {
+   "id": 53283,
+   "nome": "Jonathan Taylor Thomas",
+   "personagem": "Young Simba (voz)"
+  },
+  {
+   "id": 56043,
+   "nome": "Niketa Calame-Harris",
+   "personagem": "Young Nala (voz)"
+  },
+  {
+   "id": 58074,
+   "nome": "Madge Sinclair",
+   "personagem": "Sarabi (voz)"
+  },
+  {
+   "id": 723462,
+   "nome": "Zoe Leader",
+   "personagem": "Sarafina (voz)"
+  },
+  {
+   "id": 15831,
+   "nome": "Frank Welker",
+   "personagem": "Lions Roars (voz) (não creditado)"
+  },
+  {
+   "id": 64948,
+   "nome": "Cathy Cavadini",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 949895,
+   "nome": "Judi Durand",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 96310,
+   "nome": "Daamen J. Krall",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 952996,
+   "nome": "David McCharen",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 173776,
+   "nome": "Mary Linda Phillips",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 61969,
+   "nome": "Phil Proctor",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 954335,
+   "nome": "David J. Randolph",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 16060,
+   "nome": "Brian Tochi",
+   "personagem": "Fighting Hyena (voz) (não creditado)"
+  },
+  {
+   "id": 15812,
+   "nome": "Roger Allers",
+   "personagem": "Laughing Hyena (voz) (não creditado)"
+  },
+  {
+   "id": 18898,
+   "nome": "Rob Minkoff",
+   "personagem": "Laughing Hyena (voz) (não creditado)"
+  },
+  {
+   "id": 84115,
+   "nome": "Jason Weaver",
+   "personagem": "Young Simba (voz cantada) (não creditado)"
+  }
+ ],
+ "outrosNomes": {}
+}

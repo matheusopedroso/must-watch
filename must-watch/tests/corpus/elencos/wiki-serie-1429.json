@@ -1,0 +1,1493 @@
+{
+ "tipo": "serie",
+ "titulo": "Attack on Titan",
+ "temporadas": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "elenco": [
+  {
+   "id": 90135,
+   "nome": "Marina Inoue",
+   "personagem": "Armin Arlert (voz)"
+  },
+  {
+   "id": 119145,
+   "nome": "Hiro Shimono",
+   "personagem": "Connie Springer (voz)"
+  },
+  {
+   "id": 1567735,
+   "nome": "橋詰知久",
+   "personagem": "Bertholdt Hoover (voz)"
+  },
+  {
+   "id": 149894,
+   "nome": "Yuki Kaji",
+   "personagem": "Eren Yeager (voz)"
+  },
+  {
+   "id": 1256603,
+   "nome": "Natsuki Hanae",
+   "personagem": "Falco Grice (voz)"
+  },
+  {
+   "id": 81243,
+   "nome": "Romi Park",
+   "personagem": "Hange Zoë (voz)"
+  },
+  {
+   "id": 992869,
+   "nome": "Ayane Sakura",
+   "personagem": "Gabi Braun (voz)"
+  },
+  {
+   "id": 553959,
+   "nome": "谷山紀章",
+   "personagem": "Jean Kirstein (voz)"
+  },
+  {
+   "id": 93801,
+   "nome": "Hiroshi Kamiya",
+   "personagem": "Levi (voz)"
+  },
+  {
+   "id": 1224288,
+   "nome": "Yui Ishikawa",
+   "personagem": "Mikasa Ackerman (voz)"
+  },
+  {
+   "id": 1123401,
+   "nome": "Yu Kobayashi",
+   "personagem": "Sasha Blouse (voz)"
+  },
+  {
+   "id": 84508,
+   "nome": "Takehito Koyasu",
+   "personagem": "Zeke (voz)"
+  },
+  {
+   "id": 1253008,
+   "nome": "Yoshimasa Hosoya",
+   "personagem": "Reiner Braun (voz)"
+  },
+  {
+   "id": 1241498,
+   "nome": "Daisuke Ono",
+   "personagem": "Erwin Smith (voz)"
+  },
+  {
+   "id": 1253731,
+   "nome": "Shiori Mikami",
+   "personagem": "Krista Lenz (voz)"
+  },
+  {
+   "id": 1065297,
+   "nome": "Kensho Ono",
+   "personagem": "Floch Forster (voz)"
+  },
+  {
+   "id": 571458,
+   "nome": "田中正彦",
+   "personagem": "Dot Pixis (voz)"
+  },
+  {
+   "id": 222392,
+   "nome": "西凜太朗",
+   "personagem": "Moblit Berner (voz)"
+  },
+  {
+   "id": 1253896,
+   "nome": "Yu Shimamura",
+   "personagem": "Annie Leonhart (voz)"
+  },
+  {
+   "id": 1120526,
+   "nome": "斉藤次郎",
+   "personagem": "Magath (voz)"
+  },
+  {
+   "id": 2868868,
+   "nome": "田邊幸輔",
+   "personagem": "Yeagerist (voz)"
+  },
+  {
+   "id": 2019936,
+   "nome": "松田修平",
+   "personagem": "The Armored Titan (voz)"
+  },
+  {
+   "id": 1255653,
+   "nome": "沼倉愛美",
+   "personagem": "Pieck (voz)"
+  },
+  {
+   "id": 1252995,
+   "nome": "藤田咲",
+   "personagem": "Ymir (voz)"
+  },
+  {
+   "id": 1324468,
+   "nome": "Ryota Osaka",
+   "personagem": "Marco Bodt (voz)"
+  },
+  {
+   "id": 1091989,
+   "nome": "Hiroshi Tsuchida",
+   "personagem": "Grisha Yeager (voz)"
+  },
+  {
+   "id": 1981445,
+   "nome": "拝真之介",
+   "personagem": "Yeagerist (voz)"
+  },
+  {
+   "id": 126286,
+   "nome": "Mitsuki Saiga",
+   "personagem": "Yelena (voz)"
+  },
+  {
+   "id": 2951334,
+   "nome": "樋渡宏嗣",
+   "personagem": "Onyankopon (voz)"
+  },
+  {
+   "id": 1505550,
+   "nome": "布施川一寛",
+   "personagem": "Soldier (voz)"
+  },
+  {
+   "id": 1251007,
+   "nome": "Anri Katsu",
+   "personagem": "Nile Dok (voz)"
+  },
+  {
+   "id": 1505549,
+   "nome": "遠藤大智",
+   "personagem": "Peer (voz)"
+  },
+  {
+   "id": 2812912,
+   "nome": "Shogo Sakata",
+   "personagem": "Surma (voz)"
+  },
+  {
+   "id": 1251423,
+   "nome": "Toru Nara",
+   "personagem": "Koslo (voz)"
+  },
+  {
+   "id": 2833580,
+   "nome": "永井真里子",
+   "personagem": "Louise (voz)"
+  },
+  {
+   "id": 2395394,
+   "nome": "大隈健太",
+   "personagem": "Soldier (voz)"
+  },
+  {
+   "id": 144655,
+   "nome": "Tomokazu Sugita",
+   "personagem": "Marlo Freudenberg (voz)"
+  },
+  {
+   "id": 1096527,
+   "nome": "最上嗣生",
+   "personagem": "Keith Shadis (voz)"
+  },
+  {
+   "id": 222342,
+   "nome": "高橋研二",
+   "personagem": "Child (voz)"
+  },
+  {
+   "id": 2019945,
+   "nome": "村上裕哉",
+   "personagem": "Ian Dietrich (voz)"
+  },
+  {
+   "id": 135524,
+   "nome": "Kenjiro Tsuda",
+   "personagem": "Hannes (voz)"
+  },
+  {
+   "id": 552339,
+   "nome": "Kazuhiro Yamaji",
+   "personagem": "Kenny (voz)"
+  },
+  {
+   "id": 1613352,
+   "nome": "Toshiki Masuda",
+   "personagem": "Porco Galliard (voz)"
+  },
+  {
+   "id": 587350,
+   "nome": "Akeno Watanabe",
+   "personagem": "Hitch Dreyse (voz)"
+  },
+  {
+   "id": 2784782,
+   "nome": "Takahiro Sumi",
+   "personagem": "Roderich (voz)"
+  },
+  {
+   "id": 934841,
+   "nome": "松風雅也",
+   "personagem": "Colt Grice (voz)"
+  },
+  {
+   "id": 2019929,
+   "nome": "Ryota Iwasaki",
+   "personagem": "Soldier (voz)"
+  },
+  {
+   "id": 224454,
+   "nome": "手塚秀彰",
+   "personagem": "Darius Zackly (voz)"
+  },
+  {
+   "id": 2019924,
+   "nome": "Motoki Sakuma",
+   "personagem": "Soldier (voz)"
+  },
+  {
+   "id": 3039965,
+   "nome": "Yuuki Hoshi",
+   "personagem": "Yeagerist (voz)"
+  },
+  {
+   "id": 2393822,
+   "nome": "鷄冠井美智子",
+   "personagem": "Rico Brzenska (voz)"
+  },
+  {
+   "id": 2082759,
+   "nome": "浜崎奈々",
+   "personagem": "Kaya (voz)"
+  },
+  {
+   "id": 1429452,
+   "nome": "田久保修平",
+   "personagem": "Daz (voz)"
+  },
+  {
+   "id": 1256915,
+   "nome": "Tasuku Hatanaka",
+   "personagem": "Flegel Reeves (voz)"
+  },
+  {
+   "id": 547982,
+   "nome": "屋良有作",
+   "personagem": "Rod Reiss (voz)"
+  },
+  {
+   "id": 1249699,
+   "nome": "花輪英司",
+   "personagem": "Niccolo (voz)"
+  },
+  {
+   "id": 1255697,
+   "nome": "Shohei Kajikawa",
+   "personagem": "Yeagerist (voz)"
+  },
+  {
+   "id": 1254299,
+   "nome": "葉山いくみ",
+   "personagem": "Anka Rheinberger (voz)"
+  },
+  {
+   "id": 2660617,
+   "nome": "Masaaki Ihara",
+   "personagem": "Detlev (voz)"
+  },
+  {
+   "id": 1222048,
+   "nome": "かわのをとや",
+   "personagem": "Artur Blouse (voz)"
+  },
+  {
+   "id": 1251012,
+   "nome": "吉沢希梨",
+   "personagem": "Kiyomi Azumabito (voz)"
+  },
+  {
+   "id": 2393802,
+   "nome": "寺依沙織",
+   "personagem": "Traute Caven (voz)"
+  },
+  {
+   "id": 1244721,
+   "nome": "Shinji Kawada",
+   "personagem": "Oluo Bozado (voz)"
+  },
+  {
+   "id": 1487722,
+   "nome": "相川奈都姫",
+   "personagem": "Petra Rall (voz)"
+  },
+  {
+   "id": 2923370,
+   "nome": "藤原聖侑",
+   "personagem": "Yeagerist (voz)"
+  },
+  {
+   "id": 1845126,
+   "nome": "Masamichi Kitada",
+   "personagem": "Marcel (voz)"
+  },
+  {
+   "id": 2912799,
+   "nome": "城岡祐介",
+   "personagem": "Doctor (voz)"
+  },
+  {
+   "id": 219659,
+   "nome": "Masaki Terasoma",
+   "personagem": "Djel Sannes (voz)"
+  },
+  {
+   "id": 1338538,
+   "nome": "須嵜成幸",
+   "personagem": "Thomas Wagner (voz)"
+  },
+  {
+   "id": 65437,
+   "nome": "岩男潤子",
+   "personagem": "Sasha's Mother (voz)"
+  },
+  {
+   "id": 221770,
+   "nome": "千葉進歩",
+   "personagem": "Eld Jinn (voz)"
+  },
+  {
+   "id": 553294,
+   "nome": "志村知幸",
+   "personagem": "Kitz Woermann (voz)"
+  },
+  {
+   "id": 114910,
+   "nome": "鷹森淑乃",
+   "personagem": "Carla Yeager (voz)"
+  },
+  {
+   "id": 1518642,
+   "nome": "高口公介",
+   "personagem": "Ralph (voz)"
+  },
+  {
+   "id": 1243965,
+   "nome": "麻生智久",
+   "personagem": "Pastor Nick (voz)"
+  },
+  {
+   "id": 1951282,
+   "nome": "佐々木義人",
+   "personagem": "Corps Executive (voz)"
+  },
+  {
+   "id": 1845883,
+   "nome": "三戸耕三",
+   "personagem": "Gunther Schultz (voz)"
+  },
+  {
+   "id": 2877542,
+   "nome": "Saki Endo",
+   "personagem": "Yeagerist (voz)"
+  },
+  {
+   "id": 2508144,
+   "nome": "Kei Kawamura",
+   "personagem": "Woman (voz)"
+  },
+  {
+   "id": 1325230,
+   "nome": "Ayumu Murase",
+   "personagem": "Udo (voz)"
+  },
+  {
+   "id": 9708,
+   "nome": "Keiji Fujiwara",
+   "personagem": "Hannes (voz)"
+  },
+  {
+   "id": 2652077,
+   "nome": "Masaya Fukunishi",
+   "personagem": "Panzer Corps (voz)"
+  },
+  {
+   "id": 1284669,
+   "nome": "藤原貴弘",
+   "personagem": "Panzer Corps (voz)"
+  },
+  {
+   "id": 1962819,
+   "nome": "佐藤恵",
+   "personagem": "Hannah Diamant (voz)"
+  },
+  {
+   "id": 1248336,
+   "nome": "四宮豪",
+   "personagem": "Gustav (voz)"
+  },
+  {
+   "id": 1363110,
+   "nome": "Seiro Ogino",
+   "personagem": "Zeke's Grandfather (voz)"
+  },
+  {
+   "id": 2884636,
+   "nome": "中村光樹",
+   "personagem": "Pieck's Father (voz)"
+  },
+  {
+   "id": 1256876,
+   "nome": "吉開清人",
+   "personagem": "Soldier (voz)"
+  },
+  {
+   "id": 1251018,
+   "nome": "永野善一",
+   "personagem": "Aurille (voz)"
+  },
+  {
+   "id": 1072774,
+   "nome": "Yoko Hikasa",
+   "personagem": "Frieda Reiss (voz)"
+  },
+  {
+   "id": 225603,
+   "nome": "Kenta Miyake",
+   "personagem": "Mike Zacharias (voz)"
+  },
+  {
+   "id": 1506816,
+   "nome": "Yasuhiro Mamiya",
+   "personagem": "Dirk (voz)"
+  },
+  {
+   "id": 111375,
+   "nome": "Yasuyuki Kase",
+   "personagem": "Gelgar (voz)"
+  },
+  {
+   "id": 1253023,
+   "nome": "下田麻美",
+   "personagem": "Nanaba (voz)"
+  },
+  {
+   "id": 2394448,
+   "nome": "Chiyuki Miura",
+   "personagem": "Faye (voz)"
+  },
+  {
+   "id": 2674264,
+   "nome": "Yuuki Sanpei",
+   "personagem": "Survey Corps Soldier (voz)"
+  },
+  {
+   "id": 2378092,
+   "nome": "Shohei Komatsu",
+   "personagem": "Nile's Entourage (voz)"
+  },
+  {
+   "id": 101914,
+   "nome": "湯屋敦子",
+   "personagem": "Karina Braun (voz)"
+  },
+  {
+   "id": 2653133,
+   "nome": "Hiroaki Okuda",
+   "personagem": "Survey Corps Soldier (voz)"
+  },
+  {
+   "id": 2394934,
+   "nome": "川﨑芽衣子",
+   "personagem": "Mother (voz)"
+  },
+  {
+   "id": 1937950,
+   "nome": "Jun Miyamoto",
+   "personagem": "Griez (voz)"
+  },
+  {
+   "id": 1848895,
+   "nome": "髙階俊嗣",
+   "personagem": "Gerald (voz)"
+  },
+  {
+   "id": 2877398,
+   "nome": "霜月紫",
+   "personagem": "Phil (voz)"
+  },
+  {
+   "id": 89968,
+   "nome": "Kazuhiko Inoue",
+   "personagem": "Willy Tybur (voz)"
+  },
+  {
+   "id": 1407597,
+   "nome": "Sayaka Senbongi",
+   "personagem": "Nifa (voz)"
+  },
+  {
+   "id": 1324927,
+   "nome": "Chika Anzai",
+   "personagem": "Mina Carolina (voz)"
+  },
+  {
+   "id": 1247847,
+   "nome": "浜田賢二",
+   "personagem": "Tom Ksaver (voz)"
+  },
+  {
+   "id": 134196,
+   "nome": "櫻井智",
+   "personagem": "Grisha's Mother (voz)"
+  },
+  {
+   "id": 1255760,
+   "nome": "Risa Shimizu",
+   "personagem": "Lynne (voz)"
+  },
+  {
+   "id": 550663,
+   "nome": "Koji Ishii",
+   "personagem": "Annie's Father (voz)"
+  },
+  {
+   "id": 1247770,
+   "nome": "星野貴紀",
+   "personagem": "Mitabi Jarnach (voz)"
+  },
+  {
+   "id": 553954,
+   "nome": "陶山章央",
+   "personagem": "Hugo (voz)"
+  },
+  {
+   "id": 83935,
+   "nome": "小野塚貴志",
+   "personagem": "Roy (voz)"
+  },
+  {
+   "id": 2719917,
+   "nome": "観世智顕",
+   "personagem": "Soldier (voz)"
+  },
+  {
+   "id": 2877086,
+   "nome": "浅利遼太",
+   "personagem": "Waltz (voz)"
+  },
+  {
+   "id": 2833589,
+   "nome": "田中啓太郎",
+   "personagem": "Carlo (voz)"
+  },
+  {
+   "id": 1511530,
+   "nome": "川島悠美",
+   "personagem": "Zofia (voz)"
+  },
+  {
+   "id": 1253437,
+   "nome": "大久保利洋",
+   "personagem": "Roeg (voz)"
+  },
+  {
+   "id": 1762671,
+   "nome": "Aya Yamane",
+   "personagem": "Child (voz)"
+  },
+  {
+   "id": 1606164,
+   "nome": "Junya Enoki",
+   "personagem": "Reiner Braun (Young) (voz)"
+  },
+  {
+   "id": 1325962,
+   "nome": "Daiki Yamashita",
+   "personagem": "Zeke (Young) (voz)"
+  },
+  {
+   "id": 1154452,
+   "nome": "Tatsuhisa Suzuki",
+   "personagem": "Grice (voz)"
+  },
+  {
+   "id": 85286,
+   "nome": "Toshio Furukawa",
+   "personagem": "Uri Reiss (voz)"
+  },
+  {
+   "id": 68916,
+   "nome": "Unsho Ishizuka",
+   "personagem": "Annie's Father (voz)"
+  },
+  {
+   "id": 553282,
+   "nome": "Yasunori Matsumoto",
+   "personagem": "Eren Kruger (voz)"
+  },
+  {
+   "id": 2603957,
+   "nome": "Yuuki Shin",
+   "personagem": "Yeagerist (voz)"
+  },
+  {
+   "id": 126696,
+   "nome": "Keiichi Sonobe",
+   "personagem": "Military Police Soldier (voz)"
+  },
+  {
+   "id": 126283,
+   "nome": "Isshin Chiba",
+   "personagem": "Roger (voz)"
+  },
+  {
+   "id": 1513941,
+   "nome": "増元拓也",
+   "personagem": "Moses (voz)"
+  },
+  {
+   "id": 1247956,
+   "nome": "Yuto Uemura",
+   "personagem": "Grisha Yeager (Young) (voz)"
+  },
+  {
+   "id": 2803258,
+   "nome": "Miyari Nemoto",
+   "personagem": "Child (voz)"
+  },
+  {
+   "id": 1246059,
+   "nome": "大畑伸太郎",
+   "personagem": "Bandit (voz)"
+  },
+  {
+   "id": 1796608,
+   "nome": "前田弘喜",
+   "personagem": "Bandit (voz)"
+  },
+  {
+   "id": 1243964,
+   "nome": "坂口候一",
+   "personagem": "Dieter Ness (voz)"
+  },
+  {
+   "id": 1243781,
+   "nome": "高瀬右光",
+   "personagem": "Darius Baer Walbrunn (voz)"
+  },
+  {
+   "id": 2884635,
+   "nome": "佐藤悠雅",
+   "personagem": "Soldier (voz)"
+  },
+  {
+   "id": 2675946,
+   "nome": "武田太一",
+   "personagem": "Resident (voz)"
+  },
+  {
+   "id": 2724031,
+   "nome": "宮園拓夢",
+   "personagem": "Corps Executive (voz)"
+  },
+  {
+   "id": 2860044,
+   "nome": "角倉英里子",
+   "personagem": "Nurse (voz)"
+  },
+  {
+   "id": 1251541,
+   "nome": "Kenji Yamauchi",
+   "personagem": "Captain (voz)"
+  },
+  {
+   "id": 2912798,
+   "nome": "森谷彩子",
+   "personagem": "Nambia (voz)"
+  },
+  {
+   "id": 2191979,
+   "nome": "中川慶一",
+   "personagem": "Henning (voz)"
+  },
+  {
+   "id": 1845082,
+   "nome": "丸山有香",
+   "personagem": "Madam (voz)"
+  },
+  {
+   "id": 1255774,
+   "nome": "酒井敬幸",
+   "personagem": "Carsten (voz)"
+  },
+  {
+   "id": 2992900,
+   "nome": "山田親之條",
+   "personagem": "Yeagerist (voz)"
+  },
+  {
+   "id": 2672558,
+   "nome": "岸本望",
+   "personagem": "Dina Fritz (voz)"
+  },
+  {
+   "id": 2877424,
+   "nome": "天野宏郷",
+   "personagem": "Soldier (voz)"
+  },
+  {
+   "id": 2395032,
+   "nome": "広瀬有香",
+   "personagem": "Woman (voz)"
+  },
+  {
+   "id": 2877090,
+   "nome": "中矢翔武人",
+   "personagem": "Soldier (voz)"
+  },
+  {
+   "id": 4232797,
+   "nome": "中村公彦",
+   "personagem": "Lauda (voz)"
+  },
+  {
+   "id": 2877279,
+   "nome": "村上達哉",
+   "personagem": "Boy (voz)"
+  },
+  {
+   "id": 1252725,
+   "nome": "八木かおり",
+   "personagem": "Gabi's Mother (voz)"
+  },
+  {
+   "id": 89903,
+   "nome": "Mamiko Noto",
+   "personagem": "Willy's Sister (voz)"
+  },
+  {
+   "id": 1588597,
+   "nome": "Atsumi Tanezaki",
+   "personagem": "Girl's Mother (voz)"
+  },
+  {
+   "id": 126704,
+   "nome": "Tetsu Inada",
+   "personagem": "Street Merchant (voz)"
+  },
+  {
+   "id": 112277,
+   "nome": "根谷美智子",
+   "personagem": "Alma (voz)"
+  },
+  {
+   "id": 126282,
+   "nome": "中博史",
+   "personagem": "Sasha's Father (voz)"
+  },
+  {
+   "id": 1468251,
+   "nome": "Ryota Takeuchi",
+   "personagem": "Tomas (voz)"
+  },
+  {
+   "id": 554387,
+   "nome": "佐藤正治",
+   "personagem": "Armin's Grandfather (voz)"
+  },
+  {
+   "id": 554432,
+   "nome": "Katsuhisa Houki",
+   "personagem": "Marleyan Diplomat (voz)"
+  },
+  {
+   "id": 2719918,
+   "nome": "Tatsuki Kobe",
+   "personagem": "Marleyan Citizen (voz)"
+  },
+  {
+   "id": 2877405,
+   "nome": "Akihiro Tajima",
+   "personagem": "Soldier (voz)"
+  },
+  {
+   "id": 1324930,
+   "nome": "Tetsuo Kanao",
+   "personagem": "Kenny's Grandfather (voz)"
+  },
+  {
+   "id": 1252580,
+   "nome": "髙坂篤志",
+   "personagem": "Squad Member (voz)"
+  },
+  {
+   "id": 1241855,
+   "nome": "魚建",
+   "personagem": "Ramzi's Grandfather (voz)"
+  },
+  {
+   "id": 1243811,
+   "nome": "Naomi Kusumi",
+   "personagem": "Reiner's Father (voz)"
+  },
+  {
+   "id": 1264225,
+   "nome": "塾一久",
+   "personagem": "Gross (voz)"
+  },
+  {
+   "id": 2877169,
+   "nome": "武蔵真之介",
+   "personagem": "Stationed Soldier (voz)"
+  },
+  {
+   "id": 1906074,
+   "nome": "高橋孝治",
+   "personagem": "Survey Corps Soldier (voz)"
+  },
+  {
+   "id": 1243645,
+   "nome": "水内清光",
+   "personagem": "Calvi (voz)"
+  },
+  {
+   "id": 2019938,
+   "nome": "Volcano Ota",
+   "personagem": "Squad Member (voz)"
+  },
+  {
+   "id": 1243480,
+   "nome": "小形満",
+   "personagem": "Janitor (voz)"
+  },
+  {
+   "id": 1246306,
+   "nome": "安井邦彦",
+   "personagem": "Preacher (voz)"
+  },
+  {
+   "id": 1513943,
+   "nome": "Toru Sakurai",
+   "personagem": "Man (voz)"
+  },
+  {
+   "id": 1251013,
+   "nome": "津田英三",
+   "personagem": "Fritz (voz)"
+  },
+  {
+   "id": 2381700,
+   "nome": "Katsunori Okai",
+   "personagem": "Man (voz)"
+  },
+  {
+   "id": 9682,
+   "nome": "望月健一",
+   "personagem": "Man (voz)"
+  },
+  {
+   "id": 3027370,
+   "nome": "Takahiro Yoshino",
+   "personagem": "Survey Corps Soldier (voz)"
+  },
+  {
+   "id": 1251424,
+   "nome": "早志勇紀",
+   "personagem": "Rashad (voz)"
+  },
+  {
+   "id": 1004945,
+   "nome": "鳳芳野",
+   "personagem": "Gunther's Mother (voz)"
+  },
+  {
+   "id": 2810091,
+   "nome": "相楽信頼",
+   "personagem": "Soldier (voz)"
+  },
+  {
+   "id": 1325881,
+   "nome": "Kyoko Terase",
+   "personagem": "Moses' Mother (voz)"
+  },
+  {
+   "id": 2572594,
+   "nome": "大町知広",
+   "personagem": "Recruit (voz)"
+  },
+  {
+   "id": 2789587,
+   "nome": "Ai Kaneta",
+   "personagem": "Garrison Regiment Soldier (voz)"
+  },
+  {
+   "id": 1255659,
+   "nome": "樋口智透",
+   "personagem": "Nack Tierce (voz)"
+  },
+  {
+   "id": 1694239,
+   "nome": "烏丸祐一",
+   "personagem": "Boris Feulner (voz)"
+  },
+  {
+   "id": 1509824,
+   "nome": "坂本くんぺい",
+   "personagem": "Man (voz)"
+  },
+  {
+   "id": 2892445,
+   "nome": "竹内佳菜子",
+   "personagem": "Colt's Mother (voz)"
+  },
+  {
+   "id": 2877101,
+   "nome": "橘潤二",
+   "personagem": "Soldier (voz)"
+  },
+  {
+   "id": 2994536,
+   "nome": "篠原彰宏",
+   "personagem": "People (voz)"
+  },
+  {
+   "id": 2171824,
+   "nome": "小堀幸",
+   "personagem": "Sister (voz)"
+  },
+  {
+   "id": 2968875,
+   "nome": "黒木陽人",
+   "personagem": "Marleyan Soldier (voz)"
+  },
+  {
+   "id": 1253061,
+   "nome": "小平有希",
+   "personagem": "Oluo's Mother (voz)"
+  },
+  {
+   "id": 2877471,
+   "nome": "美斉津恵友",
+   "personagem": "Military Police Soldier (voz)"
+  },
+  {
+   "id": 1469169,
+   "nome": "箭内仁",
+   "personagem": "Soldier 1 (voz)"
+  },
+  {
+   "id": 2870068,
+   "nome": "美波わかな",
+   "personagem": "Child (voz)"
+  },
+  {
+   "id": 2019886,
+   "nome": "Kengo Tsujii",
+   "personagem": "Survey Corps Soldier (voz)"
+  },
+  {
+   "id": 2877496,
+   "nome": "石川栄一",
+   "personagem": "Soldier (voz)"
+  },
+  {
+   "id": 1106841,
+   "nome": "石原凡",
+   "personagem": "Barkeeper (voz)"
+  },
+  {
+   "id": 2877083,
+   "nome": "村上麻衣",
+   "personagem": "Soldier 2 (voz)"
+  },
+  {
+   "id": 2877134,
+   "nome": "仁科洋平",
+   "personagem": "Oluo's Father (voz)"
+  },
+  {
+   "id": 2845928,
+   "nome": "谷地克文",
+   "personagem": "Survey Corps Soldier (voz)"
+  },
+  {
+   "id": 2724026,
+   "nome": "蟹江俊介",
+   "personagem": "Moblit's Subordinate (voz)"
+  },
+  {
+   "id": 1521125,
+   "nome": "長南翔太",
+   "personagem": "Supply Soldier (voz)"
+  },
+  {
+   "id": 2994542,
+   "nome": "古田一晟",
+   "personagem": "People (voz)"
+  },
+  {
+   "id": 2877495,
+   "nome": "小島史裕",
+   "personagem": "Soldier (voz)"
+  },
+  {
+   "id": 2376492,
+   "nome": "Naomi Maruyama",
+   "personagem": "Dimo's Wife (voz)"
+  },
+  {
+   "id": 1505553,
+   "nome": "下田岺易",
+   "personagem": "Female Soldier (voz)"
+  },
+  {
+   "id": 2877454,
+   "nome": "伊吹茅紘",
+   "personagem": "Soldier (voz)"
+  },
+  {
+   "id": 2877286,
+   "nome": "金城慶",
+   "personagem": "Soldier (voz)"
+  },
+  {
+   "id": 2877404,
+   "nome": "吉川麻美",
+   "personagem": "Female Instructor (voz)"
+  },
+  {
+   "id": 1768777,
+   "nome": "奥畑幸典",
+   "personagem": "Moblit's Subordinate (voz)"
+  },
+  {
+   "id": 2877541,
+   "nome": "佐野康之",
+   "personagem": "Harold (voz)"
+  },
+  {
+   "id": 2877100,
+   "nome": "山本武人",
+   "personagem": "Soldier (voz)"
+  },
+  {
+   "id": 2877493,
+   "nome": "斉藤マサキ",
+   "personagem": "Kenny's Subordinate (voz)"
+  },
+  {
+   "id": 2389522,
+   "nome": "園江治",
+   "personagem": "King Fritz (voz)"
+  },
+  {
+   "id": 2877426,
+   "nome": "安部亮馬",
+   "personagem": "Survey Corps Soldier (voz)"
+  },
+  {
+   "id": 2877138,
+   "nome": "桐島ゆか",
+   "personagem": "Eld's Lover (voz)"
+  },
+  {
+   "id": 2877425,
+   "nome": "土居伸之",
+   "personagem": "Survey Corps Soldier (voz)"
+  },
+  {
+   "id": 2877148,
+   "nome": "大坪康亮",
+   "personagem": "Citizen (voz)"
+  },
+  {
+   "id": 2877277,
+   "nome": "萩道彦",
+   "personagem": "Soldier (voz)"
+  }
+ ],
+ "outrosNomes": {
+  "65437": [
+   "岩男潤子",
+   "岩男 潤子",
+   "Iwao Junko",
+   "岩男润子",
+   "جونکو ایواو"
+  ],
+  "83935": [
+   "小野塚貴志",
+   "小野塚 貴志"
+  ],
+  "101914": [
+   "湯屋敦子",
+   "湯屋 敦子"
+  ],
+  "114910": [
+   "鷹森淑乃",
+   "Takamori Yoshino",
+   "鷹森淑乃",
+   "鹰森淑乃",
+   "松井淑乃"
+  ],
+  "134196": [
+   "櫻井智",
+   "Sakurai Tomo",
+   "Hatta Tomoe",
+   "Tomoe Hatta",
+   "八田 友江",
+   "桜井智",
+   "桜井 智",
+   "櫻井 智"
+  ],
+  "221770": [
+   "千葉進歩",
+   "Progress / プログレス",
+   "千叶进步",
+   "千葉 進歩",
+   "Chiba Susumu"
+  ],
+  "222342": [
+   "高橋研二"
+  ],
+  "222392": [
+   "西凜太朗",
+   "西 凜太朗",
+   "Rintaroh Nishi",
+   "Kazuaki Kurita",
+   "栗田 和晃",
+   "Rintarou Nishi",
+   "Rintarō Nishi"
+  ],
+  "224454": [
+   "手塚秀彰",
+   "手塚英明",
+   "てづか ひであき"
+  ],
+  "547982": [
+   "屋良有作",
+   "Tetsu Kurobe",
+   "Яра Юсаку",
+   "Susumu Kawabe",
+   "Yuusaku Yara",
+   "Yusaku Yara",
+   "屋良有作",
+   "川部奖",
+   "川部奨"
+  ],
+  "553294": [
+   "志村知幸",
+   "しむら ともゆき",
+   "志村 知幸"
+  ],
+  "553954": [
+   "陶山章央",
+   "\t陶山明夫",
+   "すやま あきお",
+   "陶山 章央"
+  ],
+  "553959": [
+   "谷山紀章",
+   "Kishô Taniyama",
+   "谷山紀章",
+   "Daisuke Mitsuokaki",
+   "Kazuya Sugisaki",
+   "Kishow",
+   "Kishou Taniyama",
+   "Kishō Taniyama",
+   "谷山纪章",
+   "Taniyama Kishō",
+   "GRANRODEO",
+   "グランロデオ",
+   "ロデオ",
+   "グラロデ",
+   "GR",
+   "کیشو تانیاما"
+  ],
+  "571458": [
+   "田中正彦",
+   "田中 正彦"
+  ],
+  "934841": [
+   "松風雅也",
+   "Masaya Watanabe\t",
+   "まつかぜ まさや",
+   "渡邉政也",
+   "松風 雅也",
+   "ماسایا ماتسوکازه"
+  ],
+  "1096527": [
+   "最上嗣生",
+   "Tsuguo Nakajima",
+   "なかじま つぐお",
+   "もがみ つぐお",
+   "中島 嗣生",
+   "最上 嗣生",
+   "مُوغامي تسوغوؤو"
+  ],
+  "1120526": [
+   "斉藤次郎",
+   "Jirou Saitou",
+   "さいとう じろう",
+   "斉藤 次郎"
+  ],
+  "1222048": [
+   "かわのをとや",
+   "かわの をとや"
+  ],
+  "1243965": [
+   "麻生智久",
+   "Tomohisa Asô",
+   "Tomohisa Asō",
+   "Takuya Matsumaru",
+   "松丸卓也",
+   "Tomohisa Asou",
+   "麻生 智久"
+  ],
+  "1247770": [
+   "星野貴紀",
+   "星野 貴紀 ",
+   "Hoshino Takanori"
+  ],
+  "1247847": [
+   "浜田賢二",
+   "浜田 賢二"
+  ],
+  "1248336": [
+   "四宮豪",
+   "Go Shimiya",
+   "Shinomiya Gō",
+   "Go Shinomiys",
+   "Gô Shinomiya",
+   "四宮 豪 ",
+   "Goh Shinomiya",
+   "Gō Shinomiya",
+   "Satou Suzuki",
+   "佐藤涼樹",
+   "Dotera 4 Gou",
+   "どてら4号"
+  ],
+  "1249699": [
+   "花輪英司",
+   "花輪 英司",
+   "ایجی هاناوا"
+  ],
+  "1251012": [
+   "吉沢希梨"
+  ],
+  "1251018": [
+   "永野善一",
+   "永野 善一",
+   "Zen"
+  ],
+  "1252995": [
+   "藤田咲",
+   "藤田 咲",
+   "藤田 咲子",
+   "Sakiko Fujita",
+   "ساکی فوجیتا",
+   "Саки Фудзита",
+   "Saki Fujita",
+   "Saseki Fujimiya",
+   "Сасэки Фудзимия",
+   "藤宮させき",
+   "Kiseki Fujimiya"
+  ],
+  "1253023": [
+   "下田麻美",
+   "Hanano Kaori",
+   "しもだ あさみ"
+  ],
+  "1254299": [
+   "葉山いくみ",
+   "葉山 いくみ",
+   "藤原郁美",
+   "Ikumi Fujiwara",
+   "ایکومی هایاما"
+  ],
+  "1255653": [
+   "沼倉愛美",
+   "沼倉 愛美 ",
+   "ぬまくら まなみ"
+  ],
+  "1256876": [
+   "吉開清人",
+   "吉開 清人",
+   "よしかい きよひと"
+  ],
+  "1284669": [
+   "藤原貴弘"
+  ],
+  "1338538": [
+   "須嵜成幸",
+   "須嵜 成幸"
+  ],
+  "1429452": [
+   "田久保修平",
+   "Shuhei Takubo",
+   "Shuuhei Takubo",
+   "Shūhei Takubo"
+  ],
+  "1487722": [
+   "相川奈都姫",
+   "Айкава Нацуки",
+   "相川 奈都姫",
+   "あいかわ なつき"
+  ],
+  "1505549": [
+   "遠藤大智",
+   "Daichi Endou",
+   "Daichi Endō",
+   "えんどう だいち",
+   "遠藤 大智"
+  ],
+  "1505550": [
+   "布施川一寛",
+   "ふせがわ かずひろ",
+   "布施川 一寛"
+  ],
+  "1518642": [
+   "高口公介",
+   "高口 公介",
+   "Kosuke Takaguchi"
+  ],
+  "1567735": [
+   "橋詰知久"
+  ],
+  "1845883": [
+   "三戸耕三",
+   "三戸 耕三",
+   "Kouzou Mito",
+   "Kōzō Mito"
+  ],
+  "1848895": [
+   "髙階俊嗣",
+   "髙階 俊嗣",
+   "たかしな としつぐ",
+   "Toshitugu Takashina"
+  ],
+  "1951282": [
+   "佐々木義人",
+   "佐々木 義人",
+   "ささき よしひと"
+  ],
+  "1962819": [
+   "佐藤恵",
+   "さとう めぐみ",
+   "Megumi Satô",
+   "Megumi Satō",
+   "佐藤 恵"
+  ],
+  "1981445": [
+   "拝真之介",
+   "拝 真之介"
+  ],
+  "2019936": [
+   "松田修平",
+   "Shuuhei Matsuda",
+   "松田 修平",
+   "Shūhei Matsuda"
+  ],
+  "2019945": [
+   "村上裕哉",
+   "Yuuya Murakami",
+   "Yūya Murakami",
+   "무라카미 유야",
+   "村上 裕哉"
+  ],
+  "2082759": [
+   "浜崎奈々",
+   "浜崎 奈々"
+  ],
+  "2393802": [
+   "寺依沙織",
+   "寺井沙織"
+  ],
+  "2393822": [
+   "鷄冠井美智子"
+  ],
+  "2394934": [
+   "川﨑芽衣子",
+   "川﨑 芽衣子"
+  ],
+  "2395394": [
+   "大隈健太",
+   "大隈 健太",
+   "Kenta Ookuma",
+   "Kenta Okuma",
+   "Kenta Ôkuma",
+   "おおくま けんた",
+   "Kenta Ōkuma"
+  ],
+  "2719917": [
+   "観世智顕",
+   "観世 智顕",
+   "観世 智顯",
+   "観世智顯"
+  ],
+  "2833580": [
+   "永井真里子",
+   "永井 真里子"
+  ],
+  "2833589": [
+   "田中啓太郎",
+   "田中 啓太郎",
+   "たなか けいたろう",
+   "Keitarou Tanaka",
+   "Keitarô Tanaka",
+   "Keitarō Tanaka"
+  ],
+  "2868868": [
+   "田邊幸輔",
+   "Kosuke Tanabe",
+   "Kôsuke Tanabe",
+   "田邊 幸輔",
+   "たなべ こうすけ",
+   "Kōsuke Tanabe",
+   "Kousuke Tanabe"
+  ],
+  "2877086": [
+   "浅利遼太",
+   "Ryouta Asari",
+   "Ryōta Asari",
+   "浅利 遼太"
+  ],
+  "2877398": [
+   "霜月紫",
+   "霜月 紫"
+  ],
+  "2884636": [
+   "中村光樹",
+   "中村 光樹",
+   "なかむら みつき"
+  ],
+  "2912799": [
+   "城岡祐介",
+   "Yusuke Shiroka",
+   "Yuusuke Shirouka",
+   "城岡 祐介",
+   "Yūsuke Shirōka"
+  ],
+  "2923370": [
+   "藤原聖侑",
+   "ふじわら せいゆう",
+   "후지와라 세이유",
+   "Seiyuu Fujiwara"
+  ],
+  "2951334": [
+   "樋渡宏嗣",
+   "Kouji Hiwatari",
+   "樋渡 宏嗣",
+   "ひわたりこうじ",
+   "ひわたり こうじ",
+   "Kōji Hiwatari"
+  ]
+ }
+}

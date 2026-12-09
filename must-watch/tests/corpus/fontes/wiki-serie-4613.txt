@@ -1,0 +1,191 @@
+{{Avisos2}}
+{{Infobox_de_produção
+|título_original=Band of Brothers
+|image1=irmaosdeguerra.png
+|estúdio_de_dublagem=[[Dublavídeo]]<br><small>(São Paulo)</small><hr>[[Dublamix]]<br><small>(Rio de Janeiro)</small>
+|direção_de_dublagem=[[Lúcia Helena]]<br><small>(Dubladores de São Paulo)</small><hr>[[Domingos Silva Júnior]]<br><small>(Dubladores do Rio de Janeiro)</small>
+|locutor=[[Sérgio Marques]]
+|placas=[[Sérgio Marques]]
+|lugar_de_dublagem=São Paulo, SP {{Bandeira|SP}}<br>Rio de Janeiro, RJ {{Bandeira|RJ}}
+|título_locução=Irmãos de Guerra: Band of Brothers
+|episódios=10
+|ano=2001|país_de_origem=Estados Unidos {{Bandeira|EUA}}
+|idioma_original=Inglês {{Bandeira|EUA}}
+}}'''''Band of Brothers: Irmãos de Guerra''''' é uma minissérie de televisão americana baseada no livro de não-ficção de 1992 do historiador Stephen E. Ambrose de mesmo nome.
+
+{{Sinopse|A história da Easy Company, como era conhecido o 506º regimento de infantaria de paraquedistas do exército dos Estados Unidos durante a Segunda Guerra Mundial.}}
+
+==Elenco==
+{| class="wikitable-large"
+|-
+! width="50" |Imagens 
+!Personagens 
+!Intérpretes Originais 
+!Dubladores 
+|-
+| style="padding:0;" |[[Arquivo:Donald Malarkey.png|80x80px]]
+|Sargento Técnico Donald Malarkey
+|[[Scott Grimes]]
+|[[Vágner Fagundes]]
+|-
+| style="padding:0;" |[[Arquivo:Richard Winters.png|80x80px]]
+|Major Richard D. Winters
+|[[Damian Lewis]]
+|[[Maurício Berger]]
+|-
+| style="padding:0;" |[[Arquivo:Lewis Nixon.png|80x80px]]
+|Capitão Lewis Nixon
+|[[Ron Livingston]]
+|[[Hermes Baroli]]
+|-
+| style="padding:0;" |[[Arquivo:Carwood Lipton.png|80x80px]]
+|Cabo Carwood Lipton
+|[[Donnie Wahlberg]]
+|[[Philippe Maia]]
+|-
+| style="padding:0;" |[[Arquivo:Denver Randleman.png|80x80px]]
+|Sargento Denver "Bull" Randleman
+|[[Michael Cudlitz]]
+|[[Marco Antônio Costa]]
+|-
+| style="padding:0;" |[[Arquivo:John Martin.png|80x80px]]
+|Sargento John Martin
+|[[Dexter Fletcher]]
+|[[Ulisses Bezerra]]
+|-
+| style="padding:0;" |[[Arquivo:Lynn Compton.png|80x80px]]
+|Lynn "Buck" Compton
+|[[Neal McDonough]]
+|[[Felipe Grinnan]]
+|-
+| style="padding:0;" |[[Arquivo:Harry Welsh.png|80x80px]]
+|1º Tenente Harry Welsh
+|[[Rick Warden]]
+|[[Marcelo Pissardini]]
+|-
+| style="padding:0;" |[[Arquivo:Robert Sink.png|80x80px]]
+|Coronel Robert Sink
+|[[Dale Dye]]
+|[[Luiz Carlos de Moraes]]
+|-
+| style="padding:0;" |[[Arquivo:Joseph Ramirez.png|80x80px]]
+|Soldado Joseph Ramirez
+|[[Rene L. Moreno]]
+|[[Guilherme Marques]]
+|-
+| style="padding:0;" |[[Arquivo:William Guarnere.png|80x80px]]
+|William "Wild Bill" Guarnere
+|[[Frank John Hughes]]
+|[[Wendel Bezerra]]
+|-
+| style="padding:0;" |[[Arquivo:David Kenyon Webster.png|79x79px]]
+|Soldado David Kenyon Webster
+|[[Eion Bailey]]
+|[[Renan Freitas]]
+|-
+| style="padding:0;" |[[Arquivo:Ronald Speirs.png|80x80px]]
+|Capitão Ronald Speirs
+|[[Matthew Settle]]
+|[[Márcio Araújo]]
+|-
+| style="padding:0;" |[[Arquivo:Cleveland Petty.png|80x80px]]
+|Cleveland O. Petty
+|[[Adam James]]
+|[[Fabiano Vasconcellos]]
+|-
+| style="padding:0;" |[[Arquivo:Herbert Sobel.png|80x80px]]
+|Herbert M. Sobel
+|[[David Schwimmer]]
+|[[Alexandre Marconato]]
+|-
+| style="padding:0;" |
+|Joseph P. Domingus
+|[[Marcos D'Cruze]]
+|[[Guilherme Marques]]
+|-
+| style="padding:0;" |[[Arquivo:Eugene Roe.png|80x80px]]
+|Eugene Roe
+|[[Shane Taylor]]
+|[[Felipe Zilse]]
+|-
+| style="padding:0;" |[[Arquivo:Henry S Jones.png|80x80px]]
+|Tenente Henry Jones
+|[[Colin Hanks]]
+|[[Diego Lima]]
+|-
+| style="padding:0;" |[[Arquivo:James W Miller.png|80x80px]]
+|James W. Miller
+|[[James McAvoy]]
+|[[Rodrigo Antas]]
+|-
+|[[Arquivo:Sargento Myron N Ranney.png|80x80px]]
+|Sargento Myron N. "Mike" Ranney
+|[[Stephen Graham]]
+|[[Figueira Júnior]]
+|-
+|[[Arquivo:Antonio C Garcia.png|80x80px]]
+|Antonio C. Garcia
+|[[Douglas Spain]]
+|[[Robson Kumode]]
+|-
+|[[Arquivo:Joseph Liebgott.png|80x80px]]
+|Joseph Liebgott
+|[[Ross McCall]]
+|[[Fábio Lucindo]]
+|-
+|[[Arquivo:Donald Hoobler.png|80x80px]]
+|Donald Hoobler
+|[[Peter McCabe]]
+|[[Rodrigo Andreatto]]
+|-
+|[[Arquivo:Frank Perconte.png|80x80px]]
+|Sargento Técnico Frank Perconte
+|[[James Madio]]
+|[[Yuri Chesman]]
+|-
+|[[Arquivo:George Luz.png|80x80px]]
+|George Luz
+|[[Rick Gomez]]
+|[[Daniel Ávila]] (?)
+|-
+|[[Arquivo:Burton Christenson.png|80px]]
+|Sargento Técnico<br>Burton Paul "Pat" Christenson
+|[[Michael Fassbender]]
+|?
+|-
+|[[Arquivo:Soldado John Janovec.png|80x80px]]
+|Soldado John Janovec
+|[[Tom Hardy]]
+|?
+|-
+| style="padding:0;" |
+| colspan="2" |[[John Wayne]] em "[[A Pecadora]]" (1940)<br><small>(Arquivo)</small>
+|[[Luiz Antônio Lobue]]
+|}
+===Vozes Adicionais===
+*[[Clécio Souto]]
+*[[Gilberto Baroli]]
+*[[Hélio Vaccari]] 
+*[[Lúcia Helena]]
+*[[Marcos Souza]]
+*[[Marli Bortoletto]]
+*[[Paulo Mathias Jr.]] 
+*[[Paulo Vignolo]]
+*[[Sidney Lilla]]
+*[[Waldyr Sant'anna]]
+
+==Transmissão==
+===Televisão===
+*Por adicionar
+
+===Streaming===
+*Por adicionar
+
+[[Categoria:Séries]]
+[[Categoria:Dublagens de São Paulo]]
+[[Categoria:Dublagens do Rio de Janeiro]]
+[[Categoria:Dublagens colaborativas]]
+[[Categoria:Dublagens dos anos 2000]]
+[[Categoria:Séries dos anos 2000]]
+[[Categoria:Dublagens para TV Aberta]]
+[[Categoria:Dublagens para TV Paga]]

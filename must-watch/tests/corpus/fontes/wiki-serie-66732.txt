@@ -1,0 +1,1366 @@
+{{Avisos2|tipo=8}}
+{{Infobox de produção com etapas
+|image1=<gallery>
+Stranger Things.jpg|1ª Temporada
+Stranger Things 2.jpg|2ª Temporada
+Stranger Things 3.jpg|3ª Temporada
+Stranger Things 4.jpg|4ª Temporada
+Stranger Things 5.jpg|5ª Temporada
+</gallery>
+|idioma_original=Inglês {{Bandeira|EUA}}
+|engenheiro_de_gravação=
+|técnico_de_mixagem=
+|lugar_de_dublagem=Rio de Janeiro, RJ {{Bandeira|RJ}}
+|estúdio_de_dublagem_1=[[Delart]]<br><small>{{Pequena|(1ª-4ª Temporadas)}}
+|direção_de_dublagem_1='''1ª Temporada:'''<br>[[Sérgio Cantú]]<hr>'''2ª-3ª Temporadas:'''<br>[[Philippe Maia]]<hr>'''4ª Temporada:'''<br>[[Flavia Fontenelle]]<br>{{Pequena|(Episódios 01-04, 08-09)}}<br>[[Teline Carvalho]]<br>{{Pequena|(Episódios 05-07)}}
+|tradução 1='''1ª Temporada:'''<br>[[Luiz Tavares]]<hr>'''2ª-4ª Temporadas:'''<br>[[Guilherme Menezes]]
+|equipe_técnica_1='''Engenheiro de Gravação:'''<br>[[Jeronimo Orselli]]<br>[[Rafael Cossetti]]<br>[[Pedro Campos]]
+|técnico_de_mixagem_1=[[Hugo Ribeiro]]
+|estúdio_de_dublagem_2=[[MGE Studios]]<br>{{Pequena|(5ª Temporada)}}
+|direção_de_dublagem_2=[[Felipe Drummond]]<br>{{Pequena|(5ª Temporada)}}
+|tradução 2=[[Caio Zaneve]]<br>{{Pequena|(5ª Temporada)}}
+|equipe_técnica_2='''Engenheiro de Gravação:'''<br>[[Pedro da Matta]]<br>[[Gabriel Paiva]]<hr>'''Técnico de Edição:'''<br>[[Gabriele Penna]]<hr>'''Supervisão de Produção:'''<br>[[Sabrina Camodego]]<hr>'''Gerente de Projeto:'''<br>[[Ana Carolina Molina]]<hr>'''QC (Controle de Qualidade):'''<br>[[Luan do Nascimento]]
+|técnico_de_mixagem_2=[[Jacob Lima]]
+|país_de_origem=Estados Unidos {{Bandeira|EUA}}
+|ano=2016-2025 
+|dublagem_em_português_produzido_por=[[Arquivo:Netflix Logo.svg|100px|link=Netflix]]
+|antecessor=[[Outros Mundos: Uma Aventura Stranger Things]]|sucessor=[[Stranger Things: Histórias de 85]]<br><small>(Lançamento)</small>|temporadas=5
+|episódios=42
+|duração episódio=43min-2h22min
+|data_de_gravação=Junho de 2016<br><small>(1ª Temporada)</small><hr>Agosto-Setembro de 2017<br><small>(2ª Temporada)</small><hr>Junho de 2019<br><small>(3ª Temporada)</small><hr>2022<br><small>(4ª Temporada)</small><hr>Julho-Novembro de 2025<br><small>(5ª Temporada)
+}}'''''Stranger Things''''' é uma série de televisão via streaming norte-americana dos gêneros ficção científica, terror, suspense e drama adolescente, criada, escrita e dirigida pelos irmãos Matt e Ross Duffer para a plataforma [[Netflix]]. A série apresenta em seu elenco os nomes de [[Winona Ryder]], [[David Harbour]], [[Finn Wolfhard]], [[Millie Bobby Brown]], [[Gaten Matarazzo]], [[Caleb McLaughlin]], [[Noah Schnapp]], [[Natalia Dyer]], [[Charlie Heaton]], [[Joe Keery]], [[Cara Buono]] e [[Matthew Modine]], enquanto [[Sadie Sink]], [[Dacre Montgomery]], [[Sean Astin]], [[Paul Reiser]], [[Maya Hawke]], [[Priah Ferguson]], [[Brett Gelman]], [[Jamie Campbell Bower]], [[Nell Fisher]] e [[Linda Hamilton]] foram incluídos no elenco em temporadas posteriores.
+
+Produzida pela Monkey Massacre Productions e 21 Laps Entertainment, a primeira temporada foi lançada na Netflix em 15 de julho de 2016. A segunda e a terceira temporadas foram lançadas em 27 de outubro de 2017 e 4 de julho de 2019, respectivamente, e a quarta temporada foi lançada em duas partes, em 27 de maio e 1° de julho de 2022. A quinta e última temporada foi lançada em três partes, em 26 de novembro, 25 de dezembro e o Episódio Final em 31 de dezembro de 2025. 
+
+''Stranger Things'' recebeu aclamação da crítica ao longo de sua exibição, com elogios à sua caracterização, atmosfera, atuação, direção, roteiro e homenagem nostálgica ao cinema dos anos 80, tornando-se um marco da nostalgia dessa década. A série conquistou muitos prêmios e diversas publicações a consideram uma das melhores séries de televisão já feitas. Se tornou uma série emblemática da Netflix, alcançando recordes de audiência a cada lançamento de temporada.
+
+{{Sinopse|Em novembro de 1983,  pesquisadores do Laboratório Nacional Hawkins abrem um portal para o Mundo Invertido, uma dimensão alternativa. Um monstro do Mundo Invertido escapa e sequestra um garoto chamado Will Byers e uma adolescente chamada Barbara. A mãe de Will, Joyce, e o chefe de polícia da cidade, Jim Hopper, procuram Will, ao mesmo tempo em que uma jovem garota psicocinética chamada Onze escapa do laboratório e ajuda os amigos de Will, Mike, Dustin e Lucas em seus próprios esforços para encontrá-lo.}}
+
+==Elenco==
+{| class="wikitable-large"
+|-
+! width="50" |Imagens
+!Personagens
+!Intérpretes Originais
+!Dubladores
+!Temporadas
+!Episódios
+|-
+! colspan="6" |Personagens Principais
+|-
+| style="padding:0;" |[[Arquivo:Joyceb.jpg|80px]][[Arquivo:JoyceSTS3.png|80px]]
+| rowspan="2" |Joyce Byers
+|[[Winona Ryder]]
+|[[Miriam Ficher]]
+| colspan="2" |1ª-5ª
+|-
+|[[Arquivo:Joyce Byers (ST) - 1959.jpg|80px]]
+|[[Birdy]]<br><small>(adolescente)</small>
+|[[Priscila Ferreira]]
+|5ª
+|04, 08
+|-
+| style="padding:0;" |[[Arquivo:Jimh.jpg|80px]][[Arquivo:JimHopperSTS3.png|80px]]
+|Delegado James "Jim" Hopper
+|[[David Harbour]]
+|[[Maurício Berger]]
+| colspan="2" |1ª-5ª
+|-
+| style="padding:0;" |[[Arquivo:ST1 Onze.png|80px]][[Arquivo:OnceSTS3.png|80px]]
+|Onze "On" /<br>Jane Hopper<br>{{Pequena|(nascida: Jane Ives)}}
+|[[Millie Bobby Brown]]
+|[[Isabelle Cunha]]
+| colspan="2" |1ª-5ª
+|-
+| style="padding:0;" |[[Arquivo:ST1 Mike.png|80px]][[Arquivo:MikeSTS3.png|80px]]
+|Michael "Mike" Wheeler
+|[[Finn Wolfhard]]
+|[[Arthur Salerno]]
+| colspan="2" |1ª-5ª
+|-
+| style="padding:0;" |[[Arquivo:ST1 Dustin.png|80px]][[Arquivo:DustinSTS3.png|80px]]
+|Dustin Henderson
+|[[Gaten Matarazzo]]
+|[[João Victor Granja]]
+| colspan="2" |1ª-5ª
+|-
+| style="padding:0;" |[[Arquivo:ST1 Lucas.png|80px]][[Arquivo:LucasSTS3.png|80px]]
+|Lucas Sinclair
+|[[Caleb McLaughlin]]
+|[[Daniel Pim]]
+| colspan="2" |1ª-5ª
+|-
+| style="padding:0;" |[[Arquivo:ST1 Will.png|80px]][[Arquivo:WillSTS3.png|80px]]
+|William "Will" Byers
+|[[Noah Schnapp]]
+|[[Victor Hugo Fernandes]]
+| colspan="2" |1ª-5ª
+|-
+| style="padding:0;" |[[Arquivo:ST2 Maxine.png|80px]][[Arquivo:Maxine S4 (Stranger Things).jpg|80px]]
+|Maxine "Max" Mayfield
+|[[Sadie Sink]]
+|[[Jude Fontenelle]]
+| colspan="2" |2ª-5ª
+|-
+| style="padding:0;" |[[Arquivo:ST1 Nancy.png|80px]][[Arquivo:NancySTS3.png|80px]]
+|Nancy Wheeler
+|[[Natalia Dyer]]
+|[[Ana Elena Bittencourt]]
+| colspan="2" |1ª-5ª
+|-
+| style="padding:0;" |[[Arquivo:ST1 Jonathan.png|80px]][[Arquivo:JonathanByersSTS3.png|80px]]
+|Jonathan Byers
+|[[Charlie Heaton]]
+|[[Luiz Sérgio Vieira]]
+| colspan="2" |1ª-5ª
+|-
+| style="padding:0;" |[[Arquivo:Steve-ST2.png|80px]][[Arquivo:SteveSTS3.png|80px]]
+|Steve Harrington
+|[[Joe Keery]]
+|[[João Cappelli]]
+| colspan="2" |1ª-5ª
+|-
+| style="padding:0;" |[[Arquivo:Robin ST3.png|80px]][[Arquivo:RobinSTS3.png|80px]]
+|Robin Buckley
+|[[Maya Hawke]]
+|[[Amanda Manso]]
+| colspan="2" |3ª-5ª
+|-
+| style="padding:0;" |[[Arquivo:Erica ST3.png|80px]][[Arquivo:EricaSTS3.png|80px]]
+|Erica Sinclair
+|[[Priah Ferguson]]
+|[[Ana Helena de Freitas]]
+| colspan="2" |2ª-5ª
+|-
+| style="padding:0;" |[[Arquivo:Murray ST2.png|80px]][[Arquivo:MurrayBauman-ST.jpg|80px]]
+|Murray Bauman
+|[[Brett Gelman]]
+|[[Anderson Coutinho]]
+| colspan="2" |2ª-5ª
+|-
+| style="padding:0;" |[[Arquivo:BillyHargroveSTS3.png|80px]]
+| rowspan="3" |William "Billy" Hargrove
+|[[Dacre Montgomery]]
+|[[Charles Emmanuel]]
+| colspan="2" |2ª-5ª
+|-
+| rowspan="2" style="padding:0;" |[[Arquivo:BillyKidSTS3.png|80px]]
+| rowspan="2" |[[Christopher Convery]]<br>{{Pequena|(criança)}}
+| rowspan="2" |[[Enzo Dannemann]]
+| rowspan="2" |3ª
+|06
+|-
+|08
+|-
+| style="padding:0;" |[[Arquivo:ST1 Karen.png|80px]] [[Arquivo:KarenWheelerSTS3.png|80px]]
+|Karen Wheeler
+|[[Cara Buono]]
+|[[Marcia Coutinho]]
+| colspan="2" |1ª-5ª
+|-
+| style="padding:0;" |[[Arquivo:ST5 Vecna.png|80px]][[Arquivo:Vecna Stranger Things.jpg|80px]]
+| rowspan="3" |Vecna /Um/Henry Creel/Peter Ballard/Sr. Fulano
+| rowspan="2" |[[Jamie Campbell Bower]]
+|[[Mauro Horta]]<br><small>(Vecna)</small>
+| colspan="2" rowspan="2" |4ª-5ª
+|-
+| style="padding:0;" |[[Arquivo:Peter Ballard.jpg|80px]][[Arquivo:ST5 Sr. Fulano.png|80px]]
+|[[Yan Gesteira]]<br><small>(Henry Creel)</small>
+|-
+| style="padding:0;" |[[Arquivo:ST5 Peter Ballard (Criança).png|80px]]
+|[[Maksim Blatt]]<br><small>(criança)</small>
+|[[Davi Malizia]]
+| colspan="2" |5ª
+|-
+! colspan="6" |Personagens Secundários
+|-
+| rowspan="2" style="padding:0;" |[[Arquivo:Martinb.png|80px]]
+| rowspan="2" |Dr. Martin Brenner
+| rowspan="2" |[[Matthew Modine]]
+|[[Marco Antônio Costa]]
+| colspan="2" |1ª-2ª, 4ª-5ª
+|-
+|[[Mckeidy Lisita]]
+|2ª
+|05
+|-
+| rowspan="2" style="padding:0;" |[[Arquivo:Sam_StrangerThings.png|80px]]
+| rowspan="2" |Dr. Sam Owens
+| rowspan="2" |[[Paul Reiser]]
+|[[Júlio Chaves]]
+| colspan="2" |2ª
+|-
+|[[Sérgio Moreno]]
+| colspan="2" |4ª
+|-
+| style="padding:0;" |[[Arquivo:Bob-ST.jpg|80px]]
+|Bob Newby
+|[[Sean Astin]]
+|[[Oberdan Júnior]]
+| colspan="2" |2ª-3ª
+|-
+| style="padding:0;" |[[Arquivo:Suzie Stranger Things.png|80px]][[Arquivo:Suzie_Season_4_(1986).png|80px]]
+|Suzie Bingham
+|[[Gabriella Pizzolo]]
+|[[Mariana Dondi]]
+| colspan="2" |3ª-4ª
+|-
+| style="padding:0;" |[[Arquivo:Argyle.jpg|80px]]
+|Argyle
+|[[Eduardo Franco]]
+|[[Renan Takenouchi]]
+| colspan="2" |4ª
+|-
+| style="padding:0;" |[[Arquivo:Eddie Munson.jpg|80px]]
+|Eddie Munson
+|[[Joseph Quinn]]
+|[[Hugo Myara]]
+| colspan="2" |4ª-5ª
+|-
+| style="padding:0;" |[[Arquivo:Jason Carver - Stranger Things.png|80px]]
+|Jason Carver
+|[[Mason Dye]]
+|[[Eduardo Drummond]]
+| colspan="2" |4ª
+|-
+| style="padding:0;" |[[Arquivo:Kali ST2.png|80px]][[Arquivo:Kali-ST.jpg|80px]]
+|Kali Prasad /<br>Oito
+|[[Linnea Berthelsen]]
+|[[Regina Maria Maia]]
+| colspan="2" |2ª, 5ª
+|-
+| rowspan="3" style="padding:0;" |[[Arquivo:HollyWheelerSTS3.png|80px]]
+| rowspan="4" |Holly Wheeler
+| rowspan="2" |[[Tinsley Price]] <small>(criança)</small>
+|[[Carol Murai]]
+| colspan="2" |3ª
+|-
+| rowspan="2" |[[Rafinha Lima]]
+| colspan="2" rowspan="2" |4ª
+|-
+|[[Aniston Price]] <small>(criança)</small>
+|-
+| style="padding:0;" |[[Arquivo:Holly Wheeler - Stranger Things.png|80px]]
+|[[Nell Fisher]]
+|[[Monique Filardy]]
+| colspan="2" |5ª
+|-
+| style="padding:0;" |[[Arquivo:Derek Turnbow - Stranger Things.png|80px]]
+|Derek Turnbow
+|[[Jake Connelly]]
+|[[Dan Pousa]]
+| colspan="2" |5ª
+|-
+| style="padding:0;" |[[Arquivo:Vickie Dunne - Stranger Things.png|80px]]
+|Vickie Dunne
+|[[Amybeth McNulty]]
+|[[Teline Carvalho]]
+| colspan="2" |4ª-5ª
+|-
+| style="padding:0;" |[[Arquivo:AlexeiSTS3.png|80px]]
+|Dr. Alexei<br>"Smirnoff"
+|[[Alec Utgoff]]
+|[[Mckeidy Lisita]]
+| colspan="2" |3ª
+|-
+| style="padding:0;" |[[Arquivo:AgentGrigoriSTS3.png|80px]]
+|Agente Grigori
+|[[Andrey Ivchenko]]
+|[[Garcia Júnior]]
+| colspan="2" |3ª
+|-
+| style="padding:0;" |[[Arquivo:LarryKlineSTS3.png|80px]]
+|Prefeito Larry Kline
+|[[Cary Elwes]]
+|[[Dário de Castro]]
+| colspan="2" |3ª
+|-
+| style="padding:0;" |[[Arquivo:Dmitri-ST.png|80px]]
+|Dmitri Antonov
+|[[Tom Wlaschiha]]
+|[[Bruno Linhares]]
+| colspan="2" |4ª
+|-
+| style="padding:0;" |[[Arquivo:Dra. Kay - Stranger Things.png|80px]]
+|Dra. Kay
+|[[Linda Hamilton]]
+|[[Mônica Rossi]]
+| colspan="2" |5ª
+|-
+| style="padding:0;" |[[Arquivo:Terry Ives.png|80px]]
+|Terry Ives
+|[[Aimee Mullins]]
+|[[Adriana Torres]]
+| colspan="2" |2ª-4ª
+|-
+! colspan="6" |Personagens Recorrentes
+|-
+| style="padding:0;" |[[Arquivo:Ted_Wheeler.jpg|80px]]
+|Ted Wheeler
+|[[Joe Chrest]]
+|[[Duda Espinoza]]
+| colspan="2" |1ª-5ª
+|-
+| style="padding:0;" |[[Arquivo:MrClarke-ST.jpg|80px]]
+|Scott Clarke
+|[[Randy Havens]]
+|[[Claudio Galvan]]
+| colspan="2" |1ª-3ª, 5ª
+|-
+| rowspan="2" style="padding:0;" |[[Arquivo:Powell-ST.jpg|80px]]
+| rowspan="2" |Oficial Powell
+| rowspan="2" |[[Rob Morgan]]
+|[[Francisco Júnior]]
+| colspan="2" |1ª-3ª
+|-
+|[[Anderson Araújo]]
+| colspan="2" |4ª
+|-
+| style="padding:0;" |[[Arquivo:Callahan-ST.jpg|80px]]
+|Oficial Callahan
+|[[John Reynolds]]
+|[[Daniel Müller]]
+| colspan="2" |1ª-4ª
+|-
+| style="padding:0;" |[[Arquivo:Charles Sinclair - Stranger Things.png|80px]]
+|Charles Sinclair
+|[[Arnell Powell]]
+|[[Duda Ribeiro]]
+| colspan="2" |2ª 
+|-
+| rowspan="2" style="padding:0;" |[[Arquivo:Sue Sinclair - Stranger Things .png|80px]]
+| rowspan="2" |Sue Sinclair
+| rowspan="2" |[[Karen Ceesay]]
+|[[Fabíola Giardino]]
+| colspan="2" |2ª
+|-
+|[[Lúcia Abreu]]
+| colspan="2" |4ª
+|-
+| style="padding:0;" |[[Arquivo:DustinMom-ST.jpg|80px]]
+|Claudia Henderson
+|[[Catherine Curtin]]
+|[[Isis Koschdoski]]
+| colspan="2" |2ª-5ª
+|-
+| style="padding:0;" |[[Arquivo:Susan_Hargrove.webp|80px]]
+| Susan Hargrove
+|[[Jennifer Marshall]]
+|[[Guilene Conte]]
+| colspan="2" |2ª, 4ª
+|-
+| style="padding:0;" |[[Arquivo:Sara Hopper - Stranger Things.png|80px]]
+|Sara Hopper
+|[[Elle Graham]]
+|[[Isabella Koppel]]
+| colspan="2" |1ª, 5ª
+|-
+| style="padding:0;" |[[Arquivo:Barbara Stranger Things.jpg|80px]]
+|Barbara Holland<br>"Barb"
+|[[Shannon Purser]]
+|[[Carina Eiras]]
+| colspan="2" |1ª-2ª, 4ª
+|-
+|style="padding:0;" |[[Arquivo:Tommy_H._Stranger_Things.png|80px]]
+|Tommy Hagan
+|[[Chester Rushing]]
+|[[Ícaro Amado]]
+| colspan="2" |1ª-2ª
+|-
+| style="padding:0;" |[[Arquivo:Carol.png|80px]]
+|Carol Perkins
+|[[Chelsea Talmadge]]
+|[[Paula Troyack]]
+| colspan="2" |1ª-2ª
+|-
+| style="padding: 0;" |[[Arquivo:Florence Stranger Things.png|80px]]
+|Florence "Flo"
+|[[Susan Shalhoub Larkin]]
+|[[Dilma Machado]]
+| colspan="2" |1ª-3ª
+|-
+| style="padding: 0;" |[[Arquivo:Becky Ives Stranger Things.png|80px]]
+|Becky Ives
+|[[Amy Seimetz]]
+|[[Mabel Cezar]]
+| colspan="2" |1ª-2ª
+|-
+| style="padding:0;" |[[Arquivo:StrangerThings_-_Troy.png|80px]]
+|Troy Walsh
+|[[Peyton Wich]]
+|[[Mattheus Caliano]]
+| colspan="2" |1ª
+|-
+| style="padding:0;" |[[Arquivo:James Dante - Stranger Things.png|80px]]
+|James Dante
+|[[Cade Jones]]
+|[[Yago Machado]]
+| colspan="2" |1ª
+|-
+| style="padding:0;" |[[Arquivo:Lonnie_001.png|80px]]
+|Lonnie Byers
+|[[Ross Partridge]]
+|[[Hércules Franco]]
+| colspan="2" |1ª
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:ST-Marissa.jpg|80px]]
+| rowspan="2" |Marissa
+| rowspan="2" |[[Christi Waldon]]
+|[[Cláudia Ricart]]
+| colspan="2" |1ª-2ª
+|-
+|[[Fabiana Aveiro]]
+| colspan="2" |4ª
+|-
+| style="padding: 0;" |[[Arquivo:Keith_ST.webp|80px]]
+|Keith
+|[[Matty Cardarople]]
+|[[Felipe Drummond]]
+| colspan="2" |2ª-3ª
+|-
+| style="padding:0;" |[[Arquivo:Neil_Hargrove_ST.webp|80px]]
+|Neil Hargrove
+|[[Will Chase]]
+|[[Guilherme Lopes]]
+|2ª-3ª
+|-
+| rowspan="2" style="padding:0;" |[[Arquivo:ST-Donald_Melvald.jpg|80px]]
+| rowspan="2" |Donald Melvald
+| rowspan="2" |[[Charles Lawlor]]
+|[[Pietro Mário]]
+| colspan="2" |1ª
+|-
+|[[Pádua Moreira]]
+|2ª
+|01
+|-
+| style="padding:0;" |[[Arquivo:Funshine-ST.png|80px]]
+|Funshine
+|[[Kai Greene]]
+|[[Mário Jorge Andrade]]
+| colspan="2" |2ª
+|-
+| style="padding:0;" |[[Arquivo:Axel-ST.jpg|80px]]
+|Axel
+|[[James Landry Hébert]]
+|[[José Leonardo]]
+| colspan="2" |2ª
+|-
+| style="padding:0;" |[[Arquivo:Dottie-ST.jpg|80px]]
+|Dottie
+|[[Anna Jacoby-Heron]]
+|[[Gisela Dias]]
+| colspan="2" |2ª
+|-
+| style="padding:0;" |[[Arquivo:Mick-ST.png|80px]]
+|Mick
+|[[Gabrielle Maiden]]
+|[[Linn Jardim]]
+| colspan="2" |2ª
+|-
+| style="padding: 0;" |[[Arquivo:OzerovSTS3.png|80px]]
+|Comandante Ozerov
+|[[Misha Kuznetsov]]
+|[[Isaac Bardavid]]
+| colspan="2" |3ª
+|-
+| style="padding: 0;" |[[Arquivo:HeatherSTS3.png|80px]]
+|Heather Holloway
+|[[Francesca Reale]]
+|[[Isabella Simi]]
+| colspan="2" |3ª
+|-
+| style="padding: 0;" |[[Arquivo:TomHollowaySTS3.png|80px]]
+|Tom Holloway
+|[[Michael Park]]
+|[[Hélio Ribeiro]]
+| colspan="2" |3ª
+|-
+| style="padding: 0;" |[[Arquivo:BruceSTS3.png|80px]]
+|Bruce Lowe
+|[[Jake Busey]]
+|[[Jorge Lucas]]
+| colspan="2" |3ª
+|-
+| style="padding: 0;" |[[Arquivo:DorisSTS3.png|80px]]
+|Doris Driscoll
+|[[Peggy Miley]]
+|[[Carmen Sheila]]
+| colspan="2" |3ª
+|-
+| style="padding: 0;" |[[Arquivo:JanetSTS3.png|80px]]
+|Janet Holloway
+|[[Holly A. Morris]]
+|[[Élida L'Astorina]]
+| colspan="2" |3ª
+|-
+| style="padding:0;" |[[Arquivo:FredBenson-ST.png|80px]]
+|Fred Benson
+|[[Logan Riley Bruner]]
+|[[Matheus Perissé]]
+| colspan="2" |4ª
+|-
+| style="padding:0; |[[Arquivo:Patrick McKinney - Stranger Things.png|80px]]
+|Patrick McKinney
+|[[Myles Truitt]]
+|[[Gabriel Farias]]
+| colspan="2" |4ª
+|-
+| style="padding:0; |[[Arquivo:ST Andy.png|80px]]
+|Andy Harper
+|[[Clayton Royal Johnson]]
+|[[Rodrigo Ribeiro]]
+| colspan="2" |4ª-5ª
+|-
+| style="padding:0;" |[[Arquivo:Angela S4.png|80px]]
+|Angela
+|[[Elodie Grace Orkin]]
+|[[Bruna Laynes]]
+| colspan="2" |4ª
+|-
+| style="padding:0;" |[[Arquivo:Jake ST.jpeg|80px]]
+|Jake
+|[[Logan Allen]]
+|[[Enzo Dannemann]]
+| colspan="2" |4ª
+|-
+| style="padding:0;" |[[Arquivo:Victor-Creel.jpg|80px]]
+|Victor Creel
+|[[Robert Englund]]
+|[[Ricardo Juarez]]
+| colspan="2" |4ª
+|-
+| style="padding:0;" |[[Arquivo:Wayne Munson.jpg|80px]]
+| Wayne Munson
+|[[Joel Stoffer]]
+|[[Milton Parisi]]
+| colspan="2" |4ª
+|-
+| style="padding:0;" |[[Arquivo:Yuri - Stranger Things.png|80px]]
+|Yuri Ismaylov
+|[[Nikola Đuričko]]
+|[[Eduardo Borgerth]]
+| colspan="2" |4ª
+|-
+| style="padding:0;" |[[Arquivo:Dois - Stranger Things.png|80px]]
+|Dois
+|[[Tristan Spohn]]
+|[[Yago Machado]]
+| colspan="2" |4ª
+|-
+| style="padding:0;" |[[Arquivo:Ms. Kelly.jpg|80px]]
+| Srta. Kelley
+|[[Regina Ting Chen]]
+|[[Flavia Fontenelle]]
+| colspan="2" |4ª
+|-
+| style="padding:0;" |[[Arquivo:Sullivan-ST.png|80px]]
+|Tenente-Coronel Jack Sullivan
+|[[Sherman Augustus]]
+|[[Filipe Albuquerque]]
+| colspan="2" |4ª-5ª
+|-
+| style="padding:0;" |[[Arquivo:Robert Akers - Stranger Things.png|80px]]
+|Tenente Robert Akers
+|[[Alex Breaux]]
+|[[Alexandre Drummond]]
+| colspan="2" |5ª
+|-
+| style="padding:0;" |[[Arquivo:Tina Turnbow - Stranger Things.png|80px]]
+|Tina Turnbow
+|[[Caroline Elle Abrams]]
+|[[Marianna Alexandre]]
+| colspan="2" |5ª
+|-
+| style="padding:0;" |[[Arquivo:Sr. Turnbow - Stranger Things.png|80px]]
+|Ken Turnbow
+|[[Gray Hawks]]
+|[[Renato Rosenberg]]
+| colspan="2" |5ª
+|-
+| style="padding:0;" |[[Arquivo:Sra. Turnbow - Stranger Things.png|80px]]
+|Sra. Turnbow
+|[[Kelly Collins Lintz]]
+|[[Andrea Suhett]]
+| colspan="2" |5ª
+|-
+| style="padding:0;" |[[Arquivo:Debbie Miller (ST).jpg|80px]]
+|Debbie Miller
+|[[Eden Stephens]]
+|[[Clara Ferreira]]
+|colspan="2"|5ª
+|-
+| style="padding:0;" |[[Arquivo:Chance ST.webp|80px]]
+|Chance
+|[[Hunter Romanillos]]
+|[[Marcus Eni]]
+| colspan="2" |5ª
+|-
+| style="padding:0;" |[[Arquivo:Marsha Holland - Stranger Things.png|80px]]
+|Marsha Holland
+|[[Cynthia Barrett]]
+|[[Mariangela Cantú]]
+| colspan="2" |1ª-2ª
+|-
+| style="padding:0;" |[[Arquivo:Russell Coleman - Stranger Things.png|80px]]
+|Russell Coleman
+|[[Tony Vaughn]]
+|[[Lacarv]]
+| colspan="2" |1ª-2ª
+|-
+| style="padding:0;" |[[Arquivo:Earl - Stranger Things.png|100x100px]]
+|Earl
+|[[David Dwyer]]
+|[[Mário Monjardim]]
+| colspan="2" |1ª
+|-
+| style="padding:0;" |[[Arquivo:David O'Bannon - Stranger Things.png|80px]]
+|David O'Bannon
+|[[Ron Roggé]]
+|[[Márcio Simões]]
+| colspan="2" |1ª
+|-
+| style="padding:0;" |[[Arquivo:Diane - Stranger Things.png|80px]]
+|Diane Hopper
+|[[Jerri Tubbs]]
+|[[Sarito Rodrigues]]
+| colspan="2" |1ª
+|-
+| style="padding:0;" |[[Arquivo:Cynthia - Stranger Things.png|80px]]
+|Cynthia
+|[[Stefanie Butler]]
+|[[Sylvia Salustti]]
+| colspan="2" |1ª
+|-
+| style="padding:0;" |[[Arquivo:Chefe de Segurança de Hawkins - Stranger Things.png|80px]]
+|Chefe de Segurança da Hawkins
+|[[Pete Burris]]
+|[[Samir Murad]]
+| colspan="2" |1ª
+|-
+| style="padding:0;" |[[Arquivo:Agente Disfarçado - Stranger Things.png|80px]]
+|Agente Disfarçado
+|[[Robert Walker Branchaud]]
+|[[Airam Pinheiro]]
+| colspan="2" |1ª
+|-
+| style="padding:0;" |[[Arquivo:Agente Líder - Stranger Things.png|80px]]
+|Agente Líder
+|[[Tobias Jelinek]]
+|[[Ronaldo Júlio]]
+| colspan="2" |1ª
+|-
+| rowspan="2" style="padding:0;" |[[Arquivo:Cientista Chefe - Stranger Things.png|80px]]
+| rowspan="2" |Cientista Chefe
+| rowspan="2" |[[Hugh B. Holub]]
+|[[Airam Pinheiro]]
+| rowspan="2" |1ª
+|01
+|-
+|[[Guto Nejaim]]
+|05
+|-
+| style="padding:0;" |[[Arquivo:Gareth - Stranger Things.png|80px]]
+|Gareth
+|[[Gwydion Lashlee-Walton]]
+|[[Filipe Gimenez]]
+| colspan="2" |4ª
+|-
+| style="padding:0;" |[[Arquivo:Agente Harmon - Stranger Things.png|80px]]
+|Agente Harmon
+|[[Ira Amyx]]
+|[[Eduardo Dascar]]
+| colspan="2" |4ª
+|-
+| style="padding:0;" |[[Arquivo:Oficial Gleen Daniels - Stranger Things.png|80px]]
+|Oficial Glenn Daniels
+|[[Jeff Sprauve]]
+|[[Thiago Fagundes]]
+| colspan="2" |4ª
+|-
+| style="padding:0;" |[[Arquivo:Agente Wallace - Stranger Things.png|80px]]
+|Agente Wallace
+|[[Kendrick Cross]]
+|[[Ricardo Rossatto]]
+| colspan="2" |4ª
+|-
+| style="padding:0;" |[[Arquivo:Alice Creel - Stranger Things.png|80px]]
+| Alice Creel
+|[[Livi Birch]]
+|[[Lívia Torres]]
+| colspan="2" |4ª
+|-
+| style="padding:0;" |[[Arquivo:Agente Ellen Stinson - Stranger Things.png|80px]]
+|Agente Ellen Stinson
+|[[Paris Benjamin]]
+|[[Telma da Costa]]
+| colspan="2" |4ª
+|-
+| style="padding:0;" |[[Arquivo:Virginia Creel.jpg|80px]]
+|Virginia Creel
+|[[Tyner Rushing]]
+|[[Teline Carvalho]]
+| colspan="2" |4ª
+|-
+| style="padding:0;" |[[Arquivo:Laura Cunningham - Stranger Things.png|80px]]
+|Laura Cunningham
+|[[Candice Rose]]
+|[[Gabriella Bicalho]]
+| colspan="2" |4ª
+|-
+| style="padding:0;" |[[Arquivo:Diretor Melnikov - Stranger Things.png|80px]]
+|Diretor Melnikov
+|[[Vaidotas Martinaitis]]
+|[[Filipe Albuquerque]]
+| colspan="2" |4ª
+|}
+
+===Participações por Episódios===
+{| class="wikitable-large"
+|-
+! width="50" |Imagens
+!Personagens
+!Intérpretes Originais
+!Dubladores
+!Episódio
+|-
+! colspan="5" |1ª Temporada
+|-
+| style="padding: 0;" |[[Arquivo:Benny Hammond Stranger Things.png|80px]]
+|Benny Hammond
+|[[Chris Sullivan]]
+|[[Reginaldo Primo]]
+|01
+|-
+| style="padding: 0;" |[[Arquivo:Sandra - Stranger Things.png|80px]]
+|Sandra
+|[[Bethany Anne Lind]]
+|[[Priscila Amorim]]
+|02
+|-
+| style="padding: 0;" |[[Arquivo:Segurança Patrick - Stranger Things.png|80px]]
+|Segurança Patrick
+|[[Miles Mussenden]]
+|[[Ronalth Abreu]]
+| rowspan="2" |03
+|-
+| style="padding: 0;" |[[Arquivo:Ronald Reagan - Stranger Things.png|80px]]
+| colspan="2" |[[Ronald Reagan]]<br><small>(imagem de arquivo)</small>
+|[[Alfredo Martins]]
+|-
+| style="padding: 0;" |[[Arquivo:Patty - Stranger Things.png|80px]]
+|Patty
+|[[Marianne Fraulo]]
+|[[Mariangela Cantú]]
+| rowspan="10" |04
+|-
+| style="padding: 0;" |[[Arquivo:Legista Gary - Stranger Things.png|80px]]
+|Legista Gary
+|[[Mark Withers]]
+|[[Alfredo Martins]]
+|-
+| style="padding: 0;" |[[Arquivo:Cientista Auxiliar - Stranger Things.png|80px]]
+|Cientista Auxiliar
+|[[Adam Gagan]]
+|[[Guto Nejaim]]
+|-
+| style="padding: 0;" |[[Arquivo:Professor de Inglês - Stranger Things.png|80px]]
+|Professor de Inglês
+|[[Danny Boushebel]]
+| rowspan="2" |[[Guilherme Briggs]]
+|-
+| style="padding: 0;" |[[Arquivo:Homem Soletrando - Stranger Things.png|80px]]
+| Homem Soletrando
+|[[Jason Davis]]
+|-
+| style="padding: 0;" |[[Arquivo:Dono de Funerária - Stranger Things.png|80px]]
+|Dono de Funerária
+|[[Jon Kohler]]
+| rowspan="2" |[[Ricardo Rossatto]]
+|-
+| style="padding: 0;" |[[Arquivo:Repórter - Stranger Things.png|80px]]
+|Repórter
+|[[Paul Ryden]]
+|-
+| style="padding: 0;" |[[Arquivo:Patrulheiro - Stranger Things.png|80px]]
+|Patrulheiro
+|[[Ron Fallica]]
+| rowspan="2" |[[Nando Sierpe]]
+|-
+| style="padding: 0;" |[[Arquivo:Funcionário do Necrotério - Stranger Things.png|80px]]
+|Funcionário do Necrotério
+|[[Shawn Levy]]
+|-
+| style="padding: 0;" |[[Arquivo:Diretora - Stranger Things.png|80px]]
+|Diretora
+|[[Salem Murphy]]
+|[[Vânia Alexandre]]
+|-
+| style="padding: 0;" |[[Arquivo:Pastor Charles - Stranger Things.png|80px]]
+|Pastor Charles
+|[[Bill Eudaly]]
+|[[Mário Cardoso]]
+|05
+|-
+| style="padding: 0;" |[[Arquivo:Gerente Robert - Stranger Things.png|80px]]
+|Gerente Robert
+|[[Kevin Patrick Murphy]]
+|[[Jorge Lucas]]
+| rowspan="2" |06
+|-
+| style="padding: 0;" |[[Arquivo:Vendedor de Armas - Stranger Things.png|80px]]
+|Vendedor de armas
+|[[Adam Boyer]]
+|[[Carlos Comério]]
+|-
+| style="padding: 0;" |[[Arquivo:Mãe do Troy - Stranger Things.png|80px]]
+|Mãe do Troy
+|[[Amy Parrish]]
+|[[Marize Motta]]
+| rowspan="2" |07
+|-
+| style="padding: 0;" |[[Arquivo:Gerente do Cinema - Stranger Things.png|80px]]
+|Gerente do cinema
+|[[Charles Green]]
+|[[Milton Parisi]]
+|-
+| style="padding: 0;" |[[Arquivo:Técnico - Stranger Things.png|80px]]
+|Técnico
+|[[Lucius Baston]]
+|[[Cafi Balloussier]]
+|08
+|- 
+! colspan="5" |2ª Temporada
+|-
+| style="padding: 0;" |[[Arquivo:Oficial - Stranger Things.png|80px]]
+|Oficial
+|[[Gilbert Glenn Brown]]
+|[[José Santana]]
+| rowspan="2" |01
+|-
+| style="padding: 0;" |[[Arquivo:Assistente do Dr. Owens - Stranger Things.png|80px]]
+|Assistente do Dr. Owens
+|[[Lauren Halperin]]
+|[[Flávia Saddy]]
+|-
+| style="padding: 0;" |[[Arquivo:Agente do Governo -2 - Stranger Things.png|80px]]
+|Agente do Governo #2
+|[[Jim E. Chandler]]
+|[[Ricardo Schnetzer]]
+| rowspan="5" |02
+|-
+| style="padding: 0;" |[[Arquivo:Agente do Governo 4 - Stranger Things.png|80px]]
+|Agente do Governo #4
+|[[John Paul Marston]]
+|[[Marcus Jardym]]
+|-
+| style="padding: 0;" |[[Arquivo:Agente do Governo 5 - Stranger Things.png|80px]]
+|Agente do Governo #5
+|[[Shannon Mayers]]
+|[[Gisela Dias]]
+|-
+| style="padding: 0;" |[[Arquivo:Agente do Governo 6 - Stranger Things.png|80px]]
+|Agente do Governo #6
+|[[Desmond Phillips]]
+|[[Felipe Drummond]]
+|-
+| style="padding: 0;" |[[Arquivo:Caçador - Stranger Things.png|80px]]
+|Caçador
+|[[Alex Van]]
+|[[Oziel Monteiro]]
+|-
+| style="padding: 0;" |[[Arquivo:Mãe - Stranger Things.png|80px]]
+|Mãe
+|[[Bethany DeZelle]]
+|[[Fernanda Baronne]]
+| rowspan="2" |03
+|-
+| style="padding: 0;" |[[Arquivo:Professora de Matemática - Stranger Things.png|80px]]
+|Professora de Matemática
+|[[Donna Wright]]
+|[[Maria Helena Pader]]
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Homem de Meia Idade - Stranger Things.png|80px]]
+| rowspan="2" | Homem de Meia Idade
+| rowspan="2" |[[James DuMont]]
+|[[Rodrigo Oliveira]] <small>(1ª cena)</small>
+| rowspan="3" |04
+|-
+|[[José Santa Cruz]] <small>(2ª cena)</small>
+|-
+| style="padding:0;" |[[Arquivo:Teddy - Stranger Things.png|80px]]
+|Teddy
+|[[David A. MacDonald]]
+|[[Léo Rabelo]]
+|-
+| style="padding: 0;" |[[Arquivo:Caminhoneiro - Stranger Things.png|80px]]
+|Caminhoneiro
+|[[Ben Taylor]]
+|[[Carlos Roberto]]
+| rowspan="5" |05
+
+|-
+| style="padding: 0;" |[[Arquivo:Técnico de Laboratório - Stranger Things.png|80px]]
+|Técnico de Laboratório
+|[[Cory Chapman]]
+|[[Gustavo Nader]]
+|-
+| style="padding: 0;" |[[Arquivo:Enfermeira Chefe - Stranger Things.png|80px]]
+|Enfermeira Chefe
+|[[Kerry Cahill]]
+|[[Márcia Morelli]]
+|-
+| style="padding: 0;" |[[Arquivo:Segurança - Stranger Things.png|80px]]
+|Segurança
+|[[Paul Vincent Freeman]]
+|[[Renan Vidal]]
+|-
+| style="padding: 0;" |[[Arquivo:Gerente de Hotel - Stranger Things.png|80px]]
+|Gerente de Hotel
+|[[Virginia Kirby]]
+|[[Márcia Morelli]]
+|-
+| style="padding: 0;" |[[Arquivo:Neurologista - Stranger Things.png|80px]]
+|Neurologista
+|[[Brandon O'Dell]]
+|[[Gustavo Nader]]
+| rowspan="6" |06
+|-
+| style="padding: 0;" |[[Arquivo:Médica - Stranger Things.png|80px]]
+|Médica
+|[[Mary Kraft]]
+|[[Márcia Morelli]]
+|-
+| style="padding: 0;" |[[Arquivo:Enfermeira - Stranger Things.png|80px]]
+|Enfermeira
+|[[Sheena Kharazmi]]
+|[[Angélica Borges]]
+|-
+| style="padding: 0;" |[[Arquivo:Doutor de Hawkins 1 - Stranger Things.png|80px]]
+|Doutor de Hawkins #1
+|[[Vince Pisani]]
+|[[McKeidy Lisita]]
+|-
+| style="padding: 0;" |[[Arquivo:Doutor de Hawkins 2 - Stranger Things.png|80px]]
+|Doutor de Hawkins #2
+|[[Brian Lafontaine]]
+|[[Carlos Roberto]]
+|-
+| style="padding: 0;" |[[Arquivo:Técnica de Radar - Stranger Things.png|80px]]
+|Técnica de Radar
+|[[Helen Abell]]
+|[[Morgana Bernabucci]]
+|-
+| style="padding: 0;" |[[Arquivo:Senhora - Stranger Things.png|80px]]
+|Senhora
+|[[Avis-Marie Barnes]]
+|[[Élida L'Astorina]]
+|07
+|-
+| style="padding: 0;" |[[Arquivo:Guarda 1 - Stranger Things.png|80px]]
+|Guarda #1
+|[[Brian Brightman]]
+|[[Marcos Souza]]
+|08
+|-
+| style="padding: 0;" |[[Arquivo:Repórter de TV - Stranger Things.png|80px]]
+|Repórter de TV
+|[[Orelon Sidney]]
+|[[Flávia Fontenelle]]
+|09
+|-
+! colspan="5" |3ª Temporada
+|-
+| style="padding: 0;" |[[Arquivo:Amiga da Karen - Stranger Things.png|80px]]
+| Liz
+|[[Cara Mantella]]
+|[[Marisa Leal]]
+| rowspan="2" |02
+|-
+| style="padding: 0;" |[[Arquivo:Garçom - Stranger Things.png|80px]]
+|Garçom
+|[[Lee Ellis]]
+|[[Ricardo Juarez]]
+|-
+| style="padding: 0;" |[[Arquivo:Entregador - Stranger Things.png|80px]]
+|Entregador
+|[[Daryn Kahn]]
+|[[Sérgio Stern]]
+| rowspan="3" |03
+|-
+| style="padding: 0;" |[[Arquivo:Russo Malvado - Stranger Things.png|80px]]
+| "Russo Malvado"
+|[[Kaiser Johnson]]
+|[[Clécio Souto]]
+|-
+| style="padding: 0;" |[[Arquivo:Gerente da Piscina Pública - Stranger Things.png|80px]]
+|Gerente da Piscina Pública
+|[[Sean Michael Weber]]
+|[[Philippe Maia]]
+|-
+| style="padding: 0;" |[[Arquivo:Recepcionista do Hospital - Stranger Things.png|80px]]
+|Recepcionista do Hospital
+|[[Chantell D. Christopher]]
+|[[Vânia Alexandre]]
+|04-05
+|-
+| style="padding: 0;" |[[Arquivo:Dr. Zharkov - Stranger Things.png|80px]]
+|Dr. Zharkov
+|[[Arthur Darbinyan]]
+|?
+| rowspan="5" |06
+|-
+| style="padding: 0;" |[[Arquivo:Ricky - Stranger Things.png|80px]]
+| Ricky
+|[[Michael Silvio Fortino]]
+|[[Yuri Tupper]]
+|-
+| style="padding: 0;" |[[Arquivo:Homem do Governo - Stranger Things.png|80px]]
+| Homem do Governo
+|[[Pat Gallaher]]
+|[[Reinaldo Pimenta]]
+|-
+| style="padding: 0;" |[[Arquivo:Mulher do Adam - Stranger Things.png|80px]]
+|Mulher do Adam
+|[[Healy Lange]]
+|[[Maria da Penha]]
+|-
+| style="padding: 0;" |[[Arquivo:Vendedor de Hot-Dog - Stranger Things.png|80px]]
+|Vendedor de cachorro-quente
+|[[Dinarte de Freitas]]
+|[[Gustavo Nader]]
+|- 
+| style="padding: 0;" |[[Arquivo:Operadora do Gravitron - Stranger Things.png|80px]]
+|Operadora do Gravitron
+|[[Jennifer A. Martin]]
+|[[Ilka Pinheiro]]
+| rowspan="3" |07
+|-
+| style="padding: 0;" |[[Arquivo:Marty_McFly_De_Volta_para_o_Futuro.jpg|80px]]
+|[[Marty McFly]]
+|[[Michael J. Fox]]<br><small>(arquivo)</small>
+|[[Manolo Rey]]
+|-
+| style="padding: 0;" |[[Arquivo:Dr_Emmett_L_Brown_De_Volta_para_o_Futuro.jpg|80px]]
+|[[Dr. Emmett L. Brown|"Doc" Emmett Brown]]
+|[[Christopher Lloyd]]<br><small>(arquivo)</small>
+|[[Mauro Ramos]]
+|-
+! colspan="5" |4ª Temporada
+|-
+| style="padding: 0;" |[[Arquivo:Chrissy Cunningham (ST4).jpg|80px]]
+|Chrissy Cunningham
+|[[Grace Van Dien]]
+|[[Bia Menezes]]
+| rowspan="4" |01
+|-
+| style="padding: 0;" |[[Arquivo:Professora Gracey - Stranger Things.png|80px]]
+|Professora Gracey
+|[[Laura Niemi]]
+|[[Márcia Morelli]]
+|-
+| style="padding: 0;" |[[Arquivo:Brenda - Stranger Things.png|80px]]
+|Brenda
+|[[Brook Sill]]
+|[[Jéssica Marina]]
+|-
+| style="padding: 0;" |[[Arquivo:Professora de Matemática - Stranger Things 4.png|80px]]
+|Professora de Matemática
+|[[Lucinda Marker]]
+|[[Vânia Alexandre]]
+|-
+| style="padding: 0;" |[[Arquivo:Beverly Moss - Stranger Things.png|80px]]
+|Beverly Moss
+|[[Karyn Greer]]
+|[[Vânia Alexandre]]
+| rowspan="2" |02
+|-
+| style="padding: 0;" |[[Arquivo:Taxista - Stranger Things.png|80px]]
+|Taxista
+|[[Jim Wilkey]]
+|[[Alexandre Maguolo]]
+|-
+| style="padding: 0;" |[[Arquivo:Comissária de Bordo - Stranger Things.png|80px]]
+|Comissária de Bordo
+|[[Alexandra Ficken]]
+|[[Jennifer Gouveia]]
+| rowspan="3" |03
+|-
+| style="padding: 0;" |[[Arquivo:Recepcionista - Stranger Things.png|80px]]
+|Recepcionista
+|[[Esodie Geiger]]
+|[[Teline Carvalho]]
+|-
+| style="padding: 0;" |[[Arquivo:Policial - Stranger Things.png|80px]]
+|Policial
+|[[Manny Rubio]]
+|[[Eduardo Borgerth]]
+|-
+| style="padding: 0;" |[[Arquivo:Diretor Hatch - Stranger Things.png|80px]]
+|Diretor Hatch
+|[[Ed Amatrudo]]
+|[[Hércules Franco]]
+| rowspan="2" |04
+|-
+| style="padding: 0;" |[[Arquivo:Guarda de Penhurst - Stranger Things.png|80px]]
+|Guarda de Penhurst
+|[[Bart Hansard]]
+|[[Raul Labancca]]
+|-
+| style="padding: 0;" |[[Arquivo:Pescador - Stranger Things.png|80px]]
+|Pescador
+|[[James Edward Thomas]]
+|[[Alfredo Martins]]
+|05
+|-
+| style="padding: 0;" |[[Arquivo:Eden Bingham.jpg|80px]]
+|Eden Bingham
+|[[Audrey Holcomb]]
+|[[Gabriela Medeiros]]
+| rowspan="3" |06
+|-
+| style="padding: 0;" |[[Arquivo:Pai da Suzie - Stranger Things.png|80px]]
+|Pai da Suzie
+|[[Mark Rowe]]
+|[[Alfredo Martins]]
+|-
+| style="padding: 0;" |[[Arquivo:Guarda do Laboratório - Stranger Things.jpg|80px]]
+|Guarda do Laboratório
+|[[Sam Salary]]
+| rowspan="2" |[[Nando Sierpe]]
+|-
+| style="padding: 0;" |[[Arquivo:Morador de Hawkins - Stranger Things.png|80px]]
+|Morador de Hawkins
+|[[Adam Murray]]
+|06
+|-
+| style="padding: 0;" |[[Arquivo:Moradora de Hawkins - Stranger Things.png|80px]]
+|Moradora de Hawkins
+|[[Holli Saperstein]]
+|[[Marize Motta]]
+|06
+|-
+! colspan="5" |5ª Temporada
+|-
+| style="padding: 0;" |
+|Homem na caverna
+|[[Frederick Koehler]]
+|[[Márcio Simões]]
+|06, 08
+|}
+
+===Vozes Adicionais===
+<div style="column-count:4;-moz-column-count:4;-webkit-column-count:4"> 
+*[[Airam Pinheiro]]
+*[[Alexandre Maguolo]]
+*[[Alfredo Martins]]
+*[[Aline Esteves]]
+*[[Amanda Borghetti]]
+*[[Andrea Murucci]]
+*[[Angélica Borges]]
+*[[Arthur Carneiro]]
+*[[Arthur Móras]]
+*[[Beatriz Messias]]
+*[[Bruno Carnevale]]
+*[[Bruno Tarta]]
+*[[Cafi Balloussier]]
+*[[Carlos Comério]]
+*[[Carol Albuquerque]]
+*[[Cauê Campos]]
+*[[Clara Ferreira]]
+*[[Cláudia Ricart]]
+*[[Cleiton Rasgah]]
+*[[Daniel Carrarini]]
+*[[Daniel Machline]]
+*[[Daniel Simões]]
+*[[Eduarda Móras]]
+*[[Enzo Dannemann]]
+*[[Erika Menezes]]
+*[[Fabiana Aveiro]]
+*[[Fabíola Giardino]]
+*[[Fernanda Baronne]]
+*[[Flavia Fontenelle]]
+*[[Flávia Saddy]]
+*[[Francisco Barbosa]]
+*[[Francisco José]]
+*[[Fred Mascarenhas]]
+*[[Gabriela Cantú]]
+*[[Gabriel Verta]]
+*[[Gil Mesquita]]
+*[[Gisela Dias]]
+*[[Guilherme Briggs]]
+*[[Guto Nejaim]]
+*[[Hugo Myara]]
+*[[Ícaro Amado]]
+*[[Isabela Quadros]]
+*[[Isabella Koppel]]
+*[[Isadora Infante]]
+*[[Izabel Lira]]
+*[[Jéssica Marina]]
+*[[Jéssica Vieira]]
+*[[Jorge Lucas]]
+*[[José Santana]]
+*[[Júlio Monjardim]]
+*[[Karin Medeiros]]
+*[[Lacarv]]
+*[[Larissa de Lara]]
+*[[Leonardo Serrano]]
+*[[Lívia Torres]]
+*[[Lúcia Abreu]]
+*[[Luiz Felipe Mello]]
+*[[Mabel Cezar]]
+*[[Manuela Mota]]
+*[[Marcelo Grativol]]
+*[[Marcio Dondi]]
+*[[Marcus Jardym]]
+*[[Mariana Dondi]]
+*[[Mariangela Cantú]]
+*[[Marianna Alexandre]]
+*[[Mário Monjardim]]
+*[[Marize Motta]]
+*[[Matheus Perissé]]
+*[[Milton Parisi]]
+*[[Mônica Magnani]]
+*[[Morgana Bernabucci]]
+*[[Nairo Lupieri]]
+*[[Natali Pazete]]
+*[[Natália Alves]]
+*[[Nicolas Mattos]]
+*[[Nicole Mattos]]
+*[[Pablo Barros]]
+*[[Patrícia Garcia]]
+*[[Paulo Mendes]]
+*[[Pedro Azevedo]]
+*[[Philippe Maia]]
+*[[Priscila Ferreira]]
+*[[Rafael Pinheiro]]
+*[[Rafinha Lima]]
+*[[Raphael Rossatto]]
+*[[Raul Labancca]]
+*[[Regina Maria Maia]]
+*[[Renan Ribeiro]]
+*[[Renan Vidal]]
+*[[Ricardo Rossatto]]
+*[[Ricardo Schnetzer]]
+*[[Rodrigo Oliveira]]
+*[[Ronaldo Júlio]]
+*[[Ronalth Abreu]]
+*[[Samir Murad]]
+*[[Sarito Rodrigues]]
+*[[Sérgio Cantú]]
+*[[Sérgio Stern]]
+*[[Stephanie Blue]]
+*[[Taís Feijó]]
+*[[Taryn Szpilman|Taryn]]
+*[[Thiago Dias Machado|Thiago Machado]]
+*[[Tonia Mesquita]]
+*[[Vânia Alexandre]]
+*[[Vinicius Barros]]
+*[[Wirley Contaifer]]
+*[[Yago Machado]]
+*[[Yuri Calandrino]]
+*[[Yuri Tupper]]
+</div>
+
+
+==Galeria==
+===Trailers===
+====5ª Temporada====
+<gallery>
+Arquivo:Stranger Things- Temporada 5 - Anúncio de estreia - Netflix
+Arquivo:Stranger Things- Temporada 5 - Teaser oficial - Netflix
+Arquivo:Stranger Things 5 - Trailer oficial - Netflix
+Arquivo:Stranger Things 5 - Trailer - Volume 1 - Netflix
+Arquivo:Stranger Things 5 - Trailer - Volume 2 - Netflix
+Arquivo:Stranger Things 5 - Trailer do episódio final - Netflix
+</gallery>
+
+==Notas==
+===Elenco===
+*O personagem Bob Newby foi o último trabalho do dublador [[Oberdan Júnior]], que se encontra aposentado da dublagem desde 2017.
+
+===Equipe Técnica===
+*Devido a saída da [[Delart]], que dublou as quatro primeiras temporadas da série da [[Netflix#Netflix_Post_Partner_Program_(NP3)|lista de estúdios parceiros da Netflix]] em 2024, a dublagem da 5ª temporada foi realizada nos estúdios da [[MGE Studios]], também no Rio de Janeiro.
+
+==Transmissão==
+===Streaming===
+{| class="wikitable-large"
+|-
+! width="50" |Serviço
+!Data
+!Temporada
+!Categoria
+!Formato
+!Classificação
+!País
+|-
+| rowspan="8" style="padding:0;" |[[Arquivo:Netflix Logo.svg|80px|link=Netflix]]
+|15 de julho de 2016
+|1ª
+| rowspan="8" |Séries Originais da Netflix
+| rowspan="8" |Digital
+| rowspan="2" |{{CI|14}}
+| rowspan="8" |{{Bandeira|BR}}
+|-
+|27 de outubro de 2017
+|2ª
+|-
+|4 de julho de 2019
+|3ª
+| rowspan="6" |{{CI|16}}
+|-
+|27 de maio de 2022
+|4ª, Vol. 1
+|-
+|1º de julho de 2022
+|4ª, Vol. 2
+|-
+|26 de novembro de 2025
+|5ª, Vol. 1
+|-
+|25 de dezembro de 2025
+|5ª, Vol. 2
+|-
+|31 de dezembro de 2025
+|5ª, Episódio Final
+|}
+
+===Televisão===
+{| class="wikitable-large"
+|-
+! width="50" |Canal
+!Data
+!Categoria
+!Mídia
+!Classificação
+!País
+|-
+| style="padding:0;" |[[Arquivo:SBT.svg|80px|link=SBT]] 
+|28 de outubro de 2017<br /><small>(1ª Temporada, Episódio 01)</small>
+|Séries de TV
+|TV Aberta
+|{{CI|14}}
+|{{Bandeira|BR}}
+|}
+
+
+==Referências==
+*{{Dublanet|#=comunidade/showthread.php?tid=20134}}
+
+==Veja Também==
+{{NetflixNav}}
+
+[[es:Stranger Things]]
+[[Categoria:Séries]]
+[[Categoria:Séries dos anos 2010]]
+[[Categoria:Séries da Netflix]]
+[[Categoria:Séries americanas]]
+[[Categoria:Produções Originais Netflix]]
+[[Categoria:Filmes e séries disponíveis na Netflix]]
+[[Categoria:Dublagens do Rio de Janeiro]]
+[[Categoria:Dublagens dos anos 2010]]
+[[Categoria:Dublagens para Streaming]]
+[[Categoria:Dublagens com palavrões]]
+[[Categoria:Produções exibidas no SBT]]
+[[Categoria:Séries dos anos 2020]]
+[[Categoria:Dublagens dos anos 2020]]

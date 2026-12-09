@@ -13,7 +13,6 @@ import { corrigirNome } from '@/utils/corrigirNome'
 import { buscarPaginasWiki, fonteDaPagina, obterWikitexto, paginasQueExistem, urlDaPagina } from '@/services/dublagemWiki/api'
 import { tituloDaPaginaWiki } from '@/utils/fontes'
 import { fonteDublanet } from '@/utils/fichaDublanet'
-import { interpretarTextoSimples, pareceWikitexto } from '@/services/dublagemWiki/textoSimples'
 import { interpretarWikitexto } from '@/services/dublagemWiki/interpretar'
 import { lerFichaDublagem, lerInfoboxObra } from '@/services/dublagemWiki/infobox'
 import { normalizarNome } from '@/services/dublagemWiki/marcacao'
@@ -25,13 +24,13 @@ import { idDaPendencia } from '@/utils/pendenciasDublagem'
 import { atorLocalDaLinha, ehIdLocal, idLocalDe } from '@/utils/pessoaLocal'
 import { dublanetForaAgora, marcarDublanetFora, marcarDublanetNoAr } from '@/services/estadoDublanet'
 import { hora } from '@/utils/datas'
+import { elencoDe, lerECasar, numerosTemporadas, totalDeTemporadas } from '@/utils/lerECasar'
 export { atorLocalDaLinha }
 import { avaliarPagina, casarLinha, comoCasou, linhasSeguras, completarNomesDoElenco as completarNomes, ordenarCandidatas, tituloDaPagina, titulosProvaveis } from '@/utils/correspondenciaWiki'
 
 // a lista final de cada ator e a ficha somada: regra pura (utils/listaImportacao.js); daqui seguem exportadas
 export { entradasDaImportacao, estudiosUsados, listaFinal, mesmoDublador } from '@/utils/listaImportacao'
 
-const numerosTemporadas = (midia) => (midia?.temporadasDetalhes || []).map((t) => t.numero)
 
 // Procura o dublador no TMDB; só aceita quando o nome bate exatamente
 /*
@@ -126,8 +125,6 @@ async function dubladorNoTmdb({ nome: nomeLido, estudio, estudios, temporadas, o
   return { ...base, corrigidoDe, sugestao, estudio: estudio || null, estudios: estudios || null, temporadas: (temporadas || []).filter((t) => validas.includes(t)), observacao: observacao || null, papel: papel || null, imagem: imagem || null, versoes: versoes || [] }
 }
 
-const totalDeTemporadas = (midia) => Math.max(0, ...(midia?.tipo === 'serie' ? numerosTemporadas(midia) : []))
-const elencoDe = (midia) => [...(midia?.elenco || []), ...(midia?.elencoSecundario || [])]
 
 /*
  * Elenco com nome em outro alfabeto (朝倉あき; a wiki escreve "Aki Asakura"): os outros nomes vêm
@@ -204,24 +201,13 @@ async function atorForaDoElenco(linha) {
  */
 export async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = {}, origem: origemDaFicha = 'ficha', personagemDe = () => null, foraDoElenco = false } = {}) {
   const validas = midia?.tipo === 'serie' ? numerosTemporadas(midia) : []
-  const ehWiki = pareceWikitexto(wikitexto)
-  const lido = ehWiki
-    ? interpretarWikitexto(wikitexto, { totalTemporadas: totalDeTemporadas(midia) })
-    : interpretarTextoSimples(wikitexto)
-
-  const elenco = elencoDe(midia)
-  // o nome latino do elenco em outro alfabeto (朝倉あき → Aki Asakura): a wiki e a ficha do AniList, que
-  // escrevem o seiyū em letras latinas (até 60 consultas ao TMDB, em cache; antes, no AniList, só o
-  // personagem casava: Dragon Ball, 9 → 17 pelo nome do ator no teste de 09/12/2026)
-  if (ehWiki || origemDaFicha === 'anilist') await completarNomesDoElenco([...lido.linhas, ...(lido.porIdentificar || [])], elenco)
+  // ler e casar com o elenco: só regra, a mesma que o corpus de testes confere (utils/lerECasar.js; os
+  // nomes latinos do elenco em outro alfabeto vêm do TMDB pelo completarNomesDoElenco daqui)
+  const { ehWiki, origem, lido, elenco, casamentos } = await lerECasar(wikitexto, midia, { origem: origemDaFicha, completarNomes: completarNomesDoElenco })
   if (ehWiki) await resolverImagensDosPersonagens(lido.linhas)
 
-  const origem = ehWiki ? 'wiki' : origemDaFicha // a ficha colada ou a do DubLanet (pelo link)
   const linhas = await Promise.all(lido.linhas.map(async (linha, i) => {
-    // nome (também escrito diferente: "Richard S. Castellano"), depois personagem (utils/correspondenciaWiki.js)
-    // fichas costumam trazer só o personagem à esquerda ("Homer: Carlos Alberto"; "Phol" para o
-    // "Uncle Phol" do TMDB): as mesmas regras do personagem da wiki (utils/correspondenciaWiki.js)
-    let casou = casarLinha(linha, elenco, { ficha: !ehWiki })
+    let casou = casamentos[i]
     // não casou, mas o admin já escolheu o ator desta linha antes: vale a escolha (do elenco, ou
     // "só no Must Watch", o ator que o TMDB não tem)
     if (!casou.ator) {

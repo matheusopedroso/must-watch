@@ -1,0 +1,2208 @@
+{{Infobox de produção com etapas
+|image1=Naruto.png
+|título_original=ナルト<br>(''NARUTO'')
+|idioma_original=Japonês {{Bandeira|Japão}}
+|lugar_de_dublagem=São Paulo, SP {{Bandeira|SP}}
+|estúdio_de_dublagem_1=[[Dublart]]<br><small>(eps. 1-52)</small>
+|direção_de_dublagem_1=[[Denise Reis]]<br><small>(eps. 1-4)</small><hr style="border: none; border-top: 1px solid #b5c9d8; margin: 5px 0;">[[Leonardo Camilo]]<br><small>(eps. 5-52)</small>
+|tradução 1=[[Cristina Parras]]
+|adaptação 1=[[Júnior Fonseca]]
+||estúdio_de_dublagem_2=[[CBS]]<br><small>(eps. 53-220)</small>
+|direção_de_dublagem_2=[[Denise Simonetto]]<br><small>(eps. 53-104)</small><br>[[Anibal Munhoz]] <br><small>(eps. 105-220)</small>
+||estúdio_de_dublagem_3=[[IDF]]<br><small>(redub. parcial - 2021)</small>
+|direção_de_dublagem_3=[[Léo Caldas]]
+|tradução 3=[[Equipe Subline]]<br><small>(tradução e adaptação)</small>
+|técnico_de_som=[[César Moreira]]
+|produção=
+|produção_de_dublagem=[[Arquivo:Grupo macias logo.png|85px|alt=Grupo Macias|link=Grupo Macias]]
+|dublagem_base={{Bandeira|Estados Unidos}} [[Viz Media]]/[[:en:Studiopolis|Studiopolis]]
+|dublagem_em_português_produzido_por=[[Arquivo:VizMedia2005.svg|85px|alt=Viz Media|link=Viz Media]]
+|país_de_origem=Japão {{Bandeira|Japão}}
+|ano=2002-2007 {{Bandeira|Japão}}<br>2007-2011 {{Bandeira|Brasil}}
+|duração episódio=22-23 min.
+|episódios=220
+|sucessor=[[Naruto Shippūden]]
+|data_de_gravação=2006-2010<hr style="border: none; border-top: 1px solid #b5c9d8; margin: 5px 0;">2022<br><small>(redub. parcial)</small>
+|tradução 2=[[Cristina Parras]]|adaptação 2=[[Júnior Fonseca]]}}'''Naruto''' (ナルト ''NARUTO'') é uma série de anime baseada no mangá criado por Masashi Kishimoto. A série foi dirigida por Hayato Date e produzida pelo Studio Pierrot e pela TV Tokyo. Foi ao ar originalmente através da TV Tokyo entre 3 de Outubro de 2002 e 8 de Fevereiro de 2007, com um total de 220 episódios.
+
+{{Sinopse|Naruto Uzumaki é um ninja hiperativo, imprevisível e barulhento que busca ser reconhecido e sonha em se tornar Hokage, o líder ninja mais poderoso da Vila da Folha.}}
+
+==Elenco==
+{| class="wikitable-large"
+|-
+! width="50" |Imagens
+!Personagens
+!Seiyūs
+!Dubladores
+|-
+! colspan="4" align="center" |Time 7
+|-
+|[[Arquivo:Naruto Uzumaki (Naruto).png|80px]]
+| rowspan="5" |[[Naruto Uzumaki]]
+| rowspan="2" |[[Junko Takeuchi]]
+| rowspan="2" |[[Úrsula Bezerra]]
+|-
+|[[Arquivo:Naruto Bebe.jpg|80px]]
+|-
+| rowspan="3" |[[Arquivo:Naruto Uzumaki Jutsu Sexy (Naruto).png|80px]]
+| rowspan="3" |[[Ema Kogure]]<br><small>(Jutsu Sexy / Naruko)</small>
+|[[Úrsula Bezerra]] <small>(eps. 1-2, 26, 192)</small>
+|-
+|[[Luciana Baroli]] <small>(ep. 52)</small>
+|-
+|[[Priscila Ferreira]]<br><small>(eps. 53-55, 99, 161, 177)</small>
+|-
+|[[Arquivo:Sakura Haruno.png|80px]]
+| rowspan="2" |Sakura Haruno
+| rowspan="4" |[[Chie Nakamura]]
+| rowspan="3" |[[Tatiane Keplmair]]
+|-
+|[[Arquivo:Sakura Haruno criança (Naruto).png|80px]]
+|-
+| rowspan="2" |[[Arquivo:Inner Sakura (Naruto).png|80px]]
+| rowspan="2" |Interior da Sakura
+|-
+|[[Andressa Andreatto]]<br><small>(ep. 3, apenas uma cena)</small> <ref>Sakura teve um único loop feito por [[Andressa Andreatto]] em dado momento do episódio 3. Foi em uma cena em que Sakura projeta um avatar de si mesma, enquanto tem uma fala somente em pensamento.</ref>
+|-
+|[[Arquivo:Sasuke Uchiha.png|80px]]
+| rowspan="2" |Sasuke Uchiha
+|[[Noriaki Sugiyama]]
+| rowspan="2" |[[Robson Kumode]]
+|-
+|[[Arquivo:Sasuke Uchiha criança.png|80px]]
+|[[Nao Tōyama]]<br><small>(criança)</small>
+|-
+|[[Arquivo:Kakashi Hatake.png|80px]]
+|[[Kakashi Hatake]]
+|[[Kazuhiko Inoue]]
+|[[Élcio Sodré]]
+|-
+! colspan="4" align="center" |Time 10
+|-
+| rowspan="2" |[[Arquivo:Shikamaru_Nara.png|80px]]
+| rowspan="3" |Shikamaru Nara
+|[[Shōtarō Morikubo]]
+| rowspan="3" |[[Vagner Fagundes]]
+|-
+|[[Nobutoshi Canna]] <small>(ep. 141)</small>
+|-
+|[[Arquivo:Shikamaru Nara criança (Naruto).png|80px]]
+|[[Shōtarō Morikubo]]<br><small>(criança)</small>
+|-
+|[[Arquivo:Ino_Yamanaka.png|80px]]
+| rowspan="2" |Ino Yamanaka
+| rowspan="2" |[[Ryōka Yuzuki]]
+| rowspan="2" |[[Fernanda Bullara]]
+|-
+|[[Arquivo:Ino Yamanaka criança (Naruto).png|80px]]
+|-
+|[[Arquivo:Chōji_Akimichi.png|80px]]
+| rowspan="2" |Chōji Akimichi
+|[[Kentarō Itō]]
+| rowspan="2" |[[Kleber Brianez]]
+|-
+|[[Arquivo:Chōji Akimichi criança.png|80px]]
+|[[Yūmi Kawashima]]<br><small>(criança)</small>
+|-
+| rowspan="3" |[[Arquivo:Asuma_Sarutobi.png|80px]]
+| rowspan="3" |[[Asuma Sarutobi]]
+| rowspan="3" |[[Jūrōta Kosugi]]
+|[[Renato Soares]] <small>(ep. 3)</small>
+|-
+|[[Nestor Chiesse]]<br><small>(eps. 20-42, 55-200)</small>
+|-
+|[[Leonardo Camillo]] <small>(eps. 48-51)</small>
+|-
+! colspan="4" align="center" |Time 8
+|-
+|[[Arquivo:Kiba_Inuzuka.png|80px]]
+|Kiba Inuzuka
+|[[Kōsuke Toriumi]]
+|[[Fábio Lucindo]]
+|-
+|[[Arquivo:Akamaru.png|80px]]
+|Akamaru
+|[[Junko Takeuchi]]
+|[[Agatha Paulita]]
+|-
+|[[Arquivo:Hinata_Hyuga.png|80px]]
+|Hinata Hyūga
+|[[Nana Mizuki]]
+|[[Flávia Narciso]]
+|-
+|[[Arquivo:Shino_Aburame.png|80px]]
+|Shino Aburame
+|[[Shinji Kawada]]
+|[[Márcio Araújo]]
+|-
+|[[Arquivo:Kurenai_Yuhi.png|80px]]
+| Kurenai Yūhi
+|[[Rumi Ochiai]]
+|[[Samira Fernandes]]
+|-
+! colspan="4" align="center" |Equipe Gai
+|-
+|[[Arquivo:Neji_Hyuga.png|80px]]
+| rowspan="2" |Neji Hyūga
+|[[Kōichi Tōchika]]
+|[[Michel di Fiori]]
+|-
+|[[Arquivo:Neji Hyūga criança.png|80px]]
+|[[Keiko Nemoto]]<br><small>(criança)</small>
+|[[Daniel Figueira]]
+|-
+|[[Arquivo:Rock_Lee.png|80px]]
+| rowspan="2" |Rock Lee
+| rowspan="2" |[[Yōichi Masukawa]]
+| rowspan="2" |[[Thiago Keplmair]]
+|-
+|[[Arquivo:Rock Lee criança (Naruto).png|80px]]
+|-
+|[[Arquivo:Tenten.png|80px]]
+|Tenten
+|[[Yukari Tamura]]
+|[[Jussara Marques]]
+|-
+|[[Arquivo:Might_Guy.png|80px]]
+|[[Might Guy]]
+|[[Masashi Ebara]]
+|[[Affonso Amajones]]
+|-
+! colspan="4" align="center" | Time da Areia
+|-
+|[[Arquivo:Gaara.png|80px]]
+| rowspan="2" |Gaara
+| rowspan="2" |[[Akira Ishida]]
+| rowspan="2" |[[Yuri Chesman]]
+|-
+|[[Arquivo:Gaara criança.png|80px]]
+|-
+|[[Arquivo:Kankuro.png|80px]]
+|Kankurō
+|[[Yasuyuki Kase]]
+|[[Eduardo Serandini]]
+|-
+| rowspan="2" |[[Arquivo:Temari.png|80px]]
+| rowspan="2" |Temari
+| rowspan="2" |[[Romi Park]]
+|[[Priscilla Concepcion]]
+|-
+|[[Samanta Fachinelli]] <small>(ep. 37)</small>
+|-
+| rowspan="3" |[[Arquivo:Baki.png|80px]]
+| rowspan="3" |Baki
+| rowspan="3" |[[Jōji Nakata]]
+|[[Leonardo Camillo]] <small>(ep. 37)</small>
+|-
+|[[Fábio de Castro]] <small>(eps. 38-81)</small>
+|-
+|[[Rodrigo Araújo]] <small>(ep. 216)</small>
+|-
+! colspan="4" align="center" |Hokage
+|-
+| rowspan="2" |[[Arquivo:Hashirama_Senju.png|80px]]
+| rowspan="2" |[[Hashirama Senju]] <small>(1º)</small>
+| rowspan="2" |[[Takayuki Sugō]]
+|[[Tatá Guarnieri]] <small>(ep. 69)</small>
+|-
+|[[Celso Alves]] <small>(eps. 71-73)</small>
+|-
+|[[Arquivo:Tobirama_Senju.png|80px]]
+|[[Tobirama Senju]] <small>(2º)</small>
+|[[Kenyū Horiuchi]]
+|[[Dado Monteiro]]
+|-
+|[[Arquivo:Hiruzen_Sarutobi.png|80px]]
+| rowspan="3" |[[Hiruzen Sarutobi]]<br><small>(3º Hokage)</small>
+| rowspan="3" |[[Hidekatsu Shibata]]
+|[[Hélio Vaccari]]
+|-
+| rowspan="2" |[[Arquivo:Hiruzen Sarutobi jovem.jpg|80px]]
+|[[Luiz Antônio Lobue]] <small>(Jovem; ep. 83)</small>
+|-
+|[[Marcos Hailer]] <small>(Jovem; ep. 91)</small>
+|-
+! colspan="4" align="center" |Sannin
+|-
+|[[Arquivo:Tsunade.png|80px]]
+| rowspan="3" |[[Tsunade]]<br><small>(5ª Hokage)</small>
+|[[Masako Katsuki]]
+|[[Cecília Lemes]]
+|-
+| rowspan="2" |[[Arquivo:Tsunade criança.png|80px]]
+| rowspan="2" |[[Haruhi Terada]]<br><small>(criança)</small>
+|[[Melissa Lucena]] <small>(ep. 83)</small>
+|-
+|[[Priscila Ferreira]] <small>(ep. 185)</small>
+|-
+|[[Arquivo:Jiraiya.png|80px]]
+| rowspan="3" |[[Jiraiya]]
+|[[Hōchū Ōtsuka]]
+|[[Raul Schlosser]]
+|-
+| rowspan="2" |[[Arquivo:Jiraiya Criança.jpg|80px]]
+| rowspan="2" |[[Tōru Nara]]<br><small>(criança)</small>
+|[[Rafael Camacho]] <small>(ep. 83)</small>
+|-
+|[[Daniel Figueira]] <small>(ep. 185)</small>
+|-
+|[[Arquivo:Orochimaru.png|80px]]
+| rowspan="6" |[[Orochimaru]]
+|[[Kujira]]
+|[[Renato Soares]]
+|-
+|[[Arquivo:Orochimaru 4º Kazekage falso (Naruto).jpg|80px]]
+|[[Masahiko Tanaka]]<br><small>(4º Kazekage falso)</small>
+|[[Mauro Castro]]
+|-
+| rowspan="2" |[[Arquivo:Orochimaru criança (Naruto).png|80px]]
+| rowspan="2" |[[Mayumi Yamaguchi]]<br><small>(criança)</small>
+|[[Renato Soares]] <small>(ep. 83)</small>
+|-
+|[[Ítalo Luiz]] <small>(ep. 185)</small>
+|-
+|[[Arquivo:Orochimaru Mulher.jpg|80px]]
+|[[Sachiko Kojima]]<br><small>(mulher; eps. 71-72)</small>
+|[[Raquel Marinho]]
+|-
+|[[Arquivo:Orochimaru Shiore (Naruto).png|80px]]
+|[[Yuriko Yamaguchi]]<br><small>(Shiore)</small>
+|[[Fátima Silva]]
+|-
+! colspan="4" align="center" |Academia Ninja
+|-
+|[[Arquivo:Iruka_Umino.png|80px]]
+| rowspan="5" |[[Iruka Umino]]
+|[[Toshihiko Seki]]
+|[[Silvio Giraldi]]
+|-
+| rowspan="3" |[[Arquivo:1661a9a98efee679712014783147.png|80px]]
+| rowspan="3" |[[Taisuke Yamamoto]]<br><small>(Criança)</small>
+|[[Silvio Giraldi]] <small>(ep. 1)</small>
+|-
+|[[Fernanda Bock]] <small>(ep. 80)</small>
+|-
+|[[Bruno Dias]] <small>(ep. 144)</small>
+|-
+|[[Arquivo:Iruka Umino disfarçado (Naruto).jpg|80px]]
+|[[Wataru Takagi]]<br><small>(ninja da chuva)</small>
+|[[Marcos Hailer]]
+|-
+|[[Arquivo:Konohamaru_Sarutobi.png|80px]]
+|[[Konohamaru Sarutobi]]
+|[[Ikue Ōtani]]
+|[[Fátima Noya]]
+|-
+| rowspan="2" |[[Arquivo:Moegi_Kazamatsuri.png|80px]]
+| rowspan="2" |Moegi Kazamatsuri
+| rowspan="2" |[[Noriko Shitaya]]
+|[[Flora Paulita]]
+|-
+|[[Tarsila Amorim]] <small>(ep. 100)</small> 
+|-
+| rowspan="2" |[[Arquivo:Udon_Ise.png|80px]]
+| rowspan="2" |[[Udon Ise]]
+| rowspan="2" |[[Tomo Shigematsu]]
+|[[Daniel Figueira]] <small>(eps. 20, 26)</small>
+|-
+|[[Pedro Alcântara]] <small>(eps. 51-158)</small>
+|-
+| rowspan="3" |[[Arquivo:Matsurikonoha.png|80px]]
+| rowspan="3" |Matsuri (Konoha)
+| rowspan="3" |[[Ayaka Yamashita]]
+|[[Samira Fernandes]] <small>(ep. 56)</small>
+|-
+|[[Tarsila Amorim]] <small>(ep. 158)</small>
+|-
+|[[Priscila Ferreira]] <small>(ep. 199)</small>
+|-
+! colspan="4" align="center" |Equipe Kabuto 
+|-
+| rowspan="2" |[[Arquivo:Kabuto_Yakushi.png|80px]]
+| rowspan="2" |[[Kabuto Yakushi]]
+| rowspan="2" |[[Nobutoshi Canna]]
+|[[Gilson Ajala]]
+|-
+|[[Márcio Marconato]] <small>(ep. 108)</small>
+|-
+| rowspan="3" |[[Arquivo:Misumi_Tsurugi.png|80px]]
+| rowspan="3" |Misumi Tsurugi
+| rowspan="3" |[[Kunihiro Kawamoto]]
+|[[Leonardo Camillo]] <small>(ep. 40)</small>
+|-
+|[[Roberto Leite]] <small>(ep. 41)</small>
+|-
+|[[Figueira Junior]] <small>(eps. 169-173)</small>
+|-
+| rowspan="2" |[[Arquivo:Yoroi_Akado.png|80px]]
+| rowspan="2" |Yoroi Akado
+|[[Takuya Kirimoto]]
+|[[Faduli Costa]] <small>(eps. 36-39)</small>
+|-
+|[[Anri Katsu]]
+|[[Dado Monteiro]] <small>(eps. 169-173)</small>
+|-
+! colspan="4" align="center" |Akatsuki
+|-
+|[[Arquivo:Itachi_Uchiha.png|80px]]
+| rowspan="2" |Itachi Uchiha
+|[[Hideo Ishikawa]]
+| rowspan="2" |[[Reinaldo Rodrigues]]
+|-
+|[[Arquivo:Itachi Uchiha criança (Naruto).png|80px]]
+|[[Yuka Terasaki]]<br><small>(criança)</small>
+|-
+|[[Arquivo:Kisame Hoshigaki.png|80px]]
+|[[Kisame Hoshigaki]]
+|[[Tomoyuki Dan]]
+|[[Armando Tiraboschi]]
+|-
+| rowspan="2" |[[Arquivo:Zetsu.png|80px]]
+| rowspan="2" |[[Zetsu]]
+| rowspan="2" |[[Nobuo Tobita]]
+|[[Anibal Munhoz]] <small>(Branco)</small>
+|-
+|[[Wellington Lima]] <small>(Preto)</small>
+|-
+|[[Arquivo:Pain (Clássico).jpg|80px]]
+|[[Nagato|Pain]]
+|[[Kenyū Horiuchi]]
+|[[Wendel Bezerra]]
+|-
+|[[Arquivo:Deidara (Clássico).jpg|80px]]
+|[[Deidara]]
+|[[Katsuhiko Kawamoto]]
+|[[Mauro Eduardo Lima]]
+|-
+! colspan="4" align="center" |Quinteto do Som
+|-
+|[[Arquivo:Kimimaro (Naruto).png|80px]]
+| rowspan="2" |Kimimaro
+|[[Toshiyuki Morikawa]]
+| rowspan="2" |[[Felipe Zilse]]
+|-
+|[[Arquivo:Kiminaro criança (Naruto).png|80px]]
+|[[Makoto Tsumura]]<br><small>(criança)</small>
+|-
+|[[Arquivo:Tayuya (Naruto).png|80px]]
+|Tayuya
+|[[Akeno Watanabe]]
+|[[Luciana Baroli]]
+|-
+|[[Arquivo:Sakon e Ukon (Naruto).png|80px]]
+| Sakon
+| rowspan="3" |[[Shunsuke Sakuya]]
+|[[Sérgio Rufino]]
+|-
+| rowspan="2" |[[Arquivo:Ukon Transformado .png|80px]]
+| rowspan="2" | Ukon
+|[[Hermes Baroli]]
+|-
+|[[Carlos Silveira]] <small>(ep. 217)</small>
+|-
+| rowspan="2" |[[Arquivo:Kidōmaru (Naruto).png|80px]]
+| rowspan="2" |Kidōmaru 
+| rowspan="2" |[[Susumu Chiba]]
+|[[Wendel Bezerra]]
+|-
+|[[Cássius Romero]] <small>(ep. 202)</small>
+|-
+|[[Arquivo:Jirōbō (Naruto).png|80px]]
+|Jirōbō
+|[[Kenta Miyake]]
+|[[Mauro Eduardo Lima]]
+|-
+! colspan="4" align="center" |Equipe Dosu
+|-
+| rowspan="3" |[[Arquivo:Dosu Kinuta (Naruto).png|80px]]
+| rowspan="3" |Dosu Kinuta
+| rowspan="3" |[[Daisuke Egawa]]
+|[[Leonardo Camillo]]
+|-
+|[[Renato Soares]] <small>(ep. 54)</small>
+|-
+|[[Luiz Antônio Lobue]] <small>(ep. 60)</small>
+|-
+|[[Arquivo:Zaku Abumi (Naruto).png|80px]]
+| rowspan="2" |Zaku Abumi
+|[[Keijin Okuda]]
+| rowspan="2" |[[Ailton Rosa]]
+|-
+|[[Arquivo:Zaku Abumi criança (Naruto).png|80px]]
+|[[Sōichirō Hoshi]]<br><small>(criança)</small>
+|-
+|[[Arquivo:Kin Tsuchi (Naruto).png|80px]]
+|Kin Tsuchi 
+|[[Akiko Koike]]
+|[[Fátima Silva]]
+|-
+! colspan="4" align="center" |Ninjas da Névoa
+|-
+|[[Arquivo:Zabuza Momochi (Naruto).png|80px]]
+|Zabuza Momochi
+|[[Unshō Ishizuka]]
+|[[Wellington Lima]]
+|-
+| rowspan="2" |[[Arquivo:Haku (Naruto).png|80px]]
+| rowspan="4" |Haku
+| rowspan="4" |[[Mayumi Asano]]
+|[[Adriana Pissardini]] <small>(eps. 9-19)</small>
+|-
+|[[Denise Simonetto]] <small>(ep. 78, 80)</small>
+|-
+| rowspan="2" |[[Arquivo:Haku criança (Naruto).png|80px]]
+|[[Adriana Pissardini]] <small>(Criança; eps. 14, 17)</small>
+|-
+|[[Cássia Bisceglia]] <small>(Criança; ep. 126)</small>
+|-
+|[[Arquivo:Raiga Kurosuki (Naruto).png|80px]]
+|Raiga Kurosuki
+|[[Keiji Fujiwara]]
+|[[Alexandre Marconato]]
+|-
+|[[Arquivo:Ranmaru (Naruto).png|80px]]
+|Ranmaru
+|[[Akiko Yajima]]
+|[[Melissa Garcia]]
+|-
+|[[Arquivo:Meizu (Naruto).png|80px]]
+|Meizu 
+|[[Toshiaki Kuwahara]]
+|[[Renato Márcio]]
+|-
+| rowspan="2" |[[Arquivo:Gōzu (Naruto).png|80px]]
+| rowspan="2" |Gōzu 
+| rowspan="2" |[[Takeshi Kusao]]
+|[[Guilherme Lopes]] <small>(ep.6)</small>
+|-
+|[[Emerson Caperbat]] <small>(ep. 26)</small>
+|-
+! colspan="4" align="center" |Examinadores Chūnin
+|-
+| rowspan="3" |[[Arquivo:Ibiki Morino (Naruto).png|80px]]
+| rowspan="3" |Ibiki Morino
+| rowspan="3" |[[Taiten Kusunoki]]
+|[[Paulo Celestino]]
+|-
+|[[Mauro Castro]] <small>(ep. 55)</small>
+|-
+|[[Fábio de Castro]] <small>(eps. 103-104)</small>
+|-
+| rowspan="2" |[[Arquivo:Anko Mitarashi (Naruto).png|80px]]
+| rowspan="3" |Anko Mitarashi
+| rowspan="3" |[[Takako Honda]]
+|[[Samanta Fachinelli]]
+|-
+|[[Denise Simonetto]] <small>(ep. 79)</small>
+|-
+|[[Arquivo:AnkoCriança.png|80px]]
+|[[Priscila Franco]]<br><small>(criança)</small>
+|-
+| rowspan="3" |[[Arquivo:Genma Shiranui (Naruto).png|80px]]
+| rowspan="3" |Genma Shiranui
+| rowspan="3" |[[Hiroaki Hirata]]
+|[[Márcio Marconato]]
+|-
+|[[Wellington Lima]] <small>(ep. 80)</small>
+|-
+|[[Márcio Araújo]] <small>(ep. 98)</small>
+|-
+|[[Arquivo:Hayate Gekkō (Naruto).png|80px]]
+|Hayate Gekkō
+|[[Nozomu Sasaki]]
+|[[Márcio Marconato]]
+|-
+! colspan="4" align="center" |Servidores do Hokage
+|-
+| rowspan="2" |[[Arquivo:Shizune (Naruto).png|80px]]
+| rowspan="2" |[[Shizune]]
+| rowspan="2" |[[Keiko Nemoto]]
+|[[Letícia Bortoletto]]
+|-
+|[[Andressa Andreatto]]<br><small>(eps. 178-179, 183-187, 190-191)</small>
+|-
+| rowspan="11" |[[Arquivo:Kotetsu Hagane (Naruto).png|80px]]
+| rowspan="11" |Kotetsu Hagane
+| rowspan="11" |[[Tomoyuki Kōno]]
+|[[Ailton Rosa]] <small>(eps. 21, 24)</small>
+|-
+|[[Ricardo Sawaya]] <small>(ep. 29)</small>
+|-
+|[[Fábio de Castro]] <small>(ep. 37)</small>
+|-
+|[[Luiz Antônio Lobue]] <small>(eps. 60-64)</small>
+|-
+|[[Mauro Eduardo]] <small>(ep. 65)</small>
+|-
+|[[Marcelo Pissardini]] <small>(eps. 98-99)</small>
+|-
+|[[Raul Schlosser]] <small>(ep. 110)</small>
+|-
+|[[Paulo Porto]] <small>(ep. 142)</small>
+|-
+|? <small>(ep. 152)</small>
+|-
+|[[Fritz Gianvito]] <small>(ep. 176)</small>
+|-
+|[[Igor Lott]] <small>(eps. 193, 198)</small>
+|-
+| rowspan="12" |[[Arquivo:Izumo Kamizuki (Naruto).png|80px]]
+| rowspan="12" |Izumo Kamizuki
+| rowspan="12" |[[Tomohiro Tsuboi]]
+|[[Fábio Moura]] <small>(ep. 21)</small>
+|-
+|[[Celso Alves]] <small>(ep. 25)</small>
+|-
+|[[Marco Aurélio Campos]] <small>(ep. 29)</small>
+|-
+|[[Roberto Leite]] <small>(ep. 37)</small>
+|-
+|[[Dado Monteiro]] <small>(eps. 60, 64)</small>
+|-
+|[[Wendel Bezerra]] <small>(ep. 65)</small>
+|-
+|[[Rodrigo Araújo]] <small>(eps. 98-99)</small>
+|-
+|[[Anibal Munhoz]] <small>(ep. 110)</small>
+|-
+|[[Ivo Roberto]] <small>(ep. 142)</small>
+|-
+|? <small>(ep. 152)</small>
+|-
+|? <small>(eps. 175-176)</small>
+|-
+|[[Ramon Campos]] <small>(eps. 193, 199)</small>
+|-
+| rowspan="5" |[[Arquivo:Raidō Namiashi (Naruto).png|80px]]
+| rowspan="5" |Raidō Namiashi
+| rowspan="5" |[[Hiroshi Tsuchida]]
+|[[Michel di Fiori]] <small>(ep. 55)</small>
+|-
+|[[Mauro Eduardo Lima]] <small>(eps. 60, 63)</small>
+|-
+|[[Dado Monteiro]] <small>(eps. 65, 68)</small>
+|-
+|[[Fernando Prata]] <small>(ep. 111)</small>
+|- 
+|[[Figueira Junior]] <small>(ep. 123)</small>
+|-
+| rowspan="2" |[[Arquivo:Aoba Yamashiro (Naruto).png|80px]]
+| rowspan="2" |Aoba Yamashiro 
+| rowspan="2" |[[Kenjirō Tsuda]]
+|[[Spencer Toth]] <small>(ep. 83)</small>
+|-
+|[[Wellington Lima]] <small>(ep. 98)</small>
+|-
+| rowspan="3" |[[Arquivo:Iwashi Tatami (Naruto).png|80px]]
+| rowspan="3" |Iwashi Tatami 
+| rowspan="3" |[[Masato Funaki]]
+|[[Renato Soares]] <small>(ep. 34)</small>
+|-
+|[[Ramon Campos]] <small>(ep. 111)</small>
+|-
+|[[Renato Márcio]] <small>(ep. 146)</small>
+|-
+|[[Arquivo:Mozuku.png|80px]]
+| Mozuku
+|[[Daisuke Egawa]]
+|[[Renato Soares]]
+|-
+| rowspan="2" |[[Arquivo:Tonbo Tobitake.png|80px]]
+| rowspan="2" |Tonbo Tobitake
+| rowspan="2" |[[Shōto Kashii]]
+|[[Nestor Chiesse]] <small>(ep. 24)</small>
+|-
+|[[Marco Antônio Abreu]] <small>(ep. 146)</small>
+|-
+! colspan="4" align="center" |Invocações
+|-
+|[[Arquivo:Gamabunta (Naruto).png|80px]]
+|Gamabunta
+|[[Takeshi Watabe]]
+|[[Eudes Carvalho]]
+|-
+| rowspan="3" |[[Arquivo:Gamakichi (Naruto).png|80px]]
+| rowspan="3" |Gamakichi
+| rowspan="3" |[[Yōji Ueda]]
+|[[Marcelo Pissardini]] <small>(eps. 77-96)
+|-
+|[[Renato Márcio]] <small>(eps. 139-141)</small>
+|-
+|[[Anibal Munhoz]] <small>(eps. 164, 169)</small>
+|-
+|[[Arquivo:Gamatatsu (Naruto).png|80px]]
+|Gamatatsu
+|[[Tomo Shigematsu]]
+|[[Marcelo Campos]]
+|-
+|[[Arquivo:Pakkun (Naruto).png|80px]]
+|Pakkun
+|[[Shinpachi Tsuji]]
+|[[Cássius Romero]]
+|-
+|[[Arquivo:Tonton (Naruto).png|80px]]
+|Tonton
+|[[Keiko Nemoto]]
+|[[Silvia Suzy]]
+|-
+|[[Arquivo:Enma (Naruto).png|80px]]
+|Enma
+|[[Hiroshi Naka]]
+|[[Guilherme Lopes]]
+|-
+|[[Arquivo:Ningame (Naruto).png|80px]]
+|Ningame
+|[[Katsuhiro Kitagawa]]
+|[[Leonardo Camillo]]
+|-
+| rowspan="2" |[[Arquivo:Katsuyu (Naruto).png|80px]]
+| rowspan="2" |Katsuyu
+| rowspan="2" |[[Mamiko Noto]]
+|[[Silvia Suzy]] <small>(eps. 95-96)</small>
+|-
+|[[Tarsila Amorim]] <small>(ep. 161)</small>
+|-
+|[[Arquivo:Kamatari (Naruto).png|80px]]
+|Kamatari
+|[[Yukitoshi Tokumoto]]
+|[[Ivo Roberto]]
+|-
+|[[Arquivo:Manda (Naruto).png|80px]]
+|Manda 
+|[[Masuo Amada]]
+|[[Rodrigo Najjar]]
+|-
+! colspan="4" align="center" |Bestas de Cauda
+|-
+|[[Arquivo:Kurama (Naruto).png|80px]]
+|Kurama / Raposa de Nove Caudas
+|[[Tesshō Genda]]
+|[[Wellington Lima]]
+|-
+|[[Arquivo:Shukaku (Naruto).png|80px]]
+|Shukaku / Uma Cauda
+|[[Hiroshi Iwazaki]]
+|[[Renato Márcio]]
+|-
+! colspan="4" align="center" | Outros Ninjas
+|-
+|[[Arquivo:Ebisu (Naruto).png|80px]]
+|Ebisu
+|[[Nobuo Tobita]]
+|[[César Marchetti]]
+|-
+| rowspan="2" |[[Arquivo:Mizuki (Naruto).png|80px]]
+| rowspan="4" |Mizuki
+| rowspan="3" |[[Shinichirō Miki]]
+|[[Renato Soares]] <small>(eps. 1, 4)</small>
+|-
+|[[Mauro Castro]] <small>(ep. 104)</small>
+|-
+|[[Arquivo:Transformação de Tigre de Mizuki.png|80px]]
+|[[Felipe Grinnan]] <small>(eps. 142-147)</small>
+|-
+|[[Arquivo:Mizuki criança (Naruto).png|80px]]
+|[[Hisayoshi Suganuma]]<br><small>(criança; ep. 144)</small>
+|[[Marcus Pejón]]
+|-
+| rowspan="2" |[[Arquivo:Inoichi Yamanaka (Naruto).png|80px]]
+| rowspan="2" |Inoichi Yamanaka
+| rowspan="2" |[[Daiki Nakamura]]
+|[[Dado Monteiro]] <small>(ep. 59)</small>
+|-
+|[[Guilherme Lopes]] <small>(ep. 79)</small>
+|-
+| rowspan="5" |[[Arquivo:Shikaku Nara (Naruto).png|80px]]
+| rowspan="5" |Shikaku Nara
+| rowspan="5" |[[Hiroshi Yanaka]]
+|[[Luiz Antônio Lobue]] <small>(ep. 55)</small>
+|-
+|[[César Marchetti]] <small>(ep. 79)</small>
+|-
+|[[Rodrigo Najjar]] <small>(ep. 98)</small>
+|-
+|[[Sidney Lilla]] <small>(ep. 110)</small>
+|-
+|[[Renato Márcio]] <small>(ep. 135)</small>
+|-
+| rowspan="3" |[[Arquivo:Chōza Akimichi (Naruto).png|80px]]
+| rowspan="3" |Chōza Akimichi
+| rowspan="3" |[[Nobuaki Fukuda]]
+|[[Mauro Eduardo Lima]] <small>(ep. 59)</small>
+|-
+|[[Armando Tiraboschi]] <small>(ep. 79)</small>
+|-
+|[[Anibal Munhoz]] <small>(eps. 114, 135)</small>
+|-
+| rowspan="2" |[[Arquivo:Tsume Inuzuka (Naruto).png|80px]]
+| rowspan="2" |Tsume Inuzuka
+| rowspan="2" |[[Seiko Fujuki]]
+|[[Isabel de Sá]] <small>(ep. 79)</small>
+|-
+|[[Fátima Silva]] <small>(ep. 121)</small>
+|-
+|[[Arquivo:Kuromaru (Naruto).png|80px]]
+|Kuromaru
+|[[Yukihiro Misono]]
+|[[Guilherme Lopes]] <small>(ep. 79)</small>
+|-
+| rowspan="2" |[[Arquivo:Hana Inuzuka (Naruto).png|80px]]
+| rowspan="2" |Hana Inuzuka
+| rowspan="2" |[[Eri Saitō]]
+|[[Marina Sirabello]] <small>(ep. 135)</small>
+|-
+|[[Márcia Regina]] <small>(ep. 184)</small>
+|-
+|[[Arquivo:Shibi Aburame (Naruto).png|80px]]
+|Shibi Aburame
+|[[Kenji Hamada]]
+|[[João Ângelo]] <small>(ep. 79)</small>
+|-
+|[[Arquivo:Yondaime Kazekage.png|80px]]
+|Rasa
+|[[Masahiko Tanaka]]
+|[[Mauro Castro]]
+|-
+|[[Arquivo:Nawaki (Naruto).png|80px]]
+|Nawaki
+|[[Yumiko Kobayashi]]
+|[[Matheus Moreira]]
+|-
+|[[Arquivo:Dan Katō (Naruto).png|80px]]
+|Dan Katō
+|[[Takuma Susuki]]
+|[[Marcelo Campos]]
+|-
+|[[Arquivo:Tsubaki (Anime).png|80px]]
+|Tsubaki
+|[[Yūko Nagashima]]
+|[[Andressa Andreatto]]
+|-
+|[[Arquivo:Bekko .png|80px]]
+|Bekkō
+|[[Nobuaki Fukuda]]
+|[[Leonardo Camillo]] <small>(eps. 1 e 14)</small>'''*'''
+|-
+| rowspan="3" |[[Arquivo:Iwana Akame.png|80px]]
+| rowspan="3" |Iwana Akame
+| rowspan="3" |[[Kan Tanaka]]
+|[[Renato Márcio]] <small>(inicio do episódio 1)</small>
+|-
+|[[Mauro Eduardo Lima|Mauro Eduardo]] <small>(final do episódio 1)</small>
+|-
+|[[Leonardo Camillo]] <small>(ep. 14)</small>
+|-
+| rowspan="2" |[[Arquivo:Riichi (Naruto).png|80px]]
+| rowspan="2" |Riichi
+| rowspan="2" |[[Masao Harada]]
+|[[Sérgio Rufino]] <small>(ep. 65)</small>
+|-
+|[[Thiago Zambrano]] <small>(ep. 68)</small>
+|-
+! colspan="4" align="center" |Ichiraku Ramen
+|-
+| rowspan="8" |[[Arquivo:Teuchi (Naruto).png|80px]]
+| rowspan="8" |Teuchi
+| rowspan="8" |[[Eisuke Asakura]]
+|[[Fábio de Castro]] <small>(ep. 52)</small>
+|-
+|[[Sidney César]] <small>(ep. 56)</small>
+|-
+|[[João Ângelo]] <small>(eps. 59, 83)</small>
+|-
+|[[Anibal Munhoz]] <small>(ep. 81)</small>
+|- 
+|[[Gileno Santoro]] <small>(ep. 101)</small>
+|-
+|[[Sidney Lilla]] <small>(ep. 109)</small>
+|-
+|[[Renato Márcio]] <small>(ep. 136)</small>
+|-
+|[[Faduli Costa]]<br><small>(eps. 162, 168, 176, 185, 197-198, 213-214)</small>
+|-
+| rowspan="2" |[[Arquivo:Ayame (Naruto).png|80px]]
+| rowspan="2" |Ayame
+| rowspan="2" |[[Masayo Hosono]]
+|[[Luciana Baroli]] <small>(eps. 52, 79)</small>
+|-
+|[[Priscila Ferreira]]<br><small>(eps. 56, 59, 101, 168, 176, 185)</small>
+|-
+! colspan="4" align="center" |Flashback da Sakura
+|-
+|[[Arquivo:Suzume (Naruto).png|80px]]
+|Professora Suzume 
+|[[Tomoko Miyadera]]
+|[[Elisa Villon]]
+|-
+|[[Arquivo:Ami (Naruto).png|80px]]
+|Ami
+|[[Ema Kogure]]
+|[[Rita Almeida]]
+|-
+! colspan="4" align="center" |Conselheiros
+|-
+| rowspan="3" |[[Arquivo:Koharu Utatane (Naruto).png|80px]]
+| rowspan="3" |Koharu Utatane
+| rowspan="3" |[[Junko Midori]]
+|[[Rosana Beltrame]] <small>(ep. 55)</small>
+|-
+|[[Isabel de Sá]] <small>(eps. 81, 98)</small>
+|-
+|[[Luiza Viegas]] <small>(ep. 200)</small>
+|-
+| rowspan="3" |[[Arquivo:Homura Mitokado (Naruto).png|80px]]
+| rowspan="3" |Homura Mitokado
+| rowspan="3" |[[Hikaru Miyata]]
+| [[Sidney César]] <small>(ep. 55)</small>
+|-
+|[[João Ângelo]] <small>(eps. 80-81)</small>
+|-
+|[[Márcio Marconato]] <small>(ep. 200)</small>
+|-
+! colspan="4" align="center" |ANBU
+|-
+| rowspan="3" |[[Arquivo:Zō (Naruto).png|80px]]
+| rowspan="3" |Zō<br><small>(Líder ANBU)</small>
+| rowspan="2" |[[Yōji Ueda]]<br><small>(eps. 68-69, 71-72, 79-80)</small>
+|[[Carlos Campanile]] <small>(eps. 68-69, 71-72)</small><ref>O personagem Zō (dos Caçadores ANBU) teve um único loop feito por Márcio Araújo no episódio 68, e mais tarde no começo do episódio 80, ele foi dublado por [[João Ângelo]].</ref>
+|-
+|[[Anibal Munhoz]] <small>(eps. 79-80)</small>
+|-
+|[[Kengo Suzuki]] <small>(eps. 197-198)</small>
+|[[Ramon Campos]]
+|-
+| rowspan="3" |[[Arquivo:Eagle-Masked Anbu.png|80px]]
+| rowspan="3" |ANBU Máscara de Águia
+| rowspan="2" |[[Keijin Okuda]] <small>(eps. 30, 34)</small>
+|[[Renato Soares]] <small>(ep. 30)</small>
+|-
+|[[Leonardo Camillo]] <small>(ep. 34)
+|-
+|[[Eisuke Asakura]] <small>(ep. 184)</small>
+|[[Márcio Marconato]]
+|-
+| rowspan="3" |[[Arquivo:Boar-Masked Anbu Member.png|80px]]
+| rowspan="3" |ANBU Máscara de Javali
+| rowspan="3" |[[Kazuki Ogawa]]
+|[[Reinaldo Rodrigues]] <small>(ep. 30)</small>
+|-
+|[[Ricardo Sawaya]] <small>(ep. 34)</small>
+|-
+|[[Faduli Costa]] <small>(ep. 184)</small>
+|-
+| rowspan="2" |[[Arquivo:Yūgao Uzuki (Naruto).png|80px]]
+| rowspan="2" |Yūgao Uzuki
+| rowspan="2" |[[Keiko Nemoto]]
+|[[Denise Simonetto]] <small>(ep. 54)</small>
+|-
+|[[Isabel de Sá]] <small>(eps. 79-80)</small>
+|-
+! colspan="4" align="center" |Equipe Médica
+|-
+| rowspan="3" |[[Arquivo:Medical-nin.png|80px]]
+| rowspan="3" |Iyashi
+| rowspan="3" |[[Kenichi Sasaki]]
+|[[Roberto Leite]] <small>(ep. 39)</small>
+|-
+|[[Alex Morales]] <small>(ep. 47)</small>
+|-
+|[[Felipe Vieira]] <small>(eps. 143)</small>
+|-
+| rowspan="5" |[[Arquivo:Mitate.png|80px]]
+| rowspan="5" |Mitate
+| rowspan="4" |[[Hideaki Nonaka]]
+|[[Alex Morales]] <small>(ep. 50)</small>
+|-
+|[[Fábio de Castro]] <small>(ep. 51)</small>
+|-
+|[[Mauro Eduardo Lima]] <small>(ep. 63)</small>
+|-
+|[[Ivo Roberto]] <small>(ep. 143)</small>
+|-
+|[[Kenichi Mochizuki]] 
+|[[Hermes Baroli]] <small>(ep. 213)</small>
+|-
+| rowspan="3" |[[Arquivo:Kanpō (Naruto).png|80px]]
+| rowspan="3" |Kanpō
+| rowspan="3" |[[Takahiro Yoshino]]
+|[[Gilson Ajala]]  <small>(ep. 63)</small>
+|-
+|[[Alex Morales]] <small>(ep. 147)</small>
+|-
+|[[Márcio Marconato]] <small>(ep. 198)</small>
+|-
+! colspan="4" |Prisioneiros 
+|-
+|[[Arquivo:Fujin (Naruto).png|80px]]
+|Fūjin
+|[[Hidenari Ugaki]]
+|[[Guilherme Lopes]]
+|-
+|[[Arquivo:Raijin (Naruto).png|80px]]
+|Raijin
+|[[Keiko Sakai]]
+|[[Mauro Castro]]
+|-
+! colspan="4" align="center" |Aldeões
+|-
+| rowspan="3" |[[Arquivo:Mebuki Haruno.jpg|80px]]
+| rowspan="3" |Mebuki Haruno
+| rowspan="3" |[[Yuki Masuda]]
+|[[Denise Reis]] <small>(ep. 3)</small>
+|-
+|[[Ângela Couto]] <small>(ep. 55)</small>
+|-
+|? <small>(ep. 83)</small>
+|-
+| rowspan="3" |[[Arquivo:Tsubaki mãe.png|80px]]
+| rowspan="3" |Tsubaki (Mãe)
+| rowspan="3" |[[Miki Ono]]
+|[[Priscilla Concepcion]] <small>(ep. 1)
+|-
+|[[Fátima Silva]] <small>(ep. 14)
+|-
+|[[Elisa Villon]] <small>(ep. 44)</small>
+|-
+| rowspan="3" |[[Arquivo:Ibara.png|80px]]
+| rowspan="3" |Ibara
+| rowspan="3" |[[Eriko Kigawa]]
+|[[Luciana Baroli]] <small>(ep. 1)
+|-
+|[[Fátima Silva]] <small>(ep. 14)
+|-
+|[[Rita Almeida]] <small>(ep. 44)</small>
+|-
+| rowspan="2" |[[Arquivo:Genzō.png|80px]]
+| rowspan="2" |Genzō
+| rowspan="2" |[[Eiji Yanagisawa]]
+|[[Gileno Santoro]] <small>(ep. 2)</small>
+|-
+|[[Affonso Amajones]] <small>(ep. 14)</small>
+|-
+|[[Arquivo:Kanna, the carpenter.png|80px]]
+|Kanna, o carpinteiro
+|[[Tetsuo Gotō]]
+|[[Francisco Brêtas]]
+|-
+! colspan="4" align="center" |País das Ondas
+|-
+|[[Arquivo:Inari.jpg|80px]]
+|Inari
+|[[Shizuka Ishikawa]]
+|[[Pedro Alcântara]]
+|-
+|[[Arquivo:Tazuna.png|80px]]
+|Tazuna
+|[[Takeshi Aono]]
+|[[Carlos Silveira]]
+|-
+| rowspan="2" |[[Arquivo:Kaiza.png|80px]]
+| rowspan="2" |Kaiza
+| rowspan="2" |[[Akimitsu Takase]]
+|[[Alfredo Rollo]] <small>(eps. 11-12)</small>
+|-
+|[[Mauro Eduardo Lima]] <small>(ep. 18)</small>
+|-
+|[[Arquivo:Tsunami.png|80px]]
+|Tsunami
+|[[Misa Watanabe]]
+|[[Tânia Gaidarji]]
+|-
+|[[Arquivo:Gatō.png|80px]]
+|Gatō
+|[[Naoki Bandō]]
+|[[Leonardo Camillo]]
+|-
+|[[Arquivo:Waraji.jpg|80px]]
+|Waraji
+|[[Keiko Sakai]]
+|[[Emerson Caperbat]]
+|-
+|[[Arquivo:Zori.jpg|80px]]
+|Zōri
+|[[Keijin Okuda]]
+|[[Márcio Araújo]]
+|-
+|[[Arquivo:Giichi2.png|80px]]
+|Giichi
+|[[Ryūji Mizuno]]
+|[[Paulo Porto]]
+|-
+|[[Arquivo:Agari.png|80px]]
+|Agari
+| [[Yoshino Ohtori]]
+|[[Cecília Lemes]]
+|-
+! colspan="4" align="center" |Aldeia da Chuva
+|-
+| rowspan="3" |[[Arquivo:Oboro.png|80px]]
+| rowspan="3" |Oboro
+| rowspan="3" |[[Tadasuke Oomizu]]
+|[[Waldemar Dias]] <small>(ep. 27)</small>
+|-
+|[[Sérgio Rufino]] <small>(eps. 28, 35, 36)</small>
+|-
+|[[Dado Monteiro]] <small>(ep. 103, 104)</small>
+|-
+| rowspan="2" |[[Arquivo:Mubi.png|80px]]
+| rowspan="2" |Mubi
+| rowspan="2" |[[Yōji Ueda]]
+|[[Ramon Campos]] <small>(ep. 35)</small>
+|-
+|[[Ricardo Sawaya]] <small>(ep. 36)</small>
+|-
+|[[Arquivo:Kagari2.png|80px]]
+|Kagari 
+|[[Masao Harada]]
+|[[Roberto Leite]]
+|-
+|[[Arquivo:Shigure.png|80px]]
+|Shigure
+|[[Takuo Kawamura]]
+|[[Reinaldo Rodrigues]]
+|-
+|[[Arquivo:Baiu.png|80px]]
+|Baiu
+|[[Takayuki Fujimoto]]
+|[[Marco Aurélio Campos]]
+|-
+|[[Arquivo:Midare.png|80px]]
+|Midare
+|[[Yasuhiro Fujiwara]]
+|[[Fernando Peron]]
+|-
+|[[Arquivo:Aoi Rokushō.png|80px]]
+|Aoi Rokusho
+|[[Ryōtarō Okiayu]]
+|[[Gabriel Noya]]
+|-
+! colspan="4" align="center" |Clã Hyūga
+|-
+| rowspan="4" |[[Arquivo:Hiashi Hyuga.png|80px]]
+| rowspan="4" |Hiashi Hyūga
+| rowspan="4" |[[Eizō Tsuda]]
+|[[Leonardo Camillo]] <small>(ep. 46)</small>
+|- 
+|[[Sérgio Moreno]] <small>(eps. 60-63)</small>
+|-
+|[[Marco Antônio Abreu]] <small>(ep. 79)</small>
+|-
+|[[Luiz Antônio Lobue]] <small>(eps. 148, 151)</small>
+|-
+|[[Arquivo:Hizashi Hyuga.jpg|80px]]
+|Hizashi Hyūga
+|[[Kazuaki Itō]]
+|[[Alexandre Marconato]]
+|-
+|[[Arquivo:Hanabi Hyuga.png|80px]]
+|Hanabi Hyūga
+|[[Kiyomi Asai]]
+|[[Priscila Ferreira]]
+|-
+| [[Arquivo:Ancião Hyuga.png|80px]]
+|Ancião Hyūga 
+|[[Katsumi Chō]]
+|[[João Ângelo]]
+|-
+! colspan="4" align="center" |Aldeia da Areia
+|-
+|[[Arquivo:Rasa.png|80px]]
+|Rasa<br><small>(4º Kazekage)</small>
+|[[Masahiko Tanaka]]
+|[[Mauro Castro]]
+|-
+|[[Arquivo:Yashamaru.png|80px]]
+|Yashamaru
+|[[Sōichirō Hoshi]]
+|[[Alex Minei]]
+|-
+|[[Arquivo:Matsuri.png|80px]]
+|Matsuri
+|[[Maaya Sakamoto]]
+|[[Priscila Franco]]
+|-
+! colspan="4" align="center" |Clã Uchiha
+|-
+| rowspan="2" |[[Arquivo:Fugaku.png|80px]]
+| rowspan="2" |Fugaku Uchiha
+|[[Hiroshi Matsumoto]] <small>(ep. 84)</small>
+| rowspan="2" |[[Luiz Antônio Lobue]]
+|-
+|[[Kenji Hamada]] <small>(eps. 129-130)</small>
+|-
+| rowspan="2" |[[Arquivo:Mikoto Uchiha.png|80px]]
+| rowspan="2" |Mikoto Uchiha
+| rowspan="2" |[[Emi Sagara]]
+|? <small>(ep. 84)</small>
+|-
+|[[Fernanda Graciano]] <small>(eps. 129-131)</small>
+|-
+|[[Arquivo:Uruchi Uchiha.png|80px]]
+|Uruchi Uchiha
+|[[Miyako Tao]]
+|[[Adna Cruz]]
+|-
+|[[Arquivo:Teyaki Uchiha.png|80px]]
+|Teyaki Uchiha
+|[[Keiko Sakai]]
+|[[João Ângelo]]
+|-
+|[[Arquivo:Inabi Uchiha.png|80px]]
+|Inabi Uchiha
+|[[Yoshimitsu Shimoyama]]
+|[[Igor Lott]]
+|-
+|[[Arquivo:Yashiro Uchiha.png|80px]]
+|Yashiro Uchiha
+|[[Takashi Nagasako]]
+|[[Ramon Campos]] 
+|-
+! colspan="4" align="center" |País do Chá 
+|-
+|[[Arquivo:Idate Morino.png|80px]]
+|Idate Morino
+|[[Hiromichi Kogami]]
+|[[Rodrigo Andreatto]]
+|-
+|[[Arquivo:Jirōchō Wasabi.png|80px]]
+|Jirocho Wasabi
+|[[Yōsuke Akimoto]]
+|[[Wellington Lima]]
+|-
+|[[Arquivo:Fukusuke Kikyakuya.png|80px]]
+| Fukusuke Kikyakuya
+|[[Hisao Egawa]]
+|[[Igor Lott]]
+|-
+|[[Arquivo:Kyuroku Wagarashi.png|80px]]
+|Kyuroku Wagarashi
+|[[Kazuo Oka]]
+|[[Sidney Lilla]]
+|-
+| rowspan="2" |[[Arquivo:Minister of the Land of Tea.png|80px]]
+| rowspan="2" |Conselheiro Chefe 
+| rowspan="2" |[[Aruno Tahara]]
+|[[Gileno Santoro]] <small>(eps. 102-104)<small><small>
+|-
+|[[Anibal Munhoz]] <small>(eps. 105-106)<small><small>
+|-
+|[[Arquivo:Tokoro.png|80px]]
+|Tokoro
+|[[Yutaka Shimaka]]
+|[[Mauro Castro]]
+|-
+! colspan="4" align="center" |Clã Fuma
+|-
+|[[Arquivo:Sasame Fuma.png|80px]]
+|Sasame Fuma
+|[[Sanae Kobayashi]]
+|[[Priscila Franco]]
+|-
+|[[Arquivo:Arashi Fuma.png|80px]]
+|Arashi Fuma
+|[[Hikaru Midorikawa]]
+|[[Fernando Prata]]
+|-
+|[[Arquivo:Kamikiri Fuma.png|80px]]
+|Kamikiri Fuma
+|[[Bin Shimada]]
+|[[Dado Monteiro]]
+|-
+|[[Arquivo:Jigumo Fuma.png|80px]]
+|Jigumo Fuma
+|[[Kōzō Shioya]]
+|[[Paulo Porto]]
+|-
+|[[Arquivo:Kagero Fuma Homem.png|80px]]
+| rowspan="2" |Kagero Fuma
+|[[Tadahisa Saizen]]<br><small>(homem)</small>
+|[[Mauro Castro]]
+|-
+|[[Arquivo:Kagero Fuma Mulher.png|80px]]
+|[[Mioko Fujiwara]]<br><small>(mulher)</small>
+|[[Marina Sirabello]] (?)
+|-
+|[[Arquivo:Hanzaki Fuma.png|80px]]
+|Hanzaki Fuma
+|[[Masaki Aizawa]]
+|[[Marco Antônio Abreu]]
+|-
+|[[Arquivo:Kotohime Fuma.png|80px]]
+| Kotohime Fuma
+|[[Shōko Okamoto]]
+|[[Carmen Cozzi]]
+|-
+! colspan="4" align="center" |Clã Kamizuru
+|-
+|[[Arquivo:Kurobachi Kamizuru.png|80px]]
+|Kurobachi Kamizuru
+|[[Tomoyuki Shimura]]
+|[[Sidney Lilla]]
+|-
+|[[Arquivo:Suzumebachi Kamizuru.png|80px]]
+|Suzumebachi Kamizuru 
+|[[Rica Matsumoto]]
+|[[Denise Reis]]
+|-
+|[[Arquivo:Jibachi Kamizuru.png|80px]]
+|Jibachi Kamizuru
+|[[Tokuyoshi Kawashima]]
+|[[Márcio Marconato]] 
+|-
+! colspan="4" align="center" |País do Río
+|-
+|[[Arquivo:Avó Sansho.png|80px]]
+|Avó Sansho
+|[[Sho Saito]]
+|[[Zayra Zordan]]
+|-
+|[[Arquivo:Karashi.png|80px]]
+|Karashi
+|[[Daisuke Kirii]]
+|[[Marcelo Campos]]
+|-
+|[[Arquivo:Hachidai.png|80px]]
+| Hachidai
+|[[Tomomichi Nishimura]]
+|[[Faduli Costa]]
+|-
+|[[Arquivo:Rokusuke.png|80px]]
+|Rokusuke
+|[[Makoto Nagai]]
+|[[Felipe Zilse]]
+|-
+|[[Arquivo:Sangoro.png|80px]]
+|Sangoro
+|[[Mitsuru Ogata]]
+|[[Eudes Carvalho]]
+|-
+| [[Arquivo:Sukeza.png|80px]]
+|Sukeza
+| [[Ikuo Nishikawa]]
+|[[Gileno Santoro]] 
+|-
+! colspan="4" align="center" |País da Pedra
+|-
+|[[Arquivo:Sazanami.png|80px]]
+|Sazanami / Tokichi 
+|[[Shūichi Ikeda]]
+|[[Luiz Laffey]]
+|-
+|[[Arquivo:Gatsu.png|80px]]
+|Gatsu
+|[[Fumihiko Tachiki]]
+|[[Renato Marcio]]
+|-
+|[[Arquivo:Gosunkugi.png|80px]]
+|Gosunkugi
+|[[Kōsei Hirota]]
+|[[Guilherme Lopes]]
+|-
+|[[Arquivo:Michizo Manaka.png|80px]]
+|Michizo Manaka
+| [[Shigenori Soya]]
+|[[João Ângelo]]
+|-
+! colspan="4" align="center" | País dos Passaros
+|-
+|[[Arquivo:Chishima.png|80px]]
+|Chishima
+|[[Takashi Mito]]
+|[[Wendel Bezerra]]
+|-
+|[[Arquivo:Sagi.png|80px]]
+|Sagi
+|[[Tomokazu Seki]]
+|[[Rodrigo Andreatto]]
+|-
+|[[Arquivo:Toki.png|80px]]
+|Toki
+|[[Miki Nagasawa]]
+|[[Priscila Franco]]
+|-
+|[[Arquivo:Moso.png|80px]]
+| rowspan="2" |Moso / Hoki
+|[[Katsuhisa Hōki]]
+|[[Walter Cruz]]
+|-
+|[[Arquivo:Hoki.png|80px]]
+|[[Kōji Totani]]
+|[[Eudes Carvalho]]
+|-
+|[[Arquivo:Kōmei.png|80px]]
+|Kōmei
+|[[Aruno Tahara]]
+|[[Fritz Gianvito]]
+|-
+|[[Arquivo:Hokushin.png|80px]]
+|Hokushin
+|[[Kiyomitsu Mizuuchi]]
+|[[Celso Alves]]
+|-
+|[[Arquivo:Nagare.png|80px]]
+|Nagare 
+|[[Eiji Ito]]
+|[[Vanderlan Mendes]] 
+|-
+! colspan="4" align="center" |País do Mar
+|-
+|[[Arquivo:Isaribi.png|80px]]
+|Isaribi
+|[[Sayaka Aida]]
+|[[Leticia Quinto|Letícia Quinto]]
+|-
+|[[Arquivo:Amachi.png|80px]]
+|Amachi
+|[[Hideyuki Umezu]]
+|[[Hamilton Ricardo]]
+|-
+|[[Arquivo:Hitode.png|80px]]
+|Hitode
+|[[Yoshiyuki Kaneko]]
+|[[João Ângelo]]
+|-
+! colspan="4" align="center" |Aldeia das Estrelas
+|-
+| rowspan="2" |[[Arquivo:Sumaru.png|80px]]
+| rowspan="3" |Sumaru
+| rowspan="2" |[[Daisuke Namikawa]] 
+|[[Marcelo Campos]]
+|-
+|[[Nil Bernardes]] <small><small>'''(voz cantada; ep. 178)'''</small></small>
+|-
+|[[Arquivo:Sumaru Criança.png|80px]]
+|[[Tomo Shigematsu]]<br><small>(Criança; ep. 182)</small>
+|?
+|-
+|[[Arquivo:Akahoshi.png|80px]]
+|Akahoshi<br><small>(4º Hoshikage)</small>
+|[[Mitsuru Miyamoto]]
+|[[Fábio Moura]]
+|-
+|[[Arquivo:Natsuhi.png|80px]]
+|Natsuhi
+|[[Rika Fukami]]
+|[[Adna Cruz]]
+|-
+|[[Arquivo:Hokuto.png|80px]]
+|Hokuto
+|[[Ayumi Tsunematsu]]
+|[[Agatha Paulita]]
+|-
+|[[Arquivo:Mizura.png|80px]]
+|Mizura 
+|[[Tōko Aoyama]]
+|[[Marcus Pejón]]
+|-
+|[[Arquivo:Yotaka.png|80px]]
+|Yotaka 
+|[[Kunihiko Yasui]]
+|[[Paulo Porto]]
+|-
+|[[Arquivo:Shisō.png|80px]]
+|Shisō
+|[[Kōji Tobe]]
+|[[Fernando Prata]]
+|-
+|[[Arquivo:Hotarubi.png|80px]]
+|Hotarubi
+|[[Rikiya Koyama]]
+|[[Celso Alves]]
+|-
+|[[Arquivo:Terceiro Hoshikage.png|80px]]
+|Terceiro Hoshikage
+|[[Yoshito Ishinami]]
+|[[Faduli Costa]]
+|-
+! colspan="4" align="center" | País dos Vegetais
+|-
+|[[Arquivo:Haruna.png|80px]]
+|Haruna
+|[[Yumi Fukamizu]]
+|[[Samira Fernandes]]
+|-
+|[[Arquivo:Yurinojō.png|80px]]
+|Yurinojo
+|[[Tōru Furusawa]]
+|[[Yuri Chesman]]
+|-
+|[[Arquivo:Kikujo.png|80px]]
+|Kikunojō
+|[[Hideo Watanabe]]
+|[[Dado Monteiro]]
+|-
+|[[Arquivo:Momiji Naruto.png|80px]]
+|Momiji
+|[[Eriko Kigawa]]
+|[[Bianca Alencar]]
+|-
+|[[Arquivo:Naruto-Momiji-s-Grandmother.png|80px]]
+|Avó de Momiji 
+|[[Masako Nozawa]]
+|[[Zayra Zordan]]
+|-
+|[[Arquivo:Renga.png|80px]]
+|Renga
+|[[Masaki Terasoma]]
+|[[Hermes Baroli]]
+|-
+|[[Arquivo:Jiga.png|80px]]
+|Jiga
+|[[Tadahisa Saizen]]
+|[[Mauro Castro]]
+|-
+|[[Arquivo:Ruiga.png|80px]]
+|Ruiga
+|[[Katsuhiko Kawamoto]]
+|[[Fritz Gianvito]]
+|-
+! colspan="4" align="center" |Clã Ryūdōin
+|-
+|[[Arquivo:Genshō Ryūdōin.png|80px]]
+|Genshō Ryūdōin
+|[[Masatoyo Tetsuno]]
+|[[Figueira Junior]]
+|-
+|[[Arquivo:Rokkaku Ryūdōin.png|80px]]
+|Rokkaku Ryūdōin 
+|[[Daisuke Egawa]]
+|[[Mauro Castro]]
+|-
+| [[Arquivo:Jakō Ryūdōin.png|80px]]
+|Jakō Ryūdōin
+|[[Go Inoue]]
+|[[Igor Lott]]
+|-
+! colspan="4" align="center" |Aldeia da Libélula
+|-
+|[[Arquivo:Gennō.png|80px]]
+|Gennō
+|[[Ken Shiroyama]]
+|[[Carlos Silveira]]
+|-
+! colspan="4" align="center" |Clã Kurama
+|-
+|[[Arquivo:Yakumo Kurama.png|80px]]
+|Yakumo Kurama
+| rowspan="2" |[[Tomoe Hanba]]
+|[[Bianca Alencar]]
+|-
+|[[Arquivo:Idō.png|80px]]
+|Idō
+|[[Mauro Castro]]
+|-
+|[[Arquivo:Unkai Kurama.png|80px]]
+|Unkai Kurama
+|[[Keisuke Ishida]]
+|[[Sidney Lilla]]
+|-
+|[[Arquivo:Murakumo Kurama.png|80px]]
+|Murakumo Kurama 
+|[[Masato Funaki]]
+|[[Ramon Campos]]
+|-
+|[[Arquivo:Uroko Kurama.png|80px]] 
+|Uroko Kurama
+|[[Shiho Hisajima]]
+|[[Adna Cruz]]
+|-
+! colspan="4" |País das Florestas
+|-
+|[[Arquivo:Todoroki.png|80px]]
+| rowspan="2" |Capitão Todoroki
+| rowspan="2" |[[Eiji Hanawa]]
+|[[Nestor Chiesse]] 
+|-
+|[[Arquivo:Young Todoroki (Naruto).png|80px]]
+|[[Bruno Dias]]<br><small>(jovem)</small>
+|-
+|[[Arquivo:Gantetsu.png|80px]]
+|Gantetsu
+|[[Taiten Kusunoki]]
+|[[Guilherme Lopes]]
+|-
+|[[Arquivo:Shura Sanjuro.png|80px]]
+|Shura Sanjuro 
+|[[Keijin Okuda]]
+|[[Dado Monteiro]]
+|-
+| rowspan="2" |[[Arquivo:Akio.png|80px]]
+| rowspan="2" |Akio 
+|[[Satoshi Hino]] 
+| rowspan="2" |[[Ítalo Luiz]]
+|-
+|[[Mami Shitara]]<br><small>(criança)</small>
+|-
+|[[Arquivo:Monju.png|80px]]
+|Monju
+|[[Masayuki Katō]]
+|[[Figueira Junior]]
+|-
+|[[Arquivo:Toki (Shinobazu).png|80px]]
+|Toki
+|[[Hiroshi Shirokuma]]
+|[[Waldemar Dias]]
+|-
+|[[Arquivo:Tsuzumi.png|80px]]
+|Tsuzumi
+|[[Kazuki Ogawa]]
+|[[Cássius Romero]]
+|-
+! colspan="4" |Aldeia dos Campos de Arroz
+|-
+|[[Arquivo:Menma.png|80px]]
+|Menma
+|[[Kenji Nojima]]
+|[[Marcelo Campos]]
+|-
+|[[Arquivo:Ran Naruto.png|80px]]
+|Ran
+|[[Kaori Mine]]
+|[[Cássia Bisceglia]]
+|-
+|[[Arquivo:Nan.png|80px]]
+|Nan
+|[[Hiroki Tōchi]]
+|[[Sérgio Corcetti]]
+|-
+|[[Arquivo:Fuki.png|80px]]
+|Fuki
+|[[Masayo Hosono]]
+|[[Vyni Takahashi]]
+|-
+|[[Arquivo:Shiin.png|80px]]
+|Shiin
+|[[Kazuhiro Nakata]]
+|[[Hermes Baroli]]
+|-
+! colspan="4" align="center" |Aldeia Takumi
+|-
+! colspan="4" align="center" |Os Quatro Celestiais
+|-
+| rowspan="2" |[[Arquivo:Kujaku.png|80px|]]
+| rowspan="2" |Kujaku
+| rowspan="2" |[[Yōko Sōmi]]
+|[[Maria Cláudia Cardoso]] <small>(ep. 216)</small>
+|-
+|[[Marli Bortoletto]] <small>(eps. 217, 218)</small>
+|-
+| rowspan="2" |[[Arquivo:Ryugan.png|80px]]
+| rowspan="2" |Ryugan
+| rowspan="2" |[[Daisuke Kirii]]
+|[[Sérgio Corcetti]] <small>(ep. 216)</small>
+|-
+|[[Márcio Marconato]] <small>(eps. 217, 218)</small>
+|-
+|[[Arquivo:Suiko.png|80px]]
+|Suiko
+|[[Akihiko Ishizumi]]
+|[[Emerson Camargo]]
+|-
+| rowspan="2" |[[Arquivo:Hoki (Aldeia Takumi).png|80px]]
+| rowspan="2" |Hoki
+| rowspan="2" |[[Junpei Morita]]
+|[[Hermes Baroli]] <small>(ep. 216)</small>
+|-
+|[[Marco Antônio Abreu|Marco Antônio]] <small>(eps. 217-219)</small>
+|-
+! colspan="4" align="center" |Líder
+|-
+|[[Arquivo:Seimei.png|80px]] 
+|Seimei
+|[[Junichi Suwabe]]
+|[[Wellington Lima]]
+|-
+! colspan="4" align="center" |Outros
+|-
+|[[Arquivo:Aho Pássaro.png|80px]]
+|Corvo / Aho 
+| style="background:lightgrey;" |
+|[[Igor Lott]]
+|-
+|[[Arquivo:Agari Kaisen.png|80px]] 
+|Agari Kaisen
+|[[Yutaka Nakano]]
+|[[Luiz Antônio Lobue]]
+|-
+| rowspan="2" |[[Arquivo:Dengaku (Naruto).png|80px]]
+| rowspan="2" |Dengaku
+| rowspan="2" |[[Toshitsugu Takashina]]
+|? <small>(ep. 91)</small>
+|-
+|[[Marcos Hailer]] <small>(ep. 92)</small>
+|}
+
+===Participações por Episódio===
+{| class="wikitable-large"
+|-
+! width="50" |Imagens
+!Personagens
+!Seiyūs
+!Dubladores
+! width="50" |Episódios
+|-
+|[[Arquivo:Yajirobee.png|80px]]
+|Yajirobee
+|[[Tomoyuki Shimura]]
+|[[Dado Monteiro]]
+|1
+|-
+|[[Arquivo:Tobio.png|80px]]
+|Tobio
+|[[Taisuke Yamamoto]]
+|[[Thiago Longo]]
+|3
+|-
+|[[Arquivo:Madame Shijimi.png|80px]]
+|Madame Shijimi
+|[[Nozomi Takatsuki]]
+|[[Fernanda Bock]]
+|6
+|-
+|[[Arquivo:Kaji.png|80px]]
+|Kaji
+|[[Yoshinari Sumimoto]]
+|[[Mauro Eduardo Lima]]
+| 7
+|-
+|[[Arquivo:Ageha (Naruto).jpg|80px]]
+| Ageha
+|[[Kiyomi Asai]]
+|?
+| rowspan="3" |11
+|-
+|[[Arquivo:Akane.png|80px]]
+| Akane
+|[[Yūko Satō]]
+|[[Alex Minei]]
+|-
+|[[Arquivo:Pochi.png|80px]]
+|Pochi
+|?
+|[[Agatha Paulita]]
+|-
+|[[Arquivo:Mãe do Haku (Naruto).jpg|80px]]
+|Mãe do Haku
+|[[Junko Minagawa]]
+|?
+|17
+|-
+|[[Arquivo:Sukima.png|80px]]
+| Sukima
+|[[Yukimasa Obi]]
+|[[Celso Alves]]
+| rowspan="2" |24
+|-
+|[[Arquivo:Komaza.png|80px]]
+|Komaza
+|[[Kunihiro Kawamoto]]
+|[[Ailton Rosa]]
+|-
+|[[Arquivo:Komugi (Naruto).jpg|80px]]
+|Komugi
+|[[Yasuhiro Fujiwara]]
+|[[Alex Minei]]
+|25
+|-
+|[[Arquivo:Shiribe.png|80px]]
+|Shibire
+|[[Toshitaka Hirano]]
+|[[Dado Monteiro]]
+| rowspan="3" |35
+|-
+|[[Arquivo:Minoji.png|80px]]
+|Minoji
+|[[Kenichi Mochizuki]]
+|[[Fábio de Castro]]
+|-
+|[[Arquivo:Tanzō.png|80px]]
+|Tanzō
+|[[Fumitoshi Miyajima]]
+|[[Ricardo Sawaya]]
+|-
+|[[Arquivo:Kaori (Naruto).png|80px]]
+|Kaori
+|?
+|[[Silvia Suzy]]
+|53
+|-
+|[[Arquivo:Kunugi Mokume (Naruto).png|80px]]
+|Kunugi Mokume
+|[[Toshitsugu Takashina]]
+|[[Marcos Hailer]]
+|91
+|-
+|[[Arquivo:Bunzo.png|80px]]
+|Bunzō
+|[[Atsushi Goto]]
+|[[Marcelo Campos]]
+| rowspan="2" |97
+|-
+|[[Arquivo:Senta.png|80px]]
+|Senta
+|[[Kōsuke Okano]]
+|[[Alfredo Rollo]]
+|-
+|[[Arquivo:Aniki.png|80px]]
+|Aniki
+|[[Yutaka Aoyama]]
+|[[Ronaldo Artnic]]
+| rowspan="4" |101
+|-
+|[[Arquivo:Mo.png|80px]]
+|Mo
+| rowspan="2" |[[Hideo Watanabe]]
+|[[Mauro Eduardo Lima]]
+|-
+|[[Arquivo:Ya.png|80px]]
+|Ya 
+|[[Ivo Roberto]]
+|-
+|[[Arquivo:Okami.png|80px]]
+|Okami 
+|?
+|[[Zayra Zordan]]
+|-
+|[[Arquivo:Yoshino Nara.png|80px]]
+|Yoshino Nara
+|[[Naoko Matsui]]
+|[[Fátima Silva]]
+|110
+|-
+|[[Arquivo:Genyumaru.jpg|80px]]
+|Genyumaru
+|[[Takashi Mito]]
+|[[Dado Monteiro]]
+|118
+|-
+|[[Arquivo:Kaguya clan Patriarch.png|80px]]
+|Patriarca do Clã Kaguya
+|[[Kinryū Arimoto]]
+|[[Ronaldo Artinic]]
+|126
+|-
+|[[Arquivo:Potcha.png|80px]]
+|Potcha<br><small>(impostor do Rock Lee)</small>
+|[[Toshiharu Sakurai]]
+|[[Rodrigo Araújo]]
+| rowspan="2" |161
+|-
+|[[Arquivo:Mondai.png|80px]]
+|Mondai<br><small>(impostor do Gai Sensei)</small>
+|[[Yū Mizushima]]
+|[[Roberto Rocha]]
+|-
+|[[Arquivo:Hakkaku Naruto.png|80px]]
+|Hakkaku
+|[[Chō]]
+|[[Anibal Munhoz]]
+|168
+|-
+|[[Arquivo:Kunihisa.png|80px]]
+|Kunihisa
+|[[Sakiko Uran]]
+|[[Daniel Figueira]]
+| rowspan="4" |174
+|-
+|[[Arquivo:Fukuyokana.png|80px]]
+|Fukuyokana
+|[[Chafurin]]
+|[[Fritz Gianvito]]
+|-
+|[[Arquivo:Shinayakana.png|80px]]
+|Shinayakana 
+|[[Mitsuo Senda]]
+|[[Marcos Hailer]]
+|-
+|[[Arquivo:Kunijiro.png|80px]]
+|Kunijiro
+|[[Shunsuke Takamiya]]
+|[[Faduli Costa]]
+|-
+|[[Arquivo:Mensageiro 596.png|80px]]
+|Mensageiro 596
+|[[Yasunori Matsumoto]]
+|[[Roberto Rocha]]
+| rowspan="2" |177
+|-
+|[[Arquivo:Daimyo del Pais del Colmillo.png|80px]]
+|Senhor Feudal do País dos Caninos
+|?
+|[[Faduli Costa]]
+|-
+|[[Arquivo:Onbu.png|80px]]
+|Onbu
+|[[Masayo Hosono]]
+|[[Rita Almeida]]
+| rowspan="2" |185
+|-
+|[[Arquivo:Onba.png|80px]]
+|Onba
+|[[Mayumi Yamaguchi]]
+|[[Mauro Castro]]
+|-
+|[[Arquivo:Futa Kagetsu.png|80px]]
+| rowspan="2" |Fūta Kagetsu
+|[[Tomoyuki Dan]]
+|[[Valter Santos]]
+| rowspan="8" |186
+|-
+|[[Arquivo:Futa-Young-min.png|80px]]
+|[[Yoshimasa Hosoya]]<br><small>(Jovem)</small>
+|[[Fernando Prata]]
+|-
+|[[Arquivo:Tsukiko Kagetsu.png|80px]]
+| rowspan="2" |Tsukiko Kagetsu
+| rowspan="2" |[[Misa Watanabe]]
+|[[Isabel de Sá]]
+|-
+|[[Arquivo:Tsukiko niña.png|80px]]
+|[[Priscila Ferreira]]<br><small>(Criança)</small>
+|-
+|[[Arquivo:Tōbei Kagetsu.png|80px]]
+|Tōbei Kagetsu
+|[[Naoki Bandō]]
+|[[César Marchetti]]
+|-
+|[[Arquivo:Mai Kagetsu.png|80px]]
+|Mai Kagetsu
+|[[Kyōko Hikami]]
+|[[Priscila Franco]]
+|-
+|[[Arquivo:Kiyoyasu Kagetsu.png|80px]]
+|Kiyoyasu Kagetsu
+|[[Shūhei Sakaguchi]]
+|[[Mauro Castro]]
+|-
+|[[Arquivo:Marido da Tsukiko.png|80px]]
+|Marido da Tsukiko
+|?
+|[[Fritz Gianvito]]
+|-
+|[[Arquivo:Fuku.png|80px]]
+|Princesa Fuku
+|[[Ryōka Yuzuki]]
+|[[Isabel de Sá]]
+| rowspan="2" |192
+|-
+|[[Arquivo:Chikara.png|80px]]
+|Príncipe Chikara
+|[[Kiyoyuki Yanada]]
+|[[Cássius Romero]]
+|-
+|[[Arquivo:Nanafushi.png|80px]]
+|Nanafushi
+|[[Ken Narita]]
+|[[Roberto Rocha]]
+|193
+|-
+|[[Arquivo:Princess Kayo.png|80px]]
+|Princesa Kayö
+|[[Yumi Hikita]]
+|[[Marli Bortoletto]]
+|194
+|-
+|[[Arquivo:Yagura.png|80px]]
+|Yagura
+|[[Masatoyo Tetsuno]]
+|[[Diego Lima]]
+|195
+|-
+|[[Arquivo:Shinemon.png|80px]]
+|Shinemon
+|[[Kenjirō Tsuda]]
+|[[Rodrigo Andreatto]]
+|208
+|}
+
+===Vozes Adicionais===
+<div style="column-count:3;-moz-column-count:3;-webkit-column-count:3">
+*[[Adna Cruz]]
+*[[Ailton Rosa]]
+*[[Alex Minei]]
+*[[Alex Morales]]
+*[[Angélica Santos]]
+*[[Anibal Munhoz]]
+*[[Bianca Aires]]
+*[[Bruno Dias]]
+*[[Bruno Marçal]]
+*[[Carmen Cozzi]]
+*[[Cássia Bisceglia]]
+*[[Cassius Romero]]
+*[[Celso Alves]]
+*[[César Emilio]]
+*[[César Marchetti]]
+*[[Cleber Martins]]
+*[[Daniel Figueira]]
+*[[Denise Reis]] - <small>Mulher em que o Konohamaru se transforma; ep. 2</small>
+*[[Denise Simonetto]]
+*[[Diego Lima]]
+*[[Douglas Guedes]]
+*[[Elisa Villon]]
+*[[Emerson Caperbat]]
+*[[Eudes Carvalho]]
+*[[Fábio de Castro]]
+*[[Faduli Costa]]
+*[[Felipe Vieira]]
+*[[Fernanda Bock]]
+*[[Fernanda Graciano]]
+*[[Fernando Belfiori]]
+*[[Fernando Perón]]
+*[[Fernando Prata]]
+*[[Figueira Júnior]]
+*[[Flávia Narciso]]
+*[[Flora Paulita]]
+*[[Francisco Brêtas]]
+*[[Gilberto Baroli]]
+*[[Gileno Santoro]] - <small>Dono da "livraria"; ep. 2</small>
+*[[Gilmar Lourenço]]
+*[[Giulia de Brito]]
+*[[Hermes Baroli]]
+*[[Henrique Canales]]
+*[[Ítalo Luiz]]
+*[[Ivo Roberto]]
+*[[Jussara Marques]]
+*[[Lene Bastos]]
+*[[Leonardo Camillo]]
+*[[Marcelo Campos]]
+*[[Márcio Marconato]]
+*[[Marco Aurélio Campos]]
+*[[Marcos Hailer]]
+*[[Marcus Pejón]]
+*[[Maria Cláudia Cardoso]]
+*[[Mauro Eduardo Lima]]
+*[[Priscila Franco]]
+*[[Ramon Campos]]
+*[[Raphael Ferreira]]
+*[[Raquel Marinho]]
+*[[Ricardo Sawaya]]
+*[[Ricardo Vasconcelos]]
+*[[Rita Almeida]]
+*[[Roberto Leite]]
+*[[Roberto Rocha]]
+*[[Rodrigo Araújo]]
+*[[Rodrigo Najjar]]
+*[[Rosa Maria Baroli]]
+*[[Silas Borges]]
+*[[Silvia Suzy]]
+*[[Thiago Keplmair]]
+*[[Thiago Zambrano]]
+*[[Tiaggo Guimarães]]
+*[[Ulisses Bezerra]]
+*[[Vágner Santos]]
+*[[Vanderlan Mendes]]
+*[[Vyni Takahashi]]
+*[[Waldemar Dias]]
+*[[Zeca Rodrigues]]
+</div>
+
+===Narração e Texto Adicional===
+{| class="wikitable-small"
+|-
+!
+!'''Original'''
+!'''Dublagem'''
+|-
+!'''Locução (SBT)'''
+| rowspan="2" |N/A
+|[[Renato Soares]]
+|-
+! rowspan="2" |'''Título dos Episódios'''
+|[[Úrsula Bezerra]]
+|}
+
+== Notas==
+
+==='''Elenco'''===
+
+* A dublagem se baseou primeiro na versão em inglês produzida pela Viz Media, logo, procurava-se um voice-matching para com tal versão.
+*Em entrevistas, os dubladores constantemente afirmam que houve uma intensa bateria de testes, chegando-se ao ponto de se testar mais de 12 vozes, como foi no caso do personagem Zabuza, que no fim, foi dublado por [[Wellington Lima]].
+*Diversos meninos e dubladores masculinos jovens foram testados para o personagem título, e foram recusados pela Viz, ao passo que depois que algumas mulheres fizeram teste, entre elas [[Úrsula Bezerra]], esta foi selecionada para o papel.
+**[[Alex Minei]] foi um dos dubladores masculinos que chegou a fazer teste pro Naruto.<ref>https://cultureba.com.br/2018/09/12/lets-go-a-promessa-do-ano-em-2006-que-ficou-so-na-promessa/</ref> 
+*No primeiro episódio, o shinobi Bekko é interpretado por Mauro Eduardo no começo, e por Leonardo Camillo no final, enquanto o personagem Iwana Akame é interpretado por Renato Márcio no início, e justamente por Mauro no final. É possível que tenha acontecido uma confusão entre qual personagem Mauro dublou por parte da direção.
+*Em entrevistas, Reinaldo Rodrigues conta que adorava dublar o personagem Itachi e ficava ansioso para suas proximas aparições, a ponto de abrir espaço na agenda para o dublar sempre que possivel, porém ficou triste sabendo de suas poucas aparições e da pausa ocorrida do fim da dublagem até o início do Shippūden. <ref><nowiki>https://youtu.be/AnK76J37umw?si=TtkXBwRpTtUr6t7R</nowiki></ref>
+
+==='''Textos e Adaptação'''===
+
+*Os scripts foram traduzidos com base na versão em inglês e também as pronúncias dos termos da série.
+*Com a demora entre a dublagem de algumas levas de episódios, certas pronúncias acabaram ganhando inconsistências. Um exemplo é o "Rasengan" de Naruto, que em alguns episódios era pronunciado como "Rasêngan" e em outros como "Rasengân".
+
+==Transmissão==
+===Televisão===
+{| class="wikitable-large"
+|-
+! width="50" |Canal
+
+!Data
+! width="50" |Episódios
+!Serviço
+!Classificação
+!País
+|-
+| rowspan="4" |[[Arquivo:CartoonNetwork2004.svg|80px]]
+|1 de janeiro de 2007 - 29 de março de 2007
+|1-52
+| rowspan="4" |TV Paga
+| rowspan="4" |?
+| rowspan="9" |{{Bandeira|Brasil}}
+|-
+|6 de julho de 2009 - 25 de setembro de 2009
+|53-101
+|-
+|7 de abril de 2010 - 4 de julho de 2010
+|105-156
+|-
+|19 de janeiro de 2011 - 29 de abril de 2011 
+|157-220
+|-
+| rowspan="3" |[[Arquivo:SBT2004.png|80px]]
+|2 de julho de 2007 - 11 de setembro de 2007
+| 1-52
+| rowspan="3" |TV Aberta
+| rowspan="5" |{{CI|10}}
+|-
+|23 de março de 2009 - 2 de junho de 2009
+|53-104
+|-
+|9 de abril de 2010 - julho de 2010
+|105-156
+|-
+|[[Arquivo:WarnerChannel2018.png|80px]]
+|11 de julho de 2022 - 3 de novembro de 2023
+| rowspan="2" |1-220
+| rowspan="2" |TV Paga
+|-
+|{{LogoBranca|Adult Swim white.svg|80px}}
+|31 de outubro de 2023 - presente
+|}
+
+===Home Vídeo===
+{| class="wikitable-large"
+! width="50" |Empresa
+!Data
+!Formato
+!Episódios
+!Classificação
+!País
+|-
+|[[Arquivo:PlayArte.png|80px]]
+|2007 - 16 de Novembro de 2011
+|{{LogoPreta|DVD.png|80px}}
+|1-156
+|{{CI|12}}
+|{{Bandeira|Brasil}}
+|}
+
+===Streaming===
+{| class="wikitable-large"
+|-
+! width="50" |Serviço
+!Data
+! width="50" |Episódios
+! Classificação
+!País
+|-
+|[[Arquivo:Claro Video Logo.png|80px]]
+|14 de janeiro de 2015
+|1-220 
+| rowspan="4" |{{CI|14}} 
+| rowspan="15" |{{Bandeira|Brasil}} 
+|-
+|{{Arquivo|Netflix2}}
+|6 de fevereiro de 2017
+|1-220
+|-
+|[[Arquivo:Pluto TV (2020).svg|80px]]
+|18 de novembro de 2020
+|1-220
+|-
+|[[Arquivo:Crunchyroll 2018 vertical.svg|80px]]
+|10 de fevereiro de 2021
+|1-220
+|-
+| rowspan="4" |{{Arquivo|HBO Max}}
+|1º de agosto de 2022 - 26 de fevereiro de 2024 
+|1-52
+| rowspan="6" |{{CI|10}} 
+|-
+|8 de agosto de 2022 - 26 de fevereiro de 2024
+|53-106
+|-
+|22 de agosto de 2022 - 26 de fevereiro de 2024
+|107-163
+|-
+|7 de novembro de 2022 - 26 de fevereiro de 2024
+|164-220
+|-
+|[[Arquivo:Max Logo.png|80px]]
+|26 de fevereiro de 2024 - 9 de julho de 2025
+| rowspan="2" |1-220 
+|-
+|{{LogoPreta|HBO Max (2025).png|80px}}
+|9 de julho de 2025 - presente
+|-
+|{{Arquivo|Prime Video}}
+|1º de novembro de 2023
+|1-220
+|{{CI|16}}
+|-
+| rowspan="4" |{{Arquivo|Disney+}}
+|15 de abril de 2026
+|1-52
+| rowspan="4" |{{CI|14}}
+|-
+|8 de maio de 2026
+|53-106
+|-
+|10 de junho de 2026
+|107-163
+|-
+|15 de julho de 2026
+|164-220
+|}
+
+==Referências ==
+
+*{{Wikipédia|#=Naruto}}
+*{{ANN|#=encyclopedia/anime.php?id=1825}}
+*{{Dublanet|#=forum1/showthread.php?29897-Naruto}}
+*{{Wiki Naruto|Naruto (Série)}}
+*{{Instagram|p/DYE7BojFp9A/|título=Naruto}}
+==Ver Também==
+
+*[[Naruto Shippūden]] (2007-2017)
+*[[Boruto: Naruto Next Generations]] (2017-Presente)
+*[[Lista de Filmes e Especiais de Naruto]] (2003-2005)
+
+==Veja Mais==
+{{NarutoNav}}
+{{CNNav}}
+
+[[en:Naruto]]
+[[es:Naruto]]
+[[fr:Naruto]]
+[[it:Naruto]]
+[[Categoria:Anime]]
+[[Categoria:Dublagens de São Paulo]]
+[[Categoria:Animes do Studio Pierrot]]
+[[Categoria:Animes da Viz Media]]
+[[Categoria:Animes da Aniplex]]
+[[Categoria:Animes da Televix Entertainment]]
+[[Categoria:Animes dos anos 2000]]
+[[Categoria:Dublagens dos anos 2000]]
+[[Categoria:Filmes e séries disponíveis na Netflix]]
+[[Categoria:Filmes e séries disponíveis na Clarovideo]]
+[[Categoria:Filmes e séries disponíveis na Pluto TV Brasil]]
+[[Categoria:Filmes e séries disponíveis na Crunchyroll]]
+[[Categoria:Filmes e séries disponíveis na HBO Max Brasil]]
+[[Categoria:Filmes e séries baseados em mangás da Shonen Jump]]
+[[Categoria:Séries e Filmes da Bandai Visual]]
+[[Categoria:Animes da TV Tokyo]]
+[[Categoria:Filmes e séries disponíveis no Prime Video]]
+[[Categoria:Produções exibidas no Cartoon Network]]
+[[Categoria:Produções exibidas no SBT]]
+[[Categoria:Produções exibidas na Warner Channel]]
+[[Categoria:Produções exibidas no Adult Swim]]
+[[Categoria:Redublagem Parcial]]
+[[Categoria:Dublagens baseadas em outras dublagens]]
+[[Categoria:Dublagens para Home-Vídeo]]

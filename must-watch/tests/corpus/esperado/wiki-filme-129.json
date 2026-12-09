@@ -1,0 +1,35 @@
+{
+ "origem": "wiki",
+ "linhas": 15,
+ "porComo": {
+  "nome/grafia": 2,
+  "nome/igual": 6,
+  "nome/outro-nome": 3,
+  "personagem/igual": 1,
+  "sem-ator": 3
+ },
+ "estudios": [
+  "Delart",
+  "MGE Studios",
+  "Mídia P"
+ ],
+ "porIdentificar": [],
+ "adicionais": 14,
+ "itens": [
+  "Rumi Hiiragi (Chihiro Ogino / Sen) → Rumi Hiiragi #19587 · nome/igual · Ana Lúcia Menezes {Delart} <v1> / Ana Elena Bittencourt {MGE Studios} <v2> / Stephany Custodi {Mídia P} <v3>",
+  "Miyu Irino (Haku) → Miyu Irino #19588 · nome/igual · Felipe Drummond {Delart} <v1> / Eduardo Drummond {MGE Studios} <v2> / Renan Vidal {Mídia P} <v3>",
+  "Mari Natsuki (Yubaba) → Mari Natsuki #19589 · nome/igual · Selma Lopes {Delart} <v1,v2> / Sheila Dorfman {Mídia P} <v3>",
+  "Yumi Tamai (Lin) → 玉井夕海 #19594 · nome/grafia · Iara Riça {Delart} <v1> / Flávia Saddy {MGE Studios} <v2> / Jéssica Marina {Mídia P} <v3>",
+  "Bunta Sugawara (Kamaji) → 菅原文太 #119243 · nome/outro-nome · Jomeri Pozzoli {Delart} <v1> / Luiz Carlos Persy {MGE Studios} <v2> / Anderson Araújo {Mídia P} <v3>",
+  "Takashi Naitô (Akio Ogino) → Takashi Naitô #19590 · nome/igual · Clécio Souto {Delart} <v1> / Guilherme Briggs {MGE Studios} <v2> / Alexandre Drummond {Mídia P} <v3>",
+  "Yasuko Sawaguchi (Yuko Ogino) → Yasuko Sawaguchi #19591 · nome/igual · Priscila Amorim {Delart} <v1,v2> / Adriana Riemer {Mídia P} <v3>",
+  "Ryūnosuke Kamiki (Boh) → Ryunosuke Kamiki #225730 · nome/igual · Erick Bougleux {Delart} <v1> / Taís Feijó {MGE Studios} <v2> / Tarcisio Pureza {Mídia P} <v3>",
+  "Akio Nakamura (Sem Rosto) → — · sem-ator · Luiz Carlos Persy {Delart} <v1> / Alexandre Drummond {MGE Studios} <v2> / Rafael Pinheiro {Mídia P} <v3>",
+  "Tsunehiko Kamijo (Chichiyaku) → Tsunehiko Kamijou #20334 · nome/grafia · Élcio Romar {Delart} <v1> / Reginaldo Primo {MGE Studios} <v2> / Leandro Loureiro {Mídia P} <v3>",
+  "Takehiko Ono (Aniyaku) → 小野武彦 #544088 · personagem/igual · Luiz Carlos Persy {Delart} <v1> / Jorge Lucas {MGE Studios} <v2> / Rafael Corrêa {Mídia P} <v3>",
+  "Yō Ōizumi (Capataz) → 大泉洋 #40450 · nome/outro-nome · Carlos Seidl {Delart} <v1> / Ricardo Rossatto {MGE Studios} <v2> / Bruno Tarta {Mídia P} <v3>",
+  "Koba Hayashi (Espírito do Rio) → — · sem-ator · Guilherme Lopes {MGE Studios} <v2>",
+  "Tatsuya Gashuin (Aogaeru) → 我修院達也 #19592 · nome/outro-nome · Mauro Ramos {Delart} <v1> / Mário Jorge Andrade {MGE Studios} <v2> / João Vitor Balboa {Mídia P} <v3>",
+  "MGE Studios (Delart *Francisco José *Luiz Carlos Persy *Maíra Góes *Márcia Morelli *Mauro Ramos *Nair Amorim *Rosane Corrêa) → — · sem-ator · Mídia P / * Digão Vicente"
+ ]
+}

@@ -1,0 +1,2278 @@
+{{Avisos2}}{{Infobox de produção com etapas
+|image1=Futurama.jpg
+|idioma_original=Inglês {{Bandeira|Estados Unidos}}
+|estúdio_de_dublagem_1=[[Dublavídeo]]<br><small>(1ª-4ª)</small>
+|estúdio_de_dublagem_2=[[Clone]]<br><small>(5ª-7ª)</small>
+|estúdio_de_dublagem_3=[[Dubbing & Mix]]<br><small>(8ª-10ª)</small>
+|estúdio_de_dublagem_4=[[Media Access Company]] <small>(11ª-)</small>
+|direção_de_dublagem_1=[[Lúcia Helena]]<br>[[Leda Figueiró]]<br><small>(1ª-4)</small>
+|direção_de_dublagem_2=[[Wellington Lima]]<br><small>(5ª)</small><br/>[[Figueira Júnior]]<br><small>(6ª)</small><br/>[[Nair Silva]]<br><small>(7ª)</small>
+|tradução 2=[[Adriana Akemi Ogawa]]
+|direção_de_dublagem_3=[[Cassius Romero]]<br>[[Rex Nunes]]<br><small>(8ª-10ª)</small>
+|direção_de_dublagem_4=[[Wellington Lima]] <small>(11ª)</small>
+|lugar_de_dublagem=
+|país_de_origem=Estados Unidos {{Bandeira|Estados Unidos}}
+|temporadas=10|episódios=170|duração episódio=23min|ano=1999-2013<br>2023-2026
+|tradução e adaptação 1=[[Rachel Gardim Vieira]]<br><small>(1ª-4ª)</small>
+|tradução e adaptação 3=
+|coordenação=[[Rex Nunes]] (Dubbing & Mix)|gerente_criativo=[[Janete Passarelli]]<br><small>(8ª temporada)</small>
+|dublagem_em_português_produzido_por=[[Arquivo:20th Century Fox.png|90px]]<br><small>(1ª-7ª temporada)</small><hr>[[Arquivo:Disney Character Voices International Logo.png|120px|link=Disney Character Voices International]]<br><small>(8ª temporada-)</small>
+|tradução=|tradução 3=[[Marina Pastore]]<br><small>(8ª temporada-)</small>|lugar_de_dublagem_3=São Paulo, SP {{Bandeira|SP}}<hr> Rio de Janeiro, RJ {{Bandeira|RJ}} <small>(8ª temporada-)</small>|lugar_de_dublagem_1=São Paulo, SP {{Bandeira|SP}}|lugar_de_dublagem_2=São Paulo, SP {{Bandeira|SP}}}}'''Futurama''' é uma sitcom animada americana de ficção científica criada por Matt Groening o mesmo criador dos Os Simpsons e desenvolvida por ele e David X. Cohen para a Fox Broadcasting Company.
+
+{{Sinopse|As aventuras de Fry, um entregador de pizzas que foi acidentalmente congelado e acorda mil anos depois. Ele é acolhido por seu único descendente, um cientista idoso e confuso que possui um pequeno serviço de entrega.}}
+
+==Elenco==
+===Personagens principais===
+{| class="wikitable-large" 
+|-
+! width="50" |Imagens
+!Personagens
+!Vozes Originais 
+!Dubladores
+!Temporadas
+!Episódios
+|- 
+! colspan="6" align="center" |Trabalhadores do Planet Express
+|-
+| style="padding: 0;" |[[Arquivo:Futurama - Philip J. Fry.png|75px]]
+|[[Philip J. Fry]]
+|[[Billy West]]
+|[[Figueira Júnior]]
+| colspan="2" |1ª-11ª
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Futurama - Turanga Leela.png|75px]]
+| rowspan="3" |[[Turanga Leela]]
+| rowspan="3" |[[Katey Sagal]]
+|[[Isaura Gomes]]
+| colspan="2" |1ª-7ª
+|-
+|[[Isabela Quadros]]
+| colspan="2" |8ª-
+|-
+| style="padding: 0;" |[[Arquivo:Leela niña.png|75px]]
+|[[Márcia Regina]] <small>(criança)</small>
+|3ª
+|41
+|-
+| rowspan="3" style="padding: 0;" |[[Arquivo:Futurama - Bender Rodríguez.png|75px]]
+| rowspan="3" |[[Bender Rodríguez]]
+| rowspan="3" |[[John DiMaggio]]
+|[[Aldo César]]
+| colspan="1" |1ª-2ª
+|1-29
+|-
+|[[Silvio Navas]]
+| colspan="1" |2ª-4ª
+|30-72
+|-
+|[[Wellington Lima]]
+| colspan="2" |5ª-
+|-
+| rowspan="3" style="padding: 0;" |[[Arquivo:Futurama - Profesor Farnsworth.png|75px]]
+| rowspan="3" |[[Hubert J. Farnsworth|Professor Farnsworth]]
+| rowspan="3" |[[Billy West]]
+|[[Gileno Santoro]]
+| colspan="2" |1ª-4ª
+|-
+|[[José Carlos Guerra]]
+| colspan="2" |5ª-7ª
+|-
+|[[Carlos Gesteira]]
+| colspan="2" |8ª-
+|-
+| rowspan="3" style="padding: 0;" |[[Arquivo:Futurama - Hermes Conrad.png|75px]]
+| rowspan="3" |Hermes Conrad
+| rowspan="3" |[[Phil LaMarr]]
+|[[Cássius Romero|Cassius Romero]]
+| colspan="2" |1ª-3ª
+|-
+|[[Tatá Guarnieri]]
+| colspan="2" |4ª
+|-
+|[[Ramon Campos]]
+| colspan="2" |5ª-
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Futurama - Dr. Zoidberg.png|75px]]
+| rowspan="2" |Dr. Zoidberg
+| rowspan="2" |[[Billy West]]
+|[[Arakén Saldanha]]
+| colspan="2" |1ª-4ª
+|-
+|[[Guilherme Lopes]]
+| colspan="2" |5ª-
+|-
+| rowspan="3" style="padding: 0;" |[[Arquivo:Futurama - Amy Wong.png|75px]]
+| rowspan="3" |Amy Wong
+| rowspan="3" |[[Lauren Tom]]
+|[[Tânia Gaidarji]]
+|1ª-2ª
+|2-27
+|-
+|[[Fátima Noya]]
+|2ª
+|28-29
+|-
+|[[Raquel Marinho]]
+| colspan="1" |2ª-
+|30-
+|-
+| rowspan="4" style="padding: 0;" |[[Arquivo:Futurama - Mordelón.png|75px]]
+| rowspan="4" |Nibbler
+| rowspan="4" |[[Frank Welker]]
+|[[Hélio Vaccari]]
+| colspan="2" |3ª-4ª
+|-
+|[[Fábio de Castro]]
+| colspan="2" |5ª
+|-
+|[[Gilmar Lourenço]]
+| colspan="2" |6ª-7ª
+|-
+|[[Vanderlan Mendes]]
+| colspan="2" |8ª-
+|-
+| rowspan="7" style="padding: 0;" |[[Arquivo:Futurama - Scruffy.png|75px]]
+| rowspan="7" |Scruffy
+| rowspan="7" |[[David Herman]]
+|[[João Batista]]
+| colspan="2" |2ª
+|-
+|[[Walter Breda]]
+| colspan="2" |3ª-4ª
+|-
+|[[Mauro Castro]]
+|3ª
+|34
+|-
+|[[Fernando Prata]]
+|5ª
+|[[Futurama: O Jogo de Bender|81]]
+|-
+|[[Walter Cruz]]
+| colspan="2" |5ª-6ª
+|-
+|[[Alexandre Soares]]
+| colspan="2" |7ª
+|-
+|[[Faduli Costa]]
+| colspan="2" |8ª-
+|-
+| rowspan="4" style="padding: 0;" |[[Arquivo:Cubert.png|75px]]
+| rowspan="4" |Cubert J. Farnsworth
+| rowspan="4" |[[Kath Soucie]]
+|[[Yuri Chesman]]
+| colspan="2" |2ª-4ª, 8ª-
+
+|-
+|[[Thiago Keplmair]]
+|3ª
+|50
+|-
+|[[Wendel Bezerra]]
+| colspan="2" |5ª
+|-
+|[[Bruno Dias]]
+| colspan="2" |6ª-7ª
+|}
+
+===Personagens Secundários===
+{| class="wikitable-large" 
+|-
+! width="50" |Imagens
+!Personagem
+!Voz Original
+!Dubladores
+!Temporada
+!Episodio
+|- 
+! colspan="6" align="center" |Família Conrad
+|-
+| rowspan="3" style="padding: 0;" |[[Arquivo:Labarbara_conrad.png|75px]]
+| rowspan="3" |LaBarbara Conrad
+| rowspan="3" |[[Dawnn Lewis]]
+|[[Raquel Marinho]]
+|1ª
+|10
+|-
+|[[Adriana Pissardini]]
+| colspan="2" |2ª-4ª, 8ª-
+|-
+|[[Cássia Bisceglia]]
+| colspan="2" |5ª-7ª
+|-
+| rowspan="4" style="padding: 0;" |[[Arquivo:Dwight_conrad.png|75px]]
+| rowspan="4" |Dwight Conrad
+| rowspan="4" |[[Phil LaMarr]]
+|[[Fábio Lucindo]]
+| colspan="2" |3ª-4ª, 8ª-
+
+|-
+|[[Thiago Longo]]
+|5ª
+|[[Futurama: O Jogo de Bender|74-76]]
+|-
+|[[Robson Kumode]]
+| colspan="2" |6ª
+|-
+|[[Luy Campos]]
+|7ª
+|133
+|-
+! colspan="6" align="center" |Família da Mamãe
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Futurama - Mamá.png|75px]]
+| rowspan="2" |Mamãe
+| rowspan="2" |[[Tress MacNeille]]
+|[[Helena Samara]]
+| colspan="2" |1ª-4ª
+|-
+|[[Zayra Zordan]]
+| colspan="2" |5ª-
+|-
+| rowspan="5" style="padding: 0;" |[[Arquivo:Futurama - Walt.png|75px]]
+| rowspan="5" |Walt
+| rowspan="5" |[[Maurice LaMarche]]
+|[[Eudes Carvalho]]
+|1ª
+
+|6
+|-
+|[[João Batista]]
+|2ª
+|27
+
+|-
+|[[Tatá Guarnieri]]
+|3ª
+
+|53
+|-
+|[[Élcio Sodré]]
+|5ª
+|[[Futurama: O Jogo de Bender|81-84]]
+|-
+|[[Márcio Marconato]]
+|8ª
+|142
+|-
+| rowspan="3" style="padding: 0;" |[[Arquivo:Larryfuturama.png|75px]]
+| rowspan="3" |Larry
+| rowspan="3" |[[David Herman]]
+|[[Fábio Villalonga]]
+|1ª
+|6
+|-
+|[[Eudes Carvalho]]
+|2ª
+|27
+|-
+|[[Sérgio Corcetti]]
+|5ª
+|[[Futurama: O Jogo de Bender|81-84]]
+|-
+| rowspan="3" style="padding: 0;" |[[Arquivo:Ignar.png|75px]]
+| rowspan="3" |Igner
+| rowspan="3" |[[John DiMaggio]]
+|[[Márcio Araújo]]
+|1ª
+|6
+|-
+|[[Carlos Silveira]]
+|2ª-3ª
+|27, 50, 53
+|-
+|[[Flávio Dias]]
+|5ª
+|[[Futurama: O Jogo de Bender|81-84]]
+|-
+! colspan="6" align="center" |Família Turanga
+|-
+| rowspan="4" style="padding: 0;" |[[Arquivo:Turanga morris.png|75px]]
+| rowspan="4" |Turanga Morris
+| rowspan="4" |[[David Herman]]
+|[[Sérgio Moreno]]
+|4ª
+|56
+|-
+|[[Renato Márcio]]
+|4ª
+|58, 63
+|-
+|[[Antônio Carlos Dalessio]]
+|5ª
+|[[Futurama: O Jogo de Bender|81]]
+|-
+|[[Carlos Eduardo Amorim]]
+|6ª-7ª
+|100, 103, 119
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Turanga munda.png|75px]]
+| rowspan="2" |Turanga Munda
+| rowspan="2" |[[Tress MacNeille]]
+|[[Rosana Beltrame]]
+|4ª
+|56, 58, 63
+|-
+|[[Nair Silva]]
+|5ª-7ª
+|[[Futurama: O Jogo de Bender|81]], 100, 103, 119
+|-
+! colspan="6" align="center" |Família Wong
+|-
+| rowspan="3" style="padding: 0;" |[[Arquivo:Leo_Wong.png|75px]]
+| rowspan="3" |Leo Wong
+| rowspan="2" |[[Billy West]]
+|[[Sérgio Galvão]]
+|1ª, 3ª-4ª
+|10-11, 36,<br>42, 55-63
+|-
+| rowspan="2" |[[Fábio Moura]]
+| colspan="2" |5ª-7ª
+|-
+|[[Feodor Chin]]
+| colspan="2" |8ª-
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Futurama - Inez Wong.png|75px]]
+| rowspan="2" |Inez Wong
+| rowspan="2" |[[Lauren Tom]]
+|[[Maralisi Tartarini]]
+|1ª, 3ª-4ª
+|10, 42, 63
+|-
+|[[Zayra Zordan]]
+| colspan="2" |5ª-
+|-
+! colspan="6" align="center" |Humanos
+|-
+| rowspan="4" style="padding: 0;" |[[Arquivo:Futurama - Zapp Brannigan.png|75px]]
+| rowspan="4" |Zapp Brannigan
+| rowspan="4" |[[Billy West]]
+|[[Daoiz Cabezudo]]
+| colspan="2" |1ª-4ª
+|-
+|[[Antônio Moreno]]
+|2ª
+|20
+|-
+|[[Marco Antônio Abreu]]
+| colspan="2" |5ª-6ª, 8ª-
+|-
+|[[Fernando Prata]]
+| colspan="2" |7ª
+|-
+| rowspan="4" style="padding: 0;" |[[Arquivo:Futurama - Wernstrom.png|75px]]
+| rowspan="5" |Dr. Ogden Wernstrom
+| rowspan="5" |[[David Herman]]
+|[[Luiz Carlos de Moraes]]
+| colspan="2" |1ª, 8°-
+|-
+|[[Sérgio Galvão]]
+|3ª
+|50
+|-
+|[[Carlos Silveira]]
+|4ª
+|62, 68
+|-
+|[[Hélio Vaccari]]
+| colspan="2" |5ª-7ª
+|-
+|style="padding: 0;" |[[Arquivo:Dr. Ogden Wernstrom jovem (Futurama).png|75x75px]]
+|[[Marco Aurélio Campos]]<br><small>(jovem)</small>
+|1°
+|8
+|-
+| rowspan="4" style="padding: 0;" |[[Arquivo:Bubblegum_Tate.png|75px]]
+| rowspan="4" |Ethan "Bubblegum" Tate
+| rowspan="4" |[[Phil LaMarr]]
+|[[Affonso Amajones]]
+|3ª
+|46, 54
+|-
+|[[Rodrigo Andreatto]]
+|4ª
+|58
+|-
+|[[Renan Gonçalves]]
+|5ª
+|[[Futurama: O Jogo de Bender|73-76]]
+|-
+|?
+|6ª
+|96, 98
+|-
+| rowspan="7" style="padding: 0;" |[[Arquivo:Futurama_-_Linda.png|75px]]
+| rowspan="7" |Linda Van Schoonhoven
+| rowspan="7" |[[Tress MacNeille]]
+|[[Isabel de Sá]]
+|1ª
+|8
+|-
+|[[Patrícia Scalvi]]
+|2ª
+|16-25
+|-
+|[[Rosana Beltrame]]
+|2ª-3ª
+|27, 49, 62
+|-
+|[[Adriana Pissardini]]
+|3ª
+|37, 39
+|-
+|[[Márcia Regina]]
+|3ª
+|54
+|-
+|[[Shallana Costa]]
+| colspan="2" |5ª-7ª
+|-
+|[[Gisele Vechin]]
+| colspan="2" |8ª-10ª
+|-
+| rowspan="6" style="padding: 0;" |[[Arquivo:Sr._panucci.png|75px]]
+| rowspan="6" |Sr. Panucci
+| rowspan="17" |[[John DiMaggio]]
+|[[Sérgio Galvão]]
+|1ª
+|1
+|-
+|[[Silvio Navas]]
+|2ª
+|29
+|-
+|[[Hélio Vaccari]]
+| rowspan="2" |4ª
+|61
+|-
+|[[Walter Cruz]]
+|64
+|-
+|[[Carlos Eduardo Amorim]]
+|5ª, 7ª
+|74-76, 137
+|-
+|?
+|6ª
+|112
+|-
+| rowspan="7" style="padding: 0;" |[[Arquivo:Sal_futurama.png|75px]]
+| rowspan="7" |Sal
+|[[Antônio Moreno]]
+|1ª
+|2
+|-
+|[[Fábio Villalonga]]
+| colspan="2" |3ª-4ª
+|-
+|[[João Batista]]
+|3ª
+|34, 38
+|-
+|[[Luiz Laffey]]
+|4ª
+|49
+|-
+|[[Zeca Rodrigues]]
+|4ª
+|63
+|-
+|[[Paulo Ávila]]
+|5ª
+|[[Futurama: O Jogo de Bender|81]]
+|-
+| ?
+|6ª
+|91
+|-
+| rowspan="4" style="padding: 0;" |[[Arquivo:Yancy fry sr..png|75px]]
+| rowspan="4" |Yancy Fry, Sr.
+|[[João Batista]]
+|3ª
+|36
+|-
+|[[Mauro Castro]]
+|4ª
+|61
+|-
+|?
+|6ª
+|112
+|-
+|[[Ricardo Vasconcelos]]
+|7ª
+|137
+|-
+| rowspan="3" style="padding: 0;" |[[Arquivo:Señora fry.png|75px]]
+| rowspan="3" |Sra. Fry
+| rowspan="3" |[[Tress MacNeille]]
+|[[Adriana Pissardini]]
+| colspan="2" |1ª-4ª
+|-
+|?
+| colspan="2" |6ª
+|-
+|[[Silvia Pompeo]]
+|7ª
+|137
+|-
+| rowspan="4" style="padding: 0;" |[[Arquivo:Yancy fry jr..png|75px]]
+| rowspan="4" |Yancy Fry Jr.
+| rowspan="4" |[[Tom Kenny]]
+|[[Wendel Bezerra]]
+| rowspan="2" |3ª
+| rowspan="2" |36
+|-
+|[[Wellington Lima]] <small>(2 loops)</small>
+|-
+|[[Alexandre Marconato]]
+|3ª
+|61
+|-
+|[[Gilmar Lourenço]]
+|7ª
+|137
+|-
+| rowspan="3" style="padding: 0;" |[[Arquivo:Hattie mcdougal.png|75px]]
+| rowspan="3" |Hattie McDoogal
+| rowspan="3" |[[Tress MacNeille]]
+|[[Rosana Beltrame]]
+| colspan="2" |1ª-2ª
+|-
+|[[Márcia Regina]]
+|4ª
+|53
+|-
+|?
+| colspan="2" |5ª-7ª
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Frida cascada.png|75px]]
+| rowspan="2" |Frida Waterfall
+| rowspan="2" |[[Phil Hendrie]]
+|[[Zayra Zordan]]
+|4ª
+|59
+|-
+| ?
+| colspan="2" |5ª
+|-
+| rowspan="4" style="padding: 0;" |[[Arquivo:Michelle_futurama.png|75px]]
+| rowspan="4" |Michelle
+|[[Kath Soucie]]
+|[[Fátima Noya]]
+|1ª
+|1
+|-
+| rowspan="3" |[[Sarah Silverman]]
+|[[Eleonora Prado]]
+|2ª
+|32
+|-
+|?
+|5ª
+|[[Futurama: O Grande Golpe de Bender|74]]
+|-
+|[[Paula Zanetti]]
+|7ª
+|137
+|-
+| style="padding: 0;" |[[Arquivo:Futurama_-_Changstein_El-Gamal.png|75px]]
+|Padre Changstein El-Gamal
+|[[David Herman]]
+|[[Carlos Silveira]]
+| colspan="2" |3ª-5ª
+|-
+| style="padding: 0;" |[[Arquivo:Futurama_-_Dra._Cahill.png|75px]]
+|Dra. Cahill
+|[[Tress MacNeille]]
+| ?
+| colspan="2" |5ª-7ª
+|-
+| style="padding: 0;" |[[Arquivo:Benbeeler.jpg|75px]]
+|[https://futurama.fandom.com/wiki/Ben_Beeler Dr. Ben Beeler]
+|[[David Herman]]
+| rowspan="2" |[[Renato Parentes]]
+| colspan="2" |9ª-10ª
+|-
+| style="padding: 0;" |[[Arquivo:Cookie_futurama.png|75px]]
+|Cookie
+|[[Billy West]]
+| colspan="2" |8ª-10ª
+|-
+! colspan="6" align="center" |Robôs
+|-
+| rowspan="6" style="padding: 0;" |[[Arquivo:Futurama - Roberto.png|75px]]
+| rowspan="6" |Roberto
+| rowspan="6" |[[David Herman]]
+|[[Luiz Laffey]]
+|3ª
+|41, 43
+|-
+|[[Roberto Leite]]
+|4ª
+|68
+|-
+| ?
+| colspan="2" |5ª
+|-
+|[[Alexandre Soares]]
+|6ª
+|92
+|-
+| ?
+|7ª
+|121
+|-
+|[[Cléber Simões]]
+| colspan="2" |8ª-
+|-
+| rowspan="4" style="padding: 0;" |[[Arquivo:Robot_Devil.png|75px]]
+| rowspan="4" |Robô Diabo
+| rowspan="4" |[[Dan Castellaneta]]
+|[[Tatá Guarnieri]]
+|1ª
+|9
+|-
+|[[Sérgio Moreno]]
+|4ª
+|72
+|-
+|[[Rick dos Anjos]]
+|5ª
+|[[Futurama: A Besta de Um Bilhão de Traseiros|80]]
+|-
+| ?
+|6ª
+|107
+|-
+| rowspan="5" style="padding: 0;" |[[Arquivo:Calculon.png|75px]]
+| rowspan="5" |Calculon
+| rowspan="14" |[[Maurice LaMarche]]
+|[[João Batista]]
+|1ª-2ª
+|3-14
+|-
+|[[Antônio Moreno]]
+|2ª-4ª
+|21-27, 53, 67
+|-
+|[[Alexandre Marconato]]
+|3ª
+|31-40
+|-
+| rowspan="2" |[[Luiz Antônio Lobue]]
+|5ª
+|[[Futurama: A Besta de Um Bilhão de Traseiros|77-80]], 83
+|-
+| colspan="2" |8ª-
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Crushinator futurama.png|75px]]
+| rowspan="2" |Detonador
+|[[João Batista]]
+|1ª-2ª
+|2, 19
+|-
+|[[Mauro Castro]]
+|3º
+|62
+|-
+| rowspan="5" style="padding: 0;" |[[Arquivo:Donbot.png|75px]]
+| rowspan="5" |Donbot
+|[[Walter Breda]]
+|2ª
+|26
+|-
+|[[Sérgio Galvão]]
+|3ª
+|38
+|-
+| ?
+|5ª
+|[[Futurama: O Jogo de Bender|76]]
+|-
+|?
+|5ª-6ª
+|[[Futurama Em: A Distante e Selvagem Era Verde|85-88]], 102
+|-
+|[[Mauro Ramos]]
+|8ª
+|140
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Dr. perceptron.png|75px]]
+| rowspan="2" |Dr. Perceptron
+|[[Fábio Villalonga]]
+|3ª
+|43
+|-
+|[[Rick dos Anjos]]
+| colspan="2" |[[Futurama: O Jogo de Bender|5ª]]
+|-
+| rowspan="3" style="padding: 0;" |[[Arquivo:Futurama_-_Flexo.png|75px]]
+| rowspan="3" |Flexo
+| rowspan="3" |[[John DiMaggio]]
+|[[Aldo César]]
+|2ª
+|19
+|-
+|[[Silvio Navas]]
+|3ª
+|38
+|-
+|[[Wellington Lima]]
+|6ª
+|91
+|-
+| rowspan="3" style="padding: 0;" |[[Arquivo:Futurama_-_Monique.png|75px]]
+| rowspan="3" |Monique
+| rowspan="5" |[[Tress MacNeille]]
+|[[Márcia Regina]]
+| colspan="2" |1ª-4ª
+|-
+| ?
+| colspan="2" |5ª-7ª
+|-
+|[[Denise Reis]]
+| colspan="2" |8ª
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Futurama - Pequeño Tim.png|75px]]
+| rowspan="2" |Pequeno Tim
+|[[Fábio Lucindo]]
+| colspan="2" |2ª-4ª
+|-
+| ?
+| colspan="2" |5ª-7ª
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Joey_mousepad.png|75px]]
+| rowspan="2" |Joey Mousepad
+| rowspan="2" |[[John DiMaggio]]
+|[[Alexandre Marconato]]
+|2ª-3ª
+|26-38
+|-
+|?
+|5ª
+|[[Futurama Em: A Distante e Selvagem Era Verde|85-88]]
+|-
+| rowspan="4" style="padding: 0;" |[[Arquivo:Clamps.png|75px]]
+| rowspan="4" |Pinças
+| rowspan="4" |[[Maurice LaMarche]]
+|[[Carlos Silveira]]
+|2ª
+|26
+|-
+|[[Sérgio Moreno]]
+|3ª
+|38
+|-
+| ?
+|5ª
+|[[Futurama: O Jogo de Bender|76]]
+|-
+|?
+|5ª-6ª
+|[[Futurama Em: A Distante e Selvagem Era Verde|85-88]], 102
+|-
+| rowspan="5" style="padding: 0;" |[[Arquivo:Santa_robot_-_futurama.png|75px]]
+| rowspan="5" |Papai Noel Robô
+|[[John Goodman]]
+| rowspan="2" |[[Walter Breda]]
+|2ª
+|17
+|-
+| rowspan="4" |[[John DiMaggio]]
+|3ª
+|35
+|-
+|[[Sidney Lilla]]
+|5ª
+|[[Futurama: O Jogo de Bender|75]]
+|-
+|[[Carlos Silveira]]
+|5ª-6ª
+|76-101
+|-
+| ?
+|8ª
+|146
+|-
+| style="padding: 0;" |[[Arquivo:Fanny_futurama.png|75px]]
+|Fanny
+|[[Tress MacNeille]]
+|[[Denise Reis]]
+|5ª
+|[[Futurama Em: A Distante e Selvagem Era Verde|85-88]]
+|-
+| rowspan="4" style="padding: 0;" |[[Arquivo:Futurama - URL.png|75px]]
+| rowspan="4" |URL
+| rowspan="3" |[[John DiMaggio]]
+|[[Paulo Celestino]]
+|1ª-2ª
+|1-26
+|-
+|[[Alexandre Marconato]]
+|3ª
+|37
+|-
+|?
+|6ª
+|104
+|-
+|[[Kevin Michael Richardson]]
+|[[Francisco Júnior]]
+| colspan="2" |8ª
+|-
+| rowspan="8" style="padding: 0;" |[[Arquivo:Futurama - Reverendo Preacherbot.png|75px]]
+| rowspan="8" |Reverendo Lionel Preacherbot
+| rowspan="8" |[[Phil LaMarr]]
+|[[Silvio Giraldi]]
+|1ª
+|9
+|-
+|[[Flávio Dias]]
+| rowspan="3" |2ª
+|17
+|-
+|[[Ronaldo Artnic]]
+|22
+|-
+|[[Alexandre Marconato]]
+|31
+|-
+|[[Guilherme Lopes]]
+|3ª
+|46
+|-
+|[[Carlos Campanile]]
+| rowspan="2" |4ª
+|62
+|-
+| [[Luiz Antônio Lobue]]
+|67
+|-
+| ?
+|6ª
+|92
+|-
+| rowspan="4" style="padding: 0;" |[[Arquivo:Futurama - Robot hedonista.png|75px]]
+| rowspan="4" |Hedonisrobô
+| rowspan="4" |[[Maurice LaMarche]]
+|[[Flávio Dias]]
+| colspan="2" |4ª
+|-
+| ?
+| colspan="2" |5ª
+|-
+| ?
+| colspan="2" |6ª-7ª
+|-
+|[[Francisco Júnior]]
+|8°
+|142
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Eddie el disfuncional.png|75px]]
+| rowspan="2" |Eddie, o disfuncional
+| rowspan="2" |[[David Herman]]
+|[[Sérgio Moreno]]
+|2ª
+|20
+|-
+|[[Silvio Giraldi]]
+|3ª
+|43
+|-
+| style="padding: 0;" |[[Arquivo:Robô 1-X (Futurama).png|75x75px]]
+|Robô 1-X
+|[[Phil LaMarr]]
+|[[Raul Schlosser]]
+|4ª
+
+|68
+|-
+| style="padding: 0;" |[[Arquivo:Bev_futurama.png|75px]]
+|Bev
+|[[Wanda Sykes]]
+|[[Nair Silva]]
+|7ª
+|115
+|-
+|-
+! colspan="6" align="center" |Extraterrestres e outros
+|-
+| rowspan="4" style="padding: 0;" |[[Arquivo:Futurama - Kif Kroker.png|75px]]
+| rowspan="4" |Kif Kroker
+| rowspan="10" |[[Maurice LaMarche]]
+|[[Marcelo Pissardini]]
+| colspan="2" |1ª-5ª
+|-
+|[[Fábio Vilalonga]]
+|3ª
+|31
+|-
+|[[Régis Nunes|Rex Nunes]]
+| colspan="2" |6ª-10ª
+|-
+|[[Thiago Córdova]]
+| colspan="2" |11ª-
+|-
+| rowspan="6" style="padding: 0;" |[[Arquivo:Morbo.png|75px]]
+| rowspan="6" |Morbo
+|[[Sérgio Galvão]]
+|1ª
+|8
+|-
+|[[João Batista]]
+|2ª-3ª
+|16-25, 29-49
+|-
+|[[Silvio Navas]]
+|2ª
+|27
+|-
+|[[Alexandre Marconato]]
+|3ª-4ª
+|54-72
+|-
+|[[Gilmar Lourenço]]
+| colspan="2" |5ª, 8ª-
+|-
+| ?
+| colspan="2" |6ª-7ª
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Futurama - Guenter.png|75px]]
+| rowspan="2" |Gunther
+| rowspan="2" |[[Tress MacNeille]]
+|[[Marcelo Campos]]
+|1ª
+|11
+|-
+|[[Bruno Dias]]
+|7ª
+|131
+|-
+| style="padding: 0;" |[[Arquivo:Doctor banjo futurama.png|75px]]
+|Dr. Banjo
+|[[David Herman]]
+|[[Glauco Marques]]
+| colspan="2" |6ª-8ª
+|-
+| style="padding: 0;" |[[Arquivo:Axl.png|75px]]
+|Axl
+|[[Maurice LaMarche]]
+|[[Gabriel Martins]]
+|8ª
+|142
+|-
+| style="padding: 0;" |[[Arquivo:Mandy-Futurama.png|75px]]
+|Mandy
+| rowspan="2" |[[Tress MacNeille]]
+|[[Rafaela Gonçalves]]
+|8ª
+|142
+|-
+| style="padding: 0;" |[[Arquivo:Newt-Futurama.png|75px]]
+|Newt
+|[[Cloe Nunes Galvão]]
+|8ª
+|142
+|}
+
+===Outros Personagens===
+{| class="wikitable-large" 
+|-
+! width="50" |Imagens
+!Personagens
+!Vozes Originais
+!Dubladores
+!Temporada
+!Episódio
+|-
+! colspan="6" align="center" |Terra 
+|-
+| rowspan="4" style="padding: 0;" |[[Arquivo:Abner doubledeal.png|75px]]
+| rowspan="4" |Abner Doubledeal 
+| rowspan="4" |[[Tom Kenny]]
+|[[Marcelo Pissardini]]
+|2ª
+|21
+|-
+|[[Affonso Amajones]]
+|3ª
+|48
+|-
+|[[Fernando Perón]]
+|6ª
+|109
+|-
+| ?
+|7ª
+|120
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Futurama_-_Pazuzu.png|75px]]
+| rowspan="2" |Pazuzu
+| rowspan="2" |[[David Herman]]
+|[[Ivo Roberto]]
+|4ª
+|63
+|-
+|?
+|5ª
+|[[Futurama: A Besta de um Bilhão de Traseiros|78]]
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Randy muchnik.png|75px]]
+| rowspan="2" |Randy Muchnik
+| rowspan="2" |[[John DiMaggio]]
+|[[Mauro Castro]]
+|4ª
+|63, 70
+|-
+|?
+|7ª
+
+|133-134
+|-
+| rowspan="8" style="padding: 0;" |[[Arquivo:Hiper-pollo.png|75px]]
+| rowspan="8" |Hiper-galo 
+| rowspan="12" |[[Maurice LaMarche]]
+|[[Carlos Campanile]]
+| 2ª
+|15
+|-
+|[[Daoiz Cabezudo]]
+| rowspan="3" |3ª
+|35
+|-
+|[[Sérgio Galvão]]
+|37
+|-
+| rowspan="2" |[[Walter Breda]]
+|43
+|-
+|4ª
+
+|59
+|-
+| ?
+| rowspan="2" | 6ª
+|102
+|-
+|?
+|113
+|-
+|[[Gilmar Lourenço]]
+|8ª
+|141
+|-
+| rowspan="4" style="padding: 0;" |[[Arquivo:Fishy joe gillman.png|75px]]
+| rowspan="4" |Joseph "Fishy Joe" Gilman 
+|[[Silvio Navas]]
+|2ª
+|28
+|-
+|[[Antônio Moreno]]
+|3ª 
+|48
+|-
+| ?
+|5ª
+|[[Futurama: A Besta de Um Bilhão de Traseiros|79]]
+|-
+| ?
+|6ª
+|98
+|-
+| rowspan="3" style="padding: 0;" |[[Arquivo:Number-9-futurama-into-the-wild-green-yonder-2.45.jpg|75px]]
+| rowspan="3" |Número 9
+| rowspan="3" |[[David Herman]]
+|[[Sidney Lilla]]
+|5ª
+|[[Futurama Em: Distante e Selvagem Era Verde|86-88]]
+|-
+| ?
+| rowspan="2" | 7ª
+|116
+|-
+| ?
+|138
+|-
+| style="padding: 0;" |[[Arquivo:Blek futurama.png|75px]]
+|Blek 
+|[[Maurice LaMarche]]
+|[[Luiz Carlos de Moraes]]
+|3ª
+|48
+|-
+| style="padding: 0;" |[[Arquivo:Esposa de blek.png|75px]]
+|Esposa do Blek
+|[[Tress MacNeille]]
+|[[Rosana Beltrame]]
+|3ª
+|48
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Harold zoid.png|75px]]
+| rowspan="2" |Harold Zoid
+|[[Hank Azaria]]
+|[[Francisco Borges]]
+|3ª
+|40
+|-
+|[[Maurice LaMarche‎]]
+|?
+|5ª
+|[[Futurama: A Besta de Um Bilhão de Traseiros|79]]
+|-
+| rowspan="4" style="padding: 0;" |[[Arquivo:Futurama - Alcalde Poopenmeyer.png|75px]]
+| rowspan="4" |Prefeito Randall Poopenmeyer
+| rowspan="4" |[[David Herman]]
+| rowspan="2" |[[Walter Breda]]
+| rowspan="2" | 1ª
+|8
+|-
+|10
+|-
+| rowspan="2" |[[Luiz Antônio Lobue]]
+|3ª
+|35
+|-
+|4ª
+| 58
+|-
+| rowspan="4" style="padding: 0;" |[[Arquivo:Ron whitey.png|75px]]
+| rowspan="4" |Ron Whitey
+| rowspan="4" |[[Billy West]]
+|[[Luiz Carlos de Moraes]]
+| rowspan="2" |3ª 
+|35
+|-
+|[[João Batista]]
+| 43
+|-
+|[[Emerson Camargo]]
+|4ª
+|70 
+|-
+| ?
+|6ª 
+|113
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Morgan_proctor.png|75px]]
+| rowspan="2" |Morgan Proctor
+|[[Nora Dunn]]
+|[[Patrícia Scalvi]]
+|2ª
+|24
+
+|-
+|[[Tress MacNeille]]
+| ?
+|5ª
+|[[Futurama: A Besta de Um Bilhão de Traseiros|79]]
+|-
+| rowspan="4" style="padding: 0;" |[[Arquivo:Smitty futurama.png|75px]]
+| rowspan="4" |Smitty
+| rowspan="4" |[[Billy West]]
+|[[Fábio Villalonga]]
+|1ª-3ª
+|1-37
+|-
+|[[Ronaldo Artnic]]
+|3ª
+|41, 43 
+|-
+|?
+|6ª-7ª
+|¿?
+|-
+|[[Rodrigo Cáceres]]
+| colspan="2" | 8ª
+|-
+| rowspan="4" style="padding: 0;" |[[Arquivo:Futurama - Elzar.png|75px]]
+| rowspan="4" |Elzar
+| rowspan="4" |[[John DiMaggio]]
+|[[Marcelo Pissardini]]
+|1ª-4ª 
+|7-26, 53-70
+|-
+|[[Paulo Porto]]
+| rowspan="2" | 3ª
+|38
+|-
+|[[Fábio Villalonga]]
+|41
+|-
+|[[Fernando Peron|Fernando Péron]]
+| colspan="2" |5ª-6ª, 8ª
+|-
+| rowspan="3" style="padding: 0;" |[[Arquivo:Petunia futurama.png|75px]]
+| rowspan="3" |Petunia
+| rowspan="3" |[[Tress MacNeille]]
+|[[Maralise Tartarine]]
+|2ª-4ª
+|20-71
+|-
+|[[Nair Silva]]
+|6ª-7ª
+|90-140
+|-
+|[[Arlete Montenegro]]
+|8ª
+|142
+|-
+| rowspan="4" style="padding: 0;" |[[Arquivo:Futurama - Barbados Slim.png|75px]]
+| rowspan="4" |Barbados Slim
+| rowspan="3" |[[John DiMaggio]]
+|[[Marcelo Pissardini]]
+|4ª
+|67
+|-
+|[[Sidney Lilla]]
+|5ª
+
+|[[Futurama: O Grande Golpe de Bender|73-76]]
+|-
+|[[Luiz Antônio Lobue]]
+|6ª
+|101
+|-
+|[[Kevin Michael Richardson]]
+| ?
+|8ª
+|147
+|-
+| rowspan="3" style="padding: 0;" |[[Arquivo:Ipji.png|75px]]
+| rowspan="3" |Ipji
+| rowspan="3" |[[Billy West]]
+|[[Sérgio Galvão]]
+|1ª
+|1
+|-
+|[[Marcelo Pissardini]]
+| rowspan="2" |2ª
+|24
+
+|-
+|[[Fábio Villalonga]]
+|32
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Terry futurama.png|75px]]
+| rowspan="2" |Terry
+| rowspan="7" |[[David Herman]]
+| rowspan="2" |[[Daoiz Cabezudo]]
+|1ª-2ª
+|1-24
+|-
+
+|2ª
+|32
+|-
+| style="padding: 0;" |[[Arquivo:Lou futurama.png|75px]]
+|Lou
+|[[Bruno Rocha]]
+|1ª
+|1
+|-
+| rowspan="4" style="padding: 0;" |[[Arquivo:Señor vogel.png|75px]]
+| rowspan="4" |Sr. Vogel
+|[[Carlos Eduardo Amorim]]
+|3ª
+|41
+|-
+| rowspan="2" |[[Walter Breda]]
+| rowspan="2" |4ª
+|56
+|-
+|64
+|-
+|[[Zeca Rodrigues]]
+|6ª
+|109
+|-
+| style="padding: 0;" |[[Arquivo:Lars_joven_adulto_en_bbs.png|75px]]<br>[[Arquivo:Lars_adulto_en_bbs.png|75px]]
+|[[Philip J. Fry|Lars Fillmore]]
+|[[Billy West]]
+|[[Fábio Moura]]
+|5ª
+
+|[[Futurama: O Grande Golpe de Bender|73-76]]
+|-
+|style="padding: 0;" |
+|Adlai Atkins
+|[[Tom Kenny]]
+|[[Affonso Amajones]]
+|3ª
+|41
+|-
+|style="padding: 0;" |
+|Sean
+|[[David Herman]]
+|[[Ricardo Campos]]
+|7ª
+|131 
+|-
+|style="padding: 0;" |
+|Darlene
+|[[Tress MacNeille|Tress Macneille]]
+|[[Silvia Pompeo]]
+| 7ª 
+|131
+
+|-
+|style="padding: 0;" |
+|Helmut Spargle
+|[[David Herman]]
+|[[João Francisco Garcia]]
+| 3ª
+|54
+|-
+|style="padding: 0;" |
+|Mugger
+|[[David Herman]]
+|[[Carlos Campanile]]
+|4ª
+|58
+|-
+|style="padding: 0;" |
+|Steve Castle
+|David Herman
+|[[Nestor Chiesse]]
+|3ª
+
+|53
+|-
+|-
+! colspan="6" align="center" |Mutantes
+|-
+| rowspan="3" style="padding: 0;" |[[Arquivo:Dwayne futurama.png|75px]]
+| rowspan="3" |Dwayne
+| rowspan="3" |[[David Herman]]
+|[[Wellington Lima]]
+|2ª
+|14
+
+|-
+|[[Carlos Campanile]]
+| rowspan="2" |4ª
+|56
+
+|-
+|[[Carlos Silveira]]
+|63
+|-
+| rowspan="4" style="padding: 0;" |[[Arquivo:Raoul futurama.png|75px]]
+| rowspan="4" |Raoul Inglis
+| rowspan="4" |[[Maurice LaMarche]]
+|[[Leonardo Camillo]]
+| rowspan="2" |2ª
+
+|14
+|-
+|[[Ivo Roberto]]
+|17
+|-
+|[[Antônio Moreno]]
+| rowspan="2" |4ª
+|56
+
+|-
+|[[Fábio Villalonga]]
+|58
+|-
+| rowspan="4" style="padding: 0;" |[[Arquivo:Vyolet futurama.png|75px]]
+| rowspan="4" |Vyolet
+| rowspan="4" |[[Tress MacNeille]]
+|[[Adriana Pissardini]]
+|2ª
+|14
+
+|-
+|[[Rosana Beltrame]]
+|3ª
+|35
+|-
+|[[Rita Almeida]]
+| rowspan="2" |4ª
+| rowspan="2" |56
+|-
+|[[Maralise Tartarine]]
+|-
+|-
+! colspan="6" align="center" |Outros Planetas
+|-
+| rowspan="3" style="padding: 0;" |[[Arquivo:Lurr.png|75px]]
+| rowspan="3" |Lrrr
+| rowspan="3" |[[Maurice LaMarche]]
+|[[João Batista]]
+|1ª-2ª
+|12, 28
+|-
+|[[Antônio Moreno]]
+|3ª-4ª
+|50, 57, 71 
+|-
+| ?
+
+|6ª-7ª
+|99, 110, 127, 130
+|-
+| rowspan="4" style="padding: 0;" |[[Arquivo:Ndnd.png|75px]]
+| rowspan="4" |Ndnd
+| rowspan="4" |[[Tress MacNeille]]
+|[[Adriana Pissardini]]
+|1ª
+|12
+|-
+|[[Carmen Cozzi]]
+|2ª-4ª
+
+|28, 50, 57, 71
+|-
+| ?
+
+|6ª-7ª
+|99, 127
+|-
+| ?
+|7ª
+|130
+|-
+| style="padding: 0;" |[[Arquivo:Futurama_-_Jrrr.png|75px]]
+|Jrrr
+|[[Lauren Tom]]
+| ?
+|2ª-7ª
+
+|28-130
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Thog futurama.png|75px]]
+| rowspan="2" |Thog
+
+| rowspan="6" |[[Tress MacNeille]]
+|[[Rosely Gonçalves]]
+|3ª
+|33
+|-
+| ?
+|6ª
+|110
+
+|-
+| rowspan="4" style="padding: 0;" |[[Arquivo:Gran_partera_futurama.png|75px]]
+| rowspan="4" |Grande Parteira
+|[[Zayra Zordan]]
+|4ª
+|55
+|-
+|[[Denise Reis]]
+|5ª
+|[[Futurama: A Besta com Um Bilhão de Traseiros|77-78]]
+|-
+| ?
+
+|7ª
+|120
+|-
+|[[Suzete Piloto]]
+| colspan="2" |8ª
+
+|-
+| rowspan="3" style="padding: 0;" |[[Arquivo:Granjero hidroponico.png|75px]]
+| rowspan="3" |Jardineiro hidropônico
+| rowspan="3" |[[Billy West]]
+|[[Luiz Carlos de Moraes]]
+|1ª
+
+|2
+|-
+| ?
+|6ª
+| 102
+|-
+|[[Carlos Seidl]]
+|8°
+|142
+
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Futurama - Gran cerebro.png|75px]]
+| rowspan="2" |Grande cérebro
+| rowspan="2" |[[Maurice LaMarche]]
+|[[Paulo Porto]]
+|3ª
+|39
+|-
+|[[Guilherme Lopes]]
+|4ª
+|64
+
+|-
+| style="padding: 0;" |[[Arquivo:Glurmo.png|75px]]
+| Glurmo
+| rowspan="3" |[[Billy West]]
+|[[Fábio Villalonga]]
+| rowspan="5" |1ª
+|13
+|-
+| style="padding: 0;" |
+|Pequeno Glurmo #1
+|[[Marcos Hailer]]
+|13
+|-
+| style="padding: 0;" |
+|Pequeno Glurmo #2
+|[[Dado Monteiro]]
+|13
+|-
+| style="padding: 0;" |[[Arquivo:Reina slurm.png|75px]]
+|Rainha Slurm
+|[[Tress MacNeille]]
+|[[Helena Samara]]
+|13 
+|-
+| style="padding: 0;" |[[Arquivo:Futurama_-_Slurm_Mckenzie.png|75px]]
+|Slurms MacKenzie
+|[[David Herman]]
+|[[Tatá Guarnieri]]
+|13 
+
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Viento que canta.png|75px]]
+| rowspan="2" |Vento que canta
+| rowspan="2" |[[Billy West]]
+|[[Luiz Carlos de Moraes]]
+|3ª
+|42
+
+|-
+| ?
+|7ª
+|116
+
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Futurama_-_Fiona.png|75px]]
+| rowspan="2" |Fiona
+| rowspan="2" |[[Tress MacNeille]]
+|[[Maralise Tartarine]]
+|3ª
+|39
+|-
+|[[Márcia del Mônaco]]
+|4ª
+|64
+
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Futurama_-_Ken.png|75px]]
+| rowspan="2" |Ken
+| rowspan="2" |[[Billy West]]
+|[[João Batista]]
+|3ª
+|39
+|-
+|[[Emerson Camargo]]
+|4ª
+|64
+|-
+| style="padding: 0;" |[[Arquivo:Ned_farnsworth.png|75px]]<br>[[Arquivo:Ned_farnsworth_joven.png|75px]]
+|Ned Farnsworth
+|[[David Herman]]
+|[[Carlos Eduardo Amorim]]
+| rowspan="4" |7ª
+| rowspan="2" |124
+|-
+| style="padding: 0;" |[[Arquivo:Velma_farnsworth.png|75px]]<br>[[Arquivo:Velma_farnsworth_joven.png|75px]]
+|Velma Farnsworth
+|[[Estelle Harris]]
+|[[Gessy Fonseca]]
+|-
+| style="padding: 0;" |[[Arquivo:Director_de_la_cazeria_futurama.png|75px]]
+|Gerente de caça
+|[[Patrick Stewart]]
+| ?
+|125
+|-
+| style="padding: 0;" |[[Arquivo:Digby futurama.png|75px]]
+|Digby
+
+|[[Maurice LaMarche]]
+|[[Matheo Novaes]]
+|137
+|-
+| style="padding: 0;" |[[Arquivo:Glab_futurama.png|75px]]
+|Glab
+|[[Tress MacNeille]]
+|[[Patrícia Scalvi]]
+|2ª
+|15 
+|-
+| style="padding: 0;" |[[Arquivo:Futurama_-_Alcazar.png|75px]]<br>[[Arquivo:Futurama_-_Alcazar_(2).png|75px]]
+| Alcazar
+|[[David Herman]]
+|[[Renato Márcio]]
+|2ª
+|22
+|-
+! colspan="6" align="center" |Cabeças em Frascos
+
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Futurama_-_Ben_Franklin.png|75px]]
+| rowspan="2" |Cabeça de [[Benjamin Franklin]]
+|[[David Herman]]
+| ?
+|3ª
+
+|43
+|-
+|[[Maurice LaMarche]]
+|?
+|6ª
+|111
+|-
+| style="padding: 0;" |[[Arquivo:Futurama_-_Stephen_Hawking.png|75px]]
+|Cabeça de Stephen Hawking
+|[[Stephen Hawking]]
+| ?
+| colspan="2" |2ª-6ª
+|-
+| rowspan="3" style="padding: 0;" |[[Arquivo:Futurama_-_al_gore.png|75px]]
+| rowspan="3" |Cabeça de [[Al Gore]]
+| rowspan="3" |[[Al Gore]]
+|[[Luiz Antônio Lobue]]
+|4ª 
+|62
+|-
+|[[Marco Antônio Abreu]]
+|5ª-6ª
+|76, 101
+|-
+|?
+|7ª
+|119
+|-
+| rowspan="3" style="padding: 0;" |
+| rowspan="3" |Cabeça de [[Abraham Lincoln]]
+|[[Billy West]]
+| ?
+|2ª
+|12
+|-
+| rowspan="2" |[[Maurice LaMarche]]
+|?
+|5ª
+|88 
+|-
+|?
+|6ª
+|111
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Leonard_Nimoy's_Head.png|75px]]
+| rowspan="2" |Cabeça de Leonard Nimoy
+| rowspan="2" |[[Leonard Nimoy]]
+|[[Antônio Moreno]]
+| 1ª
+|1
+|-
+|[[Hélio Vaccari]]
+|4ª
+|65
+|-
+| rowspan="9" style="padding: 0;" |[[Arquivo:Futurama_-_Richard_Nixon.png|75px]]
+| rowspan="9" |Cabeça de [[Richard Nixon]]
+| rowspan="9" |[[Billy West]]
+|[[João Batista]]
+|1ª
+|1
+|-
+|[[Luiz Carlos de Moraes]]
+| rowspan="3" |2ª
+|16
+|-
+| ?
+|21
+|-
+|[[Osmiro Campos]]
+|30
+|-
+|[[Walter Cruz]]
+|3ª-4ª
+|43, 50, 59
+|-
+| ?
+|3ª
+|46
+|-
+|[[Sérgio Galvão]]
+|4ª
+|62, 70
+|-
+|[[Armando Tiraboschi]]
+| colspan="2" |5ª-6ª, 8ª
+|-
+|[[Alessandro Imperador]]
+|7ª
+| 137
+|-
+| rowspan="3" style="padding: 0;" |[[Arquivo:Futurama_-_George_Takei.png|75px]]
+| rowspan="3" |Cabeça de George Takei
+| rowspan="3" |[[George Takei]]
+|[[Paulo Celestino]]
+|4ª
+|65
+|-
+|[[Guilherme Marques]]
+|5ª-6ª
+|81, 92 
+|-
+| ?
+|7ª
+| 119
+|-
+| rowspan="3" style="padding: 0;" |
+| rowspan="3" |Cabeça de [[George Washington]]
+| rowspan="3" |[[Maurice LaMarche]]
+|[[Sérgio Galvão]]
+|2ª
+|16
+|-
+|[[Carlos Silveira]]
+|3ª
+|39
+|-
+| ?
+|6ª
+|111
+|-
+|style="padding: 0;" |
+|Cabeça de Theodore Roosevelt
+|[[Maurice LaMarche]]
+|[[João Francisco Garcia]]
+|4ª
+|58
+|-
+|style="padding: 0;" |
+|Cabeça de Conan O'Brien
+|[[Conan O'Brien]]
+|[[Alexandre Marconato]]
+|2ª
+|17
+|-
+| style="padding: 0;" |[[Arquivo:Cabeza_de_lucy_liu.png|75px]]
+|Cabeça da Lucy Liu
+|[[Lucy Liu]]
+|[[Eleonora Prado]]
+|3ª 
+|47
+|-
+|style="padding: 0;" |
+|Cabeça da Martha Stewart
+|Tress MacNeille
+|[[Adriana Pissardini]]
+| 3ª
+|54
+|-
+|style="padding: 0;" |
+|Cabeça do Beck Hensen
+|[[Beck Hensen]]
+|[[Sérgio Rufino]]
+|3ª
+|45
+|-
+|style="padding: 0;" |
+|Cabeças dos Beastie Boys
+|[[Ad-Rock]] / [[Mike D]]
+|[[Marcos Hailer]] / [[Fábio Villalonga]]
+|1ª
+|9
+|-
+|style="padding: 0;" |[[Arquivo:Cabeça Ronald Reagan.jpg|75px]]
+|Cabeça de Ronald Reagan
+|[[Maurice LaMarche]]
+|[[Renato Parentes]]
+|9ª
+| 156
+|-
+|style="padding: 0;" |
+|Cabeça de Cara Delevingne
+|[[Cara Delevingne]]
+|[[Carol Crespo]]
+|9ª
+|156
+|-
+|style="padding: 0;" |
+|Cabeça de Tim Gunn
+|[[Tim Gunn]]
+|[[Gilberto Baroli]]
+|9ª
+|156
+|-
+|style="padding: 0;" |
+|Cabeça de Barack Obama
+|[[Phil LaMarr]]
+|[[Renan Gonçalves]]
+|9ª
+|156
+|-
+|style="padding: 0;" |
+|Cabeça de Talia Thinsen
+|[[Tress MacNeille]]
+|[[Mana Muniz]]
+|9ª
+|156
+|-
+|style="padding: 0;" |
+|Cabeça de Bill Nye
+|[[Bill Nye]]
+|[[Dalton Barone]]
+|9ª
+|156
+|-
+! colspan="6" align="center" |Outros universos
+
+|-
+| rowspan="2" style="padding: 0;" |
+| rowspan="2" |[[Deus|Entidade Galática]]
+| rowspan="2" |[[Billy West]]
+|[[Ronaldo Artnic]]
+|3ª
+|52
+|-
+| ?
+|6ª
+|114
+|-
+| style="padding: 0;" |[[Arquivo:Futurama - Yivo en genitáculo.png|75px]]
+|Yivo
+|[[David Cross]]
+|[[Fábio Moura]]
+|5ª 
+|[[Futurama: A Besta de Um Bilhão de Traseiros|79-80]]
+|-
+|
+|Jake
+|[[John DiMaggio]]
+|?
+|7ª
+|136
+|}
+
+===Texto Adicional===
+{| class="wikitable-small"
+|-
+!
+! colspan="3" |Dublagem
+|-
+!Locução
+| rowspan="2" |[[Sérgio Galvão]] / [[Sérgio Marques]] / [[Celso Alves]] <small>(Dublavídeo)</small>
+| rowspan="2" |[[Paulo Carboni]] <small>(Clone / Dubbing & Mix)</small>
+|-
+!Placas
+|}
+
+===Vozes Adicionais===
+
+=====[[Dublavídeo]] <small>(Temporadas 1-4)</small>=====  
+<div style="column-count:3;-moz-column-count:3;-webkit-column-count:3">
+*[[Adna Cruz]]
+*[[Adriana Pissardini]]
+*[[Alexandre Marconato]]
+*[[Alna Ferreira]]
+*[[Affonso Amajones]]
+*[[Alfredo Rollo]]
+*[[Antônio Moreno]]
+*[[Armando Tiraboschi]]
+*[[Bruno Rocha]]
+*[[Carlos Campanile]]
+*[[Cadu Amorim]]
+*[[Carlos Silveira]]
+*[[Carmen Cozzi]]
+*[[César Marchetti]]
+*[[Celso Alves]]
+*[[Chico Borges]]
+*[[Cláudia Carli]]
+*[[Dado Monteiro]]
+*[[Daoiz Cabezudo]]
+*[[Denise Reis]]
+*[[Denise Simonetto]]
+*[[Diego Marques]]
+*[[Eudes Carvalho]]
+*[[Fábio Moura]]
+*[[Fábio Tomasini]]
+*[[Fábio Villalonga]]
+*[[Faduli Costa]]
+*[[Fátima Noya]]
+*[[Felipe Di Nardo]]
+*[[Flávia Narciso]]
+*[[Flávio Dias]]
+*[[Gabriel Noya]]
+*[[Gilberto Baroli]]
+*[[Guilherme Lopes]]
+*[[Hélio Vaccari]]
+*[[Ivete Jayme]]
+*[[Ivo Roberto]]
+*[[Jonas Mello]]
+*[[João Ângelo]]
+*[[João Francisco Garcia]]
+*[[Júlia Castro]]
+*[[Kate Kelly Ricci]]
+*[[Leda Figueiró]]
+*[[Leonardo Camillo]]
+*[[Lúcia Helena]]
+*[[Luiz Antônio Lobue]]
+*[[Luiz Carlos de Moraes]]
+*[[Luiz Laffey]]
+*[[Márcia del Mônaco]]
+*[[Márcia Regina]]
+*[[Márcio Araújo]]
+*[[Marco Aurélio Campos]]
+*[[Marcos Hailer]]
+*[[Mauro Castro]]
+*[[Mauro de Almeida]]
+*[[Maralisi Tartarini]]
+*[[Nestor Chiesse]]
+*[[Paulo Celestino]]
+*[[Paulo Porto]]
+*[[Patrícia Scalvi]]
+*[[Raul Schlosser]]
+*[[Renato Márcio]]
+*[[Renato Master]]
+*[[Ricardo Vasconcelos]]
+*[[Rita Almeida]]
+*[[Roberto Leite]]
+*[[Rosana Beltrame]]
+*[[Rosely Gonçalves]]
+*[[Sérgio Galvão]]
+*[[Sérgio Moreno]]
+*[[Sidney Lilla]]
+*[[Silvia Suzy]]
+*[[Silvio Giraldi]]
+*[[Silvio Navas]]
+*[[Tatá Guarnieri]]
+*[[Thiago Barioni]]
+*[[Thiago Keplmair]]
+*[[Thelma Lúcia]]
+*[[Ulisses Bezerra]]
+*[[Ursula Bezerra]]
+*[[Válter Santos]]
+*[[Vanessa Alves]]
+*[[Walter Breda]]
+*[[Walter Cruz]]
+*[[Wellington Lima]]
+*[[Wendel Bezerra]]
+*[[Zeca Rodrigues]]
+</div>
+
+=====[[Clone]] <small>(Temporadas 5-7)</small>===== 
+<div style="column-count:3;-moz-column-count:3;-webkit-column-count:3">
+*[[Adrian Tatini]]
+*[[Adriel Campos]]
+*[[Ailton Rosa]]
+*[[Alessandra Merz]]
+*[[Alessandro Imperador]]
+*[[Alex Morales]]
+*[[Andrea Cruz]]
+*[[Antônio Carlos Dalessio]]
+*[[Augusto César]]
+*[[Bruno Dias]]
+*[[Carlos Eduardo Amorim]]
+*[[Chico Garcia]]
+*[[Deca Pinheiro]]
+*[[Denise Reis]]
+*[[Diego Lima]]
+*[[Eduardo Tartarotti]]
+*[[Élcio Sodré]]
+*[[Fátima Noya]]
+*[[Fátima Silva]]
+*[[Fernando Perón]]
+*[[Fernando Prata]]
+*[[Gilmar Lourenço]]
+*[[Glauco Marques]]
+*[[Guilherme Marques]]
+*[[Henrique Canales]]
+*[[Luy Campos]]
+*[[Marcelo Campos]]
+*[[Marco Aurélio Campos]]
+*[[Marina Sirabello]]
+*[[Matheo Novaes]]
+*[[Matheus Ferreira]]
+*[[Mirella Tronkos]]
+*[[Monalisa Capella]]
+*[[Nair Silva]]
+*[[Nathalia Guillen]]
+*[[Paula Zanetti]]
+*[[Paulo Ávila]]
+*[[Rex Nunes]]
+*[[Ricardo Campos]]
+*[[Ricardo Vasconcelos]]
+*[[Rick dos Anjos]]
+*[[Rita Almeida]]
+*[[Renan Gonçalves]]
+*[[Rosa Barcellos]]
+*[[Sidney Lilla]]
+*[[Silvia Pompeo]]
+*[[Silvia Suzy]]
+*[[Thiago Zambrano]]
+*[[Vyni Takahashi]]
+*[[Walter Cruz]]
+*[[Zeca Rodrigues]]
+</div>
+
+=====[[Dubbing & Mix]] <small>(Temporadas 8-10)</small>=====  
+<div style="column-count:3;-moz-column-count:3;-webkit-column-count:3">
+*[[Adriano Paixão]]
+*[[Airton Junior]]
+*[[Alessandro Imperador]]
+*[[Amanda Tavares]]
+*[[André Schmidt]]
+*[[Beto Neves]]
+*[[Carla Dias]]
+*[[Cassius Romero]]
+*[[Cléber Simões]]
+*[[Dalton Barone]]
+*[[Daniel Bertolucci]]
+*[[Delphis Fonseca]]
+*[[Dláigelles Silva]]
+*[[Douglas Monteiro]]
+*[[Duda Ribeiro]]
+*[[Ed Bernardes]]
+*[[Eudes Carvalho]]
+*[[Filipe Teófilo]]
+*[[Fernando Peron]]
+*[[Francisco Júnior]]
+*[[Gabriel Martins]]
+*[[Gabriel Neves]]
+*[[Gilberto Baroli]]
+*[[Gilmar Lourenço]]
+*[[Giovanna Abad]]
+*[[Gisele Vechin]]
+*[[Guilherme Conradi]]
+*[[Gutemberg Barros]]
+*[[Hélio Vaccari]]
+*[[Hermann Stipp]]
+*[[Izabel Lira]]
+*[[JV Fiori]]
+*[[Luiz Amorim]]
+*[[Mana Muniz]]
+*[[Marcelo Garcia]]
+*[[Marcus Júnior]]
+*[[Mário Jorge Andrade]]
+*[[Mauro Gasperini]]
+*[[Mauro Ramos]]
+*[[Mig Reis]]
+*[[Monalisa Capella]]
+*[[Patrícia Scalvi]]
+*[[Raan Alves]]
+*[[Rafael Guidini]]
+*[[Renato Parentes]]
+*[[Rex Nunes]]
+*[[Rodrigo Cáceres]]
+*[[Rodrigo Rossi]]
+*[[Rogerio César]]
+*[[Rogério Vieira]]
+*[[Rosangela Malimpensa]]
+*[[Rosely Gonçalves]]
+*[[Silvia Menabó]]
+*[[Thay Marciano]]
+*[[Victor Carneiro]]
+*[[Wallace Raj]]
+</div>
+
+=====[[Media Access Company]] <small>(Temporadas 11-)</small>=====  
+<div style="column-count:3;-moz-column-count:3;-webkit-column-count:3">
+*[[Adna Cruz]]
+*[[Adriana Pissardini]]
+*[[Alessandra Araújo]]
+*[[Alessandro Imperador]]
+*[[Alex Barone]]
+*[[Alexandre Cruz]]
+*[[Bruna Matta]]
+*[[Cassiano Ávila]]
+*[[César Emilio]]
+*[[César Marchetti]]
+*[[Denise Reis]]
+*[[Douglas Monteiro]]
+*[[Fátima Silva]]
+*[[Felipe Marques]]
+*[[Gilmar Lourenço]]
+*[[Glauco Marques]]
+*[[Gué]]
+*[[Guilherme Marques]]
+*[[Karen Ramalho]]
+*[[Júlia Ribas]]
+*[[Lipe Volpato]]
+*[[Lucas Funchal]]
+*[[Marco Antônio Abreu]]
+*[[Márcio Marconato]]
+*[[Maria Cláudia Cardoso]]
+*[[Marina Santana]]
+*[[Matheus Ferreira]]
+*[[Mateus Todeschini]]
+*[[Raul Rosa]]
+*[[Renan Gonçalves]]
+*[[Ricardo Teles]]
+*[[Roberto Garcia]]
+*[[Rosa Maria Baroli]]
+*[[Théo Salomão]]
+*[[Thiago Córdova]]
+*[[Thiago Marques]]
+*[[Vii Zedek]]
+*[[Walter Cruz]]
+*[[Zeca Rodrigues]]
+</div>
+
+==Notas==
+
+* Tanto [[Aldo César]] quanto [[Silvio Navas]] dublavam Bender sem qualquer tipo de efeito na voz, porém, quando [[Wellington Lima]] assumiu o personagem, um pequeno efeito robótico foi levemente adicionado em sua voz.
+* Nas temporadas feitas na [[Dublavídeo]], a empresa Planet Express era chamada de "Planeta Expresso", ou por vezes de "Expresso Planeta", mas passou a ser referida por seu nome original após o desenho ir para o estúdio [[Clone]].
+* Com a mudança de estúdios, se mantiveram do elenco até aquele momento [[Figueira Júnior]] como Fry, [[Isaura Gomes]] como Leela, [[Raquel Marinho]] como Amy, e [[Marcelo Pissardini]] como Kif. Mesmo naquele momento, alguns nomes já haviam falecido ou se retirado parcialmente do mercado, o que incorreu em trocas como nas vozes de Bender, Dr. Zoidberg, Mamãe, e de Zapp Brannigan. Já outros não participaram seja por indisponibilidade, ou por não terem sido chamados.
+*Tanto na Clone quanto na Dublavídeo, o elenco secundário apresentou várias inconsistências no decorrer dos episódios.
+*Nas temporadas dubladas na Dublavídeo, Fry sempre se apresentava como "Phillip J. Fry", com o "J" sendo pronunciado conforme a língua portuguesa ("Jota"), já nas temporadas dubladas na Clone e continuadas pela Dubbing Mix, o "J." de seu nome é lido como "Jay", conforme pronúncia em língua inglesa.
+*Com o revival anunciado pelo Hulu nos EUA, e o lançamento da 8ª temporada em 2023, esta foi dublada após o falecimento de Isaura Gomes (Leela) e Gileno Santoro e José Carlos Guerra (Farnsworth), fazendo com que Isabela Quadros e Carlos Gesteira assumissem os personagens. Também foi a primeira temporada gravada em conjunto com o Rio de Janeiro, tornando a dublagem do desenho colaborativa.
+*Antes do seu falecimento em 2026, Figueira Júnior, enquanto dublador do protagonista Fry, se manteve como a única voz desde o princípio da exibição do desenho no Brasil que nunca foi trocada. A dublagem da 14ª temporada da animação acabou sendo o último trabalho feito por Figueira em vida, com ele tendo terminado de dublá-la pouco antes de sua morte. De fato, o episódio final da dita temporada o homenageou na cena de créditos com o áudio: "Em memória de Figueira Júnior, dublador do Fry". 
+
+== Galeria ==
+===Amostras de Mídia===
+<gallery>
+Arquivo:Futurama - Nova Temporada - Trailer Oficial Dublado - Star+
+</gallery>
+
+==Transmissão== 
+
+===Televisão===
+{| class="wikitable-large"
+|-
+! width="50" | Canal
+!Data 
+!Temporada
+!Episódios
+!Formato
+!Classificação
+|-
+| rowspan="3" style="padding:0;" |[[Arquivo:FOX98.png|80px]]<br>[[Arquivo:FOX (Internacional).svg|80px]]
+|15 de agosto de 1999<ref>[https://www1.folha.uol.com.br/fsp/ilustrad/fq07079904.htm "Futurama" estréia dia 15 de agosto no Brasil]</ref>
+|1ª temporada
+
+|13 episódios
+| rowspan="3" |TV Paga
+| rowspan="2" |{{CI|Livre}}
+|-
+|11 de março de 2011<ref>[http://www.infoanimation.com.br/2011/02/temporada-inedita-de-futurama-estreia.html Temporada inédita de Futurama estreia em Março no Brasil]</ref>
+|6ª temporada 
+| 13 episódios
+|-
+|4 de janeiro de 2014<ref>{{ANMTV²|nome=Futurama: Fox estreia última temporada no Brasil|url=futurama-fox-estreia-ultimos-episodios-no-brasil/}}</ref>
+|7ª temporada
+|13 episódios 
+|{{CI|12}}
+|-
+| style="padding:0;" |[[Arquivo:Record1998.png|80px]]
+|11 de maio de 2000<ref>[https://www1.folha.uol.com.br/fsp/ilustrad/fq1105200025.htm Record estréia hoje o desenho "Futurama"]</ref>
+|1ª temporada
+
+|13 episódios
+| rowspan="3" |TV Aberta
+|
+|-
+| style="padding:0;" |[[Arquivo:Globo (2005).png|80px]]
+|2007<ref>[https://www.youtube.com/watch?v=knjIEnUKC6Y Rede Globo - Classificação Indicativa: Futurama (2007, RARIDADE)]</ref>
+| ?
+| ?
+| rowspan="2" |{{CI|12}}
+|-
+| style="padding:0;" |[[Arquivo:Band2010-2018.svg|80px]]
+|1º de novembro de 2010<ref>[https://www.omelete.com.br/series-tv/futurama-comeca-ser-exibido-hoje-noite-na-band Futurama começa a ser exibido hoje à noite na Band]</ref>
+| 1ª-4ª temporadas
+|72 episódios
+|}
+
+===Home-Vídeo===
+{| class="wikitable-large"
+|-
+! width="50" |Empresa
+!Data
+!Temporada
+!Episódios
+!Formato
+!Classificação
+|-
+| rowspan="4" style="padding:0;" |{{Arquivo|20th Century Fox}}
+|2005
+|1ª temporada
+|13 episódios
+
+| rowspan="4" style="padding:0;" |{{Arquivo|DVD}}
+| rowspan="4" |{{CI|12}}
+|-
+| rowspan="3" |2007
+|2ª temporada
+|19 episódios
+|-
+|3ª temporada
+|22 episódios 
+
+|-
+|4ª temporada
+|18 episódios
+|}
+
+===Streaming===
+{| class="wikitable-large"
+|-
+! width="50" | Serviço
+!Data
+!Temporada
+!Episódios
+!Classificação
+!País
+|-
+| rowspan="2" style="padding:0;" |{{Arquivo|Star+}}
+|31 de agosto de 2021 - 26 de julho de 2024
+|1ª-7ª temporada
+|140 episódios
+| rowspan="5" |{{CI|12}}
+| rowspan="5" |{{Bandeira|Brasil}}
+|-
+|24 de julho de 2023 - 26 de julho de 2024
+|8ª temporada
+|10 episódios
+|-
+| rowspan="3" style="padding:0;" |{{Arquivo|Disney+ Logo}}
+|25 de junho de 2024
+|1ª-8ª temporada
+|150 episódios 
+|-
+|29 de julho de 2024
+|9ª temporada
+|10 episódios
+|-
+|15 de setembro de 2025
+|10ª temporada
+|10 episódios
+|}
+
+== Referências==
+*{{Dublanet|#=comunidade/showthread.php?tid=16651}}
+<references />
+
+==Ver também == 
+{{FuturamaNav}}
+*[[(Des)encanto]]
+
+[[es:Futurama]]
+[[Categoria:Desenhos animados]]
+[[Categoria:Animações dos anos 2000]]
+[[Categoria:Animações dos anos 2010]]
+[[Categoria:Dublagens de São Paulo]]
+[[Categoria:Dublagens dos anos 2000]]
+[[Categoria:Dublagens dos anos 2010]]
+[[Categoria:Dublagens para TV Paga]]
+[[Categoria:Dublagens dos anos 90]]
+[[Categoria:Animações dos anos 90]]
+[[Categoria:Séries Animadas dos anos 1990]]
+[[Categoria:Séries Animadas dos anos 2000]]
+[[Categoria:Séries Animadas dos anos 2010]]
+[[Categoria:Séries da Fox]]
+[[Categoria:Séries do Comedy Central]]
+[[Categoria:Séries do Hulu]]
+[[Categoria:Produções exibidas na Fox]]
+[[Categoria:Produções exibidas na Record]]
+[[Categoria:Produções exibidas na Rede Globo]]
+[[Categoria:Produções exibidas na Band]]
+[[Categoria:Animações de comédia adulta]]
+[[Categoria:Séries da 20th Century Fox Television]]
+[[Categoria:Desenhos da Fox]]

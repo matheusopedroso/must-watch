@@ -1,0 +1,889 @@
+{
+ "tipo": "serie",
+ "titulo": "My Hero Academia",
+ "temporadas": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8
+ ],
+ "elenco": [
+  {
+   "id": 1325962,
+   "nome": "Daiki Yamashita",
+   "personagem": "Izuku Midoriya (voz)"
+  },
+  {
+   "id": 1245094,
+   "nome": "Nobuhiko Okamoto",
+   "personagem": "Katsuki Bakugo (voz)"
+  },
+  {
+   "id": 225603,
+   "nome": "Kenta Miyake",
+   "personagem": "All Might (voz)"
+  },
+  {
+   "id": 149894,
+   "nome": "Yuki Kaji",
+   "personagem": "Shoto Todoroki (voz)"
+  },
+  {
+   "id": 992869,
+   "nome": "Ayane Sakura",
+   "personagem": "Ochako Uraraka (voz)"
+  },
+  {
+   "id": 1324666,
+   "nome": "Kaito Ishikawa",
+   "personagem": "Tenya Iida (voz)"
+  },
+  {
+   "id": 936275,
+   "nome": "Aoi Yuki",
+   "personagem": "Tsuyu Asui (voz)"
+  },
+  {
+   "id": 9721,
+   "nome": "Junichi Suwabe",
+   "personagem": "Shota Aizawa (voz)"
+  },
+  {
+   "id": 1254052,
+   "nome": "Koki Uchiyama",
+   "personagem": "Tomura Shigaraki (voz)"
+  },
+  {
+   "id": 1246422,
+   "nome": "新垣樽助",
+   "personagem": "Mirio Togata (voz)"
+  },
+  {
+   "id": 1541921,
+   "nome": "小林星蘭",
+   "personagem": "Eri (voz)"
+  },
+  {
+   "id": 135524,
+   "nome": "Kenjiro Tsuda",
+   "personagem": "Overhaul (voz)"
+  },
+  {
+   "id": 1251411,
+   "nome": "Kiyotaka Furushima",
+   "personagem": "Hanta Sero (voz)"
+  },
+  {
+   "id": 126704,
+   "nome": "Tetsu Inada",
+   "personagem": "Endeavor (voz)"
+  },
+  {
+   "id": 119145,
+   "nome": "Hiro Shimono",
+   "personagem": "Dabi (voz)"
+  },
+  {
+   "id": 1251423,
+   "nome": "Toru Nara",
+   "personagem": "Rikido Sato (voz)"
+  },
+  {
+   "id": 1221114,
+   "nome": "Yuichi Nakamura",
+   "personagem": "Hawks (voz)"
+  },
+  {
+   "id": 225999,
+   "nome": "Eri Kitamura",
+   "personagem": "Mina Ashido (voz)"
+  },
+  {
+   "id": 90135,
+   "nome": "Marina Inoue",
+   "personagem": "Momo Yaoyorozu (voz)"
+  },
+  {
+   "id": 225996,
+   "nome": "Hiroyuki Yoshino",
+   "personagem": "Narration (voz)"
+  },
+  {
+   "id": 1613352,
+   "nome": "Toshiki Masuda",
+   "personagem": "Eijiro Kirishima (voz)"
+  },
+  {
+   "id": 230747,
+   "nome": "広橋涼",
+   "personagem": "Minoru Mineta (voz)"
+  },
+  {
+   "id": 1133615,
+   "nome": "真堂圭",
+   "personagem": "Kyoka Jiro (voz)"
+  },
+  {
+   "id": 203473,
+   "nome": "名塚佳織",
+   "personagem": "Toru Hagakure (voz)"
+  },
+  {
+   "id": 221772,
+   "nome": "Wataru Hatano",
+   "personagem": "Hitoshi Shinso (voz)"
+  },
+  {
+   "id": 1256915,
+   "nome": "Tasuku Hatanaka",
+   "personagem": "Denki Kaminari (voz)"
+  },
+  {
+   "id": 2230331,
+   "nome": "桑野晃輔",
+   "personagem": "Yuga Aoyama (voz)"
+  },
+  {
+   "id": 2019936,
+   "nome": "松田修平",
+   "personagem": "Vlad King (voz)"
+  },
+  {
+   "id": 1843286,
+   "nome": "西田雅一",
+   "personagem": "Mezo Shoji (voz)"
+  },
+  {
+   "id": 1253008,
+   "nome": "Yoshimasa Hosoya",
+   "personagem": "Fumikage Tokoyami (voz)"
+  },
+  {
+   "id": 219575,
+   "nome": "福圓美里",
+   "personagem": "Himiko Toga (voz)"
+  },
+  {
+   "id": 1885279,
+   "nome": "Kohei Amasaki",
+   "personagem": "Neito Monoma (voz)"
+  },
+  {
+   "id": 114909,
+   "nome": "Tokuyoshi Kawashima",
+   "personagem": "Naomasa Tsukauchi (voz)"
+  },
+  {
+   "id": 40451,
+   "nome": "Akio Otsuka",
+   "personagem": "All For One (voz)"
+  },
+  {
+   "id": 62318,
+   "nome": "Shin-ichiro Miki",
+   "personagem": "Sir Nighteye (voz)"
+  },
+  {
+   "id": 1613381,
+   "nome": "Takuma Nagatsuka",
+   "personagem": "Koji Koda (voz)"
+  },
+  {
+   "id": 1253013,
+   "nome": "木下紗華",
+   "personagem": "Mirko (voz)"
+  },
+  {
+   "id": 2230342,
+   "nome": "三好晃祐",
+   "personagem": "Mashirao Ojiro (voz)"
+  },
+  {
+   "id": 122726,
+   "nome": "Hikaru Midorikawa",
+   "personagem": "Best Jeanist (voz)"
+  },
+  {
+   "id": 1221439,
+   "nome": "高戸靖広",
+   "personagem": "Principal Nezu (voz)"
+  },
+  {
+   "id": 1981445,
+   "nome": "拝真之介",
+   "personagem": "Death Arms (voz)"
+  },
+  {
+   "id": 1518642,
+   "nome": "高口公介",
+   "personagem": "Muscular (voz)"
+  },
+  {
+   "id": 1247956,
+   "nome": "Yuto Uemura",
+   "personagem": "Tamaki Amajiki (voz)"
+  },
+  {
+   "id": 2724031,
+   "nome": "宮園拓夢",
+   "personagem": "Slidin' Go (voz)"
+  },
+  {
+   "id": 2395394,
+   "nome": "大隈健太",
+   "personagem": "Cementoss (voz)"
+  },
+  {
+   "id": 144655,
+   "nome": "Tomokazu Sugita",
+   "personagem": "Skeptic / Tomoyasu Chikazoku (voz)"
+  },
+  {
+   "id": 1220947,
+   "nome": "Ami Koshimizu",
+   "personagem": "Sirius (voz)"
+  },
+  {
+   "id": 81243,
+   "nome": "Romi Park",
+   "personagem": "Star and Stripe (voz)"
+  },
+  {
+   "id": 587350,
+   "nome": "Akeno Watanabe",
+   "personagem": "Midnight (voz)"
+  },
+  {
+   "id": 1301491,
+   "nome": "安野希世乃",
+   "personagem": "Nejire Hado (voz)"
+  },
+  {
+   "id": 1096527,
+   "nome": "最上嗣生",
+   "personagem": "High-End (voz)"
+  },
+  {
+   "id": 225655,
+   "nome": "Hidenobu Kiuchi",
+   "personagem": "Ethan Drive (voz)"
+  },
+  {
+   "id": 1452029,
+   "nome": "岩崎了",
+   "personagem": "Spinner (voz)"
+  },
+  {
+   "id": 1800309,
+   "nome": "河内美里",
+   "personagem": "Burnin (voz)"
+  },
+  {
+   "id": 3057887,
+   "nome": "櫻井しおり",
+   "personagem": "Mei Hatsume (voz)"
+  },
+  {
+   "id": 90567,
+   "nome": "Tomokazu Seki",
+   "personagem": "Selkie (voz)"
+  },
+  {
+   "id": 1588597,
+   "nome": "Atsumi Tanezaki",
+   "personagem": "Lady Nagant (voz)"
+  },
+  {
+   "id": 1254260,
+   "nome": "Kazuyuki Okitsu",
+   "personagem": "Fat Gum (voz)"
+  },
+  {
+   "id": 23988,
+   "nome": "Fumiko Orikasa",
+   "personagem": "Yuuga's Mother (voz)"
+  },
+  {
+   "id": 2930867,
+   "nome": "Arisa Sekine",
+   "personagem": "Announcer (voz)"
+  },
+  {
+   "id": 550663,
+   "nome": "Koji Ishii",
+   "personagem": "Snatch (voz)"
+  },
+  {
+   "id": 2603957,
+   "nome": "Yuuki Shin",
+   "personagem": "Natsuo Todoroki (voz)"
+  },
+  {
+   "id": 1468251,
+   "nome": "Ryota Takeuchi",
+   "personagem": "Kenji Tsuragamae (voz)"
+  },
+  {
+   "id": 210350,
+   "nome": "Mie Sonozaki",
+   "personagem": "Nana Shimura (voz)"
+  },
+  {
+   "id": 1255697,
+   "nome": "Shohei Kajikawa",
+   "personagem": "Kendō Rappa (voz)"
+  },
+  {
+   "id": 3046196,
+   "nome": "Koji Okino",
+   "personagem": "Tetsutetsu Tetsutetsu (voz)"
+  },
+  {
+   "id": 1845126,
+   "nome": "Masamichi Kitada",
+   "personagem": "Kamui Woods (voz)"
+  },
+  {
+   "id": 1523255,
+   "nome": "北沢洋",
+   "personagem": "Power Loader (voz)"
+  },
+  {
+   "id": 2138292,
+   "nome": "Miho Sakurazaka",
+   "personagem": "Ibara Shiozaki (voz)"
+  },
+  {
+   "id": 3226617,
+   "nome": "尾股未知也",
+   "personagem": "Young Man (voz)"
+  },
+  {
+   "id": 9706,
+   "nome": "Toshiyuki Morikawa",
+   "personagem": "Hikage Shinomori (voz)"
+  },
+  {
+   "id": 20664,
+   "nome": "Koichi Yamadera",
+   "personagem": "Danjuro Tobita (voz)"
+  },
+  {
+   "id": 233590,
+   "nome": "Yoshitsugu Matsuoka",
+   "personagem": "Yosetsu Awase (voz)"
+  },
+  {
+   "id": 93801,
+   "nome": "Hiroshi Kamiya",
+   "personagem": "Young All For One (voz)"
+  },
+  {
+   "id": 1241498,
+   "nome": "Daisuke Ono",
+   "personagem": "Kudo (voz)"
+  },
+  {
+   "id": 216448,
+   "nome": "Hiroki Yasumoto",
+   "personagem": "5th generation (voz)"
+  },
+  {
+   "id": 84505,
+   "nome": "Hiroaki Hirata",
+   "personagem": "Rikiya Yotsubashi (voz)"
+  },
+  {
+   "id": 1241464,
+   "nome": "Junji Majima",
+   "personagem": "Koku Hanabata (voz)"
+  },
+  {
+   "id": 89879,
+   "nome": "保志総一朗",
+   "personagem": "First One For All (voz)"
+  },
+  {
+   "id": 126282,
+   "nome": "中博史",
+   "personagem": "Yuuga's Father (voz)"
+  },
+  {
+   "id": 1506816,
+   "nome": "Yasuhiro Mamiya",
+   "personagem": "Gigantomachia (voz)"
+  },
+  {
+   "id": 144648,
+   "nome": "茅原実里",
+   "personagem": "Camie Utsushimi (voz)"
+  },
+  {
+   "id": 1324665,
+   "nome": "Rie Murakawa",
+   "personagem": "Bubble Girl (voz)"
+  },
+  {
+   "id": 2019929,
+   "nome": "Ryota Iwasaki",
+   "personagem": "Inasa Yoarashi (voz)"
+  },
+  {
+   "id": 2719918,
+   "nome": "Tatsuki Kobe",
+   "personagem": "Kashiko Kashi (voz)"
+  },
+  {
+   "id": 1505549,
+   "nome": "遠藤大智",
+   "personagem": "Twice (voz)"
+  },
+  {
+   "id": 553294,
+   "nome": "志村知幸",
+   "personagem": "Villain controlling glass (voz)"
+  },
+  {
+   "id": 1284669,
+   "nome": "藤原貴弘",
+   "personagem": "Kurogiri (voz)"
+  },
+  {
+   "id": 1249699,
+   "nome": "花輪英司",
+   "personagem": "Taneo Tokuda (voz)"
+  },
+  {
+   "id": 2392463,
+   "nome": "Hiiro Ishibashi",
+   "personagem": "Koki Terumoto (voz)"
+  },
+  {
+   "id": 2992901,
+   "nome": "Hina Natsume",
+   "personagem": "Woman (voz)"
+  },
+  {
+   "id": 1241855,
+   "nome": "魚建",
+   "personagem": "PLF Black-Hooded Regiment Officer (voz)"
+  },
+  {
+   "id": 1760908,
+   "nome": "Mimi Maihane",
+   "personagem": "Mihaera (voz)"
+  },
+  {
+   "id": 217141,
+   "nome": "稲葉実",
+   "personagem": "Kyudai Garaki (voz)"
+  },
+  {
+   "id": 1962819,
+   "nome": "佐藤恵",
+   "personagem": "Woman (voz)"
+  },
+  {
+   "id": 1962032,
+   "nome": "Yuji Murai",
+   "personagem": "Tajima (voz)"
+  },
+  {
+   "id": 2976680,
+   "nome": "菅沼千紗",
+   "personagem": "Ragdoll (voz)"
+  },
+  {
+   "id": 2660617,
+   "nome": "Masaaki Ihara",
+   "personagem": "Man (voz)"
+  },
+  {
+   "id": 1254837,
+   "nome": "Go Inoue",
+   "personagem": "Stain (voz)"
+  },
+  {
+   "id": 1240378,
+   "nome": "鎌苅健太",
+   "personagem": "Edgeshot (voz)"
+  },
+  {
+   "id": 1363110,
+   "nome": "Seiro Ogino",
+   "personagem": "Giran (voz)"
+  },
+  {
+   "id": 2394934,
+   "nome": "川﨑芽衣子",
+   "personagem": "Mandalay (voz)"
+  },
+  {
+   "id": 2884636,
+   "nome": "中村光樹",
+   "personagem": "Man (voz)"
+  },
+  {
+   "id": 1251541,
+   "nome": "Kenji Yamauchi",
+   "personagem": "Public Safety Commission Executive (voz)"
+  },
+  {
+   "id": 2890403,
+   "nome": "川上彩",
+   "personagem": "Izuku's mother (voz)"
+  },
+  {
+   "id": 2968875,
+   "nome": "黒木陽人",
+   "personagem": "Aiba's male classmate (voz)"
+  },
+  {
+   "id": 3253563,
+   "nome": "山口恵",
+   "personagem": "Timothy Agpar (voz)"
+  },
+  {
+   "id": 2899290,
+   "nome": "イブ優里安",
+   "personagem": "Yui Kodai (voz)"
+  },
+  {
+   "id": 2508144,
+   "nome": "Kei Kawamura",
+   "personagem": "Tobita's mother (voz)"
+  },
+  {
+   "id": 2494654,
+   "nome": "武隈史子",
+   "personagem": "Woman (voz)"
+  },
+  {
+   "id": 2833589,
+   "nome": "田中啓太郎",
+   "personagem": "Young Man (voz)"
+  },
+  {
+   "id": 3362569,
+   "nome": "Chrissy Costanza",
+   "personagem": "Kyoka Jiro (voz)"
+  },
+  {
+   "id": 2376422,
+   "nome": "祖山桃子",
+   "personagem": "Yuyu Haya (voz)"
+  },
+  {
+   "id": 4363212,
+   "nome": "山崎みちる",
+   "personagem": "Kota Izumi (voz)"
+  },
+  {
+   "id": 3102773,
+   "nome": "Youko Taniguchi",
+   "personagem": "Reporter (voz)"
+  },
+  {
+   "id": 1860270,
+   "nome": "小笠原早紀",
+   "personagem": "Itsuka Kendo (voz)"
+  },
+  {
+   "id": 1252725,
+   "nome": "八木かおり",
+   "personagem": "Ryukyu (voz)"
+  }
+ ],
+ "outrosNomes": {
+  "89879": [
+   "保志総一朗",
+   "保志 総一朗",
+   "Soichirou Hoshi",
+   "Souichiro Hoshi",
+   "Souichirou Hoshi",
+   "Sôichiro Hoshi",
+   "Sôichirô Hoshi",
+   "相庭剛志",
+   "相庭 剛志",
+   "Aiba Tsuyoshi"
+  ],
+  "126282": [
+   "中博史",
+   "中 博史",
+   "Hiroaki Nakamura",
+   "仲浩",
+   "中村 博昭"
+  ],
+  "144648": [
+   "茅原実里",
+   "Minorin",
+   "みのりん",
+   "茅原 実里"
+  ],
+  "203473": [
+   "名塚佳織",
+   "なづかかおり",
+   "名塚 佳織"
+  ],
+  "217141": [
+   "稲葉実",
+   "稲葉実",
+   "이나바 미노루",
+   "稻葉實",
+   "稻叶实",
+   "Inaba Minoru",
+   "川口 正己",
+   "かわぐち まさみ"
+  ],
+  "219575": [
+   "福圓美里",
+   "福圓 美里",
+   "Fukuen Misato",
+   "福圆美里",
+   "후쿠엔 미사토",
+   "ふくえん みさと",
+   "澤田なつ",
+   "薔薇百合",
+   "桜木美里",
+   "میساتو فوکوئن"
+  ],
+  "230747": [
+   "広橋涼",
+   "Ryō Hirohashi",
+   "Hirohashi Ryō",
+   "広橋 涼",
+   "Hirohashi Ryo",
+   "Ryou Hirohashi",
+   "히로하시 료"
+  ],
+  "553294": [
+   "志村知幸",
+   "しむら ともゆき",
+   "志村 知幸"
+  ],
+  "1096527": [
+   "最上嗣生",
+   "Tsuguo Nakajima",
+   "なかじま つぐお",
+   "もがみ つぐお",
+   "中島 嗣生",
+   "最上 嗣生",
+   "مُوغامي تسوغوؤو"
+  ],
+  "1133615": [
+   "真堂圭",
+   "Kei Saitou",
+   "Kei Shindō",
+   "真堂 圭",
+   "しんどう けい",
+   "斉藤 圭",
+   "Kei Shindô",
+   "さいとう けい",
+   "Kei Shindou"
+  ],
+  "1221439": [
+   "高戸靖広",
+   "高戸靖広",
+   "高户靖广"
+  ],
+  "1240378": [
+   "鎌苅健太"
+  ],
+  "1241855": [
+   "魚建",
+   "佐々木 誠",
+   "Makoto Sasaki",
+   "うおけん",
+   "Ken Uo",
+   "魚健"
+  ],
+  "1246422": [
+   "新垣樽助",
+   "Masaaki Shingaki",
+   "新垣正明",
+   "しんがき たるすけ",
+   "しんがき まさあき",
+   "新垣 樽助"
+  ],
+  "1249699": [
+   "花輪英司",
+   "花輪 英司",
+   "ایجی هاناوا"
+  ],
+  "1252725": [
+   "八木かおり",
+   "八木 かおり"
+  ],
+  "1253013": [
+   "木下紗華",
+   "きのした さやか"
+  ],
+  "1284669": [
+   "藤原貴弘"
+  ],
+  "1301491": [
+   "安野希世乃",
+   "Kiyono Mezawa",
+   "目澤希世乃",
+   "ぽかぽかイオン",
+   "安野 希世乃",
+   "Yasuno Kiyono",
+   "やすの きよの",
+   "きよのん",
+   "やすきよ",
+   "やすきち",
+   "Kiyonnon",
+   "Yasukichi",
+   "Yasukiyo",
+   "Poka Poka Ion",
+   "Pokapokaion",
+   "Kiyonon",
+   "Mezawa Kiyono",
+   "Walküre"
+  ],
+  "1452029": [
+   "岩崎了",
+   "Ryou Iwasaki",
+   "いわさき りょう",
+   "Ryō Iwasaki"
+  ],
+  "1505549": [
+   "遠藤大智",
+   "Daichi Endou",
+   "Daichi Endō",
+   "えんどう だいち",
+   "遠藤 大智"
+  ],
+  "1518642": [
+   "高口公介",
+   "高口 公介",
+   "Kosuke Takaguchi"
+  ],
+  "1523255": [
+   "北沢洋",
+   "北沢 洋",
+   "きたざわ よう"
+  ],
+  "1541921": [
+   "小林星蘭"
+  ],
+  "1800309": [
+   "河内美里"
+  ],
+  "1843286": [
+   "西田雅一",
+   "西田 雅一",
+   "にしだ まさかず"
+  ],
+  "1860270": [
+   "小笠原早紀",
+   "Rindou Kokoa",
+   "鈴藤ここあ"
+  ],
+  "1962819": [
+   "佐藤恵",
+   "さとう めぐみ",
+   "Megumi Satô",
+   "Megumi Satō",
+   "佐藤 恵"
+  ],
+  "1981445": [
+   "拝真之介",
+   "拝 真之介"
+  ],
+  "2019936": [
+   "松田修平",
+   "Shuuhei Matsuda",
+   "松田 修平",
+   "Shūhei Matsuda"
+  ],
+  "2230331": [
+   "桑野晃輔",
+   "Kousuke Kuwano",
+   "Kōsuke Kuwano",
+   "桑野 晃輔"
+  ],
+  "2230342": [
+   "三好晃祐",
+   "Kousuke Miyoshi"
+  ],
+  "2376422": [
+   "祖山桃子"
+  ],
+  "2394934": [
+   "川﨑芽衣子",
+   "川﨑 芽衣子"
+  ],
+  "2395394": [
+   "大隈健太",
+   "大隈 健太",
+   "Kenta Ookuma",
+   "Kenta Okuma",
+   "Kenta Ôkuma",
+   "おおくま けんた",
+   "Kenta Ōkuma"
+  ],
+  "2494654": [
+   "武隈史子",
+   "武隈 史子"
+  ],
+  "2724031": [
+   "宮園拓夢",
+   "みやぞの たくむ",
+   "宮園 拓夢"
+  ],
+  "2833589": [
+   "田中啓太郎",
+   "田中 啓太郎",
+   "たなか けいたろう",
+   "Keitarou Tanaka",
+   "Keitarô Tanaka",
+   "Keitarō Tanaka"
+  ],
+  "2884636": [
+   "中村光樹",
+   "中村 光樹",
+   "なかむら みつき"
+  ],
+  "2890403": [
+   "川上彩",
+   "かわかみ あや"
+  ],
+  "2899290": [
+   "イブ優里安"
+  ],
+  "2968875": [
+   "黒木陽人",
+   "黒木 陽人",
+   "くろき はると"
+  ],
+  "2976680": [
+   "菅沼千紗",
+   "菅沼 千紗"
+  ],
+  "3057887": [
+   "櫻井しおり",
+   "Azu Sakura",
+   "Kaori Sakurai",
+   "櫻井 しおり",
+   "桜あず",
+   "櫻井馨織",
+   "さくらい しおり",
+   "樱井诗织"
+  ],
+  "3226617": [
+   "尾股未知也",
+   "尾股 未知也"
+  ],
+  "3253563": [
+   "山口恵"
+  ],
+  "4363212": [
+   "山崎みちる"
+  ]
+ }
+}

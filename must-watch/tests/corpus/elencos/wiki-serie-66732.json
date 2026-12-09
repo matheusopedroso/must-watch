@@ -1,0 +1,2478 @@
+{
+ "tipo": "serie",
+ "titulo": "Stranger Things",
+ "temporadas": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "elenco": [
+  {
+   "id": 1920,
+   "nome": "Winona Ryder",
+   "personagem": "Joyce Byers"
+  },
+  {
+   "id": 35029,
+   "nome": "David Harbour",
+   "personagem": "Jim Hopper"
+  },
+  {
+   "id": 1356210,
+   "nome": "Millie Bobby Brown",
+   "personagem": "Eleven / Jane Hopper"
+  },
+  {
+   "id": 1442069,
+   "nome": "Finn Wolfhard",
+   "personagem": "Mike Wheeler"
+  },
+  {
+   "id": 1653291,
+   "nome": "Gaten Matarazzo",
+   "personagem": "Dustin Henderson"
+  },
+  {
+   "id": 1467219,
+   "nome": "Joe Keery",
+   "personagem": "Steve Harrington"
+  },
+  {
+   "id": 1039011,
+   "nome": "Natalia Dyer",
+   "personagem": "Nancy Wheeler"
+  },
+  {
+   "id": 1474123,
+   "nome": "Caleb McLaughlin",
+   "personagem": "Lucas Sinclair"
+  },
+  {
+   "id": 1448222,
+   "nome": "Charlie Heaton",
+   "personagem": "Jonathan Byers"
+  },
+  {
+   "id": 1393177,
+   "nome": "Noah Schnapp",
+   "personagem": "Will Byers"
+  },
+  {
+   "id": 20047,
+   "nome": "Cara Buono",
+   "personagem": "Karen Wheeler"
+  },
+  {
+   "id": 1590797,
+   "nome": "Sadie Sink",
+   "personagem": "Max Mayfield"
+  },
+  {
+   "id": 2029806,
+   "nome": "Priah Ferguson",
+   "personagem": "Erica Sinclair"
+  },
+  {
+   "id": 1903874,
+   "nome": "Maya Hawke",
+   "personagem": "Robin Buckley"
+  },
+  {
+   "id": 224197,
+   "nome": "Brett Gelman",
+   "personagem": "Murray"
+  },
+  {
+   "id": 141762,
+   "nome": "Joe Chrest",
+   "personagem": "Ted Wheeler"
+  },
+  {
+   "id": 8654,
+   "nome": "Matthew Modine",
+   "personagem": "Dr. Martin Brenner"
+  },
+  {
+   "id": 781,
+   "nome": "Paul Reiser",
+   "personagem": "Dr. Sam Owens"
+  },
+  {
+   "id": 1525047,
+   "nome": "Dacre Montgomery",
+   "personagem": "Billy Hargrove"
+  },
+  {
+   "id": 1281250,
+   "nome": "Rob Morgan",
+   "personagem": "Officer Powell"
+  },
+  {
+   "id": 1674830,
+   "nome": "John Reynolds",
+   "personagem": "Officer Callahan"
+  },
+  {
+   "id": 1381393,
+   "nome": "Randy Havens",
+   "personagem": "Mr. Clarke"
+  },
+  {
+   "id": 1916843,
+   "nome": "Tinsley Price",
+   "personagem": "Holly Wheeler"
+  },
+  {
+   "id": 83356,
+   "nome": "Jamie Campbell Bower",
+   "personagem": "Vecna"
+  },
+  {
+   "id": 205808,
+   "nome": "Catherine Curtin",
+   "personagem": "Claudia Henderson"
+  },
+  {
+   "id": 92309,
+   "nome": "Sherman Augustus",
+   "personagem": "Lt. Col. Jack Sullivan"
+  },
+  {
+   "id": 1328,
+   "nome": "Sean Astin",
+   "personagem": "Bob Newby"
+  },
+  {
+   "id": 1916844,
+   "nome": "Susan Shalhoub Larkin",
+   "personagem": "Florence"
+  },
+  {
+   "id": 2076048,
+   "nome": "Clayton Royal Johnson",
+   "personagem": "Andy"
+  },
+  {
+   "id": 1597365,
+   "nome": "Joseph Quinn",
+   "personagem": "Eddie Munson"
+  },
+  {
+   "id": 2713,
+   "nome": "Linda Hamilton",
+   "personagem": "Dr. Kay"
+  },
+  {
+   "id": 3128782,
+   "nome": "Nell Fisher",
+   "personagem": "Holly Wheeler"
+  },
+  {
+   "id": 52639,
+   "nome": "Tom Wlaschiha",
+   "personagem": "Dmitri Antonov"
+  },
+  {
+   "id": 1653235,
+   "nome": "Eduardo Franco",
+   "personagem": "Argyle"
+  },
+  {
+   "id": 1780007,
+   "nome": "Amybeth McNulty",
+   "personagem": "Vickie"
+  },
+  {
+   "id": 1271473,
+   "nome": "Mason Dye",
+   "personagem": "Jason Carver"
+  },
+  {
+   "id": 1616155,
+   "nome": "Linnea Berthelsen",
+   "personagem": "Kali"
+  },
+  {
+   "id": 1033252,
+   "nome": "Aimee Mullins",
+   "personagem": "Terry Ives"
+  },
+  {
+   "id": 2264087,
+   "nome": "Anniston Price",
+   "personagem": "Holly Wheeler"
+  },
+  {
+   "id": 1008235,
+   "nome": "Andrii Ivchenko",
+   "personagem": "Grigori"
+  },
+  {
+   "id": 1694082,
+   "nome": "Chester Rushing",
+   "personagem": "Tommy H."
+  },
+  {
+   "id": 1644666,
+   "nome": "Alex Breaux",
+   "personagem": "Lieutenant Robert Akers"
+  },
+  {
+   "id": 5526765,
+   "nome": "Calista Craig",
+   "personagem": "Mary"
+  },
+  {
+   "id": 4943423,
+   "nome": "Jake Connelly",
+   "personagem": "Derek Turnbow"
+  },
+  {
+   "id": 951643,
+   "nome": "Tobias Jelinek",
+   "personagem": "Lead Agent"
+  },
+  {
+   "id": 1688664,
+   "nome": "Francesca Reale",
+   "personagem": "Heather Holloway"
+  },
+  {
+   "id": 1748948,
+   "nome": "Myles Truitt",
+   "personagem": "Patrick McKinney"
+  },
+  {
+   "id": 1052211,
+   "nome": "Mark Steger",
+   "personagem": "The Monster"
+  },
+  {
+   "id": 2897868,
+   "nome": "Carson Minniear",
+   "personagem": "Thomas"
+  },
+  {
+   "id": 111058,
+   "nome": "Nikola Đuričko",
+   "personagem": "Yuri"
+  },
+  {
+   "id": 5842799,
+   "nome": "Eden Stephens",
+   "personagem": "Debbie Miller"
+  },
+  {
+   "id": 3566339,
+   "nome": "Hunter Romanillos",
+   "personagem": "Teammate"
+  },
+  {
+   "id": 565342,
+   "nome": "Jennifer L. Marshall",
+   "personagem": "Susan Hargrove"
+  },
+  {
+   "id": 1572103,
+   "nome": "Chelsea Talmadge",
+   "personagem": "Carol"
+  },
+  {
+   "id": 1735583,
+   "nome": "Chantell D. Christopher",
+   "personagem": "Doris"
+  },
+  {
+   "id": 3419906,
+   "nome": "Gianlucca Gazzo",
+   "personagem": "Glenn"
+  },
+  {
+   "id": 2130,
+   "nome": "Cary Elwes",
+   "personagem": "Mayor Larry Kline"
+  },
+  {
+   "id": 28410,
+   "nome": "Jake Busey",
+   "personagem": "Bruce"
+  },
+  {
+   "id": 2149560,
+   "nome": "Olive Abercrombie",
+   "personagem": "Valerie"
+  },
+  {
+   "id": 3119212,
+   "nome": "Raphael Luce",
+   "personagem": "Young Henry Creel"
+  },
+  {
+   "id": 1753911,
+   "nome": "Shannon Purser",
+   "personagem": "Barbara Holland"
+  },
+  {
+   "id": 112562,
+   "nome": "Catherine Dyer",
+   "personagem": "Agent Connie Frazier"
+  },
+  {
+   "id": 2101012,
+   "nome": "David Alexander Kaplan",
+   "personagem": "Twelve"
+  },
+  {
+   "id": 1230922,
+   "nome": "Kendrick Cross",
+   "personagem": "Agent Wallace"
+  },
+  {
+   "id": 1070349,
+   "nome": "Michael Park",
+   "personagem": "Tom Holloway"
+  },
+  {
+   "id": 2341451,
+   "nome": "Hendrix Yancey",
+   "personagem": "Thirteen"
+  },
+  {
+   "id": 1330569,
+   "nome": "Vaidotas Martinaitis",
+   "personagem": "Warden Melnikov"
+  },
+  {
+   "id": 3566324,
+   "nome": "Jeremiah Friedlander",
+   "personagem": "Fourteen"
+  },
+  {
+   "id": 5842803,
+   "nome": "Kingston James",
+   "personagem": "Benji"
+  },
+  {
+   "id": 1377994,
+   "nome": "Karen Ceesay",
+   "personagem": "Mrs. Sinclair"
+  },
+  {
+   "id": 4149112,
+   "nome": "Alyse Elna Lewis",
+   "personagem": "Wendy"
+  },
+  {
+   "id": 1668667,
+   "nome": "Peyton Wich",
+   "personagem": "Troy"
+  },
+  {
+   "id": 1886542,
+   "nome": "Morgan Gao",
+   "personagem": "Three"
+  },
+  {
+   "id": 3566329,
+   "nome": "Ethan J Green",
+   "personagem": "Sixteen"
+  },
+  {
+   "id": 3566316,
+   "nome": "Chloe Adona",
+   "personagem": "Nine"
+  },
+  {
+   "id": 2089306,
+   "nome": "Olivia Sembra",
+   "personagem": "Eighteen"
+  },
+  {
+   "id": 3566312,
+   "nome": "Martie Marie Blair",
+   "personagem": "Young Eleven"
+  },
+  {
+   "id": 2044224,
+   "nome": "Paris Benjamin",
+   "personagem": "Agent Stinson"
+  },
+  {
+   "id": 3566330,
+   "nome": "Oliver J Green",
+   "personagem": "Seventeen"
+  },
+  {
+   "id": 3566335,
+   "nome": "Jessica Arden Napier",
+   "personagem": "Five"
+  },
+  {
+   "id": 2698885,
+   "nome": "Lana Jean Turner",
+   "personagem": "Seven"
+  },
+  {
+   "id": 3566346,
+   "nome": "Bentley Williams",
+   "personagem": "Fifteen"
+  },
+  {
+   "id": 1832660,
+   "nome": "Tristan Spohn",
+   "personagem": "Two"
+  },
+  {
+   "id": 1757689,
+   "nome": "Holly A. Morris",
+   "personagem": "Janet"
+  },
+  {
+   "id": 45396,
+   "nome": "Ross Partridge",
+   "personagem": "Lonnie Byers"
+  },
+  {
+   "id": 1196960,
+   "nome": "Alec Utgoff",
+   "personagem": "Dr. Alexei"
+  },
+  {
+   "id": 1238110,
+   "nome": "Nikolai Nikolaeff",
+   "personagem": "Ivan"
+  },
+  {
+   "id": 31716,
+   "nome": "Peggy Miley",
+   "personagem": "Mrs. Driscoll"
+  },
+  {
+   "id": 181521,
+   "nome": "Arnell Powell",
+   "personagem": "Mr. Sinclair"
+  },
+  {
+   "id": 570119,
+   "nome": "Hugh Holub",
+   "personagem": "Scientist"
+  },
+  {
+   "id": 3690410,
+   "nome": "Birdie Borria",
+   "personagem": "Rebecca"
+  },
+  {
+   "id": 3401898,
+   "nome": "Anthony B. Jenkins",
+   "personagem": "Joshua"
+  },
+  {
+   "id": 1890583,
+   "nome": "Caroline Arapoglou",
+   "personagem": "Mom #1"
+  },
+  {
+   "id": 1579625,
+   "nome": "Robert Walker Branchaud",
+   "personagem": "Agent Repairman"
+  },
+  {
+   "id": 1509148,
+   "nome": "Olan Montgomery",
+   "personagem": "Newsman"
+  },
+  {
+   "id": 1519173,
+   "nome": "Christian Ganiere",
+   "personagem": "Ten"
+  },
+  {
+   "id": 1643635,
+   "nome": "Charles Lawlor",
+   "personagem": "Mr. Melvald"
+  },
+  {
+   "id": 114850,
+   "nome": "Tony Vaughn",
+   "personagem": "Principal Coleman"
+  },
+  {
+   "id": 2056520,
+   "nome": "Jeff Sprauve",
+   "personagem": "Officer Glenn Daniels"
+  },
+  {
+   "id": 2184808,
+   "nome": "De'Jon Watts",
+   "personagem": "Six"
+  },
+  {
+   "id": 5842797,
+   "nome": "Hope Hynes Love",
+   "personagem": "Miss Harris"
+  },
+  {
+   "id": 995451,
+   "nome": "Cynthia Barrett",
+   "personagem": "Mrs. Holland"
+  },
+  {
+   "id": 5842804,
+   "nome": "Liam Askew",
+   "personagem": "Roger"
+  },
+  {
+   "id": 98191,
+   "nome": "Joe Davison",
+   "personagem": "Nerdy Tech"
+  },
+  {
+   "id": 2129985,
+   "nome": "Sparrow Nicole",
+   "personagem": "Four"
+  },
+  {
+   "id": 2358366,
+   "nome": "Cade Jones",
+   "personagem": "James"
+  },
+  {
+   "id": 2489902,
+   "nome": "Jayden Griffin",
+   "personagem": "Freshman Teammate"
+  },
+  {
+   "id": 1772398,
+   "nome": "Christi Waldon",
+   "personagem": "Marissa"
+  },
+  {
+   "id": 52762,
+   "nome": "Павел Лычников",
+   "personagem": "Oleg"
+  },
+  {
+   "id": 979412,
+   "nome": "Matty Cardarople",
+   "personagem": "Keith"
+  },
+  {
+   "id": 139150,
+   "nome": "Amy Seimetz",
+   "personagem": "Becky Ives"
+  },
+  {
+   "id": 2134661,
+   "nome": "Sydney Bullock",
+   "personagem": "Stacey"
+  },
+  {
+   "id": 1944274,
+   "nome": "Drew Scheid",
+   "personagem": "Sweaty Teen Boy"
+  },
+  {
+   "id": 155978,
+   "nome": "Joel Stoffer",
+   "personagem": "Wayne Munson"
+  },
+  {
+   "id": 2076147,
+   "nome": "Logan Allen",
+   "personagem": "Jake"
+  },
+  {
+   "id": 4041976,
+   "nome": "Caroline Elle Abrams",
+   "personagem": "Tina Turnbow"
+  },
+  {
+   "id": 948446,
+   "nome": "Emanuel Borria",
+   "personagem": "Sergeant Luis Ramirez"
+  },
+  {
+   "id": 1199292,
+   "nome": "Martin Harris",
+   "personagem": "Prisoner #2"
+  },
+  {
+   "id": 1615330,
+   "nome": "Logan Riley Bruner",
+   "personagem": "Fred Benson"
+  },
+  {
+   "id": 1724092,
+   "nome": "Gabriella Pizzolo",
+   "personagem": "Suzie"
+  },
+  {
+   "id": 3492602,
+   "nome": "Konstantin Podprugin",
+   "personagem": "Prisoner #1"
+  },
+  {
+   "id": 1371000,
+   "nome": "Pete Burris",
+   "personagem": "Hawkins Head of Security"
+  },
+  {
+   "id": 3566390,
+   "nome": "Elodie Grace Orkin",
+   "personagem": "Angela"
+  },
+  {
+   "id": 1330503,
+   "nome": "Glennellen Anderson",
+   "personagem": "Nicole"
+  },
+  {
+   "id": 1723574,
+   "nome": "Anthony Belevtsov",
+   "personagem": "Lynx Security Guard #1"
+  },
+  {
+   "id": 1650124,
+   "nome": "Alexander Wagenman",
+   "personagem": "Mean Boy"
+  },
+  {
+   "id": 3165155,
+   "nome": "Alexei Afonin",
+   "personagem": "Prisoner #3"
+  },
+  {
+   "id": 2463872,
+   "nome": "Samuel Salary",
+   "personagem": "Stern Orderly"
+  },
+  {
+   "id": 2388184,
+   "nome": "Gabriella Surodjawan",
+   "personagem": "Mean Girl"
+  },
+  {
+   "id": 2218449,
+   "nome": "Ira Amyx",
+   "personagem": "Agent Harmon"
+  },
+  {
+   "id": 1217651,
+   "nome": "Andrew Benator",
+   "personagem": "Elevator Scientist"
+  },
+  {
+   "id": 2188167,
+   "nome": "Charity Hitchcock",
+   "personagem": "Scientist #3"
+  },
+  {
+   "id": 1642789,
+   "nome": "Madelyn Cline",
+   "personagem": "Tina"
+  },
+  {
+   "id": 3201,
+   "nome": "Pruitt Taylor Vince",
+   "personagem": "Ray"
+  },
+  {
+   "id": 1371456,
+   "nome": "Abigail Cowen",
+   "personagem": "Vicki"
+  },
+  {
+   "id": 1293892,
+   "nome": "Chris Sullivan",
+   "personagem": "Benny Hammond"
+  },
+  {
+   "id": 76513,
+   "nome": "Frederick Koehler",
+   "personagem": "Scientist"
+  },
+  {
+   "id": 1170659,
+   "nome": "James Landry Hébert",
+   "personagem": "Axel"
+  },
+  {
+   "id": 87927,
+   "nome": "Will Chase",
+   "personagem": "Neil Hargrove"
+  },
+  {
+   "id": 46928,
+   "nome": "Beth Riesgraf",
+   "personagem": "Billy's Mother"
+  },
+  {
+   "id": 1455813,
+   "nome": "Ben VanderMey",
+   "personagem": "Lead Soldier"
+  },
+  {
+   "id": 94149,
+   "nome": "Ron Roggé",
+   "personagem": "State Trooper O'Bannon"
+  },
+  {
+   "id": 949183,
+   "nome": "Kelly Collins Lintz",
+   "personagem": "Mrs. Turnbow"
+  },
+  {
+   "id": 2163724,
+   "nome": "Tyner Rushing",
+   "personagem": "Virginia Creel"
+  },
+  {
+   "id": 1611594,
+   "nome": "Сергей Сафронов",
+   "personagem": "Mean Guard"
+  },
+  {
+   "id": 1613974,
+   "nome": "Regina Ting Chen",
+   "personagem": "Counselor Kelley"
+  },
+  {
+   "id": 145320,
+   "nome": "Cara Mantella",
+   "personagem": "Mom #2"
+  },
+  {
+   "id": 2686442,
+   "nome": "Livi Birch",
+   "personagem": "Alice Creel"
+  },
+  {
+   "id": 1354257,
+   "nome": "Cindy Hogan",
+   "personagem": "Annoyed Neighbor"
+  },
+  {
+   "id": 2926273,
+   "nome": "Sam Ashby",
+   "personagem": "Werewolf"
+  },
+  {
+   "id": 1098577,
+   "nome": "Kevin L. Johnson",
+   "personagem": "Young Victor"
+  },
+  {
+   "id": 1561639,
+   "nome": "Lauren Revard",
+   "personagem": "Mom #3"
+  },
+  {
+   "id": 171525,
+   "nome": "Candice Rose",
+   "personagem": "Chrissy's Mom"
+  },
+  {
+   "id": 2358347,
+   "nome": "Gabrielle Maiden",
+   "personagem": "Mick"
+  },
+  {
+   "id": 1001687,
+   "nome": "Aaron Muñoz",
+   "personagem": "Mr. Holland"
+  },
+  {
+   "id": 21084,
+   "nome": "David Dwyer",
+   "personagem": "Earl"
+  },
+  {
+   "id": 1546775,
+   "nome": "Stefanie Butler",
+   "personagem": "Cynthia"
+  },
+  {
+   "id": 175895,
+   "nome": "Steve Stafford",
+   "personagem": "Helicopter Pilot"
+  },
+  {
+   "id": 2080003,
+   "nome": "Elise Falanga",
+   "personagem": "Lenora Neighbor"
+  },
+  {
+   "id": 1107177,
+   "nome": "Anna Jacoby-Heron",
+   "personagem": "Dottie"
+  },
+  {
+   "id": 1493882,
+   "nome": "Lynne Ashe",
+   "personagem": "Happy Homeowner"
+  },
+  {
+   "id": 1337049,
+   "nome": "Megan Hayes",
+   "personagem": "Mrs. Miller"
+  },
+  {
+   "id": 5921153,
+   "nome": "Sarah Bowman",
+   "personagem": "Teen Skater #3"
+  },
+  {
+   "id": 1019097,
+   "nome": "Jason Vail",
+   "personagem": "Lead Lab Guard"
+  },
+  {
+   "id": 1110284,
+   "nome": "Grant Goodman",
+   "personagem": "Freak #1"
+  },
+  {
+   "id": 1502198,
+   "nome": "Jerri Tubbs",
+   "personagem": "Diane Hopper"
+  },
+  {
+   "id": 2437735,
+   "nome": "Danny Boyd Jr.",
+   "personagem": "Grandkid"
+  },
+  {
+   "id": 2034769,
+   "nome": "Artur Svorobovich",
+   "personagem": "Prison Booth Guard #1"
+  },
+  {
+   "id": 2065177,
+   "nome": "Georgui Kasaev",
+   "personagem": "Russian Technician"
+  },
+  {
+   "id": 4752187,
+   "nome": "Luke Kokotek",
+   "personagem": "Young Will Byers"
+  },
+  {
+   "id": 1895872,
+   "nome": "Salem Murphy",
+   "personagem": "High School Principal"
+  },
+  {
+   "id": 1396312,
+   "nome": "Dave MacDonald",
+   "personagem": "Flamethrower Soldier"
+  },
+  {
+   "id": 3922040,
+   "nome": "Aidan Armstrong",
+   "personagem": "Danny Harrington"
+  },
+  {
+   "id": 1893361,
+   "nome": "Brian Brightman",
+   "personagem": "M.P. Guard #1"
+  },
+  {
+   "id": 2707619,
+   "nome": "Trey Best",
+   "personagem": "Jeff"
+  },
+  {
+   "id": 3571076,
+   "nome": "Ethan Dennis",
+   "personagem": "Teen Skater #1"
+  },
+  {
+   "id": 1298267,
+   "nome": "Gray Hawks",
+   "personagem": "Mr. Turnbow"
+  },
+  {
+   "id": 5899230,
+   "nome": "Maksim Blatt",
+   "personagem": "Young Henry"
+  },
+  {
+   "id": 1916834,
+   "nome": "Alan Boell",
+   "personagem": "Adams"
+  },
+  {
+   "id": 2895510,
+   "nome": "Nick Bardin",
+   "personagem": "Tall Guard"
+  },
+  {
+   "id": 1921106,
+   "nome": "Kristopher Charles",
+   "personagem": "M.P. Guard #2"
+  },
+  {
+   "id": 1372293,
+   "nome": "Helen LeRoy",
+   "personagem": "Radar Tech"
+  },
+  {
+   "id": 2680313,
+   "nome": "Greta Glenn",
+   "personagem": "Secretary #2"
+  },
+  {
+   "id": 2644795,
+   "nome": "Jenne Kang",
+   "personagem": "Scientist #1"
+  },
+  {
+   "id": 1392600,
+   "nome": "Samuel Elliott Whisnant",
+   "personagem": "Scientist #2"
+  },
+  {
+   "id": 3566342,
+   "nome": "Christopher Strand",
+   "personagem": "Chrissy's Dad"
+  },
+  {
+   "id": 1745109,
+   "nome": "Erika Coleman",
+   "personagem": "Cute Girl"
+  },
+  {
+   "id": 3119227,
+   "nome": "Tennison Barry",
+   "personagem": "High School Jock #1"
+  },
+  {
+   "id": 3571097,
+   "nome": "Glory Quintana",
+   "personagem": "Teen Skater #2"
+  },
+  {
+   "id": 2646790,
+   "nome": "Adam Murray",
+   "personagem": "Angry Townsperson #2"
+  },
+  {
+   "id": 2746108,
+   "nome": "Gwydion Lashlee-Walton",
+   "personagem": "Gareth"
+  },
+  {
+   "id": 5795805,
+   "nome": "Nita Hardy",
+   "personagem": "Secretary #1"
+  },
+  {
+   "id": 1386350,
+   "nome": "Donna Wright",
+   "personagem": "Elderly Math Teacher"
+  },
+  {
+   "id": 2669545,
+   "nome": "Paul Vincent Freeman",
+   "personagem": "Security Guard"
+  },
+  {
+   "id": 4558979,
+   "nome": "Birdy",
+   "personagem": "Teenage Joyce"
+  },
+  {
+   "id": 1263931,
+   "nome": "Allyssa Brooke",
+   "personagem": "Mayor's Secretary"
+  },
+  {
+   "id": 5921310,
+   "nome": "Lee G. Ellis",
+   "personagem": "Snobby Waiter"
+  },
+  {
+   "id": 1284346,
+   "nome": "Euguen Leon",
+   "personagem": "Control Room Guard"
+  },
+  {
+   "id": 1266073,
+   "nome": "Andrew Wilson Williams",
+   "personagem": "Scary Clown"
+  },
+  {
+   "id": 3608272,
+   "nome": "Aleksandr Krasnopolskiy",
+   "personagem": "Control Room Scientist"
+  },
+  {
+   "id": 5842785,
+   "nome": "Deric Replogle",
+   "personagem": "High School Jock #2"
+  },
+  {
+   "id": 2447154,
+   "nome": "Leiloni Arrie Pharms",
+   "personagem": "Erica's Friend"
+  },
+  {
+   "id": 238352,
+   "nome": "Sasha Andreev",
+   "personagem": "Control Room Technician"
+  },
+  {
+   "id": 3566331,
+   "nome": "Scout Hamrick",
+   "personagem": "Candace"
+  },
+  {
+   "id": 4681993,
+   "nome": "Biniyam Abreha",
+   "personagem": "Young Guard"
+  },
+  {
+   "id": 5921156,
+   "nome": "MIchelle Bowman",
+   "personagem": "Teen Skater #4"
+  },
+  {
+   "id": 4200458,
+   "nome": "Edmundas Kartanas",
+   "personagem": "Strong Prisoner"
+  },
+  {
+   "id": 1112046,
+   "nome": "Aleh Neliubin",
+   "personagem": "Russian Goon #2"
+  },
+  {
+   "id": 2196011,
+   "nome": "Jesse Gavin",
+   "personagem": "Military Base Scientist"
+  },
+  {
+   "id": 5918258,
+   "nome": "Cameron Newton",
+   "personagem": "Jason Voorhees"
+  },
+  {
+   "id": 1448783,
+   "nome": "Kai Greene",
+   "personagem": "Funshine"
+  },
+  {
+   "id": 17825,
+   "nome": "Shawn Levy",
+   "personagem": "Morgue Worker"
+  },
+  {
+   "id": 5139,
+   "nome": "Robert Englund",
+   "personagem": "Victor Creel"
+  },
+  {
+   "id": 2077864,
+   "nome": "Chase Stokes",
+   "personagem": "Reed"
+  },
+  {
+   "id": 1243099,
+   "nome": "Grace Van Dien",
+   "personagem": "Chrissy Cunningham"
+  },
+  {
+   "id": 1510263,
+   "nome": "Jackie Dallas",
+   "personagem": "Jen"
+  },
+  {
+   "id": 1499398,
+   "nome": "Nicholas Cirillo",
+   "personagem": "Teenager"
+  },
+  {
+   "id": 1023673,
+   "nome": "Cuyle Carvin",
+   "personagem": "Soldier"
+  },
+  {
+   "id": 1126350,
+   "nome": "Sophie Levy",
+   "personagem": "Annoyed Girl"
+  },
+  {
+   "id": 2077869,
+   "nome": "Roger Dale Floyd",
+   "personagem": "Sterling Bingham"
+  },
+  {
+   "id": 3550295,
+   "nome": "Shawnee Pourier",
+   "personagem": "Cute Girl"
+  },
+  {
+   "id": 1254367,
+   "nome": "Bethany Anne Lind",
+   "personagem": "Sandra"
+  },
+  {
+   "id": 1088938,
+   "nome": "Anthony Reynolds",
+   "personagem": "Agent"
+  },
+  {
+   "id": 97446,
+   "nome": "James DuMont",
+   "personagem": "Middle-Aged Man"
+  },
+  {
+   "id": 1511922,
+   "nome": "Elle Graham",
+   "personagem": "Sara Hopper"
+  },
+  {
+   "id": 54211,
+   "nome": "Thomas Tull",
+   "personagem": "Man on Street"
+  },
+  {
+   "id": 1584840,
+   "nome": "Nikita Bogolyubov",
+   "personagem": "Russian Guard"
+  },
+  {
+   "id": 1444823,
+   "nome": "James Logan",
+   "personagem": "Gun Counter Clerk"
+  },
+  {
+   "id": 1536821,
+   "nome": "Charles Green",
+   "personagem": "Movie Theatre Manager"
+  },
+  {
+   "id": 1255887,
+   "nome": "Misha Kuznetsov",
+   "personagem": "Ozerov (Russian Interrogator)"
+  },
+  {
+   "id": 2034230,
+   "nome": "Brook Sill",
+   "personagem": "Brenda"
+  },
+  {
+   "id": 1385073,
+   "nome": "Bill Winkler",
+   "personagem": "Principal Higgins"
+  },
+  {
+   "id": 2023715,
+   "nome": "Scott Deckert",
+   "personagem": "Photographer Toby"
+  },
+  {
+   "id": 3183042,
+   "nome": "Laith Wallschleger",
+   "personagem": "Wolfpack Soldier #1"
+  },
+  {
+   "id": 1380492,
+   "nome": "Miles Mussenden",
+   "personagem": "M.P. Officer Patrick"
+  },
+  {
+   "id": 1320114,
+   "nome": "Ed Amatrudo",
+   "personagem": "Director Hatch"
+  },
+  {
+   "id": 2211582,
+   "nome": "Derek Hedlund",
+   "personagem": "GI Soldier"
+  },
+  {
+   "id": 3566340,
+   "nome": "Maximo Salas",
+   "personagem": "Wrestler Teen"
+  },
+  {
+   "id": 91443,
+   "nome": "Kevin Dorman",
+   "personagem": "MP OFFICER #4"
+  },
+  {
+   "id": 1049830,
+   "nome": "Kerry Cahill",
+   "personagem": "Staff Nurse Caitlin"
+  },
+  {
+   "id": 187683,
+   "nome": "Fenton Lawless",
+   "personagem": "Merril"
+  },
+  {
+   "id": 111693,
+   "nome": "Adam Boyer",
+   "personagem": "Hunting Store Owner"
+  },
+  {
+   "id": 3433788,
+   "nome": "Alexander Parkinson",
+   "personagem": "Monstrous Mourner #2"
+  },
+  {
+   "id": 155965,
+   "nome": "Amy Parrish",
+   "personagem": "Troy's Mom"
+  },
+  {
+   "id": 2359019,
+   "nome": "Evgeny Kartashov",
+   "personagem": "Russian Soldier #1"
+  },
+  {
+   "id": 202660,
+   "nome": "Laura Niemi",
+   "personagem": "Mrs. Gracey"
+  },
+  {
+   "id": 1567589,
+   "nome": "John Atwood",
+   "personagem": "TV Reporter"
+  },
+  {
+   "id": 1223403,
+   "nome": "Jim E. Chandler",
+   "personagem": "Government Agent #2"
+  },
+  {
+   "id": 2682023,
+   "nome": "Todd Bloomer",
+   "personagem": "Military Base Soldier #1"
+  },
+  {
+   "id": 1792415,
+   "nome": "Haroon Khan",
+   "personagem": "Chess Kid"
+  },
+  {
+   "id": 1488513,
+   "nome": "John Trejo",
+   "personagem": "Lenora Cop #1"
+  },
+  {
+   "id": 1939684,
+   "nome": "Fedor Steer",
+   "personagem": "Monstrous Mourner #1"
+  },
+  {
+   "id": 95641,
+   "nome": "Roman Varshavsky",
+   "personagem": "Upstairs Russian in Hub"
+  },
+  {
+   "id": 1450767,
+   "nome": "Mo Anouti",
+   "personagem": "Russian Prisoner"
+  },
+  {
+   "id": 231869,
+   "nome": "Andrius Paulavičius",
+   "personagem": "Lead Interrogator"
+  },
+  {
+   "id": 3072775,
+   "nome": "Elizabeth Youman",
+   "personagem": "Friendly Volunteer"
+  },
+  {
+   "id": 1960997,
+   "nome": "Christopher Convery",
+   "personagem": "Young Billy"
+  },
+  {
+   "id": 1156146,
+   "nome": "Keith Brooks",
+   "personagem": "Gas Station Clerk"
+  },
+  {
+   "id": 2225636,
+   "nome": "Michael Stein",
+   "personagem": "Video Store Patron #2"
+  },
+  {
+   "id": 86563,
+   "nome": "Yasen Peyankov",
+   "personagem": "Russian Scientist"
+  },
+  {
+   "id": 930994,
+   "nome": "Lucius Baston",
+   "personagem": "Technician"
+  },
+  {
+   "id": 1391125,
+   "nome": "Al Mitchell",
+   "personagem": "Eugene"
+  },
+  {
+   "id": 1737508,
+   "nome": "Alexandra Ficken",
+   "personagem": "Stewardess"
+  },
+  {
+   "id": 2033547,
+   "nome": "Karolis Kasperavičius",
+   "personagem": "Smirking Russian Guard"
+  },
+  {
+   "id": 97598,
+   "nome": "Alex Van",
+   "personagem": "Hunter"
+  },
+  {
+   "id": 1427688,
+   "nome": "Dean Grimes",
+   "personagem": "Russian Prison Guard #1"
+  },
+  {
+   "id": 1916840,
+   "nome": "Lauren Halperin",
+   "personagem": "Dr. Owens' Assistant"
+  },
+  {
+   "id": 3245933,
+   "nome": "Rakeem Laws",
+   "personagem": "Wolfpack Soldier Burns"
+  },
+  {
+   "id": 1431398,
+   "nome": "Vince Pisani",
+   "personagem": "Doctor #1"
+  },
+  {
+   "id": 168873,
+   "nome": "Gilbert Glenn Brown",
+   "personagem": "Cop #4"
+  },
+  {
+   "id": 188758,
+   "nome": "Arthur Darbinyan",
+   "personagem": "Doctor Zharkov"
+  },
+  {
+   "id": 146020,
+   "nome": "Brian F. Durkin",
+   "personagem": "Cop #1"
+  },
+  {
+   "id": 3571099,
+   "nome": "Agnieška Ravdo",
+   "personagem": "Annoyed Woman"
+  },
+  {
+   "id": 1930891,
+   "nome": "Julia Reilly",
+   "personagem": "Tammy Thompson"
+  },
+  {
+   "id": 1559690,
+   "nome": "Mike Senior",
+   "personagem": "Police Officer"
+  },
+  {
+   "id": 1455812,
+   "nome": "Elizabeth Becka",
+   "personagem": "Dr. Ellis"
+  },
+  {
+   "id": 166818,
+   "nome": "Jason Davis",
+   "personagem": "Test Subject"
+  },
+  {
+   "id": 1591104,
+   "nome": "Ron Fallica",
+   "personagem": "State Trooper"
+  },
+  {
+   "id": 3700921,
+   "nome": "Christian Shupe",
+   "personagem": "MP Officer #1"
+  },
+  {
+   "id": 1874945,
+   "nome": "Kevin Patrick Murphy",
+   "personagem": "Grocery Store Manager"
+  },
+  {
+   "id": 1957903,
+   "nome": "Marcelle LeBlanc",
+   "personagem": "Cute Girl"
+  },
+  {
+   "id": 1424325,
+   "nome": "Esodie Geiger",
+   "personagem": "Lenora Police Receptionist"
+  },
+  {
+   "id": 1125739,
+   "nome": "Jennifer Christa Palmer",
+   "personagem": "Reporter #1"
+  },
+  {
+   "id": 1786725,
+   "nome": "Zele Avradopoulos",
+   "personagem": "Volunteer #2"
+  },
+  {
+   "id": 1628085,
+   "nome": "Paul Ryden",
+   "personagem": "Field Reporter"
+  },
+  {
+   "id": 5003819,
+   "nome": "Carissa Murray",
+   "personagem": "Jazz Singer"
+  },
+  {
+   "id": 1853907,
+   "nome": "Sean Michael Weber",
+   "personagem": "Pool Manager"
+  },
+  {
+   "id": 4871052,
+   "nome": "Courtney Grace",
+   "personagem": "Nurse"
+  },
+  {
+   "id": 1741328,
+   "nome": "Mariana Novak",
+   "personagem": "Hawkins Infirmary Nurse"
+  },
+  {
+   "id": 3894610,
+   "nome": "Graham Harvey",
+   "personagem": "Young Jonathan"
+  },
+  {
+   "id": 1865294,
+   "nome": "Bethany DeZelle",
+   "personagem": "Mother (Swingset)"
+  },
+  {
+   "id": 1217862,
+   "nome": "Mary Kraft",
+   "personagem": "ER Doctor"
+  },
+  {
+   "id": 1796677,
+   "nome": "Leon Mandel",
+   "personagem": "Blast Doors Armed Guard"
+  },
+  {
+   "id": 1064294,
+   "nome": "Danny Boushebel",
+   "personagem": "English Teacher"
+  },
+  {
+   "id": 1025090,
+   "nome": "Jim Wilkey",
+   "personagem": "Taxi Driver"
+  },
+  {
+   "id": 74135,
+   "nome": "Suehyla El-Attar Young",
+   "personagem": "Paramedic"
+  },
+  {
+   "id": 1471444,
+   "nome": "Jules Hartley",
+   "personagem": "Reporter #3"
+  },
+  {
+   "id": 2388949,
+   "nome": "Zac Zedalis",
+   "personagem": "Guard #2"
+  },
+  {
+   "id": 558899,
+   "nome": "Desmond Phillips",
+   "personagem": "Government Agent #6"
+  },
+  {
+   "id": 2716286,
+   "nome": "Gavin Borders",
+   "personagem": "Cornelius Bingham"
+  },
+  {
+   "id": 2106201,
+   "nome": "Michael Shenefelt",
+   "personagem": "Rift Soldier #2"
+  },
+  {
+   "id": 1945396,
+   "nome": "Tomas Žaibus",
+   "personagem": "Russian Guard"
+  },
+  {
+   "id": 1763913,
+   "nome": "Pat Dortch",
+   "personagem": "Fisherman #1"
+  },
+  {
+   "id": 3602246,
+   "nome": "Barron Boedecker",
+   "personagem": "Sergeant"
+  },
+  {
+   "id": 2391877,
+   "nome": "Larkin Bell",
+   "personagem": "Rink-o-Mania Employee"
+  },
+  {
+   "id": 1377068,
+   "nome": "Stacy Melich",
+   "personagem": "Paranoid Neighbor"
+  },
+  {
+   "id": 3529517,
+   "nome": "Roger Ivens",
+   "personagem": "Helicopter Sniper"
+  },
+  {
+   "id": 1205390,
+   "nome": "Holli Saperstein",
+   "personagem": "Concerned Woman"
+  },
+  {
+   "id": 4303663,
+   "nome": "Miles Marthaller",
+   "personagem": "Young Will"
+  },
+  {
+   "id": 4115431,
+   "nome": "Nicholas Azarian",
+   "personagem": "Kid in Goggles"
+  },
+  {
+   "id": 5921199,
+   "nome": "Lyric Deaderick",
+   "personagem": "Tatum"
+  },
+  {
+   "id": 1737512,
+   "nome": "Jeff Campanella",
+   "personagem": "Reporter #4"
+  },
+  {
+   "id": 2035560,
+   "nome": "Leedy Corbin",
+   "personagem": "Annoyed Girl"
+  },
+  {
+   "id": 1181559,
+   "nome": "Bart Hansard",
+   "personagem": "Pennhurst Guard #1"
+  },
+  {
+   "id": 1358072,
+   "nome": "Susan Savoie",
+   "personagem": "Customer"
+  },
+  {
+   "id": 2024835,
+   "nome": "Boone Platt",
+   "personagem": "MP OFFICER #3"
+  },
+  {
+   "id": 1685626,
+   "nome": "Kyle Dixon",
+   "personagem": "Video Store Patron #1"
+  },
+  {
+   "id": 1692425,
+   "nome": "Marius Čižauskas",
+   "personagem": "Scared Guard"
+  },
+  {
+   "id": 1772626,
+   "nome": "David Silverman",
+   "personagem": "Angry Protester"
+  },
+  {
+   "id": 2986831,
+   "nome": "Ryan Paynter",
+   "personagem": "Dying Teen"
+  },
+  {
+   "id": 1763912,
+   "nome": "J.R. Adduci",
+   "personagem": "Soldier"
+  },
+  {
+   "id": 118598,
+   "nome": "Yan Dron",
+   "personagem": "Soldier"
+  },
+  {
+   "id": 1491257,
+   "nome": "Mark Rowe",
+   "personagem": "Suzie's Dad"
+  },
+  {
+   "id": 1945262,
+   "nome": "Ben Bladon",
+   "personagem": "Muttering Prisoner"
+  },
+  {
+   "id": 150094,
+   "nome": "Ben Taylor",
+   "personagem": "Friendly Trucker"
+  },
+  {
+   "id": 168703,
+   "nome": "Avis-Marie Barnes",
+   "personagem": "Elderly Woman"
+  },
+  {
+   "id": 2246432,
+   "nome": "Abby Glover",
+   "personagem": "New Cute Girl"
+  },
+  {
+   "id": 5842961,
+   "nome": "June Sukiam",
+   "personagem": "Candy Striper #1"
+  },
+  {
+   "id": 160351,
+   "nome": "Mark Withers",
+   "personagem": "Gary"
+  },
+  {
+   "id": 2433620,
+   "nome": "Jacey Sink",
+   "personagem": "Young Max"
+  },
+  {
+   "id": 1647311,
+   "nome": "A. Smith Harrison",
+   "personagem": "Snooty Salesman"
+  },
+  {
+   "id": 223022,
+   "nome": "Brandon O'Dell",
+   "personagem": "Neurologist"
+  },
+  {
+   "id": 2388952,
+   "nome": "Orelon Sidney",
+   "personagem": "TV Reporter"
+  },
+  {
+   "id": 1517833,
+   "nome": "Andre Pushkin",
+   "personagem": "Russian Man"
+  },
+  {
+   "id": 2442159,
+   "nome": "Manny Rubio",
+   "personagem": "Lenora Cop #2"
+  },
+  {
+   "id": 2219683,
+   "nome": "Maurice P. Kerry",
+   "personagem": "Tech #2"
+  },
+  {
+   "id": 3896655,
+   "nome": "Carson Zone",
+   "personagem": "Guard - Quarantine Force"
+  },
+  {
+   "id": 1333068,
+   "nome": "Randy Irwin",
+   "personagem": "Construction Foreman"
+  },
+  {
+   "id": 2648199,
+   "nome": "Shane Donovan Lewis",
+   "personagem": "Math Kid"
+  },
+  {
+   "id": 1361117,
+   "nome": "Shannon Mayers",
+   "personagem": "Government Agent #5"
+  },
+  {
+   "id": 5331660,
+   "nome": "Katie Bruno",
+   "personagem": "Nurse"
+  },
+  {
+   "id": 1388183,
+   "nome": "Brandon Morales",
+   "personagem": "Tech #1"
+  },
+  {
+   "id": 2305430,
+   "nome": "David Gibson",
+   "personagem": "Friendly Mailman"
+  },
+  {
+   "id": 1290580,
+   "nome": "Brandon Sauve",
+   "personagem": "Whistling Man"
+  },
+  {
+   "id": 5279480,
+   "nome": "Nateli Ruiz",
+   "personagem": "High School Dancer #2"
+  },
+  {
+   "id": 2512709,
+   "nome": "Jocelyn Montoya",
+   "personagem": "Diner Waitress"
+  },
+  {
+   "id": 3272986,
+   "nome": "Joel Ray Ishman",
+   "personagem": "Construction Worker"
+  },
+  {
+   "id": 1460925,
+   "nome": "Gregory Konow",
+   "personagem": "Announcer"
+  },
+  {
+   "id": 240971,
+   "nome": "Christine Kellogg-Darrin",
+   "personagem": "Cathy Owens"
+  },
+  {
+   "id": 1446866,
+   "nome": "Kaiser Johnson",
+   "personagem": "Evil Russian"
+  },
+  {
+   "id": 590183,
+   "nome": "Brian Lafontaine",
+   "personagem": "Doctor #2"
+  },
+  {
+   "id": 1278784,
+   "nome": "David Dahlgren",
+   "personagem": "Mental Patient"
+  },
+  {
+   "id": 2473326,
+   "nome": "Shakirah DeMesier",
+   "personagem": "Reporter #2"
+  },
+  {
+   "id": 3250317,
+   "nome": "Mason Mecartea",
+   "personagem": "Dan Shelter"
+  },
+  {
+   "id": 2076149,
+   "nome": "Anna Grace Davidson",
+   "personagem": "Drama Kid"
+  },
+  {
+   "id": 2948098,
+   "nome": "Austin Janowsky",
+   "personagem": "Mr. Miller"
+  },
+  {
+   "id": 2341690,
+   "nome": "Vladislav Jacukevič",
+   "personagem": "Guard"
+  },
+  {
+   "id": 223023,
+   "nome": "Dan Triandiflou",
+   "personagem": "Rich Douchebag Todd"
+  },
+  {
+   "id": 4167121,
+   "nome": "Joris Zaliauskas",
+   "personagem": "Tool Shed Guard"
+  },
+  {
+   "id": 5722530,
+   "nome": "Coline Mahaut",
+   "personagem": "Jessica"
+  },
+  {
+   "id": 5917236,
+   "nome": "Keith Wilder Jr.",
+   "personagem": "High School Dancer #7"
+  },
+  {
+   "id": 1635203,
+   "nome": "Reece Fleetwood",
+   "personagem": "Pennhurst Guard #2"
+  },
+  {
+   "id": 1276225,
+   "nome": "Kristen Wharton",
+   "personagem": "ER Nurse"
+  },
+  {
+   "id": 2232601,
+   "nome": "Wendel A. Matthews",
+   "personagem": "Lead Rift Soldier"
+  },
+  {
+   "id": 2571770,
+   "nome": "Marsuvio Sanchez",
+   "personagem": "Soldier #1"
+  },
+  {
+   "id": 81367,
+   "nome": "Jason Coviello",
+   "personagem": "Helicopter Sniper Pilot"
+  },
+  {
+   "id": 2358385,
+   "nome": "Linda Kang",
+   "personagem": "Female Clerk"
+  },
+  {
+   "id": 3361181,
+   "nome": "Audrey Holcomb",
+   "personagem": "Eden"
+  },
+  {
+   "id": 1723573,
+   "nome": "Alexander Babara",
+   "personagem": "Russian Worker #2"
+  },
+  {
+   "id": 3566319,
+   "nome": "Hayley Baron",
+   "personagem": "Friendly Girl #2"
+  },
+  {
+   "id": 1194142,
+   "nome": "Mikael Ayele",
+   "personagem": "Paramedic"
+  },
+  {
+   "id": 2248182,
+   "nome": "Pierce Lackey",
+   "personagem": "Hawkins Lead Guard"
+  },
+  {
+   "id": 2170335,
+   "nome": "Denisas Kolomyckis",
+   "personagem": "Young Guard"
+  },
+  {
+   "id": 1585751,
+   "nome": "Zack Sayenko",
+   "personagem": "Nervous Guard"
+  },
+  {
+   "id": 2358394,
+   "nome": "Shae Britt",
+   "personagem": "Mary Mack Girl #2"
+  },
+  {
+   "id": 4510673,
+   "nome": "Sophia Joss",
+   "personagem": "Tabitha"
+  },
+  {
+   "id": 5249460,
+   "nome": "Ryan Anthony Holcomb",
+   "personagem": "Cute College Boy"
+  },
+  {
+   "id": 1392835,
+   "nome": "Todd D'Amour",
+   "personagem": "Coach"
+  },
+  {
+   "id": 5899233,
+   "nome": "Lara Jacques",
+   "personagem": "Joyce Byers #2"
+  },
+  {
+   "id": 5921137,
+   "nome": "Tammy Chavez",
+   "personagem": "Happy Mom"
+  },
+  {
+   "id": 1661269,
+   "nome": "Cory Chapman",
+   "personagem": "Lab Technician"
+  },
+  {
+   "id": 4674686,
+   "nome": "Alexa Viola",
+   "personagem": "Candy Striper #2"
+  },
+  {
+   "id": 5921248,
+   "nome": "Andres Figueroa",
+   "personagem": "Argyle 2.0"
+  },
+  {
+   "id": 4542122,
+   "nome": "Alexander Chernyshev",
+   "personagem": "Russian Scientist"
+  },
+  {
+   "id": 3328806,
+   "nome": "Callaway Corrick",
+   "personagem": "Ashley"
+  },
+  {
+   "id": 3016212,
+   "nome": "Jackson Watts",
+   "personagem": "Peter"
+  },
+  {
+   "id": 5514574,
+   "nome": "Brittney Niter",
+   "personagem": "Asylum Patient"
+  },
+  {
+   "id": 2253179,
+   "nome": "Suzanne Jordan Roush",
+   "personagem": "Doris (MS Receptionist)"
+  },
+  {
+   "id": 2149576,
+   "nome": "Wes Jetton",
+   "personagem": "Wolfpack Soldier #2"
+  },
+  {
+   "id": 2864987,
+   "nome": "Dan Sheynin",
+   "personagem": "Russian Guard #1"
+  },
+  {
+   "id": 3608265,
+   "nome": "Eddie Craddock",
+   "personagem": "Annoyed Neighbor #2"
+  },
+  {
+   "id": 1747720,
+   "nome": "Marianne Fraulo",
+   "personagem": "Patty"
+  },
+  {
+   "id": 5258620,
+   "nome": "Julian Green",
+   "personagem": "MP Officer #2"
+  },
+  {
+   "id": 1604191,
+   "nome": "Serge Levin",
+   "personagem": "Russian Mechanic"
+  },
+  {
+   "id": 3240886,
+   "nome": "Karyn Greer",
+   "personagem": "Beverly Moss"
+  },
+  {
+   "id": 3786794,
+   "nome": "Brady Pierce",
+   "personagem": "Wolfpack Soldier #3"
+  },
+  {
+   "id": 1146942,
+   "nome": "Joe Grisaffi",
+   "personagem": "Army Medical Examiner"
+  },
+  {
+   "id": 5920884,
+   "nome": "Christopher R. Burndrett",
+   "personagem": "String Quarter #2"
+  },
+  {
+   "id": 1159375,
+   "nome": "Dinarte de Freitas",
+   "personagem": "Fair Worker"
+  },
+  {
+   "id": 1673071,
+   "nome": "Daryn Kahn",
+   "personagem": "Delivery Man"
+  },
+  {
+   "id": 2010437,
+   "nome": "Dylan Gage",
+   "personagem": "Johnny"
+  },
+  {
+   "id": 3356202,
+   "nome": "Dijon",
+   "personagem": "Military Medic"
+  },
+  {
+   "id": 1406674,
+   "nome": "Rob Franco",
+   "personagem": "Explosives Specialist"
+  },
+  {
+   "id": 4782771,
+   "nome": "Max Rackenberg",
+   "personagem": "Young Mike"
+  },
+  {
+   "id": 5920889,
+   "nome": "Kenneth Lambert",
+   "personagem": "String Quartet #1"
+  },
+  {
+   "id": 3571083,
+   "nome": "Elizabeth Howlett",
+   "personagem": "Young Girl"
+  },
+  {
+   "id": 154668,
+   "nome": "Lee Spencer",
+   "personagem": "Arrogant Doctor"
+  },
+  {
+   "id": 1690496,
+   "nome": "Aaron Matthews",
+   "personagem": "Russian Goon #1"
+  },
+  {
+   "id": 2348429,
+   "nome": "John Paul Marston",
+   "personagem": "Government Agent #4"
+  },
+  {
+   "id": 3729411,
+   "nome": "Raina Grey",
+   "personagem": "Chef Kid"
+  },
+  {
+   "id": 5920993,
+   "nome": "Michael Hickey",
+   "personagem": "Hawkins Doctor"
+  },
+  {
+   "id": 3512548,
+   "nome": "Gabe Kessler",
+   "personagem": "Rink-o-Mania DJ"
+  },
+  {
+   "id": 3714241,
+   "nome": "Geanna Funes",
+   "personagem": "Pregnant Woman"
+  },
+  {
+   "id": 2359056,
+   "nome": "Samuel Goergen",
+   "personagem": "Fireworks Kid"
+  },
+  {
+   "id": 2261610,
+   "nome": "Saulius Bareikis",
+   "personagem": "Russian Doctor"
+  },
+  {
+   "id": 5917231,
+   "nome": "Kei Charm",
+   "personagem": "High School Dancer #4"
+  },
+  {
+   "id": 2358396,
+   "nome": "Abigail Whitlock",
+   "personagem": "Mary Mack Girl #1"
+  },
+  {
+   "id": 5269940,
+   "nome": "Tilly Morris",
+   "personagem": "Sara Hopper"
+  },
+  {
+   "id": 2189112,
+   "nome": "Evgeny Krutov",
+   "personagem": "Guard #1"
+  },
+  {
+   "id": 5921205,
+   "nome": "Caz Sumner",
+   "personagem": "Tanner"
+  },
+  {
+   "id": 2442295,
+   "nome": "Adam Gagan",
+   "personagem": "Ground Controller"
+  },
+  {
+   "id": 5650105,
+   "nome": "Eddie DuPriest",
+   "personagem": "Neighbor"
+  },
+  {
+   "id": 1291693,
+   "nome": "Jack Justice",
+   "personagem": "Older Skater"
+  },
+  {
+   "id": 5842947,
+   "nome": "Samuel Traquina",
+   "personagem": "ER Doctor"
+  },
+  {
+   "id": 2021938,
+   "nome": "Cody Pressley",
+   "personagem": "Drunk Teen #1"
+  },
+  {
+   "id": 3566337,
+   "nome": "Tristan Peters",
+   "personagem": "Chess Kid #2"
+  },
+  {
+   "id": 5917228,
+   "nome": "Alyssa Renee Watkins",
+   "personagem": "High School Dancer #1"
+  },
+  {
+   "id": 5916119,
+   "nome": "Arthur Lee Dozier V",
+   "personagem": "Greg McCorkle"
+  },
+  {
+   "id": 1340163,
+   "nome": "Dainius Jankauskas",
+   "personagem": "Russian Guard"
+  },
+  {
+   "id": 3566344,
+   "nome": "Abigail R. Townsend",
+   "personagem": "Friendly Girl"
+  },
+  {
+   "id": 5921302,
+   "nome": "Anthony Albino",
+   "personagem": "High School Dancer #10"
+  },
+  {
+   "id": 3625201,
+   "nome": "Povilas Barzdžius",
+   "personagem": "Eagle-Eyed Guard"
+  },
+  {
+   "id": 1519695,
+   "nome": "Shea Jones",
+   "personagem": "Goth Girl Samantha"
+  },
+  {
+   "id": 1001775,
+   "nome": "Tonya Bludsworth",
+   "personagem": "Government Agent #1"
+  },
+  {
+   "id": 3580755,
+   "nome": "Jada Keche Howard",
+   "personagem": "Teen Girl"
+  },
+  {
+   "id": 1631187,
+   "nome": "James Edward Thomas",
+   "personagem": "Fisherman #2"
+  },
+  {
+   "id": 3571095,
+   "nome": "Natalie Otano",
+   "personagem": "Cute College Girl"
+  },
+  {
+   "id": 2461512,
+   "nome": "Wes Kidd",
+   "personagem": "Swat Member #2"
+  },
+  {
+   "id": 3490717,
+   "nome": "John Kohler",
+   "personagem": "Funeral Director"
+  },
+  {
+   "id": 1510823,
+   "nome": "Healy Lange",
+   "personagem": "Suburban Wife"
+  },
+  {
+   "id": 2344156,
+   "nome": "John Vodka",
+   "personagem": "Major General Stepanov"
+  },
+  {
+   "id": 1631182,
+   "nome": "Angie Dillard",
+   "personagem": "Angry Moviegoer #2"
+  },
+  {
+   "id": 2358419,
+   "nome": "Kaylee Glover",
+   "personagem": "Jennifer Hayes"
+  },
+  {
+   "id": 1714699,
+   "nome": "Sheena Kharazmi",
+   "personagem": "Exam Room Nurse"
+  },
+  {
+   "id": 5918303,
+   "nome": "Vanathi Kalai Parthiban",
+   "personagem": "Young Kali"
+  },
+  {
+   "id": 1490112,
+   "nome": "Evan Brinkman",
+   "personagem": "Middle School Boy"
+  },
+  {
+   "id": 3571088,
+   "nome": "Mark Lawley",
+   "personagem": "Shrugging Neighbor"
+  },
+  {
+   "id": 2034232,
+   "nome": "Drew Youngblood",
+   "personagem": "Smaller Kid"
+  },
+  {
+   "id": 2498603,
+   "nome": "Virginia Kirby",
+   "personagem": "Motel Owner"
+  },
+  {
+   "id": 2762809,
+   "nome": "Kristof Reinharz",
+   "personagem": "Russian Prison Guard #2"
+  },
+  {
+   "id": 2076050,
+   "nome": "Sophie Elizabeth Gonzalez",
+   "personagem": "Art Kid"
+  },
+  {
+   "id": 5917232,
+   "nome": "Isabelle Blackburn",
+   "personagem": "High School Dancer #5"
+  },
+  {
+   "id": 5917229,
+   "nome": "Trinity Nguyen",
+   "personagem": "High School Dancer #3"
+  },
+  {
+   "id": 5842813,
+   "nome": "Jamari Benton",
+   "personagem": "Sledder #5"
+  },
+  {
+   "id": 4126033,
+   "nome": "Andrei Lapionak",
+   "personagem": "Russian Soldier"
+  },
+  {
+   "id": 3325851,
+   "nome": "Brenda Wood",
+   "personagem": "Local Newswoman"
+  },
+  {
+   "id": 5217381,
+   "nome": "Ben Blevins",
+   "personagem": "High School Dancer #9"
+  },
+  {
+   "id": 3571093,
+   "nome": "Margaret Murphy",
+   "personagem": "Monstrous Mourner #3"
+  },
+  {
+   "id": 5140080,
+   "nome": "Emmanuel Johnston",
+   "personagem": "Soldier - Holding Cell"
+  },
+  {
+   "id": 3229900,
+   "nome": "Jarrett Michael Collins",
+   "personagem": "Swat Member #1"
+  },
+  {
+   "id": 2040793,
+   "nome": "Adomas Stančikas",
+   "personagem": "Prison Guard"
+  },
+  {
+   "id": 2232736,
+   "nome": "Jennifer A. Martin",
+   "personagem": "Gravitron Operator"
+  },
+  {
+   "id": 2102791,
+   "nome": "Ethan Rosero",
+   "personagem": "Teen Boy"
+  },
+  {
+   "id": 1349052,
+   "nome": "Christopher Johnson",
+   "personagem": "Cop #2"
+  },
+  {
+   "id": 1210286,
+   "nome": "Amber Watson",
+   "personagem": "Candy Striper #3"
+  },
+  {
+   "id": 1808566,
+   "nome": "Bill Eudaly",
+   "personagem": "Pastor Charles"
+  },
+  {
+   "id": 2359021,
+   "nome": "Michael Silvio Fortino",
+   "personagem": "Gas Station Cashier"
+  },
+  {
+   "id": 2359020,
+   "nome": "Pat Gallaher",
+   "personagem": "Government Man"
+  },
+  {
+   "id": 3314436,
+   "nome": "Steven Van Tiflin",
+   "personagem": "USD Soldier"
+  },
+  {
+   "id": 2369691,
+   "nome": "Nodir Buriev",
+   "personagem": "Russian Worker #1"
+  },
+  {
+   "id": 1272848,
+   "nome": "Cody Robinson",
+   "personagem": "Test Pilot Shepard"
+  },
+  {
+   "id": 3409063,
+   "nome": "Kyle Riggs",
+   "personagem": "Private Chapman"
+  },
+  {
+   "id": 3170680,
+   "nome": "Belle Henry",
+   "personagem": "Young Max"
+  },
+  {
+   "id": 5920892,
+   "nome": "Amanda McClellan",
+   "personagem": "String Quartet #3"
+  },
+  {
+   "id": 1921573,
+   "nome": "Sean McCracken",
+   "personagem": "Balloon Carnie"
+  },
+  {
+   "id": 3111926,
+   "nome": "Luke Dockery",
+   "personagem": "High School Dancer #8"
+  },
+  {
+   "id": 2359022,
+   "nome": "John Mullins",
+   "personagem": "Gross Hairy Man"
+  },
+  {
+   "id": 5030967,
+   "nome": "Cason Richter",
+   "personagem": "Hip Teenager"
+  },
+  {
+   "id": 5899234,
+   "nome": "Liam Montgomery",
+   "personagem": "Roger"
+  },
+  {
+   "id": 2388192,
+   "nome": "Lucinda Marker",
+   "personagem": "Math Teacher"
+  },
+  {
+   "id": 1651974,
+   "nome": "Michael Brooks",
+   "personagem": "String Quartet #4"
+  },
+  {
+   "id": 5917233,
+   "nome": "Lucas Deming",
+   "personagem": "High School Dancer #6"
+  },
+  {
+   "id": 3122221,
+   "nome": "John Mangan",
+   "personagem": "Angry Moviegoer #1"
+  },
+  {
+   "id": 2358375,
+   "nome": "Sierra Rae",
+   "personagem": "Ally"
+  },
+  {
+   "id": 1916845,
+   "nome": "Ricardo Miguel Young",
+   "personagem": "TV Reporter"
+  },
+  {
+   "id": 2253135,
+   "nome": "PJ McDonnell",
+   "personagem": "Mentally Ill Man"
+  },
+  {
+   "id": 5918268,
+   "nome": "Harper Cavanaugh",
+   "personagem": "Young Girl (Swingset)"
+  }
+ ],
+ "outrosNomes": {
+  "52762": [
+   "Павел Лычников",
+   "Pasha Lychnikoff",
+   "Pasha Lynchnikov",
+   "Pavel D. Lychnikoff",
+   "Pavel Lychnikoff",
+   "Pavel Lychnikov",
+   "Pasha Lynchikov",
+   "Pasha Lynchinkov",
+   "Pasha D. Lynchnikoff",
+   "Pavel D. Lynchnikoff",
+   "Pavel Lynchnikoff",
+   "Паша Лычникофф",
+   "Павел Дмитриевич Лычников"
+  ],
+  "1611594": [
+   "Сергей Сафронов",
+   "Сергей Сафронов",
+   "Сафронов Сергей Рудольфович",
+   "Sergei Safronov"
+  ],
+  "3356202": [
+   "Dijon",
+   "Dijon Means"
+  ],
+  "4558979": [
+   "Birdy"
+  ]
+ }
+}

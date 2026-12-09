@@ -1,0 +1,474 @@
+{{MídiaPerdida|*A dublagem da Álamo se encontra parcialmente encontrada.}}{{Infobox de produção redublagem
+|image1=O PODEROSO CHEFÃO 1.jpg
+|título_original=''The Godfather''
+|idioma_original_1=Inglês {{Bandeira|EUA}}
+|idioma_original_2=Italiano {{Bandeira|Itália}}
+|estúdio_de_dublagem_1=[[Álamo]]
+|direção_de_dublagem_1=[[Orlando Viggiani]]<br>[[Raimundo Duprat]]
+|lugar_de_dublagem_1=São Paulo, SP {{Bandeira|SP}}
+|estúdio_de_dublagem_2=[[Herbert Richers]]
+|direção_de_dublagem_2=[[Henrique Ogalla]]
+|lugar_de_dublagem_2=Rio de Janeiro, RJ {{Bandeira|RJ}}
+|locutor 2=[[Ricardo Mariano]]
+|estúdio_de_dublagem_3=[[Double Sound]]
+|direção_de_dublagem_3=[[Marcelo Coutinho]]
+|tradução 3=[[Renato Rosenberg]]
+|lugar_de_dublagem_3=Rio de Janeiro, RJ {{Bandeira|RJ}}
+|data_de_gravação=1978<br><small>(Álamo)</small>{{Traço}}1985<br><small>(Herbert Richers)</small>{{Traço}}2008<br><small>(Double Sound)</small>
+|dublagem_em_português_produzido_por=[[Arquivo:Band.png|80px]]<br><small>(Álamo)</small>{{Traço}}[[Arquivo:Globo.png|80px]]<br><small>(Herbert Richers)</small>{{Traço}}{{LogoPreta|Paramount Pictures print logo (1968).svg.png|90px}}<br><small>(Double Sound)</small>
+|país_de_origem=Estados Unidos {{Bandeira|Estados Unidos}}
+|ano=1972
+|duração=2h 55min
+|sucessor=[[O Poderoso Chefão - Parte II]]
+}}'''O Poderoso Chefão''' (''The Godfather'')  é um filme épico de gângster americano de 1972 dirigido por [[Francis Ford Coppola]], que co-escreveu o roteiro com Mario Puzo, baseado no romance best-seller de Puzo de 1969. O filme é estrelado por um elenco que inclui [[Marlon Brando]], [[Al Pacino]], [[James Caan]], [[Richard Castellano]], [[Robert Duvall]], [[Sterling Hayden]], [[John Marley]], [[Richard Conte]] e [[Diane Keaton]]. É a primeira parcela da ''trilogia O Poderoso Chefão''. 
+
+Foi o filme de maior bilheteria de 1972 e foi por um tempo o filme de maior bilheteria já feito, arrecadando entre US$ 250 e US$ 291 milhões nas bilheterias. O filme foi aclamado pela crítica e pelo público, que elogiou suas performances — particularmente as de Brando e Pacino — direção, roteiro, história, cinematografia, edição, trilha sonora e representação da máfia. O Poderoso Chefão lançou as carreiras de sucesso de Coppola, Pacino e outros recém-chegados no elenco e na equipe. 
+
+No 45º Oscar, o filme ganhou Melhor Filme, Melhor Ator (Brando) e Melhor Roteiro Adaptado (para Puzo e Coppola). Além disso, as outras sete indicações ao Oscar incluíram Pacino, Caan e Duvall, todos para Melhor Ator Coadjuvante, e Coppola para Melhor Diretor. O Poderoso Chefão é considerado um dos maiores e mais influentes filmes já feitos, bem como um marco do gênero gângster. 
+
+Foi selecionado para preservação no Registro Nacional de Filmes dos EUA da Biblioteca do Congresso em 1990, sendo considerado "culturalmente, historicamente ou esteticamente significativo" e é classificado como o segundo maior filme do cinema americano (atrás de ''[[Cidadão Kane]]'') pelo American Film Institute. Foi seguido pelas sequências ''[[O Poderoso Chefão - Parte II]]'' (1974) e ''[[O Poderoso Chefão - Parte III]]'' (1990).
+
+{{Sinopse|Uma família mafiosa luta para estabelecer sua supremacia nos Estados Unidos depois da Segunda Guerra Mundial. Uma tentativa de assassinato deixa o chefão Vito Corleone incapacitado e força os filhos Michael e Sonny a assumir os negócios.}}
+
+==Elenco==
+{| class="wikitable-large" 
+|-
+! rowspan="2" width="50" |Imagens
+! rowspan="2" |Personagens 
+! rowspan="2" |Intérpretes Originais
+! colspan="3" |Dubladores
+|-
+![[Álamo]]<br><small>(1978)</small>
+![[Herbert Richers]]<br><small>(1985)</small>
+![[Double Sound]]<br><small>(2008)</small>
+|-
+| style="padding: 0;" |[[Arquivo:TG Vito Corleone.png|80px]]
+|[[Don Vito Corleone]]
+|[[Marlon Brando]]
+|[[Gastão Malta]] {{Audio|Don Vito Corleone (Gastão Malta).wav}}
+|[[Silvio Navas]] {{Audio|Don Vito Corleone (Silvio Navas).wav}}
+|[[Luiz Carlos Persy]] {{Audio|Corleone Persy.wav}}
+|-
+| style="padding: 0;" |[[Arquivo:TG Michael Corleone.png|80px]]
+|Michael "Mike" Corleone
+|[[Al Pacino]]
+|[[Nelson Batista]]
+|[[Orlando Prado]]
+|[[Alexandre Moreno]]
+|-
+| style="padding: 0;" |[[Arquivo:TG Santino Corleone.png|80px]]
+|Santino "Sonny" Corleone
+|[[James Caan]]
+|[[Marcos Miranda]]
+|[[Élcio Romar]]
+|[[Márcio Simões]]
+|-
+| style="padding: 0;" |[[Arquivo:TG Tom Hagen.png|80px]]
+|Thomas "Tom" Hagen
+|[[Robert Duvall]]
+|[[Francisco José]] {{Audio|Tom Hagen (Chico José).wav}}
+|[[Antônio Patiño]] {{Audio|Tom Hagen (Antônio Patino).wav}}
+|[[Renato Rosenberg]]
+|-D
+| style="padding: 0;" |[[Arquivo:TG Kay Adams.png|80px]]
+|Katherine "Kay" Adams
+|[[Diane Keaton]]
+|[[Marly Marcel]] (?)
+|[[Vera Miranda]]
+|[[Marlene Costa]]
+|-
+| style="padding: 0;" |[[Arquivo:TG Fredo Corleone.png|80px]]
+| Frederico "Fredo" Corleone
+|[[John Cazale]]
+|[[Nelson Machado]]
+|[[Dário de Castro]]
+|[[Cláudio Galvan]]
+|-
+| style="padding: 0;" |[[Arquivo:TG Constanza Corleone.png|80px]]
+|Constanza "Connie"<br>Corleone-Rizzi
+|[[Talia Shire]]
+|?
+|[[Marlene Costa]]
+|[[Marcia Coutinho]]
+|-
+| style="padding: 0;" |[[Arquivo:TG Peter Clemenza.png|80px]]
+|Peter Clemenza
+|[[Richard S. Castellano]]
+|[[Borges de Barros]]
+|[[Milton Luís]]
+|[[Mauro Ramos]]
+|-
+| style="padding: 0;" |[[Arquivo:TG Sal Tessio.png|80px]]
+|Salvatore "Sal" Tessio
+|[[Abe Vigoda]]
+|[[Garcia Neto]]
+|[[Júlio Cézar]]
+|[[Pietro Mário]]
+|-
+| style="padding: 0;" |[[Arquivo:TG Virgil Solozzo.png|80px]]
+|Virgil "O Turco" Sollozzo
+|[[Al Lettieri]]
+|?
+|[[Roberto Macedo]]
+|[[Sérgio Fortuna]]
+|-
+| style="padding: 0;" |[[Arquivo:TG Emilio Barzani.png|80px]]
+|Don Emilio Barzini
+|[[Richard Conte]]
+|[[Luiz Pini]] {{Audio|Don Emilio Barzini (Luiz Pini).wav}}
+|[[Paulo Pinheiro]]
+|[[Waldyr Sant'Anna]]
+|-
+| style="padding: 0;" |[[Arquivo:TG Carlo Rizzi.png|80px]]
+|Carlo Rizzi
+|[[Giani Russo]]
+|?
+|[[Carlos Marques]]
+|[[Philippe Maia]]
+|-
+| style="padding: 0;" |[[Arquivo:TG Johnny Fontane.png|80px]]
+|Johnny Fontane
+|[[Al Martino]]
+|[[Gilberto Baroli]]
+|[[Francisco José]]
+|[[Gutemberg Barros]]
+|-
+| style="padding: 0;" |[[Arquivo:TG Capitão McCluskey.png|80px]]
+|Capitão Mark McCluskey
+|[[Sterling Hayden]]
+|?
+|[[José Santa Cruz]]
+|[[Jorge Vasconcellos]]
+|-
+| style="padding: 0;" |[[Arquivo:TG Luca Brasi.png|80px]]
+|Luca Brasi
+|[[Lenny Montana]]
+|[[Mário Jorge Montini]] {{Audio|Luca Brasi (Mário Jorge Montini).wav}}
+|[[Isaac Bardavid]]
+|[[Bruno Rocha]]
+|-
+| style="padding: 0;" |[[Arquivo:TG Jack Woltz.png|80px]]
+|Jack Woltz
+|[[John Marley]]
+|[[Muíbo César Cury]] {{Audio|Jack Woltz (Muíbo Cesar Cury).wav}}
+|[[Amaury Costa]]
+|[[Júlio Chaves]]
+|-
+| style="padding: 0;" |[[Arquivo:TG Philip Tattaglia.png|80px]]
+|Philip Tattaglia
+|[[Victor Rendina]]
+|?
+|[[Newton Apollo]]
+|[[Alfredo Martins]]
+|-
+| style="padding: 0;" |[[Arquivo:TG Moe Greene.png|80px]]
+|Moe Greene
+|[[Alex Rocco]]
+|?
+|[[José Santana]]
+|[[Hércules Franco]]
+|-
+| style="padding: 0;" |[[Arquivo:TG Paulie Gatto.png|80px]]
+|Paulie Gatto
+|[[John Martino]]
+|?
+|[[Ricardo Schnetzer]]
+|[[Francisco Quintiliano]]
+|-
+| style="padding: 0;" |[[Arquivo:TG Fabrizzio.png|80px]]
+|Fabrizio
+|[[Angelo Infanti]]
+|?
+|[[Luiz Feier Motta]]
+|?
+|-
+| style="padding: 0;" |[[Arquivo:TG Bruno Tattaglia.png|80px]]
+|Bruno Tattaglia
+|[[Tony Giorgio]]
+|?
+|[[Júlio Chaves]]
+|?
+|-
+| style="padding: 0;" |[[Arquivo:TG Carmelia Corleone.png|80px]]
+|Carmela "Mama" Corleone
+|[[Morgana King]]
+|?
+|[[Glória Ladany]]
+|[[Marize Motta]]
+|-
+| style="padding: 0;" |[[Arquivo:TG Sandra Corleone.png|80px]]
+|Sandra Corleone
+|[[Julie Gregg]]
+|?
+|[[Viviane Faria]]
+|[[Márcia Morelli]]
+|-
+| style="padding: 0;" |[[Arquivo:TG Apollonia Vitelli.png|80px]]
+|Apollonia Vitelli-Corleone
+|[[Simonetta Stefanelli]]
+|?
+|[[Carmen Sheila]]
+|[[Evie Saide]]
+|-
+| style="padding: 0;" |[[Arquivo:TG Joseph Zaluchi.png|80px]]
+|Don Joseph Zaluchi
+|[[Louis Guss]]
+|?
+|?
+|[[Isaac Schneider]]
+|-
+| style="padding: 0;" |[[Arquivo:TG Victor Stracci.png|80px]]
+|Don Victor Stracci
+|[[Don Costello]]
+|?
+|?
+|?
+|-
+| style="padding: 0;" |[[Arquivo:TG Nazorine.png|80px]]
+|Nazorine
+|[[Vito Scotti]]
+|?
+|[[Amaury Costa]]
+|[[Isaac Schneider]]
+|-
+| style="padding: 0;" |[[Arquivo:TG Amerigo Bonasera.png|80px]]
+| Amerigo Bonasera
+|[[Salvatore Corsitto]]
+|[[Raimundo Duprat]] {{Audio|Amerigo Bonasera (Raimundo Duprat).wav}}
+|[[Orlando Drummond]]
+|[[Leonel Abrantes]]
+|-
+| style="padding: 0;" |[[Arquivo:TG Enzo Robutti.png|80px]]
+|Enzo Robutti
+|[[Gabriele Torrei]]
+|?
+|[[Ettore Zuim]]
+|[[Carlos Gesteira]]
+|-
+| style="padding: 0;" |[[Arquivo:O Poderoso Chefão Logo.png|80px]]
+|Lucy Mancini
+|[[Jeannie Linero]]
+|?
+|[[Sônia Ferreira]]
+|[[Maíra Góes]]
+|-
+| style="padding: 0;" |[[Arquivo:O Poderoso Chefão Logo.png|80px]]
+|Sra. Clemenza
+|[[Ardell Sheridan]]
+|?
+|[[Ângela Bonatti]]
+|[[Márcia Morelli]]
+|-
+| style="padding: 0;" |[[Arquivo:O Poderoso Chefão Logo.png|80px]]
+|Anthony Vito Corleone
+|[[Anthony Gounaris]]
+|?
+|[[Maria da Penha]]
+|[[Matheus Perissé]]
+|-
+| style="padding: 0;" |[[Arquivo:O Poderoso Chefão Logo.png|80px]]
+|Willie Cicci
+|[[Joe Spinell]]
+|?
+|[[André Filho]]
+|?
+|-
+|
+|Don Tommasino
+|[[Corrado Gaipa]]
+|[[Gilberto Baroli]]
+| colspan="2" |N/A
+|-
+| style="padding: 0;" |[[Arquivo:O Poderoso Chefão Logo.png|80px]]
+|Sacerdote
+|[[Joseph Medeglia]]
+|?
+|[[Mário Jorge Andrade]]
+|[[Isaac Schneider]]
+|-
+| style="padding: 0;" |[[Arquivo:O Poderoso Chefão Logo.png|80px]]
+|Enfermeira 
+|[[Carol Morley]]
+|?
+|[[Maria da Penha]]
+|[[Maíra Goes]]
+|}
+
+===Texto Adicional===
+{| class="wikitable-small"
+|-
+!
+![[Álamo]]
+![[Herbert Richers]]
+![[Double Sound]]
+|-
+!Locução
+|?
+| rowspan="2" |[[Ricardo Mariano]]
+|N/A
+|-
+!Título
+|[[Jorge Barcellos]] (?)
+|[[Mckeidy Lisita]] <small>(Globo)</small>
+|-
+!Placas
+|
+|[[Newton Apollo]]
+|
+|}
+
+===Vozes Adicionais===
+{|
+| valign="top" width="25%" |<div style="font-size:90%;">
+====[[Herbert Richers]]====    
+*[[Amaury Costa]]
+*[[Elza Martins]]
+*[[José Santa Cruz]]
+*[[Newton Apollo]]
+</div>
+| valign="top" width="25%" |
+<div style="font-size:90%;">
+====[[Double Sound]]====      
+*[[Carlos Gesteira]]
+*[[Flávia Saddy]]
+*[[Isaac Schneider]]
+</div>
+|}
+
+=== Imagem de arquivo em outras mídias ===
+{| class="wikitable-large" 
+|-
+! rowspan="2" width="50" |'''Imagens'''
+! rowspan="2" |'''Personagens''' 
+! rowspan="2" |'''Intérpretes Originais'''
+! colspan="2" |'''Dubladores'''
+|-
+!'''[[Um Novato na Máfia]]<br>(1990)''' 
+!'''[[Em Nome do Pai]]<br>(1994)'''
+|-
+| style="padding: 0;" |[[Arquivo:TG Vito Corleone.png|80px]]
+|[[Don Vito Corleone]]
+|[[Marlon Brando]]
+| --
+|[[Jomeri Pozzoli]]
+|-
+| style="padding: 0;" |[[Arquivo:TG Michael Corleone.png|80px]]
+|Michael "Mike" Corleone
+|[[Al Pacino]]
+|[[Carlos Seidl]]
+|[[Newton da Matta]]
+|}
+
+== Notas ==        
+*A dublagem original da [[Álamo]], feita para a estreia televisiva do filme na Band em 1978, foi considerada totalmente perdida por um bom tempo, com todas as informações conhecidas a seu respeito tendo sido repassadas pelo pesquisador Augusto Bisson - que assistiu a exibição - e os dubladores [[Hélio Vaccari]], [[Nelson Machado]]<ref>https://www.youtube.com/live/zcMTZkOVORY?si=8SzrKTcw7O5m0qsb</ref>, [[Orlando Viggiani]] e [[Francisco José]]. Porém, em 01 de janeiro de 2026, trechos dessa dublagem foram encontrados por meio dos colecionadores Derson Rubim e Will Nostalgia em uma fita Betamax gravada em 1981.
+*A segunda versão foi feita na [[Herbert Richers]] para a primeira exibição na Globo em 1986, e ressurgiu em reprises e exibições no TCM.
+*O primeiro e o segundo filme receberam um corte juntos chamado de “[[O Poderoso Chefão - O Épico]]” esse corte foi lançado no Brasil e foi exibido com uma outra dublagem, também realizada na Herbert Richers.
+*A terceira dublagem, originalmente realizada para o relançamento em DVD "The Coppola Restoration" de 2008, se tornaria a mais divulgada desde então, presente em exibições mais recentes na televisão e streamings.
+
+==Transmissão==
+===Televisão===
+{| class="wikitable-large"
+|-
+! width="50" |'''Canal'''
+!'''Data'''
+!'''Dublagem'''
+!'''Formato'''
+!'''Classificação'''
+!'''País'''
+|-
+| style="padding:0;" |[[Arquivo:Band (1967).svg|80px]]
+|11 à 15 de dezembro de 1978<ref>[https://pt.wikipedia.org/wiki/The_Godfather Exibição inédita na TV brasileira na Band]</ref>
+|[[Álamo]]
+| rowspan="2" |TV Aberta
+| rowspan="4" |{{CI|16}}
+| rowspan="4" |{{Bandeira|Brasil}}
+|-
+| style="padding:0;" |[[Arquivo:Globo86.png|80px]]
+|4 de abril de 1986<ref>[https://tvglobo.fandom.com/pt-br/wiki/Lista_de_filmes_exibidos_no_Festival_de_Ver%C3%A3o Exibição inédita na Globo]</ref>-???
+|rowspan="2"|[[Herbert Richers]]
+|-
+| style="padding:0;" |[[Arquivo:TCM2004.png|80x80px]]
+|6 de dezembro de 2008
+|TV Paga 
+|-
+|[[Arquivo:Globo2021.png|80px]]
+| ??? - 13 de agosto de 2023
+|[[Double Sound]]
+|TV Aberta
+|}
+
+===Home Vídeo ===
+{| class="wikitable-large"
+|-
+! width="50" |'''Empresa'''
+!'''Data'''
+!'''Dublagem'''
+!'''Formato'''
+!'''Classificação'''
+!'''País'''
+|-
+| style="padding:0;" |{{LogoPreta|Paramount Pictures print logo (1968).svg.png|90px}}
+|2008
+|[[Double Sound]]
+|[[Arquivo:DVD.png|80px]]
+|{{CI|14}}
+|{{Bandeira|Brasil}}
+|}
+
+===Streaming===
+{| class="wikitable-large"
+|-
+! width="50" |'''Serviço'''
+!'''Data'''
+!'''Dublagem'''
+!'''Formato'''
+!'''Classificação'''
+!'''País'''
+|-
+| style="padding:0;" |{{Arquivo|Netflix}}
+|15 de abril de 2024 - Presente
+| rowspan="5" |[[Double Sound]]
+| rowspan="5" |Digital 
+| rowspan="5" |{{CI|14}}
+| rowspan="5" |{{Bandeira|Brasil}}
+|-
+| style="padding:0;" |[[Arquivo:HBO Max.png|80px]]
+|19 de dezembro de 2021 - 2022
+|-
+| style="padding:0;" |[[Arquivo:Star+ logo.svg|80px]]
+|26 de agosto de 2022
+|-
+| style="padding:0;" |[[Arquivo:Disney+ Logo.png|80px]]
+|25 de julho de 2024
+|-
+| style="padding:0;" |[[Arquivo:MERCADOPLAY.png|80px]]
+| ?
+|}
+
+==Referências==
+*{{Wikipédia| # = The_Godfather}}
+*2ª Dublagem - {{Dublanet| # = forum1/showthread.php?5612-O-Poderoso-Chef%E3o-(The-Godfather)-2%AA-Dublagem}} 
+*O Épico - {{Dublanet| # = forum1/showthread.php?5621-O-Poderoso-Chef%E3o-O-%C9pico-(The-Godfather-The-Epic)-Miniss%E9rie}}
+*3ª Dublagem - {{Dublanet| # = forum1/showthread.php?5613-O-Poderoso-Chef%E3o-(The-Godfather)-Redublagem}}
+*{{YouTube|#=watch?v=A3JC_Cq84IA}}
+<references />
+
+==Veja Mais==  
+*[[O Poderoso Chefão - Parte II]] (1974)
+*[[O Poderoso Chefão - Parte III]] (1990)
+*[[O Poderoso Chefão - O Épico]] (1977)
+
+[[es:El Padrino]]
+[[Categoria:Filmes]]
+[[Categoria:Filmes de 1972]]
+[[Categoria:Filmes dos anos 1970]]
+[[Categoria:Filmes da Paramount Pictures]]
+[[Categoria:Dublagens do Rio de Janeiro]]
+[[Categoria:Dublagens de São Paulo]]
+[[Categoria:Dublagens dos anos 70]]
+[[Categoria:Dublagens dos anos 80]]
+[[Categoria:Dublagens dos anos 2000]]
+[[Categoria:Dublagens para televisão]]
+[[Categoria:Dublagens para Home-Vídeo]]
+[[Categoria:Dublagens raras ou perdidas]]
+[[Categoria:Redublagem]]

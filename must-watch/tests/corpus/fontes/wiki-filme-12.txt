@@ -1,0 +1,455 @@
+{{Infobox de produção redublagem
+|image1=Procurando Nemo.jpeg
+|título_original=''Finding Nemo''
+|ano=2003
+|estúdio_de_dublagem_1=[[Double Sound]]
+||equipe_técnica_1='''Gravação e Edição''':<br>Marcelo Vidal <small>(Double Sound)</small>|estúdio_de_dublagem_2=[[Delart]]
+|direção_de_dublagem_1=[[Garcia Júnior]]
+|direção_de_dublagem_2=[[Andrea Murucci]]
+|tradução e adaptação 1=[[Garcia Júnior]]
+|diretor_criativo=[[Garcia Júnior]]<br><small>(Double Sound)</small><hr style="border: none; border-top: 1px solid #b5c9d8; margin: 5px 0;">[[:es:Raúl Aldana|Raúl Aldana]]<br><small>(Delart)</small>
+|estúdio_de_edição=[[:es:Diseño en Audio|Diseño en Audio “DNA”]]<br><small>(Delart)</small>
+|estúdio_de_mixagem=[[Shepperton International]]<br><small>(Delart)</small>
+|sucessor=[[Procurando Dory]]
+|idioma_original=Inglês {{Bandeira|Estados Unidos}}
+|lugar_de_dublagem=Rio de Janeiro, RJ {{Bandeira|RJ}}
+|país_de_origem=Estados Unidos {{Bandeira|Estados Unidos}}
+|dublagem_em_português_produzido_por=[[Arquivo:Disney Character Voices International Logo.png|120px|alt=Disney Character Voices International|link=Disney Character Voices International]]
+|data_de_gravação=2003<br><small>(Double Sound)</small><hr style="border: none; border-top: 1px solid #b5c9d8; margin: 5px 0;">2012<br><small>(Delart)</small>
+|duração=1h40min}}'''''Procurando Nemo''''' ''(Finding Nemo)'' é um filme americano de animação, comédia dramática e aventura 2003 produzido pela [[Pixar Animation Studios]] para a Walt Disney Pictures. Dirigido por Andrew Stanton e codirigido por Lee Unkrich, o roteiro foi escrito por Stanton, Bob Peterson e David Reynolds a partir de uma história de Stanton. O filme é estrelado pelas vozes de [[Albert Brooks]], [[Ellen DeGeneres]], [[Alexander Gould]], [[Willem Dafoe]] e [[Geoffrey Rush]].
+
+Após seu lançamento, recebeu grande aclamação da crítica, que elogiou os elementos visuais, o roteiro, a animação, a trilha sonora de Newman e os personagens que foram citados como engraçados tanto para os jovens espectadores quanto para seus pais. Tornou-se o filme de animação de maior bilheteria na época de seu lançamento, e o segundo filme de maior bilheteria de 2003, arrecadando um total de US$ 871 milhões em todo o mundo ao final de sua exibição teatral inicial. O filme recebeu quatro indicações no 76º Oscar, e ganhou o prêmio de Melhor Filme de Animação, tornando-se o primeiro filme da Pixar a fazê-lo.
+
+Procurando Nemo é o título de DVD mais vendido de todos os tempos, com mais de 40 milhões de cópias vendidas em 2006, e foi o filme com classificação G de maior bilheteria de todos os tempos antes de ''[[Toy Story 3]]'' da Pixar ultrapassá-lo. O filme foi relançado em 3D em 2012. Em 2008, o American Film Institute nomeou-o como o décimo maior filme de animação americano como parte de sua lista dos 10 melhores. Uma sequência, ''[[Procurando Dory]]'', foi lançada em junho de 2016.
+
+{{Sinopse|Em seu primeiro dia de aula, esquecendo os conselhos do pai superprotetor, Nemo é capturado por um mergulhador e acaba no aquário de um dentista. Enquanto Nemo tenta bolar um plano para escapar, seu pai cruza o oceano para resgatá-lo.}}
+
+==Elenco==
+{| class="wikitable-large"
+|-
+! rowspan="2" width="50" |Imagens 
+! rowspan="2" |Personagens
+! rowspan="2" |Vozes Originais
+! colspan="2" |Dubladores
+|-
+![[Double Sound]]<br>(2003)
+![[Delart]]<br>(2012)
+|-
+|[[Arquivo:NemoBN.png|80px]]
+|[[Nemo]]
+|[[Alexander Gould]]
+|[[Gustavo Pereira]]
+|[[Gabriel Reis]]
+|-
+|[[Arquivo:MarlínBN.png|80px]]
+|Marlin
+|[[Albert Brooks]]
+| colspan="2" |[[Júlio Chaves]]
+|-
+|[[Arquivo:DoryBN.png|80px]]
+|[[Dory]]
+|[[Ellen DeGeneres]]
+| colspan="2" |[[Maíra Góes]]
+|-
+|[[Arquivo:GillBN.png|80px]]
+|Gill
+|[[Willem Dafoe]]
+| colspan="2" |[[Márcio Simões]]
+|-
+|[[Arquivo:GloboBN.png|80px]]
+|Bolota
+|[[Brad Garrett]]
+| colspan="2" |[[Jorge Vasconcellos]]
+|-
+|[[Arquivo:PeachBN.png|80px]]
+|Peach
+|[[Allison Janney]]
+| colspan="2" |[[Fernanda Baronne]]
+|-
+|[[Arquivo:GluglúBN.png|80px]]
+|Gurgle
+|[[Austin Pendleton]]
+|[[Henrique Ogalla]]
+|[[Rodrigo Oliveira]]
+|-
+|[[Arquivo:NigelBN.png|80px]]
+|Nigel
+|[[Geoffrey Rush]]
+| colspan="2" |[[Hélio Ribeiro]]
+|-
+|[[Arquivo:BurbujasBN.png|80px]]
+|Bubbles
+|[[Stephen Root]]
+| colspan="2" |[[Duda Ribeiro]]
+|-
+|[[Arquivo:DebBN.png|80px]]
+|Deb
+|[[Vicki Lewis]]
+| colspan="2" |[[Carla Pompilio]]
+|-
+|[[Arquivo:JacquesBN.png|80px]]
+|Jacques
+|[[Joe Ranft]]
+| colspan="2" |[[Sérgio Stern]]
+|-
+|[[Arquivo:DarlaBN.png|80px]]
+|Darla
+|[[LuLu Ebeling]]
+|[[Victoria Ficher]]
+|[[Fernanda Ribeiro]]
+|-
+|[[Arquivo:PhilipShermanBN.png|80px]]<br>[[Arquivo:PhilipShermanBuzoBN.png|80px]]
+|Dr. Philip Sherman "P. Sherman"
+|[[Bill Hunter]]
+| colspan="2" |[[Hércules Franco]]
+|-
+|[[Arquivo:CrushBN.png|80px]]
+|Crush 
+|[[Andrew Stanton]]
+| colspan="2" |[[Claudio Galvan]]
+|-
+|[[Arquivo:ChiquiBN.png|80px]]
+|Esguicho
+|[[Nicholas Bird]]
+|[[Wanderson da Palma]]
+|[[Ícaro Amado]]
+|-
+|[[Arquivo:CoralBN.png|80px]]
+|Coral
+|[[Elizabeth Perkins]]
+| colspan="2" |[[Izabel Lira]]
+|-
+|[[Arquivo:MaestroRayaBN.png|80px]]
+|Tio Raia
+|[[Bob Peterson]]
+|[[Garcia Júnior]]
+|[[Gutemberg Barros]]
+|-
+|[[Arquivo:BruceBN.png|80px]]
+|Bruce
+|[[Barry Humphries]]
+| colspan="2" |[[Guilherme Briggs]]
+|-
+|[[Arquivo:AnclaBN.png|80px]]
+|Anchor
+|[[Eric Bana]]
+| colspan="2" |[[Renato Rabello]]
+|-
+|[[Arquivo:ChumBN.png|80px]]
+|Chum 
+|[[Bruce Spence]]
+| colspan="2" |[[Hamilton Ricardo]]
+|-
+|[[Arquivo:PerlaBN.png|80px]]
+|Pearl
+|[[Erica Beck]]
+|[[Bianca Salgueiro]]
+|[[Alice Lieban]]
+|-
+|[[Arquivo:SheldonBN.png|80px]]
+|Sheldon
+|[[Erik Per Sullivan]]
+|[[Thiago Farias]]
+|[[Yago Machado]]
+|-
+|[[Arquivo:TadBN.png|80px]]
+|Tad
+|[[Jordan Ranft]]
+|[[Bernardo Coutinho]]
+|[[Eduardo Drummond]]
+|-
+|[[Arquivo:BárbaraBN.png|80px]]
+|Bárbara
+|[[Mickie McGowan]]
+| colspan="2" |[[Márcia Coutinho]]
+|-
+|[[Arquivo:KathyBN.png|80px]]
+|Kathy 
+|[[Katherine Ringgold]]
+|[[Paula Troyack|Paula Coutinho]]
+| [[Helena Palomanes]]
+|-
+|[[Arquivo:PezLíderBN.png|80px]]
+|Cardume
+|[[John Ratzenberger]]
+| colspan="2" |[[Eduardo Dascar]]
+|-
+|[[Arquivo:TedBN.png|80px]]
+|Ted
+|[[Jim Ward]]
+| colspan="2" |[[Maurício Berger]]
+|-
+|[[Arquivo:BobBN.png|80px]]
+|Bob
+|[[Phil Proctor]]
+| colspan="2" |[[Felipe Grinnan]]
+|-
+|[[Arquivo:BillBN.png|80px]]
+|Bill
+|[[Carlos Alazraqui]]
+| colspan="2" |[[Jorge Lucas]]
+|-
+|[[Arquivo:BazBN.png|80px]]
+|Baz
+| rowspan="2" |[[Rove McManus]]
+| colspan="2" |[[Carlos Seidl]]
+|-
+|[[Arquivo:BernieBN.png|80px]]
+|Bernie
+| colspan="2" |[[Luiz Carlos Persy]]
+|-
+| rowspan="5" |[[Arquivo:GaviotasBN.png|80px]]
+| rowspan="5" |Gaivotas
+|[[Aaron Fors]]
+| rowspan="5" |[[Garcia Júnior]] (?)
+| rowspan="5" |?
+|-
+|[[Andrew Stanton]]
+|-
+|[[Bob Peterson]]
+|-
+|[[Jan Rabson]]
+|-
+|[[Jess Harnell]]
+|}
+
+===Vozes Adicionais===
+====[[Double Sound]]====
+<div style="column-count:3;-moz-column-count:3;-webkit-column-count:2">
+*[[Alfredo Martins]]
+*[[Ednaldo Lucena]]
+*[[Gustavo Nader]]
+*[[Hugo Ribeiro]]
+*[[Maurício Seixas]]
+*[[Melise Maia]]
+*[[Oscar Henriques]]
+</div>
+====[[Delart]]====
+<div style="column-count:3;-moz-column-count:3;-webkit-column-count:2"> 
+*[[Alfredo Martins]]
+*[[Gustavo Nader]]
+*[[Melise Maia]]
+*[[Philippe Maia]]
+*[[Priscila Amorim]]
+*[[Raphael Rossatto]]
+*[[Ricardo Rossatto]]
+*[[Taryn Szpilman]]
+</div>
+
+==Galeria==
+===Textos Localizados===
+<gallery>
+Arquivo:Walt Disney Pictures (2003).jpg
+Arquivo:Pixar Animation Studios (2003).jpg
+Arquivo:Procurando Nemo - Título.jpg
+</gallery>
+===Créditos de Dublagem (DVD original, Double Sound)===
+<gallery>
+nemo1.jpg
+nemo2.jpg
+nemo3.jpg
+nemo4.jpg
+nemo5.jpg
+nemo6.jpg
+</gallery>
+
+
+==Notas==
+*A dublagem original fez de ''Procurando Nemo'' o último filme animado da Pixar a ter sido dublado na [[Double Sound]]. A segunda dublagem foi feita na [[Delart]] para o relançamento em 3D em 2012.
+*Os créditos de dublagem do filme no Disney+ estranhamente mostram a equipe da versão da Double Sound no elenco, direção, tradução e vozes adicionais, mas creditam a Delart, Diseño en Audio e Shepperton International nos créditos técnicos.
+
+==Dublagem nas Transmissões==
+{| class="wikitable-small"
+|-
+! Estúdio
+!Mídia
+|-
+|[[Double Sound]]
+|Cinema / VHS / DVD (1ª Edição)/ TV Paga / Televisão 
+|-
+|[[Delart]]
+|Cinema (Relançamento 3D de 2012) / DVD (2ª Edição) / Netflix / Disney+ / Blu-Ray 2D e 3D
+|}
+
+==Transmissão==
+===Cinema===
+{| class="wikitable-large"
+|-
+! width="50" |Empresa
+!Data
+!Dublagem
+!Categoria
+!Formato
+!Classificação
+!País
+|-
+|[[Arquivo:Buena Vista International Logo 1985-2007.png|80px]]<hr>{{LogoPreta|Pixar Animation Studios logo.png|80px}}
+|4 de julho de 2003
+|[[Double Sound]]
+| rowspan="2" |Filmes da Pixar
+| rowspan="2" |Digital
+| rowspan="2" |{{CI|Livre}}
+| rowspan="2" |{{Bandeira|Brasil}}
+|-
+|[[Arquivo:Walt Disney Studios Motion Pictures.png|80px]]<hr>{{LogoPreta|Pixar Animation Studios logo.png|80px}}
+|12 de outubro de 2012<br>{{Pequena|(Relançamento em 3D)}}
+|[[Delart]]
+|}
+
+===Home Vídeo===
+{| class="wikitable-large"
+|-
+! width="50" |Empresa
+!Data
+!Dublagem
+!Categoria
+!Formato
+!Classificação
+!País
+|-
+| rowspan="3" |[[Arquivo:Buena Vista Home Entertainment Logo (1998–2007).png|80px]]
+| rowspan="2" |26 de novembro de 2003
+| rowspan="3" |[[Double Sound]]
+| rowspan="7" |Filmes da Pixar
+|{{LogoPreta|VHS.png|80px}}
+| rowspan="7" |{{CI|Livre}}
+| rowspan="7" |{{Bandeira|Brasil}}
+|-
+| rowspan="4" |{{LogoPreta|DVD.png|80px}} 
+|-
+|26 de novembro de 2003<br>{{Pequena|(1ª Edição)}}
+|-
+| rowspan="4" |[[Arquivo:Walt Disney Studios Home Entertainment (2012-Presente).svg|80px]]
+|12 de dezembro de 2012 <br><small>(2ª Edição)</small>
+| rowspan="4" |[[Delart]]
+|-
+| rowspan="3" |12 de dezembro de 2012
+|-
+|{{Arquivo|Blu Ray Disc}}
+|-
+|{{Arquivo|Blu-ray 3D}}
+|}
+
+===Televisão===
+{| class="wikitable-large"
+|-
+! width="50" |Canal
+!Data
+!Dublagem
+!Categoria
+!Formato
+!Classificação
+!País
+|-
+|{{LogoPreta|HBO.png|80px}}
+|26 de março de 2005<ref>[https://www.omelete.com.br/series-tv/destaques-da-tv-21-a-27-de-marco Estreia na HBO]</ref>
+| rowspan="13" |[[Double Sound]]
+| rowspan="13" | Filmes da Pixar
+| rowspan="3" |TV Paga
+| rowspan="13" |{{CI|Livre}}
+| rowspan="13" |{{Bandeira|Brasil}}
+|-
+|[[Arquivo:HBOFamily2003.svg|80px]]
+|22 de abril de 2005
+|-
+|[[Arquivo:Disney Channel LA (2003) (Transparente).png|80px]]
+|11 de junho de 2006
+|-
+|[[Arquivo:Globo2008.png|80px]]
+|15 de dezembro de 2008
+|TV Aberta
+|-
+|{{Arquivo|Playhouse Disney Channel}}
+|16 de fevereiro de 2009
+| rowspan="9" |TV Paga
+|-
+|[[Arquivo:Telecine 1997.webp|80px]]
+|2011
+|-
+|[[Arquivo:Megapix2011.png|80px]]
+|201?
+|-
+|{{LogoPreta|Cinemax 1997.svg|80px}}
+|16 de junho de 2013
+|-
+|[[Arquivo:TNT2011.png|80px]]
+| 11 de janeiro de 2014
+|-
+|{{LogoPreta|TBS2011.png|80px}}
+| 19 de abril de 2015
+|-
+|[[Arquivo:DisneyXD 2009.png|80px]]
+|5 de julho de 2015
+|-
+|{{Arquivo|Disney Junior}}
+|16 de março de 2016
+|-
+|[[Arquivo:WarnerChannel2018.png|80px]]
+|20 de julho de 2019
+|}
+
+===Streaming===
+{| class="wikitable-large"
+|-
+! width="50" |Serviço
+!Data
+!Dublagem
+!Categoria
+!Formato
+!Classificação
+!País
+|-
+|[[Arquivo:Netflix2011.svg|80px]]
+|1º de março de 2013<ref>https://filmes-netflix.blogspot.com/2013/03/atualizacao-de-videos-em-01032013.html</ref>
+| rowspan="2" |[[Delart]]
+| rowspan="2" |Filmes da  Pixar
+| rowspan="2" |Digital
+| rowspan="2" |{{CI|Livre}}
+| rowspan="2" |{{Bandeira|Brasil}}
+|-
+|{{Arquivo|Disney+ Logo}}
+|17 de novembro de 2020
+|}
+
+==Referências ==
+*{{Wikipédia|#=Finding_Nemo}}
+*1ª Dublagem - {{Dublanet|#=forum1/showthread.php?2054-Procurando-Nemo-(Finding-Nemo)}}
+*2ª Dublagem - {{Dublanet|#=forum1/showthread.php?54030-Procurando-Nemo-(Finding-Nemo)-Redublagem}}
+<references />
+
+==Veja Mais==
+{{PixarNav}}
+{{DisneyNav}}
+
+[[ca:Buscant en Nemo]]
+[[de:Findet Nemo]]
+[[es:Buscando a Nemo]]
+[[fr:Le Monde de Nemo]]
+[[it:Alla ricerca di Nemo]]
+[[Categoria:Filmes Animados]]
+[[Categoria:Filmes Animados de 2003]]
+[[Categoria:Filmes Animados dos anos 2000]]
+[[Categoria:Filmes da Pixar Animation Studios]]
+[[Categoria:Filmes animados da Disney]]
+[[Categoria:Filmes e séries disponíveis no Disney+ Brasil]]
+[[Categoria:Dublagens do Rio de Janeiro]]
+[[Categoria:Dublagens dos anos 2000]]
+[[Categoria:Dublagens dos anos 2010]]
+[[Categoria:Dublagens para Cinema]]
+[[Categoria:Animações dos anos 2000]]
+[[Categoria:Dublagens realizadas pela Disney Character Voices Brasil]]
+[[Categoria:Animações em computação gráfica]]
+[[Categoria:Redublagem]]
+[[Categoria:Desenhos animados]]
+[[Categoria:Produções com 2 dublagens]]
+[[Categoria:Produções exibidas na HBO]]
+[[Categoria:Produções exibidas no Disney Channel]]
+[[Categoria:Produções exibidas no Playhouse Disney]]
+[[Categoria:Produções exibidas na Rede Telecine]]
+[[Categoria:Produções exibidas no Megapix]]
+[[Categoria:Produções exibidas no Cinemax]]
+[[Categoria:Produções exibidas na TNT]]
+[[Categoria:Produções exibidas no TBS]]
+[[Categoria:Produções exibidas no Disney XD]]
+[[Categoria:Produções exibidas no Disney Junior]]
+[[Categoria:Produções exibidas na Warner Channel]]

@@ -1,0 +1,342 @@
+{{Aviso|tipo=3}}{{Infobox de produção redublagem
+|title1 = A Viagem de Chihiro
+|título_original = 千と千尋の神隠し<br>(Sen to Chihiro no Kamikakushi)
+|image1=Viagem de Chihiro capa.png
+|ano=2001 {{Bandeira|Japão}}
+2003 {{Bandeira|Brasil}}
+|idioma_original = Japonês {{Bandeira|Japão}}
+|estúdio_de_dublagem_1 = [[Delart]]
+|direção_de_dublagem_1 = [[Lauro Fabiano]]
+|estúdio_de_dublagem_2 = [[MGE Studios]]
+|direção_de_dublagem_2 = [[Felipe Drummond]]
+|estúdio_de_dublagem_3 = [[Mídia P]]
+|direção_de_dublagem_3 = [[Rafael Pinheiro]]
+|tradução 3=[[Bia Novato]]
+|equipe_técnica_3='''Engenharia de áudio:'''<br>[[Thiago Valentin]]
+|lugar_de_dublagem = Rio de Janeiro, RJ {{Bandeira|RJ}}
+|país_de_origem = Japão {{Bandeira|Japão}}
+|título_alternativo=Spirited Away|produção_de_dublagem=[[Arquivo:BTI.PNG|90px|link=BTI Studios]]<br/>{{Pequena2|(2ª Dublagem)}}|duração=2h5min
+|antecessor=[[Meus Vizinhos, os Yamadas]]|sucessor=[[O Reino dos Gatos]]|tradução 2=[[Danielle Ribeiro]]
+|dublagem_em_português_produzido_por=[[Arquivo:Europa filmes.png|90px|link=Europa Filmes]]<br/>{{Pequena2|(1ª Dublagem)}}<br/>[[Arquivo:Netflix.png|90px|link=Netflix]]<br/>{{Pequena2|(2ª Dublagem)}}<br/>[[Arquivo:Sato Company Logo.png|90px|link=Sato Company]]<br/>{{Pequena2|(3ª Dublagem)}}
+|equipe_técnica_2='''Coordenação de produção:''' João Vitor Machado
+|técnico_de_mixagem_2=[[Vitor Daniel]]
+|técnico de edição=[[Gabriel Carvalho]]<br>(MGE Studios)
+|produção=[[Sabrina Camodego]]<hr>[[Amanda Rodrigues]]<br>(MGE Studios)
+|locutor=|locutor 1=[[Lauro Fabiano]]}}'''{{PAGENAME}}'''  (''千と千尋の神隠し Sen to Chihiro no Kamikakushi'') é um filme de animação japonês de 2001, escrito e dirigido pelo famoso animador japonês [[Hayao Miyazaki]] e produzido pelo [[Studio Ghibli]] em associação com a Buena Vista International, tendo sido lançado na América Latina em 17 de julho de 2003. Foi o grande vencedor da categoria de "Melhor Animação" no Oscar de 2003, e é considerado por muitos como uma das grandes obras-primas de Miyazaki, bem como dos gêneros fantasia e aventura.
+
+Aclamada pela crítica internacional, a obra é frequentemente citada como uma das melhores da década de 2000, e uma das melhores animações de todos os tempos. O longa-metragem foi vencedor do Óscar de melhor filme de animação em 2003, tornando-se a primeira produção que não tenha o inglês como língua original a vencer essa categoria.
+
+{{Sinopse|Chihiro, uma garota de 10 anos, acaba entrando em um mundo misterioso dominado por uma bruxa. Aqueles que a desobedecem são transformados em animais.}}
+
+==Elenco==
+{| class="wikitable-large"
+|- 
+! rowspan="2" width="50" |'''Imagens'''
+! rowspan="2" |'''Personagens'''
+! rowspan="2" |'''Seiyūs'''
+! colspan="3" |'''Dubladores'''
+|- 
+![[Delart]]
+![[MGE Studios]]
+![[Mídia P]]
+|-
+| style="padding:0;" |[[Arquivo:Chihiro01.jpg|80px]]
+|Chihiro Ogino / Sen 
+|[[Rumi Hiiragi]]
+|[[Ana Lúcia Menezes]]
+|[[Ana Elena Bittencourt]]
+|[[Stephany Custodi]]
+|-
+| style="padding:0;" |[[Arquivo:Haku1.jpg|80px]]
+|Haku
+|[[Miyu Irino]]
+|[[Felipe Drummond]]
+|[[Eduardo Drummond]]
+|[[Renan Vidal]]
+|-
+| style="padding:0;" |[[Arquivo:EVDCYubaba.png|80px]]
+|Yubaba
+| rowspan="2" |[[Mari Natsuki]]
+| colspan="2" rowspan="2" |[[Selma Lopes]]
+| rowspan="2"| [[Sheila Dorfman]]
+|-
+| style="padding:0;" |[[Arquivo:EVDCZeniba.png|80px]]
+|Zeniba
+|-
+| style="padding:0;" |[[Arquivo:Lin1.jpg|80px]]
+|Lin
+|[[Yumi Tamai]]
+|[[Iara Riça]]
+|[[Flávia Saddy]]
+|[[Jéssica Marina]]
+|-
+| style="padding:0;" |[[Arquivo:Kamaji.jpg|80px]]
+|Kamaji
+|[[Bunta Sugawara]]
+|[[Jomeri Pozzoli]]
+|[[Luiz Carlos Persy]]
+|[[Anderson Araújo]]
+|-
+| style="padding:0;" |[[Arquivo:Yugo.png|80px]]
+|Akio Ogino
+|[[Takashi Naitô]]
+|[[Clécio Souto]]
+|[[Guilherme Briggs]]
+|[[Alexandre Drummond]]
+|-
+| style="padding:0;" |[[Arquivo:Akio1.png|80px]]
+|Yuko Ogino
+|[[Yasuko Sawaguchi]]
+| colspan="2" |[[Priscila Amorim]]
+|[[Adriana Riemer]]
+|-
+| style="padding:0;" |[[Arquivo:Bebe.jpg|80px]]
+|Boh
+|[[Ryūnosuke Kamiki]]
+|[[Erick Bougleux]]
+|[[Taís Feijó]]
+|[[Tarcisio Pureza]]
+|-
+| style="padding:0;" |[[Arquivo:Sncara.jpg|80px]]
+|Sem Rosto
+|[[Akio Nakamura]]
+|[[Luiz Carlos Persy]]
+|[[Alexandre Drummond]]
+|[[Rafael Pinheiro]]
+|-
+| style="padding:0;" |[[Arquivo:Spirited_away_chichiyaku.png|80px]]
+|Chichiyaku
+|[[Tsunehiko Kamijo]]
+| [[Élcio Romar]]
+|[[Reginaldo Primo]]
+|[[Leandro Loureiro]]
+|-
+| style="padding:0;" |[[Arquivo:EVDC-SapoJunior.png|80px]]
+|Aniyaku
+
+|[[Takehiko Ono]]
+|[[Luiz Carlos Persy]]
+|[[Jorge Lucas]]
+|[[Rafael Corrêa]]
+|-
+| style="padding:0;" |[[Arquivo:EVDC-Capataz.png|80px]]
+|Capataz
+|[[Yō Ōizumi]]
+|[[Carlos Seidl]]
+|[[Ricardo Rossatto]]
+|[[Bruno Tarta]]
+|-
+| rowspan="2" style="padding:0;" |[[Arquivo:1000px-Yuna.png|80px]]
+| rowspan="2" |Yunas
+| rowspan="2" style="background:lightgrey;" |
+|[[Nair Amorim]]
+|?
+|[[Aline Francis]]
+|-
+|[[Myriam Thereza]]
+|?
+|[[Márcia Alves]]
+|-
+| style="padding:0;" |[[Arquivo:EVDC-DiosRío.png|80px]]
+|Espírito do Rio
+|[[Koba Hayashi]]
+|?
+|[[Guilherme Lopes]]
+|''Por Confirmar''
+|-
+| style="padding:0;" |[[Arquivo:Sapo_chihirp.png|80px]]
+|Aogaeru 
+|[[Tatsuya Gashuin]]
+|[[Mauro Ramos]]
+|[[Mário Jorge Andrade]]
+|[[João Vitor Balboa]]
+|}
+===Vozes Adicionais===
+{|
+| valign="top" width="35%" |<div style="font-size:100%;">
+'''Delart'''
+*[[Francisco José]]
+*[[Luiz Carlos Persy]]
+*[[Maíra Góes]]
+*[[Márcia Morelli]]
+*[[Mauro Ramos]]
+*[[Nair Amorim]]
+*[[Rosane Corrêa]]
+</div>
+| valign="top" width="35%" |<div style="font-size:100%;">
+'''MGE Studios'''
+*[[Guilherme Lopes]]
+*[[Jorge Lucas]]
+*[[Júlio Chaves]]
+*[[Mário Jorge Andrade]]
+*[[Reginaldo Primo]]
+*[[Ricardo Rossatto]]
+</div>
+|'''Mídia P'''
+* [[Digão Vicente]]
+|}
+
+==Notas==
+*O dublador do Haku da primeira versão, [[Felipe Drummond]], foi quem dirigiu a segunda versão, e escalou seu irmão [[Eduardo Drummond|Eduardo]] pra substituí-lo no personagem, como forma de homenagem ao trabalho anterior.
+==Galeria==
+===Amostras de Mídia===
+<gallery>
+A_Viagem_de_Chihiro_-_Duas_Dublagens_(DVD_e_Streaming)
+Spirited_Away_-_Multi-Audio_Clip-_Bo-Mouse_Reenact_Chihiro_Saving_Haku_-_Netflix
+Spirited_Away_-_Multi-Audio_Clip-_Don't_Breathe,_Chihiro!_-_Netflix
+</gallery>
+===Home-Vídeo===
+<gallery>
+A-Viagem-de-Chihiro.jpg|
+</gallery>
+
+==Transmissão==
+===Cinemas===
+{| class="wikitable-large"
+|-
+! width="50" |Empresa
+!Data
+!Dublagem
+!Classificação
+!País
+|-
+| style="padding: 0;" |[[Arquivo:Europa filmes.png|85px]]
+|18 de julho de 2003
+|[[Delart]]
+|{{CI|Livre}}
+|{{Bandeira|Brasil}}
+|}
+
+===Edição em Home-Vídeo===
+{| class="wikitable-large"
+|-
+! width="50" |Empresa
+!Data
+!Dublagem
+!Formato
+!Classificação
+!País
+|-
+| rowspan="2" style="padding:0;" |[[Arquivo:Europa filmes.png|85px]]
+| rowspan="2" |2003
+| rowspan="4" |[[Delart]]
+|{{LogoPreta|VHS.png|80px}}
+| rowspan="4" |{{CI|Livre}}
+| rowspan="4" |{{Bandeira|Brasil}}
+|-
+|{{LogoPreta|DVD.png|80px}}
+|-
+| style="padding:0;" |[[Arquivo:Obras Primas do Cinema.webp|80px]]
+| rowspan="2" |28 de Dezembro de 2021<ref>[https://blogdojotace.com.br/2021/10/31/viagem-de-chihiro-e-todo-mundo-quase-morto-em-blu-ray-no-brasil/ Lançamento do Blu-ray]</ref>
+| rowspan="2" |[[Arquivo:Blu Ray Disc.png|80px]]
+|-
+| style="padding:0;" |[[Arquivo:Europa filmes.png|85px]]
+|}
+
+===Televisão===
+{| class="wikitable-large"
+|-
+! width="50" |Canal
+!Data
+!Dublagem
+!Serviço
+!Classificação
+!País
+|-
+| style="padding:0;" |{{LogoPreta|HBO.png|85px}}
+|2004<ref>https://www.jbox.com.br/materias/a-viagem-de-chihiro/</ref>
+|[[Delart]]
+|TV Paga
+| rowspan="7" |{{CI|Livre}}
+| rowspan="7" |{{Bandeira|Brasil}} 
+|-
+| rowspan="3" style="padding:0;" |[[Arquivo:Tv-cultura-logo.png|85px]]
+|01 de junho de 2007
+|''(legendado)''
+| rowspan="3" |TV Aberta
+|-
+|12 de outubro de 2008<ref>[https://www1.folha.uol.com.br/fsp/ilustrad/fq1210200805.htm Exibição do filme em 12/10/2008 na TV Cultura]</ref>
+| rowspan="5" |[[Delart]]
+|-
+|13 de outubro de 2009<ref>[https://tiosamnews1.wordpress.com/2009/10/13/tv-cultura-programacao-dos-dias-10-a-18-de-outubro2009/ Exibição do filme em 13/10/2009 na TV Cultura]</ref>
+|-
+| rowspan="3" style="padding:0;" |[[Arquivo:Gloob.png|80px]]
+|25 de novembro de 2024
+| rowspan="3" |TV Paga
+|-
+|30 de novembro de 2024
+|-
+|22 de setembro de 2025
+|}
+
+===Streaming===
+{| class="wikitable-large"
+|-
+! width="50" |Serviço
+!Data
+!Dublagem
+!Classificação
+!País
+|-
+| rowspan="2" style="padding:0;" |[[Arquivo:Netflix Logo2.png|85px]]
+|2014
+|[[Delart]]
+| rowspan="3" |{{CI|Livre}}
+| rowspan="3" |{{Bandeira|Brasil}}
+|-
+|01 de março de 2020
+|[[MGE Studios]]
+|-
+| style="padding:0;" |[[Arquivo:Kinopop.png|85px]]
+|24 de junho de 2020-?
+|[[Delart]]
+|}
+
+=== Aluguel Digital ===
+{| class="wikitable-large"
+! width="50" |Serviço
+!'''Data'''
+!Dublagem
+!'''Classificação'''
+!País
+|-
+| style="padding: 0;" |{{LogoPreta|Apple TV.svg|80px}}
+| rowspan="4" |23 de novembro de 2025
+| rowspan="4" |[[Mídia P]]
+| rowspan="4" |{{CI|Livre}}
+| rowspan="4" |{{Bandeira|Brasil}}
+|-
+| style="padding: 0;" |[[Arquivo:Claro TV+ Brasil.svg|80px]]
+|-
+| style="padding: 0;" |[[Arquivo:YouTube.png|80x80px]]
+|-
+| style="padding: 0;" |[[Arquivo:Prime_Video.png|80x80px]]
+|}
+
+== Referências ==
+*{{HumberSanoj|#=2021/01/SpiritedAway-2001-DUB.html}}
+*{{Dublanet|#=comunidade/showthread.php?tid=1433}} (Delart)
+*{{Dublanet|#=comunidade/showthread.php?tid=28904}} (MGE Studios)
+<references />
+
+==Veja Mais ==
+{{GhibliNav}}
+[[Categoria:Filmes de anime]]
+[[Categoria:Animes dos anos 2000]]
+[[Categoria:Filmes de anime dos anos 2000]]
+[[Categoria:Anime]]
+[[Categoria:Dublagens do Rio de Janeiro]]
+[[Categoria:Dublagens dos anos 2010]]
+[[Categoria:Dublagens dos anos 2000]]
+[[Categoria:Dublagens para Streaming]]
+[[Categoria:Dublagens para Cinema]]
+[[Categoria:Animes do Studio Ghibli]]
+[[Categoria:Redublagem]]
+[[Categoria:Filmes Animados de 2001]]
+[[Categoria:Produções distribuídas pela Sato Company]]
+[[en:Spirited Away]]
+[[es:El viaje de Chihiro]]
+[[Categoria:Produções exibidas na HBO]]
+[[Categoria:Produções exibidas no Gloob]]
+[[Categoria:Produções exibidas na TV Cultura]]
+[[Categoria:Produções com 3 dublagens]]

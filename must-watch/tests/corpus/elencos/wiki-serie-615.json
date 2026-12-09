@@ -1,0 +1,591 @@
+{
+ "tipo": "serie",
+ "titulo": "Futurama",
+ "temporadas": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11
+ ],
+ "elenco": [
+  {
+   "id": 23679,
+   "nome": "Billy West",
+   "personagem": "Fry / Professor Farnsworth / Zoidberg / Zapp Brannigan (voz)"
+  },
+  {
+   "id": 18980,
+   "nome": "Katey Sagal",
+   "personagem": "Leela (voz)"
+  },
+  {
+   "id": 31531,
+   "nome": "John DiMaggio",
+   "personagem": "Bender (voz)"
+  },
+  {
+   "id": 34983,
+   "nome": "Tress MacNeille",
+   "personagem": "Mom (voz)"
+  },
+  {
+   "id": 34521,
+   "nome": "Maurice LaMarche",
+   "personagem": "Morbo / Kif Kroker (voz)"
+  },
+  {
+   "id": 15100,
+   "nome": "Lauren Tom",
+   "personagem": "Amy Wong (voz)"
+  },
+  {
+   "id": 31549,
+   "nome": "Phil LaMarr",
+   "personagem": "Hermes Conrad (voz)"
+  },
+  {
+   "id": 52794,
+   "nome": "David Herman",
+   "personagem": "Scruffy (voz)"
+  },
+  {
+   "id": 15831,
+   "nome": "Frank Welker",
+   "personagem": "Nibbler (voz)"
+  },
+  {
+   "id": 87819,
+   "nome": "Dawnn Lewis",
+   "personagem": "LaBarbara Conrad (voz)"
+  },
+  {
+   "id": 60739,
+   "nome": "Kath Soucie",
+   "personagem": "Cubert Farnsworth (voz)"
+  },
+  {
+   "id": 78798,
+   "nome": "Tom Kenny",
+   "personagem": "The Masked Unit / Abner Doubledeal (voz)"
+  },
+  {
+   "id": 24362,
+   "nome": "Kevin Michael Richardson",
+   "personagem": "URL (voz)"
+  },
+  {
+   "id": 198,
+   "nome": "Dan Castellaneta",
+   "personagem": "Robot Devil (voz)"
+  },
+  {
+   "id": 23680,
+   "nome": "Dee Bradley Baker",
+   "personagem": "Snipe (voz)"
+  },
+  {
+   "id": 1752,
+   "nome": "George Takei",
+   "personagem": "George Takei's Head (voz)"
+  },
+  {
+   "id": 134779,
+   "nome": "Feodor Chin",
+   "personagem": "Leo Wong (voz)"
+  },
+  {
+   "id": 1289968,
+   "nome": "Cara Delevingne",
+   "personagem": "Owl (voz)"
+  },
+  {
+   "id": 35549,
+   "nome": "Coolio",
+   "personagem": "Kwanzaabot (voz)"
+  },
+  {
+   "id": 1218795,
+   "nome": "Bill Nye",
+   "personagem": "Bill Nye the Science Head (voz)"
+  },
+  {
+   "id": 19013,
+   "nome": "Al Gore",
+   "personagem": "Al Gore (voz)"
+  },
+  {
+   "id": 181234,
+   "nome": "Phil Hendrie",
+   "personagem": "Free Waterfall Junior (voz)"
+  },
+  {
+   "id": 140,
+   "nome": "Lucy Liu",
+   "personagem": "Lucy Liu's Head (voz)"
+  },
+  {
+   "id": 6736,
+   "nome": "Pamela Anderson",
+   "personagem": "Dixie (voz)"
+  },
+  {
+   "id": 6677,
+   "nome": "Kyle MacLachlan",
+   "personagem": "Dung Beetle (voz)"
+  },
+  {
+   "id": 1749,
+   "nome": "Leonard Nimoy",
+   "personagem": "Leonard Nimoy's Head (voz)"
+  },
+  {
+   "id": 7404,
+   "nome": "Sarah Silverman",
+   "personagem": "Michelle (voz)"
+  },
+  {
+   "id": 1753,
+   "nome": "Nichelle Nichols",
+   "personagem": "Nichelle Nichols' Head (voz)"
+  },
+  {
+   "id": 39657,
+   "nome": "Stephen Hawking",
+   "personagem": "Stephen Hawking (voz)"
+  },
+  {
+   "id": 154004,
+   "nome": "Renée Victor",
+   "personagem": "Abuelatron (voz)"
+  },
+  {
+   "id": 94290,
+   "nome": "David X. Cohen",
+   "personagem": "Computer (voz)"
+  },
+  {
+   "id": 4945890,
+   "nome": "Nicole St. John",
+   "personagem": "Sally (voz)"
+  },
+  {
+   "id": 1223786,
+   "nome": "Emilia Clarke",
+   "personagem": "Marianne (voz)"
+  },
+  {
+   "id": 2387,
+   "nome": "Patrick Stewart",
+   "personagem": "Huntmaster (voz)"
+  },
+  {
+   "id": 10205,
+   "nome": "Sigourney Weaver",
+   "personagem": "Planet Express Ship (voz)"
+  },
+  {
+   "id": 1230,
+   "nome": "John Goodman",
+   "personagem": "Robot Santa Claus (voz)"
+  },
+  {
+   "id": 2,
+   "nome": "Mark Hamill",
+   "personagem": "Chanukah Zombie (voz)"
+  },
+  {
+   "id": 52139,
+   "nome": "Seth MacFarlane",
+   "personagem": "Seymour (voz)"
+  },
+  {
+   "id": 10828,
+   "nome": "Guillermo del Toro",
+   "personagem": "Guillermo del Toro's Head (voz)"
+  },
+  {
+   "id": 7489,
+   "nome": "Parker Posey",
+   "personagem": "Umbriel (voz)"
+  },
+  {
+   "id": 10872,
+   "nome": "Patton Oswalt",
+   "personagem": "Unattractive Giant Monster (voz)"
+  },
+  {
+   "id": 59410,
+   "nome": "Bob Odenkirk",
+   "personagem": "Chaz (voz)"
+  },
+  {
+   "id": 15762,
+   "nome": "Tara Strong",
+   "personagem": "Tanya (voz)"
+  },
+  {
+   "id": 51798,
+   "nome": "Katee Sackhoff",
+   "personagem": "Grrrl (voz)"
+  },
+  {
+   "id": 5587,
+   "nome": "Hank Azaria",
+   "personagem": "Harold Zoid (voz)"
+  },
+  {
+   "id": 11160,
+   "nome": "Danny Trejo",
+   "personagem": "Doblando Rodriguez (voz)"
+  },
+  {
+   "id": 1748,
+   "nome": "William Shatner",
+   "personagem": "William Shatner (voz)"
+  },
+  {
+   "id": 2388,
+   "nome": "Jonathan Frakes",
+   "personagem": "Jonathan Frakes (voz)"
+  },
+  {
+   "id": 1534,
+   "nome": "Chris Elliott",
+   "personagem": "V-Giny (voz)"
+  },
+  {
+   "id": 65220,
+   "nome": "Danica McKellar",
+   "personagem": "Dancia McKellar's Head (voz)"
+  },
+  {
+   "id": 9208,
+   "nome": "Robert Wagner",
+   "personagem": "Robert Wagner's Head (voz)"
+  },
+  {
+   "id": 26847,
+   "nome": "Adam West",
+   "personagem": "Adam West (voz)"
+  },
+  {
+   "id": 200,
+   "nome": "Nancy Cartwright",
+   "personagem": "Bart Simpson Doll (voz)"
+  },
+  {
+   "id": 38333,
+   "nome": "Ana Ortiz",
+   "personagem": "Marquita (voz)"
+  },
+  {
+   "id": 27102,
+   "nome": "Wanda Sykes",
+   "personagem": "Bev (voz)"
+  },
+  {
+   "id": 21676,
+   "nome": "Sharon Horgan",
+   "personagem": "Queen Dagmar (voz)"
+  },
+  {
+   "id": 81200,
+   "nome": "Conan O'Brien",
+   "personagem": ""
+  },
+  {
+   "id": 934159,
+   "nome": "Eric André",
+   "personagem": "Luci / Sir Pendergast (voz)"
+  },
+  {
+   "id": 105648,
+   "nome": "Nat Faxon",
+   "personagem": "Elfo (voz)"
+  },
+  {
+   "id": 59784,
+   "nome": "Carlos Alazraqui",
+   "personagem": "Referee Bot (voz)"
+  },
+  {
+   "id": 5741,
+   "nome": "Matt Groening",
+   "personagem": "Matt Groening (voz)"
+  },
+  {
+   "id": 79473,
+   "nome": "Bea Arthur",
+   "personagem": "Femputer (voz)"
+  },
+  {
+   "id": 24264,
+   "nome": "Craig Ferguson",
+   "personagem": "Susan Boil (voz)"
+  },
+  {
+   "id": 17414,
+   "nome": "Jill Talley",
+   "personagem": "Trainer (voz)"
+  },
+  {
+   "id": 3138,
+   "nome": "Kathy Griffin",
+   "personagem": "Captain Cranky (voz)"
+  },
+  {
+   "id": 2390,
+   "nome": "LeVar Burton",
+   "personagem": "Unlicensed Hologram of LeVar Burton (voz)"
+  },
+  {
+   "id": 60278,
+   "nome": "Maria Bamford",
+   "personagem": "Jambone (voz)"
+  },
+  {
+   "id": 176023,
+   "nome": "Beck",
+   "personagem": "Beck's head (voz)"
+  },
+  {
+   "id": 61964,
+   "nome": "Estelle Harris",
+   "personagem": "Velma Farnsworth (voz)"
+  },
+  {
+   "id": 4496,
+   "nome": "Nora Dunn",
+   "personagem": "Morgan Proctor (voz)"
+  },
+  {
+   "id": 33163,
+   "nome": "Claudia Schiffer",
+   "personagem": "Claudia Schiffer's head (voz)"
+  },
+  {
+   "id": 5666,
+   "nome": "Mark Mothersbaugh",
+   "personagem": "Mark Mothersbaugh (voz)"
+  },
+  {
+   "id": 35192,
+   "nome": "Burt Ward",
+   "personagem": "Burt Ward (voz)"
+  },
+  {
+   "id": 46393,
+   "nome": "Roseanne Barr",
+   "personagem": "Roseanne Barr (voz)"
+  },
+  {
+   "id": 129332,
+   "nome": "Jan Hooks",
+   "personagem": "Anglelyne (voz)"
+  },
+  {
+   "id": 1754,
+   "nome": "Walter Koenig",
+   "personagem": "Walter Koenig (voz)"
+  },
+  {
+   "id": 1325731,
+   "nome": "Abbi Jacobson",
+   "personagem": "Bean (voz)"
+  },
+  {
+   "id": 8266,
+   "nome": "Suzie Plakson",
+   "personagem": "Amazonian (voz)"
+  },
+  {
+   "id": 64998,
+   "nome": "Pauly Shore",
+   "personagem": "Pauly Shore (voz)"
+  },
+  {
+   "id": 117090,
+   "nome": "Kenny G",
+   "personagem": "Kenny G's Head (voz)"
+  },
+  {
+   "id": 157865,
+   "nome": "Karen Maruyama",
+   "personagem": "Amazonian (voz)"
+  },
+  {
+   "id": 550307,
+   "nome": "Neil deGrasse Tyson",
+   "personagem": "Neil deGrasse Tyson (voz)"
+  },
+  {
+   "id": 46433,
+   "nome": "Dick Clark",
+   "personagem": "Dick Clark's Head (voz)"
+  },
+  {
+   "id": 1726786,
+   "nome": "Ego Nwodim",
+   "personagem": "Dung Beetle Shaman (voz)"
+  },
+  {
+   "id": 206485,
+   "nome": "Ravi Patel",
+   "personagem": "Ipgee (voz)"
+  },
+  {
+   "id": 98106,
+   "nome": "Rich Fulcher",
+   "personagem": "Sir Turbish (voz)"
+  },
+  {
+   "id": 1218645,
+   "nome": "Tim Gunn",
+   "personagem": "Tim Gunn's Head (voz)"
+  },
+  {
+   "id": 556942,
+   "nome": "Michael Diamond",
+   "personagem": "Mike D's head (voz)"
+  },
+  {
+   "id": 124824,
+   "nome": "Adam Horovitz",
+   "personagem": "Ad-Rock / MCA (voz)"
+  },
+  {
+   "id": 170802,
+   "nome": "Bob Barker",
+   "personagem": "Bob Barker (voz)"
+  },
+  {
+   "id": 146138,
+   "nome": "Rich Little",
+   "personagem": "Rich Little's Head as Howard Cosell (voz)"
+  },
+  {
+   "id": 148635,
+   "nome": "Todd Susman",
+   "personagem": "Announcer (voz)"
+  },
+  {
+   "id": 1222239,
+   "nome": "Lucy Montgomery",
+   "personagem": "Bunty (voz)"
+  },
+  {
+   "id": 106843,
+   "nome": "Buzz Aldrin",
+   "personagem": "Buzz Aldrin (voz)"
+  },
+  {
+   "id": 23682,
+   "nome": "Larry Bird",
+   "personagem": "Larry Bird (voz)"
+  },
+  {
+   "id": 1742664,
+   "nome": "Caitlin Gallogly",
+   "personagem": "Marianne (voz)"
+  },
+  {
+   "id": 1493,
+   "nome": "Donovan",
+   "personagem": "Donovan (voz)"
+  },
+  {
+   "id": 1213081,
+   "nome": "Dan Vebber",
+   "personagem": "Norwegian seed guard (voz)"
+  },
+  {
+   "id": 4300964,
+   "nome": "Victor Wembanyama",
+   "personagem": "Wembanyana (voz)"
+  },
+  {
+   "id": 147486,
+   "nome": "Bob Uecker",
+   "personagem": "Bob Uecker (voz)"
+  },
+  {
+   "id": 1296832,
+   "nome": "Diana Elizabeth Torres",
+   "personagem": "Sobrina Rodriguez / Ancient Empress (voz)"
+  },
+  {
+   "id": 1219050,
+   "nome": "Hank Aaron",
+   "personagem": "Hank Aaron (voz)"
+  },
+  {
+   "id": 1947163,
+   "nome": "Aleque Reid",
+   "personagem": "Umbriel (voz)"
+  },
+  {
+   "id": 2497920,
+   "nome": "Sergio Aragonés",
+   "personagem": "Sergio Aragonés (voz)"
+  },
+  {
+   "id": 1226775,
+   "nome": "Gabriel Romero",
+   "personagem": "Ancient Emperor (voz)"
+  },
+  {
+   "id": 1216653,
+   "nome": "Patric M. Verrone",
+   "personagem": "Patric M. Verrone (voz)"
+  },
+  {
+   "id": 4937438,
+   "nome": "Zuri Washington",
+   "personagem": "Jamaican Woman (voz)"
+  },
+  {
+   "id": 2343176,
+   "nome": "Russ Leatherman",
+   "personagem": "Mr. Moviefone (voz)"
+  },
+  {
+   "id": 1219042,
+   "nome": "Ron Popeil",
+   "personagem": "Ron Popeil's head (voz)"
+  },
+  {
+   "id": 1218317,
+   "nome": "Gary Gygax",
+   "personagem": "Gary Gygax (voz)"
+  },
+  {
+   "id": 4182555,
+   "nome": "Brad Norman",
+   "personagem": "PC (voz)"
+  }
+ ],
+ "outrosNomes": {
+  "1493": [
+   "Donovan",
+   "Donovan Philips Leitch",
+   "Donovan Leitch"
+  ],
+  "35549": [
+   "Coolio",
+   "Artis Ivey, Jr.",
+   "古里奧"
+  ],
+  "176023": [
+   "Beck",
+   "Bek David Campbell",
+   "Beck Hansen"
+  ]
+ }
+}

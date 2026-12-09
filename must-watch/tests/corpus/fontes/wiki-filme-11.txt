@@ -1,0 +1,620 @@
+{{Infobox de produção redublagem
+|image1=
+<gallery>
+Star Wars - Episódio IV - Uma Nova Esperança.png|3ª dublagem
+Star Wars - 50° aniversário.jpg|50° aniversário (2027)
+</gallery>
+|título_original_1=''Star Wars''
+|título_original_2=''Star Wars Episode IV: A New Hope''
+|título_alternativo=''Guerra nas Estrelas''<br><small>(1ª dublagem e Relançamento de 2027)</small><hr>''Guerra nas Estrelas: Uma Nova Esperança''<br><small>(2ª dublagem)</small>
+|idioma_original=Inglês {{Bandeira|Estados Unidos}}
+|país_de_origem=Estados Unidos {{Bandeira|Estados Unidos}}
+|estúdio_de_dublagem_1=[[Herbert Richers]]<br><small>(Fox)</small>
+|direção_de_dublagem_1=[[Garcia Neto]]
+|locutor 1=[[Ricardo Mariano]]
+|estúdio_de_dublagem_2=[[Delart]]<br><small>(Fox)</small>
+|direção_de_dublagem_2=[[Pádua Moreira]]
+|tradução 2=[[Allan Lima]]
+|estúdio_de_dublagem_3=[[Delart]]<br><small>(Disney)</small>
+|direção_de_dublagem_3=[[Sérgio Cantú]]
+|tradução 3=[[Guilherme Briggs]]
+|estúdio_de_edição=[[:es:Diseño en Audio|Diseño en Audio “DNA”]]<br><small>(Delart - Disney)</small>
+|diretor_criativo=[[:es:Raúl Aldana|Raúl Aldana]]<br><small>(Delart - Disney)</small>
+|data_de_gravação=1983<br><small>(Herbert Richers)</small><hr style="border: none; border-top: 1px solid #b5c9d8; margin: 5px 0;">1997<br><small>(Delart - Fox)</small><hr style="border: none; border-top: 1px solid #b5c9d8; margin: 5px 0;">2015<br><small>(Delart - Disney)</small>
+|lugar_de_dublagem=Rio de Janeiro, RJ {{Bandeira|RJ}}
+|dublagem_em_português_produzido_por=[[Arquivo:Rede manchete.png|80px|alt=Rede Manchete]]<br><small>(Herbert Richers)</small><hr style="border: none; border-top: 1px solid #b5c9d8; margin: 5px 0;">{{LogoPreta|20th Century Fox.png|80px|alt=Fox Film do Brasil}}<br><small>(Delart - 1997)</small><hr style="border: none; border-top: 1px solid #b5c9d8; margin: 5px 0;">[[Arquivo:Disney Character Voices International Logo.png|120px|link=Disney Character Voices International]]<br><small>(Delart - 2015)</small>
+|ano=1977
+|duração=2h1min <small>(Versão de Cinema)</small><hr style="border: none; border-top: 1px solid #b5c9d8; margin: 5px 0;"> 2h5min <small>(Edição Especial)</small>
+|antecessor=[[Star Wars Episódio III: A Vingança dos Sith]]<hr style="border: none; border-top: 1px solid #b5c9d8; margin: 5px 0;">[[Rogue One: Uma História Star Wars]]
+|sucessor=[[Star Wars Episódio V: O Império Contra-Ataca]]<hr style="border: none; border-top: 1px solid #b5c9d8; margin: 5px 0;">[[Guerra nas Estrelas Especial]]<br><small>(lançamento, não-canônico)</small>
+}}'''Star Wars Episodio IV: Uma Nova Esperança''' (também conhecido como ''Guerra nas Estrelas'', ''Guerra nas Estrelas: Uma Nova Esperança'' e ''Star Wars Episode IV: A New Hope,'' no original) é um filme de ópera espacial épico estadunidense de 1977, baseado em uma história de [[George Lucas]]. Produzido pela Lucasfilm e distribuído pela Twentieth Century-Fox, é o primeiro filme da série de filmes [[Star Wars]], o primeiro filme da trilogia original e o quarto capítulo cronológico da "''Saga Skywalker''". Escrito e dirigido por George Lucas, o filme apresenta um elenco que inclui [[Mark Hamill]], [[Harrison Ford]], [[Carrie Fisher]], [[Peter Cushing]], [[Alec Guinness]], [[Anthony Daniels]], [[Kenny Baker]], [[Peter Mayhew]], [[David Prowse]] e [[James Earl Jones]].
+
+Star Wars abriu com críticas positivas, com elogios aos seus efeitos especiais. Arrecadou US$ 410 milhões em todo o mundo durante sua exibição inicial, ultrapassando ''[[Tubarão]]'' (1975) para se tornar o filme de maior bilheteria até o lançamento de ''[[E.T. o Extraterrestre]]'' (1982); lançamentos subsequentes elevaram seu total bruto para US$ 775 milhões. Quando ajustado pela inflação, Star Wars é o segundo filme de maior bilheteria na América do Norte (atrás de ''[[E o Vento Levou]]'') e o quarto filme de maior bilheteria de todos os tempos. Recebeu Oscar, BAFTA e Saturn Awards, entre outros. O filme foi relançado muitas vezes com o apoio de Lucas — mais significativamente na "Edição Especial" do 20º aniversário — e as reedições continham muitas mudanças, incluindo novas cenas, efeitos visuais e diálogos.
+
+Frequentemente considerado um dos maiores e mais influentes filmes já feitos, Star Wars rapidamente se tornou um fenômeno mundial da cultura pop, lançando uma indústria de produtos vinculados, incluindo romances, histórias em quadrinhos, videogames, atrações de parques de diversão e mercadorias como brinquedos, jogos e roupas. ''[[Star Wars Episódio V: O Império Contra-Ataca]]'' (1980) e ''[[Star Wars Episódio VI: O Retorno de Jedi]]'' (1983) seguiram Star Wars, completando a trilogia original de Star Wars. Uma trilogia prequela e uma trilogia sequela foram lançadas desde então, além de dois filmes independentes e várias séries de televisão.
+
+{{Sinopse|A [[Leia Organa|Princesa Leia]] é mantida refém pelas forças imperiais comandadas por [[Darth Vader]]. [[Luke Skywalker]] e o capitão [[Han Solo]] precisam libertá-la e restaurar a liberdade e a justiça na galáxia.}}
+
+== Elenco ==
+{| class="wikitable-large"
+|- 
+! rowspan="2" width="50" |Imagens
+! rowspan="2" |Personagens 
+! rowspan="2" |Intérpretes Originais
+! colspan="3" |Dubladores
+|- 
+![[Herbert Richers]]<br>(1983)
+![[Delart]]<br>(1997)
+![[Delart]]<br>(2015)
+|-
+| style="padding:0;" |[[Arquivo:Luke Skywalker (UNE).jpg|80px]]
+|[[Luke Skywalker]]
+|[[Mark Hamill]]
+|[[Mário Jorge Andrade]]
+|[[Marcus Jardym]]
+|[[Andreas Avancini]]
+|-
+| style="padding:0;" |[[Arquivo:Han Solo (UNE).jpg|80px]]
+|[[Han Solo]]
+|[[Harrison Ford]]
+|[[Francisco Milani]]
+| colspan="2" |[[Guilherme Briggs]]
+|-
+| style="padding:0;" |[[Arquivo:Princesa-Leia-Organa-_UNE_.png|80px]]
+|[[Princesa Leia|Princesa Leia Organa]]
+|[[Carrie Fisher]]
+|[[Ilka Pinheiro]]
+|[[Vera Miranda]]
+|[[Mabel Cezar]]
+|-
+| style="padding:0;" |[[Arquivo:Obi-Wan Kenobi (UNE).jpg|80px]]
+|[[Obi-Wan Kenobi]]
+|[[Alec Guinness|Sir Alec Guinness]]
+| colspan="3" |[[Isaac Bardavid]]
+|-
+| style="padding:0;" |[[Arquivo:Darth Vader (UNE).jpg|80px]]
+| [[Darth Vader]]
+|[[David Prowse]]<hr>[[James Earl Jones]] <br><small>(voz)</small>
+| [[Silvio Navas]]
+|[[Pádua Moreira]]
+|[[Sérgio Fortuna]]
+|-
+| style="padding:0;" |[[Arquivo:C-3PO (UNE).jpg|80px]]
+|[[C-3PO]]
+|[[Anthony Daniels]]
+|[[Orlando Drummond]]
+|[[Carlos Seidl]]
+|[[Marco Antônio Costa]]
+|-
+| style="padding:0;" |[[Arquivo:Gran Moff Wilhuff Tarkin (UNE).jpg|80px]]
+|Gran Moff Wilhuff Tarkin
+|[[Peter Cushing]]
+|[[Garcia Neto]]
+|[[Darcy Pedrosa]]
+|[[Leonardo José]]
+|-
+| style="padding:0;" |[[Arquivo:Owen Withesun Lars (UNE).jpg|80px]]
+|Owen Withesun Lars
+|[[Phil Brown]]
+|[[Darcy Pedrosa]]
+| colspan="2" |[[Pietro Mário]]
+|-
+| style="padding:0;" |[[Arquivo:Beru Withesun Lars (UNE).jpg|80px]]
+|Beru Withesun Lars
+|[[Shelagh Fraser]]
+|[[Glória Ladany]]
+| colspan="2" |[[Maria da Penha]]
+|-
+| style="padding:0;" |[[Arquivo:General Jan Dodonna (UNE).jpg|80px]]
+|General Jan Dodonna
+|[[Alex McCrindle]]
+|[[Dario Lourenço]]
+|[[Miguel Rosenberg]]
+|[[Ayrton Cardoso]]
+|-
+| style="padding:0;" |[[Arquivo:General-Willard-_UNE_.png|80px]]
+|General Willard
+|[[Eddie Byrne]]
+|[[André Luiz Chapéu]]
+|[[Hélio Alves]]
+|[[José Santana]]
+|-
+| style="padding:0;" |[[Arquivo:Biggs Darklighter (UNE).png|80px]]
+|Biggs Darklighter
+|[[Garrick Hagon]]
+|[[Ionei Silva]]
+|[[Eduardo Dascar]]
+|[[Marcelo Garcia]]
+|-
+| style="padding:0;" |[[Arquivo:Wedge Antilles (UNE).jpg|80px]]
+|[[Wedge Antilles]]
+|[[Denis Lawson]]
+|[[Orlando Prado]]
+|[[Alfredo Martins]]
+|[[Guto Nejaim]]
+|-
+| style="padding:0;" |[[Arquivo:Líder Dourado (UNE).jpg|80px]]
+|Jon Vander / Líder Dourado
+|[[Angus MacInnes]]
+|[[Marcos Miranda]]
+| ?
+|[[Ronaldo Júlio]]
+|-
+| style="padding:0;" |[[Arquivo:Garven Dreis (UNE).jpg|80px]]
+|Garven Dreis / Lider Vermelho
+|[[Drewe Henley]]
+|[[Júlio Cézar]]
+| rowspan="2" |[[Dário de Castro]]
+|[[Hélio Ribeiro]]
+|-
+| style="padding:0;" |[[Arquivo:General Tagge (UNE).jpg|80px]]
+|General Tagge
+|[[Don Henderson]]
+|[[André Luiz Chapéu]]
+|[[Eduardo Dascar]]
+|-
+| style="padding:0;" |[[Arquivo:Almirante Connan (UNE).jpeg|80px]]
+|Almirante Connan<br />Antonio Motti
+|[[Richard LeParmentier]]
+|[[Francisco José]]
+|[[Alfredo Martins]]
+|[[Mauro Horta]]
+|-
+| style="padding:0;" |[[Arquivo:Porkins (UNE).jpg|80px]]
+|Jek Porkins
+|[[William Hootkins]]
+| rowspan="2" |[[Carlos Marques]]
+|[[Maurício Berger]]
+|[[Rodrigo Antas]]
+|-
+| style="padding:0;" |[[Arquivo:Piloto-Rebelde-_UNE_.png|80px]]
+|Piloto Rebelde
+|[[Colin Higgins]]
+|[[Ettore Zuim]]
+| ?
+|-
+| style="padding:0;" |[[Arquivo:Theron Nett (UNE).png|80px]]
+|Theron Nett / Vermelho 10
+|[[Robert O'Mahoney]]
+| ?
+|[[José Luiz Barbeito]]
+|[[Marcos Souza]]
+|-
+| style="padding:0;" |[[Arquivo:Elyhek Rue (UNE).jpeg|80px]]
+|Elyhek Rue / Vermelho 7
+|[[Mykel Mills]]
+| ?
+|?
+|[[Mauro Horta]]
+|-
+| style="padding:0;" |[[Arquivo:Dourado 5 (UNE).png|80px]]
+|Ouro 5
+|[[Graham Ashley]]
+|?
+|[[Leonel Abrantes]]
+|?
+|-
+| style="padding:0;" |[[Arquivo:Tiree (UNE).png|80px]]
+|Dex Tiree / Ouro 2
+|[[Jeremy Sinden]]
+|[[Francisco José]]
+|[[Gutemberg Barros]]
+| ?
+|-
+| rowspan="2" style="padding: 0px" |[[Arquivo:Star Wars Episódio IV - Uma Nova Esperança Logo.png|80px]]
+| rowspan="2" |Stormtrooper TK-9091
+| rowspan="2" |[[Scott Beach]] - voz
+|[[Dario Lourenço]] <small>(5:41)</small>
+| rowspan="2" |?
+| rowspan="2" | ?
+|-
+|? <small>(6:24)</small>
+|-
+| style="padding: 0px" |[[Arquivo:RaymusAntillesSWIV.png|80px]]
+|[[Raymus Antilles]]
+|[[Peter Geddis]]
+|[[Chico José]]
+|[[Eduardo Dascar]]
+|?
+|-
+| style="padding: 0px" |[[Arquivo:Star Wars Episódio IV - Uma Nova Esperança Logo.png|80px]]
+|Hija
+|[[John Wreford]]
+|[[Ronaldo Magalhães]]
+|?
+|?
+|-
+| style="padding:0;" |[[Arquivo:Capitão Bolvan (UNE).jpg|80px]]
+| Capitão Bolvan
+|[[John Forgeham]]
+|[[André Luiz Chapéu]]
+|[[Gutemberg Barros]]
+| ?
+|-
+| style="padding:0;" |[[Arquivo:Comandante Daine Jir (UNE).jpg|80px]]
+|Comandante Daine Jir
+|[[Al Lampert]]
+|[[Marcos Miranda]]
+|[[Hélio Alves]]
+|[[Mário Tupinambá]]
+|-
+| style="padding: 0px" |[[Arquivo:Star Wars Episódio IV - Uma Nova Esperança Logo.png|80px]]
+|Davin Felth
+|[[Colin Michael Kitchens]] - voz
+|[[Ronaldo Magalhães]]
+| ?
+|?
+|-
+| style="padding:0;" |[[Arquivo:Comandante Praji (UNE).jpg|80px]]
+|Comandante Praji
+|[[George Roubicek]]
+|[[Garcia Neto]]
+| rowspan="5" |[[Maurício Berger]]
+|[[Marcos Souza]]
+|-
+| rowspan="3" style="padding:0;" |[[Arquivo:Wanten (UNE).jpg|80px]]
+| rowspan="3" |Wanten
+| rowspan="3" |[[Anthony Forrest]]
+|[[Dario Lourenço]] <small>(42:41)</small>
+| rowspan="3" |[[Philippe Maia]]
+|-
+|? <small>(50:56)</small>
+|-
+|[[Dário de Castro]] <small>(52:43)</small>
+|-
+|style="padding:0;" |[[Arquivo:Cass (UNE).png|80px]]
+|Cass
+|[[Patrick Jordan]]
+|[[Paulo Flores]]
+|?
+|-
+| style="padding:0;" |[[Arquivo:Wuher (UNE).jpg|80px]]
+|Wuher
+|[[Ted Burnett]]
+|[[André Luiz Chapéu]]
+|[[Mário Jorge Santos]]
+|[[Flávio Back]]
+|-
+| style="padding:0;" |[[Arquivo:Greedo (UNE).jpg|80px]]
+|Greedo
+|[[Maria de Aragon]]
+|[[Dario Lourenço]]
+| colspan="2" |<nowiki>-</nowiki>
+|-
+| style="padding:0;" |[[Arquivo:Doctor Cornelius Evazan (UNE)).jpg|80px]]
+|Cornelius Evazan
+|[[Alfie Curtis]]
+|[[Ronaldo Magalhães]]
+
+| rowspan="3" |[[Eduardo Dascar]]
+| ?
+|-
+| rowspan="2" style="padding:0;" |[[Arquivo:Capitão Khurgee (UNE).jpg|80px]]
+| rowspan="2" |Capitão Khurgee
+| rowspan="2" |[[Christopher Muncke]]
+|[[Marcos Miranda]] <small>(01:04:03)</small>
+| rowspan="2" |?
+|-
+|[[Paulo Flores]] <small>(01:04:27)</small>
+|-
+| style="padding:0;" |[[Arquivo:Star Wars Episódio IV - Uma Nova Esperança Logo.png|80px]]
+|Stormtrooper
+|[[Martyn Read]]
+|[[Dario Lourenço]]
+|?
+| ?
+|-
+| style="padding:0;" |[[Arquivo:Tenente Pol Treidum (UNE).jpg|80px]]
+|Tenente Pol Treidum
+|[[Peter Sumner]]
+|[[André Luiz Chapéu]]
+|[[José Luiz Barbeito]]
+| ? 
+|-
+| style="padding:0;" |[[Arquivo:Shann Childsen (UNE).jpg|80px]]
+|Shann Childsen 
+|[[Malcolm Tierney]]
+
+| ?
+|[[Maurício Berger]]
+|?
+|-
+| style="padding:0;" |[[Arquivo:Engenheiro da Rebelião (UNE).png|80px]]
+|Engenheiro da Rebelião
+|[[Shane Rimmer]]
+|?
+|?
+|[[Mário Tupinambá]]
+|-
+| style="padding:0;" |[[Arquivo:Tenente Tanbris (UNE).jpeg|80px]]
+|Tenente Tanbris
+|[[Andy Bradford]]
+|[[Dario Lourenço]]
+|[[Isaac Schneider]]
+|[[Flávio Back]]
+|-
+| style="padding:0;" |[[Arquivo:Star Wars Episódio IV - Uma Nova Esperança Logo.png|80px]]
+|Del Goren 
+|[[Burnell Tucker]]
+|[[Dário de Castro]]
+|?
+|[[Clécio Souto]]
+|-
+| style="padding:0;" |[[Arquivo:Comandante imperial (UNE).jpeg|80px]]
+|Moradim Bast
+|[[Leslie Schofield]]
+|[[Paulo Flores]]
+|[[Hélio Alves]]
+|[[Mauro Horta]]
+|}
+
+===Narração e Texto===
+{| class="wikitable-small" 
+!Versão
+!Herbert Richers
+!Delart (1997)
+|-
+!Narração
+|[[Francisco Milani]]
+|[[Jorgeh Ramos]]
+|}
+
+===Vozes Adicionais===
+====[[Herbert Richers]]====
+<div style="column-count:3;-moz-column-count:3;-webkit-column-count:3">
+*[[André Luiz Chapéu]]
+*[[Chico José]]
+*[[Dario Lourenço]]
+*[[Garcia Neto]]
+*[[Leonel Abrantes]]
+*[[Marcos Miranda]]
+*[[Paulo Flores]]
+*[[Ronaldo Magalhães]]
+</div>
+
+====[[Delart]] (1997)====
+<div style="column-count:3;-moz-column-count:3;-webkit-column-count:3">
+*[[Alfredo Martins]]
+*[[Carlos de la Riva]]
+*[[Dário de Castro]]
+*[[Eduardo Dascar]]
+*[[Ettore Zuim]]
+*[[Isaac Schneider]]
+*[[José Luiz Barbeito]]
+*[[Leonel Abrantes]]
+*[[Mário Cardoso]]
+*[[Maurício Berger]]
+*[[Miguel Rosenberg]]
+*[[Pietro Mário]]
+</div>
+
+====[[Delart]] (2015)====
+<div style="column-count:3;-moz-column-count:3;-webkit-column-count:3">
+*[[Bruno Rocha]]
+*[[Carlos Comério]]
+*[[Eduardo Dascar]]
+*[[Marcelo Sandryni]]
+*[[Raul Labancca]]
+*[[Rodrigo Oliveira]]
+</div>
+
+==Galeria==
+===Amostra de Dublagens===
+<gallery>
+STAR WARS- Uma Nova Esperança - Três Dublagens (Televisão, DVD, Plataformas Digitais)
+</gallery>
+
+==Notas== 
+===[[Herbert Richers]]===
+*Quando o filme estreou na Rede Manchete, em 1983, a voz de [[Darth Vader]] não possuía o característico filtro robótico, deixando apenas a voz limpa do dublador [[Silvio Navas]]. Alguns anos mais tarde, quando o filme passou a ser exibido na Rede Globo, a [[Herbert Richers]] adicionou o filtro à voz do vilão.
+*Embora [[Guerra nas Estrelas Especial]] tenha estreado no Brasil em 1981, dois anos antes da estreia do filme na TV no Brasil, e também tenha sido dublado na [[Herbert Richers]], nenhum dublador retornou para os seus personagens.
+**Porém, esta dublagem utiliza alguns dubladores que estavam presentes no elenco de dublagem do especial de fim de ano, mas em personagem diferentes do qual eles dublaram no especial.
+*A dublagem original possuía adaptações que as outras não seguiram, como chamar a Estrela da Morte de Estrela Mortal e a Millennium Falcon de Falcon Millennium, além dos nomes dos andróides R2-D2 e [[C-3PO]] serem pronunciados como no original Artuditu e Tripio<ref>https://www.youtube.com/watch?v=iBSs5jwb0eY</ref>.
+*Em alguns momentos, as reações de personagens como Chewbacca e os Jawa foram dubladas.
+
+===[[Delart]] (1997)=== 
+*Quando [[Pádua Moreira]] foi gravar as vozes de teste na redublagem de 1997 da [[Delart]], sua escalação para Darth Vader, [[Paulo Flores]], não pôde vir, então ele gravou as falas do personagem apenas para ter referência das demais. Para sua surpresa, a Fox aprovou-o para o papel, que Pádua manteve por mais de uma década.<ref>[https://www.youtube.com/watch?v=4EFenui-sx0 PÁDUA MOREIRA DUBLADOR - Darth Vader - Lotso - Cornelius - #PapoComNatan #30]</ref> Como ele assumiu [[Darth Sidious|Palpatine]] na nova trilogia, isso também fez com que Pádua fosse as duas pessoas na cena em que Darth Vader desperta sob a vigilância do Imperador em [[Star Wars Episódio III: A Vingança dos Sith]].
+* A narração de [[Jorgeh Ramos]] na redublagem de 1997 foi veiculada apenas em VHS e no canal aberto SBT e cortada em lançamentos posteriores em detrimento da localização dos textos para o português.<ref>[https://www.youtube.com/watch?v=GI6t36K58kQ Vídeo mostrando a narração inicial.]</ref>
+
+===[[Delart]] (2015)===
+*A redublagem dos episódios I a VI para o mercado brasileiro ocorreram devido que [[:es:Raúl Aldana|Raúl Aldana]] encontrou erros na tradução e seleção de vozes nas versões da 20th Century Fox. Porém, diferente dos outros filmes que tiveram a sua redublagem estreada em 2015, Uma Nova Esperança só foi exibir a sua em 2021 devido aos direitos de exibição no Brasil ainda estarem com a Fox. Então, em 2 de janeiro de 2021 a dublagem de 1997 foi substituída pela nova no serviço de streaming [[Disney+]].
+
+==Dublagem nas Transmissões==
+{| class="wikitable-small"
+|-
+!Estúdio
+!Mídia
+|-
+|[[Herbert Richers]]
+|VHS, Televisão (Manchete, Globo)
+|-
+|[[Delart]]<br>(1997) 
+|Cinema (relançamento), VHS (Edição Especial), DVD, Televisão (SBT, Band), TV Paga (TNT), Blu-ray, NOW, Streaming (Telecine Play, Amazon Prime Video, Disney+)
+|-
+|[[Delart]]<br>(2015)
+|Disney+
+|}
+
+==Transmissão==
+===Televisão===
+{| class="wikitable-large"
+|-
+! width="50" |Canal
+!Data
+!Dublagem
+!Formato 
+!Classificação
+!País
+|-
+| style="padding:0;" |[[Arquivo:Rede manchete.png|80px]]
+|11 de dezembro de 1983<ref>[https://blogcineonline.wordpress.com/2017/12/14/classico-revisitado-40-anos-de-star-wars-episodio-iv-uma-nova-esperanca/ Exibição inédita em TV Aberta na Rede Manchete]</ref>
+| rowspan="2" |[[Herbert Richers]]
+| rowspan="2" |TV Aberta
+| rowspan="12" |{{CI|10}} 
+| rowspan="12" |{{Bandeira|Brasil}}
+|-
+| style="padding:0;" |[[Arquivo:Globo86.png|80px]]
+|27 de dezembro de 1987<ref>[https://tvglobo.fandom.com/pt-br/wiki/Filmes_Exibidos_em_Cinema_Especial Exibição na Globo]</ref>
+|-
+| style="padding:0;" |[[Arquivo:Telecine_1997.webp|80px]]
+|24 de maio de 2001<ref>[https://www.omelete.com.br/filmes/maratona-star-wars-no-telecine Estreia no Telecine]</ref>
+| rowspan="10" |[[Delart]] (1997)
+|TV Paga
+|-
+| style="padding:0;" |[[Arquivo:SBT2001.webp|80px]]
+|8 de junho de 2002<ref>[https://www1.folha.uol.com.br/paywall/login.shtml?https://www1.folha.uol.com.br/folha/ilustrada/ult90u24586.shtml Exibição no SBT]</ref>
+|TV Aberta
+|-
+| style="padding:0;" |[[Arquivo:FOX_(Internacional).svg|80px]]
+|5 de maio de 2005
+| rowspan="2" |TV Paga
+|-
+| style="padding:0;" |[[Arquivo:FX2006.svg|80px]]
+|21 de janeiro de 2009<ref>[https://blog.lineup-br.com/2009/01/especial-star-wars-no-fx.html Estreia no FX]</ref>
+|-
+| style="padding:0;" |[[Arquivo:Band2008-2010.webp|80px]]
+|27 de dezembro de 2009<ref>[https://loucospelatv.blogspot.com/2009/12/band-exiibe-festival-star-wars-com.html Exibição inédita em TV Aberta na Band]</ref>
+|TV Aberta
+|-
+| style="padding:0;" |[[Arquivo:TNT2003.png|80px]]
+|31 de dezembro de 2009<ref>[https://blog.lineup-br.com/2009/12/maratona-star-wars-os-jedi-vao-dominar_22.html Estreia no FX]</ref>
+| rowspan="5" |TV Paga
+|-
+| style="padding:0;" |[[Arquivo:CartoonNetwork2004.svg|80px]]
+|5 de abril de 2010<ref>[https://blog.lineup-br.com/2010/03/cacadores-de-recompensas-sao-grande.html Estreia no Cartoon Network]</ref>
+|-
+| style="padding:0;" |[[Arquivo:Space.png|80px]]
+|16 de dezembro de 2010
+|-
+| style="padding:0;" |[[Arquivo:TCM2012.png|80px]]
+|4 de novembro de 2012
+|-
+| style="padding:0;" |[[Arquivo:Megapix .svg|80px]]
+|28 de março de 2015<ref>[https://blog.lineup-br.com/2015/03/megapix-maratona-star-wars.html Exibição no Megapix]</ref>
+|}
+
+===Home Vídeo===
+{| class="wikitable-large"
+|-
+! width="50" |Empresa
+!Data
+!Dublagem
+!Formato
+!Classificação
+!País
+|-
+| rowspan="3" style="padding:0;" |[[Arquivo:Abril Vídeo.png|80x80px]]
+|Janeiro de 1991<ref>[https://memoria.bn.gov.br/DocReader/DocReader.aspx?bib=153931_07&pesq=%22retorno%20de%20jedi%22%20%22fita%22&pasta=ano%20199&hf=memoria.bn.gov.br&pagfis=37950 A Tribuna (SP)]</ref>
+| rowspan="2" |[[Herbert Richers]]
+| rowspan="3" |{{LogoPreta|VHS.png|80px}}
+| rowspan="6" |{{CI|Livre}} 
+| rowspan="6" |{{Bandeira|Brasil}}
+|-
+|1995 <br><small>(Relançamento em VHS)</small>
+|-
+|21 de março de 1997<br><small>(Edição Especial)</small>
+| rowspan="4" |[[Delart]] (1997)
+|-
+| rowspan="3" style="padding:0;" |{{LogoPreta|20th Century Fox Home Entertainment Logo 1995-2020.webp|80px}}
+|21 de setembro de 2004<ref>[https://www.omelete.com.br/filmes/dvd-itrilogia-star-warsi Lançamento em DVD]</ref>
+|{{LogoPreta|DVD.png|80px}}
+|-
+|16 de setembro de 2011<ref>[https://www.blu-ray.com/movies/Star-Wars-The-Complete-Saga-Blu-ray/26470/ A Saga Completa]</ref>
+| rowspan="2" |{{Arquivo|Blu Ray Disc}}
+|-
+|25 de setembro de 2015<ref>[https://www.blu-ray.com/movies/Star-Wars-The-Complete-Saga-Blu-ray/143219/ A Saga Completa 2]</ref>
+|}
+
+===Cinema===
+{| class="wikitable-large"
+|-
+! width="50" |Empresa
+!Data
+!Dublagem 
+!Formato
+!Classificação
+!País
+|-
+| style="padding:0;" |{{LogoPreta|20th Century Fox.png|80px|alt=Fox Film do Brasil}}
+|24 de março de 1997 <br><small>(Relançamento)</small><ref>[https://www1.folha.uol.com.br/fsp/1997/3/24/folhateen/12.html Relançamento nos cinemas]</ref>
+|[[Delart]] (1997)
+|Digital
+|{{CI|10}}
+|{{Bandeira|Brasil}}
+|}
+===Streaming===
+{| class="wikitable-large"
+|-
+! width="50" |Serviço
+!Data
+!Dublagem
+!Formato 
+!Classificação
+!País
+|-
+| style="padding: 0;" |[[Arquivo:Telecineplay2010.jpg|80px]]
+|201?
+| rowspan="5" |[[Delart]] (1997)
+| rowspan="6" |Digital
+| rowspan="6" |{{CI|10}}
+| rowspan="6" |{{Bandeira|Brasil}}
+|-
+| style="padding: 0;" |[[Arquivo:Now.png|80px]]
+|?
+|-
+| style="padding: 0;" |{{Arquivo|Netflix}}
+|2 de outubro de 2016<ref>[https://www.guiadasemana.com.br/filmes-e-series/noticia/franquia-star-wars-chega-completa-a-netflix Netflix]</ref>
+|-
+| style="padding: 0;" |[[Arquivo:Amazon Prime Video Logo.jpg|80px]]
+|1º de maio<ref>[https://jovemnerd.com.br/noticias/filmes/star-wars-episodios-1-a-9-estao-disponiveis-no-amazon-prime-video Prime Video]</ref>-30 de setembro de 2020
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Disney+ Logo.png|80px]]
+|17 de novembro de 2020<ref>[https://www.techtudo.com.br/noticias/2020/11/disney-tem-lancamento-no-brasil-veja-preco-catalogo-e-plataformas.ghtml Disney+]</ref>-1º de janeiro de 2021
+|-
+|2 de janeiro de 2021
+|[[Delart]] (2015)
+|}
+
+==Referências==
+*{{IMDb|#=title/tt0076759/}}
+*{{Wikipédia|#=Star_Wars:_Episódio_IV_–_Uma_Nova_Esperança}}
+*1ª Dublagem - {{Dublanet| # = forum1/showthread.php?1263-Guerra-nas-Estrelas-Star-Wars-Epis%F3dio-IV-Uma-Nova-Esperan%E7a-(Star-Wars-Episode-IV-A-New-Hope)-1%AA-Dublagem}}
+*2ª Dublagem - {{Dublanet| # = forum1/showthread.php?1265-Star-Wars-Epis%F3dio-IV-Uma-Nova-Esperan%E7a-(Star-Wars-Episode-IV-A-New-Hope)-2%AA-Dublagem}}
+*3ª Dublagem - {{Dublanet| # = forum1/showthread.php?45330-Star-Wars-Epis%F3dio-IV-Uma-Nova-Esperan%E7a-(Star-Wars-Episode-IV-A-New-Hope)-3%AA-Dublagem}}
+<references />
+
+==Veja Mais==
+{{StarWarsNav}}
+
+[[de:Krieg der Sterne]]
+[[es:Star Wars Episodio IV: Una nueva esperanza]]
+[[it:Star Wars Episodio IV: Una nuova speranza]]
+[[Categoria:Franquia Star Wars]]
+[[Categoria:Filmes]]
+[[Categoria:Filmes de 1977]]
+[[Categoria:Filmes dos anos 1970]]
+[[Categoria:Filmes dos Estados Unidos]]
+[[Categoria:Filmes da 20th Century Fox]]
+[[Categoria:Filmes da Lucasfilm]]
+[[Categoria:Filmes e séries disponíveis no Disney+ Brasil]]
+[[Categoria:Dublagens dos anos 80]]
+[[Categoria:Dublagens dos anos 90]]
+[[Categoria:Dublagens dos anos 2010]]
+[[Categoria:Dublagens do Rio de Janeiro]]
+[[Categoria:Dublagens para Home-Vídeo]]
+[[Categoria:Dublagens para Cinema]]
+[[Categoria:Dublagens para Streaming]]
+[[Categoria:Dublagens realizadas pela Disney Character Voices Brasil]]
+[[Categoria:Produções exibidas na Rede Manchete]]
+[[Categoria:Produções exibidas na Rede Globo]]
+[[Categoria:Produções exibidas na Rede Telecine]]
+[[Categoria:Produções exibidas no SBT]]
+[[Categoria:Produções exibidas na Fox]]
+[[Categoria:Produções exibidas no FX]]
+[[Categoria:Produções exibidas na Band]]
+[[Categoria:Produções exibidas na TNT]]
+[[Categoria:Produções exibidas no Cartoon Network]]
+[[Categoria:Produções exibidas no Space]]
+[[Categoria:Produções exibidas no TCM]]
+[[Categoria:Produções exibidas no Megapix]]
+[[Categoria:Redublagem]]

@@ -1,0 +1,811 @@
+{{MídiaPerdida|*A terceira dublagem feita pelo estúdio [[Herbert Richers]] encontra-se perdida.}}
+{{Infobox de produção redublagem
+|image1=De_Volta_para_o_Futuro 1.jpg
+|título_original=''Back to the Future''
+|idioma_original=Inglês {{Bandeira|EUA}}
+|país_de_origem=Estados Unidos {{Bandeira|EUA}}
+|ano=1985
+|duração=1h56min
+|sucessor=[[De Volta para o Futuro II]]
+}}'''De Volta para o Futuro''' (''Back to the Future'') é um filme norte-americano de 1985. Ele foi dirigido por [[Robert Zemeckis]], escrito por Zemeckis e Bob Gale e estrelado por [[Michael J. Fox]], [[Christopher Lloyd]], [[Lea Thompson]], [[Crispin Glover]] e [[Thomas F. Wilson]].
+
+De volta para o Futuro foi um sucesso comercial e de crítica, arrecadando US$ 381,1 milhões para se tornar o filme de maior bilheteria de 1985 em todo o mundo. Os críticos elogiaram a história, os elementos humorísticos e o elenco, principalmente Fox, Lloyd, Thompson e Glover. Recebeu diversas indicações para prêmios e ganhou um Oscar, três Saturn Awards e um Hugo Award. Sua música tema, "The Power of Love", de Huey Lewis and the News, também foi um sucesso.
+
+Desde então, De Volta para o Futuro cresceu em estima e agora é considerado pela crítica e pelo público como um dos maiores filmes de ficção científica e um dos melhores filmes já feitos. Em 2007, a Biblioteca do Congresso dos Estados Unidos selecionou-o para preservação no National Film Registry. O filme foi seguido por duas sequências, ''[[De Volta para o Futuro II]]'' (1989) e ''[[De Volta para o Futuro III]]'' (1990).
+
+{{Sinopse|O adolescente Marty McFly é transportado para 1955 quando uma experiência do excêntrico cientista Doc Brown dá errado. Ele viaja pelo tempo em um carro modificado e acaba conhecendo seus pais ainda jovens. O problema é que Marty pode deixar de existir porque ele interferiu na rotina dos pais, que correm o risco de não se apaixonar mais. Para complicar ainda mais a situação, Marty precisa voltar para casa a tempo de salvar o cientista.}}
+
+==Dados Técnicos==
+{| class="wikitable-large"
+|-
+! rowspan="2" width="10%" |
+! colspan="5" |Dublagem
+|-
+! width="18%" |[[Delart]]
+! width="18%" |[[BKS]]
+! width="18%" |[[Herbert Richers]]
+! width="18%" |[[Delart]] (2ª)
+! width="18%" |[[Double Sound]]
+|-
+!Data de gravação
+|198?
+|1989
+| colspan="2" |1990
+|2002
+|-
+!Direção de Dublagem
+|[[Jorgeh Ramos]]
+|[[Denise Simonetto]]
+|[[Ângela Bonatti]]
+|[[Pádua Moreira]]
+|[[Marlene Costa]]
+|-
+!Tradução
+|?
+|?
+|?
+|[[Salvador El-Yachar]]
+|[[Renato Rosenberg]]
+|-
+!Produção de Dublagem
+| style="padding:0px;" |[[Arquivo:Varig.png|120px]]
+| style="padding:0px;" |{{LogoPreta|MCA1972.svg|120px}}
+|?
+|?
+| style="padding:0px;" |{{LogoPreta|Universal Studios 1997.svg|120px}}
+|-
+!Lugar de Dublagem
+|Rio de Janeiro, RJ {{Bandeira|RJ}}
+|São Paulo, SP {{Bandeira|SP}}
+| colspan="3" |Rio de Janeiro, RJ {{Bandeira|RJ}}
+|}
+
+==Elenco==
+<tabber>
+|-|Dublagens Disponíveis=
+{| class="wikitable-large"
+|-
+! rowspan="2" width="50" |Imagens
+! rowspan="2" |Personagens
+! rowspan="2" |Intérpretes Originais
+! colspan="3" |Dubladores
+|-
+![[Delart]]<br>(198? - Avião)
+![[BKS]]<br>(1989)
+![[Double Sound]]<br>(2002)
+|-
+||[[Arquivo:Marty McFly De Volta para o Futuro.jpg|80px]]
+|[[Marty McFly]]
+|[[Michael J. Fox]]
+|[[Mário Jorge Andrade]] {{Audio|Marty (Delart).wav}}
+|[[Orlando Viggiani]]
+|[[Manolo Rey]] {{Audio|Marty (mp3cut.net).mp3|120}}
+|-
+||[[Arquivo:Dr Emmett L Brown De Volta para o Futuro.jpg|80px]]
+| rowspan="2" |[[Dr. Emmett L. Brown]]
+| rowspan="2" |[[Christopher Lloyd]]
+| rowspan="2" |[[Rodney Gomes]] {{Audio|Doc (Delart).wav}}
+| rowspan="2" |[[Eleu Salvador]]
+| rowspan="2" |[[Mauro Ramos]] {{Audio|Doc (mp3cut.net).mp3|120}}
+|-
+||[[Arquivo:Dr Emmett L Brown 1955 De Volta para o Futuro.jpg|80px]]
+|-
+||[[Arquivo:Lorraine Baines McFly De Volta para o Futuro.jpg|80px]]
+| rowspan="2" |Lorraine Baines McFly
+| rowspan="2" |[[Lea Thompson]]
+| rowspan="2" |[[Juraciara Diácovo]] {{Audio|Lorraine (Delart).wav}}
+| rowspan="2" |[[Neuza Azevedo]]
+| rowspan="2" |[[Miriam Ficher]] {{Audio|Lorraine (mp3cut.net).mp3|120}}
+|-
+||[[Arquivo:Lorraine Baines McFly 2 De Volta para o Futuro.jpg|80px]]
+|-
+||[[Arquivo:George McFly 1955 De Volta para o Futuro.jpg|80px]]
+| rowspan="3" |George McFly
+| rowspan="3" |[[Crispin Glover]]
+| rowspan="3" |[[João Francisco Turelli]] {{Audio|George (Delart).wav}}
+| rowspan="3" |[[Ézio Ramos]]
+| rowspan="3" |[[Alexandre Moreno]] {{Audio|George (mp3cut.net).mp3|120}}
+|-
+||[[Arquivo:George McFly De Volta para o Futuro.jpg|80px]]
+|-
+||[[Arquivo:George McFly 1985 Alterado De Volta para o Futuro.jpg|80px]]
+|-
+||[[Arquivo:Biff Tannen de volta para o futuro jovem.png|80px]]
+| rowspan="3" |[[Biff Tannen]]
+| rowspan="3" |[[Thomas F. Wilson]]
+| rowspan="3" |[[Alfredo Martins]] {{Audio|Biff (Delart).wav}}
+| rowspan="3" |[[Renato Márcio]]
+| rowspan="3" |[[Hélio Ribeiro]] {{Audio|Biff (mp3cut.net).mp3|120}}
+|-
+||[[Arquivo:Biff Tannen 1955 de volta para o futuro.png|80px]]
+|-
+||[[Arquivo:Biff de volta para o futuro.png|80px]]
+|-
+||[[Arquivo:Jennifer Parker De Volta para o Futuro.jpg|80px]]
+|Jennifer Parker
+|[[Claudia Wells]]
+|[[Marisa Leal]] {{Audio|Jennifer (Delart).wav}}
+|[[Denise Simonetto]]
+|[[Flávia Saddy]] {{Audio|Jen (mp3cut.net).mp3|120}}
+|-
+||[[Arquivo:Stanford S Strickland 1955 De Volta para o Futuro.jpg|80px]]
+| rowspan="2" |Stanford S. Strickland
+| rowspan="2" |[[James Tolkan]]
+| rowspan="2" |[[Jorgeh Ramos]] {{Audio|Stanford (Delart).wav}}
+| rowspan="2" |[[Marcos Lander]]
+| rowspan="2" |[[Luiz Carlos Persy]] {{Audio|Stanford (mp3cut.net).mp3|120}}
+|-
+||[[Arquivo:Stanford S Strickland 1985 De Volta para o Futuro.jpeg|80px]]
+|-
+||[[Arquivo:Dave McFly 1985 De Volta para o Futuro.jpg|80px]]
+| rowspan="2" |Dave McFly
+| rowspan="2" |[[Marc McClure]]
+| rowspan="2" |[[Carlos Seidl]]
+| rowspan="2" |[[Flávio Dias]]
+| rowspan="2" |[[Ettore Zuim]]
+|-
+||[[Arquivo:Dave McFly 1985 Alterado De Volta para o Futuro.jpg|80px]]
+|-
+||[[Arquivo:Linda McFly 1985 De Volta para o Futuro.jpg|80px]]
+| rowspan="2" |Linda McFly 
+| rowspan="2" |[[Wendie Jo Sperber]]
+| rowspan="2" |[[Nair Amorim]]
+| rowspan="2" |[[Ivete Jayme]]
+| rowspan="2" |[[Guilene Conte]]
+|-
+||[[Arquivo:Linda McFly 1985 Alterado De Volta para o Futuro.jpg|80px]]
+|-
+||[[Arquivo:Sam Baines 1955 De Volta para o Futuro.jpg|80px]]
+|Sam Baines
+|[[George DiCenzo]]
+|[[Pietro Mário]]
+|[[Carlos Campanile]]
+|[[Carlos Seidl]]
+|-
+||[[Arquivo:Stella Baines 1955 De Volta para o Futuro.jpg|80px]]
+|Stella Baines
+|[[Lee McCain]]
+|[[Nelly Amaral]]
+|[[Arlete Montenegro]]
+|[[Nádia Carvalho]]
+|-
+||[[Arquivo:Velho Peabody 1955 De Volta para o Futuro.jpg|80px]]
+|Velho Peabody
+|[[Will Hare]]
+|[[Magalhães Graça]]
+|[[Mário Jorge Montini]]
+|[[Dário de Castro]]
+|-
+||[[Arquivo:Sra Peabody 1955 De Volta para o Futuro.jpg|80px]]
+|Sra. Peabody 
+|[[Ivy Bethune]]
+|?
+|[[Zayra Zordan]]
+|[[Maria Helena Pader]]
+|-
+||[[Arquivo:Lou Caruthers 1955 De Volta para o Futuro.jpg|80px]]
+|Lou Caruthers
+|[[Norman Alden]]
+|[[Ribeiro Santos]]
+|[[Jorge Pires]]
+|[[José Santa Cruz]]
+|-
+||[[Arquivo:Goldie Wilson 1955 De Volta para o Futuro.jpg|80px]]
+|Goldie Wilson
+|[[Donald Fullilove]]
+|[[Nizo Neto]]
+|[[Leonardo Camillo]]
+|[[Jorge Lucas]]
+|-
+||[[Arquivo:Juiz do concurso de bandas 1985 De Volta para o Futuro.jpg|80px]]
+|Juiz do concurso de bandas
+|[[Huey Lewis]]
+|[[Pádua Moreira]]
+|[[Eudes Carvalho]]
+|[[Ronaldo Júlio]]
+|-
+||[[Arquivo:Marvin Berry 1955 De Volta para o Futuro.jpg|80px]]
+|Marvin Berry 
+|[[Harry Waters Jr.]]
+|[[Hélio Ribeiro]]
+|[[João Francisco Garcia]]
+|[[Maurício Berger]]
+|-
+||[[Arquivo:Mulher do folheto sobre o relógio 1985 De Volta para o Futuro.jpg|80px]]
+|Mulher do folheto sobre o relógio
+|[[Elsa Raven]]
+|[[Nelly Amaral]]
+|[[Zayra Zordan]]
+|[[Geisa Vidal]]
+|-
+||[[Arquivo:Milton Baines 1955 De Volta para o Futuro.png|80px]]
+|Milton Baines
+|[[Jason Hervey]]
+|[[Miriam Ficher]]
+|[[Ivete Jayme]]
+|[[João Cappelli]]
+|-
+||[[Arquivo:Prefeito Red Thomas 1955 De Volta para o Futuro.jpg|80px]]
+|Prefeito "Red" Thomas
+| rowspan="2" |[[Hal Gausman]]
+| rowspan="2" |[[Jorgeh Ramos]]
+| rowspan="2" |[[Mário Vilela]]
+| rowspan="2" |[[Alfredo Martins]]
+|-
+||[[Arquivo:Mendigo 1985 De Volta para o Futuro.jpg|80px]]
+|Ruivo, o mendigo
+|-
+||[[Arquivo:Mark Dixon De Volta para o Futuro 1955.jpg|80px]]
+|Mark Dixon
+|[[Courtney Gains]]
+|?
+|?
+|[[Peterson Adriano]]
+|-
+||[[Arquivo:Match 1955 De Volta para o Futuro.jpg|80px]]
+|Match
+|[[Billy Zane]]
+|?
+|?
+|[[Marco Antônio Costa]]
+|-
+|[[Arquivo:Skinhead (DVPOF).jpg|80x80px]]
+|Skinhead
+|[[Jeffrey Jay Cohen]]
+|? {{Audio|Skinhead (Delart).wav}}
+|?
+|[[Paulo Vignolo]] {{Audio|Skinhead (mp3cut.net).mp3}}
+|-
+||[[Arquivo:3-D 1955 De Volta para o Futuro.jpg|80px]]
+|3-D
+|[[Casey Siemaszko]]
+|?
+|?
+|[[Felipe Grinnan]]
+|-
+||[[Arquivo:Betty 1955 De Volta para o Futuro.jpg|80px]]
+|Betty
+|[[Cristen Kauffman]]
+|?
+|?
+|[[Carla Pompilio]]
+|-
+||[[Arquivo:Âncora do Jornal da TV 1985 De Volta para o Futuro.jpg|80px]]
+|Âncora do Jornal da TV
+|[[Deborah Harmon]]
+|?
+|?
+|[[Márcia Morelli]]
+|}
+|-|Dublagens Perdidas=
+<table>
+{| class="wikitable-large"
+|-
+! rowspan="2" width="50" |Imagens
+! rowspan="2" |Personagens
+! rowspan="2" |Intérpretes Originais
+! colspan="2" |Dubladores
+|-
+![[Herbert Richers]]<br>(1990)
+![[Delart]]<br>(1990)
+|-
+||[[Arquivo:Marty McFly De Volta para o Futuro.jpg|80px]]
+|[[Marty McFly]]
+|[[Michael J. Fox]]
+|[[Nizo Neto]]
+|[[Marcus Jardym]]
+|-
+||[[Arquivo:Dr Emmett L Brown De Volta para o Futuro.jpg|80px]]
+| rowspan="2" |[[Dr. Emmett L. Brown]]
+| rowspan="2" |[[Christopher Lloyd]]
+| rowspan="2" |[[Silvio Navas]]
+| rowspan="2" |[[Ionei Silva]] (?)
+|-
+||[[Arquivo:Dr Emmett L Brown 1955 De Volta para o Futuro.jpg|80px]]
+|-
+||[[Arquivo:Lorraine Baines McFly De Volta para o Futuro.jpg|80px]]
+| rowspan="2" |Lorraine Baines McFly
+| rowspan="2" |[[Lea Thompson]]
+| rowspan="2" |[[Marisa Leal]]
+| rowspan="2" |[[Nair Amorim]] (?)
+|-
+||[[Arquivo:Lorraine Baines McFly 2 De Volta para o Futuro.jpg|80px]]
+|-
+||[[Arquivo:George McFly 1955 De Volta para o Futuro.jpg|80px]]
+| rowspan="3" |George McFly
+| rowspan="3" |[[Crispin Glover]]
+| rowspan="3" |[[Júlio Chaves]]
+| rowspan="3" |[[Dário de Castro]] (?)
+|-
+||[[Arquivo:George McFly De Volta para o Futuro.jpg|80px]]
+|-
+||[[Arquivo:George McFly 1985 Alterado De Volta para o Futuro.jpg|80px]]
+|-
+||[[Arquivo:Biff Tannen de volta para o futuro jovem.png|80px]]
+| rowspan="3" |[[Biff Tannen]]
+| rowspan="3" |[[Thomas F. Wilson]]
+| rowspan="3" |[[Júlio Cezar]]
+| rowspan="3" |[[Carlos Seidl]] (?)
+|-
+||[[Arquivo:Biff Tannen 1955 de volta para o futuro.png|80px]]
+|-
+||[[Arquivo:Biff de volta para o futuro.png|80px]]
+|-
+||[[Arquivo:Jennifer Parker De Volta para o Futuro.jpg|80px]]
+|Jennifer Parker
+|[[Claudia Wells]]
+|?
+|?
+|-
+||[[Arquivo:Stanford S Strickland 1955 De Volta para o Futuro.jpg|80px]]
+| rowspan="2" |Stanford S. Strickland
+| rowspan="2" |[[James Tolkan]]
+| rowspan="2" |?
+| rowspan="2" |[[Miguel Rosenberg]] (?)
+|-
+||[[Arquivo:Stanford S Strickland 1985 De Volta para o Futuro.jpeg|80px]]
+|-
+||[[Arquivo:Dave McFly 1985 De Volta para o Futuro.jpg|80px]]
+| rowspan="2" |Dave McFly
+| rowspan="2" |[[Marc McClure]]
+| rowspan="2" |?
+| rowspan="2" |[[Renato Rosenberg]] (?)
+|-
+||[[Arquivo:Dave McFly 1985 Alterado De Volta para o Futuro.jpg|80px]]
+|-
+||[[Arquivo:Linda McFly 1985 De Volta para o Futuro.jpg|80px]]
+| rowspan="2" |Linda McFly 
+| rowspan="2" |[[Wendie Jo Sperber]]
+| rowspan="2" |?
+| rowspan="2" |?
+|-
+||[[Arquivo:Linda McFly 1985 Alterado De Volta para o Futuro.jpg|80px]]
+|-
+||[[Arquivo:Sam Baines 1955 De Volta para o Futuro.jpg|80px]]
+|Sam Baines
+|[[George DiCenzo]]
+|?
+|?
+|-
+||[[Arquivo:Stella Baines 1955 De Volta para o Futuro.jpg|80px]]
+|Stella Baines
+|[[Lee McCain]]
+|?
+|?
+|-
+||[[Arquivo:Velho Peabody 1955 De Volta para o Futuro.jpg|80px]]
+|Velho Peabody
+|[[Will Hare]]
+|?
+|?
+|-
+||[[Arquivo:Sra Peabody 1955 De Volta para o Futuro.jpg|80px]]
+|Sra. Peabody 
+|[[Ivy Bethune]]
+|?
+|?
+|-
+||[[Arquivo:Lou Caruthers 1955 De Volta para o Futuro.jpg|80px]]
+|Lou Caruthers
+|[[Norman Alden]]
+|?
+|?
+|-
+||[[Arquivo:Goldie Wilson 1955 De Volta para o Futuro.jpg|80px]]
+|Goldie Wilson
+|[[Donald Fullilove]]
+|?
+|?
+|-
+||[[Arquivo:Juiz do concurso de bandas 1985 De Volta para o Futuro.jpg|80px]]
+|Juiz do concurso de bandas
+|[[Huey Lewis]]
+|?
+|?
+|-
+||[[Arquivo:Marvin Berry 1955 De Volta para o Futuro.jpg|80px]]
+|Marvin Berry 
+|[[Harry Waters Jr.]]
+|? 
+|?
+|-
+||[[Arquivo:Mulher do folheto sobre o relógio 1985 De Volta para o Futuro.jpg|80px]]
+|Mulher do folheto sobre o relógio
+|[[Elsa Raven]]
+|?
+|?
+|-
+||[[Arquivo:Milton Baines 1955 De Volta para o Futuro.png|80px]]
+|Milton Baines
+|[[Jason Hervey]]
+|?
+|?
+|-
+||[[Arquivo:Prefeito Red Thomas 1955 De Volta para o Futuro.jpg|80px]]
+|Prefeito "Red" Thomas
+| rowspan="2" |[[Hal Gausman]]
+| rowspan="2" |?
+| rowspan="2" |?
+|-
+||[[Arquivo:Mendigo 1985 De Volta para o Futuro.jpg|80px]]
+|Ruivo, o mendigo
+|-
+||[[Arquivo:Mark Dixon De Volta para o Futuro 1955.jpg|80px]]
+|Mark Dixon
+|[[Courtney Gains]]
+|?
+|?
+|-
+||[[Arquivo:Match 1955 De Volta para o Futuro.jpg|80px]]
+|Match
+|[[Billy Zane]]
+|?
+|?
+|-
+|[[Arquivo:Skinhead (DVPOF).jpg|80x80px]]
+|Skinhead
+|[[Jeffrey Jay Cohen]]
+|?
+|?
+|-
+||[[Arquivo:3-D 1955 De Volta para o Futuro.jpg|80px]]
+|3-D
+|[[Casey Siemaszko]]
+|?
+|?
+|-
+||[[Arquivo:Betty 1955 De Volta para o Futuro.jpg|80px]]
+|Betty
+|[[Cristen Kauffman]]
+|?
+|?
+|-
+||[[Arquivo:Âncora do Jornal da TV 1985 De Volta para o Futuro.jpg|80px]]
+|Âncora do Jornal da TV
+|[[Deborah Harmon]]
+|?
+|?
+|-
+|}
+</tabber>
+===Narração e texto adicional===
+{| class="wikitable-small"
+|-
+!
+![[Delart]]
+![[BKS]]
+![[Double Sound]]
+|-
+!Locução
+|N/A
+| rowspan="2" |[[Carlos Alberto Vaccari]]
+|N/A
+|-
+!Título
+|[[Pádua Moreira]]
+| rowspan="2" |[[Leonardo José]]
+|-
+!Placas
+|N/A
+|[[João Francisco Garcia]]
+|}
+
+===Vozes Adicionais===
+{|
+| width="20%" valign="top" |<div style="font-size:90%;">
+====[[Delart]]====
+*[[Nizo Neto]]
+*[[Ribeiro Santos]]
+</div>
+| width="20%" valign="top" |<div style="font-size:90%;">
+====[[BKS]]==== 
+*[[João Francisco Garcia]]
+*[[Mário Vilela]]
+</div>
+| width="20%" valign="top" |<div style="font-size:90%;">
+====[[Herbert Richers]]====
+*[[Mário Jorge Andrade]]
+</div>
+| width="20%" valign="top" |<div style="font-size:90%;">
+====[[Double Sound]]====
+*[[Fernanda Baronne]]
+*[[Geisa Vidal]]
+*[[Iara Riça]]
+*[[Jorge Rebello]]
+*[[Luiz Sérgio Vieira]]
+*[[Mabel Cezar]]
+*[[Marcelo Garcia]]
+*[[Marcos Souza]]
+*[[Paulo Vignolo]]
+*[[Ronaldo Júlio]]
+*[[Thiago Farias]] - Sherman Peabody
+*[[Waldyr Sant'anna]]
+</div>
+|}
+
+==Dublagem nas Transmissões==
+{| class="wikitable-small"
+!Estúdio
+!Mídia
+|-
+|[[Delart]] (198?)
+|Avião (Varig / Emirates)
+|-
+|[[BKS]] (1989)
+|Televisão (Globo)/ TV Paga (TNT/ Cartoon Network / Boomerang / Space)
+|-
+|[[Herbert Richers]] (1990)
+|?
+|-
+|[[Delart]] (1990)
+|?
+|-
+|[[Double Sound]] (2002)
+|DVD / Blu-ray / Televisão/ TV Paga / Netflix/ NOW / Clarovideo/ Telecine Play / Globoplay (Telecine) / Amazon Prime Video / Star+ (extinto) / Disney+ / Cinema (aniversário de 40 anos) / HBO Max
+|}
+
+==Notas==
+* Durante uma entrevista ao canal História em Movimento, [[Orlando Viggiani]] afirmou que foram feitos testes tanto em São Paulo quanto no Rio de Janeiro para a dublagem inicialmente encomendada pela TV Globo.<ref>{{YouTube|#=watch?v=kVOUfXDXVKM|título=“Como foi dublar DE VOLTA PARA O FUTURO? ORLANDO VIGGIANI conta tudo no Podcast!"}}</ref> Não se sabe quem foram os outros candidatos.
+* Não se sabe onde a dublagem da [[Herbert Richers]] foi exibida.
+** Em uma entrevista ao Desfoque Podcast, [[Mário Jorge Andrade]] afirmou ter dublado o filme duas vezes, uma tendo sido feita para avião nos estúdios da [[Delart]] (a qual ele dublou o protagonista [[Marty McFly]]) e a outra para televisão, com direção de [[Ângela Bonatti]], feita nos estúdios da [[Herbert Richers]].<ref>{{YouTube|#=watch?v=runWaDgX1xg&t=1132s|título=MARIO JORGE (Dublador do Eddie Murphy) - Desfoque Podcast #190}}</ref> Não se sabe que personagem Mário dublou nessa versão para televisão.
+
+==Galeria ==
+===Créditos de Dublagem===
+====[[Double Sound]]====
+<gallery>
+DVPOF - Créditos 1.png
+DVPOF - Créditos 2.png
+</gallery>
+
+===Amostras de Mídia===
+<gallery>
+Arquivo:De Volta para o Futuro (1985) - Comparação de 2 Dublagens PT-BR
+Arquivo:A DUBLAGEM DE AVIÃO DE “DE VOLTA PARA O FUTURO” EXISTE MESMO?
+</gallery>
+
+==Transmissão==
+===Avião===
+{| class="wikitable-large"
+|-
+! width="50" |Companhia
+!Data
+!Dublagem
+|-
+|[[Arquivo:Varig.png|80px]]
+|198? - ?
+| rowspan="2" |[[Delart]]
+|-
+|[[Arquivo:Emirates.png|80px]]
+|? - presente
+|}
+
+===Televisão===
+{| class="wikitable-large"
+|-
+! width="50" |Canal
+!Data
+!Dublagem
+!Formato
+!Classificação
+!Pais 
+|-
+|[[Arquivo:Globo88.png|80px]]
+|11 de dezembro de 1989<ref>[https://tvglobo.fandom.com/pt-br/wiki/Filmes_In%C3%A9ditos_em_TV_Aberta_na_Globo Exibição inédita em TV Aberta na Globo]</ref>
+| rowspan="4" |[[BKS]]
+|TV Aberta
+| rowspan="28" |{{CI|12}}
+| rowspan="28" |{{Bandeira|Brasil}}
+|-
+|[[Arquivo:USA Network 1996.png|80px]]
+|6 de maio de 1995
+| rowspan="3" |TV Paga
+|-
+|[[Arquivo:TNT1991.png|80px]]
+|14 de janeiro de 1996
+|-
+|[[Arquivo:TNT2011.png|80px]]
+|3 de janeiro de 2012<ref>[https://forum.outerspace.com.br/index.php?threads/agora-na-tnt-de-volta-para-o-futuro-com-a-dublagem-clássica.264096/ Exibição no TNT]</ref>
+|-
+|[[Arquivo:Record (2005).png|80px]]
+|2006
+| rowspan="7" |[[Double Sound]]
+|TV Aberta
+|-
+|[[Arquivo:FOX (Internacional).svg|80px]]
+|9 de novembro de 2006
+| rowspan="19" |TV Paga
+|-
+| rowspan="2" |[[Arquivo:Telecine 1997.webp|80px]]
+|18 de maio de 2007<ref>[https://www.omelete.com.br/series-tv/destaques-da-tv-14-a-20-de-maio Estreia no Telecine]</ref>
+|-
+|4 de janeiro de 2013<ref>[https://www.omelete.com.br/programacao-da-tv/programacao-da-tv-31-de-dezembro-6-de-janeiro Exibição no Telecine]</ref>
+|-
+|{{Arquivo|Jetix}}
+|8 de junho de 2008
+|-
+|[[Arquivo:FX2006.svg|80px]]
+|12 de julho de 2008
+|-
+|[[Arquivo:UniversalChannel2007.png|80px]]
+|16 de janeiro de 2009
+|-
+|[[Arquivo:CartoonNetwork2004.svg|80px]]
+|7 de maio de 2010
+|[[BKS]]
+|-
+|[[Arquivo:TBS2011.png|80px]]
+|16 de janeiro de 2012
+| rowspan="2" |[[Double Sound]]
+|-
+|[[Arquivo:TCM2012.png|80px]]
+|14 de julho de 2012<ref>https://www.omelete.com.br/programacao-da-tv/programacao-da-tv-9-15-de-julho</ref>
+|-
+|[[Arquivo:Space.png|80px]]
+|20 de julho de 2012
+|[[BKS]]
+|-
+|[[Arquivo:HBOFamily2012.svg|80px]]
+|9 de abril de 2015
+| rowspan="13" |[[Double Sound]]
+|-
+|[[Arquivo:Max Prime.png|80px]]
+|2 de junho de 2015
+|-
+|[[Arquivo:Cinemax.png|80px]]
+|3 de julho de 2015
+|-
+|[[Arquivo:HBO.png|80px]]
+|3 de novembro de 2015
+|-
+| rowspan="2" |[[Arquivo:Universal-Studio Logo.jpg|80px]]
+|19 de março de 2017
+|-
+|7 de julho de 2020<ref>[https://www.omelete.com.br/de-volta-para-o-futuro/de-volta-para-o-futuro-maratona-studio-universal exibição no Universal Studio]</ref>
+|-
+|[[Arquivo:HBO Pop (2020).svg|80px]]
+|5 de março de 2020
+|-
+| rowspan="2" |[[Arquivo:Star Channel.svg|80px]]
+|13 de agosto de 2021
+|-
+|3 de julho de 2024
+|-
+|[[Arquivo:Globo2015.png|80px]]
+|23 de outubro de 2021
+|TV Aberta
+|-
+|{{Arquivo|FX}}
+|10 de junho de 2024
+| rowspan="3" |TV Paga
+|-
+|[[Arquivo:Star Channel.svg|80px]] 
+|3 de julho de 2024
+|-
+||{{Arquivo|HBO 2}}
+|12 de novembro de 2025
+|}
+
+===Home Vídeo===
+{| class="wikitable-large"
+|-
+! width="50" |Empresa
+!Data
+!Dublagem
+!Formato
+!Classificação
+!País
+|-
+|{{LogoPreta|Universal Studios 1997.svg|80px}}
+|24 de setembro de 2002<ref>[https://www.blu-ray.com/dvd/Back-to-the-Future-Trilogy-DVD/181857/ DVD trilogia]</ref>
+| rowspan="2" |[[Double Sound]]
+|{{Arquivo|DVD}}
+| rowspan="2" |{{CI|Livre}}
+| rowspan="2" |{{Bandeira|Brasil}}
+|-
+|{{LogoPreta|Universal Studios Home Entertainment 2005.webp|80px}}
+|5 de novembro de 2010<ref>[https://www.blu-ray.com/movies/Back-To-The-Future-Blu-ray/21357/ Blu-Ray trilogia]</ref>
+|[[Arquivo:Blu-ray Disc.svg|80px]]
+|}
+
+===Streaming===
+{| class="wikitable-large"
+|-
+! width="50" |Serviço
+!Data
+!Dublagem
+!Formato
+!Classificação
+!País
+|-
+|{{Arquivo|Netflix}}
+|1º de julho de 2020<ref>[https://www.omelete.com.br/de-volta-para-o-futuro/de-volta-para-o-futuro-netflix-1-de-julho Estreia no Netflix]</ref>; 16 de outubro de 2025 - Presente
+| rowspan="9" |[[Double Sound]]
+| rowspan="9" |Digital
+| rowspan="9" |{{CI|12}}
+| rowspan="9" |{{Bandeira|Brasil}} 
+|-
+|[[Arquivo:Star+ logo.svg|80px]]
+|5 de novembro de 2021<ref>[https://blog.lineup-br.com/2021/11/hoje-05-marty-mcfly-voltava-para-o.html HOJE (05), MARTY MCFLY VOLTAVA PARA O PASSADO EM “DE VOLTA PARA O FUTURO”: MARATONE E RELEMBRE OS MELHORES MOMENTOS DA TRILOGIA NO STAR+]</ref> -  24 de julho de 2024
+|-
+|[[Arquivo:Amazon Prime Video Logo.png|80px]]
+|1º de fevereiro de 2022 - Presente
+|-
+|{{Arquivo|HBO Max}}
+|2 de novembro de 2022 - 1º de fevereiro de 2024
+|-
+|{{Arquivo|HBO Max (2025)}}
+|? - 27 de junho de 2026
+|-
+|{{Arquivo|Star+}}
+|1º de setembro de 2023 - 25 de junho de 2024
+|-
+|[[Arquivo:Telecine.png|80px]]
+|?
+|-
+|[[Arquivo:Disney+.svg|80px]]
+|25 de junho de 2024
+|}
+
+===Cinema===
+{| class="wikitable-large"
+|-
+! width="50" |Empresa
+!Data
+!Dublagem
+!Classificação
+!Pais 
+|-
+|{{LogoPreta|Universal Pictures Logo.png|80px}}
+|5 de novembro de 2025<br>{{Pequena2|(40° aniversário)}}
+|[[Double Sound]]
+|{{CI|12}}
+|{{Bandeira|Brasil}}
+|}
+
+==Referências==
+*https://sanojhumber.blogspot.com/2021/11/BackToTheFuture-1985-DUB.html<nowiki/>{{Wikipédia| # = Back_to_the_Future}}
+*1ª Dublagem - {{Dublanet|#=comunidade/showthread.php?tid=1096&pid=2587#pid2587}}
+*2ª Dublagem - {{Dublanet|#=comunidade/showthread.php?tid=47989}}
+*4ª Dublagem - {{Dublanet|#=comunidade/showthread.php?tid=1097&pid=362009#pid362009}}
+*{{YouTube|#=watch?v=0rBu4qzw89U}}
+<references />
+
+==Veja Mais== 
+*[[De Volta para o Futuro II]] (1989)
+*[[De Volta para o Futuro III]] (1990)
+*[[De Volta para o Futuro (desenho)|De Volta para o Futuro]] (1991-1992)
+
+[[es:Volver al futuro]]
+[[Categoria:Filmes]]
+[[Categoria:Filmes de 1985]]
+[[Categoria:Filmes dos anos 1980]]
+[[Categoria:Filmes da Universal]]
+[[Categoria:Filmes da Amblin Entertainment]]
+[[Categoria:Filmes dos Estados Unidos]]
+[[Categoria:Filmes e séries disponíveis na Netflix]]
+[[Categoria:Filmes e séries disponíveis no Prime Video]]
+[[Categoria:Dublagens de São Paulo]]
+[[Categoria:Dublagens do Rio de Janeiro]]
+[[Categoria:Dublagens dos anos 80]]
+[[Categoria:Dublagens dos anos 90]]
+[[Categoria:Dublagens dos anos 2000]]
+[[Categoria:Dublagens para televisão]]
+[[Categoria:Dublagens para Home-Vídeo]]
+[[Categoria:Redublagem]]
+[[Categoria:Produções com Créditos de Dublagem]]
+[[Categoria:Dublagens raras ou perdidas]]
+[[Categoria:Produções com 5 dublagens]]
+[[Categoria:Produções exibidas na Rede Globo]]
+[[Categoria:Produções exibidas na TNT]]
+[[Categoria:Produções exibidas na Record]]
+[[Categoria:Produções exibidas na Rede Telecine]]
+[[Categoria:Produções exibidas no Jetix]]
+[[Categoria:Produções exibidas no Cartoon Network]]
+[[Categoria:Produções exibidas no Megapix]]
+[[Categoria:Produções exibidas na Universal Channel]]
+[[Categoria:Produções exibidas no TCM]]
+[[Categoria:Produções exibidas no Space]]
+[[Categoria:Produções exibidas no Studio Universal]]
+[[Categoria:Produções exibidas no FX]]
+[[Categoria:Produções exibidas na HBO]]
+[[Categoria:Dublagens para Avião]]

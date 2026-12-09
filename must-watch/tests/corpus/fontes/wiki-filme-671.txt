@@ -1,0 +1,382 @@
+{{Infobox de produção
+|title1=Harry Potter e a Pedra Filosofal
+|image1=Harry Potter e a Pedra Filosofal.png
+|título_original=''Harry Potter and the Philosopher's Stone''
+''Harry Potter and the Sorcerer's Stone''
+(Versão Americana)
+|idioma_original=Inglês {{Bandeira|Reino_Unido}}
+|estúdio_de_dublagem=[[Delart]]
+|direção_de_dublagem=[[Pádua Moreira]]
+|tradução=[[Solange Barbosa]]
+|locutor=[[Allan Lima]]<br><small>(VHS)</small>
+|placas=[[Pádua Moreira]]
+|revisão_de_tradução=[[Lia Wyler]]
+|data_de_gravação=Agosto de 2001
+|dublagem_em_português_produzido_por=[[Arquivo:Warner Bros. Discorvery Logo 2.png|80px]]
+|lugar_de_dublagem=Rio de Janeiro, RJ {{Bandeira|RJ}}
+|país_de_origem_1=Reino Unido {{Bandeira|Reino_Unido}}
+|país_de_origem_2=Estados Unidos {{Bandeira|EUA}}
+|ano=2001
+|duração=2h 32min
+|sucessor=[[Harry Potter e a Câmara Secreta]]
+}}'''Harry Potter e a Pedra Filosofal''' (''Harry Potter and the Philosopher's Stone'') é um filme de fantasia de 2001 dirigido por Chris Columbus e produzido por David Heyman a partir de um roteiro de Steve Kloves. É baseado no romance de 1997 ''Harry Potter e a Pedra Filosofal'' de J. K. Rowling. É a primeira parcela da [[Harry Potter|série de filmes Harry Potter]]. O filme é estrelado por [[Daniel Radcliffe]] como [[Harry Potter (personagem)|Harry Potter]], com [[Rupert Grint]] como [[Rony Weasley]] e [[Emma Watson]] como [[Hermione Granger]].
+
+O filme tornou-se um sucesso crítico e comercial, arrecadando US$ 974 milhões nas bilheterias mundiais durante sua exibição inicial e mais de US$ 1 bilhão com relançamentos subsequentes. Tornou-se o filme de maior bilheteria de 2001 e o segundo filme de maior bilheteria na época. O filme foi indicado a muitos prêmios, incluindo o Oscar de Melhor Trilha Sonora Original, Melhor Direção de Arte e Melhor Figurino. Foi seguido por sete sequências, começando com ''[[Harry Potter e a Câmara Secreta]]'' em 2002 e terminando com ''[[Harry Potter e as Relíquias da Morte: Parte 2]]'' em 2011.
+
+{{Sinopse|Harry Potter é um garoto órfão que vive infeliz com seus tios, os Dursleys. Ele recebe uma carta contendo um convite para ingressar em Hogwarts, uma famosa escola especializada em formar jovens bruxos. Inicialmente, Harry é impedido de ler a carta por seu tio, mas logo recebe a visita de [[Rúbeo Hagrid|Hagrid]], o guarda-caça de Hogwarts, que chega para levá-lo até a escola. Harry adentra um mundo mágico que jamais imaginara, vivendo diversas aventuras com seus novos amigos, [[Rony Weasley]] e [[Hermione Granger]].}}
+
+==Elenco==
+{| class="wikitable-large"
+|- 
+! width="50" |Imagens
+!Personagens
+!Intérpretes Originais
+!Dubladores
+|-
+|[[Arquivo:HP1HarryPotter.png|80px]]
+|[[Harry Potter (personagem)|Harry Tiago Potter]]
+|[[Daniel Radcliffe]]
+|[[Caio César]]
+|-
+|[[Arquivo:HP1RonWeasley.png|80px]]
+|[[Rony Weasley|Ronald "Rony"<br> Abílio Weasley]]
+|[[Rupert Grint]]
+|[[Charles Emmanuel]]
+|-
+|[[Arquivo:HP1HermioneGranger.png|80px]]
+|[[Hermione Granger|Hermione Jean Granger]]
+|[[Emma Watson]]
+|[[Luisa Palomanes]]
+|-
+|[[Arquivo:HP1AlbusDumbledore.png|80px]]
+|[[Alvo Dumbledore|Alvo Percival Wulfrico<br> Brian Dumbledore]]
+|[[Richard Harris]]
+|[[Lauro Fabiano]]
+|-
+|[[Arquivo:HP1MinervaMcGonagall.png|80px]]
+|[[Minerva McGonagall]]
+|[[Maggie Smith]]
+|[[Lina Rossana]]
+|-
+|[[Arquivo:HP1RubeusHagrid.png|80px]]
+|[[Rúbeo Hagrid]]
+|[[Robbie Coltrane]]
+|[[José Santa Cruz]]
+|-
+|[[Arquivo:HP1SeverusSnape.png|80px]]
+|[[Severo Snape]]
+|[[Alan Rickman]]
+|[[Allan Lima]]
+|-
+|[[Arquivo:HP1QuirinusQuirrell.png|80px]]
+|Quirino Quirrell
+|[[Ian Hart]]
+|[[Marco Antônio Costa]]
+|-
+|[[Arquivo:HP1DracoMalfoy.png|80px]]
+|[[Draco Malfoy|Draco Lúcio Malfoy]]
+|[[Tom Felton]]
+|[[João Cappelli]]
+|-
+|[[Arquivo:HP1NevilleLongbottom.png|80px]]
+|[[Neville Longbottom]]
+|[[Matthew Lewis]]
+|[[Thiago Farias]]
+|-
+|[[Arquivo:HP1SeamusFinnigan.png|80px]]
+|[[Simas Finnigan]]
+|[[Devon Murray]]
+|[[Marcus Júnior]]
+|-
+|[[Arquivo:HP1VernonDursley.png|80px]]
+|Válter Dursley
+|[[Richard Griffiths]]
+|[[Júlio Chaves]]
+|-
+|[[Arquivo:HP1PetuniaDursley.png|80px]]
+|Petúnia Dursley
+|[[Fiona Shaw]]
+|[[Geisa Vidal]]
+|-
+|[[Arquivo:HP1DudleyDursley.png|80px]]
+|Duda Dursley
+|[[Harry Melling]]
+|[[Erick Bougleux]]
+|-
+|[[Arquivo:HP1FredWeasley.png|80px]]
+|[[Fred e Jorge Weasley|Fred Weasley]]
+|[[James Phelps]]
+| rowspan="2" |[[Manolo Rey]]
+|-
+| [[Arquivo:HP1GeorgeWeasley.png|80px]]
+|[[Fred e Jorge Weasley|Jorge Weasley]]
+|[[Oliver Phelps]]
+|-
+|[[Arquivo:HP1PercyWeasley.png|80px]]
+|Percy Inácio Weasley
+|[[Chris Rankin]]
+|[[Felipe Grinnan]]
+|-
+|[[Arquivo:HP1ArgusFilch.png|80px]]
+|[[Argo Filch]]
+|[[David Bradley]]
+|[[Waldir Fiori]]
+|-
+|[[Arquivo:HP1GarrickOllivander.png|80px]]
+|Garrick Olivaras
+|[[John Hurt]]
+|[[Telmo de Avelar]]
+|-
+|[[Arquivo:HP1RolandaHooch.png|80px]]
+|Rolanda Hooch
+|[[Zöe Wanamaker]]
+|[[Nelly Amaral]]
+|-
+|[[Arquivo:HP1OliverWood.png|80px]]
+|[[Olívio Wood]]
+|[[Sean Biggerstaff]]
+|[[Marcus Jardym]]
+|-
+|[[Arquivo:HP1NickCasiDecapitado.png|80px]]
+|Nick Quase-Sem-Cabeça
+|[[John Cleese]]
+|[[Alfredo Martins]]
+|-
+|[[Arquivo:HP1MollyWeasley.png|80px]]
+|[[Molly Weasley]]
+|[[Julie Walters]]
+|[[Marize Motta]]
+|-
+|[[Arquivo:HP1LordVoldemort.png|80px]]
+|[[Voldemort|Lord Voldemort]]
+|[[Richard Bremmer]]
+|[[Domício Costa]]
+|-
+|[[Arquivo:HP1Griphook.png|80px]]
+|Grampo
+|[[Verne Troyer]]
+|[[Ednaldo Lucena]]
+|-
+|[[Arquivo:HP1FiliusFlitwick.png|80px]]
+|[[Fílio Flitwick]]
+| rowspan="2" |[[Warwick Davis]]
+|[[Pietro Mário]]
+|-
+|[[Arquivo:HP1DuendeAdministradorGringotts.png|80px]]
+|Duende de Gringotes
+|[[Waldyr Sant'Anna]]
+|-
+|[[Arquivo:HP1SombreroSeleccionador.png|80px]]
+|[[Chapéu Seletor]]
+|[[Leslie Phillips]]
+|[[Jorge Lucas]]
+|-
+| [[Arquivo:HP1DeanThomas.png|80px]]
+|Dino Thomas
+|[[Alfred Enoch]]
+|[[Renan Freitas]]
+|-
+|[[Arquivo:HP1LeeJordan.png|80px]]
+|Lino Jordan
+|[[Luke Youngblood]]
+|[[Rodrigo Antas]]
+|-
+|[[Arquivo:HP1GinnyWeasley.png|80px]]
+|[[Gina Weasley|Ginevra "Gina"<br>  Molly Weasley]]
+|[[Bonnie Wright]]
+|[[Indiane Christine]]
+|-
+|[[Arquivo:HP1VicenteCrabbe.jpg|80px]]
+|Vicente Crabbe
+|[[Jamie Waylett]]
+|[[Gustavo Sanches]]
+|-
+|[[Arquivo:HP1GuardiaEstaciónTrenes.png|80px]]
+|Guarda da estação de trens
+|[[Harry Taylor]]
+|[[Dário de Castro]]
+|-
+|[[Arquivo:HP1MujerCarritoTren.png|80px]]
+|Bruxa do carrinho de doces
+|[[Jean Southern]]
+|{{pequena|Não revelado}}
+|-
+|[[Arquivo:HP1Firenze.png|80px]]
+|Firenze
+|[[Ray Fearon]]
+|[[Marcelo Torreão]]
+|-
+|[[Arquivo:HP1Tom.png|80px]]
+|Tom
+|[[Derek Deadman]]
+|[[Chico José]]
+|-
+|[[Arquivo:HP1LaDamaGorda.png|80px]]
+|Mulher Gorda
+|[[Elizabeth Spriggs]]
+|{{pequena|Não revelado}}
+|}
+
+===Vozes Adicionais=== 
+*[[Adalmária Mesquita]]
+*[[Carlos Comério]]
+*[[Júlio Monjardim]]
+*[[Marco Moreira]]
+*[[Miguel Rosenberg]]
+*[[Paulo Bernardo]]
+*[[Renan Freitas]]
+
+==Notas==
+* Primeira trabalho de [[Erick Bougleux]] na dublagem.
+*Tanto a dublagem quanto as legendas do filme foram feitas com auxílio de Lia Wyler, tradutora de todos os livros da saga, que concedeu aos responsáveis pela tradução do longa glossários feitos pela própria que continham todas as adaptações feitas por ela durante os livros (exemplos: Nomes próprios, apelidos, nomes de espécies, feitiços, nomes de objetos, etc.)<ref>[https://www.theenemy.com.br/games/omelete-entrevista-lia-wyler-a-tradutora-de-harry-potter Entrevista com Lia Wyler]</ref>. Tais adaptações foram usadas também nos outros filmes e são usadas em outras mídias até os dias de hoje.
+
+==Transmissão==
+===Cinema===
+{| class="wikitable-large"
+|-
+! width="50" |Empresa
+!Data 
+!Classificação
+!País
+|-
+|[[Arquivo:Warner Bros. Discorvery Logo 2.png|80px]]
+|23 de novembro de 2001
+| rowspan="2" |{{CI|10}}
+| rowspan="2" |{{Bandeira|Brasil}}
+|-
+|[[Arquivo:Warner Bros. Pictures Logo 2019-2023.png|80px]]
+|12 de dezembro de 2021<br><small>(Relançamento)</small><ref>''[https://www.omelete.com.br/harry-potter/harry-potter-pedra-filosofal-20-anos Harry Potter e a Pedra Filosofal volta aos cinemas para 20 anos]'' no '''Omelete'''. Acesso em 20 de março de 2022.</ref>
+|}
+
+===Home Vídeo===
+{| class="wikitable-large"
+|-
+! width="50" |Empresa
+!Data 
+!Formato
+!Classificação
+!País
+|-
+| rowspan="3" |[[Arquivo:Warner Home Video Logo.png|80px]]
+| rowspan="2" |11 de maio de 2002<ref>[https://www.omelete.com.br/filmes/chega-em-vhs-e-dvd-o-recordista-harry-potter-e-a-pedra-filosofal Lançamento da dublagem em VHS e DVD]</ref>
+|{{Arquivo|VHS}}
+| rowspan="3" |{{CI|Livre}}
+| rowspan="3" |{{Bandeira|Brasil}}
+|-
+|{{Arquivo|DVD}} 
+|-
+| 11 de abril de 2011<ref>[https://www.omelete.com.br/dvd-e-blu-ray/lancamentos-em-dvd-e-blu-ray-11-17-de-abril Lançamento da dublagem em Blu-ray]</ref>
+|[[Arquivo:Blu-ray Disc.svg|80px]]
+|}
+
+===Televisão===
+{| class="wikitable-large"
+|-
+! width="50" |Canal
+!Data
+!Formato 
+!Classificação
+!País 
+|-
+|{{Arquivo|HBO}}
+|23 de junho de 2003
+| rowspan="4" |TV Paga
+| rowspan="4" |{{CI|Livre}}
+| rowspan="14" |{{Bandeira|Brasil}}
+|-
+|{{Arquivo|HBO 2}}
+|25 de junho de 2003
+|-
+| rowspan="2" |[[Arquivo:HBOFamily2003.svg|80px]]
+|3 de junho de 2004
+|-
+|22 de outubro de 2009
+|-
+|[[Arquivo:SBT2004.png|80px]]<br>{{Arquivo|SBT}}
+|5 de dezembro de 2004<ref>[https://sbtpedia.fandom.com/pt-br/wiki/Harry_Potter_e_a_Pedra_Filosofal Exibição inédita em TV Aberta no SBT]</ref> - 24 de dezembro de 2016
+|TV Aberta
+|{{CI|10}} 
+|-
+| [[Arquivo:WarnerChannel2000.png|80px]]
+|25 de dezembro de 2005<ref>[https://www.omelete.com.br/series-tv/destaques-da-tv-19-a-25-de-dezembro Estreia na Warner Channel]</ref>
+| rowspan="9" |TV Paga
+| rowspan="9" |{{CI|Livre}}
+|-
+|[[Arquivo:TNT2003.png|80px]]
+|26 de março de 2006
+|-
+|[[Arquivo:CartoonNetwork2004.svg|80px]]
+|8 de setembro de 2006
+|-
+|[[Arquivo:HBOPlus2006.svg|80px]]
+|1º de fevereiro de 2010
+|-
+|[[Arquivo:Cinemax 1997.svg|80px]]
+|2 de maio de 2010
+|-
+|{{LogoPreta|TBS2011.png|80px}}
+|20 de julho de 2013
+|-
+|{{Arquivo|Space}}
+|23 de junho de 2017
+|-
+|{{Arquivo|TNT}}
+|8 de julho de 2017<ref>[https://www.adorocinema.com/slideshows/filmes/slideshow-132026/ Exibições no TNT]</ref>
+|-
+|{{Arquivo|Telecine}}
+|10 de agosto de 2019<ref>[https://observatoriodatv.uol.com.br/noticias/pela-primeira-vez-na-historia-telecine-vai-exibir-filmes-da-franquia-harry-potter Estreia no Telecine]</ref>
+|}
+
+===Streaming===
+{| class="wikitable-large"
+|-
+! width="50" |Serviço
+!Data
+!Formato
+!Classificação
+!País
+|-
+|[[Arquivo:HBOMax Logo.png|80px]]
+|29 de junho de 2021<ref>[https://canaltech.com.br/entretenimento/hbo-max-tudo-que-estara-no-catalogo-no-brasil-185847/ Streaming HBO Max]</ref> - 26 de fevereiro de 2024
+| rowspan="3" |Digital
+| rowspan="3" | {{CI|10}}
+| rowspan="3" |{{Bandeira|Brasil}}
+|-
+|[[Arquivo:Max Logo.png|80px]]
+|27 de fevereiro de 2024<ref>[https://tecnoblog.net/noticias/hbo-max-mudara-para-max-em-27-de-fevereiro-no-brasil/ Mudança para Max]</ref> - 9 de julho de 2025
+|-
+|[[Arquivo:HBO Max (2025).png|80px]]
+|9 de julho de 2025 - Presente
+|}
+
+==Referências==
+*{{Wikipédia|#=Harry_Potter_e_a_Pedra_Filosofal_(filme)}}
+*{{Dublanet|#=forum1/showthread.php?2062-Harry-Potter-e-a-Pedra-Filosofal-(Harry-Potter-and-the-Sorcerer-s-Stone)}}
+<references />
+
+==Veja Mais==
+{{HPNav}}
+
+[[es:Harry Potter y la piedra filosofal]]
+[[Categoria:Franquia Harry Potter]]
+[[Categoria:Filmes]]
+[[Categoria:Filmes de 2001]]
+[[Categoria:Filmes dos anos 2000]]
+[[Categoria:Filmes da Warner Bros.]]
+[[Categoria:Filmes da Heyday Films]]
+[[Categoria:Filmes da 1492 Pictures]]
+[[Categoria:Filmes baseados em livros]]
+[[Categoria:Filmes em língua inglesa]]
+[[Categoria:Filmes e séries disponíveis na HBO Max Brasil]]
+[[Categoria:Dublagens do Rio de Janeiro]]
+[[Categoria:Dublagens dos anos 2000]]
+[[Categoria:Dublagens para Cinema]]
+[[Categoria:Produções exibidas na HBO]]
+[[Categoria:Produções exibidas no SBT]]
+[[Categoria:Produções exibidas na Warner Channel]]
+[[Categoria:Produções exibidas na TNT]]
+[[Categoria:Produções exibidas no Cartoon Network]]
+[[Categoria:Produções exibidas no Cinemax]]
+[[Categoria:Produções exibidas no TBS]]
+[[Categoria:Produções exibidas no Space]]
+[[Categoria:Produções exibidas na Rede Telecine]]

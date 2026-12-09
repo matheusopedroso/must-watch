@@ -1,0 +1,354 @@
+{{Infobox de produção
+|image1=O Rei Leão.jpg
+|título_original=''The Lion King''
+|idioma_original=Inglês {{Bandeira|Estados Unidos}} 
+|país_de_origem=Estados Unidos {{Bandeira|Estados Unidos}}
+|estúdio_de_dublagem=[[Delart]]
+|direção_de_dublagem=[[Telmo de Avelar]] 
+|direção_musical=[[Marcelo Coutinho]]<br><small>(1994)</small><hr style="border: none; border-top: 1px solid #b5c9d8; margin: 5px 0;">[[Félix Ferrà]]<br><small>(2003 - canção ''Relatório Matinal'')</small>
+|adaptação_musical=[[Alfredo Marco]]<br>[[Eliana Estevão]]<br>[[Javier Pontón]]<br>[[Marcelo Coutinho]]<br>[[Maurício Seixas]]<br>[[Renato López]]<br>[[Telmo de Avelar]]<br><small>(1994)</small><hr style="border: none; border-top: 1px solid #b5c9d8; margin: 5px 0;">[[Félix Ferrà]]<br><small>(2003 - canção ''Relatório Matinal'')</small>
+|técnico_de_gravação=[[Carlos de la Riva]]<br><small>(diálogos)</small><hr style="border: none; border-top: 1px solid #b5c9d8; margin: 5px 0;">[[Luiz Guilherme D'Orey]]<br><small>(canções)</small>
+|gravação_de_músicas=[[Som Livre]]
+|supervisão_de_produção=[[Javier Pontón]]<br><small>(1994)</small>
+|diretor_criativo=[[Garcia Júnior]]<br><small>(2003)</small>
+|técnico_de_som=[[Mateus Pamplona]]<br><small>(2003)</small>
+|tradução_e_adaptação=[[Telmo de Avelar]]
+|locutor=[[Reynaldo Buzzoni]]<br><small>(Globo)</small>
+|lugar_de_dublagem=Rio de Janeiro, RJ {{Bandeira|RJ}}
+|data_de_gravação=1994<hr style="border: none; border-top: 1px solid #b5c9d8; margin: 5px 0;">2003<br><small>(Canção ''Relatório Matinal'')</small>
+|dublagem_em_português_produzido_por=[[Arquivo:Buena Vista International Logo 1985-2007.png|80px]]<br><small>(1994)</small> <hr style="border: none; border-top: 1px solid #b5c9d8; margin: 5px 0;">[[Arquivo:Disney Character Voices International Logo.png|120px|caption text|link=Disney Character Voices International]]<br><small>(2003 - canção ''Relatório Matinal'')</small>
+|ano=1994 
+|duração=1h29min
+|sucessor=[[O Rei Leão 2: O Reino de Simba|O Reino de Simba]]
+}}'''O Rei Leão''' (''The Lion King'') é um filme de drama musical de animação americano de 1994 produzido pela [[Walt Disney Animation Studios|Walt Disney Feature Animation]] e lançado pela Buena Vista Pictures Distribution sob a bandeira da Walt Disney Pictures. O filme foi dirigido por Roger Allers e Rob Minkoff (em sua estreia na direção de longas-metragens) e produzido por Don Hahn, a partir de um roteiro escrito por Irene Mecchi, Jonathan Roberts e Linda Woolverton.
+
+O filme recebeu elogios da crítica por sua música, história, temas e animação. Com um faturamento mundial inicial de US$ 763 milhões, terminou sua exibição nos cinemas como o filme de maior bilheteria de 1994 e o segundo filme de maior bilheteria de todos os tempos, atrás de ''[[Jurassic Park: Parque dos Dinossauros|Jurassic Park]]'' (1993). Também detinha o título de filme de animação de maior bilheteria, até ser ultrapassado por ''[[Procurando Nemo]]'' (2003). O filme continua sendo o filme de animação tradicional de maior bilheteria de todos os tempos, bem como o filme caseiro mais vendido, tendo vendido mais de 55 milhões de cópias em todo o mundo. Recebeu dois Oscars, bem como o Globo de Ouro de Melhor Filme - Musical ou Comédia. É considerado por muitos um dos maiores filmes de animação já feitos.
+
+O Rei Leão deu origem a muitos trabalhos derivados, como uma adaptação para a Broadway em 1997; duas sequências diretas em vídeo - a sequência, ''[[O Rei Leão 2: O Reino de Simba]]'' (1998), e a prequela/paralelo sobre Timão e Pumba, ''[[O Rei Leão 3: Hakuna Matata]]'' (2004); duas séries de televisão, ''[[Timão & Pumba]]'' (1995-1999) e ''[[A Guarda do Leão]]'' (2016-2019); e um ''[[O Rei Leão (2019)|Remake fotorrealista]]'' em 2019, que também se tornou o filme de animação de maior bilheteria na época de seu lançamento; e que no mesmo formato, ganhou um filme prequela em 2024 sobre a história de dois irmãos: [[Mufasa: O Rei Leão|''Mufasa: O Rei Leão'']]. 
+
+{{Sinopse|Mufasa, o Rei Leão, e a rainha Sarabi, têm um filho que se torna herdeiro do trono, Simba. Mas ao crescer é envolvido nas artimanhas de seu invejoso e maquiavélico tio Scar, que planeja se livrar do irmão Mufasa e do sobrinho Simba para assumir o reino.}}
+
+==Elenco==
+{| class="wikitable-large"
+|-
+! rowspan="2" width="50" |Imagens
+! rowspan="2" |Personagens
+! colspan="2" |Vozes Originais
+! rowspan="2" |Dubladores
+|-
+!Diálogos
+!Canções
+|-
+| style="padding:0;" |[[Arquivo:Simba - TKL.png|80px]]
+| rowspan="3" |[[Simba]]
+|[[Matthew Broderick]]
+|[[Joseph Williams]]
+|[[Garcia Júnior]]
+|-
+| rowspan="2" style="padding:0;" |[[Arquivo:Simba (cachorro) - TKL.png|80px]]
+| rowspan="2" |[[Jonathan Taylor Thomas]]<br><small>(filhote)</small>
+| rowspan="2" |[[Jason Weaver]]<br><small>(filhote)</small>
+|[[Patrick de Oliveira]]
+|-
+|[[Bruno Miguel]]<br><small>(canções)</small>
+|-
+| rowspan="2" style="padding:0;" |[[Arquivo:Nala - TKL.png|80px]]
+| rowspan="4" |[[Nala]]
+| rowspan="2" |[[Moira Kelly]]
+| rowspan="2" |[[Sally Dworsky]]
+|[[Carla Pompílio]]
+|-
+|[[Nanná Tribuzy]]<br><small>(canções)</small>
+|-
+| rowspan="2" style="padding:0;" |[[Arquivo:Nala (cachorra) - TKL.png|80px]]
+| rowspan="2" |[[Niketa Calame]]<br><small>(filhote)</small>
+| rowspan="2" |[[Laura Williams]]<br><small>(filhote)</small>
+|[[Roberta Madruga]]
+|-
+|[[Nanná Tribuzy]] <small>(canções)</small>
+|-
+| style="padding:0;" |[[Arquivo:Mufasa - TKL.png|80px]]
+|[[Mufasa]]
+|colspan="2"|[[James Earl Jones]]
+|[[Paulo Flores]]
+|-
+| rowspan="2" style="padding:0;" |[[Arquivo:Scar - TKL.png|80px]]
+| rowspan="2" |[[Scar]]
+| rowspan="2" |[[Jeremy Irons]]
+|[[Jeremy Irons]]
+
+| rowspan="2" |[[Jorgeh Ramos]]
+|-
+|[[Jim Cummings]]<br><small>(final de "''Se Preparem"'') <ref>Na versão original em inglês da música "Se Preparem" ("''Be Prepared"''), o ator [[Jeremy Irons]] interpretou a canção até o verso  "You won't get a sniff without me" (na versão brasileira: ''"Não vão comer nada sem mim"''). A partir desse ponto, devido a problemas vocais, o ator de voz [[Jim Cummings]] assumiu até o final da música, e a troca é quase imperceptível.</ref></small>
+|-
+| style="padding:0;" |[[Arquivo:Rafiki - TKL.png|80px]]
+|[[Rafiki]]
+|colspan="2"|[[Robert Guillaume]]
+|[[Pietro Mário]]
+|-
+| style="padding:0;" |[[Arquivo:Timón - TKL.png|80px]]
+|[[Timão]]
+|colspan="2"|[[Nathan Lane]]
+|[[Pedro Lopes]]
+|-
+| style="padding:0;" |[[Arquivo:Pumba - TKL.png|80px]]
+|[[Pumba]]
+|colspan="2"|[[Ernie Sabella]]
+|[[Mauro Ramos]]
+|-
+| style="padding:0;" |[[Arquivo:Zazú - TKL.png|80px]]
+|[[Zazu]]
+|colspan="2"|[[Rowan Atkinson]]
+|[[Pádua Moreira]]
+|-
+| style="padding:0;" |[[Arquivo:Sarabi - TKL.png|80px]]
+|[[Sarabi]]
+|colspan="2"|[[Madge Sinclair]]
+|[[Maria Helena Pader]]
+|-
+| style="padding:0;" |[[Arquivo:Banzai - TKL.png|80px]]
+|[[Banzai]]
+|colspan="2"|[[Cheech Marin]]
+|[[Hércules Franco]]
+|-
+| style="padding:0;" |[[Arquivo:Shenzi - TKL.png|80px]]
+|[[Shenzi]]
+|colspan="2"|[[Whoopi Goldberg]]
+|[[Carmen Sheila]]
+|-
+| style="padding:0;" |[[Arquivo:Ed - TKL.png|80px]]
+|Ed
+| colspan="2" rowspan="2" |[[Jim Cummings]]
+|N/A
+|-
+| style="padding:0;" |[[Arquivo:Topo - TKL.png|80px]]
+|Toupeira
+|[[Telmo de Avelar]]
+|-
+| style="padding:0;" |[[Arquivo:Sarafina - TKL.png|80px]]
+|Sarafina
+|colspan="2"|[[Zoe Leader]]
+|[[Marly Ribeiro]]
+|}
+
+==Canções==
+*'''"Ciclo sem Fim"'''
+**Interpretada por: Eliana Estevão e Lebo M.
+[[Arquivo:O Rei Leão - Ciclo Sem Fim.mp3]]
+
+*'''"O Que Eu Quero Mais é Ser Rei"'''
+**Interpretada por: [[Pádua Moreira]] (Zazu), [[Bruno Miguel]] (Simba, filhote), [[Nanná Tribuzy]] (Nala, filhote), Coro
+[[Arquivo:O Rei Leão - O Que Eu Quero Mais é Ser Rei.mp3]]
+
+*'''"Se Preparem"'''
+**Interpretada por: [[Jorgeh Ramos]] (Scar), [[Hércules Franco]] (Banzai), [[Carmen Sheila]] (Shenzi), Coro
+[[Arquivo:O Rei Leão - Se Preparem.mp3]]
+
+*'''"Hakuna Matata"'''
+**Interpretada por: [[Pedro Lopes]] (Timão), [[Mauro Ramos]] (Pumba), [[Bruno Miguel]] (Simba, filhote), [[Garcia Júnior]] (Simba, adulto)
+[[Arquivo:O Rei Leão - Hakuna Matata.mp3]]
+
+*'''"Nesta Noite o Amor Chegou"'''
+**Interpretada por: [[Garcia Júnior]] (Simba), [[Pedro Lopes]] (Timão), [[Mauro Ramos]] (Pumba), [[Nanná Tribuzy]] (Nala) e [[Kika Tristão]]
+[[Arquivo:O Rei Leão - Nesta Noite O Amor Chegou.mp3]]
+
+*'''"Relatório Matinal"''' {{Pequena|(canção agregada no relançamento de 2003)}}
+**Interpretada por: [[Gustavo Pereira]] (Simba, filhote), [[Pádua Moreira]] (Zazu) e [[Paulo Flores]] (Mufasa)
+[[Arquivo:O Rei Leão - Relatório Matinal.mp3]]
+
+==Extras do Blu-Ray ==
+{| class="wikitable-large"
+|-
+! width="50" |Imagens
+!Personagens
+!Vozes Originais
+!Dubladores
+|-
+|style="padding:0;" |[[Arquivo:Simba - TKL.png|80px]]
+|[[Simba]]
+|[[Joseph Williams]]
+|[[Guilherme Briggs]]
+|-
+|style="padding:0;" |[[Arquivo:Mufasa - TKL.png|80px]]
+|[[Mufasa]]
+|[[James Earl Jones]]
+|[[Luiz Carlos Persy]]
+|-
+|style="padding:0;" |[[Arquivo:Scar - TKL.png|80px]]
+|[[Scar]]
+|[[Jeremy Irons]]
+|[[Sérgio Fortuna]]
+|}
+
+==Notas== 
+*Foi a primeira dublagem gravada com tecnologia digital em toda a América Latina.
+*A cena adicional de "O Relatório Matinal" começa com o diálogo da faixa de dublagem original para levar à versão final da música. Isso foi incluído na primeira edição do DVD como uma cena adicional, enquanto para o Blu-ray, e na segunda edição do DVD essa cena foi eliminada e enviada diretamente para a seção de material adicional, incluindo a música de mesmo nome do título da cena adicional foi incluída no relançamento do CD com trilha sonora em português com os mesmos diálogos e as mesmas letras e músicas que podem ser vistas nesta cena.
+*A canção "Ciclo sem Fim" foi cantada por Eliana Estevão, uma cantora brasileira radicada em Los Angeles, mas essa informação somente foi desvendada em 2020. Até então, o máximo de informação oficial, nos encartes da trilha sonora, erroneamente creditava Kika Tristão (que participa de outra música, "Nesta Noite o Amor Chegou") como a cantora, e Estevão era listada apenas com a adaptação da música.
+*Nos extras do Blu-ray há novas animações, não contando com as vozes do falecido [[Paulo Flores]] (substituído por [[Luiz Carlos Persy]]), do também falecido [[Jorgeh Ramos]] (substituído por [[Sérgio Fortuna]]) e de [[Garcia Júnior]], que havia saído da Disney (substituído por [[Guilherme Briggs]]).
+
+== Curiosidades ==
+
+* Um dos maiores questionamentos na dublagem brasileira era a mudança de 'Hakuna Matata' para '''Hatuna'' Matata'. Segundo [[Mauro Ramos]], dublador do [[Pumba]], em entrevista ao também dublador [[Nizo Neto]], essa troca aconteceu porque o diretor de dublagem do filme, [[Telmo de Avelar]], '<nowiki/>''não queria Ku''<nowiki/>'<ref>[https://youtu.be/7st54z6RCs0?t=4200 YouTube]</ref>, já que poderia remeter ao palavrão. Por ser um filme para crianças, substituíram a sílaba por 'Tu'. Entretanto, essa palavra ''também'' existe no idioma suaíli, sendo outra conjugação do verbo 'haver/ter': 'Hakuna Matata' significa 'não há problemas' e 'Hatuna Matata' seria 'nós não temos problemas'.
+* As sequências da franquia mantiveram "Hakuna Matata".
+* [[Mauro Ramos]], [[Silvio Navas]], e [[Ionei Silva]] fizeram testes para o personagem [[Pumba]].
+
+==Transmissão==
+===Cinema===
+{| class="wikitable-large"
+|-
+! width="50" |Empresa
+!Data
+!Categoria
+!Formato
+!Classificação
+!País
+|-
+| style="padding:0;" |[[Arquivo:Buena Vista International Logo 1985-2007.png|80px]]<hr>{{LogoPreta|Walt Disney Pictures Logo 1985-2007.png|80px}}
+|8 de julho de 1<nowiki/>994
+| rowspan="2" |Filmes<nowiki/> da Disney
+|Analógico
+| rowspan="2" |{{CI|Livre}}
+| rowspan="2" |{{Bandeira|Brasil}}
+|-
+| style="padding:0;" |[[Arquivo:Walt Disney Studios Motion Pictures.png|80x80px]]<hr>{{LogoPreta|Walt Disney Pictures Logo 2006-2011.png|60px}}
+|26 de agosto de 2011 <br><small>(Relançamento em 3D)</small>
+|Digital
+|}
+
+===Home Vídeo===
+{| class="wikitable-large"
+|-
+! width="50" | Empresa
+!Data
+!Categoria
+!Mídia
+!Formato
+!Classificação
+!País
+|-
+| style="padding:0;" |[[Arquivo:Abril Vídeo.png|80px]]
+|11 de abril de 1995<ref>[https://disney.fandom.com/pt-br/wiki/O_Rei_Le%C3%A3o_(v%C3%ADdeo) VHS]</ref>
+| rowspan="6" |Filmes da Disney
+| rowspan="2" |{{LogoPreta|VHS.png|80px}}
+| rowspan="2" |Analógico
+| rowspan="6" |{{CI|Livre}}
+| rowspan="6" |
+{{Bandeira|Brasil}}
+|-
+| rowspan="2" style="padding:0;" |{{LogoPreta|Walt Disney Home Entertainment-logo.png|80px}}
+|1º de outubro de 2003 <br><small>(Edição Especial)</small>
+|-
+|1º de outubro de 2003<ref>[https://disney.fandom.com/pt-br/wiki/O_Rei_Le%C3%A3o_(v%C3%ADdeo) DVD]</ref>
+| rowspan="2" |{{LogoPreta|DVD.png|80px}}
+| rowspan="4" |Digital
+|-
+| rowspan="3" style="padding:0;" |[[Arquivo:Walt Disney Studios Home Entertainment logo.svg.png|80px]]
+| 28 de setembro de 2011 <br><small>(Edição Diamante)</small>
+|-
+| rowspan="2" |28 de setembro de 2011<ref>[https://www.blu-ray.com/movies/The-Lion-King-Blu-ray/127497/ Blu-ray]</ref>
+|[[Arquivo:Blu-ray Disc.svg|80px]]
+|-
+|{{Arquivo|Blu-ray 3D}}
+|}
+
+===Televisão===
+{| class="wikitable-large"
+|-
+! width="50" |Canal
+!Data
+!Categoria
+!Mídia
+!Formato
+!Classificação
+!País 
+|-
+| style="padding:0;" |[[Arquivo:Disney Channel 2001-2003.svg|80px]]
+|5 de abril de 2001
+| rowspan="8" |Filmes da Disney
+| rowspan="5" |TV Paga
+|Analógico
+| rowspan="8" |{{CI|Livre}}
+| rowspan="8" |{{Bandeira|Brasil}}
+|-
+|style="padding:0;" |[[Arquivo:Disney Junior Logo.png|80px]]
+|4 de fevereiro de 2012
+| rowspan="7" |Digital
+|-
+| style="padding:0;" |[[Arquivo:Megapix2011.png|80px]]
+|8 de junho de 2012<ref>[https://blog.lineup-br.com/2012/05/megapix-exibe-especial-com-sucessos-da.html Exibição no Megapix]</ref>
+|-
+| rowspan="2" style="padding:0;" |[[Arquivo:Telecine 1997.webp|80px]]
+|29 de julho de 2012
+|-
+|15 de dezembro de 2017
+|-
+| style="padding:0;" |[[Arquivo:Globo2008.png|80px]]
+|24 de dezembro de 2012<ref>[https://redeglobo.globo.com/filmes/noticia/2012/12/tela-quente-exibe-o-rei-leao-em-hd-nesta-segunda-feira-dia-24.html Exibição inédita em TV Aberta na Globo]</ref>
+|TV Aberta
+|-
+|style="padding:0;" |[[Arquivo:DisneyXD 2009.png|80px]]
+|27 de setembro de 2015
+| rowspan="2" |TV Paga
+|-
+| style="padding:0;" |{{Arquivo|Megapix}}
+|19 de março de 2018
+|}
+
+===Streaming===
+{| class="wikitable-large"
+|-
+! width="50" |Serviço
+!Data
+!Categoria
+!Formato
+!Classificação
+!País
+|-
+| style="padding:0;" |[[Arquivo:Telecineplay2010.jpg|80px]]
+|2012
+| rowspan="2" |Filmes da Disney
+| rowspan="2" |Digital
+| rowspan="2" |{{CI|Livre}}
+| rowspan="2" |{{Bandeira|Brasil}}
+|-
+| style="padding:0;" |{{Arquivo|Disney+ Logo}}
+|17 de novembro de 2020
+|}
+
+==Referências==
+*{{Wikipédia| # =O_Rei_Leão}}
+*{{Dublanet| # =forum1/showthread.php?9790-O-Rei-Le%E3o-(The-Lion-King)}}
+<references />
+
+==Veja Também==   
+*[[O Rei Leão 2: O Reino de Simba]]
+*[[O Rei Leão 3: Hakuna Matata]]
+*[[Timão & Pumba]]
+*[[A Guarda do Leão]]
+*[[O Rei Leão (2019)]]
+
+==Veja Mais==
+{{DisneyNav}}
+
+[[de:Der König der Löwen]]
+[[es:El rey león]]
+[[fr:Le Roi lion]]
+[[it:Il re leone]]
+[[Categoria:Filmes Animados]]
+[[Categoria:Filmes Animados de 1994]]
+[[Categoria:Filmes Animados dos anos 1990]]
+[[Categoria:Filmes da Walt Disney Animation Studios]]
+[[Categoria:Filmes animados da Disney]]
+[[Categoria:Filmes e séries disponíveis no Disney+ Brasil]]
+[[Categoria:Dublagens dos anos 90]]
+[[Categoria:Dublagens do Rio de Janeiro]]
+[[Categoria:Dublagens dos anos 2000]]
+[[Categoria:Dublagens com músicas adaptadas]]
+[[Categoria:Dublagens para Cinema]]
+[[Categoria:Dublagens realizadas pela Disney Character Voices Brasil]]
+[[Categoria:Produções exibidas no Disney Channel]]
+[[Categoria:Produções exibidas no Disney Junior]]
+[[Categoria:Produções exibidas no Megapix]]
+[[Categoria:Produções exibidas na Rede Telecine]]
+[[Categoria:Produções exibidas na Rede Globo]]
+[[Categoria:Produções exibidas no Disney XD]]

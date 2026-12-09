@@ -1,0 +1,353 @@
+{
+ "tipo": "filme",
+ "titulo": "Procurando Nemo",
+ "temporadas": [],
+ "elenco": [
+  {
+   "id": 13,
+   "nome": "Albert Brooks",
+   "personagem": "Marlin (voz)"
+  },
+  {
+   "id": 14,
+   "nome": "Ellen DeGeneres",
+   "personagem": "Dory (voz)"
+  },
+  {
+   "id": 12,
+   "nome": "Alexander Gould",
+   "personagem": "Nemo (voz)"
+  },
+  {
+   "id": 5293,
+   "nome": "Willem Dafoe",
+   "personagem": "Gill (voz)"
+  },
+  {
+   "id": 118,
+   "nome": "Geoffrey Rush",
+   "personagem": "Nigel (voz)"
+  },
+  {
+   "id": 18,
+   "nome": "Brad Garrett",
+   "personagem": "Bloat (voz)"
+  },
+  {
+   "id": 19,
+   "nome": "Allison Janney",
+   "personagem": "Peach (voz)"
+  },
+  {
+   "id": 6168,
+   "nome": "Austin Pendleton",
+   "personagem": "Gurgle (voz)"
+  },
+  {
+   "id": 17401,
+   "nome": "Stephen Root",
+   "personagem": "Bubbles (voz)"
+  },
+  {
+   "id": 14723,
+   "nome": "Vicki Lewis",
+   "personagem": "Deb / Flo (voz)"
+  },
+  {
+   "id": 7911,
+   "nome": "Joe Ranft",
+   "personagem": "Jacques (voz)"
+  },
+  {
+   "id": 7,
+   "nome": "Andrew Stanton",
+   "personagem": "Crush (voz)"
+  },
+  {
+   "id": 20,
+   "nome": "Elizabeth Perkins",
+   "personagem": "Coral (voz)"
+  },
+  {
+   "id": 981048,
+   "nome": "Nicholas Bird",
+   "personagem": "Squirt (voz)"
+  },
+  {
+   "id": 10,
+   "nome": "Bob Peterson",
+   "personagem": "Mr. Ray / Vozes adicionais (voz)"
+  },
+  {
+   "id": 22,
+   "nome": "Barry Humphries",
+   "personagem": "Bruce (voz)"
+  },
+  {
+   "id": 8783,
+   "nome": "Eric Bana",
+   "personagem": "Anchor (voz)"
+  },
+  {
+   "id": 27752,
+   "nome": "Bruce Spence",
+   "personagem": "Chum (voz)"
+  },
+  {
+   "id": 23,
+   "nome": "Bill Hunter",
+   "personagem": "Dentist (voz)"
+  },
+  {
+   "id": 981049,
+   "nome": "LuLu Ebeling",
+   "personagem": "Darla (voz)"
+  },
+  {
+   "id": 1211731,
+   "nome": "Jordan Ranft",
+   "personagem": "Tad (voz)"
+  },
+  {
+   "id": 1372790,
+   "nome": "Erica Beck",
+   "personagem": "Pearl (voz)"
+  },
+  {
+   "id": 17190,
+   "nome": "Erik Per Sullivan",
+   "personagem": "Sheldon (voz)"
+  },
+  {
+   "id": 7907,
+   "nome": "John Ratzenberger",
+   "personagem": "Fish School (voz)"
+  },
+  {
+   "id": 59784,
+   "nome": "Carlos Alazraqui",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 91776,
+   "nome": "Alec Medlock",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 78317,
+   "nome": "Bob Bergen",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 1440346,
+   "nome": "Nicole Miller",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 28746,
+   "nome": "Geoff Brooks",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 1356958,
+   "nome": "Lisa Peers",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 86006,
+   "nome": "Paul Eiding",
+   "personagem": "Additional Voice  (voz)"
+  },
+  {
+   "id": 61969,
+   "nome": "Phil Proctor",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 3398277,
+   "nome": "Leland Grossman",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 57675,
+   "nome": "Daryl Sabara",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 3147350,
+   "nome": "Lili Ishida",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 1224858,
+   "nome": "Emmett Shoemaker",
+   "personagem": "Vozes adicionais (voz)"
+  },
+  {
+   "id": 75322,
+   "nome": "Oliver Kindred",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 3398279,
+   "nome": "Ben Stanton",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 52699,
+   "nome": "Danny Mann",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 3149499,
+   "nome": "Kali Whitehurst",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 136272,
+   "nome": "Rove McManus",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 1992727,
+   "nome": "James S. Baker",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 120617,
+   "nome": "Vanessa Marano",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 19548,
+   "nome": "Susan Blu",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 3398280,
+   "nome": "Annelise Nolting",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 7882,
+   "nome": "Jeff Pidgeon",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 81843,
+   "nome": "Jennifer Darling",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 53209,
+   "nome": "Aaron Fors",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 8066,
+   "nome": "Katherine Ringgold",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 84495,
+   "nome": "Jess Harnell",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 12914,
+   "nome": "David Ian Salter",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 3398285,
+   "nome": "Caroline Kindred",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 214701,
+   "nome": "Sherry Lynn",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 86007,
+   "nome": "Jim Ward",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 84493,
+   "nome": "Mickie McGowan",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 19545,
+   "nome": "Jack Angel",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 54722,
+   "nome": "Laura Marano",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 12078,
+   "nome": "Bobby Block",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 35159,
+   "nome": "Laraine Newman",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 42000,
+   "nome": "Jane Carr",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 61304,
+   "nome": "Michaela Jill Murphy",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 157626,
+   "nome": "Jan Rabson",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 2150365,
+   "nome": "Bradley Trevor Greive",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 38407,
+   "nome": "Eve Solaris",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 62646,
+   "nome": "Marc John Jefferies",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 181464,
+   "nome": "Eliza Schneider",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 8,
+   "nome": "Lee Unkrich",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 1231571,
+   "nome": "Noah Luke",
+   "personagem": "Vozes adicionais  (voz)"
+  },
+  {
+   "id": 6299073,
+   "nome": "Matilda Rowler",
+   "personagem": "Jellyfish (voz) (não creditado)"
+  }
+ ],
+ "outrosNomes": {}
+}

@@ -1,0 +1,485 @@
+{{Avisos2|tipo=3}}
+{{Infobox de produção
+|title1=Shrek
+|image1=Shrek Poster.jpeg
+|idioma_original=Inglês {{Bandeira|Estados Unidos}}
+|estúdio_de_dublagem=[[Double Sound]]
+|direção_de_dublagem=[[Marlene Costa]]
+|tradução=[[Pavlos Euthymiou]]
+|direção_musical=[[Marcelo Coutinho]]
+|dublagem_em_português_produzido_por=[[Arquivo:DreamWorks Animation 1998 logo.png|130px|link=DreamWorks Animation]]<hr>[[Arquivo:United International Pictures.png|130px]]
+|lugar_de_dublagem = Rio de Janeiro, RJ {{Bandeira|RJ}}
+|país_de_origem = Estados Unidos {{Bandeira|Estados Unidos}}
+|ano = 2001
+|duração=1h 30min
+|sucessor=[[Shrek 2]]
+|locutor=[[Gilberto Lisieux]] (Globo)
+[[Mckeidy Lisita]] (Globo
+)}}'''''Shrek''''' é um filme de animação de fantasia e comédia americano de 2001, vagamente baseado no livro infantil de 1990 com o mesmo nome, escrito por William Steig. Produzido pela [[DreamWorks Animation]] e [[PDI/DreamWorks]], e distribuído pela DreamWorks Pictures, foi dirigido por Andrew Adamson e Vicky Jenson (em suas estreias na direção de longas-metragens) e escrito por Ted Elliott, Terry Rossio, Joe Stillman e Roger S. H. Schulman, é o primeiro filme da série Shrek. 
+
+Os direitos a uma adaptação do livro foram originalmente comprados em 1991 por [[Steven Spielberg]], antes da fundação da DreamWorks, quando ele pensou em fazer um filme tradicionalmente animado baseado no livro. Entretanto, John H. Williams convenceu-o a levar a ideia à produtora em 1994, quando foi fundada, e rapidamente ''Shrek'' foi colocado em um ativo desenvolvimento, após a compra dos direitos em 1995. O protagonista inicialmente seria interpretado por Chris Farley, gravando aproximadamente entre 80-90% do texto. Após a morte do ator antes de terminar as gravações, [[Mike Myers]] foi levado para trabalhar o personagem, cujo após a primeira gravação ele decidiu gravar com um sotaque escocês. Ainda, originalmente, a produção seria em movimento capturado, mas após resultados fracassados, o estúdio resolveu pedir ajuda à PDI para dar seu último toque de animação. 
+
+Tendo uma receita de US$ 484.4 milhões em todo o mundo, a obra de 2001 foi um sucesso comercial e crítico. ''Shrek'' recebeu também divulgação em cadeias alimentares, como Baskin-Robbins, que promoveu o lançamento em DVD, e Burger King. Foi aclamado como um filme animado digno de interesse adulto, com diversas piadas e temas direcionados a este público mas um enredo simples o suficiente para apelar às crianças. 
+
+Shrek ganhou o primeiro Oscar de Melhor  Animação e foi indicado ao Oscar de Melhor Roteiro Adaptado. Recebeu seis indicações no British Academy of Film and Television Arts (BAFTA), vencendo na categoria de Melhor Roteiro Adaptado. O sucesso levou o estúdio a produzir três sequências, ''[[Shrek 2]]'', ''[[Shrek Terceiro]]'' e ''[[Shrek para Sempre]]'', dois especiais, ''[[O Natal do Shrek]]'' e ''[[Assustando Shrek]],'' um spin-off, ''[[Gato de Botas (filme)|Gato de Botas]]'' e ''[[Gato de Botas 2: O Último Pedido]]''. Um quinto filme está programado para ser lançado em junho de 2027.
+
+{{Sinopse|Há muito tempo, em um pântano muito remoto, vivia um feroz ogro chamado Shrek. De repente, um dia, sua solidão é interrompida por uma invasão de personagens surpreendentes. Há pequenos ratos cegos em sua comida, um enorme e péssimo lobo em sua cama, três porquinhos sem teto e outros seres que foram deportados de suas terras pelo maligno lorde Farquaad. Para salvar seu território, Shrek faz um pacto com Farquaad e parte em uma jornada para fazer a linda princesa Fiona concordar em ser a noiva do Senhor. Em uma missão tão importante, ele é acompanhado por um burro divertido, pronto para fazer qualquer coisa por Shrek: tudo, exceto ficar em silêncio.}}
+
+==Elenco==
+{| class="wikitable-large"
+! width="50" |Imagens
+!Personagens
+!Vozes Originais
+!Dubladores
+|-
+| style="padding:0;" |[[Arquivo:SHK1Shrek.png|80px]]
+|[[Shrek (personagem)|Shrek]]
+|[[Mike Myers]]
+|{{w|Bussunda}}
+|-
+| style="padding:0;" |[[Arquivo:SHK1Burro.png|80px]]
+|Burro 
+|[[Eddie Murphy]]
+|[[Mário Jorge Andrade]]
+|-
+| style="padding:0;" |[[Arquivo:SHK1Fiona.png|80px]]
+| rowspan="2" |[[Princesa Fiona]]
+| rowspan="2" |[[Cameron Diaz]]
+| rowspan="2" |[[Fernanda Crispim]]
+|-
+| style="padding:0;" |[[Arquivo:SHK1FionaOgro.png|80px]]
+|-
+| style="padding:0;" |[[Arquivo:SHK1LordFarquaad.png|80px]] 
+|Lord Farquaad
+|[[John Lithgow]]
+|[[Cláudio Galvan]]
+|-
+| style="padding:0;" | [[Arquivo:SHK1MonsieurHood.png|80px]] 
+|Monsieur Hood
+|[[Vincent Cassel]]
+|[[Guilherme Briggs]]
+|-
+| style="padding:0;" | [[Arquivo:SHK1Jengi.png|80px]]
+|Biscoito
+|[[Conrad Vernon]]
+|[[Marcelo Coutinho]]
+|-
+| style="padding:0;" | [[Arquivo:SHK1EspejoMágico.png|80px]]
+|Espelho Mágico
+| rowspan="2" |[[Chris Miller]]
+|[[Márcio Simões]]
+|-
+| style="padding:0;" |[[Arquivo:SHK1Gepetto.png|80px]]
+|Gepetto
+| rowspan="2" |[[Miguel Rosenberg]]
+|-
+| style="padding:0;" |[[Arquivo:SHK1Obispo.png|80px]]
+|Bispo de Duloc
+|[[Val Bettin]]
+|-
+| style="padding:0;" |[[Arquivo:SHK1PeterPan.png|80px]]
+|[[Peter Pan]]
+|[[Michael Galasso]]
+|[[João Cappelli]]
+|-
+| style="padding:0;" |[[Arquivo:SHK1Pinocho.png|80px]]
+|[[Pinóquio]]
+| rowspan="4" |[[Cody Cameron]]
+|[[Manolo Rey]]
+|-
+| style="padding:0;" |[[Arquivo:SHK1Cerdito2.png|80px]]
+|Heimlich
+| rowspan="3" |[[José Luiz Barbeito]]
+|-
+| style="padding:0;" |[[Arquivo:SHK1Cerdito3.jpg|80px]]
+|Horst
+|-
+| style="padding:0;" |[[Arquivo:SHK1Cerdito1.jpg|80px]]
+|Dieter
+|-
+| style="padding:0;" |[[Arquivo:SHK1OsoPequeño.png|80px]]
+|Bebê Urso
+|[[Bobby Block]]
+|[[Caio César]]
+|-
+| style="padding:0;" |[[Arquivo:SHK1MujerAnciana.png|80px]] 
+|Senhora
+|[[Kathleen Freeman]]
+|[[Geisa Vidal]]
+|-
+| style="padding:0;" |[[Arquivo:SHK1CapitánGuardias.png|80px]]
+|Capitão dos Guardas
+| rowspan="2" |[[Jim Cummings]]
+|[[Jorge Lucas]]
+|-
+| style="padding:0;" |[[Arquivo:SHK1GuardiaFarquaad1.png|80px]]
+| rowspan="3" |Guardas de Farquaad
+| ?
+|-
+| style="padding:0;" |[[Arquivo:SHK1Guardia1.png|80px]]
+|[[Richard Steven Horvitz]]
+| ?
+|-
+| style="padding:0;" |[[Arquivo:SHK1GuardiaFarquaad2.png|80px]]
+|[[Phillip Ingram]]
+| ?
+|-
+| style="padding:0;" |[[Arquivo:SHK1LoboFeroz.png|80px]]
+| [[Lobo Mau]]
+|[[Aron Warner]]
+|[[Luiz Carlos Persy]]
+|-
+| style="padding:0;" |[[Arquivo:SHK1Thelonious.png|80px]]
+|Thelonio
+| rowspan="2" |[[Christopher Knights]]
+|[[Anderson Coutinho]]
+|-
+| style="padding:0;" |[[Arquivo:SHK1Raton1.png|80px]]
+|Rato cego #1
+|[[Ettore Zuim]]
+|-
+| style="padding:0;" |[[Arquivo:SHK1Raton2.png|80px]]
+|Rato cego #2
+|[[Mike Myers]]
+|[[Anderson Coutinho]]
+|-
+| style="padding:0;" | [[Arquivo:SHK1Raton3.png|80px]]
+|Rato cego #3
+|[[Simon J. Smith]]
+|[[Alexandre Moreno]]
+|-
+| style="padding:0;" |[[Arquivo:SHK1AmigoMonsieurHood.png|80px]]
+|Homem feliz
+|[[Guillaume Aretos]]
+|?
+|-
+| style="padding:0;" |[[Arquivo:SHK1CazadorOgro1.png|80px]] 
+| rowspan="4" |Caçadores de ogro
+|[[Peter Dennis]]
+|[[Maurício Berger]]
+|-
+| style="padding:0;" | [[Arquivo:SHK1CazadorOgro2.png|80px]] 
+| rowspan="2" |[[Clive Pearse]]
+|[[Clécio Souto]]
+|-
+| style="padding:0;" |[[Arquivo:SHK1CazadorOgro3.png|80px]] 
+|[[Christiano Torreão]]
+|-
+| style="padding:0;" |[[Arquivo:SHK1CazadorOgro4.png|80px]] 
+|[[Peter Dennis]]
+|[[Alexandre Moreno]]
+|-
+| style="padding:0;" | [[Arquivo:SHK1SeñoraTorneo.png|80px]]
+|Senhora no torneio
+|[[Jacquie Barnbrook]]
+|[[Melise Maia]]
+|-
+| style="padding:0;" | [[Arquivo:SHK1Enano.png|80px]]
+|Anão 
+|[[Richard Steven Horvitz]]
+|[[Carlos Marques]]
+|}
+===Vozes Adicionais===
+<div style="column-count:3;-moz-column-count:3;-webkit-column-count:3">
+*[[Duda Espinoza]]
+*[[Eduardo Dascar]]
+*[[Emília Rey]]
+*[[Felipe Grinnan]] 
+*[[Fernanda Baronne]]
+*[[Flávia Saddy]]
+*[[Hermes Baroli]]
+*[[Indiane Christine]]
+*[[Jorge Rebello]]
+*[[Jorge Rosa]] 
+*[[Júlio Chaves]]
+*[[Marcelo Sandryni]]
+*[[Mário Cardoso]]
+*[[Marcus Jardym]]
+*[[Marlene Costa]]
+*[[Ronaldo Júlio]]
+*[[Waldyr Santanna|Waldyr Sant'anna]]
+</div>
+
+=== Canções ===
+
+* '''Bem-Vindo a Duloc''': [[Aline Cabral]], [[Deco Fiori]], [[Eduardo Amir]], [[Fernanda Capelli]], [[Kika Tristão]], [[Marcia Coutinho]], [[Maurício Luz]], [[Nanná Tribuzy]], [[Simô]], [[Sylvia Salustti]], [[Xico Pupo]].
+
+== Elenco (trailers) ==
+{| class="wikitable-small"
+! width="50" |Imagens
+!Personagens
+!Vozes Originais
+!Dubladores
+|-
+| style="padding:0;" |[[Arquivo:SHK1Shrek.png|65px|SHK1Shrek.png]]
+|[[Shrek]]
+|[[Mike Myers]]
+|[[Mauro Ramos]]
+|}
+
+* [[Mauro Ramos]] reprisou novamente a voz de Shrek para o trailer comemorativo de 25 anos.
+
+== Mídia Perdida ==
+O dublador [[Mauro Ramos]], atual voz do personagem, comentou sobre sua experiência da dublagem do filme em um episódio do podcast ''Plugado''. Ele revelou que havia sido originalmente escalado para dar voz ao personagem desde o início e chegou a gravar o filme inteiro, mas acabou sendo substituído de última hora pelo comediante Bussunda.
+
+A mídia perdida em questão se trata da versão do filme com a dublagem de Mauro Ramos, que nunca foi divulgada. O áudio final foi utilizado pelo estúdio como referência para que Bussunda imitasse sua interpretação, porem jamais foi disponibilizado ao público. O único possível vestígio dessa dublagem foi o material de marketing, como trailers, que ainda usavam a voz de Mauro.
+<gallery widths="200">
+Arquivo:POLÊMICA DA DUBLAGEM DO SHREK, MAURO RAMOS CONTA EM DETALHES
+Arquivo:Mauro Ramos explica a substituição do Shrek
+</gallery>
+
+== Galeria ==
+
+=== Trailer ===
+<gallery>
+Arquivo:Shrek - Trailer comemorativo de 25 anos
+</gallery>
+
+=== Créditos de Dublagem (DVD; 2002) ===
+<gallery>
+Arquivo:Shrek - Créditos DVD 1.png
+Arquivo:Shrek - Créditos DVD 2.png
+Arquivo:Shrek - Créditos DVD 3.png
+Arquivo:Shrek - Créditos DVD 4.png
+</gallery>
+
+=== Créditos de Dublagem (Telecine Pipoca) ===
+<gallery>
+Arquivo:Shrek - Créditos 1.png
+Arquivo:Shrek - Créditos 2.png
+</gallery>
+
+==Notas==
+===Sobre o elenco===
+*[[Mauro Ramos]] chegou a dublar todo o filme, mas na gravação final do longa, acabou por ser substituído por Bussunda, [[Star Talent|comediante do Casseta & Planeta]]. Mauro relatou que não ficou magoado só por sua voz não ter sido usada na versão final, algo que pode acontecer em qualquer projeto, mas também por terem usado suas gravações como áudio-guia para Bussunda então imitar sua interpretação, sem ser sequer consultado para isto e só tendo descoberto em uma visita ao estúdio.
+**A partir de [[Shrek Terceiro]], devido ao falecimento de Bussunda, Mauro Ramos retornou ao papel.
+*[[Marco Ribeiro]] fez teste para o Shrek.
+*[[Mônica Rossi]], usual dubladora de [[Cameron Diaz]], fez teste pro papel, mas por preferirem vozes mais juvenis pro papel, não passou no teste. [[Fernanda Crispim]] foi chamada pela própria DreamWorks, por seu trabalho como Miriam em ''[[O Príncipe do Egito]]''.
+
+==Transmissão==
+===Cinema===
+{| class="wikitable-large"
+|-
+! width="50" | Empresa
+!Data
+!Categoria
+!Classificação
+!País
+|-
+| style="padding:0;" |[[Arquivo:United International Pictures.png|80px]][[Arquivo:DreamWorks Pictures.png|80x80px]]
+|22 de junho de 2001
+| rowspan="3" |Animações da DreamWorks
+| rowspan="3" | {{CI|Livre}}
+| rowspan="3" |{{Bandeira|Brasil}}
+|-
+|[[Arquivo:Universal Pictures 2021.svg|80x80px]]
+| rowspan="2" |10 de dezembro de 2026
+|-
+|[[Arquivo:DreamWorks-Logo.png|80x80px]]
+|}
+===Home Vídeo===
+{| class="wikitable-large"
+|-
+! width="50" |Empresa
+! Data
+!Categoria
+!Formato
+!Classificação
+!País
+|-
+| style="padding:0;" |[[Arquivo:Universal Studios 1997.svg|80px]]
+| rowspan="2" |28 de novembro de 2001<ref>[http://www.dvdmagazine.com.br/resenhas/resenha/filme/30062-shrek/aba/dvd Lançamento em DVD]</ref>
+| rowspan="4" |Animações da DreamWorks
+| {{Arquivo|VHS}} 
+| rowspan="4" |{{CI|Livre}}
+| rowspan="4" |{{Bandeira|Brasil}}
+|-
+| style="padding:0;" |[[Arquivo:DreamWorks Home Entertainment.webp|80px]]
+|[[Arquivo:DVD.png|80px]]
+|-
+| rowspan="2"  style="padding:0;" |[[Arquivo:Paramount Home Media Distribution Logo.png|80x80px]][[Arquivo:DreamWorks Animation Home Entertainment.svg|80px]]
+|29 de setembro de 2011<ref>[https://www.blu-ray.com/movies/Shrek-Blu-ray/28840/ Lançamento em Blu-ray]</ref>
+|[[Arquivo:Blu Ray Disc.png|80px]]
+|-
+|1º de dezembro de 2011<ref>[https://www.blu-ray.com/movies/Shrek-3D-Blu-ray/57258/ Lançamento em Blu-ray 3D]</ref>
+|{{Arquivo|Blu-ray 3D}}
+|}
+====Televisão====
+{| class="wikitable-large"
+|-
+! width="50" |Canal
+!Data
+!Categoria
+!Formato
+!Classificação
+!País 
+|-
+| style="padding:0;" |[[Arquivo:Telecine 1997.webp|80px]]
+|24 de novembro de 2002
+| rowspan="25" | Animações da DreamWorks
+| rowspan="4" |TV Paga
+| rowspan="25" |{{CI|Livre}}
+| rowspan="25" | {{Bandeira|Brasil}}
+|-
+| style="padding:0;" |[[Arquivo:FOX (Internacional).svg|80px]]
+|21 de dezembro de 2003
+|-
+|style="padding:0;" |{{Arquivo|Fox Kids}}
+|16 de abril de 2004
+|-
+| style="padding:0;" |{{Arquivo|Jetix}}
+|26 de setembro de 2004<ref>[https://memoria.bn.gov.br/DocReader/DocReader.aspx?bib=028274_05&pagfis=78721 Exibição no Jetix]</ref>
+|-
+| style="padding:0;" |[[Arquivo:Globo2000.png|80px]]
+|20 de dezembro de 2004<ref>[https://tvglobo.fandom.com/pt-br/wiki/Filmes_Exibidos_em_Tela_Quente#2004 Exibição inédita em TV Aberta na Globo]</ref>
+|TV Aberta
+|-
+| style="padding:0;" |[[Arquivo:StudioUniversal2010.png|80px]]
+|6 de julho de 2010
+| rowspan="6" |TV Paga
+|-
+| style="padding:0;" |[[Arquivo:UniversalChannel2007.png|80px]]
+|3 de outubro de 2010
+|-
+| style="padding:0;" |{{Arquivo|Cartoon Network}}
+|27 de setembro de 2013
+|-
+| style="padding:0;" |[[Arquivo:TNT2011.png|80x80px]]
+|8 de novembro de 2013
+|-
+| style="padding:0;" |{{LogoPreta|TBS2011.png|80px}}
+|25 de janeiro de 2014
+|-
+| style="padding:0;" |[[Arquivo:Paramount Channel.png|80px]]
+|22 de dezembro de 2014
+|-
+|[[Arquivo:Rede_Globo_logo_2014_2.webp|80x80px]]
+|1º de agosto de 2015<ref>[https://www.youtube.com/watch?v=FtWWUMrbd1s Ultima exibição da TV Globinho]</ref>
+|TV Aberta
+|-
+| style="padding:0;" |[[Arquivo:Discovery Kids logo 2016.png|80px]]
+|5 de janeiro de 2017
+|TV Paga
+|-
+| style="padding:0;" |[[Arquivo:Band2010-2018.svg|80px]]
+|1º de fevereiro de 2017
+| rowspan="2" |TV Aberta
+|-
+| style="padding:0;" |{{Arquivo|SBT}}
+|8 de outubro de 2019<ref>[http://www.infoanimation.com.br/2019/10/shrek-estreia-na-programacao-do-sbt.html?m=1 Inédito no SBT]</ref> - 14 de setembro de 2021
+|-
+| style="padding:0;" |[[Arquivo:SonyChannel2019.png|80px]]
+|25 de dezembro de 2019
+| rowspan="4" |TV Paga
+|-
+| style="padding:0;" |[[Arquivo:HBO_Family_LATAM_(Teal).svg|80px]]
+|1º de maio de 2020
+|-
+| style="padding:0;" |{{Arquivo|HBO}}
+|12 de maio de 2020
+|-
+| style="padding:0;" |{{Arquivo|Cinemax}}
+|9 de agosto de 2020
+|-
+| rowspan="2" style="padding:0;" |[[Arquivo:Globo2021.png|80px]]
+|28 de outubro de 2022<ref>[https://tvglobo.fandom.com/pt-br/wiki/Filmes_Exibidos_em_Sessão_da_Tarde Retorno à TV Globo]</ref>
+| rowspan="2" |TV Aberta
+|-
+|29 de março de 2024
+|-
+| style="padding:0;" |{{Arquivo|DreamWorks Channel}}
+|25 de setembro de 2022
+| rowspan="4" |TV Paga
+|-
+| style="padding:0;" |[[Arquivo:WarnerChannel2018.png|80px]]
+|26 de abril de 2025
+|-
+| style="padding:0;" |{{Arquivo|HBO 2}}
+|11 de junho de 2025
+|-
+| style="padding:0;" |[[Arquivo:Gloob (2022).svg|80px]]
+|3 de abril de 2026<ref>[https://youtube.com/watch?v=kmtC0iWMewM&si=V7CXcnzrOUhA5Ne9 Chamada de exibição no Gloob]</ref>
+|}
+
+=====Streaming=====
+{| class="wikitable-large"
+|-
+! width="50" |Serviço
+!Data
+!Categoria
+!Formato
+!Classificação
+!País
+|-
+| rowspan="2" style="padding:0;" |{{Arquivo|Netflix}}
+|5º de setembro de 2011 - 1º de janeiro de 2019<ref>[https://guiadanetflix.com.br/filmes-de-shrek-serao-removidos-da-netflix/ Remoção da Netflix]</ref>
+| rowspan="6" |Animações da DreamWorks
+| rowspan="6" |Digital
+| rowspan="6" |{{CI|Livre}}
+| rowspan="6" |{{Bandeira|Brasil}}
+|-
+|1º de Abril de 2021<ref>[https://www.omelete.com.br/shrek/shrek-na-netflix-em-abril Estreia na Netflix]</ref> - 2026
+|-
+| style="padding:0;" |{{Arquivo|Prime Video}}
+|?
+|-
+| style="padding:0;" |{{Arquivo|HBO Max}}
+|24º de maio de 2023 - 26º de fevereiro de 2024
+|-
+| style="padding:0;" |{{Arquivo|Max Logo}}
+|27º de fevereiro de 2024
+|-
+|{{LogoPreta|HBO Max (2025).svg|80px|link=HBO Max}}
+|26º de dezembro de 2025 - 10º de Agosto de 2026
+|}
+
+
+==Referências ==
+*https://www.youtube.com/watch?v=u-zIEY3ti3o<nowiki/>{{Wikipédia|#=Shrek}}
+*{{Dublanet|#=forum1/showthread.php?1705-Shrek}}
+<references />
+==Veja Mais==
+*[[Shrek 2]]
+*[[Shrek Terceiro]]
+*[[Shrek Para Sempre]]
+{{DreamWorksAnimationNav}}
+
+[[ca:Shrek]]
+[[de:Shrek – Der tollkühne Held]]
+[[es:Shrek]]
+[[fr:Shrek]]
+[[it:Shrek]]
+[[Categoria:Franquia Shrek]]
+[[Categoria:Filmes Animados]]
+[[Categoria:Filmes Animados de 2001]]
+[[Categoria:Filmes Animados dos anos 2000]]
+[[Categoria:Filmes Animados da DreamWorks]]
+[[Categoria:Filmes da DreamWorks Animation]]
+[[Categoria:Filmes animados da Universal]]
+[[Categoria:Dublagens do Rio de Janeiro]]
+[[Categoria:Dublagens dos anos 2000]]
+[[Categoria:Dublagens para Cinema]]
+[[Categoria:Dublagens com Star Talents]]
+[[Categoria:Desenhos animados]]
+[[Categoria:Dublagens que nunca foram veiculadas]]
+[[Categoria:Dublagens com músicas adaptadas]]
+[[Categoria:Produções exibidas na Rede Telecine]]
+[[Categoria:Produções exibidas na Fox Kids]]
+[[Categoria:Produções exibidas no Jetix]]
+[[Categoria:Produções exibidas na Rede Globo]]
+[[Categoria:Produções exibidas no Studio Universal]]
+[[Categoria:Produções exibidas na Universal Channel]]
+[[Categoria:Produções exibidas no Megapix]]
+[[Categoria:Produções exibidas no Cartoon Network]]
+[[Categoria:Produções exibidas na TNT]]
+[[Categoria:Produções exibidas no TBS]]
+[[Categoria:Produções exibidas no Paramount Network]]
+[[Categoria:Produções exibidas no SBT]]
+[[Categoria:Produções exibidas na HBO]]
+[[Categoria:Produções exibidas no Cinemax]]
+[[Categoria:Produções exibidas no Sony Channel]]
+[[Categoria:Produções exibidas na DreamWorks Channel]]
+[[Categoria:Filmes Animados da Paramount]]
+[[Categoria:Produções exibidas na Warner Channel]]
+[[Categoria:Produções exibidas no Gloob]]
+[[Categoria:Filmes baseados em livros]]

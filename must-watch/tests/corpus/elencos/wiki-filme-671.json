@@ -1,0 +1,328 @@
+{
+ "tipo": "filme",
+ "titulo": "Harry Potter e a Pedra Filosofal",
+ "temporadas": [],
+ "elenco": [
+  {
+   "id": 10980,
+   "nome": "Daniel Radcliffe",
+   "personagem": "Harry Potter"
+  },
+  {
+   "id": 10989,
+   "nome": "Rupert Grint",
+   "personagem": "Ron Weasley"
+  },
+  {
+   "id": 10990,
+   "nome": "Emma Watson",
+   "personagem": "Hermione Granger"
+  },
+  {
+   "id": 194,
+   "nome": "Richard Harris",
+   "personagem": "Albus Dumbledore"
+  },
+  {
+   "id": 10993,
+   "nome": "Tom Felton",
+   "personagem": "Draco Malfoy"
+  },
+  {
+   "id": 4566,
+   "nome": "Alan Rickman",
+   "personagem": "Severus Snape"
+  },
+  {
+   "id": 1923,
+   "nome": "Robbie Coltrane",
+   "personagem": "Hagrid"
+  },
+  {
+   "id": 10978,
+   "nome": "Maggie Smith",
+   "personagem": "Professor McGonagall"
+  },
+  {
+   "id": 10983,
+   "nome": "Richard Griffiths",
+   "personagem": "Uncle Vernon Dursley"
+  },
+  {
+   "id": 10985,
+   "nome": "Ian Hart",
+   "personagem": "Professor Quirrell / Voldemort (voz)"
+  },
+  {
+   "id": 10981,
+   "nome": "Fiona Shaw",
+   "personagem": "Aunt Petunia Dursley"
+  },
+  {
+   "id": 5049,
+   "nome": "John Hurt",
+   "personagem": "Mr Ollivander"
+  },
+  {
+   "id": 11180,
+   "nome": "David Bradley",
+   "personagem": "Mr Filch"
+  },
+  {
+   "id": 96841,
+   "nome": "Matthew Lewis",
+   "personagem": "Neville Longbottom"
+  },
+  {
+   "id": 11179,
+   "nome": "Sean Biggerstaff",
+   "personagem": "Oliver Wood"
+  },
+  {
+   "id": 11184,
+   "nome": "Warwick Davis",
+   "personagem": "Goblin Bank Teller / Professor Flitwick / Griphook (voz)"
+  },
+  {
+   "id": 10982,
+   "nome": "Harry Melling",
+   "personagem": "Dudley Dursley"
+  },
+  {
+   "id": 96851,
+   "nome": "James Phelps",
+   "personagem": "Fred Weasley"
+  },
+  {
+   "id": 140368,
+   "nome": "Oliver Phelps",
+   "personagem": "George Weasley"
+  },
+  {
+   "id": 8930,
+   "nome": "John Cleese",
+   "personagem": "Nearly Headless Nick"
+  },
+  {
+   "id": 10992,
+   "nome": "Chris Rankin",
+   "personagem": "Percy Weasley"
+  },
+  {
+   "id": 234923,
+   "nome": "Alfred Enoch",
+   "personagem": "Dean Thomas"
+  },
+  {
+   "id": 234922,
+   "nome": "Devon Murray",
+   "personagem": "Seamus Finnegan"
+  },
+  {
+   "id": 956224,
+   "nome": "Jamie Waylett",
+   "personagem": "Crabbe"
+  },
+  {
+   "id": 11212,
+   "nome": "Josh Herdman",
+   "personagem": "Goyle"
+  },
+  {
+   "id": 20240,
+   "nome": "Zoë Wanamaker",
+   "personagem": "Madam Hooch"
+  },
+  {
+   "id": 477,
+   "nome": "Julie Walters",
+   "personagem": "Mrs Weasley"
+  },
+  {
+   "id": 10991,
+   "nome": "Bonnie Wright",
+   "personagem": "Ginny Weasley"
+  },
+  {
+   "id": 871100,
+   "nome": "Luke Youngblood",
+   "personagem": "Lee Jordan"
+  },
+  {
+   "id": 10987,
+   "nome": "Verne Troyer",
+   "personagem": "Griphook"
+  },
+  {
+   "id": 1643,
+   "nome": "Adrian Rawlins",
+   "personagem": "James Potter"
+  },
+  {
+   "id": 10988,
+   "nome": "Geraldine Somerville",
+   "personagem": "Lily Potter"
+  },
+  {
+   "id": 1220119,
+   "nome": "Elizabeth Spriggs",
+   "personagem": "The Fat Lady"
+  },
+  {
+   "id": 19903,
+   "nome": "Richard Bremmer",
+   "personagem": "'He Who Must Not Be Named'"
+  },
+  {
+   "id": 58778,
+   "nome": "Nina Young",
+   "personagem": "The Grey Lady"
+  },
+  {
+   "id": 10732,
+   "nome": "Terence Bayler",
+   "personagem": "The Bloody Barron"
+  },
+  {
+   "id": 1815748,
+   "nome": "Harry Taylor",
+   "personagem": "Station Guard"
+  },
+  {
+   "id": 10655,
+   "nome": "Leslie Phillips",
+   "personagem": "The Sorting Hat (voz)"
+  },
+  {
+   "id": 1261131,
+   "nome": "Simon Fisher-Becker",
+   "personagem": "Fat Friar"
+  },
+  {
+   "id": 10984,
+   "nome": "Derek Deadman",
+   "personagem": "Bartender in Leaky Cauldron"
+  },
+  {
+   "id": 56650,
+   "nome": "Ray Fearon",
+   "personagem": "Firenze (voz)"
+  },
+  {
+   "id": 11183,
+   "nome": "Eleanor Columbus",
+   "personagem": "Susan Bones"
+  },
+  {
+   "id": 10986,
+   "nome": "Ben Borowiecki",
+   "personagem": "Diagon Alley Boy"
+  },
+  {
+   "id": 1796502,
+   "nome": "Danielle Tabor",
+   "personagem": "Angelina Johnson"
+  },
+  {
+   "id": 1796505,
+   "nome": "Leilah Sutherland",
+   "personagem": "Alicia Spinnet"
+  },
+  {
+   "id": 11185,
+   "nome": "Emily Dale",
+   "personagem": "Katie Bell"
+  },
+  {
+   "id": 1796509,
+   "nome": "Will Theakston",
+   "personagem": "Marcus Flint"
+  },
+  {
+   "id": 1797001,
+   "nome": "Jamie Yeates",
+   "personagem": "Marcus Flint (não creditado)"
+  },
+  {
+   "id": 1796507,
+   "nome": "David Holmes",
+   "personagem": "Adrian Pucey"
+  },
+  {
+   "id": 1796510,
+   "nome": "Scot Fearn",
+   "personagem": "Terrence Higgs"
+  },
+  {
+   "id": 1795303,
+   "nome": "Jean Southern",
+   "personagem": "Trolley Witch (não creditado)"
+  },
+  {
+   "id": 1639982,
+   "nome": "Kieri Kennedy",
+   "personagem": "Child at Zoo (não creditado)"
+  },
+  {
+   "id": 430776,
+   "nome": "Leila Hoffman",
+   "personagem": "Augusta Longbottom (não creditado)"
+  },
+  {
+   "id": 1462953,
+   "nome": "Zoë Sugg",
+   "personagem": "Girl in Potion Class (não creditado)"
+  },
+  {
+   "id": 1214513,
+   "nome": "Jimmy Vee",
+   "personagem": "Goblin (não creditado)"
+  },
+  {
+   "id": 225473,
+   "nome": "Paul Marc Davis",
+   "personagem": "Lord Draben (não creditado)"
+  },
+  {
+   "id": 1507605,
+   "nome": "Violet Columbus",
+   "personagem": "Girl with Flowers (não creditado)"
+  },
+  {
+   "id": 1430611,
+   "nome": "Paul Grant",
+   "personagem": "Goblin (não creditado)"
+  },
+  {
+   "id": 1430957,
+   "nome": "Nicholas Read",
+   "personagem": "Goblin (não creditado)"
+  },
+  {
+   "id": 1230975,
+   "nome": "Dani Harmer",
+   "personagem": "Student (não creditado)"
+  },
+  {
+   "id": 1232615,
+   "nome": "Mark Ballas",
+   "personagem": "Hogwarts Schoolboy (não creditado)"
+  },
+  {
+   "id": 1019545,
+   "nome": "Derek Hough",
+   "personagem": "Ravenclaw Student (não creditado)"
+  },
+  {
+   "id": 143240,
+   "nome": "Julianne Hough",
+   "personagem": "Hogwarts Schoolgirl (não creditado)"
+  },
+  {
+   "id": 5531,
+   "nome": "Kiran Shah",
+   "personagem": "Goblin (não creditado)"
+  }
+ ],
+ "outrosNomes": {}
+}

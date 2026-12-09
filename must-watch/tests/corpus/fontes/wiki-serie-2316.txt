@@ -1,0 +1,513 @@
+{{Infobox de produção com etapas
+|image1=The Office US.jpg
+|título_original=''The Office''
+|idioma_original=Inglês {{Bandeira|EUA}}
+|estúdio_de_dublagem_1=[[Álamo]] <br><small>(1ª-7.21 temp.)</small>
+|tradução 1=[[Roberto Garutti]]
+|dublagem_em_português_produzido_por=[[Arquivo:NBCUniversal.svg|120px|link=NBCUniversal]]
+|lugar_de_dublagem=São Paulo, SP {{Bandeira|SP}}
+|país_de_origem=Estados Unidos {{Bandeira|EUA}}
+|ano=2005-2013
+|episódios=201
+|sucessor=[[The Paper]]|
+temporadas=9
+|duração episódio=21-42min
+|estúdio_de_dublagem_2=[[Vox Mundi]] <br><small>(7.22-9ª temp.)</small>|direção_de_dublagem_1=[[Wellington Lima]]<br>[[Rodrigo Andreatto]]|direção_de_dublagem_2=[[Wendel Bezerra]]|título_alternativo=Vida de Escritório}}'''The Office (Vida de Escritório)''' é uma sitcom pseudodocumentário norte-americana adaptada do [[The Office (UK)|seriado britânico homônimo]] de 2001. Estreando em 24 de Março de 2005 pela NBC, a série contém [[Steve Carell]], [[Rainn Wilson]], [[John Krasinski]], [[Jenna Fischer]], [[B.J. Novak]] e [[Ed Helms]] no elenco principal.
+{{Sinopse|Falso documentário que segue o cotidiano do politicamente-incorreto gerente Michael Scott e seus funcionários na Dunder-Mifflin, uma empresa de papel em Scranton, Pensilvânia.}}
+
+==Elenco==
+{| class="wikitable-large"
+|-
+! width="50" | Imagens 
+!Personagens
+!Intérpretes Originais
+!Dubladores 
+!<small>Temporadas</small>
+!<small>Ep. (s)</small>
+|-
+! colspan="6" |Personagens Principais
+|-
+| style="padding:0;" |[[Arquivo:Michael Scott The Office.jpg|80px]]
+|Michael Scott
+|[[Steve Carell]]
+|[[Marcelo Pissardini]]
+| colspan="2" |1ª-7ª, 9ª
+|-
+| style="padding:0;" |[[Arquivo:Dwight Schrute.jpg|80px]]
+|Dwight Schrute
+|[[Rainn Wilson]]
+|[[Fábio Moura]]
+| colspan="2" |1ª-9ª
+|-
+| style="padding:0;" |[[Arquivo:Jim Halpert.jpg|80px]]
+|Jim Halpert
+|[[John Krasinski]]
+|[[Alfredo Rollo]]
+| colspan="2" |1ª-9ª
+|-
+| style="padding:0;" |[[Arquivo:Pam Beesly.jpg|80px]]
+|Pam Beesly
+|[[Jenna Fischer]]
+|[[Márcia Regina]]
+| colspan="2" | 1ª-9ª
+|-
+| style="padding:0;" |[[Arquivo:Andy Bernard.jpg|80px]]
+|Andy Bernard
+|[[Ed Helms]]
+|[[Ricardo Sawaya]]
+| colspan="2" | 3ª-9ª
+|-
+| style="padding:0;" |[[Arquivo:Ryan Howard.jpg|80px]]
+|Ryan Howard
+|[[B.J. Novak]]
+|[[Wendel Bezerra]]
+| colspan="2" |1ª-9ª
+|-
+| rowspan="2" style="padding:0;" |[[Arquivo:Angela Martin.jpg|80px]]
+| rowspan="2" |Angela Martin
+| rowspan="2" |[[Angela Kinsey]]
+|[[Letícia Quinto]]
+| colspan="2" |1ª
+|-
+|[[Marli Bortoletto]]
+| colspan="2" |2ª-9ª
+|-
+| rowspan="2" style="padding:0;" |[[Arquivo:Kelly Kapoor.jpg|80px]]
+| rowspan="2" |Kelly Kapoor
+| rowspan="2" |[[Mindy Kaling]]
+|[[Isabel de Sá]]
+| colspan="2" |1ª
+|-
+|[[Raquel Marinho]]
+| colspan="2" |2ª-9ª
+|-
+| style="padding:0;" |[[Arquivo:Creed Bratton.jpg|80px]]
+|Creed Bratton 
+|[[Creed Bratton]]
+|[[Carlos Campanile]]
+| colspan="2" |1ª-9ª
+|-
+| style="padding:0;" |[[Arquivo:Oscar Martinez.jpeg|80px]]
+|Oscar Martinez
+|[[Oscar Nuñez]]
+|[[Luiz Antônio Lobue]]
+| colspan="2" |1ª-9ª
+|-
+| style="padding:0;" |[[Arquivo:Darryl Philbin.jpg|80px]]
+|Darryl Philbin
+|[[Craig Robinson]]
+|[[Marco Antônio Abreu]]
+| colspan="2" |1ª-9ª
+|-
+| style="padding:0;" |[[Arquivo:Erin Hannon.jpg|80px]]
+|Kelly Erin Hannon
+|[[Ellie Kemper]]
+|[[Silvia Suzy]]
+| colspan="2" |5ª-9ª
+|-
+| style="padding:0;" |[[Arquivo:Toby Flenderson.jpg|80px]]
+|Toby Flenderson
+|[[Paul Lieberstein]]
+|[[César Marchetti]]
+| colspan="2" |1ª-9ª
+|-
+| style="padding:0;" |[[Arquivo:Kevin Malone.jpg|80px]]
+|Kevin Malone
+|[[Brian Baumgartner]]
+|[[Wellington Lima]]
+| colspan="2" |1ª-9ª
+|-
+| style="padding:0;" |[[Arquivo:Phyllis Vance.jpg|80px]]
+|Phyllis Vance
+|[[Phyllis Smith]]
+|[[Rosa Maria Baroli]]
+| colspan="2" |1ª-9ª
+|-
+| style="padding:0;" |[[Arquivo:Stanley Hudson.jpg|80px]]
+|Stanley Hudson
+|[[Leslie David Baker]]
+|[[Antônio Moreno]]
+| colspan="2" |1ª-9ª
+|-
+| style="padding:0;" |[[Arquivo:Meredith Palmer.jpg|80px]]
+|Meredith Palmer
+|[[Kate Flannery]]
+|[[Isabel de Sá]]
+| colspan="2" |1ª-9ª
+|-
+| style="padding:0;" |[[Arquivo:Gabe Lewis.jpg|80px]]
+|Gabe Lewis
+|[[Zach Woods]]
+|[[Marco Aurélio Campos]]
+| colspan="2" |6ª-9ª
+|-
+| style="padding:0;" |[[Arquivo:Nellie Bertram.jpg|80px]]
+|Nellie Bertram
+|[[Catherine Tate]]
+|[[Maria Cláudia Cardoso]]
+| colspan="2" |7ª-9ª
+|-
+| rowspan="2" style="padding:0;" |[[Arquivo:Robert California.jpg|80px]]
+| rowspan="2" |Robert California
+| rowspan="2" |[[James Spader]]
+|[[Orlando Viggiani]]
+| colspan="2" |7ª
+|-
+|[[Armando Tiraboschi]]
+| colspan="2" |8ª
+|-
+| style="padding:0;" |[[Arquivo:Clark Green.jpg|80px]]
+|Clark Green
+|[[Clark Duke]]
+|[[Robson Kumode]]
+| colspan="2" |9ª
+|-
+| style="padding:0;" |[[Arquivo:Pete Miller.jpeg|80px]]
+| Peter "Pete" Miller
+|[[Jake Lacy]]
+|[[Diego Lima]]
+| colspan="2" |9ª
+|-
+! colspan="6" |Personagens Secundários
+|-
+| style="padding:0;" |[[Arquivo:Holly Flax.jpg|80px]]
+| Holly Flax
+|[[Amy Ryan]]
+|[[Cecília Lemes]]
+| colspan="2" |4ª-7ª
+|-
+| style="padding:0;" |[[Arquivo:Jan The Office US.jpg|80px]]
+|Jan Levinson-Gould 
+|[[Melora Hardin]]
+|[[Lúcia Helena]]
+| colspan="2" |1ª-9ª
+|-
+| style="padding:0;" |[[Arquivo:Roy The Office US.jpg|80px]]
+|Roy Anderson
+|[[David Denman]]
+|[[Alexandre Marconato]]
+| colspan="2" |1ª-7ª, 9ª
+|-
+| rowspan="4" style="padding:0;" |[[Arquivo:Todd Packer.jpeg|80px]]
+| rowspan="4" |Todd Packer
+| rowspan="4" |[[David Koechner]]
+|[[Paulo Porto]]
+|2ª
+|2, 14
+|-
+|[[Ivo Roberto]]
+|2ª
+|10
+|-
+|[[Carlos Silveira]]
+|3ª
+|14
+|-
+|[[Faduli Costa]]
+| colspan="2" |3ª-9ª
+|-
+| style="padding:0;" |[[Arquivo:Sr Brown TO US.jpeg|80px]]
+|Sr. Brown
+|[[Larry Wilmore]]
+|[[Guilherme Lopes]]
+| colspan="2" |1ª, 3ª
+|-
+| style="padding:0;" |[[Arquivo:Mose Schurte.jpeg|80px]]
+|Mose Schrute
+|[[Michael Schur]]
+|?
+| colspan="2" |3ª-9ª
+|-
+| rowspan="2" style="padding:0;" |[[Arquivo:Karen The Office US.jpg|80px]]
+| rowspan="2" |Karen Filippelli
+| rowspan="2" |[[Rashida Jones]]
+|[[Adriana Pissardini]]
+| colspan="2" |3ª-5ª
+|-
+|[[Maria Cláudia Cardoso]]
+| colspan="2" |7ª
+|-
+| rowspan="5" style="padding:0;" |[[Arquivo:Hank The Office US.jpeg|80px]]
+| rowspan="5" |Hank 
+| rowspan="5" |[[Hugh Dane]]
+| rowspan="2" |[[Guilherme Lopes]]
+|4ª
+|11
+|-
+|5ª
+|4
+|-
+|[[Renato Márcio]]
+|4ª
+|14
+|-
+|[[Sidney Lilla]]
+|5ª
+|9, 16
+|-
+|[[Gilberto Baroli]]
+|5ª
+|19
+|-
+| rowspan="2" style="padding:0;" |[[Arquivo:AJ The Office US.jpeg|80px]]
+| rowspan="2" | A.J.
+| rowspan="2" |[[Rob Huebel]]
+|[[Nestor Chiesse]]
+| colspan="2" | 5ª
+|-
+|[[Fritz Gianvito]]
+| colspan="2" |7ª 
+|-
+| rowspan="3" style="padding:0;" |[[Arquivo:Katy The Office US.jpeg|80px]]
+| rowspan="3" |Katy
+| rowspan="3" |[[Amy Adams]]
+|[[Raquel Marinho]]
+|1ª
+|6
+|-
+|[[Silvia Suzy]]
+|2ª
+|4
+|-
+|[[Letícia Quinto]]
+|2ª
+|11
+|-
+| rowspan="6" style="padding:0;" |[[Arquivo:David Wallace.jpg|80px]]
+| rowspan="6" |David Wallace
+| rowspan="6" |[[Andy Buckley]]
+|[[Marco Antônio Abreu]]
+| colspan="2" |2ª
+|-
+|[[Cassius Romero]]
+| colspan="2" |3ª-6ª
+|-
+|[[Leonardo Camillo]]
+|3ª
+|22-23
+|-
+|[[Sidney Lilla]]
+|4ª 
+|5
+|-
+|[[Fábio de Castro]]
+| colspan="2" |8ª
+|-
+|[[Tatá Guarnieri]]
+| colspan="2" |9ª
+|-
+| rowspan="2" style="padding:0;" |[[Arquivo:Josh Porter TO US.jpeg|80px]]
+| rowspan="2" |Josh Porter
+| rowspan="2" |[[Charles Esten]]
+|[[Sérgio Corcetti]]
+| colspan="2" |2ª
+|-
+|[[Fritz Gianvito]]
+| colspan="2" |3ª
+|-
+| style="padding:0;" |[[Arquivo:Charles Miner.jpeg|80px]]
+|Charles Miner
+|[[Idris Elba]]
+|[[Guilherme Lopes]]
+| colspan="2" |5ª
+|-
+| rowspan="2" style="padding:0;" |[[Arquivo:Nick The Office US.jpeg|80px]]
+| rowspan="2" |Nick
+| rowspan="2" |[[Nelson Franklin]]
+|[[Márcio Araújo]]
+| colspan="2" |4ª
+|-
+|[[Tatá Guarnieri]]
+| colspan="2" |6ª
+|-
+| rowspan="4" style="padding:0;" |[[Arquivo:Carol Stills.jpeg|80px]]
+| rowspan="4" |Carol Stills
+| rowspan="4" |[[Nancy Carell]]
+|[[Denise Reis]]
+|2ª
+|3
+|-
+|[[Luiza Viegas]]
+| 2ª
+|19
+|-
+|[[Cecília Lemes]]
+| colspan="2" |2ª-3ª, 9ª 
+|-
+| [[Alessandra Araújo]]
+| colspan="2" |7ª
+|-
+| style="padding:0;" |[[Arquivo:Jo Bennett.jpeg|80px]]
+|Jo Bennett
+|[[Kathy Bates]]
+|[[Rosana Beltrame]]
+| colspan="2" |6ª-7ª
+|-
+| style="padding:0;" |[[Arquivo:Danny The Office US.jpeg|80px]]
+|Danny Cordray
+|[[Timothy Olyphant]]
+|[[Nestor Chiesse]]
+| colspan="2" | 7ª
+|-
+| style="padding:0;" |[[Arquivo:Deangelo The Office US.jpeg|80px]]
+|Deangelo Vickers
+|[[Will Ferrell]]
+|[[Luiz Laffey]]
+| colspan="2" |7ª
+|-
+| rowspan="2" style="padding:0;" |[[Arquivo:David Brent The Office US.jpeg|80px]]
+| rowspan="2" |David Brent
+| rowspan="2" |[[Ricky Gervais]]
+|[[Sidney Lilla]]
+|7ª
+|14
+|-
+|[[Francisco Brêtas]]
+|7ª
+|26
+|-
+|
+|Tia Shirley
+|Maria Gillis
+|[[Gessy Fonseca]]
+| colspan="2" |9ª
+|-
+|
+|Jeb Schrute
+|Thomas Middleditch
+|[[Luiz Laffey]]
+| colspan="2" |9ª
+|-
+| rowspan="4" style="padding:0;" |[[Arquivo:Bob Vance The Office US.jpeg|80px]]
+| rowspan="4" |Bob Vance
+| rowspan="4" |Robert R. Shafer
+|[[Guilherme Lopes]]
+| colspan="2" |2ª-5ª
+|-
+| rowspan="2" |[[Sidney Lilla]]
+|2ª
+|22
+|-
+|4ª
+|10
+|-
+|[[Gilberto Baroli]]
+|5ª
+|25
+|-
+| rowspan="4" style="padding:0;" |[[Arquivo:Madge The Office US.jpeg|80px]]
+| rowspan="4" |Madge
+| rowspan="4" |Karly Rothenberg
+|[[Lúcia Helena]]
+|1ª
+|5
+|-
+|[[Silvia Suzy]]
+| rowspan="2" |2ª
+|4
+|-
+|[[Letícia Quinto]]
+|11
+|-
+|[[Patrícia Scalvi]]
+|3ª
+|19
+|-
+| rowspan="3" style="padding:0;" |[[Arquivo:Lonny The Office US.jpeg|80px]]
+| rowspan="3" |Lonny
+| rowspan="3" |Patrice O'Neal
+|[[Affonso Amajones]]
+|1ª
+|5
+|-
+|[[Guilherme Lopes]]
+|2ª
+|15
+|-
+|[[Sidney Lilla]]
+|3ª
+|19
+|}
+
+==Transmissão==
+===Televisão===
+{| class="wikitable-large"
+|-
+! width="50" |Canal
+!Data
+!Formato
+! Classificação
+!País
+|-
+| style="padding:0;" |[[Arquivo:FX Logo.png|80px]]
+|Abril de 2006 - Março de 2013
+|TV Paga 
+| rowspan="3" |{{CI|12}}
+| rowspan="3" |{{Bandeira|Brasil}}
+|-
+| style="padding:0;" |[[Arquivo:RecordTV.png|80px]]
+|5 de Fevereiro de 2008
+|TV Aberta
+|-
+| style="padding:0;" |[[Arquivo:Comedy Central Logo.png|80px]]
+| 17 de Fevereiro de 2020
+|TV Paga
+|}
+===Streaming===
+{| class="wikitable-large"
+|-
+! width="50" |Serviço
+!Data
+!Categoria
+!Formato
+!Classificação 
+!Temporadas
+!País
+|-
+| rowspan="3" style="padding:0;" |[[Arquivo:Netflix Logo2.png|80px]]
+|1 de Outubro de 2012
+| rowspan="9" |Séries
+| rowspan="9" |Digital
+| rowspan="6" |{{CI|12}}
+|1ª-6ª
+| rowspan="9" |{{Bandeira|Brasil}}
+|-
+|2 de Agosto de 2013
+|1ª-7ª
+|-
+|1 de Janeiro de 2023 - Presente
+|1ª-9ª
+|-
+| style="padding:0;" |[[Arquivo:Globoplay.png|80px]]
+|23 de Março de 2019
+| rowspan="6" |1ª-9ª
+|-
+| style="padding:0;" |[[Arquivo:Prime Video.png|80px]]
+|2021 - Presente
+|-
+| style="padding:0;" |[[Arquivo:Paramount+.png|80px]]
+|2021 - Presente
+|-
+| rowspan="2" style="padding:0;" |[[Arquivo:HBO Max.png|80px]]
+| rowspan="2" |28 de Julho de 2021 - Presente
+|{{CI|10}}
+|-
+| rowspan="2" |{{CI|12}}
+|-
+| style="padding:0;" |[[Arquivo:Star+ Logo.png|80px]]
+|Janeiro de 2022 - Presente
+|}
+
+==Ver Também== 
+*[[The Office (UK)]]
+
+[[es:La oficina]]
+[[Categoria:Séries]]
+[[Categoria:Séries americanas]]
+[[Categoria:Séries dos anos 2000]]
+[[Categoria:Séries dos anos 2010]]
+[[Categoria:Filmes e séries disponíveis na HBO Max Brasil]]
+[[Categoria:Dublagens dos anos 2000]]
+[[Categoria:Dublagens dos anos 2010]]
+[[Categoria:Dublagens de São Paulo]]
+[[Categoria:Dublagens para TV Paga]]

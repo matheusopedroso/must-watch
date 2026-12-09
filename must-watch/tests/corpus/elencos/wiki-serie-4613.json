@@ -1,0 +1,810 @@
+{
+ "tipo": "serie",
+ "titulo": "Band of Brothers",
+ "temporadas": [
+  1
+ ],
+ "elenco": [
+  {
+   "id": 52415,
+   "nome": "Michael Cudlitz",
+   "personagem": "Denver (Bull) Randleman"
+  },
+  {
+   "id": 123532,
+   "nome": "Rick Gomez",
+   "personagem": "George Luz"
+  },
+  {
+   "id": 35091,
+   "nome": "Scott Grimes",
+   "personagem": "Donald G. Malarkey"
+  },
+  {
+   "id": 20186,
+   "nome": "Damian Lewis",
+   "personagem": "Richard D. Winters"
+  },
+  {
+   "id": 17402,
+   "nome": "Ron Livingston",
+   "personagem": "Lewis Nixon"
+  },
+  {
+   "id": 65395,
+   "nome": "James Madio",
+   "personagem": "Frank J. Perconte"
+  },
+  {
+   "id": 2203,
+   "nome": "Neal McDonough",
+   "personagem": "Lynn D. (Buck) Compton"
+  },
+  {
+   "id": 55861,
+   "nome": "Kirk Acevedo",
+   "personagem": "Joe Toye"
+  },
+  {
+   "id": 14409,
+   "nome": "David Schwimmer",
+   "personagem": "Herbert Sobel"
+  },
+  {
+   "id": 2680,
+   "nome": "Donnie Wahlberg",
+   "personagem": "C. Carwood Lipton"
+  },
+  {
+   "id": 974,
+   "nome": "Dexter Fletcher",
+   "personagem": "John (Johnny) Martin"
+  },
+  {
+   "id": 33286,
+   "nome": "Matthew Settle",
+   "personagem": "Ronald Speirs"
+  },
+  {
+   "id": 9275,
+   "nome": "Frank John Hughes",
+   "personagem": "William (Wild Bill) Guarnere"
+  },
+  {
+   "id": 56366,
+   "nome": "Ross McCall",
+   "personagem": "Joseph Liebgott"
+  },
+  {
+   "id": 83137,
+   "nome": "Rick Warden",
+   "personagem": "Harry Welsh"
+  },
+  {
+   "id": 126429,
+   "nome": "Shane Taylor",
+   "personagem": "Eugene G. Roe"
+  },
+  {
+   "id": 19869,
+   "nome": "Peter Youngblood Hills",
+   "personagem": "Darrell C. (Shifty) Powers"
+  },
+  {
+   "id": 141770,
+   "nome": "Matthew Leitch",
+   "personagem": "Floyd M. (Tab) Talbert"
+  },
+  {
+   "id": 191750,
+   "nome": "Philip Barantini",
+   "personagem": "Wayne A. (Skinny) Sisk"
+  },
+  {
+   "id": 68535,
+   "nome": "Nicholas Aaron",
+   "personagem": "Robert E. (Popeye) Wynn"
+  },
+  {
+   "id": 76841,
+   "nome": "Robin Laing",
+   "personagem": "Edward J. (Babe) Heffron"
+  },
+  {
+   "id": 1232094,
+   "nome": "Nolan Hemmings",
+   "personagem": "Charles E. (Chuck) Grant"
+  },
+  {
+   "id": 1222346,
+   "nome": "Doug Allen",
+   "personagem": "Alton M. More"
+  },
+  {
+   "id": 63077,
+   "nome": "George Calil",
+   "personagem": "James H. (Mo) Alley, Jr."
+  },
+  {
+   "id": 17288,
+   "nome": "Michael Fassbender",
+   "personagem": "Burton P. (Pat) Christenson"
+  },
+  {
+   "id": 58112,
+   "nome": "Richard Speight Jr.",
+   "personagem": "Warren H. (Skip) Muck"
+  },
+  {
+   "id": 3211,
+   "nome": "Dale Dye",
+   "personagem": "Colonel Robert F. Sink"
+  },
+  {
+   "id": 77350,
+   "nome": "Douglas Spain",
+   "personagem": "Antonio C. Garcia"
+  },
+  {
+   "id": 157716,
+   "nome": "Tim Matthews",
+   "personagem": "Alex M. Penkala, Jr."
+  },
+  {
+   "id": 1227952,
+   "nome": "Rene L. Moreno",
+   "personagem": "Joseph Ramirez"
+  },
+  {
+   "id": 7498,
+   "nome": "Eion Bailey",
+   "personagem": "David Kenyon Webster"
+  },
+  {
+   "id": 1215332,
+   "nome": "Craig Heaney",
+   "personagem": "Roy W. Cobb"
+  },
+  {
+   "id": 1047350,
+   "nome": "Peter McCabe",
+   "personagem": "Donald B. Hoobler"
+  },
+  {
+   "id": 231272,
+   "nome": "Phil McKee",
+   "personagem": "Major Robert L. Strayer"
+  },
+  {
+   "id": 96522,
+   "nome": "Mark Huberman",
+   "personagem": "Lester Hashey"
+  },
+  {
+   "id": 203581,
+   "nome": "Ben Caplan",
+   "personagem": "Walter S. (Smokey) Gordon, Jr."
+  },
+  {
+   "id": 47933,
+   "nome": "Adam James",
+   "personagem": "Cleveland O. Petty"
+  },
+  {
+   "id": 67050,
+   "nome": "Ezra Godden",
+   "personagem": "Robert van Klinken"
+  },
+  {
+   "id": 3235173,
+   "nome": "David Nicolle",
+   "personagem": "Lt. Thomas A. Peacock"
+  },
+  {
+   "id": 5498139,
+   "nome": "Mark Lawrence",
+   "personagem": "William H. Dukeman, Jr."
+  },
+  {
+   "id": 70903,
+   "nome": "Marc Warren",
+   "personagem": "Albert Blithe"
+  },
+  {
+   "id": 50668,
+   "nome": "Jamie Bamber",
+   "personagem": "Jack E. Foley"
+  },
+  {
+   "id": 176,
+   "nome": "Kieran O'Brien",
+   "personagem": "Allen E. Vest"
+  },
+  {
+   "id": 1047358,
+   "nome": "Simon Schatzberger",
+   "personagem": "Joseph A. Lesniewski"
+  },
+  {
+   "id": 1211865,
+   "nome": "Rocky Marshall",
+   "personagem": "Earl J. McClung"
+  },
+  {
+   "id": 59715,
+   "nome": "Peter O'Meara",
+   "personagem": "Norman S. Dike, Jr."
+  },
+  {
+   "id": 2524,
+   "nome": "Tom Hardy",
+   "personagem": "John A. Janovec"
+  },
+  {
+   "id": 11108,
+   "nome": "Simon Pegg",
+   "personagem": "William S. Evans"
+  },
+  {
+   "id": 1115,
+   "nome": "Stephen Graham",
+   "personagem": "Myron Mike Ranney"
+  },
+  {
+   "id": 183812,
+   "nome": "Jason O'Mara",
+   "personagem": "Lt. Thomas Meehan"
+  },
+  {
+   "id": 17199,
+   "nome": "Corey Johnson",
+   "personagem": "Major Louis Kent"
+  },
+  {
+   "id": 20287,
+   "nome": "Laird Macintosh",
+   "personagem": "Jeep Driver"
+  },
+  {
+   "id": 1047370,
+   "nome": "Doug Cockle",
+   "personagem": "Father John Maloney"
+  },
+  {
+   "id": 30437,
+   "nome": "Iain Robertson",
+   "personagem": "George Smith"
+  },
+  {
+   "id": 62264,
+   "nome": "Ben Walden",
+   "personagem": "Referee Training"
+  },
+  {
+   "id": 112144,
+   "nome": "Freddie Joe Farnsworth",
+   "personagem": "Medic"
+  },
+  {
+   "id": 3308757,
+   "nome": "Nigel Hoyle",
+   "personagem": "Leo D. Boyle"
+  },
+  {
+   "id": 65624,
+   "nome": "Matt Hickey",
+   "personagem": "Patrick S. O'Keefe"
+  },
+  {
+   "id": 4820807,
+   "nome": "Marcos D'Cruze",
+   "personagem": "Joseph P. Domingus"
+  },
+  {
+   "id": 5667426,
+   "nome": "Alex Sabga-Brady",
+   "personagem": "Francis J. Mellet"
+  },
+  {
+   "id": 139945,
+   "nome": "Bart Ruspoli",
+   "personagem": "Edward J. Tipper"
+  },
+  {
+   "id": 5530,
+   "nome": "James McAvoy",
+   "personagem": "James W. Miller"
+  },
+  {
+   "id": 125660,
+   "nome": "Andrew Scott",
+   "personagem": "John D. Hall"
+  },
+  {
+   "id": 11669,
+   "nome": "Jimmy Fallon",
+   "personagem": "Colonel George C. Rice"
+  },
+  {
+   "id": 3492,
+   "nome": "Colin Hanks",
+   "personagem": "Lt. Henry Jones"
+  },
+  {
+   "id": 55470,
+   "nome": "Dominic Cooper",
+   "personagem": "Allington"
+  },
+  {
+   "id": 67206,
+   "nome": "Andrew Howard",
+   "personagem": "Clarence Hester"
+  },
+  {
+   "id": 214581,
+   "nome": "Luke Roberts",
+   "personagem": "Herbert J. Suerth"
+  },
+  {
+   "id": 35863,
+   "nome": "Andrew-Lee Potts",
+   "personagem": "Eugene E. Jackson"
+  },
+  {
+   "id": 7219,
+   "nome": "David Andrews",
+   "personagem": "General Elbridge G. Chapman"
+  },
+  {
+   "id": 65642,
+   "nome": "John Light",
+   "personagem": "Lt. Col. O. Dobie"
+  },
+  {
+   "id": 157753,
+   "nome": "Harry Peacock",
+   "personagem": "Fake German"
+  },
+  {
+   "id": 71770,
+   "nome": "Stephen McCole",
+   "personagem": "Frederick T. (Moose) Heyliger"
+  },
+  {
+   "id": 659,
+   "nome": "Wolf Kahler",
+   "personagem": "German General"
+  },
+  {
+   "id": 29616,
+   "nome": "William Armstrong",
+   "personagem": "General Anthony MacAuliffe"
+  },
+  {
+   "id": 1013257,
+   "nome": "Lucie Jeanne",
+   "personagem": "Renee Lemarie"
+  },
+  {
+   "id": 1266585,
+   "nome": "James Greene",
+   "personagem": "Old Man On Bicycle"
+  },
+  {
+   "id": 62892,
+   "nome": "Anatole Taubman",
+   "personagem": "Otto Herzfeld"
+  },
+  {
+   "id": 173666,
+   "nome": "Jason Done",
+   "personagem": "Drunk G.I."
+  },
+  {
+   "id": 15094,
+   "nome": "Diana Kent",
+   "personagem": "Mrs. Lamb"
+  },
+  {
+   "id": 72100,
+   "nome": "Joseph May",
+   "personagem": "Edward J. Shames"
+  },
+  {
+   "id": 215460,
+   "nome": "Jonjo O'Neill",
+   "personagem": "Replacement One"
+  },
+  {
+   "id": 78598,
+   "nome": "Dave Power",
+   "personagem": "Rudolph R. Dittrich"
+  },
+  {
+   "id": 1222026,
+   "nome": "Graham Seed",
+   "personagem": "Brigadier General Red Beret"
+  },
+  {
+   "id": 44736,
+   "nome": "Goran Kostić",
+   "personagem": "Prisoner with Corpse"
+  },
+  {
+   "id": 2579436,
+   "nome": "Jonie Broom",
+   "personagem": "Hans Schmidt"
+  },
+  {
+   "id": 178625,
+   "nome": "Ricky Nixon",
+   "personagem": "Young German Sentry"
+  },
+  {
+   "id": 186197,
+   "nome": "Paul Herzberg",
+   "personagem": "German Doctor at Checkpoint"
+  },
+  {
+   "id": 550551,
+   "nome": "Christian Malcolm",
+   "personagem": "MP at Lansberg"
+  },
+  {
+   "id": 1753160,
+   "nome": "Milo Twomey",
+   "personagem": "Army Doctor"
+  },
+  {
+   "id": 28896,
+   "nome": "Jack Wouterse",
+   "personagem": "Dutch Farmer in Barn"
+  },
+  {
+   "id": 1237276,
+   "nome": "Dirk Galuba",
+   "personagem": "German MP"
+  },
+  {
+   "id": 2116355,
+   "nome": "David Crow",
+   "personagem": "Corporal"
+  },
+  {
+   "id": 1477142,
+   "nome": "Iain Fletcher",
+   "personagem": "Bernard J. (Doc) Ryan"
+  },
+  {
+   "id": 1806673,
+   "nome": "Toby Ross-Bryant",
+   "personagem": "Medic Paul Jones"
+  },
+  {
+   "id": 934057,
+   "nome": "Luke Griffin",
+   "personagem": "Terrence C. (Salty) Harris"
+  },
+  {
+   "id": 5878349,
+   "nome": "Paul Williams",
+   "personagem": "Private Jack Olsen"
+  },
+  {
+   "id": 5669145,
+   "nome": "Jeremy Finch",
+   "personagem": "British Paratrooper"
+  },
+  {
+   "id": 1104994,
+   "nome": "Oscar Pearce",
+   "personagem": "Richard H. Hughes"
+  },
+  {
+   "id": 107382,
+   "nome": "Steve Chaplin",
+   "personagem": "Pilot"
+  },
+  {
+   "id": 1220310,
+   "nome": "Nick Lopez",
+   "personagem": "US Guard"
+  },
+  {
+   "id": 75789,
+   "nome": "Simon Fenton",
+   "personagem": "Gerald J. Lorraine"
+  },
+  {
+   "id": 4201615,
+   "nome": "Richard D. Winters",
+   "personagem": ""
+  },
+  {
+   "id": 1395735,
+   "nome": "Freerk Bos",
+   "personagem": "Dutch Farmer"
+  },
+  {
+   "id": 4201565,
+   "nome": "William 'Bill' Guarnere",
+   "personagem": ""
+  },
+  {
+   "id": 4201569,
+   "nome": "Edward 'Babe' Heffron",
+   "personagem": ""
+  },
+  {
+   "id": 3168288,
+   "nome": "Richard Lynson",
+   "personagem": "Officer in Hospital"
+  },
+  {
+   "id": 1485885,
+   "nome": "Hans Georg Nenning",
+   "personagem": "German Baker"
+  },
+  {
+   "id": 318970,
+   "nome": "Joel Beckett",
+   "personagem": "Charge of Quarters"
+  },
+  {
+   "id": 172917,
+   "nome": "Chris Robson",
+   "personagem": "Surrendering German"
+  },
+  {
+   "id": 43496,
+   "nome": "Suzanne Roquette",
+   "personagem": "German Widow"
+  },
+  {
+   "id": 1020045,
+   "nome": "Lee Colley",
+   "personagem": "Soldier - 28th Infantry"
+  },
+  {
+   "id": 2545432,
+   "nome": "Marc Ryan-Jordan",
+   "personagem": "John T. Julian"
+  },
+  {
+   "id": 1231199,
+   "nome": "Alexis Conran",
+   "personagem": "George Lavenson"
+  },
+  {
+   "id": 3799867,
+   "nome": "Michael Edmiston",
+   "personagem": "Leadman Training"
+  },
+  {
+   "id": 4201574,
+   "nome": "Carwood Lipton",
+   "personagem": ""
+  },
+  {
+   "id": 1077780,
+   "nome": "Adam Sims",
+   "personagem": "John S. Zielinski, Jr."
+  },
+  {
+   "id": 1350908,
+   "nome": "Scott Rognlien",
+   "personagem": "Trooper - F Company"
+  },
+  {
+   "id": 5666626,
+   "nome": "Tom George",
+   "personagem": "Pvt. White"
+  },
+  {
+   "id": 3434247,
+   "nome": "Kristina Brändén Whitaker",
+   "personagem": "German Girl with Eggs"
+  },
+  {
+   "id": 2991128,
+   "nome": "Isabella Seibert",
+   "personagem": "German Girl in Bed"
+  },
+  {
+   "id": 2217712,
+   "nome": "Wil Röttgen",
+   "personagem": "German Officer in Cart"
+  },
+  {
+   "id": 12768,
+   "nome": "Dan van Husen",
+   "personagem": "Alleged Commandant"
+  },
+  {
+   "id": 4201576,
+   "nome": "John Martin",
+   "personagem": ""
+  },
+  {
+   "id": 85828,
+   "nome": "Peter Stark",
+   "personagem": "German inside Barn"
+  },
+  {
+   "id": 1539378,
+   "nome": "Malcolm Kaye",
+   "personagem": "Prisoner with Janovec"
+  },
+  {
+   "id": 122344,
+   "nome": "William Meredith",
+   "personagem": "2nd Replacement"
+  },
+  {
+   "id": 259755,
+   "nome": "Hugo Metsers",
+   "personagem": "John van Kooijk"
+  },
+  {
+   "id": 1794394,
+   "nome": "Colin Ridgewell",
+   "personagem": "German Soldier Shot"
+  },
+  {
+   "id": 5669391,
+   "nome": "Bill Laurence",
+   "personagem": "German in woods"
+  },
+  {
+   "id": 5667261,
+   "nome": "Paul Murphy",
+   "personagem": "Young G.I."
+  },
+  {
+   "id": 40689,
+   "nome": "William Tapley",
+   "personagem": "British Tank Commander"
+  },
+  {
+   "id": 549331,
+   "nome": "Jamie Harding",
+   "personagem": "Young French Boy"
+  },
+  {
+   "id": 4146437,
+   "nome": "James Hurn",
+   "personagem": "Replacement One"
+  },
+  {
+   "id": 2097153,
+   "nome": "Benjamin Montague",
+   "personagem": "Private Matt McDowell"
+  },
+  {
+   "id": 2933253,
+   "nome": "Tim Davenport",
+   "personagem": "Wounded Soldier"
+  },
+  {
+   "id": 205222,
+   "nome": "Mark Wakeling",
+   "personagem": "Pilot - Plane 66"
+  },
+  {
+   "id": 993157,
+   "nome": "Tony Devlin",
+   "personagem": "Ralph R. (Doc) Spina"
+  },
+  {
+   "id": 1901227,
+   "nome": "Jordan Frieda",
+   "personagem": "Replacement"
+  },
+  {
+   "id": 1665854,
+   "nome": "Ben Hecker",
+   "personagem": "German Man in Flat"
+  },
+  {
+   "id": 1359456,
+   "nome": "David Blair",
+   "personagem": "Co-Pilot"
+  },
+  {
+   "id": 230683,
+   "nome": "Gertrude Thoma",
+   "personagem": "German Woman in Flat"
+  },
+  {
+   "id": 1237590,
+   "nome": "Ben Peyton",
+   "personagem": "Warrant Officer Hill"
+  },
+  {
+   "id": 1422586,
+   "nome": "Philip Rham",
+   "personagem": "German Colonel"
+  },
+  {
+   "id": 1161462,
+   "nome": "Maxwell Hutcheon",
+   "personagem": "German Waiter"
+  },
+  {
+   "id": 5669396,
+   "nome": "Rebecca Okot",
+   "personagem": "Anna The Nurse"
+  },
+  {
+   "id": 4201575,
+   "nome": "Donald Malarkey",
+   "personagem": ""
+  },
+  {
+   "id": 2618014,
+   "nome": "Martin Lawton",
+   "personagem": "German Grandfather"
+  },
+  {
+   "id": 137930,
+   "nome": "Christoph Dostal",
+   "personagem": "Senior German"
+  },
+  {
+   "id": 5670891,
+   "nome": "Martin Arno",
+   "personagem": "Junior German"
+  },
+  {
+   "id": 2350043,
+   "nome": "Jonathan Edwards Young",
+   "personagem": "Lt. John W. Kelley"
+  },
+  {
+   "id": 5666895,
+   "nome": "Matthew Duquenoy",
+   "personagem": "Co-Pilot - Plane 66"
+  },
+  {
+   "id": 4201584,
+   "nome": "Darrell 'Shifty' Powers",
+   "personagem": ""
+  },
+  {
+   "id": 1320745,
+   "nome": "Paul Bentley",
+   "personagem": "Old German Man in Lansberg"
+  },
+  {
+   "id": 5670999,
+   "nome": "Maureen Younger",
+   "personagem": "German Hausfrau"
+  },
+  {
+   "id": 5671119,
+   "nome": "Joe Villa",
+   "personagem": "2nd Replacement"
+  },
+  {
+   "id": 2283694,
+   "nome": "David Forest",
+   "personagem": "Prisoner saying Danke"
+  },
+  {
+   "id": 592173,
+   "nome": "Josefien Hendriks",
+   "personagem": "Young Dutch Girl"
+  },
+  {
+   "id": 4506333,
+   "nome": "Billy Hill",
+   "personagem": "Dutch Farmer's Son"
+  },
+  {
+   "id": 4026839,
+   "nome": "Dean Blanke",
+   "personagem": "German Grandson"
+  }
+ ],
+ "outrosNomes": {}
+}

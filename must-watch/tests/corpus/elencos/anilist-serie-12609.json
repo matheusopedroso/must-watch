@@ -1,0 +1,309 @@
+{
+ "tipo": "serie",
+ "titulo": "Dragon Ball",
+ "temporadas": [
+  1
+ ],
+ "elenco": [
+  {
+   "id": 90496,
+   "nome": "Masako Nozawa",
+   "personagem": "Son Goku (voz)"
+  },
+  {
+   "id": 85285,
+   "nome": "大塚周夫",
+   "personagem": "Tao Pai Pai (voz)"
+  },
+  {
+   "id": 65510,
+   "nome": "Mayumi Tanaka",
+   "personagem": "Kulilin (voz)"
+  },
+  {
+   "id": 85286,
+   "nome": "Toshio Furukawa",
+   "personagem": "Piccolo Jr. (voz)"
+  },
+  {
+   "id": 1680,
+   "nome": "Mami Koyama",
+   "personagem": "Lunch (voz)"
+  },
+  {
+   "id": 100124,
+   "nome": "Hirotaka Suzuoki",
+   "personagem": "Tien Shinhan (voz)"
+  },
+  {
+   "id": 81852,
+   "nome": "青野武",
+   "personagem": "Piccolo Daimao (voz)"
+  },
+  {
+   "id": 618,
+   "nome": "宮内幸平",
+   "personagem": "Kame Sen'nin (voz)"
+  },
+  {
+   "id": 122482,
+   "nome": "江森浩子",
+   "personagem": "Chaozu (voz)"
+  },
+  {
+   "id": 122193,
+   "nome": "鶴ひろみ",
+   "personagem": "Bulma (voz)"
+  },
+  {
+   "id": 619,
+   "nome": "八奈見乗児",
+   "personagem": "Narrador (voz)"
+  },
+  {
+   "id": 1681,
+   "nome": "Tessyo Genda",
+   "personagem": "Shū (voz)"
+  },
+  {
+   "id": 122373,
+   "nome": "Naoki Tatsuta",
+   "personagem": "Oolong (voz)"
+  },
+  {
+   "id": 105816,
+   "nome": "千葉繁",
+   "personagem": "Pilaf (voz)"
+  },
+  {
+   "id": 40327,
+   "nome": "Toru Furuya",
+   "personagem": "Yamcha (voz)"
+  },
+  {
+   "id": 549566,
+   "nome": "山田栄子",
+   "personagem": "Mai (voz)"
+  },
+  {
+   "id": 122192,
+   "nome": "渡辺菜生子",
+   "personagem": "Puar (voz)"
+  },
+  {
+   "id": 122191,
+   "nome": "郷里大輔",
+   "personagem": "Gyūmaō (voz)"
+  },
+  {
+   "id": 554387,
+   "nome": "佐藤正治",
+   "personagem": "Crocodile (voz)"
+  },
+  {
+   "id": 1682,
+   "nome": "大竹宏",
+   "personagem": "Ninjinka (voz)"
+  },
+  {
+   "id": 1449819,
+   "nome": "荘真由美",
+   "personagem": "Chichi (voz)"
+  },
+  {
+   "id": 6503764,
+   "nome": "大野由佳",
+   "personagem": "Gal (voz)"
+  },
+  {
+   "id": 6503767,
+   "nome": "田口法子",
+   "personagem": "Girl (voz)"
+  },
+  {
+   "id": 144103,
+   "nome": "Chieko Honda",
+   "personagem": "Daughter (voz)"
+  },
+  {
+   "id": 83930,
+   "nome": "内海賢二",
+   "personagem": "Shenlong (voz)"
+  },
+  {
+   "id": 85287,
+   "nome": "鈴木富子",
+   "personagem": "Villager (voz)"
+  },
+  {
+   "id": 551981,
+   "nome": "Issei Futamata",
+   "personagem": "Rabbit Gang Member (voz)"
+  },
+  {
+   "id": 1241540,
+   "nome": "田中亮一",
+   "personagem": "Villager (voz)"
+  },
+  {
+   "id": 552681,
+   "nome": "Reiko Suzuki",
+   "personagem": "Old Woman (voz)"
+  },
+  {
+   "id": 547979,
+   "nome": "小林通孝",
+   "personagem": "Store Clerk (voz)"
+  },
+  {
+   "id": 547987,
+   "nome": "中野聖子",
+   "personagem": "Mother (voz)"
+  },
+  {
+   "id": 555171,
+   "nome": "村松康雄",
+   "personagem": "Villager (voz)"
+  }
+ ],
+ "outrosNomes": {
+  "618": [
+   "宮内幸平",
+   "Kouhei Miyauchi",
+   "宮内幸平",
+   "宮内 幸平",
+   "Kōhei Miyauchi"
+  ],
+  "619": [
+   "八奈見乗児",
+   "八奈見 乗児",
+   "Jouji Yanami",
+   "Johji Yanami",
+   "Янами Дзёдзи",
+   "야나미 조지",
+   "Shigemitsu Shirato",
+   "白土 繁満",
+   "Joji Yanami",
+   "八奈美乗児",
+   "八奈见乘儿"
+  ],
+  "1682": [
+   "大竹宏",
+   "大竹宏",
+   "Hiroshi Ohtake",
+   "Hiroshi Ōtake",
+   "Hiroshi Otake",
+   "Hiroshi Ôtake"
+  ],
+  "81852": [
+   "青野武",
+   "あおの たけし",
+   "아오노 다케시"
+  ],
+  "83930": [
+   "内海賢二",
+   "内海 賢二"
+  ],
+  "85285": [
+   "大塚周夫",
+   "大塚周夫",
+   "Оцука Тикао",
+   "Ootsuka Chikao",
+   "Chikao Ōtsuka",
+   "Chikao Otsuka",
+   "Chikao Ootsuka",
+   "Chikao Ôtsuka",
+   "오오츠카 치카오"
+  ],
+  "85287": [
+   "鈴木富子"
+  ],
+  "105816": [
+   "千葉繁",
+   "前田正治",
+   "Maeda Masaharu",
+   "千葉 繁",
+   "千葉繫",
+   "شیگرو چیبا"
+  ],
+  "122191": [
+   "郷里大輔",
+   "郷里 大輔",
+   "Gōri Daisuke",
+   "Yoshio Nagahori",
+   "長堀 芳夫",
+   "Nagahori Yoshio",
+   "ごうり だいすけ",
+   " Daisuke Gohri",
+   "Daisuke Gore",
+   "Daisuke Gouri",
+   "Daisuke Gôsato",
+   "Daisuke Kyôri",
+   "고리 다이스케",
+   "乡里大辅"
+  ],
+  "122192": [
+   "渡辺菜生子",
+   "渡辺 菜生子",
+   "渡边菜生子",
+   "わたなべ なおこ"
+  ],
+  "122193": [
+   "鶴ひろみ",
+   "鶴ひろみ",
+   "هیرومی تسورو"
+  ],
+  "122482": [
+   "江森浩子",
+   "江森 浩子",
+   " Emori Hiroko"
+  ],
+  "547979": [
+   "小林通孝",
+   "新田 三士郎",
+   "小林 通孝",
+   "Sanshirou Nitta",
+   "Sanshirō Nitta",
+   "Sanshiroh Nitta"
+  ],
+  "547987": [
+   "中野聖子",
+   "中野 聖子"
+  ],
+  "549566": [
+   "山田栄子",
+   "Eiko Hisamura",
+   "久村栄子"
+  ],
+  "554387": [
+   "佐藤正治",
+   "佐藤 正治",
+   "Masaharu Satou",
+   "さとう まさはる",
+   "Masaharu Sato",
+   "Masaharu Satô"
+  ],
+  "555171": [
+   "村松康雄"
+  ],
+  "1241540": [
+   "田中亮一",
+   "Ryôichi Tanaka",
+   "Ryouichi Tanaka",
+   "たなか りょういち",
+   "Ryōichi Tanaka"
+  ],
+  "1449819": [
+   "荘真由美",
+   "Mayumi Shō",
+   "Mayumi Shô",
+   "荘 真由美"
+  ],
+  "6503764": [
+   "大野由佳"
+  ],
+  "6503767": [
+   "田口法子"
+  ]
+ }
+}

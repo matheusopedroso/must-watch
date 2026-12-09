@@ -1,0 +1,331 @@
+{{Infobox de produção redublagem
+|título_original=''The Matrix''
+|image1=Matrix.jpg
+|estúdio_de_dublagem_1=[[Sigma]]
+|direção_de_dublagem_1=[[Fátima Mourão]]
+|locutor 1=[[Jorge Barcellos]]
+|leitura de placas 1=[[Celso Alves]]
+|lugar_de_dublagem_1=São Paulo, SP {{Bandeira|SP}}
+|estúdio_de_dublagem_2=[[Delart]]
+|direção_de_dublagem_2=[[Pádua Moreira]]
+|locutor 2=[[Pádua Moreira]]
+|leitura de placas 2=[[Pádua Moreira]]
+|lugar_de_dublagem_2=Rio de Janeiro, RJ {{Bandeira|RJ}}
+|data_de_gravação=1999<br><small>(Sigma)</small><hr>2001<br><small>(Delart)</small>
+|dublagem_em_português_produzido_por=[[Arquivo:Warner Bros. Discorvery Logo 2.png|80px]]
+|idioma_original=Inglês {{Bandeira|Estados Unidos}}
+|país_de_origem_1=Estados Unidos {{Bandeira|EUA}}
+|país_de_origem_2=Austrália {{Bandeira|Austrália}}
+|ano=1999
+|duração=2h 16min
+|sucessor=[[Animatrix]]<hr>[[Matrix Reloaded]]
+}}'''Matrix''' (''The Matrix'') é um filme de ação e ficção científica de 1999 escrito e dirigido pelos irmãos Wachowski. ​​É o primeiro filme da ''[[Matrix (franquia)|franquia Matrix]]'', estrelando [[Keanu Reeves]], [[Laurence Fishburne]], [[Carrie-Anne Moss]], [[Hugo Weaving]] e [[Joe Pantoliano]]. Ele retrata um futuro distópico em que a humanidade está inconscientemente presa dentro da Matrix, uma realidade simulada criada por máquinas inteligentes. Acreditando que o hacker de computador Neo seja "o Único" profetizado para derrotá-los, Morpheus o recruta para uma rebelião contra as máquinas.
+
+''Matrix'' estreou com grande aclamação da crítica, que elogiou seus efeitos visuais inovadores, sequências de ação, cinematografia e valor de entretenimento. O filme foi um sucesso de bilheteria, arrecadando mais de US$ 460 milhões com um orçamento de US$ 63 milhões, tornando-se o filme de maior bilheteria da Warner Bros. de 1999 e o quarto filme de maior bilheteria daquele ano. O filme recebeu indicações no 72º Oscar de ''Melhores Efeitos Visuais'', ''Melhor Edição de Filme'', ''Melhor Som'' e ''Melhor Edição de Som'', vencendo todas as quatro categorias. O filme também recebeu vários outros prêmios, incluindo ''Melhor Som'' e ''Melhores Efeitos Visuais Especiais'' no 53º British Academy Film Awards, e os Wachowskis foram premiados como ''Melhor Diretor'' e ''Melhor Filme de Ficção Científica'' no 26º Saturn Awards. ''Matrix'' é considerado um dos maiores filmes de ficção científica de todos os tempos.
+
+O sucesso do filme levou a duas sequências dos Wachowskis, ambas lançadas em 2003, ''[[Matrix Reloaded]]'' e ''[[Matrix Revolutions]]''. A franquia Matrix foi expandida ainda mais por meio da produção de histórias em quadrinhos, videogames e um filme de antologia de animação, ''[[Animatrix]]'', com o qual os Wachowskis estavam fortemente envolvidos. A franquia também inspirou livros e teorias expandindo algumas das ideias religiosas e filosóficas aludidas nos filmes. Um quarto filme, intitulado ''[[Matrix Resurrections]]'', dirigido exclusivamente por Lana Wachowski foi lançado em 2021.
+
+{{Sinopse|O jovem programador Thomas Anderson é atormentado por estranhos pesadelos em que está sempre conectado por cabos a um imenso sistema de computadores do futuro. À medida que o sonho se repete, ele começa a desconfiar da realidade. Thomas conhece os misteriosos Morpheus e Trinity e descobre que é vítima de um sistema inteligente e artificial chamado Matrix, que manipula a mente das pessoas e cria a ilusão de um mundo real enquanto usa os cérebros e corpos dos indivíduos para produzir energia.}}
+
+==Elenco==
+{| class="wikitable-large"
+|- 
+! rowspan="2" width="50" |Imagens 
+! rowspan="2" |Personagens
+! rowspan="2" |Intérpretes Originais 
+! colspan="2" |Dubladores
+|- 
+![[Sigma]]<br>(1999)
+![[Delart]]<br>(2001)
+|-
+| style="padding:0;" |[[Arquivo:Neo (Matrix).jpg|80px]]
+|Thomas Anderson / Neo
+|[[Keanu Reeves]]
+|[[Orlando Viggiani]]
+|[[Reynaldo Buzzoni]]
+|-
+| style="padding:0;" |[[Arquivo:MTRX-Morpheus.png|80px]]
+|Morfeu
+|[[Laurence Fishburne]]
+|[[Guilherme Lopes]]
+|[[Márcio Simões]]
+|-
+| style="padding:0;" |[[Arquivo:MTRX-Trinity.png|80px]]
+|Trinity
+|[[Carrie-Anne Moss]]
+| colspan="2" |[[Fátima Mourão]]
+|-
+| style="padding:0;" |[[File:Agente Smith 2 (matrix).jpg|80px]]
+|Agente Smith
+|[[Hugo Weaving]]
+|[[Armando Tiraboschi]]
+|[[Hélio Ribeiro]]
+|-
+| style="padding:0;" | [[Arquivo:MTRX-Oráculo.png|80px]]
+|Oráculo
+|[[Gloria Foster]]
+|[[Isaura Gomes]]
+|[[Sumára Louise]]
+|-
+| style="padding:0;" |[[Arquivo:MTRX-Cypher.png|80px]]
+|Cypher
+|[[Joe Pantoliano]]
+|[[Francisco Brêtas]]
+|[[Marco Antônio Costa]]
+|-
+| style="padding:0;" |[[File:Tank (Matrix).jpg|80px]]
+|Tank
+
+|[[Marcus Chong]]
+|[[Wendel Bezerra]]
+|[[Paulo Vignolo]]
+|-
+| style="padding:0;" |[[File:Apoc (Matrix).jpg|80px]]
+|Apoc
+|[[Julian Arahanga]] 
+|[[Ronaldo Artinic]]
+|[[Jorge Lucas]]
+|-
+| style="padding:0;" |[[File:Mouse (Matrix).jpg|80px]]
+|Mouse
+|[[Matt Doran]]
+|[[Figueira Júnior]]
+|[[Manolo Rey]]
+|-
+| style="padding:0;" |[[File:Switch (Matrix).jpg|80px]]
+|Switch
+|[[Belinda McClory]] 
+|[[Patrícia Scalvi]]
+|[[Miriam Ficher]]
+|-
+| style="padding:0;" |[[File:Dozer (Matrix).jpg|80px]]
+|Dozer
+|[[Anthony Ray Parker]]
+|[[Antônio Moreno]]
+|[[Mauro Ramos]]
+|-
+| style="padding:0;" |[[File:Agente Brown (Matrix).png|80px]]
+| Agente Brown
+|[[Paul Goddard]]
+|[[Felipe Di Nardo]]
+|[[Marco Ribeiro]]
+|-
+| style="padding:0;" |[[File:Agente Jones (Matrix).jpg|80px]]
+|Agente Jones
+|[[Robert Taylor II]]
+|[[Eudes Carvalho]]
+|[[Dário de Castro]]
+|-
+| style="padding:0;" |[[File:Rhineheart (Matrix).jpg|80px]]
+|Rhineheart
+|[[David Aston]]
+|[[Carlos Campanile]]
+| [[Luiz Feier Motta]] 
+|-
+| style="padding:0;" |[[File:Choi (Matrix).jpg|80px]]
+|Choi
+|[[Marc Aden Gray]]
+|[[Rogério Vieira]]
+|[[Philippe Maia]]
+|-
+| style="padding:0;" |[[File:Garoto da colher (Matrix).jpg|80px]]
+|Garoto da colher
+|[[Rowan Witt]]
+|[[Thiago Keplmair]]
+|[[Caio César de Melo]]
+|-
+| style="padding:0;" |[[File:Tenente (Matrix).jpg|80px]]
+|Tenente
+|[[Bill Young]] 
+|[[Renato Master]]
+|[[Walmir Barbosa]]
+|-
+| style="padding:0;" |[[File:Entregador-da-FedEx-_Matrix_.png|80px]]
+|Entregador da FedEx
+|[[David O'Connor]]
+| [[Renato Soares]]
+|[[José Luiz Barbeito]]
+|-
+| style="padding:0;" |[[File:Homem com celular (Matrix).jpg|80px]]
+|Homem com celular
+|[[Jeremy Ball]]
+| ?
+|[[José Augusto Sendim]]
+|-
+| style="padding:0;" |[[File:Dujour-Coelha-Branca-_Matrix_.png|80px]] 
+|Dujour / Coelha Branca
+|[[Ada Nicodemou]]
+| ?
+| rowspan="2" |[[Wânia Rocha]]
+|-
+| style="padding:0;" |[[File:Priestess-_Matrix_.png|80px]]
+|Priestess 
+|[[Deni Gordon]]
+| ?
+|}
+
+===Vozes Adicionais===
+====[[Delart]]====
+*[[José Augusto Sendim]]
+*[[José Luiz Barbeito]]
+*[[Maurício Berger]]
+*[[Philippe Maia]]
+*[[Walmir Barbosa]]
+
+==Dublagem nas Transmissões==
+{| class="wikitable-small"
+|-
+!Estúdio
+!Mídia
+|-
+|[[Sigma]]
+|VHS/ Avião
+|-
+|[[Delart]]
+|DVD (Ultimate Matrix Collection)/ Blu-ray/ Televisão/ TV Paga/ Netflix/ iTunes Store/ HBO Max/ Amazon Prime Video
+|}
+
+==Transmissão==
+===Home Vídeo===
+{| class="wikitable-large"
+|-
+! width="50" | Empresa
+!Data
+!Dublagem
+!Formato
+!Classificação 
+!País
+|-
+| rowspan="3" style="padding: 0;" |{{Arquivo|Warner Home Video Logo}}
+|2000
+|[[Sigma]]
+|{{Arquivo|VHS}}
+|{{CI|14}}
+| rowspan="3" |{{Bandeira|Brasil}}
+|-
+|22 de maio de 2007
+| rowspan="2" |[[Delart]]
+|[[Arquivo:DVD.png|80px]]
+| rowspan="2" |{{CI|12}}
+|-
+|14 de outubro de 2008<ref>[https://www.blu-ray.com/movies/The-Matrix-Blu-ray/26589/ DVD]</ref> 
+|[[Arquivo:Blu-ray Disc.svg|80px]]
+|}
+
+===Televisão===
+{| class="wikitable-large"
+|-
+! width="50" |Canal
+!Data
+!Dublagem
+!Formato
+!Classificação 
+!País
+|-
+| style="padding:0;" |{{Arquivo|HBO}}
+|21 de janeiro de 2001
+| rowspan="11" |[[Delart]]
+| rowspan="2" |TV Paga
+| rowspan="11" |{{CI|14}}
+| rowspan="11" |{{Bandeira|Brasil}}
+|-
+| style="padding:0;" |[[Arquivo:HBOPlus2001.svg|80px]]
+|16 de dezembro de 2001
+|-
+| style="padding:0;" |[[Arquivo:SBT2001.webp|80px]]<br>[[Arquivo:SBT2004.png|80px]]
+|9 de abril de 2002<ref>[https://sbtpedia.fandom.com/pt-br/wiki/Matrix Exibição inédita em TV Aberta no SBT]</ref>-1 de fevereiro de 2014
+|TV Aberta
+|-
+| style="padding:0;" |[[Arquivo:TNT1996-2003.svg|80px]]
+|2 de maio de 2003
+| rowspan="6" |TV Paga
+|-
+| style="padding:0;" |[[Arquivo:WarnerChannel2000.png|80px]]
+|13 de outubro de 2003
+|-
+| style="padding:0;" |[[Arquivo:Cinemax 1997.svg|80px]]
+|4 de dezembro de 2011
+|-
+| style="padding:0;" |{{Arquivo|Space}}
+|4 de fevereiro de 2012
+|-
+| style="padding:0;" |[[Arquivo:TCM2009.svg|80px]]
+|9 de março de 2012
+|-
+| style="padding:0;" |{{LogoPreta|TBS2011.png|80px}}
+|5 de fevereiro de 2016
+|-
+| style="padding:0;" |[[Arquivo:Globo2015.png|80px]]
+|16 de maio de 2021<ref>[https://tvglobo.fandom.com/pt-br/wiki/Filmes_que_migraram_de_outras_emissoras_para_a_TV_Globo Exibição inédita na Globo]</ref>
+|TV Aberta
+|-
+| style="padding:0;" |{{Arquivo|Studio Universal}}
+|8 de setembro de 2024
+|TV Paga
+|}
+
+===Avião===
+{| class="wikitable-large"
+! width="50" |Companhia
+!Data
+!Dublagem
+|-
+| style="padding: 0;" |[[Arquivo:Azul viagens.png|80px]]
+|? - presente
+|[[Sigma]]
+|}
+
+===Streaming===
+{| class="wikitable-large"
+|-
+! width="50" |Serviço
+!Data
+!Dublagem
+!Formato
+!Classificação
+!País
+|-
+| rowspan="2" style="padding: 0;" |{{Arquivo|Netflix}}
+|23 de março de 2016<ref>[https://filmes-netflix.blogspot.com/2016/02/futuros-lancamentos_29.html?m=1 Remoção da Netflix]</ref>
+| rowspan="4" |[[Delart]]
+| rowspan="4" |Digital
+| rowspan="4" |{{CI|14}}
+| rowspan="4" |{{Bandeira|Brasil}}
+|-
+|??? - 17 de junho de 2026
+|-
+| style="padding: 0;" |[[Arquivo:HBOMax Logo.png|80px]]
+|29 de junho de 2021<ref>[https://canaltech.com.br/entretenimento/hbo-max-tudo-que-estara-no-catalogo-no-brasil-185847/ Streaming HBO Max]</ref>-26 de fevereiro de 2024
+|-
+| style="padding: 0;" |[[Arquivo:Max Logo.png|80px]]
+|27 de fevereiro de 2024<ref>[https://tecnoblog.net/noticias/hbo-max-mudara-para-max-em-27-de-fevereiro-no-brasil/ Mudança para Max]</ref>-Presente
+|}
+
+==Referências ==
+*{{Wikipédia|#=Matrix}}
+*1ª Dublagem - {{Dublanet|#=comunidade/showthread.php?tid=1198}}
+*2ª Dublagem - {{Dublanet|#=comunidade/showthread.php?tid=1199}}
+<references />
+
+==Veja Mais== 
+*[[Matrix Reloaded]] (2003)
+*[[Matrix Revolutions]] (2003)
+*[[Matrix Resurrections]] (2021)
+*[[Animatrix]] (Animação)
+
+[[es:Matrix]]
+[[Categoria:Franquia Matrix]]
+[[Categoria:Filmes]]
+[[Categoria:Filmes de 1999]]
+[[Categoria:Filmes dos anos 1990]]
+[[Categoria:Filmes da Warner Bros.]]
+[[Categoria:Filmes da Village Roadshow Pictures]]
+[[Categoria:Filmes da Silver Pictures]]
+[[Categoria:Filmes e séries disponíveis na HBO Max Brasil]]
+[[Categoria:Dublagens dos anos 90]]
+[[Categoria:Dublagens dos anos 2000]]
+[[Categoria:Dublagens do Rio de Janeiro]]
+[[Categoria:Dublagens de São Paulo]]
+[[Categoria:Dublagens para Home-Vídeo]]
+[[Categoria:Dublagens para televisão]]
+[[Categoria:Redublagem]]

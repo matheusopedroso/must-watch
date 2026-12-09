@@ -1,0 +1,783 @@
+{{Aviso|tipo=3}}
+{{Infobox de produção redublagem
+|image1=<gallery>
+Titanic-poster-1998-original-cinema.jpg|1998
+Titanic-poster-2012-original-cinema.jpg|2012
+Titanic-poster-2023-original-cinema.jpg|2023
+</gallery>
+|estúdio_de_dublagem_1=[[Herbert Richers]]
+|direção_de_dublagem_1=[[Marlene Costa]]
+|tradução 1=[[Telmo de Avelar]]
+|locutor 1=[[Gilberto Lisieux]]
+|leitura de placas 1=[[Maurício Berger]]
+|lugar_de_dublagem_1=Rio de Janeiro, RJ {{Bandeira|RJ}}
+|estúdio_de_dublagem_2=[[Dublavídeo]]
+|direção_de_dublagem_2=[[João Francisco Garcia]]
+|tradução 2=[[Rachel Gardim Vieira]]
+|locutor 2=[[Sérgio Marques]]<hr>[[Mckeidy Lisita]]<br>(Globo)
+|leitura de placas 2=[[Sérgio Marques]]
+|lugar_de_dublagem_2=São Paulo, SP {{Bandeira|SP}}
+|data_de_gravação=1998<br>(Herbert Richers)<hr>2012<br>(Dublavídeo)
+|dublagem_em_português_produzido_por=[[Arquivo:20th Century Fox.png|80px]]
+|idioma_original=Inglês {{Bandeira|Estados Unidos}}
+|país_de_origem=Estados Unidos {{Bandeira|EUA}}
+|ano=1997 {{Bandeira|EUA}}<br>1998 {{Bandeira|Brasil}}
+|duração=3h 14min
+}}'''''Titanic''''' é um filme de desastre romântico épico estadunidense de 1997, dirigido, escrito, coproduzido e coeditado por [[James Cameron]]. Incorporando aspectos históricos e ficcionalizados, é baseado em relatos do naufrágio do RMS Titanic em 1912. [[Leonardo DiCaprio]] e [[Kate Winslet]] estrelam como membros de diferentes classes sociais que se apaixonam durante a viagem inaugural do navio. O filme também conta com um elenco de [[Billy Zane]], [[Kathy Bates]], [[Frances Fisher]], [[Bernard Hill]], [[Jonathan Hyde]], [[Danny Nucci]], [[David Warner]] e [[Bill Paxton]].
+
+Titanic foi lançado em 19 de dezembro de 1997. Foi elogiado por seus efeitos visuais, performances (particularmente as de DiCaprio, Winslet e [[Gloria Stuart]]), valores de produção, direção, trilha sonora, cinematografia, história e profundidade emocional. Entre outros prêmios, foi indicado a 14 Oscars e ganhou 11, incluindo Melhor Filme e Melhor Diretor, empatando com ''[[Ben-Hur]]'' (1959) como o maior número de Oscars ganhos por um filme. Com uma arrecadação mundial inicial de mais de US$ 1,84 bilhão, Titanic foi o primeiro filme a atingir a marca de um bilhão de dólares. Foi o filme de maior bilheteria de todos os tempos até o próximo filme de Cameron, ''[[Avatar]]'' (2009), superá-lo em 2010. 
+
+A renda do lançamento inicial nos cinemas, vendas de vídeo no varejo e trilha sonora e direitos de transmissão nos EUA ultrapassaram US$ 3,2 bilhões. Uma série de relançamentos elevou o total mundial do filme para US$ 2,264 bilhões, tornando-o o segundo filme a arrecadar mais de US$ 2 bilhões em todo o mundo, depois de Avatar. Em 2017, a Biblioteca do Congresso o selecionou para preservação no Registro Nacional de Filmes dos Estados Unidos por ser "culturalmente, historicamente ou esteticamente significativo".
+
+{{Sinopse|Um artista pobre e uma jovem rica se conhecem e se apaixonam na fatídica viagem inaugural do Titanic em 1912. Embora esteja noiva do arrogante herdeiro de uma siderúrgica, a jovem desafia sua família e amigos em busca do verdadeiro amor.}}
+
+== Elenco==
+{| class="wikitable-large"
+|- 
+! rowspan="2" width="50" |Imagens
+! rowspan="2" |Personagens 
+! rowspan="2" |Intérpretes Originais
+! colspan="2" |Dubladores
+|- 
+![[Herbert Richers]]<br>(1998)
+![[Dublavídeo]]<br>(2012)
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997JackDawson.webp|80px]]
+|Jack Dawson
+|[[Leonardo DiCaprio]]
+|[[Danton Mello]]
+|[[Rodrigo Andreatto]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997RoseDeWittBukaterjoven.webp|80px]]
+| rowspan="2" |Rose DeWitt Bukater
+|[[Kate Winslet]]
+|[[Mônica Rossi]]
+|[[Tatiane Keplmair]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997RoseDeWittBukateranciana.webp|80px]]
+|[[Gloria Stuart]]<br><small>(idosa)</small>
+|[[Sônia de Moraes]]
+|[[Isaura Gomes]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997CaledonNathanHockley.webp|80px]]
+|Caledon Nathan "Cal" Hockley
+|[[Billy Zane]]
+|[[Marco Antônio Costa]]
+|[[Alexandre Marconato]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997MollyBrown.webp|80px]]
+|Margaret "Molly" Brown
+|[[Kathy Bates]]
+|[[Carmen Sheila]]
+|[[Adna Cruz]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997RuthDeWittBukater.webp|80px]]
+|Ruth DeWitt Bukater
+|[[Frances Fisher]]
+|[[Geisa Vidal]]
+|[[Cecília Lemes]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997BrockLovett.webp|80px]]
+|Brock Lovett
+|[[Bill Paxton]]
+|[[Hélio Ribeiro]]
+|[[Felipe Grinnan]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997CapitanEdwardJohnSmith.webp|80px]]
+| Capitão Edward John Smith
+|[[Bernard Hill]]
+|[[Orlando Drummond]]
+|[[Luiz Carlos de Moraes]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997SpicerLovejoy.webp|80px]]
+| Spicer Lovejoy
+|[[David Warner]]
+|[[Alfredo Martins]]
+
+|[[Carlos Campanile]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997ThomasAndrews.webp|80px]]
+|Thomas Andrews
+|[[Victor Garber]]
+|[[Carlos Seidl]]
+|[[Francisco Brêtas]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997JBruceIsmay.webp|80px]]
+|J. Bruce Ismay
+|[[Jonathan Hyde]]
+|[[Darcy Pedrosa]]
+|[[Luiz Antônio Lobue]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997LizzyCalvert.webp|80px]]
+|Lizzy Calvert 
+|[[Suzy Amis]]
+|[[Sheila Dorfman]]
+|[[Letícia Quinto]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997LewisBodine.webp|80px]]
+|Lewis Bodine
+|[[Lewis Abernathy]]
+|[[Mauro Ramos]]
+|[[Armando Tiraboschi]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997BobbyBuell.webp|80px]]
+|Bobby Buell
+|[[Nicholas Cascone]]
+|[[Samir Murad]]
+|[[Márcio Araújo]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997CharlesHLightoller.webp|80px]]
+|2º Oficial Charles H. Lightoller
+|[[Jonny Phillips]]
+|[[Duda Ribeiro]]
+|[[Nestor Chiesse]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997FabrizioDeRossi.webp|80px]]
+|Fabrizio DeRossi
+|[[Danny Nucci]]
+|[[Francisco Quintiliano]]
+|[[Yuri Chesman]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997TommyRyan.webp|80px]]
+|Thomas "Tommy" Ryan
+|[[Jason Barry]]
+
+|[[Christiano Torreão]]
+|[[Gabriel Noya]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997WilliamMcMasterMurdoch.webp|80px]]
+|1º Oficial William McMaster Murdoch
+|[[Ewan Stewart]]
+|[[José Luiz Barbeito]]
+|[[Sérgio Corcetti]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997ArchibaldGracie.webp|80px]]
+|Coronel Archibald Gracie
+|[[Bernard Fox]]
+|[[José Santa Cruz]]
+|[[Gilberto Baroli]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic19985toOficialHaroldGLowe.webp|80px]]
+|5º Oficial Harold G. Lowe
+|[[Ioan Gruffudd]]
+|[[Hamilton Ricardo]]
+|[[Felipe Zilse]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1998SargentodeMarinaHenryJBailey.webp|80px]]
+|Mestre em Armas Henry J. Bailey 
+|[[Ron Donachie]]
+|[[Waldir Fiori]]
+|[[Hélio Vaccari]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1998TrudyBolt.webp|80px]]
+|Trudy Bolt
+|[[Amy Gaipa]]
+|[[Fernanda Baronne]]
+|[[Priscilla Concepcion]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997WallaceHartley.webp|80px]]
+|[[wikipedia:pt:Wallace Hartley|Wallace Hartley]]<br />(violinista e diretor)
+|[[Jonathan Evans-Johns]]
+|[[Ricardo Vooght]]
+|[[Marcelo Pissardini]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997CoraCartmell.webp|80px]]
+|Cora Cartmell
+|[[Alexandre Owens]]
+| ?
+|[[Isabella Guarnieri]]
+|-
+| style="padding:0;" |[[Arquivo:TItanic1997Niñaperdida.webp|80px]]
+|Menina perdida
+|[[Alison Waddell]]
+| ? 
+|?
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997NoëlLeslie.webp|80px]]
+|Noël Leslie, Condessa de Rothes
+|[[Rochelle Rose]]
+|[[Marlene Costa]]
+|[[Eleonora Prado]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1998Mujerconbebe.webp|80px]]
+|Mulher com bebê
+|[[Kathleen S. Dunn]]
+| ?
+|?
+|-
+| style="padding:0;" |[[Arquivo:TItanic1997PadreThomasByles.webp|80px]]
+|Padre Thomas Byles
+|[[James Lancaster]]
+|[[Jorge Vasconcellos]]
+|[[Fritz Gianvito]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997LucilleDuffGordon.webp|80px]]
+|Lucille Duff Gordon
+|[[Rosalind Ayres]]
+|[[Nádia Carvalho]]
+| ?
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997VigiaReginaldRLee.webp|80px]]
+|Vigia Reginald R. Lee
+|[[Martin East]]
+|[[Hermes Baroli]]
+|[[Vagner Fagundes]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997FrederickFleet.webp|80px]]
+|Vigia Frederick Fleet
+|[[Scott G. Anderson]]
+|[[Paulo Bernardo]]
+|[[Silas Borges]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic19985toMaestreRobertHichens.webp|80px]]
+|Contramestre Robert Hichens
+|[[Paul Brightwell]]
+|[[Pedro Eugênio]]
+|[[Renan Gonçalves]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1998OficialenjefeHenryTWilde.webp|80px]]
+|Oficial Chefe Henry T. Wilde
+|[[Mark Lindsay Chapman]]
+|[[Ricardo Schnetzer]]
+|[[Affonso Amajones]]
+|-
+| style="padding:0;" |[[Arquivo:TItanic1997BenjaminGuggenheim.webp|80px]]
+|Benjamin Guggenheim
+|[[Michael Ensign]]
+|[[Chico José]]
+|[[Hélio Vaccari]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997Logo.webp|80px]]
+|Anatoly Milkailavich
+|[[Anatoly M. Sagalevitch]]
+|[[Élcio Romar]]
+|[[Eudes Carvalho]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997GeorgeRowe.webp|80px]]
+|Contramestre George Thomas Rowe
+|[[Richard Graham]]
+|[[Pietro Mário]]
+|?
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997JohnJacobAstor.webp|80px]]
+|John Jacob Astor
+|[[Eric Braeden]]
+|[[Jorge Rosa]]
+|[[Leonardo Camillo]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997Logo.webp|80px]]
+|Madeleine Astor
+|[[Charlotte Chatton]]
+|[[Christiane Louise]]
+|[[Priscila Franco]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997Logo.webp|80px]]
+|Helga Dahl
+|[[Camilla Overbye Roos]]
+| ?
+|[[Márcia Regina]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997FrederickBarrett.webp|80px]]
+|Frederick Barrett
+|[[Derek Lea]]
+|[[Mário Tupinambá]]
+|[[Silvio Giraldi]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997SirDuffGordon.webp|80px]]
+|Sir Duff Gordon
+|[[Martin Jarvis]]
+|[[Leonel Abrantes]]
+| ?
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997Logo.webp|80px]]
+|Bert Cartmell
+|[[Rocky Taylor]]
+|[[Júlio Chaves]]
+|?
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997Logo.webp|80px]]
+|Frederick Spedden
+|[[Don Lynch]]
+|[[José Luiz Barbeito]]
+| ?
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997Logo.webp|80px]]
+|6º Oficial Moody
+|[[Edward Fletcher]]
+|[[Sérgio Muniz]]
+|[[Marco Aurélio Campos]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997Logo.webp|80px]]
+|Engenheiro Chefe Bell
+|[[Terry Forrestal]]
+|[[Luiz Feier Motta]]
+| ?
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997Logo.webp|80px]]
+|Carpinteiro John Hutchinson
+|[[Richard Ashton]]
+|[[Leonel Abrantes]]
+|[[Fernando Perón]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997Logo.webp|80px]]
+|Harold Bride
+|[[Craig Kelly]]
+|[[Felipe Grinnan]]
+|[[Vagner Fagundes]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997Logo.webp|80px]]
+| Jack Phillips
+|[[Gregory Cooke]]
+|?
+|[[César Marchetti]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997Logo.webp|80px]]
+|Steward Barnes
+|[[Oliver Page]]
+|?
+|[[Fábio Moura]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997Logo.webp|80px]]
+|Bjorn Gunderson
+|[[Jari Kinnunen]]
+|?
+|[[Fritz Gianvito]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997Logo.webp|80px]]
+|Comissário da Scotland Road
+|[[Brendan Connolly]]
+|[[Isaac Schneider]]/[[José Santana]]
+| ?
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997Logo.webp|80px]]
+|Repórter de TV
+|[[Diana Morgan]]
+|[[Ângela Bonatti]]
+|[[Eleonora Prado]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997Logo.webp|80px]]
+|Operador do Elevador
+|[[Sean Nepita]]
+|[[Jorge Destez]]
+| ?
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997Logo.webp|80px]]
+| rowspan="3" |Comissários
+|[[Richard Fox]]
+
+|[[Mário Cardoso]]
+|?
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997Logo.webp|80px]]
+|[[Nick Meaney]]
+|[[Sérgio Fortuna]]
+|?
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997Logo.webp|80px]]
+|[[Mark Capri]]
+|[[Márcio Simões]]
+| ?
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997Logo.webp|80px]]
+|Comissário segurança
+|[[Marc Cass]]
+|[[Paulo Bernardo]]
+| ?
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997Logo.webp|80px]]
+|Comissário da escada
+|[[Chris Byrne]]
+|[[Paulo Flores]]
+| ?
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997Logo.webp|80px]]
+|Membro da Orquestra
+|[[Lorenz Hasler]]
+|[[Leonel Abrantes]]
+|?
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997Logo.webp|80px]]
+|Membro da Banda
+|[[Patrick Murphy]]
+|[[Ricardo Vooght]]
+|?
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997Logo.webp|80px]]
+|Mulher da 3ª Classe
+|[[Linda Kerns]]
+|[[Telma da Costa]]
+| ?
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997Logo.webp|80px]]
+|Mãe na popa da navio
+|[[Rebecca Klingler]]
+|[[Guilene Conte]]
+| ?
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997Logo.webp|80px]]
+|Mulher
+|[[Tricia O'Neil]]
+|[[Marly Ribeiro]]
+|?
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997Logo.webp|80px]]
+|Porteiro do Titanic
+|[[James Garrett]]
+|[[Paulo Flores]]
+|?
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997Logo.webp|80px]]
+| Homem orando
+|[[Barry Dennen]]
+|[[Mário Tupinambá]]
+| ?
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997Madreirlandesa.webp|80px]]
+|Mãe Irlandesa
+|[[Jenette Goldstein]]
+|[[Telma da Costa]]
+|[[Márcia Regina]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997Logo.webp|80px]]
+|Irlandês
+|[[Brian Walsh]]
+|?
+|[[Affonso Amajones]]
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997Logo.webp|80px]]
+|Comissário da 1ª Classe
+|[[Emmett James]]
+|[[Sidnei Dias]]
+|?
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997Logo.webp|80px]]
+|Garotinho irlandês
+|[[Reece P. Thompson III]]
+|[[Marcus Júnior]]
+| ?
+|-
+| style="padding:0;" |[[Arquivo:Titanic1997Cantinero.webp|80px]]
+|Dono do Pub
+|[[Shay Duffin]]
+|[[Pietro Mário]]
+|[[Gilberto Baroli]]
+|}
+
+===Vozes Adicionais===
+====[[Herbert Richers]]====
+<div style="column-count:3;-moz-column-count:2;-webkit-column-count:3">  
+*[[André Bellisar]]
+*[[Carla Pompilio]]
+*[[Carlos Marques]]
+*[[Clécio Souto]]
+*[[Dolores Machado]]
+*[[Duda Espinoza]]
+*[[Élcio Romar]]
+*[[Felipe Grinnan]]
+*[[Flávia Saddy]]
+*[[Gabriella Bicalho]]
+*[[Guilene Conte]]
+*[[Guilherme Briggs]]
+*[[Hamilton Ricardo]]
+*[[Hermes Baroli]]
+*[[Izabel Lira]]
+*[[Jorge Rosa]]
+*[[José Luiz Barbeito]]
+*[[Júlio Chaves]]
+*[[Leonel Abrantes]]
+*[[Luiz Brandão]]
+*[[Luiz Feier Motta]]
+*[[Mabel Cezar]]
+*[[Malta Júnior]]
+*[[Márcio Simões]]
+*[[Mário Tupinambá]]
+*[[Marly Ribeiro]]
+*[[Nádia Carvalho]]
+*[[Paulo Flores]]
+*[[Pedro Eugênio]]
+*[[Peterson Adriano]]
+*[[Ricardo Schnetzer]]
+*[[Ricardo Vooght]]
+*[[Samir Murad]]
+*[[Sérgio Muniz]]
+*[[Sidnei Dias]]
+*[[Silvia Goiabeira]]
+*[[Waldir Fiori]]
+</div>
+
+====[[Dublavídeo]]====
+<div style="column-count:3;-moz-column-count:2;-webkit-column-count:3"> 
+*[[Adriano Paixão]]
+*[[Affonso Amajones]]
+*[[Alna Ferreira]]
+*[[Antônio Moreno]]
+*[[Carlos Silveira]]
+*[[Carmen Cozzi]]
+*[[Cássia Bisceglia]]
+*[[César Marchetti]]
+*[[Cláudio Satiro]]
+*[[Denise Reis]]
+*[[Eleonora Prado]]
+*[[Eudes Carvalho]]
+*[[Fábio de Castro]]
+*[[Fábio Moura]]
+*[[Felipe Zilse]]
+*[[Fernando Peron]]
+*[[Fritz Gianvito]]
+*[[Gabriel Noya]]
+*[[Gilberto Baroli]]
+*[[Gisa Della Mare]]
+*[[Glauco Marques]]
+*[[Guilherme Lopes]]
+*[[Hamilton Ricardo]]
+*[[Hélio Vaccari]]
+*[[Isabel de Sá]]
+*[[Isabella Guarnieri]]
+*[[João Francisco Garcia]]
+*[[Leonardo Camillo]]
+*[[Lúcia Helena]]
+*[[Luiz Antônio Lobue]]
+*[[Luiz Carlos de Moraes]]
+*[[Luiza Viegas]]
+*[[Maralise Tartarine]]
+* [[Marcellus Benghelle]]
+*[[Marcelo Pissardini]]
+*[[Marcelo Salsicha]]
+*[[Márcia Regina]]
+*[[Márcio Araújo]]
+*[[Marco Aurélio Campos]]
+*[[Maryah Campanile]]
+*[[Matheo Novaes]]
+*[[Paulo Celestino]]
+*[[Priscila Franco]]
+*[[Rafael Garcia]]
+*[[Ramon Campos]]
+*[[Renan Gonçalves]]
+*[[Renata Villaça]]
+*[[Ricardo Teles]]
+*[[Roberto Leite]]
+*[[Samira Fernandes]]
+*[[Sérgio Rufino]]
+*[[Sicília Vidal]]
+*[[Silas Borges]]
+*[[Silvio Giraldi]]
+*[[Tiaggo Guimarães]]
+*[[Vagner Fagundes]]
+*[[Victor Hugo]]
+*[[Wagner Torres]]
+</div>
+
+
+==Notas== 
+*O filme teve duas dublagens no Brasil, uma da [[Herbert Richers]] originalmente para o lançamento em VHS em 19 de outubro de 1998, e que também se tornou muito popular após o filme ser exibido pela primeira vez em TV Aberta na [[TV Globo|Globo]] em 14 de dezembro de 2000, e a outra dublagem da [[Dublavídeo]] para o relançamento do filme nos cinemas em 13 de abril de 2012.
+*Foi a primeira dublagem da Herbert Richers a contar quase inteiramente com dublagem individual, onde cada dublador faz seu papel separadamente, método que foi iniciado pelo estúdio [[Double Sound]]. Foi um pedido da própria diretora [[Marlene Costa]], visando maior qualidade do trabalho.<ref>[https://www.youtube.com/watch?v=FgLtNj8et4Y&t=146s Entrevista de Marlene Costa ao Desfoque Podcast.]</ref>
+*[[Oberdan Júnior|Oberdan Junior]] foi escalado para dublar [[Leonardo DiCaprio]], mas o mesmo pediu para Marlene escalar [[Danton Mello]], que na época estava atuando em Malhação. Danton acabou aceitando o convite e dublou Jack Dawson.<ref>[https://www.youtube.com/watch?v=uAZ554qMwMo Entrevista de Oberdan Junior ao Desfoque Podcast.]</ref>
+*Curiosamente, [[Eduardo Borgerth]] chegou a fazer testes para DiCaprio neste filme.
+*Houve um erro na primeira dublagem, da [[Herbert Richers]]. Quando Rose diz a mãe que não há botes para todos os passageiros e que metade dos passageiros irá morrer, Cal responde: "a metade superior não", mas o dublador esqueceu de falar o "não". Esse erro foi corrigido na segunda dublagem, da [[Dublavídeo]]. 
+*[[Felipe Grinnan]] foi o único dublador que participou das duas dublagens. 
+*Embora tenha estreado em 26 de setembro de 1999 no canal Telecine 1, o filme foi exibido inicialmente na versão legendada, pois na época não havia a opção de alternar o áudio ou desativar as legendas. A versão dublada foi ao ar apenas em 12 de outubro de 1999, no Telecine 4.
+
+==Dublagem nas Transmissões==
+{| class="wikitable-small"
+|-
+! Estúdio
+!Mídia
+|-
+|[[Herbert Richers]]
+|VHS/ TV Paga/ Televisão (TV Globo / Record TV)/ DVD
+|-
+|[[Dublavídeo]]
+|Cinema (Relançamentos)/ Blu-ray/ DVD (2ª Edição)/ TV Paga /Google TV / YouTube Filmes / Star+ / Disney+ / Televisão (TV Globo)
+|}
+
+==Transmissão==
+===Cinema===
+{| class="wikitable-large"
+|-
+! width="50" |Empresa
+!Data
+!Formato
+!Dublagem
+!Classificação
+!País
+|-
+| rowspan="2" style="padding:0;" |{{Arquivo|20th Century Fox}}
+|16 de janeiro de 1998
+| rowspan="3" |Digital
+|Legendado
+| rowspan="3" |{{CI|12}}
+| rowspan="3" |{{Bandeira|Brasil}}
+|-
+|13 de abril de 2012 <br><small>(Relançamento em 3D)</small><ref>[https://www.adorocinema.com/noticias/filmes/noticia-100114/ Relançamento em 3D nos cinemas]</ref>
+| rowspan="2" |[[Dublavídeo]]
+|-
+| style="padding:0;" |{{Arquivo|20th Century Studios}}
+|9 de fevereiro de 2023<br><small>(Relançamento de 25º aniversário)</small>
+|}
+
+===Home Vídeo===
+{| class="wikitable-large"
+|-
+! width="50" |Empresa
+!Data
+!Formato
+!Dublagem
+!Classificação
+!País
+|-
+| style="padding:0;" |[[Arquivo:Abril Vídeo.png|80px]]
+|19 de outubro de 1998<ref>[https://www1.folha.uol.com.br/fsp/ilustrad/fq17109808.htm VHS]</ref>
+|{{LogoPreta|VHS.png|80px}}
+| rowspan="2" |[[Herbert Richers]]
+| rowspan="5" |{{CI|12}}
+| rowspan="5" |{{Bandeira|Brasil}}
+|-
+| rowspan="4" style="padding:0;" |[[Arquivo:20th Century Fox Home Entertainment Logo 1995-2020.webp|80px]]
+|21 de dezembro de 2005<ref>[https://www.blu-ray.com/dvd/Titanic-DVD/108703/ DVD]</ref>
+| rowspan="2" |{{LogoPreta|DVD.png|80px}}
+|-
+|14 de setembro de 2012 <br><small>(Relançamento em 2012)</small>
+| rowspan="3" |[[Dublavídeo]]
+|-
+| rowspan="2" | 14 de setembro de 2012<ref>[https://www.blu-ray.com/movies/Titanic-Blu-ray/46936/ Blu-ray]</ref>
+|[[Arquivo:Blu Ray Disc.png|80px]]
+|-
+|[[Arquivo:Blu-ray 3D.png|80px]]
+|}
+
+===Televisão===
+{| class="wikitable-large"
+! width="50" |Canal
+!Data
+!Formato
+!Dublagem
+!Classificação
+!País 
+|-
+| rowspan="2" style="padding:0;" |[[Arquivo:Telecine 1997.webp|80px]]
+|12 de outubro de 1999<ref>[https://youtu.be/EJg9PRShmMM?si=plCikiEcdVyWC1J2 Exibição no Telecine 4, dublado]</ref><ref>[https://youtu.be/Sf0kGHKEkHI?si=1WFxzaZu6BUzvlmj Exibição no Telecine 1, legendado]</ref>
+| rowspan="2" | TV Paga
+| rowspan="10" |[[Herbert Richers]]
+| rowspan="15" |{{CI|12}}
+| rowspan="15" |{{Bandeira|Brasil}}
+|-
+|2017
+|-
+| style="padding:0;" |[[Arquivo:Globo2000.png|80px]]
+|14 de dezembro de 2000 <br><small>(Parte 1)</small> <br>15 de dezembro de 2000 <br><small>(Parte 2)</small><ref>[https://pt.wikipedia.org/wiki/Cinema_Especial Exibição Inédita na Globo]</ref>
+|TV Aberta
+|-
+| style="padding:0;" |[[Arquivo:FOX (Internacional).svg|80px]]
+|8 de dezembro de 2001
+|TV Paga
+|-
+| style="padding:0;" |[[Arquivo:Record (2005).png|80px]]
+|12 de março de 2006
+|TV Aberta
+|-
+| style="padding:0;" |[[Arquivo:TNT2003.png|80px]]
+|21 de agosto de 2008
+| rowspan="4" |TV Paga
+|-
+| style="padding:0;" |{{Arquivo|FX}}
+|26 de julho de 2013
+|-
+| style="padding:0;" |{{Arquivo|National Geographic}}
+|9 de novembro de 2014
+|-
+| style="padding:0;" |[[Arquivo:Fox Life1.svg|80px]]
+|16 de maio de 2015
+|-
+| style="padding:0;" |[[Arquivo:Record Logo.png|80px]]
+|2 de fevereiro de 2020
+|TV Aberta
+|-
+| style="padding:0;" |{{Arquivo|Star Channel}}
+| 7 de março de 2021 
+|TV Paga
+| rowspan="5" |[[Dublavídeo]]
+|-
+| rowspan="2" style="padding:0;" |[[Arquivo:Globo2021.png|80px]]
+|10 de junho de 2023
+| rowspan="3" |TV Aberta
+|-
+|7 de janeiro de 2024<ref>[https://gshow.globo.com/tudo-mais/viralizou/noticia/exibicao-de-titanic-na-tv-globo-deixa-internet-nostalgica-toda-vez-eu-choro.ghtml Exibição na Globo]</ref>
+|-
+|[[Arquivo:Globo2.png|80x80px]]
+|28 de dezembro de 2025
+|-
+| style="padding:0;" |{{Arquivo|Sony Channel}}
+|13 de dezembro de 2025
+|TV Paga
+|}
+
+===Streaming===
+{| class="wikitable-large"
+|-
+! width="50" |Serviço
+!Data
+!Dublagem 
+!Formato
+!Classificação
+!País
+|-
+| style="padding:0;" |[[Arquivo:Telecineplay2010.jpg|80px]]
+|2012
+|[[Herbert Richers]]
+| rowspan="4" |Digital
+| rowspan="4" |{{CI|12}} 
+| rowspan="4" |{{Bandeira|Brasil}}
+|-
+| style="padding:0;" |[[Arquivo:Telecine Play.png|80px]]
+|2017
+| rowspan="3" |[[Dublavídeo]]
+|-
+| style="padding: 0;" |{{Arquivo|Star+}}
+|31 de agosto de 2021 - 24 de julho de 2024
+|-
+| style="padding:0;" |[[Arquivo:Disney+ Logo.png|80x80px]]
+|26 de junho de 2024
+|}
+
+== Referências==
+*{{Wikipédia| # =Titanic_(filme_de_1997)}}
+*1ª Dublagem - {{dublanet|#=comunidade/showthread.php?tid=4157}}
+*2ª Dublagem - {{dublanet|#=forum1/showthread.php?6015-Titanic-Redublagem}}
+<references />
+
+==Veja Mais== 
+*[[Náufragos do Titanic]] (1953)
+*[[O Resgate do Titanic]] (1980)
+*[[Titanic (1996)|Titanic]] (1996)
+*[[A Lenda do Titanic]] (1999)
+*[[Titanic: A Lenda Continua]] (2000)
+*[[Titanic 2]] (2010)
+*[[Drenando o Titanic]] (2015)
+*[[Titanic - 20 Anos Depois]] (2017)
+*[[De Volta ao Titanic]] (2020)
+
+[[es:Titanic]]
+[[Categoria:Filmes]]
+[[Categoria:Filmes de 1997]]
+[[Categoria:Filmes dos anos 1990]]
+[[Categoria:Filmes da 20th Century Fox]]
+[[Categoria:Filmes da Paramount Pictures]]
+[[Categoria:Filmes da Lightstorm Entertainment]]
+[[Categoria:Produções com 2 dublagens]]]
+[[Categoria:Dublagens do Rio de Janeiro]]
+[[Categoria:Dublagens de São Paulo]]
+[[Categoria:Dublagens dos anos 90]]
+[[Categoria:Dublagens dos anos 2010]]
+[[Categoria:Dublagens para Home-Vídeo]]
+[[Categoria:Dublagens para Cinema]]
+[[Categoria:Redublagem]]
+[[Categoria:Produções exibidas na Rede Telecine]]
+[[Categoria:Produções exibidas na Rede Globo]]
+[[Categoria:Produções exibidas na Record]]
+[[Categoria:Produções exibidas na Fox]]
+[[Categoria:Produções exibidas no FX]]
+[[Categoria:Produções exibidas na TNT]]
+[[Categoria:Produções exibidas no National Geographic]]
+[[Categoria:Produções exibidas na Fox Life]]
+[[Categoria:Produções exibidas no Sony Channel]]
+[[Categoria:Filmes e séries disponíveis no Disney+ Brasil]]

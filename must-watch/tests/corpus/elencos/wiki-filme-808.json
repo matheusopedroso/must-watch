@@ -1,0 +1,138 @@
+{
+ "tipo": "filme",
+ "titulo": "Shrek",
+ "temporadas": [],
+ "elenco": [
+  {
+   "id": 12073,
+   "nome": "Mike Myers",
+   "personagem": "Shrek / Blind Mouse (voz)"
+  },
+  {
+   "id": 776,
+   "nome": "Eddie Murphy",
+   "personagem": "Donkey (voz)"
+  },
+  {
+   "id": 6941,
+   "nome": "Cameron Diaz",
+   "personagem": "Princess Fiona (voz)"
+  },
+  {
+   "id": 12074,
+   "nome": "John Lithgow",
+   "personagem": "Lord Farquaad (voz)"
+  },
+  {
+   "id": 1925,
+   "nome": "Vincent Cassel",
+   "personagem": "Monsieur Hood (voz)"
+  },
+  {
+   "id": 12075,
+   "nome": "Peter Dennis",
+   "personagem": "Ogre Hunter (voz)"
+  },
+  {
+   "id": 12076,
+   "nome": "Clive Pearse",
+   "personagem": "Ogre Hunter (voz)"
+  },
+  {
+   "id": 12077,
+   "nome": "Jim Cummings",
+   "personagem": "Captain of the Guards (voz)"
+  },
+  {
+   "id": 12078,
+   "nome": "Bobby Block",
+   "personagem": "Baby Bear (voz)"
+  },
+  {
+   "id": 12098,
+   "nome": "Chris Miller",
+   "personagem": "Geppetto / Magic Mirror (voz)"
+  },
+  {
+   "id": 12095,
+   "nome": "Cody Cameron",
+   "personagem": "Pinnochio / Three Pigs (voz)"
+  },
+  {
+   "id": 7210,
+   "nome": "Kathleen Freeman",
+   "personagem": "Old Woman  (voz)"
+  },
+  {
+   "id": 4865931,
+   "nome": "Michael Galasso",
+   "personagem": "Peter Pan (voz)"
+  },
+  {
+   "id": 12097,
+   "nome": "Christopher Knights",
+   "personagem": "Blind Mouse / Thelonious (voz)"
+  },
+  {
+   "id": 44114,
+   "nome": "Simon J. Smith",
+   "personagem": "Blind Mouse (voz)"
+  },
+  {
+   "id": 12080,
+   "nome": "Conrad Vernon",
+   "personagem": "Gingerbread Man (voz)"
+  },
+  {
+   "id": 42291,
+   "nome": "Jacquie Barnbrook",
+   "personagem": "Wrestling Man (voz)"
+  },
+  {
+   "id": 12071,
+   "nome": "Guillaume Aretos",
+   "personagem": "Merry Man (voz)"
+  },
+  {
+   "id": 1235948,
+   "nome": "John Bisom",
+   "personagem": "Merry Man (voz)"
+  },
+  {
+   "id": 1664158,
+   "nome": "Matthew Gonder",
+   "personagem": "Merry Man (voz)"
+  },
+  {
+   "id": 1236017,
+   "nome": "Calvin Remsberg",
+   "personagem": "Merry Man (voz)"
+  },
+  {
+   "id": 59066,
+   "nome": "Jean-Paul Vignon",
+   "personagem": "Merry Man (voz)"
+  },
+  {
+   "id": 61674,
+   "nome": "Val Bettin",
+   "personagem": "Bishop (voz)"
+  },
+  {
+   "id": 78317,
+   "nome": "Bob Bergen",
+   "personagem": "Guards / Villager #4 (voz) (não creditado)"
+  },
+  {
+   "id": 84493,
+   "nome": "Mickie McGowan",
+   "personagem": "Duloc Woman (voz) (não creditado)"
+  },
+  {
+   "id": 109670,
+   "nome": "Said Faraj",
+   "personagem": "Guard (voz) (não creditado)"
+  }
+ ],
+ "outrosNomes": {}
+}

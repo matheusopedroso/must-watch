@@ -1,0 +1,1715 @@
+{{Infobox de produção
+|image1=Dragon Ball Z.png
+|título_locução=Dragão Z<br><small>(versão 1 dos primeiros eps.)</small>
+|título_original=ドラゴンボールZ<br>(''Doragon Bōru Zetto'')
+|idioma_original=Japonês {{Bandeira|Japão}}
+|estúdio_de_dublagem=[[Álamo]]
+|tradução_e_adaptação=[[Wellington Lima]]<br><small>(sagas Cell e Majin Boo)</small>
+|direção_e_adaptação_musical=[[Anísio Mello Júnior]]
+|locutor=[[Ronaldo Artnic]]
+|produção_geral=[[Michael Stoll]]
+|supervisão_de_produção=[[Maria Inês Moane]]
+|gerente_internacional_de_projetos=[[Daniel Castañeda]]
+|gerente_de_produção=[[Maria Inês Moane]]
+|data_de_gravação=Começo de 1999 - 2000
+|produção_de_dublagem=
+|dublagem_base={{Bandeira|México}} [[Cloverway Inc.|CWi]]/[[:es:Intertrack|Intertrack]]
+|dublagem_em_português_produzido_por=[[Arquivo:CloverwayLogo.svg|100px]]
+|lugar_de_dublagem=São Paulo, SP {{Bandeira|SP}}
+|país_de_origem=Japão {{Bandeira|Japão}}
+|ano=1989-1995 {{Bandeira|Japão}}<br>1999-2001 {{Bandeira|Brasil}}
+|episódios=291
+|antecessor=[[Dragon Ball]]
+|sucessor=[[Dragon Ball GT]]<hr style="border: none; border-top: 1px solid #b5c9d8; margin: 5px 0;">[[Dragon Ball Daima]]<hr style="border: none; border-top: 1px solid #b5c9d8; margin: 5px 0;">[[Dragon Ball Z Kai]] (remasterização)
+|direção_de_dublagem=[[Rosa Maria Baroli]]<br>[[Letícia Quinto]]<br>[[Wendel Bezerra]]<br>[[Angélica Santos]]<hr style="border: none; border-top: 1px solid #b5c9d8; margin: 5px 0;">[[Wellington Lima]]<br><small>(sagas Cell e Majin Boo)</small><br>[[Cassius Romero]]<br><small>(saga Majin Boo)</small>
+}}'''Dragon Ball Z''' (ドラゴンボールZ ''Doragon Bōru Zetto'') é uma série de anime produzida e feita pelo estúdio de animação japonês [[Toei Animation Inc.|Toei Animation]] como uma continuação direta de ''[[Dragon Ball]]'', que começou a ser transmitida no Japão uma semana após o final da primeira série.
+
+{{Sinopse|Goku reencontra seus amigos e lhes apresenta seu filho, Gohan. Esse encontro é perturbado pela chegada de Raditz, que se diz irmão de Goku, e que eles são guerreiros extraterrestres chamados Saiyajins. Raditz convida Goku para juntos conquistarem o planeta Terra. Goku recusa e pede ajuda de Piccolo, seu antigo inimigo, para defender a Terra do invasor.}}
+
+==História da Dublagem==
+Ainda que a primeira série de [[Dragon Ball]] estivesse incompleta em sua exibição nacional até aquela altura, a empresa [[Cloverway Inc.|'''Cloverway Inc.''']], na época, subsidiária da [[Toei Company]] no continente latinoamericano, detinha os direitos da série de Dragon Ball Z no continente e queria emplacá-la no Brasil. Em meados de 1998, começaram os planos para vendê-la à canais de televisão, e entre 1998 e 1999, tanto a [[Rede Bandeirantes]], na TV aberta, quanto o [[Cartoon Network]], na TV paga, compraram os direitos.
+
+A dublagem foi gravada no estúdio [[Álamo|'''Álamo''']], ainda no começo de 1999 e a série já estaria sendo exibida nos dois canais que a compraram no mesmo ano. O áudio de referência da dublagem não era o original japonês, mas a versão em espanhol, também encomendada pela Cloverway e produzida pela [[:es:Intertrack|'''Intertrack''']], empresa mexicana responsável pela dublagem e pós-produção dessa versão, na qual a Cloverway já trabalhou com a mesma como cliente há um bom tempo.
+
+Um detalhe relevante nisto tudo, é que praticamente o elenco inteiro foi alterado, se comparado ao da dublagem da série antecessora realizada na [[Gota Mágica]] para o SBT. No entanto, isto acabou não sendo um empecilho para a boa recepção que a série teve, enfim emplacando a marca Dragon Ball no país.
+
+A Álamo, juntamente à Cloverway, não só cuidou tanto da dublagem em si, como posteriormente, também da pós-produção de vídeo e dos créditos, já que episódios anteriores usavam o material em espanhol da '''Intertrack'''. Por conta do sucesso de Dragon Ball Z, a Álamo viria a ser o principal estúdio a trabalhar com a Cloverway nos anos que viriam pela frente. 
+
+A série fez um enorme sucesso tanto na Bandeirantes quanto no Cartoon Network, o que no ano 2000 chamou a atenção da [[Rede Globo]], que comprou os episódios 200 à 291, e os exibiu ao invés da Bandeirantes na TV aberta. 
+
+Muitos anos depois, já na década de 2010, a [[Toei Animation Inc.]] cuidando diretamente do anime, remasterizou o áudio da série, convertendo-o para stereo ''(o original foi masterizado em mono)'' e formato HD, e também substituiu as masters antigas da Cloverway pelos famigerados "orange bricks" da [[FUNimation Entertainment]]. Atualmente, esta versão é que é comercializada no Brasil e na América Latina.
+
+==Elenco==
+{| class="wikitable-large"
+|-
+! width="50" |'''Imagens'''
+!'''Personagens'''
+!'''Seiyūs'''
+!'''Dubladores'''
+|-
+! colspan="4" |'''Guerreiros Z'''
+|-
+|[[Arquivo:Goku39.jpg|80px]]
+| rowspan="8" |[[Son Goku]]
+| rowspan="13" |[[Masako Nozawa]]
+| rowspan="2" |[[Wendel Bezerra]]
+|-
+|[[Arquivo:Goku Super Saiyajin (DBZ).jpg|80px]]
+|-
+|[[Arquivo:Baby Goku (DBZ).webp|80px]]
+|[[Rita Almeida]]<br><small>(Bebê; ep. 288)</small>
+|-
+| rowspan="5"|[[Arquivo:Young Goku (DBZ).jpg|80px]]
+|[[Wendel Bezerra]]<br><small>(eps. 60, 93, 128, 170)</small>
+|-
+|[[Rita Almeida]] <small>(ep. 192)</small>
+|-
+|[[Diego Marques]] <small>(ep. 202)</small>
+|-
+|[[Fátima Noya]] <small>(eps. 211, 244)</small>
+|-
+|[[Gabriel Noya]] <small>(ep. 288)</small> <ref name=":0">https://x.com/noyalemao/status/1797943879662223626</ref>
+|-
+|[[Arquivo:Gohan criança 1 (DBZ).jpg|80px]]
+| rowspan="5" |[[Gohan|Son Gohan]] /<br>Grande Saiyaman
+|[[Fátima Noya]]<br><small>(Criança; eps. 1-184, 187 - flashback)</small>
+|-
+|[[Arquivo:Gohan SS2.png|80px]]
+|[[Yuri Chesman]]<br><small>(criança; eps. 185-198)</small>
+|-
+| [[Arquivo:0gohan3_.jpg|80px]]
+| rowspan="2" |[[Vagner Fagundes]]
+|-
+|[[Arquivo:DBZ Super Saiyaman.jpg|80px]]
+|-
+|[[Arquivo:Gohan do Futuro (DBZ).png|80px]]
+|[[Silvio Giraldi]]<br><small>(Adulto; ep. 164)</small>
+|-
+| [[Arquivo:Vegeta (DBZ).png|80px]]
+| rowspan="5" |[[Vegeta]]
+| rowspan="5" |[[Ryō Horikawa]]
+| rowspan="2" |[[Alfredo Rollo]]
+|-
+|[[Arquivo:Majin Vegeta (DBZ).png|80px]]
+|-
+|[[Arquivo:Oozaru Vegeta.png|80px]]
+|[[João Batista]]<br><small>(ep. 92; Oozaru)</small>
+|-
+| rowspan="2" |[[Arquivo:Vegeta criança (DBZ).png|80px]]
+|[[Alfredo Rollo]] <small>(criança; eps. 92, 124)</small>
+|-
+|[[Rodrigo Andreatto]] <small>(criança; ep. 230)</small>
+|-
+| rowspan="2" |[[Arquivo:PiccoloPriorKCA.png|80px]]
+| rowspan="2" |[[Piccolo]]
+| rowspan="2" |[[Toshio Furukawa]]
+|[[Leonardo Camillo]] <small>(eps. 1-6)*</small>
+|-
+|[[Luiz Antônio Lobue]] <small>(eps. 7-291)</small>
+|-
+| [[Arquivo:NR8.jpg|80px]]
+| rowspan="4" |[[Kuririn]]
+| rowspan="4" |[[Mayumi Tanaka]]
+| rowspan="2" |[[Fábio Lucindo]]
+|-
+| [[Arquivo:Krillin_Hair.jpg|80px]]
+|-
+| rowspan="2" |[[Arquivo:Kuririn Young (DBZ).png|80px]]
+|[[Fábio Lucindo]] <small>(Criança; ep. 93)</small>
+|-
+|[[Gabriel Noya]] <small>(Criança; ep. 244)</small>
+|-
+| [[Arquivo:Trunks do Futuro (DBZ).png|80px]]
+| rowspan="2" |[[Trunks|Trunks do Futuro]]
+| rowspan="2" |[[Takeshi Kusao]]
+| rowspan="2" |[[Marcelo Campos]]
+|-
+|[[Arquivo:Super_Saiyan_Trunks_245644.jpg|80px]]
+|-
+|[[Arquivo:Yamcha (DBZ).png|80px]]
+|[[Yamcha]]
+|[[Tōru Furuya]]
+|[[Márcio Araújo]]
+|-
+| rowspan="2" |[[Arquivo:Tien_Android_Saga.JPG.jpg|80px]]
+| rowspan="2" |[[Tenshinhan]]
+|[[Hirotaka Suzuoki]]
+| rowspan="2" |[[Alexandre Marconato]]
+|-
+|[[Kōichi Yamadera]] <small>(eps. 82, 84)</small>
+|-
+|[[Arquivo:ChiaotzuS4.png|80px]]
+|[[Chaos]]
+|[[Hiroko Emori]]
+|[[Úrsula Bezerra]]
+|-
+! colspan="4" |'''Personagens Recorrentes'''
+|-
+|[[Arquivo:Bulma 1 (DBZ).jpg|80px]]
+| rowspan="2" |[[Bulma]]
+| rowspan="4" |[[Hiromi Tsuru]]
+| rowspan="3" |[[Tânia Gaidarji]]
+|-
+|[[Arquivo:Bulma Buu Saga .jpg|80px]]
+|-
+|[[Arquivo:Bulma do Futuro (DBZ).png|80px]]
+|[[Bulma|Bulma do Futuro]]
+|-
+|[[Arquivo:Baby_Trunks.png|80px]]
+| rowspan="3" |[[Trunks]]
+|[[Rita Almeida]]<br><small>(bebê)</small>
+|-
+|[[Arquivo:Kid_Trunks_.jpg|80px]]
+| rowspan="2" |[[Takeshi Kusao]]
+|[[Diego Marques]]<br><small>(criança)</small>
+|-
+|[[Arquivo:TeenTrunks-DBZ289.png|80px]]
+|[[Marcelo Campos]]<br><small>(adolescente)</small>
+|-
+| rowspan="2" |[[Arquivo:Mestre Kame (DBZ).jpg|80px]]
+| rowspan="2" |[[Mestre Kame]]
+|[[Kōhei Miyauchi]] <small>(eps. 1-260)</small>
+| rowspan="2" |[[Gileno Santoro]]
+|-
+|[[Hiroshi Masuoka]] <small>(eps. 288-291)</small>
+|-
+|[[Arquivo:Tartaruga Marinha (DBZ).jpg|80px]]
+|[[Tartaruga Marinha]]
+|[[Daisuke Gōri]]
+|[[Mário Jorge Montini]]
+|-
+| rowspan="2" |[[Arquivo:DBZ Chichi 2.jpg|80px]]
+| rowspan="3" |[[Chi-Chi]]
+|[[Mayumi Shō]] <small>(eps. 1-66)</small>
+| rowspan="2" |[[Raquel Marinho]]
+|-
+| rowspan="2" |[[Naoko Watanabe]]<br><small>(eps. 88-291)</small>
+|-
+|[[Arquivo:Chi-Chi Criança (DBZ).png|80px]]
+|[[Fernanda Bullara]]<br><small>(criança; ep. 202)</small>
+|-
+|[[Arquivo:Dende (DBZ).png|80px]]
+| rowspan="3" |[[Dende]]
+| rowspan="2" |[[Tomiko Suzuki]]<br><small>(Jovem)</small>
+| rowspan="3" |[[Thiago Barioni]]
+|-
+| rowspan="2"|[[Arquivo:DendeIllFightToo.png|80px]]
+|-
+|[[Hiro Yūki]]<br><small>(Adulto)</small>
+|-
+|[[Arquivo:KingKKP01.png|80px]]
+|[[Sr. Kaioh]]
+|[[Jōji Yanami]]
+|[[Walter Breda]]
+|-
+| rowspan="2" |[[Arquivo:Gregory.jpg|80px]]
+| rowspan="2" |Gregory
+|[[Yūji Mitsuya]] <small>(eps. 20-55)</small>
+| rowspan="2" |[[Orlando Viggiani]]
+|-
+|[[Naoki Tatsuta]] <small>(eps. 188-194)</small>
+|-
+|[[Arquivo:EndisNear.jpg|80px]]
+|Kami-Sama
+|[[Takeshi Aono]]
+|[[Fábio Tomasini]]
+|-
+|[[Arquivo:Mr.PopoImperfectCellSaga.png|80px]]
+|Sr. Popo
+|[[Toku Nishio]]
+|[[César Marchetti]]
+|-
+| rowspan="2" |[[Arquivo:Master_Karin_DBZ.jpg|80px]]
+| rowspan="2" |[[Mestre Karin]]
+|[[Ichiro Nagai]] <small>(eps. 26-169)</small>
+| rowspan="2" |[[Marcelo Pissardini]]
+|-
+|[[Naoki Tatsuta]] <small>(eps. 217-241)</small>
+|-
+| rowspan="2" |[[Arquivo:Yajirobe (DBZ).png|80px]]
+| rowspan="2" |[[Yajirobe]]
+| rowspan="2" |[[Mayumi Tanaka]]
+| |[[Vagner Fagundes]]
+|-
+|[[Rodrigo Andreatto]] <small>(Saga Boo)</small>
+|-
+|[[Arquivo:Oolong4.PNG.png|80px]]
+|[[Oolong]]
+|[[Naoki Tatsuta]]
+|[[Angélica Santos]]
+|-
+|[[Arquivo:Puar_ponder.png|80px]]
+|[[Pual]]
+|[[Naoko Watanabe]]
+|[[Rita Almeida]]
+|-
+| rowspan="3" |[[Arquivo:FortuneTellerBaba.GreatSaiyamanSaga.png|80px]]
+| rowspan="3" |Vovó Uranai
+|[[Junpei Takiguchi]] <small>(eps. 7-34)</small>
+| rowspan="2" |[[Zayra Zordan]]
+|-
+| rowspan="2" |[[Mayumi Tanaka]] <small>(eps. 190-272)</small>
+|-
+|[[Helena Samara]] <small>(ep. 190)</small>
+|-
+|[[Arquivo:Mr_Brief_2110.png|80px]]
+|[[Dr. Briefs]]
+|[[Jōji Yanami]]
+|[[Eleu Salvador]]
+|-
+| rowspan="3" |[[Arquivo:Mrs. Briefs (DBZ).png|80px]]
+| rowspan="3" |Sra. Briefs
+|[[Mariko Mukai]] <small>(eps. 46-118)</small>
+| rowspan="3" |[[Cecília Lemes]]
+|-
+|[[Yōko Kawanami]] <small>(eps. 124-125; 193-246)</small>
+|-
+|[[Hiroko Emori]] <small>(eps. 137-167)</small>
+|-
+| rowspan="2" |[[Arquivo:Gyu_Mao_DBZ.jpg|80px]]
+| rowspan="2" |[[Rei Cutelo]]
+| rowspan="2" |[[Daisuke Gōri]]
+|[[João Batista]] <small>(eps. 5-121)</small>
+|-
+|[[Silvio Navas]] <small>(eps. 171-)</small>
+|-
+| rowspan="3" |[[Arquivo:Shen-Long (DBZ).png|80px]]
+| rowspan="3" |[[Shenlong]]
+|[[Kenji Utsumi]] <small>(eps. 21, 99-100)</small>
+|[[João Batista]]
+|-
+|[[Masaharu Satō]] <small>(eps. 192-193)</small>
+| rowspan="2" |[[Jonas Mello]]
+|-
+|[[Shin Aomori]] <small>(ep. 240)</small>
+|-
+| rowspan="2" |[[Arquivo:KingYemmaNV01.png|80px]]
+| rowspan="2" |Enma Daio
+| rowspan="2" |[[Daisuke Gōri]]
+|[[Felipe Di Nardo]]
+|-
+|[[João Batista]] <small>(Saga Boo)</small>
+|- 
+! colspan="4" |'''Saga Saiyajin'''
+|-
+|[[Arquivo:RaditzPlanetFriezaFlashback.png|80px]]
+|Raditz
+|[[Shigeru Chiba]]
+|[[Wellington Lima]]
+|-
+| rowspan="4" |[[Arquivo:Gozu (DBZ).png|80px]]
+| rowspan="4" |Gozu 
+|[[Masaharu Satō]] <small>(Ep. 13)</small>
+| rowspan="3" |[[Bruno Rocha]]
+|-
+|[[Ryōichi Tanaka]] <small>(ep. 95)</small>
+|-
+|[[Hisao Egawa]] <small>(ep. 195)</small>
+|-
+|[[Ryō Horikawa]] <small>(ep. 280)</small>
+|[[Faduli Costa]]
+|-
+| rowspan="4" |[[Arquivo:MezDBZ.png|80px]]
+| rowspan="4" |Mezu 
+|[[Kōji Totani]] <small>(Ep. 13)</small>
+|[[Anibal Munhoz]]
+|-
+|[[Hirotaka Suzuoki]] <small>(ep. 95)</small>
+| rowspan="2" |[[Wellington Lima]]
+|-
+|[[Masaharu Satō]] <small>(ep. 195)</small>
+|-
+|[[Daisuke Gōri]] <small>(ep. 280)</small>
+|[[Cassius Romero]]
+|-
+|[[Arquivo:Nappa01.png|80px]]
+|Nappa
+|[[Shōzō Iizuka]]
+|[[Guilherme Lopes]]
+|-
+| rowspan="3" |[[Arquivo:Saibaiman (DBZ).png|80px]]
+| rowspan="3" |Saibaiman
+|[[Toshio Furukawa]]
+| rowspan="3" |?
+|-
+|[[Hirotaka Suzuoki]]
+|-
+|[[Tōru Furuya]]
+|-
+| rowspan="4" |[[Arquivo:Moori_first_appearance.PNG.png|80px]]
+| rowspan="4" |Patriarca Moori 
+| rowspan="4" |[[Kinpei Azusa]]
+|[[João Batista]] <small>(eps. 47-48)</small>
+|-
+|[[Gilberto Baroli]] <small>(eps. 105, 107)</small>
+|-
+|[[César Leitão]] <small>(eps. 159, 173)</small>
+|-
+|[[Mário Jorge Montini]] <small>(eps. 283-284)</small>
+|- 
+! colspan="4" |'''Saga Freeza'''
+|-
+|[[Arquivo:Frieza24.PNG.png|80px]]
+|Freeza
+|[[Ryūsei Nakao]]
+|[[Carlos Campanile]]
+|-
+|[[Arquivo:ZarbonVsVegetaIINV.png|80px]]
+|Zarbon
+|[[Shō Hayami]]
+|[[Affonso Amajones]]
+|-
+| rowspan="2" |[[Arquivo:DodoriaNamekNV01.png|80px]]
+| rowspan="2" |Dodoria
+| rowspan="2" |[[Yukitoshi Hori]]
+|[[Gilberto Baroli]]
+|-
+|[[Ronaldo Artnic]] <small>(ep. 104)</small>
+|-
+|[[Arquivo:Nail (DBZ).png|80px]]
+|Neil
+|[[Katsuji Mori]]
+|[[Marcelo Pissardini]]
+|-
+|[[Arquivo:CaptainGinyuNV.png|80px]]
+|Capitão Ginyu 
+|[[Hideyuki Hori]]
+|[[Sérgio Moreno]]
+|-
+|[[Arquivo:Guldo9.JPG.jpg|80px]]
+|Gurdo
+|[[Kōzō Shioya]]
+|[[Ivo Roberto]]
+|-
+| rowspan="2" |[[Arquivo:RecoomeGreenScouter.png|80px]]
+| rowspan="2" |Rikum
+|[[Kenji Utsumi]] <small>(eps. 61-67, 92-95)</small>
+| rowspan="2" |[[Guilherme Lopes]]
+|-
+|[[Hisao Egawa]] <small>(ep. 195)</small>
+|-
+|[[Arquivo:Jeice (DBZ).png|80px]]
+|Jeice
+|[[Kazumi Tanaka]]
+|[[Silvio Giraldi]]
+|-
+|[[Arquivo:BurterJeiceVsGokuNV.png|80px]]
+|Boter
+|[[Yukimasa Kishino]]
+|[[Luiz Laffey]]
+|-
+| rowspan="3" |[[Arquivo:Porunga2.jpg|80px]]
+| rowspan="3" |Porunga
+|[[Junpei Takiguchi]] <small>(eps. 75-77, 107)</small>
+| rowspan="2" |[[Jonas Mello]]
+|-
+|[[Masaharu Satō]] <small>(ep. 101)</small>
+|-
+|[[Daisuke Gōri]] <small>(eps. 283-286)</small>
+|[[Renato Master]]
+|-
+| rowspan="2" |[[Arquivo:KingVegetaFlashback.Ep.124.png|80px]]
+| rowspan="2" |Rei Vegeta
+| rowspan="2" |[[Banjō Ginga]]<br>[[Yukimasa Kishino]] <small>(ep. 124)</small>
+|[[Guilherme Lopes]] <small>(eps. 78, 92, 124)</small>
+|-
+|[[Mauro Castro]] <small>(ep. 230)</small>
+|-
+| rowspan="2" |[[Arquivo:Grande Patriarca (DBZ).png|80px]]
+| rowspan="2" |Grande Patriarca
+|[[Junpei Takiguchi]] <small>(eps 53-75)</small>
+| rowspan="2" |[[César Leitão]]
+|-
+|[[Masaharu Satō]] <small>(eps 100-105)</small>
+|-
+|[[Arquivo:CuiNamekNV.png|80px]]
+|Kiwi
+|[[Kōji Totani]]
+|[[Tatá Guarnieri]]
+|-
+|[[Arquivo:Appule_High_Detail.png|80px]]
+|Appule
+|[[Yūji Machi]]
+|[[Eudes Carvalho]]
+|-
+|[[Arquivo:FriezasSpaceshipEp64.png|80px]]
+|Computador da nave<br>do Freeza
+| ?
+|[[Márcio Araújo]]
+|- 
+! colspan="4" |'''Saga Garlic Jr.'''
+|-
+|[[Arquivo:GarlicJr (DBZ).png|80px]]
+|Garlic Jr.
+|[[Shigeru Chiba]]
+|[[Emerson Caperbat]]
+|-
+|[[Arquivo:Gasshu (DBZ).png|80px]]
+|Gasshu
+|[[Hikaru Midorikawa]]
+|[[Affonso Amajones]]
+|-
+|[[Arquivo:VinegarMakyan.png|80px]]
+|Vinegar
+|[[Daisuke Gōri]]
+|[[Bruno Rocha]]
+|-
+|[[Arquivo:Mustard2 .png|80px]]
+|Mustard
+|[[Masaharu Satō]]
+|[[Gilberto Baroli]]
+|-
+|[[Arquivo:Salt_DBZ_Ep_111_001.png|80px]]
+|Salt
+|[[Tetsuo Mizushima]]
+|[[Sérgio Rufino]]
+|-
+|[[Arquivo:Maron Episode -109.jpg|80px]]
+|Maron
+|[[Yūko Kobayashi]]
+|[[Leticia Quinto]]
+|-
+|[[Arquivo:Grandão Dragão Screenshot.png|80px]]
+|Grande Dragão
+|[[Naoki Tatsuta]]
+|[[Eleu Salvador]]
+|- 
+! colspan="4" |'''Saga dos Androides'''
+|-
+| rowspan="3" |[[Arquivo:King Cold (DBZ).png|80px]]
+| rowspan="3" |Rei Cold
+| rowspan="2" |[[Daisuke Gōri]] <small>(eps. 118-121)</small>
+|[[Jonas Mello]] <small>(eps. 118-120)</small>
+|-
+| rowspan="2" |[[Silvio Navas]] <small>(eps. 121, 195)</small>
+|-
+|[[Masaharu Satō]] <small>(ep. 195)</small>
+|-
+|[[Arquivo:Android16b.PNG.png|80px]]
+|Andróide 16
+|[[Hikaru Midorikawa]]
+|[[Luiz Laffey]]
+|-
+| rowspan="2" |[[Arquivo:Andróide 17 (DBZ).png|80px]]
+| rowspan="2" |Andróide 17
+| rowspan="2" |[[Shigeru Nakahara]]
+|[[Figueira Júnior]]
+|-
+|[[Sérgio Corcetti]] <small>(ep. 285)</small>
+|-
+|[[Arquivo:Android 18.jpg|80px]]
+|[[Andróide 18]]
+|[[Miki Itō]]
+|[[Eleonora Prado]]
+|-
+|[[Arquivo:Android19RR02.png|80px]]
+|Andróide 19
+|[[Yukitoshi Hori]]
+|[[Ivo Roberto]]
+|-
+|[[Arquivo:DrGeroRR01.png|80px]]
+|Andróide 20 /<br>Dr. Maki Gero
+|[[Kōji Yada]]
+|[[Aldo César]]
+|- 
+! colspan="4" |'''Saga Cell'''
+|-
+|[[Arquivo:ImperfectCell Closeup .png|80px]]
+| rowspan="3" |Cell
+| rowspan="3" |[[Norio Wakamoto]]
+| rowspan="3" |[[João Batista]]
+|-
+|[[Arquivo:CellSemiPerfect02.png|80px]]
+|-
+|[[Arquivo:KanzentaiSeru.png|80px]]
+|-
+|[[Arquivo:Mr. Satan (DBZ).png|80px]]
+|[[Mr. Satan]]
+|[[Daisuke Gōri]]
+|[[Guilherme Lopes]]
+|-
+| rowspan="4" |[[Arquivo:Cell_Junior_episode_184.png|80px]]
+| rowspan="4" |Cells Jrs.
+| rowspan="4" |[[Yūsuke Numata]]
+|[[Zezinho Cútolo]]
+|-
+|[[Carlos Falat]]
+|-
+|[[Rafael Barioni]]
+|-
+|[[Sérgio Rufino]]
+|-
+|[[Arquivo:PiroshkiNV.png|80px]]
+|Piroshki
+|[[Hisao Egawa]]
+|[[Felipe Di Nardo]]
+|-
+|[[Arquivo:Caroni.Ep.176.png|80px]]
+|Calloni
+|[[Hirotaka Suzuoki]]
+|[[Tatá Guarnieri]]
+|-
+|[[Arquivo:MissPizza.png|80px]]
+|Pizza
+|[[Miyoko Aoba]]
+|[[Márcia Regina]]
+|-
+| rowspan="2" |[[Arquivo:CellGamesAnnouncer01.png|80px]]
+| rowspan="2" |Locutor do Torneio do Cell
+|[[Kazunari Tanaka]] <small>(ep. 174)</small>
+| rowspan="2" |[[Cássius Romero]]
+|-
+|[[Yukimasa Kishino]] <small>(eps. 175-192)</small>
+|-
+|[[Arquivo:Cameraman do Torneio do Cell (DBZ).png|80px]]
+|Cameraman do<br>Torneio do Cell 
+|[[Takeshi Kusao]]
+|[[Dado Monteiro]]
+|-
+| rowspan="2" |[[Arquivo:Rei da Terra (DBZ).png|80px]]
+| rowspan="2" |Rei da Terra 
+| rowspan="2" |[[Jōji Yanami]]
+|[[Sérgio Corcetti]] <small>(eps. 173-182)</small>
+|-
+|[[Eudes Carvalho]] <small>(ep. 192)</small>
+|-
+|[[Arquivo:Commander Red (DBZ).png|80px]]
+|Comandante Red<br><small>(Flashback)
+|[[Kenji Utsumi]]
+|[[Guilherme Lopes]]
+|-
+|[[Arquivo:Staff officer black (DBZ).png|80px]]
+|Conselheiro Black<br><small>(Flashback) 
+|[[Masaharu Satō]]
+|[[Wellington Lima]]
+|- 
+! colspan="4" |'''Saga do Torneio do Outro Mundo'''
+|-
+| rowspan="3" |[[Arquivo:OlibuOtherWorldTNV.png|80px]]
+| rowspan="3" |Olive
+|[[Masaharu Satō]] <small>(eps. 196–199)</small>
+| rowspan="3" |[[Sérgio Moreno]]
+|-
+|[[Hisao Egawa]] <small>(ep. 270)</small>
+|-
+|[[Yasuhiko Kawazu]] <small>(ep 278)</small>
+|-
+|[[Arquivo:PikkonGrandKaisPlanet.png|80px]]
+|Paikuhan
+|[[Hikaru Midorikawa|Hiraku Midorikawa]]
+|[[Marcelo Pissardini]]
+|-
+|[[Arquivo:AfterLifeAnnouncerDBZ.png|80px]]
+|Locutor do Torneio<br>do Outro Mundo 
+|[[Hirotaka Suzuoki]]
+|[[Sérgio Rufino]]
+|-
+|[[Arquivo:GrandKai .png|80px]]
+|Grande Senhor Kaiô 
+|[[Ryūji Sakachi]]
+|[[Eleu Salvador]]
+|-
+|[[Arquivo:WestKai.png|80px]]
+|Kaiô do Oeste 
+|[[Bin Shimada]]
+|[[Carlos Silveira]]
+|-
+|[[Arquivo:SouthKai.png|80px]]
+|Kaiô do Sul
+|[[Toku Nishio]]
+|[[Emerson Caperbat]]
+|-
+|[[Arquivo:EastKaiNV.png|80px]]
+|Kaiô do Leste 
+|[[Keiko Yamamoto]]
+|[[Zayra Zordan]]
+|-
+|[[Arquivo:Maraikoo.png|80px]]
+|Malaiko
+|[[Kazunari Tanaka]]
+|[[Wellington Lima]]
+|- 
+! colspan="4" |'''Saga Boo'''
+|-
+|[[Arquivo:GotenDuringBuuSaga.png|80px]]
+| rowspan="2" |[[Goten]]
+| rowspan="2" |[[Masako Nozawa]]
+|[[Fátima Noya]]<br><small>(criança)</small>
+|-
+|[[Arquivo:Gotejn 2.JPG.jpg|80px]]
+|[[Yuri Chesman]]<br><small>(Adolescente)</small>
+|-
+|[[Arquivo:Videl 1 (DBZ).jpg|80x80px]]
+| rowspan="2" |Videl
+| rowspan="2" |[[Yūko Minaguchi]]
+| rowspan="2" |[[Melissa Garcia]]
+|-
+|[[Arquivo:Videl Short Hair (DBZ).jpg|80px]]
+|-
+|[[Arquivo:Majin_Buu.jpg|80px]]
+| rowspan="4" |Majin Boo / Kid Boo /<br>Evil Boo / Super Boo
+| rowspan="4" |[[Kōzō Shioya]]
+| rowspan="4" |[[Wellington Lima]]
+|-
+|[[Arquivo:KidBuuFirstAppearence.png|80px]]
+|-
+|[[Arquivo:EvilBuu.png|80px]]
+|-
+|[[Arquivo:Super Buu (DBZ).jpg|80px]]
+|-
+|[[Arquivo:BabidiDBZ.png|80px]]
+|Babidi
+|[[Jōji Yanami]]
+|[[Ivo Roberto]]
+|-
+|[[Arquivo:KaiSupremeNV.png|80px]]
+|Supremo Senhor Kaiô /<br>Shin
+|[[Yūji Mitsuya]]
+|[[Francisco Brêtas]]
+|-
+|[[Arquivo:Kibito.jpg|80px]]
+|Kibito
+|[[Shin Aomori]]
+|[[Affonso Amajones]]
+|-
+|[[Arquivo:OldKaiDebutNV.png|80px]]
+| rowspan="2" |Supremo Senhor Kaiô /<br>Velho Kaioshin /<br>Dai Kaioshin
+|[[Reizō Nomoto]]
+|[[Cássius Romero]]
+|-
+|[[Arquivo:OldKaiFusing.png|80px]]
+|[[Tetsuya Iwanaga]]<br><small>(Jovem; ep. 267)</small>
+|[[César Marchetti]]
+|-
+|[[Arquivo:DaburaMBS.png|80px]]
+|Dabura
+|[[Ryūzaburō Ōtomo]]
+|[[Luiz Carlos de Moraes]]
+|-
+| rowspan="2" |[[Arquivo:Marron naso1.jpg|80px]]
+| rowspan="2" |Marron
+| rowspan="2" |[[Tomiko Suzuki]]
+|[[Leticia Quinto]] <small>(eps. 205-206, 208)</small>
+|-
+|[[Fernanda Bullara]]
+|-
+|[[Arquivo:Sharpner .png|80px]]
+|Shapna
+|[[Hiro Yūki]]
+|[[Silvio Giraldi]]
+|-
+|[[Arquivo:DBZ_Girl.jpg|80px]]
+|Eliza
+|[[Megumi Urawa]]
+|[[Luciana Baroli]]
+|-
+|[[Arquivo:Locutor do Torneio de Artes Marciais (DBZ).jpg|80px]]
+|Locutor do Torneio<br>de Artes Marciais
+|[[Hirotaka Suzuoki]]
+|[[Cássius Romero]]
+|-
+|[[Arquivo:Yamu (DBZ).png|80px]]
+|Yamu
+|[[Naoki Tatsuta]]
+|[[Wellington Lima]]
+|-
+|[[Arquivo:204 20120226-17514138.jpg|80px]]
+|Spopovich
+|[[Hisao Egawa]]
+|[[Gilberto Rocha]]
+|-
+|[[Arquivo:PuiPui.jpg|80px]]
+|Pui Pui
+|[[Tomohisa Asō]]
+|[[Carlos Silveira]]
+|-
+| rowspan="2" |[[Arquivo:Jewel_DBZ.jpg|80px]]
+| rowspan="2" |Jewel
+
+| rowspan="2" |[[Yūsūke Numata]]
+|[[Jaime Queiroz]] <small>(eps. 214, 216-217)</small>
+|-
+|[[Sérgio Rufino]] <small>(ep. 224)</small>
+|-
+| [[Arquivo:Pintar.jpg|80px]]
+|Punta
+|[[Yoshiyuki Kono]]
+|[[Mauro Castro]]
+|-
+| rowspan="3" |[[Arquivo:Killa.jpg|80px]]
+| rowspan="3" |Killa
+|[[Naoki Tatsuta]] <small>(ep. 214)</small>
+| rowspan="2" |[[Sérgio Moreno]]<br><small>(eps. 214-217)</small>
+|-
+| rowspan="2" |[[Hiro Yūki]]<br><small>(eps. 215-217, 224)</small>
+|-
+|[[Mauro Castro]] <small>(ep. 224)</small>
+|-
+| rowspan="2" |[[Arquivo:IdasaWMATnv .png|80px]]
+| rowspan="2" |Idasa
+|[[Toshio Furukawa]] <small>(ep. 210)</small>
+| rowspan="2" |[[Rodrigo Andreatto]]
+|-
+|[[Yūsūke Numata]] <small>(eps. 212, 244)</small>
+|-
+|[[Arquivo:IkoseVsGotenNV02 .png|80px]]
+|Ikose
+|[[Yūsūke Numata]]
+|[[Rafael Barioni]]
+|-
+|[[Arquivo:Idasam.jpg|80px]]
+|Idasam
+|[[Hiroko Emori]]
+|[[Isaura Gomes]]
+|-
+! colspan="4" |'''Fusões'''
+|-
+| rowspan="2" |[[Arquivo:Vegetto (DBZ).png|80x80px]]
+| rowspan="2" |Vegetto
+|[[Masako Nozawa]]
+|[[Wendel Bezerra]]
+|-
+|[[Ryō Horikawa]]
+|[[Alfredo Rollo]]
+|-
+| rowspan="2" |[[Arquivo:Gotenks (DBZ).png|80x80px]]
+| rowspan="2" |Gotenks
+|[[Masako Nozawa]]
+|[[Fátima Noya]]
+|-
+|[[Takeshi Kusao]]
+|[[Diego Marques]]
+|-
+|[[Arquivo:Kibitoshin (DBZ).png|80x80px]]
+|Kibitoshin
+|[[Yūji Mitsuya]]
+|[[Francisco Brêtas]]
+|-
+|}
+
+===Participações por Episódio===
+{| class="wikitable-large"
+|-
+! width="50" |'''Imagens'''
+!'''Personagens'''
+!'''Seiyūs'''
+!'''Dubladores'''
+!'''Episódio'''
+|-
+|[[Arquivo:Farmer.png|80px]]
+|Fazendeiro
+|[[Ginzō Matsuo]]
+|[[Ronaldo Artinic]]
+|1
+|-
+| [[Arquivo:OniTheGuide.png|80px]]
+|Guia do Caminho da Serpente
+|[[Hirohiko Kakegawa]]
+|[[Luiz Laffey]]
+|6-7
+|-
+|[[Arquivo:Espirito de três olhos (DBZ).png|80px]]
+|Espirito de três olhos
+|[[Hiroko Emori]]
+|[[Márcia Regina]]
+|7
+|-
+|[[Arquivo:Filler Robot.png|80px]]
+|Sr. Robô 
+|[[Kōzō Shioya]]
+|[[Faduli Costa]]
+|9
+|-
+|[[Arquivo:King Moai.png|80px]]
+|Moai
+|[[Banjō Ginga|Banjo Ginga]]
+|[[Luiz Antônio Lobue]]
+| rowspan="3" |11
+|-
+|[[Arquivo:Atla .png|80px]]
+|Atla
+|[[Hiroyuki Satō]]
+|[[Luiz Laffey]]
+|-
+|[[Arquivo:Lemlia.png|80px]]
+|Lemuria
+|[[Yōko Kawanami]]
+|[[Tânia Gaidarji]]
+|-
+|[[Arquivo:Lunch04.jpg|80px]]
+| rowspan="2" |Lunch
+| rowspan="2" |[[Mami Koyama]]
+| rowspan="2" |[[Márcia Regina]]
+| rowspan="2" |11-13, 30
+|-
+|[[Arquivo:DBZ_lunch.jpg|80px]]
+|-
+|[[Arquivo:Ogro Motorista (DBZ).png|80px]]
+|Ogro Motorista
+|[[Hiroyuki Satō]]
+|[[Faduli Costa]]
+|12, 14
+|-
+|[[Arquivo:UpaEp.13.png|80px]]
+| rowspan="2" |Upa
+|[[Masaaki Ōkura]]<br><small>(jovem)</small>
+|[[Rafael Barioni]]
+|13
+|-
+| [[Arquivo:UpaAdult.png|80px]]
+|[[Takeshi Kusao]]<br><small>(adulto)</small>
+|[[Tatá Guarnieri]]
+|285
+|-
+| rowspan="2" |[[Arquivo:Bora1.PNG.png|80px]]
+| rowspan="2" |Bora 
+|[[Banjō Ginga]]
+|[[Affonso Amajones]]
+|13
+|-
+|[[Hisao Egawa]]
+|[[Mauro Castro]]
+|285
+|-
+|[[Arquivo:Snake1.PNG.png|80px]]
+| rowspan="2" |Princesa Serpente
+| rowspan="2" |[[Mariko Mukai]]
+| rowspan="2" |[[Marli Bortoletto]]
+| rowspan="2" |14
+|-
+|[[Arquivo:TiedSnake.png|80px]]
+|-
+|[[Arquivo:Serva da Princesa Serpente A.png|80px]]
+| rowspan="2" |Servas da Princesa Serpente
+|?
+|[[Tânia Gaidarji]]
+| rowspan="2" |14, 24
+|-
+|[[Arquivo:Serva da Princesa Serpente B.png|80px]]
+|?
+|[[Letícia Quinto]]
+|-
+|[[Arquivo:Pigero.Ep.16.DBZ.png|80px]]
+|Pigero
+|[[Takeshi Kusao]]
+|[[Rodrigo Andreatto]]
+| rowspan="8" |16
+|-
+|[[Arquivo:DBZ ROM.jpg|80px]]
+|Rom
+|[[Yumi Tōma]]
+|[[Rafael Barioni]]
+|-
+|[[Arquivo:Chico.DBZ .png|80px]]
+|Chris
+|[[Aya Hisakawa]]
+|[[Jussara Marques]]
+|-
+|[[Arquivo:Ena.png|80px]]
+|Ena
+|[[Mayumi Shō]]
+|[[Leticia Quinto]]
+|-
+|[[Arquivo:Hacchi.png|80px]]
+|Hachin
+|[[Tomoko Maruo]]
+|[[Diego Marques]]
+|-
+|[[Arquivo:Jinku.png|80px]]
+|Jinku
+|[[Kazumi Tanaka]]
+|[[Élcio Sodré]]
+|-
+|[[Arquivo:Yordon.png|80px]]
+|Yordon
+|[[Hiroko Emori]]
+|[[Ulisses Bezerra]]
+|-
+|[[Arquivo:Mujer_orphan-DBZ16.jpg|80px]]
+|Diretora do Orfanato
+|[[Yuka Ono]]
+|[[Tânia Gaidarji]]
+|-
+| rowspan="2" |[[Arquivo:GrandpaGohaninSagas.png|80px]]
+| rowspan="2" |Son Gohan<br><small>(Avô do Goku)
+|[[Osamu Saka]]
+| rowspan="2" |[[José Soares]]
+|32
+|-
+|[[Jōji Yanami]]
+|288
+|-
+|[[Arquivo:ZeshinTrustsZFighters .png|80px]]
+|Zesshin
+|[[Keiichi Nanba]]
+|[[Sérgio Rufino]]
+| rowspan="3" |40
+|-
+|[[Arquivo:Bun1.png|80px]]
+|Bun
+|[[Daiki Nakamura]]
+|[[Marcelo Campos]]
+|-
+|[[Arquivo:Emi-DBZ40.jpg|80px]]
+|Emi
+|[[Junko Shimakata]]
+|[[Fernanda Bullara]]
+|-
+|[[Arquivo:Zaacro .jpg|80px]]
+|Zacro
+|[[Yasuo Tanaka]]
+|[[Eudes Carvalho]]
+| rowspan="2" |41-44
+|-
+| [[Arquivo:Riti.jpg|80px]]
+|Raiti
+|[[Isamu Tanonaka]]
+|[[Eleu Salvador]]
+|-
+|[[Arquivo:Cargo-dragon-ball-z-30.5.jpg|80px]]
+|Cargo
+|[[Tomiko Suzuki]]
+|[[Angélica Santos]]
+|47-48
+|-
+|[[Arquivo:ElderTsuno.png|80px]]
+|Tsuno
+|[[Naoki Tatsuta]]
+|[[Muíbo César Cury]]
+|50-51
+|-
+|[[Arquivo:OrangeSoldierNamekNV.png|80px]]
+|Orin
+|[[Kazumi Tanaka]]
+|[[Anibal Munhoz|Aníbal Munhoz]]
+|54
+|-
+|[[Arquivo:RaspberryNV.png|80px]]
+|Raspberry
+|[[Ken Yamaguchi]]
+|[[Sérgio Corcetti]]
+| rowspan="2" |59-60
+|-
+|[[Arquivo:BlueberryNV.png|80px]]
+|Blueberry
+|[[Masaharu Satō]]
+|[[Bruno Rocha]]
+|-
+|[[Arquivo:Bardock01.png|80px]]
+|Bardock
+|[[Masako Nozawa]]
+|[[Wellington Lima]]
+|78, 86, 92
+|-
+|[[Arquivo:Mr. Shu Tutor DBZ 118 .png|80px]]
+|Sr. Shu
+|[[Hirotaka Suzuoki]]
+|[[Cássius Romero]]
+|118
+|-
+|[[Arquivo:Yuzukar .png|80px]]
+|Yuzukar
+|[[Eiji Maruyama]]
+|[[Fábio Tomasini]]
+| rowspan="2" |125
+|-
+|[[Arquivo:Dragon Ball Z Driving School 125.jpg|80px]]
+|Cynthia
+|[[Yōko Kawanami]]
+|[[Adriana Pissardini]]
+|-
+|[[Arquivo:TaoAtChazke .png|80px]]
+|Taopaipai
+|[[Yukimasa Kishino]]
+|[[Wellington Lima]]
+|128, 170, 174
+|-
+|[[Arquivo:Lime_.png|80px]]
+|Lime
+|[[Yuka Koyama]]
+|[[Jussara Marques]]
+| rowspan="3" |170
+|-
+| [[Arquivo:Borbonne.jpg|80px]]
+|Bourbon
+|[[Hirohiko Kakegawa]]
+|[[Walter Breda]]
+|-
+|[[Arquivo:Bandido Gordinho (DBZ).png|80px]]
+|Bandido Gordinho
+|[[Bin Shimada]]
+|[[Ivo Roberto]]
+|-
+|[[Arquivo:Mr.lao.jpg|80px]]
+|Sr. Lao, Avô de Lime 
+|[[Masaharu Satō]]
+|[[Luiz Carlos de Moraes]]
+|170-171
+|-
+|[[Arquivo:Vodka (DBZ).jpg|80px]]
+|Vodka
+|[[Kōzō Shioya]]
+|[[Ivo Roberto]]
+|174
+|-
+|[[Arquivo:AfraidTorbie.png|80px]]
+|Torbie
+|[[Hisao Egawa]]
+|[[Orlando Viggiani]]
+| rowspan="4" |197
+|-
+|[[Arquivo:Tapica (DBZ).png|80px]]
+|Tapica
+|[[Kazunari Tanaka]]
+|[[Carlos Falat]]
+|-
+|[[Arquivo:Sapo (DBZ).png|80px]]
+|Sapo
+|[[Yasuhiko Kawazu]]
+|[[Ronaldo Artinic]]
+|-
+|[[Arquivo:Arqua.png|80px]]
+|Aqua
+|[[Hisao Egawa]]
+|[[Silvio Giraldi]]
+|-
+|[[Arquivo:Guerreiro de Asas (DBZ).png|80px]]
+|Guerreiro de Asas 
+|[[Masaharu Satō]]
+|[[Ivo Roberto]]
+|198
+|-
+|[[Arquivo:Mijorin (DBZ).png|80px]]
+|Mijorin
+| rowspan="2" |[[Hisao Egawa]]
+| rowspan="2" |[[Luiz Laffey]]
+|198-199
+|-
+|[[Arquivo:P.E. Teacher.png|80px]]
+|Professor de Educação Física
+|200
+|-
+|[[Arquivo:GohanFemaleTeach.png|80px]]
+|Miss Hamilton
+|[[Miyako Endō]]
+|[[Isabel de Sá]]
+|200, 203
+|-
+| [[Arquivo:Desordeiro A (DBZ).png|80px]]
+| rowspan="2" |Desordeiros
+|[[Nobutoshi Canna]]
+|[[Wellington Lima]]
+| rowspan="6" |201
+|-
+|[[Arquivo:Desordeiro B (DBZ).png|80px]]
+|[[Hiro Yūki]]
+|[[Ivo Roberto]]
+|-
+|[[Arquivo:Teacher ep 201.png|80px]]
+|Professor
+|[[Hisao Egawa]]
+|[[Fábio Tomasini]]
+|-
+|[[Arquivo:Sequestrador do Ónibus A (DBZ).png|80px]]
+| rowspan="2" |Sequestradores do Ónibus
+| rowspan="2" |[[Yasuhiko Kawazu]]
+|[[Sérgio Corcetti]]
+|-
+|[[Arquivo:Sequestrador do Ónibus B (DBZ).png|80px]]
+|[[Sérgio Rufino]]
+|-
+|[[Arquivo:Chefe da Policia (DBZ; ep. 201).png|80px]]
+|Chefe da Policia
+|[[Masato Hirano]]
+|[[Gilberto Baroli]]
+|-
+|[[Arquivo:Angela_DBZ_Ep_202_001_.png|80px]]
+|Angela
+|[[Kumiko Nishihara]]
+|[[Leticia Quinto]]
+|202
+|-
+|[[Arquivo:Rock DBZ.png|80px]]
+|Rock
+|[[Masaharu Satō]]
+|[[Affonso Amajones]]
+| rowspan="6" |203
+|-
+|[[Arquivo:Jimbo.png|80px]]
+|Jimbo
+|[[Yukimasa Kishino]]
+|[[Luiz Laffey]]
+|-
+|[[Arquivo:Slimjim.png|80px]]
+|Slimjim
+|[[Hisao Egawa]]
+|[[Sérgio Corcetti]]
+|-
+|[[Arquivo:Capanga da Red Shark.png|80px]]
+|Capanga da Red Shark 
+|[[Daisuke Gōri]]
+|[[Ivo Roberto]]
+|-
+|[[Arquivo:Chefe da Polícia (DBZ).png|80px]]
+|Chefe da Polícia
+|[[Jōji Yanami]]
+|[[Gilberto Baroli]]
+|-
+|[[Arquivo:Comissário (DBZ).png|80px]]
+|Comissário
+|[[Naoki Tatsuta]]
+|[[Walter Breda]]
+|-
+|[[Arquivo:ChobiSits.png|80px]]
+|Chobi, Pequeno Dinossauro
+|[[Megumi Urawa]]
+|[[Rita Almeida]]
+| rowspan="5" |204
+|-
+|[[Arquivo:Mr. Musuka.png|80px]]
+|Musuka
+|[[Masaharu Satō]]
+|[[Luiz Carlos de Moraes]]
+|-
+|[[Arquivo:Treinador de Animais (DBZ).png|80px]]
+|Treinador de Animais
+|[[Kazunari Tanaka]]
+|[[Sérgio Corcetti]]
+|-
+|[[Arquivo:Homem Forte (DBZ).png|80px]]
+|Homem Forte 
+|[[Hisao Egawa]]
+|[[Wellington Lima]]
+|-
+|[[Arquivo:Policial (DBZ; ep. 204).png|80px]]
+|Policial
+|[[Toshio Kobayashi]]
+|[[Faduli Costa]]
+|-
+|[[Arquivo:Repórter (DBZ).png|80px]]
+|Repórter
+|[[Hiromi Nishikawa]]
+|[[Márcia Regina]]
+| rowspan="3" |209
+|-
+|[[Arquivo:Cameraman (DBZ).png|80px]]
+|Cameraman
+|[[Takeshi Kusao]]
+|[[Dado Monteiro]]
+|-
+|[[Arquivo:Monge (DBZ).png|80px]]
+|Monge
+| rowspan="2" |[[Hisao Egawa]]
+|[[Faduli Costa]]
+|-
+|[[Arquivo:Juiz (DBZ).png|80px]]
+|Juiz
+|[[Ivo Roberto]]
+|209-210
+|-
+|[[Arquivo:Ator do Goku (DBZ).png|80px]]
+|Ator do Goku 
+|[[Ryō Horikawa]]
+|[[Mauro Eduardo Lima]]
+| rowspan="3" |210
+|-
+|[[Arquivo:Ator do Cell (DBZ).png|80px]]
+|Ator do Cell 
+|[[Hisao Egawa]]
+|[[Fábio Villalonga|Fábio Vilalonga]]
+|-
+|[[Arquivo:Ator do Satan (DBZ).png|80px]]
+|Ator do Satan 
+|[[Naoki Tatsuta]]
+|[[Antônio Moreno]]
+|-
+|[[Arquivo:Cameraman da ZTV (DBZ).png|80px]]
+|Cameraman da ZTV
+|[[Takeshi Kusao]]
+|[[Dado Monteiro]]
+| rowspan="2" |212
+|-
+|[[Arquivo:Diretor da ZTV (DBZ).png|80px]]
+|Diretor da ZTV
+|[[Hisao Egawa]]
+|[[Marcelo Pissardini]]
+|-
+|[[Arquivo:MightyMaskWMAT.png|80px]]
+| rowspan="2" |Mighty Mask
+| rowspan="2" |[[Shin Aomori]]
+| rowspan="2" |[[Ivo Roberto]]
+| rowspan="2" |214
+|-
+|[[Arquivo:Unmask.jpg|80px]]
+|-
+|[[Arquivo:Mulher Assustada (DBZ).png|80px]]
+|Mulher Assustada
+|[[Miki Itō]]
+|[[Angélica Santos]]
+|247
+|-
+|[[Arquivo:Stormi_2.jpg|80px]]
+|Tommy, o menino cego
+|[[Megumi Hayashibara]]
+|[[Gabriel Noya]] <ref name=":0" />
+| 249
+|-
+|[[Arquivo:Van Zant Closeup DBZ Episode 253.png|80px]]
+|Van Zant
+|[[Nobuhiko Kazama]]
+|[[Sérgio Moreno]]
+| rowspan="2" |253-254
+|-
+|[[Arquivo:Smitty DBZ.jpg|80px]]
+|Smitty
+|[[Yasuhiko Kawazu]]
+|[[Sérgio Galvão]]
+|-
+|[[Arquivo:Fantasma Kamikaze (DBZ).png|80px]]
+|Fantasma Kamikaze
+|[[Yūsūke Numata]] /<br>[[Daisuke Sakaguchi]]
+|[[Diego Marques]] /<br>[[Fátima Noya]]
+|259, 262
+|-
+|[[Arquivo:WitchNV.png|80px]]
+|Bruxa
+|[[Reiko Yamada]]
+|[[Zayra Zordan]]
+|267
+|-
+|[[Arquivo:Bibidi_End_of_Earth.png|80px]]
+|Bibidi
+|[[Isamu Tanonaka]]
+|[[Ivo Roberto]]
+| rowspan="5" |277
+|-
+|[[Arquivo:WesternSupremeKaiEndOfEarth.png|80px]]
+|Suprema Kaiō do Oeste 
+|[[Hiromi Tsuru]]
+|[[Tânia Gaidarji]]
+|-
+| [[Arquivo:SouthSupremeKai.png|80px]]
+|Supremo Kaiō do Sul
+|[[Kazuyuki Sogabe]]
+|[[Mauro Castro]]
+|-
+|[[Arquivo:NorthSupremeKai.png|80px]]
+|Supremo Kaiō do Norte 
+|[[Yukitoshi Hori]]
+|[[Emerson Caperbat]]
+|-
+|[[Arquivo:DaikaiohEndOfEarth.png|80px]]
+|Sagrado Senhor  Kaiō 
+|[[Mahito Tsujimura]]
+|[[Silvio Navas]]
+|-
+|[[Arquivo:SunoKidBuuSaga_.png|80px]]
+|Suno
+|[[Mayumi Tanaka]]
+|[[Fátima Noya]]
+| rowspan="2" |285
+|-
+| [[Arquivo:Android8POEU.png|80px]]
+|Andróide 8
+|[[Shōzō Iizuka]]
+|[[João Batista]]
+|-
+|[[Arquivo:Pan10YearsLater-1-.png|80px]]
+|[[Pan]]
+|[[Yūko Minaguchi]]
+|[[Jussara Marques]]
+| rowspan="2" |289-291
+|-
+|[[Arquivo:Cvanon .jpg|80px]]
+|Uub
+|[[Megumi Urawa]]
+|[[Angélica Santos]]
+|-
+|[[Arquivo:WildTiger.png|80px]]
+|Mo Kekko 
+|[[Yoshiyuki Kōno]]
+|[[Renato Master]]
+| rowspan="2" |290
+|-
+|[[Arquivo:Knock1.PNG.png|80px]]
+|Knock
+|[[Hiro Yūki]]
+|[[Dado Monteiro]]
+|-
+|[[Arquivo:Bulla_Brief_in_DBZ.png|80px]]
+|[[Bra]]
+|[[Hiromi Tsuru]]
+|[[Priscilla Concepcion]]
+|290-291
+|}
+
+===Narração e Texto Adicional===
+{| class="wikitable-small"
+|-
+!
+!'''Original'''
+!'''Dublagem'''
+|-
+|'''Locução'''
+| rowspan="2" style="background:lightgrey;" |
+| rowspan="3" |[[Ronaldo Artnic]]
+|-
+|'''Placas'''
+|-
+|'''Título dos Episódios'''
+| rowspan="2" |[[Joji Yanami]]
+|-
+|'''Narração'''
+|[[Daoiz Cabezudo]]
+|-
+|'''Prévias'''(ep. 61, 62, 64-290)
+|[[Masako Nozawa]] e outros
+|[[Wendel Bezerra]] e outros
+|}
+
+===Vozes Adicionais===
+<div style="column-count:3;-moz-column-count:3;-webkit-column-count:3">
+*[[Adna Cruz]]
+*[[Affonso Amajones]]
+*[[Alex Wendel]]
+*[[Angélica Santos]]
+*[[Anibal Munhoz]]
+*[[Ary Fernandes]]
+*[[Borges de Barros]]
+*[[Bruno Rocha]]
+*[[Carlos Campanile]]
+*[[Carlos Falat]]
+*[[Cássius Romero]]
+*[[Celso Alves]]
+*[[César Leitão]]
+*[[Daoiz Cabezudo]]
+*[[Eduardo Camarão]]
+*[[Élcio Sodré]]
+*[[Emerson Caperbat]]
+*[[Eudes Carvalho]]
+*[[Fábio Moura]]
+*[[Fábio Tomasini]]
+*[[Fábio Villalonga]]
+*[[Faduli Costa]]
+*[[Felipe Di Nardo]]
+*[[Fernanda Bock]]
+*[[Fernanda Bullara]]
+*[[Fernando Peron]]
+*[[Figueira Júnior]]
+*[[Francisco Freitas]]
+*[[Gilberto Baroli]]
+*[[Gilberto Rocha]]
+*[[Hélio Vaccari]]
+*[[Isabel de Sá]]
+*[[Isaura Gomes]]
+*[[João Batista]]
+*[[José Soares]]
+*[[Jussara Marques]]
+*[[Leda Figueiró]]
+*[[Leonardo Alkmim]]
+*[[Leonardo Camillo]]
+*[[Letícia Quinto]]
+*[[Lúcia Helena]]
+*[[Luciana Baroli]]
+*[[Luiz Laffey]]
+*[[Luiz Carlos de Moraes]]
+*[[Márcia Regina]]
+*[[Márcia Gomes]]
+*[[Márcio Araújo]]
+*[[Márcio Marconato]]
+*[[Marco Aurélio Campos]]
+*[[Marcos Hailer]]
+*[[Mauro Castro]]
+*[[Mauro Eduardo Lima]]
+*[[Muíbo César Cury]]
+*[[Orlando Viggiani]]
+*[[Paulo Porto]]
+*[[Priscilla Concepcion]]
+*[[Rafael Barioni]]
+*[[Renato Master]]
+*[[Ricardo Nóvoa]]
+*[[Rita Almeida]]
+*[[Roberto Leite]]
+*[[Roberto Rocha]]
+*[[Ronaldo Artnic]]
+*[[Rosa Maria Baroli]]
+*[[Sandra Mara Azevedo]]
+*[[Sérgio Corcetti]]
+*[[Sérgio Galvão]]
+*[[Sérgio Moreno]]
+*[[Sidney Lilla]]
+*[[Silvia Suzy]]
+*[[Tatiane Keplmair]]
+*[[Thiago Keplmair]]
+*[[Ulisses Bezerra]]
+*[[Úrsula Bezerra]]
+*[[Válter Santos]]
+*[[Waldir de Oliveira]]
+*[[Walter Breda]]
+*[[Walter Cruz]]
+*[[Yuri Chesman]]
+*[[Zayra Zordan]]
+*[[Zodja Pereira]]
+</div>
+
+==Músicas==
+
+===Aberturas===
+
+*'''«CHA-LA HEAD-CHA-LA»''' <small>(episódios 1 - 199)</small>
+**Intérprete original: Hironobu Kageyama
+**Intérprete: [[Rodrigo Firmo]]
+**Direção musical: [[Anísio Mello Júnior]]
+**Adaptação musical: [[Anísio Mello Júnior]]
+
+*'''«WE GOTTA POWER»''' ('''''«Temos a Força»''''') <small>(episódios 200 - 291)</small>
+**Intérprete original: Hironobu Kageyama
+**Intérprete: [[Anísio Mello Júnior]]
+**Direção musical: [[Anísio Mello Júnior]]
+**Adaptação musical: [[Anísio Mello Júnior]]
+
+===Encerramentos===         
+
+*'''«Detekoi Tobikiri Zenkai Power!»''' ('''''«Magnífico Poder»''''') <small>(episódios 1 - 199)</small>
+**Intérprete original: MANNA
+**Intérprete: [[Sarah Regina]]
+**Direção musical: [[Anísio Mello Júnior]]
+**Adaptação musical: [[Anísio Mello Júnior]]
+
+*'''«Boku-Tachi wa Tenshi Datta»/«We Were Angels»''' ('''''«Garra no Coração»''''') <small>(episódios 200 - 291)</small>
+**Intérprete original: Hironobu Kageyama
+**Intérprete: [[Anísio Mello Júnior]]
+**Direção musical: [[Anísio Mello Júnior]]
+**Adaptação musical: [[Anísio Mello Júnior]]
+
+== Galeria ==
+=== Texto de Localização (Master Toei/Funimation) ===
+==== Saga Saiyajin ====
+{{Scroll Box|borde=azul|height=190px|content=<gallery>
+Arquivo:Dragon Ball Z - TL 1.png|"Surge um mini-Goku! Seu nome é Gohan"
+Arquivo:Dragon Ball Z - TL 2.png|"Um Guerreiro muito poderoso com antecentes históricos:o irmão mais velho de Goku"
+Arquivo:Dragon Ball Z - TL 3.png|"A combinação mais forte deste mundo"
+Arquivo:Dragon Ball Z - TL 4.png|"Piccolo usa sua melhor estratégia! Gohan é um garoto chorão
+Arquivo:Dragon Ball Z - TL 5.png|"Goku Morre, Só existe uma chance!"
+Arquivo:Dragon Ball Z - TL 7.png|"É preciso sobreviver aos dinosauros, O dificil treinamento de Gohan"
+Arquivo:Dragon Ball Z - TL 8.png|"Uma transformação por causa da Lua, O poder secreto de Gohan"
+Arquivo:Dragon Ball Z - TL 10.png|"Não Chore Gohan, É a Primeira Batalha"
+Arquivo:Dragon Ball Z - TL 11.png|"Os Guerreiros Mais Fortes do Universo! O despertar dos Sayajins"
+Arquivo:Dragon Ball Z - TL 13.png|"Não Toque Nisso! A Fruta Secreta de Enma-Sama"
+Arquivo:Dragon Ball Z - TL 15.png|"Fugindo de Piccolo, Gohan Enfrenta uma Tempestade"
+Arquivo:Dragon Ball Z - TL 16.png|"Corre Gohan! Chichi o espera na montanha Paoz"
+Arquivo:Dragon Ball Z - TL 17.png|"Uma cidade sem futuro! Um longo caminho até a vitória"
+Arquivo:Dragon Ball Z - TL 19.png|"Domine a força da gravidade! Agarre Bubbles"
+Arquivo:Dragon Ball Z - TL 20.png|"A lenda Revive! Os Antepassados de Goku"
+Arquivo:Dragon Ball Z - TL 21.png|"Sai dai Shen-long! Os Saiyajins Chegaram à Terra"
+Arquivo:Dragon Ball Z - TL 22.png|"Impossivel! Saibaimans nascido da Terra!"
+Arquivo:Dragon Ball Z - TL 23.png|"Yamcha Morre! Os Temíveis Saibaimans"
+Arquivo:Dragon Ball Z - TL 24.png|"Adeus Ten-Shin! A Arte do Sacrifício de Chaos"
+Arquivo:Dragon Ball Z - TL 25.png|"O Sacrifício de Tenshinhan! O último Kikohouda"
+Arquivo:Dragon Ball Z - TL 26.png|"Só Restam Três Horas de Vida na Terra! Apresse-se Goku"
+Arquivo:Dragon Ball Z - TL 27.png|"Explode a Fúria de Gohan!"
+Arquivo:Dragon Ball Z - TL 28.png|"O ataque dos Sayajins! Kami-Sama e Piccolo morrem"
+Arquivo:Dragon Ball Z - TL 29.png|"Papai você é Incrivel! Uma técnica mortal chamada Kaioh-ken"
+Arquivo:Dragon Ball Z - TL 30.png|"Uma luta além dos limites! Goku contra Vegeta"
+Arquivo:Dragon Ball Z - TL 31.png|"Arrisque a vida Goku! A última opção"
+Arquivo:Dragon Ball Z - TL 32.png|"Seu poder de luta aumentou dez vezes!! A Transformação de Vegeta"
+Arquivo:Dragon Ball Z - TL 33.png|"Não morra pai!! O poder oculto de Gohan"
+Arquivo:Dragon Ball Z - TL 34.png|"Pegue-o Kuririn! Uma Genki-Dama cheia de esperança"
+Arquivo:Dragon Ball Z - TL 35.png|"Ocorre um milagre! A transformação de Gohan"
+Arquivo:DBZ - Créditos 1.png|Créditos
+</gallery>}}
+
+==== Saga Freeza ====
+{{Scroll Box|borde=azul|height=190px|content=<gallery>
+Dragon Ball Z - TL 36.png|"Vamos ao Planeta de Piccolo!"
+Dragon Ball Z - TL 37.png|"Um lugar misterioso chamado Yunzabit! Vamos procurar a nave espacial de Kami-Sama"
+Dragon Ball Z - TL 38.png|"Vamos para Namekusei"
+Dragon Ball Z - TL 39.png|"Serão amigos ou inimigos? Os garotos daquela misteriosa nave espacial"
+Dragon Ball Z - TL 42.png|"O Planeta Freeza No 79! Vegeta é revivido"
+Dragon Ball Z - TL 43.png|"Reunimos as Esferas do Dragão, Já podemos reviver Piccolo"
+Dragon Ball Z - TL 47.png|"Um ataque surpresa! O ancião destrói os rastreadores"
+Dragon Ball Z - TL 48.png|"Gohan se arrisca! O perseguidor Dodória"
+Dragon Ball Z - TL 49.png|"A morte de Dodória"
+Dragon Ball Z - TL 50.png|"Goku usa Kame-hame-ha para salvar a pele"
+Dragon Ball Z - TL 51.png|"Os grandes lutadores se reúnem com o Sr. Kaio"
+Dragon Ball Z - TL 52.png|"Preste atenção Goku, Não chegue perto de Freeza"
+Dragon Ball Z - TL 53.png|"A incrível transformação de Zarbon"
+Dragon Ball Z - TL 72.png|"Saia daí Shenlong, E realize o meu desejo!"
+Dragon Ball Z - TL 73.png|"Eu não sou ele, Gohan ataque seu pai sem medo!"
+Dragon Ball Z - TL 76.png|"Piccolo e Kami-Sama revivem com a ajuda do Super Shenlong"
+Dragon Ball Z - TL 77.png|"Será que surge um novo guerreiro? Piccolo e Nail se unem"
+Dragon Ball Z - TL 95.png|"Goku finalmente se transforma no Lendário Super Saiyajin"
+</gallery>}}
+
+=== Entrevistas ===
+<gallery>
+Arquivo:PORQUE o GOHAN MUDOU de VOZ na SAGA CELL
+Arquivo:Como Wendel reagiu a primeira derrota😵 do Goku
+</gallery>
+
+==Notas==     
+* O script da dublagem mexicana da [[:es:Intertrack|Intertrack]], também produzido pela [[Cloverway Inc.|Cloverway]] na América Latina, foi utilizado até certo ponto, com alguns nomes de personagem sendo mais fiéis aos originais em pronúncia ou adaptação (com exceção de Kaiosama, Gyumao, Enma Daio-sama, Kaioshin e o Velho Kaioshin).
+*Na dublagem mexicana, houve momentos em que os dubladores improvisaram falas próprias que não existiam na versão original. Estas foram readaptadas em português utilizando novas adaptações. As falas improvisadas dos dubladores mexicanos de Vegeta e Piccolo foram um exemplo disso.
+*Em 1999, no Cartoon Network estreou a série em um bloco de animação chamado ''"Talismã"''. Apenas no primeiro episódio a abertura é em instrumental e, por algum motivo, a série foi inicialmente chamada como "Dragão Z" (até o episódio 30).
+**Curiosamente apenas a abertura nesse primeiro episódio é em instrumental, o encerramento é com vocais e instrumental normalmente.
+*No episódio 184 na cena em que Gohan se transforma em Super Sayajin 2 contra Cell, [[Fátima Noya]] em uma entrevista revelou ter tido muita dificuldade na hora de gravar o grito, pois quando gravou de primeira a direção informou que o grito ainda era muito fraco considerando o grito na dublagem mexicana, porém quando foi gravar mais uma vez Fátima acabou estourando suas cordas vocais e ficou incapaz de continuar dublando o personagem nos episódios finais da saga cell, sendo substituída por [[Yuri Chesman]] nesses episódios.
+**Curiosamente Fátima revelou também ter tido apenas dois dias de descanso para recuperar a voz.
+*1 loop de Piccolo no episódio 6 na exibição original na Rede Bandeirantes foi interpretado por [[Cassius Romero]]. Entretanto, em outras mídias, esse loop aparece dublado por [[Leonardo Camillo]], o que mostra que possivelmente houve redublagem parcial.
+**Curiosamente, Cassius interpretou Piccolo no 8ª filme de Dragon Ball Z, denominado ''"O Poder Invencível"''.
+*A piada que Tenshinhan contou sobre ''"muco pegajoso"'' na dublagem mexicana foi readaptada usando outro contexto com ''"fotógrafos"'', devido a que o diálogo original mencionava um trocadilho sobre muco nasal.
+*No episódio 95, aos 18:43, enquanto se prepara para atacar Kuririn, Freeza diz ''"O que há com você? Não se mexa! Não vê que vou matá-lo?"'', enquanto que na versão original ele apenas ri. Essa fala vem direto da versão mexicana e segundo o dublador [[:es:Gerardo Reyero|'''Gerardo Reyero''']], que interpretou Freeza em espanhol, ele improvisou esta fala (''"¿Qué pasa contigo? ¡No te muevas! ¿No ves que te voy a matar?"'') por orientação da diretora da dublagem mexicana, devido ao aspecto da animação parecer que ele está falando em vez de rindo.<ref>https://www.facebook.com/reel/1149065929574637</ref>
+*Alguns erros de tradução ocorreram ao longo da série:
+**No episódio 125, aos 6 minutos e 34 segundos, Goku diz "Milk" ao invés de "Chi-Chi", seu nome na dublagem mexicana.
+**No episódio 130, aos 13:55, Vegeta chama Kuririn de "Krillin", seu nome na dublagem mexicana.
+*Red Ribbon foi traduzido para "Patrulha Vermelha", isso não acontece nas dublagens de [[Dragon Ball]] onde o nome original em inglês é mantido.
+*Esta foi a primeira série de anime dublada e licenciada diretamente pela [[Cloverway Inc.|Cloverway]] no Brasil.
+*Na transmissão por streaming pela [[Crunchyroll]], os títulos dos episódios estão localizados de acordo com a tradução da dublagem enunciada por [[Ronaldo Artnic]]. Já na [[Amazon Prime Video]], o título dos episódios está em inglês conforme nomeados pela dublagem americana da Funimation, sendo bastante diferentes da versão japonesa e brasileira.
+
+==Transmissão==
+===Televisão===
+{| class="wikitable-large" 
+|-
+! width="50" |Canal
+!Data
+!EPs
+!Master
+!Formato
+! width="100" |Classificação
+! width="50" |País
+|-
+| rowspan="6"|[[Arquivo:Cartoon Network 1992 logo.svg|80px]]
+|1º de junho de 1999 - 23 de agosto de 1999
+|1-60
+| rowspan="9" |{{Bandeira|México}}<br>Cloverway/Intertrack<br><small>(material original em espanhol)</small><br><small>(eps. 1-199)</small><hr style="border: none; border-top: 1px solid #b5c9d8; margin: 5px 0;">{{Bandeira|México}} {{Bandeira|Brasil}}<br>Cloverway/Álamo<br><small>(textos e títulos localizados)</small><br><small>(eps. 200-291, algumas reprises dos eps. 1-199)</small>
+| rowspan="6" |TV Paga
+| rowspan="6" |{{CI|10}}
+| rowspan="12" |{{Bandeira|Brasil}}
+|-
+|17 de novembro de 1999 - 27 de fevereiro de 2000 
+|61-120
+|-
+|31 de julho de 2000 - 26 de novembro de 2000 
+|121-199
+|-
+|13 de abril de 2001 - 29 de maio de 2001 
+|200-232
+|-
+|17 de julho de 2001 - 14 de setembro de 2001 
+|233-254
+|-
+|1º de outubro de 2001 - 15 de outubro de 2001 
+|281-291
+|-
+| rowspan="2" |[[Arquivo:Band1999.svg|80px]]
+|25 de outubro de 1999 - 200?
+|1-60
+| rowspan="4" |TV Aberta
+| rowspan="2" | ?
+|-
+|30 de outubro de 2000 - 200?
+|61-120
+|-
+|[[Arquivo:Globo2000.png|80px]]
+|23 de julho de 2001<br><small>(estreia)</small>
+|232-253
+| ?
+
+|-
+|[[Arquivo:RBTV.png|80px]]
+|24 de outubro de 2016 - 14 de dezembro de 2018 
+|1-200
+| rowspan="3" |{{Bandeira|Estados Unidos}}<br>Toei/FUNimation<br><small>(''"Orange Bricks"'')</small>
+|{{CI|12}}
+|-
+|{{Arquivo|Adult Swim Logo}}
+|31 de outubro de 2023 - presente
+|1-291
+|TV Paga
+|{{CI|A10}}
+|-
+|{{Arquivo|Globo2}}
+|10 de outubro de 2026<br><small>(exibição comemorativa pelo Criança Esperança)</small>
+|95
+|TV Aberta
+|{{CI|AL}}
+|}
+
+===Streaming===
+{| class="wikitable-large" 
+|-
+! width="50" |Serviço
+!Data
+!EPs
+!Master
+!Formato
+! width="100" |Classificação
+! width="50" |País
+|-
+| rowspan="7" |{{Arquivo|Crunchyroll2}}
+|6 de outubro de 2022 
+|1-39
+| rowspan="8" |{{Bandeira|Estados Unidos}}<br>Toei/FUNimation<br><small>(''"Orange Bricks"'')
+| rowspan="8" |Digital
+| rowspan="7" |{{CI|AL}}
+| rowspan="8" |{{Bandeira|Brasil}}
+|-
+|3 de novembro de 2022 
+|40-74
+|-
+|1º de dezembro de 2022 
+|75-107
+|-
+|5 de janeiro de 2023 
+|108-165
+|-
+|16 de fevereiro de 2023 
+|166-194
+|-
+|9 de março de 2023 
+|195-219
+|-
+|30 de março de 2023 
+|220-291
+|-
+|{{Arquivo|Prime Video}}
+|1º de fevereiro de 2024 
+|1-117
+|{{CI|14}}
+|}
+
+==Referências==
+*{{ANN|#=encyclopedia/anime.php?id=244}}
+<references />
+==Ver Também==     
+*[[Dragon Ball]]
+*[[Dragon Ball Z Kai]]
+*[[Dragon Ball Super]]
+*[[Dragon Ball GT]]
+*[[Lista de filmes de Dragon Ball Z]]
+
+==Veja Mais==
+{{DragonBallNav}}{{ToeiAnimationNav}}{{CNNav}}
+
+[[en:Dragon Ball Z]]
+[[es:Dragon Ball Z]]
+[[fr:Dragon Ball Z]]
+[[it:Dragon Ball Z]]
+
+[[Categoria:Anime]]
+[[Categoria:Animes dos anos 80]]
+[[Categoria:Animes dos anos 90]]
+[[Categoria:Dublagens de São Paulo]]
+[[Categoria:Dublagens dos anos 90]]
+[[Categoria:Dublagens dos anos 2000]]
+[[Categoria:Dublagens com músicas adaptadas]]
+[[Categoria:Animes da Toei Animation]]
+[[Categoria:Produções exibidas no Cartoon Network]]
+[[Categoria:Produções exibidas na Band]]
+[[Categoria:Produções exibidas na Rede Globo]]
+[[Categoria:Produções exibidas na Rede Brasil]]
+[[Categoria:Produções exibidas no Adult Swim]]
+[[Categoria:Filmes e séries baseados em mangás da Shonen Jump]]
+[[Categoria:Filmes e séries disponíveis na Crunchyroll]]
+[[Categoria:Dublagens para TV Paga]]
+[[Categoria:Produções exibidas no Adult Swim]]
+[[Categoria:Dublagens baseadas em outras dublagens]]

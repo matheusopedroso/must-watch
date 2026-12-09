@@ -1,0 +1,432 @@
+{
+ "tipo": "filme",
+ "titulo": "A Viagem de Chihiro",
+ "temporadas": [],
+ "elenco": [
+  {
+   "id": 19587,
+   "nome": "Rumi Hiiragi",
+   "personagem": "Chihiro (voz)"
+  },
+  {
+   "id": 19588,
+   "nome": "Miyu Irino",
+   "personagem": "Haku (voz)"
+  },
+  {
+   "id": 19589,
+   "nome": "Mari Natsuki",
+   "personagem": "Yubaba / Zeniba (voz)"
+  },
+  {
+   "id": 19590,
+   "nome": "Takashi Naitô",
+   "personagem": "Father (voz)"
+  },
+  {
+   "id": 19591,
+   "nome": "Yasuko Sawaguchi",
+   "personagem": "Mother (voz)"
+  },
+  {
+   "id": 19592,
+   "nome": "我修院達也",
+   "personagem": "Aogaeru (voz)"
+  },
+  {
+   "id": 225730,
+   "nome": "Ryunosuke Kamiki",
+   "personagem": "Boh (voz)"
+  },
+  {
+   "id": 19594,
+   "nome": "玉井夕海",
+   "personagem": "Rin (voz)"
+  },
+  {
+   "id": 40450,
+   "nome": "大泉洋",
+   "personagem": "Bandai Frog (voz)"
+  },
+  {
+   "id": 554423,
+   "nome": "はやし・こば",
+   "personagem": "River Spirit (voz)"
+  },
+  {
+   "id": 20334,
+   "nome": "Tsunehiko Kamijou",
+   "personagem": "Chichiyaku (voz)"
+  },
+  {
+   "id": 544088,
+   "nome": "小野武彦",
+   "personagem": "Aniyaku (voz)"
+  },
+  {
+   "id": 119243,
+   "nome": "菅原文太",
+   "personagem": "Kamaji (voz)"
+  },
+  {
+   "id": 1530058,
+   "nome": "脇田茂",
+   "personagem": "(voz)"
+  },
+  {
+   "id": 1243817,
+   "nome": "斎藤志郎",
+   "personagem": "(voz)"
+  },
+  {
+   "id": 1608518,
+   "nome": "山本道子",
+   "personagem": "(voz)"
+  },
+  {
+   "id": 2844828,
+   "nome": "つかもと景子",
+   "personagem": "(voz)"
+  },
+  {
+   "id": 554612,
+   "nome": "中村彰男",
+   "personagem": "Kaonashi (voz)"
+  },
+  {
+   "id": 2856717,
+   "nome": "得丸伸二",
+   "personagem": "(voz)"
+  },
+  {
+   "id": 554367,
+   "nome": "山像かおり",
+   "personagem": "(voz)"
+  },
+  {
+   "id": 2023580,
+   "nome": "都築香弥子",
+   "personagem": "(voz)"
+  },
+  {
+   "id": 2856718,
+   "nome": "浅野雅博",
+   "personagem": "(voz)"
+  },
+  {
+   "id": 2856719,
+   "nome": "林田一高",
+   "personagem": "(voz)"
+  },
+  {
+   "id": 2856720,
+   "nome": "山本郁子",
+   "personagem": "(voz)"
+  },
+  {
+   "id": 2856721,
+   "nome": "目黒未奈",
+   "personagem": "(voz)"
+  },
+  {
+   "id": 2856722,
+   "nome": "石橋徹郎",
+   "personagem": "(voz)"
+  },
+  {
+   "id": 2856723,
+   "nome": "椎原克知",
+   "personagem": "(voz)"
+  },
+  {
+   "id": 2856724,
+   "nome": "片渕忍",
+   "personagem": "(voz)"
+  },
+  {
+   "id": 1241949,
+   "nome": "鬼頭典子",
+   "personagem": "(voz)"
+  },
+  {
+   "id": 2856725,
+   "nome": "鍛治直人",
+   "personagem": "(voz)"
+  },
+  {
+   "id": 2856726,
+   "nome": "助川嘉隆",
+   "personagem": "(voz)"
+  },
+  {
+   "id": 2856727,
+   "nome": "太刀川亞希",
+   "personagem": "(voz)"
+  },
+  {
+   "id": 2856728,
+   "nome": "山谷典子",
+   "personagem": "(voz)"
+  },
+  {
+   "id": 2856729,
+   "nome": "松尾勝久",
+   "personagem": "(voz)"
+  },
+  {
+   "id": 1921932,
+   "nome": "木津誠之",
+   "personagem": "(voz)"
+  },
+  {
+   "id": 2856730,
+   "nome": "大野容子",
+   "personagem": "(voz)"
+  },
+  {
+   "id": 2856731,
+   "nome": "東幸枝",
+   "personagem": "(voz)"
+  },
+  {
+   "id": 1039220,
+   "nome": "安田顕",
+   "personagem": "Oshira-sama (voz)"
+  },
+  {
+   "id": 1251804,
+   "nome": "戸次重幸",
+   "personagem": "Kashira (voz)"
+  },
+  {
+   "id": 2463593,
+   "nome": "佐古真弓",
+   "personagem": "(voz)"
+  },
+  {
+   "id": 2856733,
+   "nome": "添田園子",
+   "personagem": "(voz)"
+  },
+  {
+   "id": 2856734,
+   "nome": "冨平晶子",
+   "personagem": "(voz)"
+  },
+  {
+   "id": 2856735,
+   "nome": "増田美奈子",
+   "personagem": "(voz)"
+  },
+  {
+   "id": 2856736,
+   "nome": "小野かおり",
+   "personagem": "(voz)"
+  },
+  {
+   "id": 2856737,
+   "nome": "山田里奈",
+   "personagem": "(voz)"
+  },
+  {
+   "id": 2856738,
+   "nome": "高地美和",
+   "personagem": "(voz)"
+  },
+  {
+   "id": 1887860,
+   "nome": "竹内裕美",
+   "personagem": "(voz)"
+  },
+  {
+   "id": 2856739,
+   "nome": "奥真紀子",
+   "personagem": "(voz)"
+  }
+ ],
+ "outrosNomes": {
+  "19592": [
+   "我修院達也",
+   "Tatsuya Gashūin"
+  ],
+  "19594": [
+   "玉井夕海",
+   "Yuumi Tamai"
+  ],
+  "40450": [
+   "大泉洋",
+   "Yô Ôizumi"
+  ],
+  "119243": [
+   "菅原文太",
+   "菅原 文太",
+   "Bunta Sugawara"
+  ],
+  "544088": [
+   "小野武彦",
+   "小野武彦 ",
+   "Susumu Kuroki",
+   "오노 타케히코",
+   "黒木進"
+  ],
+  "554367": [
+   "山像かおり",
+   "山像 かおり",
+   "秋之桜子"
+  ],
+  "554423": [
+   "はやし・こば",
+   "小林郁夫"
+  ],
+  "554612": [
+   "中村彰男"
+  ],
+  "1039220": [
+   "安田顕",
+   "安田顕",
+   "安田顕 (やすだ けん)",
+   "安田显",
+   "ヤスケン"
+  ],
+  "1241949": [
+   "鬼頭典子"
+  ],
+  "1243817": [
+   "斎藤志郎",
+   "Saitou Shirou",
+   "Shirō Saitō",
+   "Shiro Saito",
+   "Shirô Saitô",
+   "斎藤 志郎",
+   "Shiro Saitou"
+  ],
+  "1251804": [
+   "戸次重幸",
+   "户次重幸",
+   "Shigeyuki Satô",
+   "戸次重幸",
+   "佐藤重幸",
+   "Shigeyuki Satō",
+   "Shigeyuki Satou",
+   "Shigeyuki Satoh",
+   "Shigeyuki Sato",
+   "토츠기 시게유키"
+  ],
+  "1530058": [
+   "脇田茂"
+  ],
+  "1608518": [
+   "山本道子"
+  ],
+  "1887860": [
+   "竹内裕美",
+   "竹内裕美"
+  ],
+  "1921932": [
+   "木津誠之",
+   "木津 誠之"
+  ],
+  "2023580": [
+   "都築香弥子",
+   "Kayako Tsuzuki ",
+   "香月弥生",
+   "Yayoi Kazuki"
+  ],
+  "2463593": [
+   "佐古真弓",
+   "Mayumi Sako",
+   "사코 마유미"
+  ],
+  "2844828": [
+   "つかもと景子",
+   "つかもと 景子"
+  ],
+  "2856717": [
+   "得丸伸二"
+  ],
+  "2856718": [
+   "浅野雅博"
+  ],
+  "2856719": [
+   "林田一高",
+   "林田 一高",
+   "はやしだ かずたか",
+   "林田一高"
+  ],
+  "2856720": [
+   "山本郁子"
+  ],
+  "2856721": [
+   "目黒未奈",
+   "目黒 未奈"
+  ],
+  "2856722": [
+   "石橋徹郎",
+   "石桥彻郎"
+  ],
+  "2856723": [
+   "椎原克知"
+  ],
+  "2856724": [
+   "片渕忍"
+  ],
+  "2856725": [
+   "鍛治直人",
+   "锻治直人"
+  ],
+  "2856726": [
+   "助川嘉隆",
+   "助川 嘉隆",
+   "すけがわ よしたか"
+  ],
+  "2856727": [
+   "太刀川亞希",
+   "太刀川亚希"
+  ],
+  "2856728": [
+   "山谷典子",
+   "山谷典子"
+  ],
+  "2856729": [
+   "松尾勝久",
+   "松尾 勝久"
+  ],
+  "2856730": [
+   "大野容子"
+  ],
+  "2856731": [
+   "東幸枝",
+   "东幸枝",
+   "東 幸枝"
+  ],
+  "2856733": [
+   "添田園子",
+   "添田园子"
+  ],
+  "2856734": [
+   "冨平晶子",
+   "冨平晶子",
+   "富平晶子"
+  ],
+  "2856735": [
+   "増田美奈子",
+   "增田美奈子"
+  ],
+  "2856736": [
+   "小野かおり",
+   "小野織香",
+   "小野织香"
+  ],
+  "2856737": [
+   "山田里奈"
+  ],
+  "2856738": [
+   "高地美和",
+   "高地美和"
+  ],
+  "2856739": [
+   "奥真紀子",
+   "奥真纪子"
+  ]
+ }
+}

@@ -1,0 +1,193 @@
+{
+ "tipo": "filme",
+ "titulo": "Toy Story: Um Mundo de Aventuras",
+ "temporadas": [],
+ "elenco": [
+  {
+   "id": 31,
+   "nome": "Tom Hanks",
+   "personagem": "Woody (voz)"
+  },
+  {
+   "id": 12898,
+   "nome": "Tim Allen",
+   "personagem": "Buzz Lightyear (voz)"
+  },
+  {
+   "id": 7167,
+   "nome": "Don Rickles",
+   "personagem": "Mr. Potato Head (voz)"
+  },
+  {
+   "id": 12899,
+   "nome": "Jim Varney",
+   "personagem": "Slinky Dog (voz)"
+  },
+  {
+   "id": 12900,
+   "nome": "Wallace Shawn",
+   "personagem": "Rex (voz)"
+  },
+  {
+   "id": 7907,
+   "nome": "John Ratzenberger",
+   "personagem": "Hamm (voz)"
+  },
+  {
+   "id": 8873,
+   "nome": "Annie Potts",
+   "personagem": "Bo Peep (voz)"
+  },
+  {
+   "id": 1116442,
+   "nome": "John Morris",
+   "personagem": "Andy (voz)"
+  },
+  {
+   "id": 12901,
+   "nome": "Erik von Detten",
+   "personagem": "Sid (voz)"
+  },
+  {
+   "id": 12133,
+   "nome": "Laurie Metcalf",
+   "personagem": "Mrs. Davis (voz)"
+  },
+  {
+   "id": 8655,
+   "nome": "R. Lee Ermey",
+   "personagem": "Sergeant (voz)"
+  },
+  {
+   "id": 12903,
+   "nome": "Sarah Rayne",
+   "personagem": "Hannah (voz)"
+  },
+  {
+   "id": 37221,
+   "nome": "Penn Jillette",
+   "personagem": "TV Announcer (voz)"
+  },
+  {
+   "id": 19545,
+   "nome": "Jack Angel",
+   "personagem": "Shark / Rocky Gibraltar (voz)"
+  },
+  {
+   "id": 1266092,
+   "nome": "Spencer Aste",
+   "personagem": "Wounded Soldier (voz)"
+  },
+  {
+   "id": 94038,
+   "nome": "Greg Berg",
+   "personagem": "Local Announcer (voz)"
+  },
+  {
+   "id": 1202809,
+   "nome": "Lisa Bradley",
+   "personagem": "Kid (voz)"
+  },
+  {
+   "id": 134713,
+   "nome": "Kendall Cunningham",
+   "personagem": "Kid (voz)"
+  },
+  {
+   "id": 73016,
+   "nome": "Debi Derryberry",
+   "personagem": "Aliens / Pizza Planet Announcer (voz)"
+  },
+  {
+   "id": 186614,
+   "nome": "Cody Dorkin",
+   "personagem": "Kid (voz)"
+  },
+  {
+   "id": 84213,
+   "nome": "Bill Farmer",
+   "personagem": "Monotone Announcer (voz)"
+  },
+  {
+   "id": 1122227,
+   "nome": "Craig Good",
+   "personagem": "Mission Control (voz)"
+  },
+  {
+   "id": 1017469,
+   "nome": "Gregory Grudt",
+   "personagem": "Kid (voz)"
+  },
+  {
+   "id": 1217873,
+   "nome": "Danielle Judovits",
+   "personagem": "Burned Rag Doll (voz)"
+  },
+  {
+   "id": 1266095,
+   "nome": "Sam Lasseter",
+   "personagem": "Kid (voz)"
+  },
+  {
+   "id": 178710,
+   "nome": "Brittany Levenbrown",
+   "personagem": "Kid (voz)"
+  },
+  {
+   "id": 214701,
+   "nome": "Sherry Lynn",
+   "personagem": "Mom (voz)"
+  },
+  {
+   "id": 79020,
+   "nome": "Scott McAfee",
+   "personagem": "Kid (voz)"
+  },
+  {
+   "id": 84493,
+   "nome": "Mickie McGowan",
+   "personagem": "Sid's Mom (voz)"
+  },
+  {
+   "id": 166406,
+   "nome": "Ryan O'Donohue",
+   "personagem": "Kid (voz)"
+  },
+  {
+   "id": 7882,
+   "nome": "Jeff Pidgeon",
+   "personagem": "Aliens / Robot / Mr. Spell (voz)"
+  },
+  {
+   "id": 61968,
+   "nome": "Patrick Pinney",
+   "personagem": "Pizza Delivery Guy / Angry Driver #2 (voz)"
+  },
+  {
+   "id": 61969,
+   "nome": "Phil Proctor",
+   "personagem": "Pizza Planet Announcer / Pizza Planet Guard (voz)"
+  },
+  {
+   "id": 157626,
+   "nome": "Jan Rabson",
+   "personagem": "Gas Station Attendant (voz)"
+  },
+  {
+   "id": 7911,
+   "nome": "Joe Ranft",
+   "personagem": "Lenny the Binoculars (voz)"
+  },
+  {
+   "id": 7,
+   "nome": "Andrew Stanton",
+   "personagem": "Commercial Chorus (voz)"
+  },
+  {
+   "id": 158124,
+   "nome": "Shane Sweet",
+   "personagem": "Kid (voz)"
+  }
+ ],
+ "outrosNomes": {}
+}
