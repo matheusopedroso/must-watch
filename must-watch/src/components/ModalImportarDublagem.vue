@@ -8,7 +8,9 @@ import SeletorEstudio from '@/components/SeletorEstudio.vue'
 import { WIKI_NOME } from '@/utils/fontes'
 import { fonteDublanet, idDoTopicoDublanet, soLinkDublanet, urlDoTopicoDublanet } from '@/utils/fichaDublanet'
 import { useTopicosDublanet } from '@/composables/useTopicosDublanet'
-import { ANILIST_NOME, idDoLinkAnime, rotuloDoCandidato, soLinkAnime } from '@/utils/fichaAnilist'
+import { ANILIST_NOME, detalheDoCandidato, ehAnime, idDoLinkAnime, soLinkAnime } from '@/utils/fichaAnilist'
+import Abas from '@/components/Abas.vue'
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { fonteDoAnilist } from '@/services/fontes/anilist'
 import { fonteDaWiki } from '@/services/fontes/wiki'
 import { elencoParaEscolher, entradasDaImportacao, escolherAtor, estudiosUsados, listaDaPendencia, montarLinhas, vozesDaPrevia } from '@/services/importarDublagem'
@@ -47,7 +49,19 @@ const buscando = ref(false)
 const processando = ref(false)
 const salvando = ref(false)
 const erro = ref('')
-const modoColar = ref(false)
+/*
+ * As fontes em abas (antes, wiki, DubLanet, AniList e "colar" numa lista só, com um link para trocar de modo):
+ * a aba de cada fonte mostra só os achados dela, com o total no nome. Ao abrir, se a wiki não achar nada, a
+ * aba vai sozinha para a 1ª fonte que achou (até o admin escolher uma).
+ */
+const abaFonte = ref('wiki')
+let escolheuAba = false
+const escolherAba = (id) => { escolheuAba = true; abaFonte.value = id; erro.value = '' }
+// o "colar" de antes: as funções de baixo continuam usando modoColar (a falha da wiki manda para o colar)
+const modoColar = computed({
+  get: () => abaFonte.value === 'colar',
+  set: (v) => { abaFonte.value = v ? 'colar' : 'wiki' },
+})
 const textoColado = ref('')
 
 const fonte = ref(null)           // { nome, url, titulo, pageid, revid } da página escolhida
@@ -197,6 +211,7 @@ const nadaNovo = computed(() => etapa.value === 'previa' && !linhas.value.some((
 // os tópicos do DubLanet do título (utils/indiceDublanet.js)
 const { topicos: topicosDublanet, procurar: procurarTopicos } = useTopicosDublanet(computed(() => props.midia))
 
+
 async function buscarPaginas(inicial = false) {
   erro.value = ''
   buscando.value = true
@@ -204,7 +219,6 @@ async function buscarPaginas(inicial = false) {
     // na abertura, a fonte tenta também o título original quando o traduzido não acha nada (services/fontes/wiki.js)
     const achadas = await fonteDaWiki.procurar(props.midia, { termo: termo.value, inicial })
     paginas.value = achadas
-    if (!achadas.length) erro.value = 'Nenhuma página encontrada. Tente outro nome ou cole o código da página.'
   } catch {
     erro.value = 'Não foi possível acessar a wiki agora. Você pode colar o código da página.'
     modoColar.value = true
@@ -268,7 +282,6 @@ async function usarTextoColado() {
 
 /* o tópico do DubLanet (do índice ou do topo do título): o mesmo caminho do link colado */
 function usarTopicoDublanet(tid) {
-  modoColar.value = true
   textoColado.value = urlDoTopicoDublanet(tid)
   return usarTextoColado()
 }
@@ -312,6 +325,20 @@ async function usarAnimeAnilist(alvo) {
     progressoAnilist.value = ''
   }
 }
+
+const ABAS_FONTE = computed(() => [
+  { id: 'wiki', rotulo: 'Wiki', total: buscando.value ? null : paginas.value.length },
+  { id: 'dublanet', rotulo: 'DubLanet', total: topicosDublanet.value.length },
+  // AniList: só no anime japonês (é onde a busca acontece) ou quando achou algo
+  ...(ehAnime(props.midia) || candidatosAnilist.value.length ? [{ id: 'anilist', rotulo: 'AniList', total: candidatosAnilist.value.length }] : []),
+  { id: 'colar', rotulo: 'Colar' },
+])
+// a wiki não achou nada: vai para a 1ª fonte que achou (sem passar por cima da escolha do admin)
+watch([buscando, () => topicosDublanet.value.length, () => candidatosAnilist.value.length], () => {
+  if (escolheuAba || buscando.value || paginas.value.length || abaFonte.value !== 'wiki') return
+  if (topicosDublanet.value.length) abaFonte.value = 'dublanet'
+  else if (candidatosAnilist.value.length) abaFonte.value = 'anilist'
+})
 
 const ehSerie = computed(() => props.midia?.tipo === 'serie')
 
@@ -455,7 +482,8 @@ watch(() => props.aberto, (v) => {
   if (!v) return
   etapa.value = 'busca'
   erro.value = ''
-  modoColar.value = false
+  abaFonte.value = 'wiki'
+  escolheuAba = false
   textoColado.value = ''
   paginas.value = []
   linhas.value = []
@@ -477,80 +505,72 @@ watch(() => props.aberto, (v) => {
   <ModalBase :aberto="aberto" :camada="260" tamanho="g" rotulo="Importar dublagem" @fechar="emit('fechar')">
     <h2 class="titulo-modal">Importar dublagem</h2>
     <p class="descricao-modal">
-      Dados de <b>{{ WIKI_NOME }}</b> para <i>{{ midia?.titulo }}</i>. Nada é salvo antes da sua confirmação.
+      Para <i>{{ midia?.titulo }}</i>. Nada é salvo antes da sua confirmação.
     </p>
 
-    <!-- 1. Escolher a página -->
+    <!-- 1. Escolher a fonte: uma aba por fonte, cada uma só com o que achou -->
     <template v-if="etapa === 'busca'">
-      <div v-if="!modoColar">
+      <Abas :model-value="abaFonte" :abas="ABAS_FONTE" esquerda rotulo="Fonte da dublagem" class="m-b-default" @update:model-value="escolherAba" />
+
+      <div v-if="abaFonte === 'wiki'" class="d-grid gap-default">
         <div class="linha-busca">
-          <input
-            v-model="termo"
-            class="campo"
-            type="search"
-            placeholder="Nome da página na wiki"
-            @keydown.enter.prevent="buscarPaginas()"
-          />
-          <button class="btn-principal" type="button" :disabled="buscando" @click="buscarPaginas()">
-            {{ buscando ? 'Buscando…' : 'Buscar' }}
+          <input v-model="termo" class="campo" type="search" placeholder="Nome da página na wiki" @keydown.enter.prevent="buscarPaginas()" />
+          <button class="btn-principal" type="button" :disabled="buscando" @click="buscarPaginas()">{{ buscando ? 'Buscando…' : 'Buscar' }}</button>
+        </div>
+        <div v-if="paginas.length" class="paginas">
+          <button v-for="p in paginas" :key="p.titulo" class="pagina" type="button" :disabled="processando" @click="escolherPagina(p)">
+            <span class="d-grid"><span>{{ p.titulo }}</span><small class="txt-color-muted">Página da {{ WIKI_NOME }}</small></span>
+            <IconeApp nome="seta-direita" />
           </button>
         </div>
+        <EstadoVazio v-else-if="!buscando" compacto texto="Nenhuma página encontrada. Tente outro nome, ou as outras fontes." />
+      </div>
 
+      <div v-else-if="abaFonte === 'dublanet'">
         <!-- os tópicos do DubLanet deste título (o índice do GitHub Actions) -->
         <div v-if="topicosDublanet.length" class="paginas">
           <button v-for="t in topicosDublanet" :key="t.tid" class="pagina" type="button" :disabled="processando" @click="usarTopicoDublanet(t.tid)">
-            <span>DubLanet: {{ t.titulo }}</span>
+            <span class="d-grid"><span>{{ t.titulo }}</span><small class="txt-color-muted">Tópico do DubLanet</small></span>
             <IconeApp nome="seta-direita" />
           </button>
         </div>
+        <EstadoVazio v-else compacto texto="Nenhum tópico no índice do DubLanet. Achou no fórum? Cole o link na aba Colar." />
+      </div>
 
+      <div v-else-if="abaFonte === 'anilist'">
         <!-- anime: os animes achados no AniList (o mais provável primeiro) -->
         <div v-if="candidatosAnilist.length" class="paginas">
           <button v-for="c in candidatosAnilist" :key="c.id" class="pagina" type="button" :disabled="processando" @click="usarAnimeAnilist({ anilist: c.id })">
-            <span>AniList: {{ rotuloDoCandidato(c) }}<template v-if="c.provavel"> ✓</template></span>
+            <span class="d-grid">
+              <span>{{ c.titulo }}<b v-if="c.provavel" class="provavel"> · mais provável</b></span>
+              <small class="txt-color-muted">{{ detalheDoCandidato(c) || 'AniList' }}</small>
+            </span>
             <IconeApp nome="seta-direita" />
           </button>
         </div>
-
-        <div v-if="paginas.length" class="paginas">
-          <button
-            v-for="p in paginas"
-            :key="p.titulo"
-            class="pagina"
-            type="button"
-            :disabled="processando"
-            @click="escolherPagina(p)"
-          >
-            <span>{{ p.titulo }}</span>
-            <IconeApp nome="seta-direita" />
-          </button>
-        </div>
+        <EstadoVazio v-else compacto texto="Nenhum anime achado no AniList. Cole o link do AniList ou do MyAnimeList na aba Colar." />
       </div>
 
-      <div v-else>
+      <div v-else class="d-grid gap-sx">
         <textarea
           v-model="textoColado"
           class="campo area"
           rows="8"
-          placeholder="Cole o link do tópico no DubLanet, o link do anime no AniList ou no MyAnimeList, a ficha de dublagem ou o código da página da wiki:&#10;&#10;https://www.dublanet.com.br/comunidade/showthread.php?tid=43616&#10;https://anilist.co/anime/20&#10;&#10;ESTÚDIO: UniDub&#10;Ator (Personagem): Dublador"
+          placeholder="Cole a ficha de dublagem, o código da página da wiki ou um link:&#10;&#10;https://www.dublanet.com.br/comunidade/showthread.php?tid=43616&#10;https://anilist.co/anime/20&#10;&#10;ESTÚDIO: UniDub&#10;Ator (Personagem): Dublador"
         ></textarea>
-        <button class="btn-principal w-full m-t-sx" type="button" :aria-busy="processando" :disabled="processando || !textoColado.trim()" @click="usarTextoColado">
+        <button class="btn-principal w-full" type="button" :aria-busy="processando" :disabled="processando || !textoColado.trim()" @click="usarTextoColado">
           {{ soLinkDublanet(textoColado.trim()) ? 'Buscar no DubLanet' : soLinkAnime(textoColado.trim()) ? 'Buscar no AniList' : 'Ler texto' }}
         </button>
       </div>
 
-      <Carregando v-if="processando" :texto="progressoAnilist || 'Lendo a página e procurando os dubladores no TMDB…'" />
+      <Carregando v-if="processando" class="m-t-default" :texto="progressoAnilist || 'Lendo a fonte e procurando os dubladores no TMDB…'" />
       <CaixaAviso v-if="erro" class="m-t-default" tipo="erro">{{ erro }}</CaixaAviso>
-
-      <button class="alternar" type="button" @click="modoColar = !modoColar; erro = ''">
-        {{ modoColar ? 'Buscar a página na wiki' : 'Colar uma ficha, o link do DubLanet, do AniList ou o código da página' }}
-      </button>
     </template>
 
     <!-- 2. Prévia e confirmação -->
     <template v-else>
       <a v-if="fonte" class="fonte" :href="fonte.url" target="_blank" rel="noopener">
-        Página: {{ fonte.titulo }}
+        {{ fonte.nome || 'Fonte' }}: {{ fonte.titulo || fonte.url }}
         <svg class="traco" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
       </a>
 
@@ -678,9 +698,10 @@ watch(() => props.aberto, (v) => {
 .area { border-radius: 14px; resize: vertical; font-family: ui-monospace, monospace; font-size: 0.7188rem; }
 .linha-busca .btn-principal { flex: 0 0 auto; }
 button:disabled { opacity: 0.55; cursor: default; }
+.provavel { color: var(--gold); font-weight: 600; }
 .link-caso { padding: 0; border: 0; background: none; color: var(--gold); font-family: var(--ui); font-size: 0.7812rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .nota-caso { font-size: 0.8125rem; padding: 8px 16px; }
-.paginas { display: grid; gap: 8px; margin-top: 16px; max-height: 280px; overflow-y: auto; }
+.paginas { display: grid; gap: 8px; max-height: 320px; overflow-y: auto; }
 .pagina {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
   padding: 8px 16px; border-radius: 12px; font: inherit; font-size: 0.8125rem; color: var(--cream); text-align: left; cursor: pointer;
@@ -688,11 +709,6 @@ button:disabled { opacity: 0.55; cursor: default; }
 }
 .pagina:hover:not(:disabled) { border-color: rgba(var(--gold-rgb), 0.46); background: rgba(var(--gold-rgb), 0.07); }
 svg { width: 16px; height: 16px; flex: 0 0 auto; stroke: var(--muted); stroke-width: 1.8; }
-.alternar {
-  display: block; width: 100%; margin-top: 16px; padding: 8px; border-radius: 999px;
-  border: 1px dashed rgba(var(--gold-rgb), 0.5); background: none; color: var(--gold);
-  font-family: var(--ui); font-size: 0.75rem; cursor: pointer;
-}
 .fonte { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 16px; color: var(--gold); font-size: 0.75rem; text-decoration: none; }
 .fonte svg { stroke: var(--gold); width: 14px; height: 14px; }
 .rotulo { display: block; color: var(--muted); font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; }

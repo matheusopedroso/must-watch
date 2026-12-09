@@ -122,4 +122,6 @@ export function candidatosDoAnilist(achados = [], midia = {}, max = 5) {
 }
 
 const ROTULO_FORMATO = { TV: 'Série', TV_SHORT: 'Série curta', ONA: 'Web', OVA: 'OVA', MOVIE: 'Filme', SPECIAL: 'Especial' }
-export const rotuloDoCandidato = (c) => [c.titulo, [ROTULO_FORMATO[c.formato] || c.formato, c.ano].filter(Boolean).join(' · ')].filter(Boolean).join(' — ')
+/* "Série · 2002" (a 2ª linha do candidato no Importar dublagem) */
+export const detalheDoCandidato = (c) => [ROTULO_FORMATO[c?.formato] || c?.formato, c?.ano].filter(Boolean).join(' · ')
+export const rotuloDoCandidato = (c) => [c.titulo, detalheDoCandidato(c)].filter(Boolean).join(' — ')
