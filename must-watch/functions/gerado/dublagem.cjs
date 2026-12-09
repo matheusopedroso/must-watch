@@ -849,6 +849,10 @@ function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras = {}, {
 var BASE = "https://www.dublanet.com.br/comunidade";
 var MAX_TEXTO = 2e4;
 var MAX_RESPOSTAS = 10;
+function idDoTopicoDublanet(texto) {
+	const m = String(texto || "").match(/dublanet\.com\.br\/\S*?(?:[?&]tid=(\d{1,9})|thread-(\d{1,9}))/i);
+	return m ? Number(m[1] || m[2]) : null;
+}
 var urlDoTopicoDublanet = (tid) => `${BASE}/showthread.php?tid=${Number(tid)}`;
 var urlArquivoDublanet = (tid) => `${BASE}/archive/index.php?thread-${Number(tid)}.html`;
 var ENTIDADES = {
@@ -3900,6 +3904,120 @@ function topicosParaAutomatico(topicos = []) {
 	return topicos.slice(0, 3);
 }
 //#endregion
+//#region src/utils/fontes.js
+var ESPACOS_DA_WIKI = /^(especial|special|arquivo|file|imagem|image|categoria|category|predefini[cç][aã]o|template|usu[aá]rio|user|mediawiki|ajuda|help|discuss[aã]o|talk)\s*:/i;
+function tituloDaPaginaWiki(texto) {
+	const bruto = String(texto || "").trim();
+	if (!bruto || /\s/.test(bruto.split(/[?#]/)[0])) return "";
+	let url;
+	try {
+		url = new URL(/^https?:\/\//i.test(bruto) ? bruto : `https://${bruto}`);
+	} catch {
+		return "";
+	}
+	if (!/^dublagem\.(fandom|wikia)\.com$/i.test(url.hostname)) return "";
+	let titulo = url.pathname.match(/\/wiki\/(.+)$/)?.[1] || "";
+	try {
+		titulo = decodeURIComponent(titulo);
+	} catch {}
+	titulo = (titulo || url.searchParams.get("title") || "").replace(/_/g, " ").replace(/\s+/g, " ").trim();
+	return titulo && !ESPACOS_DA_WIKI.test(titulo) ? titulo : "";
+}
+//#endregion
+//#region src/utils/ligacoesObra.js
+function tituloWikiNormalizado(titulo) {
+	const t = String(titulo || "").replace(/_/g, " ").replace(/\s+/g, " ").trim();
+	return t ? t[0].toUpperCase() + t.slice(1) : "";
+}
+function resumoDoTituloWiki(titulo) {
+	const t = tituloWikiNormalizado(titulo);
+	if (!t) return null;
+	let h = 2166136261;
+	for (const c of t) {
+		h ^= c.codePointAt(0);
+		h = Math.imul(h, 16777619) >>> 0;
+	}
+	return h.toString(36).padStart(7, "0");
+}
+var positivo = (v) => Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : null;
+var ehWiki = (url) => /dublagem\.fandom\.com|wikia/i.test(String(url || ""));
+var idAnilist = (url) => positivo((String(url || "").match(/anilist\.co\/anime\/(\d{1,9})/i) || [])[1]);
+function ligacoesDaFonte(fonte) {
+	const url = fonte?.url;
+	if (!url) return {};
+	if (ehWiki(url)) {
+		const titulo = String(fonte.titulo || tituloDaPaginaWiki(url) || "").slice(0, 300) || null;
+		const pageid = positivo(fonte.pageid);
+		return pageid || titulo ? { wiki: {
+			pageid,
+			titulo
+		} } : {};
+	}
+	const tid = idDoTopicoDublanet(url);
+	if (tid) return { dublanet: { tid } };
+	const id = idAnilist(url);
+	if (id) return { anilist: {
+		id,
+		mal: null
+	} };
+	return {};
+}
+function juntarLigacoes(...lista) {
+	const saida = {};
+	for (const l of lista) for (const [fonte, valor] of Object.entries(l || {})) {
+		if (!valor || typeof valor !== "object") continue;
+		const atual = saida[fonte] || {};
+		const novo = { ...atual };
+		for (const [k, v] of Object.entries(valor)) if (v !== null && v !== void 0 && v !== "") novo[k] = v;
+		for (const [k, v] of Object.entries(atual)) if (novo[k] === void 0) novo[k] = v;
+		saida[fonte] = novo;
+	}
+	return saida;
+}
+var ligacoesDaObra = (dados = {}) => juntarLigacoes(ligacoesDaFonte(dados?.fonte), dados?.ligacoes);
+function entradaDasLigacoes(chave, lig = {}) {
+	const [tipo, id] = String(chave || "").split(":");
+	const num = positivo(id);
+	if (!num || !["filme", "serie"].includes(tipo)) return null;
+	const partes = [
+		lig.wiki?.pageid ? `w${lig.wiki.pageid}` : lig.wiki?.titulo ? `u${resumoDoTituloWiki(lig.wiki.titulo)}` : null,
+		lig.dublanet?.tid ? `d${lig.dublanet.tid}` : null,
+		lig.anilist?.id ? `a${lig.anilist.id}` : null
+	].filter(Boolean);
+	return partes.length ? [`${tipo[0]}${num}`, ...partes].join(":") : null;
+}
+function montarIndiceLigacoes(docs = []) {
+	const entradas = [];
+	const porFonte = {
+		wiki: 0,
+		dublanet: 0,
+		anilist: 0
+	};
+	let wikiSemPageid = 0;
+	for (const d of docs) {
+		const dados = (typeof d?.data === "function" ? d.data() : d?.dados) || {};
+		const chave = dados.chave || d?.id;
+		const lig = ligacoesDaObra(dados);
+		if (lig.wiki) {
+			if (lig.wiki.pageid) porFonte.wiki++;
+			else wikiSemPageid++;
+		}
+		if (lig.dublanet?.tid) porFonte.dublanet++;
+		if (lig.anilist?.id) porFonte.anilist++;
+		const e = entradaDasLigacoes(chave, lig);
+		if (e) entradas.push(e);
+	}
+	entradas.sort();
+	const dados = entradas.join(" ");
+	return {
+		dados,
+		total: entradas.length,
+		bytes: dados.length,
+		porFonte,
+		wikiSemPageid
+	};
+}
+//#endregion
 exports.FUSO_AGENDA = FUSO;
 exports.GENERO_ANIMACAO = GENERO_ANIMACAO;
 exports.LEMBRETE_ANTES_MS = LEMBRETE_ANTES_MS;
@@ -4010,6 +4128,7 @@ exports.jaLancou = jaLancou;
 exports.juntarPartes = juntarPartes;
 exports.lerCodigoGrupo = lerCodigoGrupo;
 exports.lerEdicao = lerEdicao;
+exports.ligacoesDaObra = ligacoesDaObra;
 exports.limparAmostras = limparAmostras;
 exports.limparNomeEstudio = limparNomeEstudio;
 exports.limparNomeGrupo = limparNomeGrupo;
@@ -4025,6 +4144,7 @@ exports.montarEdicao = montarEdicao;
 exports.montarGravacoesDublagem = montarGravacoesDublagem;
 exports.montarIndiceBusca = montarIndiceBusca;
 exports.montarIndiceEstudios = montarIndiceEstudios;
+exports.montarIndiceLigacoes = montarIndiceLigacoes;
 exports.montarRanking = montarRanking;
 exports.naoEhNomeDePessoa = naoEhNomeDePessoa;
 exports.nomeComAno = nomeComAno;

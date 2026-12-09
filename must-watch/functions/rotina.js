@@ -29,7 +29,7 @@
 const { reconstruirEstudios, registrarSaude } = require('./vinculos')
 const { lerColecaoEmPartes } = require('./lerEmPartes')
 const { docsExpandidos, comPartes } = require('./indiceDublador')
-const { partesDosDocs } = require('./gerado/dublagem.cjs')
+const { partesDosDocs, montarIndiceLigacoes } = require('./gerado/dublagem.cjs')
 const { gravarIndiceBusca, calcularCobertura, encontrarOrfaos, semOrfaos, limparOrfaos } = require('./indices')
 const { montarDestaquesDublagem, gravarDestaquesDublagem } = require('./destaques')
 const { montarVozesDasObras, gravarVozesDasObras, resumoDasVozes } = require('./vozes')
@@ -139,6 +139,10 @@ async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
 
   // 3 e 4. índices
   const cobertura = calcularCobertura(dublagens.docs)
+  // 3b. o registro de identidades (utils/ligacoesObra.js; plano claude/plano-registro-de-identidades.md): ETAPA DE
+  // SIMULAÇÃO — só calcula o índice com as obras já lidas (0 leituras a mais) e relata; ainda não grava
+  // indices/ligacoes. Depois de conferir o relatório no Diagnóstico, o passo 3 do plano liga a gravação.
+  const { dados: _dadosLigacoes, ...ligacoes } = montarIndiceLigacoes(dublagens.docs)
   let busca = null
   if (gravar) {
     busca = await gravarIndiceBusca(db, docsDubladores, agora)
@@ -193,7 +197,7 @@ async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
     // aparece no admin com a saúde dos documentos (indices/saude)
     await db.collection('indices').doc('saude').set({ divisao: { ...divisao, em: agora } }, { merge: true })
   }
-  return { listaEstudios, compactacao, estudios, limpeza, versoes, cobertura, busca, saude, destaques, vozes, creditosFicha, vinculosWiki, revisao, personagens, personagensBr, fotosLocais, redublagens, vozOficial, orfaos, revisar, registroDePartes, divisao, leituras: dubladores.size + dublagens.size + docsEstudios.length + reparo.leituras + fotosLocais.leituras + 1 + (gravar ? divisao.divididos.length + divisao.pulados.length : 0) }
+  return { listaEstudios, compactacao, estudios, limpeza, versoes, cobertura, ligacoes, busca, saude, destaques, vozes, creditosFicha, vinculosWiki, revisao, personagens, personagensBr, fotosLocais, redublagens, vozOficial, orfaos, revisar, registroDePartes, divisao, leituras: dubladores.size + dublagens.size + docsEstudios.length + reparo.leituras + fotosLocais.leituras + 1 + (gravar ? divisao.divididos.length + divisao.pulados.length : 0) }
 }
 
 module.exports = { executarRotina, limiteDeLimpeza }
