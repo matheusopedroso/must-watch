@@ -64,6 +64,6 @@ test('fonte wiki: o modal, a importação automática e o lote leem a wiki pela 
     const fonte = readFileSync(join(raiz, arquivo), 'utf8')
     // buscar e ler a página só pela fonte (as imagens dos personagens continuam na API: não são a página)
     assert.doesNotMatch(fonte, /\b(obterWikitexto|buscarPaginasWiki|paginasQueExistem|fonteDaPagina)\b/, `${arquivo} lê a wiki direto`)
-    assert.match(fonte, /fonteWiki/, arquivo)
+    assert.match(fonte, /fonteDaWiki/, arquivo)
   }
 })

@@ -67,4 +67,4 @@ export function criarFonteWiki(apiPromessa) {
 }
 
 /* a do app: a API de verdade, carregada só quando a fonte é usada */
-export const fonteWiki = criarFonteWiki(() => import('@/services/dublagemWiki/api'))
+export const fonteDaWiki = criarFonteWiki(() => import('@/services/dublagemWiki/api'))

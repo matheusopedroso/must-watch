@@ -11,7 +11,7 @@
  */
 import { detalhes } from '@/services/tmdb/detalhes'
 import { tmdb } from '@/services/tmdb/cliente'
-import { fonteWiki } from '@/services/fontes/wiki'
+import { fonteDaWiki } from '@/services/fontes/wiki'
 import { lerInfoboxObra } from '@/services/dublagemWiki/infobox'
 import { interpretarWikitexto } from '@/services/dublagemWiki/interpretar'
 import { casadosNaPagina, entradasDaImportacao, estudiosUsados, linhasSeguras, montarLinhas } from '@/services/importarDublagem'
@@ -44,7 +44,7 @@ const limparTituloPagina = (t) => String(t || '').replace(/\s*\([^)]*\)\s*$/, ''
  *   { status: 'ja-tem' | 'nada-novo' | 'sem-correspondencia' | 'sem-tabela', titulo?, chave? }
  */
 export async function importarPaginaDaWiki(tituloPagina, tipo, contexto) {
-  const pagina = await fonteWiki.ler({ titulo: tituloPagina })
+  const pagina = await fonteDaWiki.ler({ titulo: tituloPagina })
   if (!pagina.wikitexto) return { status: 'sem-tabela' }
   // sem tabela de elenco não adianta procurar no TMDB
   if (!interpretarWikitexto(pagina.wikitexto).linhas.length) return { status: 'sem-tabela' }
@@ -100,9 +100,9 @@ async function importarComoTipo(pagina, tipo, { dublagens, estudios, completarCo
   let doDublanet = null
   let faltaDublanet = false
   if (completarComDublanet?.() && faltariaVoz(midia, seguras, dublagens)) {
-    const { lerFichasDoDublanet } = await import('@/services/importarDublagem')
+    const { fonteDoDublanet } = await import('@/services/fontes/dublanet')
     try {
-      doDublanet = await lerFichasDoDublanet(midia)
+      doDublanet = await fonteDoDublanet.lerDaObra(midia)
     } catch (erro) {
       if (erro?.code !== 'dublanet-fora') throw erro
       faltaDublanet = true
@@ -246,8 +246,8 @@ export async function completarObraPeloDublanet(item, { dublagens, estudios }) {
   const base = { titulo: midia.titulo }
   const comVoz = (atorId) => dublagens.dubladoresDe(item.chave, atorId).length > 0
   if (!completudeDaDublagem(midia.elenco || [], comVoz).faltam.length) return sairDaFila({ status: 'completa', ...base })
-  const { lerFichasDoDublanet } = await import('@/services/importarDublagem')
-  const lidas = await lerFichasDoDublanet(midia)
+  const { fonteDoDublanet } = await import('@/services/fontes/dublanet')
+  const lidas = await fonteDoDublanet.lerDaObra(midia)
   const r = await completarComDublanetDepois(midia, { dublagens, estudios }, lidas, naFila ? { faltaDublanet: false } : {})
   await sairDaFila(r)
   return { status: r.dublanet ? 'completado' : 'sem-dublanet', ...base, vozes: r.dublanet || 0, divergencias: r.divergencias || 0 }

@@ -9,7 +9,7 @@ import { WIKI_NOME } from '@/utils/fontes'
 import { fonteDublanet, idDoTopicoDublanet, soLinkDublanet, urlDoTopicoDublanet } from '@/utils/fichaDublanet'
 import { useTopicosDublanet } from '@/composables/useTopicosDublanet'
 import { ANILIST_NOME, ehAnime, fonteAnilist, idDoLinkAnime, rotuloDoCandidato, soLinkAnime } from '@/utils/fichaAnilist'
-import { fonteWiki } from '@/services/fontes/wiki'
+import { fonteDaWiki } from '@/services/fontes/wiki'
 import { elencoParaEscolher, entradasDaImportacao, escolherAtor, estudiosUsados, listaDaPendencia, montarLinhas, vozesDaPrevia } from '@/services/importarDublagem'
 import { pessoaDaVoz } from '@/utils/vozesAdicionais'
 import { numero } from '@/utils/numeros'
@@ -201,7 +201,7 @@ async function buscarPaginas(inicial = false) {
   buscando.value = true
   try {
     // na abertura, a fonte tenta também o título original quando o traduzido não acha nada (services/fontes/wiki.js)
-    const achadas = await fonteWiki.procurar(props.midia, { termo: termo.value, inicial })
+    const achadas = await fonteDaWiki.procurar(props.midia, { termo: termo.value, inicial })
     paginas.value = achadas
     if (!achadas.length) erro.value = 'Nenhuma página encontrada. Tente outro nome ou cole o código da página.'
   } catch {
@@ -216,7 +216,7 @@ async function escolherPagina(pagina) {
   processando.value = true
   erro.value = ''
   try {
-    const lida = await fonteWiki.ler({ titulo: pagina.titulo })
+    const lida = await fonteDaWiki.ler({ titulo: pagina.titulo })
     await montarPrevia(lida.texto, lida.fonte)
     // reimportando e a página não trouxe nada novo: a mudança não foi na dublagem, a edição já foi vista
     if (props.pagina && nadaNovo.value) registrarEdicaoVista(props.midia?.chave, fonte.value?.revid)
@@ -248,13 +248,13 @@ async function usarTextoColado() {
     if (tid && soLinkDublanet(texto)) {
       let r
       try {
-        r = await (await import('@/repositorios/dublanet')).buscarFichaDublanet(tid)
+        r = await (await import('@/services/fontes/dublanet')).fonteDoDublanet.ler({ tid })
       } catch (e) {
         erro.value = `Não deu para ler o DubLanet (${e?.message || e}). Copie o texto da ficha no tópico e cole aqui.`
         return
       }
       respostasDublanet.value = r.respostas || []
-      await montarPrevia(r.ficha, fonteDublanet(tid, r.titulo), 'dublanet')
+      await montarPrevia(r.texto, r.fonte, 'dublanet')
       return
     }
     // o link no meio do texto não é linha de elenco: sai antes de ler

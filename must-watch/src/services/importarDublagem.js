@@ -10,7 +10,8 @@ import { normalizarFicha } from '@/utils/fichaDublagem'
 import { listaFinal, mesmoDublador, observacaoJunta, unirTemporadas } from '@/utils/listaImportacao'
 import { papelDe } from '@/utils/papelDublador'
 import { corrigirNome } from '@/utils/corrigirNome'
-import { fonteWiki } from '@/services/fontes/wiki'
+import { fonteDaWiki } from '@/services/fontes/wiki'
+import { fonteDoDublanet } from '@/services/fontes/dublanet'
 import { tituloDaPaginaWiki } from '@/utils/fontes'
 import { fonteDublanet } from '@/utils/fichaDublanet'
 import { interpretarWikitexto } from '@/services/dublagemWiki/interpretar'
@@ -22,8 +23,6 @@ import { destinoDeNomeDesativado, dubladorDoApp, sugestaoDeMesmaPessoa } from '@
 import { pessoaDaBusca } from '@/utils/pessoasDaBusca'
 import { idDaPendencia } from '@/utils/pendenciasDublagem'
 import { atorLocalDaLinha, ehIdLocal, idLocalDe } from '@/utils/pessoaLocal'
-import { dublanetForaAgora, marcarDublanetFora, marcarDublanetNoAr } from '@/services/estadoDublanet'
-import { hora } from '@/utils/datas'
 import { elencoDe, lerECasar, numerosTemporadas, totalDeTemporadas } from '@/utils/lerECasar'
 export { atorLocalDaLinha }
 import { avaliarPagina, casarLinha, comoCasou, linhasSeguras, completarNomesDoElenco as completarNomes, ordenarCandidatas } from '@/utils/correspondenciaWiki'
@@ -343,12 +342,12 @@ export async function buscarFichaNaWiki(midia, fonte, existentesDe) {
   // título da página: o salvo na fonte ou o que está no link (".../wiki/Título")
   const tituloDaFonte = fonte?.titulo || tituloDaPaginaWiki(fonte?.url)
   let pagina = tituloDaFonte ? { titulo: tituloDaFonte, url: fonte.url } : null
-  if (pagina) wikitexto = (await fonteWiki.ler({ titulo: pagina.titulo })).texto
+  if (pagina) wikitexto = (await fonteDaWiki.ler({ titulo: pagina.titulo })).texto
   if (!wikitexto) {
     const achado = await encontrarPaginaAutomatica(midia, existentesDe)
     if (!achado) return null
     pagina = { titulo: achado.pagina.titulo, url: achado.pagina.url }
-    wikitexto = (await fonteWiki.ler({ titulo: achado.pagina.titulo })).texto
+    wikitexto = (await fonteDaWiki.ler({ titulo: achado.pagina.titulo })).texto
   }
   const ficha = normalizarFicha(lerFichaDublagem(wikitexto))
   return ficha.versoes.length ? { ...ficha, pagina } : { versoes: [], pagina }
@@ -361,13 +360,13 @@ export async function buscarFichaNaWiki(midia, fonte, existentesDe) {
  */
 export async function encontrarPaginaAutomatica(midia, existentesDe, personagemDe) {
   // as candidatas: os nomes "Título (ano)" que existem, depois a busca (services/fontes/wiki.js)
-  const { candidatas, titulos, ano } = await fonteWiki.candidatasDaObra(midia)
+  const { candidatas, titulos, ano } = await fonteDaWiki.candidatasDaObra(midia)
 
   // título e ano no nome primeiro, depois título igual (a busca às vezes põe a continuação na frente);
   // no máximo 4 leituras. A escolha usa a prova barata (casadosNaPagina); a prévia completa só sai para a escolhida.
   let melhor = null
   for (const candidata of ordenarCandidatas(candidatas, titulos, ano).slice(0, 4)) {
-    const pagina = await fonteWiki.ler({ titulo: candidata.titulo })
+    const pagina = await fonteDaWiki.ler({ titulo: candidata.titulo })
     if (!pagina.texto) continue
     const avaliacao = avaliarPagina({
       titulo: pagina.titulo,
@@ -388,61 +387,20 @@ export async function encontrarPaginaAutomatica(midia, existentesDe, personagemD
 export { linhasSeguras }
 
 /*
- * O DubLanet fora do ar (manutenção, lento: o servidor desiste em 25 s): erro com code 'dublanet-fora'.
- * Quem chama grava a wiki e guarda a obra para depois (`faltaDublanet`: services/importacaoEmLote.js e
- * composables/useImportacaoAutomatica.js → a ferramenta "Completar com o DubLanet").
+ * O DubLanet (o índice, a ficha pelo servidor, o site fora do ar): services/fontes/dublanet.js.
+ * O erro 'dublanet-fora' mora lá; daqui segue exportado para quem já importava deste arquivo.
  */
-export const erroDublanetFora = (causa) => Object.assign(
-  new Error(`o DubLanet não respondeu (${causa?.message || causa || 'sem resposta'})`), { code: 'dublanet-fora', causa },
-)
-
-/*
- * A parte que depende do site: os tópicos do título no índice e as fichas deles lidas (pelo servidor).
- * Separada para a importação em lote ler ANTES de gravar a wiki. → { topicos, paraLer, fichas: Map(tid → lido) }
- * Falhou ao ler uma ficha: lança erroDublanetFora.
- */
-export async function lerFichasDoDublanet(midia) {
-  const [{ carregarIndiceDublanet }, { buscarFichaDublanet }, indice] = await Promise.all([
-    import('@/repositorios/indiceDublanet'), import('@/repositorios/dublanet'), import('@/utils/indiceDublanet'),
-  ])
-  const topicos = indice.topicosDoTitulo(await carregarIndiceDublanet(), {
-    titulo: midia?.titulo, tituloOriginal: midia?.tituloOriginal, ano: midia?.data || midia?.ano, tipo: midia?.tipo,
-    animacao: indice.ehAnimacao(midia),
-  }, 5)
-  const paraLer = indice.topicosParaAutomatico(topicos)
-  const fichas = new Map()
-  // falhou há pouco (services/estadoDublanet.js): não pede ao fórum (nem espera os 25 s de novo a cada título),
-  // mas usa as cópias guardadas na borda (o vigia guarda as da fila quando o site volta: functions/vigiaDublanet.js)
-  const fora = paraLer.length ? dublanetForaAgora() : null
-  if (fora) {
-    try {
-      for (const topico of paraLer) fichas.set(topico.tid, await buscarFichaDublanet(topico.tid, { soCopia: true }))
-      return { topicos, paraLer, fichas, daCopia: true }
-    } catch {
-      throw erroDublanetFora(`fora do ar desde ${hora(fora.desde)}; tento de novo às ${hora(fora.ate)}`)
-    }
-  }
-  for (const topico of paraLer) {
-    try {
-      fichas.set(topico.tid, await buscarFichaDublanet(topico.tid))
-    } catch (erro) {
-      marcarDublanetFora(erro?.message || String(erro))
-      throw erroDublanetFora(erro)
-    }
-  }
-  if (paraLer.length) marcarDublanetNoAr()
-  return { topicos, paraLer, fichas }
-}
+export { erroDublanetFora } from '@/services/fontes/dublanet'
 
 /*
  * A 2ª tentativa da importação automática, quando a wiki não tem a dublagem: o tópico do DubLanet
  * pelo índice (utils/indiceDublanet.js), só se for um único e sem versão; lê a ficha (pelo servidor)
  * e casa como no Importar dublagem. → { fonte, topico, resultado, seguras } ou { motivo }
- *   lidas: o que lerFichasDoDublanet já trouxe (a importação em lote lê antes de gravar); sem ele, lê agora
+ *   lidas: o que fonteDoDublanet.lerDaObra já trouxe (a importação em lote lê antes de gravar); sem ele, lê agora
  */
 export async function encontrarTopicoAutomatico(midia, existentesDe, personagemDe, lidas = null) {
   const [{ topicos, paraLer, fichas }, indice] = await Promise.all([
-    lidas || lerFichasDoDublanet(midia), import('@/utils/indiceDublanet'),
+    lidas || fonteDoDublanet.lerDaObra(midia), import('@/utils/indiceDublanet'),
   ])
   if (!paraLer.length) return { motivo: topicos.length ? 'varias-versoes' : 'sem-topico', topicos }
   // cada tópico de mesmo nome é lido; o elenco decide (o que já está cadastrado igual também conta;

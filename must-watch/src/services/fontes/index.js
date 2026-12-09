@@ -9,10 +9,12 @@
  *
  * Depois do texto, tudo é igual para qualquer fonte: ler + casar com o elenco (utils/lerECasar.js,
  * conferido pelo corpus em tests/corpus/), a prévia e a gravação.
- * Etapa 1 (12/2026): a wiki. A seguir, o DubLanet e o AniList — uma de cada vez, o corpus conferindo.
+ * Etapa 1 (12/2026): a wiki; etapa 2: o DubLanet (também lerDaObra: os tópicos lidos de uma vez, com o site
+ * fora do ar). A seguir, o AniList — uma de cada vez, o corpus conferindo.
  */
-import { fonteWiki } from '@/services/fontes/wiki'
+import { fonteDaWiki } from '@/services/fontes/wiki'
+import { fonteDoDublanet } from '@/services/fontes/dublanet'
 
-export const FONTES = { wiki: fonteWiki }
+export const FONTES = { wiki: fonteDaWiki, dublanet: fonteDoDublanet }
 
 export const fonte = (id) => FONTES[id] || null

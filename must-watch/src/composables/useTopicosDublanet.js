@@ -5,7 +5,6 @@
  * Sem índice montado ainda, ou se a leitura falhar: lista vazia (o "Buscar no DubLanet" continua).
  */
 import { ref } from 'vue'
-import { topicosDoTitulo } from '@/utils/indiceDublanet'
 
 export function useTopicosDublanet(midia) {
   const topicos = ref([])
@@ -17,9 +16,9 @@ export function useTopicosDublanet(midia) {
     if (!m?.chave || feito === m.chave || procurando.value) return
     procurando.value = true
     try {
-      const { carregarIndiceDublanet } = await import('@/repositorios/indiceDublanet')
-      const entradas = await carregarIndiceDublanet()
-      topicos.value = topicosDoTitulo(entradas, { titulo: m.titulo, tituloOriginal: m.tituloOriginal, ano: m.data || m.ano, tipo: m.tipo })
+      // o índice (1 vez por sessão) e os tópicos do título: services/fontes/dublanet.js
+      const { fonteDoDublanet } = await import('@/services/fontes/dublanet')
+      topicos.value = await fonteDoDublanet.procurar(m)
       feito = m.chave
     } catch (erro) {
       console.warn('[Must Watch] Índice do DubLanet indisponível:', erro?.message || erro)
