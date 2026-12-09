@@ -9,7 +9,7 @@ import { WIKI_NOME } from '@/utils/fontes'
 import { fonteDublanet, idDoTopicoDublanet, soLinkDublanet, urlDoTopicoDublanet } from '@/utils/fichaDublanet'
 import { useTopicosDublanet } from '@/composables/useTopicosDublanet'
 import { ANILIST_NOME, ehAnime, fonteAnilist, idDoLinkAnime, rotuloDoCandidato, soLinkAnime } from '@/utils/fichaAnilist'
-import { buscarPaginasWiki, fonteDaPagina, obterWikitexto } from '@/services/dublagemWiki/api'
+import { fonteWiki } from '@/services/fontes/wiki'
 import { elencoParaEscolher, entradasDaImportacao, escolherAtor, estudiosUsados, listaDaPendencia, montarLinhas, vozesDaPrevia } from '@/services/importarDublagem'
 import { pessoaDaVoz } from '@/utils/vozesAdicionais'
 import { numero } from '@/utils/numeros'
@@ -200,12 +200,8 @@ async function buscarPaginas(inicial = false) {
   erro.value = ''
   buscando.value = true
   try {
-    let achadas = await buscarPaginasWiki(termo.value)
-    // na abertura, tenta também o título original quando o traduzido não acha nada
-    const original = props.midia?.tituloOriginal
-    if (inicial && !achadas.length && original && original !== termo.value) {
-      achadas = await buscarPaginasWiki(original)
-    }
+    // na abertura, a fonte tenta também o título original quando o traduzido não acha nada (services/fontes/wiki.js)
+    const achadas = await fonteWiki.procurar(props.midia, { termo: termo.value, inicial })
     paginas.value = achadas
     if (!achadas.length) erro.value = 'Nenhuma página encontrada. Tente outro nome ou cole o código da página.'
   } catch {
@@ -220,8 +216,8 @@ async function escolherPagina(pagina) {
   processando.value = true
   erro.value = ''
   try {
-    const lida = await obterWikitexto(pagina.titulo)
-    await montarPrevia(lida.wikitexto, fonteDaPagina(lida))
+    const lida = await fonteWiki.ler({ titulo: pagina.titulo })
+    await montarPrevia(lida.texto, lida.fonte)
     // reimportando e a página não trouxe nada novo: a mudança não foi na dublagem, a edição já foi vista
     if (props.pagina && nadaNovo.value) registrarEdicaoVista(props.midia?.chave, fonte.value?.revid)
   } catch {

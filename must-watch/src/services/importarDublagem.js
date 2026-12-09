@@ -10,7 +10,7 @@ import { normalizarFicha } from '@/utils/fichaDublagem'
 import { listaFinal, mesmoDublador, observacaoJunta, unirTemporadas } from '@/utils/listaImportacao'
 import { papelDe } from '@/utils/papelDublador'
 import { corrigirNome } from '@/utils/corrigirNome'
-import { buscarPaginasWiki, fonteDaPagina, obterWikitexto, paginasQueExistem, urlDaPagina } from '@/services/dublagemWiki/api'
+import { fonteWiki } from '@/services/fontes/wiki'
 import { tituloDaPaginaWiki } from '@/utils/fontes'
 import { fonteDublanet } from '@/utils/fichaDublanet'
 import { interpretarWikitexto } from '@/services/dublagemWiki/interpretar'
@@ -26,7 +26,7 @@ import { dublanetForaAgora, marcarDublanetFora, marcarDublanetNoAr } from '@/ser
 import { hora } from '@/utils/datas'
 import { elencoDe, lerECasar, numerosTemporadas, totalDeTemporadas } from '@/utils/lerECasar'
 export { atorLocalDaLinha }
-import { avaliarPagina, casarLinha, comoCasou, linhasSeguras, completarNomesDoElenco as completarNomes, ordenarCandidatas, tituloDaPagina, titulosProvaveis } from '@/utils/correspondenciaWiki'
+import { avaliarPagina, casarLinha, comoCasou, linhasSeguras, completarNomesDoElenco as completarNomes, ordenarCandidatas } from '@/utils/correspondenciaWiki'
 
 // a lista final de cada ator e a ficha somada: regra pura (utils/listaImportacao.js); daqui seguem exportadas
 export { entradasDaImportacao, estudiosUsados, listaFinal, mesmoDublador } from '@/utils/listaImportacao'
@@ -343,12 +343,12 @@ export async function buscarFichaNaWiki(midia, fonte, existentesDe) {
   // título da página: o salvo na fonte ou o que está no link (".../wiki/Título")
   const tituloDaFonte = fonte?.titulo || tituloDaPaginaWiki(fonte?.url)
   let pagina = tituloDaFonte ? { titulo: tituloDaFonte, url: fonte.url } : null
-  if (pagina) wikitexto = (await obterWikitexto(pagina.titulo)).wikitexto || ''
+  if (pagina) wikitexto = (await fonteWiki.ler({ titulo: pagina.titulo })).texto
   if (!wikitexto) {
     const achado = await encontrarPaginaAutomatica(midia, existentesDe)
     if (!achado) return null
     pagina = { titulo: achado.pagina.titulo, url: achado.pagina.url }
-    wikitexto = (await obterWikitexto(achado.pagina.titulo)).wikitexto || ''
+    wikitexto = (await fonteWiki.ler({ titulo: achado.pagina.titulo })).texto
   }
   const ficha = normalizarFicha(lerFichaDublagem(wikitexto))
   return ficha.versoes.length ? { ...ficha, pagina } : { versoes: [], pagina }
@@ -360,35 +360,15 @@ export async function buscarFichaNaWiki(midia, fonte, existentesDe) {
  * (a continuação ou o remake, com elenco em comum). Devolve { pagina, resultado } ou null.
  */
 export async function encontrarPaginaAutomatica(midia, existentesDe, personagemDe) {
-  const titulos = [...new Set([midia?.titulo, midia?.tituloOriginal, ...(midia?.titulosAlternativos || [])].filter(Boolean))]
-  const ano = midia?.ano ? String(midia.ano).slice(0, 4) : null
-  const candidatas = []
-  const juntar = (lista) => { for (const p of lista) if (!candidatas.some((c) => c.titulo === p.titulo)) candidatas.push(p) }
-
-  // 1. os nomes que a wiki dá quando há obras com o mesmo nome ("Aladdin (2019)"), numa consulta só
-  juntar((await paginasQueExistem(titulosProvaveis(titulos, ano, midia?.tipo))).map((titulo) => ({ titulo, url: urlDaPagina(titulo) })))
-  const comOAno = (c) => {
-    const p = tituloDaPagina(c.titulo)
-    return ano && p.ano === ano && avaliarPagina({ titulo: c.titulo }, { titulos }).tituloBate
-  }
-
-  // 2. a busca: primeiro com o ano (a versão certa sobe), depois só o título; os outros títulos só
-  //    entram se nenhuma tiver o título da obra (os brasileiros antigos por último: a wiki às vezes
-  //    usa o nome da época, VHS, TV). Já achou "Título (ano)"? Não precisa buscar.
-  if (!candidatas.some(comOAno)) {
-    const termos = [...(ano && titulos[0] ? [`${titulos[0]} ${ano}`] : []), ...titulos]
-    for (const termo of termos) {
-      juntar(await buscarPaginasWiki(termo))
-      if (candidatas.some((c) => avaliarPagina({ titulo: c.titulo }, { titulos }).tituloBate)) break
-    }
-  }
+  // as candidatas: os nomes "Título (ano)" que existem, depois a busca (services/fontes/wiki.js)
+  const { candidatas, titulos, ano } = await fonteWiki.candidatasDaObra(midia)
 
   // título e ano no nome primeiro, depois título igual (a busca às vezes põe a continuação na frente);
   // no máximo 4 leituras. A escolha usa a prova barata (casadosNaPagina); a prévia completa só sai para a escolhida.
   let melhor = null
   for (const candidata of ordenarCandidatas(candidatas, titulos, ano).slice(0, 4)) {
-    const pagina = await obterWikitexto(candidata.titulo)
-    if (!pagina.wikitexto) continue
+    const pagina = await fonteWiki.ler({ titulo: candidata.titulo })
+    if (!pagina.texto) continue
     const avaliacao = avaliarPagina({
       titulo: pagina.titulo,
       ...lerInfoboxObra(pagina.wikitexto),
@@ -401,7 +381,7 @@ export async function encontrarPaginaAutomatica(midia, existentesDe, personagemD
   }
   if (!melhor) return null
   const resultado = await montarLinhas(melhor.pagina.wikitexto, midia, existentesDe, { personagemDe })
-  return { pontos: melhor.pontos, anoBate: melhor.anoBate, pagina: fonteDaPagina(melhor.pagina), resultado }
+  return { pontos: melhor.pontos, anoBate: melhor.anoBate, pagina: melhor.pagina.fonte, resultado }
 }
 
 // o que a importação automática (e em lote) pode gravar sozinha: regra em utils/correspondenciaWiki.js

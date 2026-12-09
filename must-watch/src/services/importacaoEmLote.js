@@ -11,7 +11,7 @@
  */
 import { detalhes } from '@/services/tmdb/detalhes'
 import { tmdb } from '@/services/tmdb/cliente'
-import { fonteDaPagina, obterWikitexto } from '@/services/dublagemWiki/api'
+import { fonteWiki } from '@/services/fontes/wiki'
 import { lerInfoboxObra } from '@/services/dublagemWiki/infobox'
 import { interpretarWikitexto } from '@/services/dublagemWiki/interpretar'
 import { casadosNaPagina, entradasDaImportacao, estudiosUsados, linhasSeguras, montarLinhas } from '@/services/importarDublagem'
@@ -44,7 +44,7 @@ const limparTituloPagina = (t) => String(t || '').replace(/\s*\([^)]*\)\s*$/, ''
  *   { status: 'ja-tem' | 'nada-novo' | 'sem-correspondencia' | 'sem-tabela', titulo?, chave? }
  */
 export async function importarPaginaDaWiki(tituloPagina, tipo, contexto) {
-  const pagina = await obterWikitexto(tituloPagina)
+  const pagina = await fonteWiki.ler({ titulo: tituloPagina })
   if (!pagina.wikitexto) return { status: 'sem-tabela' }
   // sem tabela de elenco não adianta procurar no TMDB
   if (!interpretarWikitexto(pagina.wikitexto).linhas.length) return { status: 'sem-tabela' }
@@ -119,7 +119,7 @@ async function importarComoTipo(pagina, tipo, { dublagens, estudios, completarCo
     entradas,
     midia,
     {
-      fonte: fonteDaPagina(pagina),
+      fonte: pagina.fonte,
       autoImport: { status: 'importado', pagina: pagina.url },
       revisao: 'automatica', // entra na lista "Para conferir" da Auditoria
       ficha,
