@@ -85,6 +85,17 @@ var idLocalDe = (nome) => {
 };
 var ehIdLocal = (valor) => typeof valor === "string" && valor.startsWith("mw-");
 var idDaPessoa = (d) => d?.id ? Number(d.id) : d?.local || (d?.nome ? idLocalDe(d.nome) : null);
+function atorLocalDaLinha(linha) {
+	const nome = String(linha?.original || "").trim();
+	const id = nome ? idLocalDe(nome) : null;
+	return id ? {
+		id,
+		nome,
+		personagem: linha?.personagem || "",
+		foto: null,
+		soNoApp: true
+	} : null;
+}
 //#endregion
 //#region src/utils/origemDublagem.js
 var ORIGENS_DUBLAGEM = [
@@ -255,7 +266,99 @@ function comIds(versoes = []) {
 		};
 	});
 }
+var trocarIdsDasVersoes = (lista, mapa = {}) => limparVersoesDoDublador((Array.isArray(lista) ? lista : []).map((id) => mapa[id]));
 var limparVersoesDoDublador = (lista) => [...new Set((Array.isArray(lista) ? lista : []).filter((id) => ID_VALIDO$1.test(id)))].slice(0, 6);
+function versoesDoDublador(d, versoes = []) {
+	const ids = versoes.map((v) => v.id);
+	const proprias = limparVersoesDoDublador(d?.versoes).filter((id) => ids.includes(id));
+	if (proprias.length) return proprias;
+	if (versoes.length <= 1) return ids;
+	const estudios = new Set(nomesDosEstudios(d).map(chaveEstudio).filter(Boolean));
+	return versoes.filter((v) => estudios.has(chaveEstudio(v.estudio))).map((v) => v.id);
+}
+function versaoDaColuna({ indice = 0, total = 1, estudio = "", cabecalho = "" } = {}, versoes = []) {
+	if (versoes.length < 2) return null;
+	let candidatas = versoes;
+	const doEstudio = estudio ? versoes.filter((v) => chaveEstudio(v.estudio) === chaveEstudio(estudio)) : [];
+	if (doEstudio.length === 1) return doEstudio[0].id;
+	if (doEstudio.length > 1) candidatas = doEstudio;
+	const ano = (String(cabecalho).match(/\b(19|20)\d{2}\b/) || [])[0];
+	const doAno = ano ? candidatas.filter((v) => String(v.ano || "").includes(ano)) : [];
+	if (doAno.length === 1) return doAno[0].id;
+	const porNome = versaoPelaOrdem(cabecalho, versoes);
+	if (porNome) return porNome;
+	if (total === versoes.length) return versoes[indice]?.id || null;
+	return null;
+}
+function versaoPelaOrdem(texto, versoes) {
+	const t = semAcento$3(texto);
+	const ordinal = Number((t.match(/(\d+)\s*[ªa°º]?\s*(?:dublagem|versao)/) || [])[1] || 0);
+	if (ordinal > 0 && versoes[ordinal - 1]) return versoes[ordinal - 1].id;
+	if (/redublag/.test(t) && versoes.length === 2) return versoes[1].id;
+	if (/(?:dublagem|versao) original|primeira dublagem/.test(t)) return versoes[0].id;
+	return null;
+}
+var semAcento$3 = semAcentoMinusculo;
+var palavras$1 = (t) => semAcento$3(t).replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean);
+var VAZIAS = /* @__PURE__ */ new Set([
+	"a",
+	"o",
+	"as",
+	"os",
+	"da",
+	"de",
+	"do",
+	"das",
+	"dos",
+	"e",
+	"em",
+	"na",
+	"no",
+	"versao",
+	"dublagem",
+	"cenas",
+	"so",
+	"apenas"
+]);
+function versaoDaAnotacao(nota, versoes = []) {
+	if (versoes.length < 2 || !String(nota || "").trim()) return null;
+	const texto = ` ${palavras$1(nota).join(" ")} `;
+	let resto = texto;
+	const tirar = (trecho) => {
+		resto = resto.replace(` ${trecho} `, " ");
+	};
+	let id = null;
+	const doEstudio = versoes.filter((v) => {
+		const c = chaveEstudio(v.estudio);
+		return c && texto.includes(` ${c} `);
+	});
+	doEstudio.forEach((v) => tirar(chaveEstudio(v.estudio)));
+	const candidatas = doEstudio.length ? doEstudio : versoes;
+	const ano = (texto.match(/ ((?:19|20)\d{2}) /) || [])[1];
+	if (ano) tirar(ano);
+	const doAno = ano ? candidatas.filter((v) => String(v.ano || "").includes(ano)) : [];
+	if (doEstudio.length === 1) id = doEstudio[0].id;
+	else if (doAno.length === 1) id = doAno[0].id;
+	else id = versaoPelaOrdem(nota, versoes);
+	if (id) resto = resto.replace(/ \d+ (?:a )?(?:dublagem|versao) | redublagem | (?:dublagem|versao) original | primeira dublagem /g, " ");
+	else {
+		const chaves = palavras$1(nota).filter((p) => !VAZIAS.has(p));
+		const daMidia = chaves.length ? versoes.filter((v) => {
+			const m = new Set(palavras$1(v.midia));
+			return chaves.every((p) => m.has(p));
+		}) : [];
+		if (daMidia.length !== 1) return null;
+		return {
+			id: daMidia[0].id,
+			so: false
+		};
+	}
+	const sobra = resto.trim().split(" ").filter((p) => p && !VAZIAS.has(p) && p !== "redublagem");
+	return {
+		id,
+		so: !sobra.length
+	};
+}
 //#endregion
 //#region src/utils/fichaDublagem.js
 var CAMPOS = [
@@ -306,12 +409,12 @@ function normalizarFicha(ficha) {
 	return { versoes: comIds(versoesLimpas).map(semNumero) };
 }
 var texto$2 = (v, max) => typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null;
-var idTmdb = (v) => Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : null;
-var pessoaDaVoz = (v) => idTmdb(v?.id) ? `t${idTmdb(v.id)}` : `l${v?.local || idLocalDe(v?.nome) || ""}`;
+var idTmdb$1 = (v) => Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : null;
+var pessoaDaVoz = (v) => idTmdb$1(v?.id) ? `t${idTmdb$1(v.id)}` : `l${v?.local || idLocalDe(v?.nome) || ""}`;
 function limparVoz(v = {}) {
 	const nome = texto$2(v.nome, 120);
 	if (!nome) return null;
-	const id = idTmdb(v.id);
+	const id = idTmdb$1(v.id);
 	return {
 		id,
 		local: id ? null : texto$2(v.local, 120) || idLocalDe(nome),
@@ -543,6 +646,8 @@ function agruparPorDocumento(id, itens = [], partes = 0, chaveDe = (x) => x.chav
 //#region src/utils/nomeDePessoa.js
 var semAcento$2 = semAcentoMinusculo;
 var comparavel = (t) => semAcento$2(t).replace(/[\s.,;:!?'"()[\]{}*/\\–—-]+/g, " ").trim();
+var MARCACAO_DE_FORUM = /\[\/?(?:b|i|u|s|center|left|right|color|size|font|url|quote)(?:=[^\]]*)?\]/gi;
+var semMarcacaoDeForum = (texto) => String(texto || "").replace(MARCACAO_DE_FORUM, "");
 var SOBRA_DE_MARCACAO = /\[\/?[a-z]{1,6}\]|\s\[\s*$|\[\s*$|\b(colspan|rowspan|style)\b|\{\{|\}\}/i;
 var CREDITO_TECNICO = /* @__PURE__ */ new Set([
 	"placa",
@@ -556,6 +661,8 @@ var CREDITO_TECNICO = /* @__PURE__ */ new Set([
 	"cartela",
 	"cartelas"
 ]);
+var ehCreditoTecnico = (texto) => CREDITO_TECNICO.has(comparavel(texto));
+var ehNaoCreditado = (texto) => /^(nao|sem) creditad[oa]s?$|^uncredited$/.test(comparavel(texto));
 var MARCADORES = /* @__PURE__ */ new Set([
 	"a identificar",
 	"por identificar",
@@ -875,6 +982,7 @@ function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras = {}, {
 }
 //#endregion
 //#region src/utils/fichaDublanet.js
+var DUBLANET_NOME = "DubLanet";
 var BASE = "https://www.dublanet.com.br/comunidade";
 var MAX_TEXTO = 2e4;
 var MAX_RESPOSTAS = 10;
@@ -884,6 +992,11 @@ function idDoTopicoDublanet(texto) {
 }
 var urlDoTopicoDublanet = (tid) => `${BASE}/showthread.php?tid=${Number(tid)}`;
 var urlArquivoDublanet = (tid) => `${BASE}/archive/index.php?thread-${Number(tid)}.html`;
+var fonteDublanet = (tid, titulo = "") => ({
+	nome: DUBLANET_NOME,
+	url: urlDoTopicoDublanet(tid),
+	titulo: titulo || null
+});
 var ENTIDADES = {
 	amp: "&",
 	lt: "<",
@@ -1675,11 +1788,11 @@ var SITE = "https://mustwatch.com.br";
 var NOME_SITE = "Must Watch";
 var TMDB_IMAGEM = "https://image.tmdb.org/t/p";
 var comMarca = (texto) => `${texto} | ${NOME_SITE}`;
-var limpo$1 = (texto) => String(texto || "").replace(/\s+/g, " ").trim();
+var limpo$2 = (texto) => String(texto || "").replace(/\s+/g, " ").trim();
 var juntar = (nomes) => nomes.length > 1 ? `${nomes.slice(0, -1).join(", ")} e ${nomes.at(-1)}` : nomes[0] || "";
 var sem = (obj) => Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== void 0 && v !== null && v !== "" && !(Array.isArray(v) && !v.length)));
 function resumir(texto, limite = 160) {
-	const t = limpo$1(texto);
+	const t = limpo$2(texto);
 	if (t.length <= limite) return t;
 	const corte = t.slice(0, limite - 1);
 	return `${corte.slice(0, corte.lastIndexOf(" ")) || corte}…`;
@@ -1691,19 +1804,19 @@ function imagemCompleta(caminho, tamanho = "w780") {
 function canonicalDe(caminho = "/") {
 	return `${SITE}${String(caminho || "/").split(/[?#]/)[0].replace(/\/+$/, "") || "/"}`;
 }
-var nomeComAno = (nome, ano) => ano ? `${limpo$1(nome)} (${String(ano).slice(0, 4)})` : limpo$1(nome);
+var nomeComAno = (nome, ano) => ano ? `${limpo$2(nome)} (${String(ano).slice(0, 4)})` : limpo$2(nome);
 var tituloDaObra = ({ nome, ano }) => comMarca(`${nomeComAno(nome, ano)}: dubladores, elenco e onde assistir`);
 function descricaoDaObra({ nome, sinopse = "", vozes = [] }) {
-	const destaque = vozes.filter((v) => v?.dublador).slice(0, 3).map((v) => v.personagem ? `${limpo$1(v.dublador)} (${personagemDeDestaque(v.personagem) || limpo$1(v.personagem)})` : limpo$1(v.dublador));
-	return resumir(`${destaque.length ? `Dublagem de ${limpo$1(nome)}: ${juntar(destaque)}.` : `${limpo$1(nome)}: onde assistir, elenco e dublagem brasileira.`} ${limpo$1(sinopse)}`);
+	const destaque = vozes.filter((v) => v?.dublador).slice(0, 3).map((v) => v.personagem ? `${limpo$2(v.dublador)} (${personagemDeDestaque(v.personagem) || limpo$2(v.personagem)})` : limpo$2(v.dublador));
+	return resumir(`${destaque.length ? `Dublagem de ${limpo$2(nome)}: ${juntar(destaque)}.` : `${limpo$2(nome)}: onde assistir, elenco e dublagem brasileira.`} ${limpo$2(sinopse)}`);
 }
-var tituloDaTemporada = ({ serie, temporada }) => comMarca(`${limpo$1(serie)}: ${temporada}ª temporada, episódios e dublagem`);
-var descricaoDaTemporada = ({ serie, temporada, sinopse = "" }) => resumir(limpo$1(sinopse) || `Todos os episódios da ${temporada}ª temporada de ${limpo$1(serie)}, com elenco, dublagem brasileira e onde assistir.`);
+var tituloDaTemporada = ({ serie, temporada }) => comMarca(`${limpo$2(serie)}: ${temporada}ª temporada, episódios e dublagem`);
+var descricaoDaTemporada = ({ serie, temporada, sinopse = "" }) => resumir(limpo$2(sinopse) || `Todos os episódios da ${temporada}ª temporada de ${limpo$2(serie)}, com elenco, dublagem brasileira e onde assistir.`);
 function tituloDoEpisodio({ serie, temporada, episodio, nome }) {
 	const ep = `T${temporada}E${episodio}`;
-	return comMarca(nome ? `${limpo$1(serie)} ${ep}: ${limpo$1(nome)}` : `${limpo$1(serie)} ${ep}`);
+	return comMarca(nome ? `${limpo$2(serie)} ${ep}: ${limpo$2(nome)}` : `${limpo$2(serie)} ${ep}`);
 }
-var descricaoDoEpisodio = ({ serie, temporada, episodio, sinopse = "" }) => resumir(limpo$1(sinopse) || `Episódio ${episodio} da ${temporada}ª temporada de ${limpo$1(serie)}: elenco, dublagem e onde assistir.`);
+var descricaoDoEpisodio = ({ serie, temporada, episodio, sinopse = "" }) => resumir(limpo$2(sinopse) || `Episódio ${episodio} da ${temporada}ª temporada de ${limpo$2(serie)}: elenco, dublagem e onde assistir.`);
 function personagensDaVoz(obras = {}) {
 	const vistos = /* @__PURE__ */ new Set();
 	const lista = ordenarPorDestaque((Array.isArray(obras) ? obras : Object.values(obras && typeof obras === "object" ? obras : {})).map((o) => ({
@@ -1721,7 +1834,7 @@ function personagensDaVoz(obras = {}) {
 	}
 	return [...porNome.values()].map((o) => ({
 		personagem: o.personagem,
-		titulo: limpo$1(o.titulo)
+		titulo: limpo$2(o.titulo)
 	}));
 }
 function vozesDoAtor(obras = {}) {
@@ -1730,7 +1843,7 @@ function vozesDoAtor(obras = {}) {
 	for (const o of lista) {
 		const vistos = /* @__PURE__ */ new Set();
 		for (const d of Array.isArray(o?.lista) ? o.lista : []) {
-			const nome = limpo$1(d?.nome);
+			const nome = limpo$2(d?.nome);
 			if (!nome || naoEhNomeDePessoa(nome)) continue;
 			const chave = d.id ? `id:${d.id}` : `nome:${nome.toLowerCase()}`;
 			if (vistos.has(chave)) continue;
@@ -1749,10 +1862,10 @@ function vozesDoAtor(obras = {}) {
 }
 var LIMITE_TITULO = 62;
 function tituloDaPessoa({ nome, papel = "ator", dublador = false, personagens = [], vozes = [] }) {
-	const n = limpo$1(nome);
+	const n = limpo$2(nome);
 	if (papel === "diretor") return comMarca(`${n}: filmes e séries que dirigiu`);
 	if (dublador) {
-		const nomes = personagens.map((p) => limpo$1(p?.personagem || p)).filter(Boolean);
+		const nomes = personagens.map((p) => limpo$2(p?.personagem || p)).filter(Boolean);
 		for (const qtd of [2, 1]) {
 			if (nomes.length < qtd) continue;
 			const texto = `${n}, voz de ${juntar(nomes.slice(0, qtd))}`;
@@ -1774,7 +1887,7 @@ function descricaoDosDubladoresDoAtor({ nome, vozes = [] }) {
 	if (!vozes.length) return null;
 	const primeiras = vozes.slice(0, 3).map((v) => `${v.nome} (${v.total} ${v.total === 1 ? "título" : "títulos"})`);
 	const resto = vozes.length - primeiras.length;
-	return resumir(`Quem dubla ${limpo$1(nome)} no Brasil: ${juntar(primeiras)}${resto > 0 ? ` e mais ${resto}` : ""}. Veja a voz brasileira em cada filme e série no Must Watch.`);
+	return resumir(`Quem dubla ${limpo$2(nome)} no Brasil: ${juntar(primeiras)}${resto > 0 ? ` e mais ${resto}` : ""}. Veja a voz brasileira em cada filme e série no Must Watch.`);
 }
 function descricaoDaPessoa({ nome, papel = "ator", obras = null, biografia = "", vozes = [] }) {
 	const voz = obras ? descricaoDaVoz(obras) : null;
@@ -1784,25 +1897,25 @@ function descricaoDaPessoa({ nome, papel = "ator", obras = null, biografia = "",
 		vozes
 	});
 	if (dubladores) return dubladores;
-	if (limpo$1(biografia)) return resumir(biografia);
-	return papel === "diretor" ? `Filmes e séries dirigidos por ${limpo$1(nome)}, com a dublagem brasileira de cada um, no Must Watch.` : `Filmes e séries de ${limpo$1(nome)} e quem dá voz a ${limpo$1(nome)} no Brasil, no Must Watch.`;
+	if (limpo$2(biografia)) return resumir(biografia);
+	return papel === "diretor" ? `Filmes e séries dirigidos por ${limpo$2(nome)}, com a dublagem brasileira de cada um, no Must Watch.` : `Filmes e séries de ${limpo$2(nome)} e quem dá voz a ${limpo$2(nome)} no Brasil, no Must Watch.`;
 }
 var MINIMO_TITULOS_ESTUDIO = 3;
 var robotsDoEstudio = (titulos = 0) => Number(titulos) >= 3 ? "index,follow" : "noindex,follow";
-var tituloDoEstudio = ({ nome }) => comMarca(`${limpo$1(nome)}: estúdio de dublagem, títulos e dubladores`);
+var tituloDoEstudio = ({ nome }) => comMarca(`${limpo$2(nome)}: estúdio de dublagem, títulos e dubladores`);
 var descricaoDoEstudio = ({ nome, titulos = 0, dubladores = 0 }) => {
 	const numeros = [titulos ? `${titulos} ${titulos === 1 ? "título" : "títulos"}` : "", dubladores ? `${dubladores} ${dubladores === 1 ? "dublador" : "dubladores"}` : ""].filter(Boolean);
-	return resumir(`Os filmes e séries dublados pelo estúdio ${limpo$1(nome)}${numeros.length ? ` (${juntar(numeros)})` : ""} e as vozes de cada um, no Must Watch.`);
+	return resumir(`Os filmes e séries dublados pelo estúdio ${limpo$2(nome)}${numeros.length ? ` (${juntar(numeros)})` : ""} e as vozes de cada um, no Must Watch.`);
 };
-var tituloDaColecao = ({ nome, franquia = true }) => comMarca(`${limpo$1(nome)}: ${franquia ? "a franquia completa, em ordem," : "a coleção completa"} e quem dubla`);
+var tituloDaColecao = ({ nome, franquia = true }) => comMarca(`${limpo$2(nome)}: ${franquia ? "a franquia completa, em ordem," : "a coleção completa"} e quem dubla`);
 function descricaoDaColecao({ nome, franquia = true, total = 0, unidade = "filmes", periodo = "", sinopse = "" }) {
-	if (limpo$1(sinopse)) return resumir(sinopse);
+	if (limpo$2(sinopse)) return resumir(sinopse);
 	const quando = periodo ? ` (${periodo})` : "";
-	return resumir(franquia ? `Os ${total} ${unidade} de ${limpo$1(nome)}${quando} em ordem, com a média das notas e quem dubla cada personagem, no Must Watch.` : `${limpo$1(nome)}: ${total} ${unidade}${quando} reunidos pelo Must Watch, com a média das notas e quem dubla cada personagem.`);
+	return resumir(franquia ? `Os ${total} ${unidade} de ${limpo$2(nome)}${quando} em ordem, com a média das notas e quem dubla cada personagem, no Must Watch.` : `${limpo$2(nome)}: ${total} ${unidade}${quando} reunidos pelo Must Watch, com a média das notas e quem dubla cada personagem.`);
 }
 var pessoaLd = (p, papel = "ator") => sem({
 	"@type": "Person",
-	name: limpo$1(p?.nome),
+	name: limpo$2(p?.nome),
 	url: p?.id ? `${SITE}/${papel === "diretor" ? "diretor" : "ator"}/${p.id}` : void 0
 });
 function migalhas(itens = []) {
@@ -1811,7 +1924,7 @@ function migalhas(itens = []) {
 		itemListElement: itens.filter((i) => i?.nome).map((i, n) => sem({
 			"@type": "ListItem",
 			position: n + 1,
-			name: limpo$1(i.nome),
+			name: limpo$2(i.nome),
 			item: i.caminho ? canonicalDe(i.caminho) : void 0
 		}))
 	};
@@ -1826,12 +1939,12 @@ function esquemaObra({ tipo, id, nome, data = "", sinopse = "", imagem = "", gen
 	return grafo(sem({
 		"@type": serie ? "TVSeries" : "Movie",
 		"@id": `${canonicalDe(caminho)}#obra`,
-		name: limpo$1(nome),
+		name: limpo$2(nome),
 		url: canonicalDe(caminho),
 		description: resumir(sinopse, 300) || void 0,
 		image: imagemCompleta(imagem) || void 0,
 		[serie ? "startDate" : "datePublished"]: /^\d{4}-\d{2}-\d{2}$/.test(data) ? data : void 0,
-		genre: generos.map(limpo$1).filter(Boolean),
+		genre: generos.map(limpo$2).filter(Boolean),
 		actor: elenco.slice(0, 10).map((p) => pessoaLd(p)),
 		[serie ? "creator" : "director"]: direcao.slice(0, 5).map((p) => pessoaLd(p, "diretor")),
 		numberOfSeasons: serie && temporadas ? Number(temporadas) : void 0
@@ -1839,7 +1952,7 @@ function esquemaObra({ tipo, id, nome, data = "", sinopse = "", imagem = "", gen
 		nome: "Início",
 		caminho: "/"
 	}, {
-		nome: limpo$1(nome),
+		nome: limpo$2(nome),
 		caminho
 	}]));
 }
@@ -1847,7 +1960,7 @@ function esquemaEpisodio({ serieId, serie, temporada, episodio, nome = "", sinop
 	const caminho = `/episodio/${serieId}/${temporada}/${episodio}`;
 	return grafo(sem({
 		"@type": "TVEpisode",
-		name: limpo$1(nome) || `Episódio ${episodio}`,
+		name: limpo$2(nome) || `Episódio ${episodio}`,
 		url: canonicalDe(caminho),
 		description: resumir(sinopse, 300) || void 0,
 		image: imagemCompleta(imagem) || void 0,
@@ -1860,7 +1973,7 @@ function esquemaEpisodio({ serieId, serie, temporada, episodio, nome = "", sinop
 		},
 		partOfSeries: {
 			"@type": "TVSeries",
-			name: limpo$1(serie),
+			name: limpo$2(serie),
 			url: canonicalDe(`/titulo/serie/${serieId}`)
 		}
 	}), migalhas([
@@ -1869,7 +1982,7 @@ function esquemaEpisodio({ serieId, serie, temporada, episodio, nome = "", sinop
 			caminho: "/"
 		},
 		{
-			nome: limpo$1(serie),
+			nome: limpo$2(serie),
 			caminho: `/titulo/serie/${serieId}`
 		},
 		{
@@ -1877,7 +1990,7 @@ function esquemaEpisodio({ serieId, serie, temporada, episodio, nome = "", sinop
 			caminho: `/serie/${serieId}/temporada/${temporada}`
 		},
 		{
-			nome: limpo$1(nome) || `Episódio ${episodio}`,
+			nome: limpo$2(nome) || `Episódio ${episodio}`,
 			caminho
 		}
 	]));
@@ -1893,7 +2006,7 @@ function esquemaTemporada({ serieId, serie, temporada, sinopse = "", imagem = ""
 		image: imagemCompleta(imagem) || void 0,
 		partOfSeries: {
 			"@type": "TVSeries",
-			name: limpo$1(serie),
+			name: limpo$2(serie),
 			url: canonicalDe(`/titulo/serie/${serieId}`)
 		}
 	}), migalhas([
@@ -1902,7 +2015,7 @@ function esquemaTemporada({ serieId, serie, temporada, sinopse = "", imagem = ""
 			caminho: "/"
 		},
 		{
-			nome: limpo$1(serie),
+			nome: limpo$2(serie),
 			caminho: `/titulo/serie/${serieId}`
 		},
 		{
@@ -1917,7 +2030,7 @@ function esquemaPessoa({ id, nome, papel = "ator", dublador = false, imagem = ""
 	return grafo(sem({
 		"@type": "Person",
 		"@id": `${canonicalDe(caminho)}#pessoa`,
-		name: limpo$1(nome),
+		name: limpo$2(nome),
 		url: canonicalDe(caminho),
 		image: imagemCompleta(imagem, "w500") || void 0,
 		description: resumir(descricao, 300) || void 0,
@@ -1933,43 +2046,43 @@ function esquemaPessoa({ id, nome, papel = "ator", dublador = false, imagem = ""
 			caminho: "/dubladores"
 		},
 		{
-			nome: limpo$1(nome),
+			nome: limpo$2(nome),
 			caminho
 		}
 	] : [{
 		nome: "Início",
 		caminho: "/"
 	}, {
-		nome: limpo$1(nome),
+		nome: limpo$2(nome),
 		caminho
 	}]));
 }
-var tituloDoPersonagem = ({ nome, obra }) => comMarca(`${limpo$1(nome)} em ${limpo$1(obra)}: quem dubla no Brasil`);
+var tituloDoPersonagem = ({ nome, obra }) => comMarca(`${limpo$2(nome)} em ${limpo$2(obra)}: quem dubla no Brasil`);
 function descricaoDoPersonagem({ nome, obra, vozes = [] }) {
-	const primeiras = vozes.filter(Boolean).slice(0, 3).map(limpo$1);
+	const primeiras = vozes.filter(Boolean).slice(0, 3).map(limpo$2);
 	const resto = vozes.length - primeiras.length;
-	if (!primeiras.length) return resumir(`${limpo$1(nome)} em ${limpo$1(obra)}: a dublagem brasileira no Must Watch.`);
-	return resumir(`A voz brasileira de ${limpo$1(nome)} em ${limpo$1(obra)}: ${juntar(primeiras)}${resto > 0 ? ` e mais ${resto}` : ""}. Veja os dubladores, o estúdio e os outros personagens no Must Watch.`);
+	if (!primeiras.length) return resumir(`${limpo$2(nome)} em ${limpo$2(obra)}: a dublagem brasileira no Must Watch.`);
+	return resumir(`A voz brasileira de ${limpo$2(nome)} em ${limpo$2(obra)}: ${juntar(primeiras)}${resto > 0 ? ` e mais ${resto}` : ""}. Veja os dubladores, o estúdio e os outros personagens no Must Watch.`);
 }
 function esquemaPersonagem({ caminho, nome, obra = {}, vozes = [], atores = [] }) {
 	const caminhoObra = `/titulo/${obra.tipo}/${obra.id}`;
 	return grafo(sem({
 		"@type": "WebPage",
 		"@id": `${canonicalDe(caminho)}#pagina`,
-		name: `${limpo$1(nome)} em ${limpo$1(obra.nome)}`,
+		name: `${limpo$2(nome)} em ${limpo$2(obra.nome)}`,
 		url: canonicalDe(caminho),
 		about: sem({
 			"@type": obra.tipo === "serie" ? "TVSeries" : "Movie",
-			name: limpo$1(obra.nome),
+			name: limpo$2(obra.nome),
 			url: canonicalDe(caminhoObra)
 		}),
 		mentions: [...vozes.filter((v) => v?.nome && v?.caminho).map((v) => ({
 			"@type": "Person",
-			name: limpo$1(v.nome),
+			name: limpo$2(v.nome),
 			url: canonicalDe(v.caminho)
 		})), ...atores.filter((a) => a?.nome && a?.id).map((a) => ({
 			"@type": "Person",
-			name: limpo$1(a.nome),
+			name: limpo$2(a.nome),
 			url: canonicalDe(`/ator/${a.id}`)
 		}))]
 	}), migalhas([
@@ -1978,11 +2091,11 @@ function esquemaPersonagem({ caminho, nome, obra = {}, vozes = [], atores = [] }
 			caminho: "/"
 		},
 		{
-			nome: limpo$1(obra.nome),
+			nome: limpo$2(obra.nome),
 			caminho: caminhoObra
 		},
 		{
-			nome: limpo$1(nome),
+			nome: limpo$2(nome),
 			caminho
 		}
 	]));
@@ -1992,9 +2105,9 @@ function esquemaEstudio({ id, nome }) {
 	return grafo(sem({
 		"@type": "Organization",
 		"@id": `${canonicalDe(caminho)}#estudio`,
-		name: limpo$1(nome),
+		name: limpo$2(nome),
 		url: canonicalDe(caminho),
-		description: `Estúdio de dublagem ${limpo$1(nome)}`
+		description: `Estúdio de dublagem ${limpo$2(nome)}`
 	}), migalhas([
 		{
 			nome: "Início",
@@ -2005,7 +2118,7 @@ function esquemaEstudio({ id, nome }) {
 			caminho: "/estudios"
 		},
 		{
-			nome: limpo$1(nome),
+			nome: limpo$2(nome),
 			caminho
 		}
 	]));
@@ -2015,8 +2128,8 @@ function esquemaColecao({ caminho, nome, descricao = "", imagem = "", titulos = 
 	return grafo(sem({
 		"@type": "ItemList",
 		"@id": `${canonicalDe(caminho)}#colecao`,
-		name: limpo$1(nome),
-		description: limpo$1(descricao),
+		name: limpo$2(nome),
+		description: limpo$2(descricao),
 		url: canonicalDe(caminho),
 		image: imagemCompleta(imagem, "w1280"),
 		numberOfItems: titulos.length,
@@ -2026,7 +2139,7 @@ function esquemaColecao({ caminho, nome, descricao = "", imagem = "", titulos = 
 			return {
 				"@type": "ListItem",
 				position: n + 1,
-				name: limpo$1(t.titulo),
+				name: limpo$2(t.titulo),
 				url: canonicalDe(`/titulo/${tipo}/${id}`)
 			};
 		})
@@ -2034,7 +2147,7 @@ function esquemaColecao({ caminho, nome, descricao = "", imagem = "", titulos = 
 		nome: "Início",
 		caminho: "/"
 	}, {
-		nome: limpo$1(nome),
+		nome: limpo$2(nome),
 		caminho
 	}]));
 }
@@ -2281,11 +2394,11 @@ function linhaDaColecao({ total = 0, unidade = null, periodo = null, media: nota
 var MAX_ELENCO = 20;
 var MAX_LISTA = 120;
 var escaparHtml = (t) => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-var limpo = (t) => String(t || "").replace(/\s+/g, " ").trim();
+var limpo$1 = (t) => String(t || "").replace(/\s+/g, " ").trim();
 var link = (href, texto) => href ? `<a href="${escaparHtml(href)}">${escaparHtml(texto)}</a>` : escaparHtml(texto);
 var lista = (itens) => itens.length ? `<ul>${itens.map((i) => `<li>${i}</li>`).join("")}</ul>` : "";
-var secao = (titulo, corpo) => corpo ? `<h2>${escaparHtml(titulo)}</h2>${corpo}` : "";
-var paragrafo = (t) => limpo(t) ? `<p>${escaparHtml(limpo(t))}</p>` : "";
+var secao$1 = (titulo, corpo) => corpo ? `<h2>${escaparHtml(titulo)}</h2>${corpo}` : "";
+var paragrafo = (t) => limpo$1(t) ? `<p>${escaparHtml(limpo$1(t))}</p>` : "";
 function caminhoDaPessoa(p) {
 	const id = p?.id && /^\d+$/.test(String(p.id)) ? String(p.id) : typeof p?.local === "string" && p.local.startsWith("mw-") ? p.local : idLocalDe(p?.nome);
 	return id ? `/ator/${encodeURIComponent(id)}` : null;
@@ -2323,30 +2436,30 @@ function htmlDaObra({ tipo, id = null, nome, ano, sinopse = "", generos = [], el
 		id
 	};
 	const vozes = elenco.filter((a) => dubladoresDe(atores?.[String(a.id)]).length).slice(0, MAX_LISTA).map((a) => {
-		const personagem = personagemDeDestaque(a.personagem) || limpo(a.personagem);
-		const quem = dubladoresDe(atores[String(a.id)]).map((d) => link(caminhoDaPessoa(d), limpo(d.nome))).join(", ");
-		return `${link(`/ator/${a.id}`, limpo(a.nome))}${personagem ? ` (${link(caminhoDoPersonagem(obra, personagem), personagem)})` : ""} — voz de ${quem}`;
+		const personagem = personagemDeDestaque(a.personagem) || limpo$1(a.personagem);
+		const quem = dubladoresDe(atores[String(a.id)]).map((d) => link(caminhoDaPessoa(d), limpo$1(d.nome))).join(", ");
+		return `${link(`/ator/${a.id}`, limpo$1(a.nome))}${personagem ? ` (${link(caminhoDoPersonagem(obra, personagem), personagem)})` : ""} — voz de ${quem}`;
 	});
 	const fichas = (Array.isArray(ficha?.versoes) ? ficha.versoes : []).map((v) => {
 		const partes = [];
-		const estudio = limpo(String(v?.estudio || "").split(/\s+-\s+|\s*\(|\s*\//)[0]);
+		const estudio = limpo$1(String(v?.estudio || "").split(/\s+-\s+|\s*\(|\s*\//)[0]);
 		if (estudio) partes.push(`Estúdio: ${link(slugEstudio(estudio) ? `/estudio/${slugEstudio(estudio)}` : null, estudio)}`);
 		if (v?.ano) partes.push(`Ano: ${escaparHtml(String(v.ano))}`);
-		if (limpo(v?.direcao)) partes.push(`Direção de dublagem: ${escaparHtml(limpo(v.direcao))}`);
-		if (limpo(v?.traducao)) partes.push(`Tradução: ${escaparHtml(limpo(v.traducao))}`);
+		if (limpo$1(v?.direcao)) partes.push(`Direção de dublagem: ${escaparHtml(limpo$1(v.direcao))}`);
+		if (limpo$1(v?.traducao)) partes.push(`Tradução: ${escaparHtml(limpo$1(v.traducao))}`);
 		return partes.join(" · ");
 	}).filter(Boolean);
 	return topo + moldura([
-		topo ? "" : `<h1>${escaparHtml(limpo(nome))}${ano ? ` (${escaparHtml(String(ano))})` : ""}</h1>`,
+		topo ? "" : `<h1>${escaparHtml(limpo$1(nome))}${ano ? ` (${escaparHtml(String(ano))})` : ""}</h1>`,
 		topo ? "" : `<p class="ssr-meta">${escaparHtml(meta)}</p>`,
 		paragrafo(sinopse),
 		franquia?.id && nomeDaFranquia(franquia.nome) ? `<p>Faz parte da franquia ${link(`/franquia/${Number(franquia.id)}`, nomeDaFranquia(franquia.nome))}</p>` : "",
-		secao("Dublagem brasileira", lista(vozes) + lista(fichas)),
-		secao("Elenco", lista(elenco.slice(0, MAX_ELENCO).map((a) => {
-			const personagem = personagemDeDestaque(a.personagem) || limpo(a.personagem);
-			return `${link(`/ator/${a.id}`, limpo(a.nome))}${personagem ? ` como ${escaparHtml(personagem)}` : ""}`;
+		secao$1("Dublagem brasileira", lista(vozes) + lista(fichas)),
+		secao$1("Elenco", lista(elenco.slice(0, MAX_ELENCO).map((a) => {
+			const personagem = personagemDeDestaque(a.personagem) || limpo$1(a.personagem);
+			return `${link(`/ator/${a.id}`, limpo$1(a.nome))}${personagem ? ` como ${escaparHtml(personagem)}` : ""}`;
 		}))),
-		secao(serie ? "Criação" : "Direção", lista(direcao.slice(0, 8).map((p) => link(`/diretor/${p.id}`, limpo(p.nome)))))
+		secao$1(serie ? "Criação" : "Direção", lista(direcao.slice(0, 8).map((p) => link(`/diretor/${p.id}`, limpo$1(p.nome)))))
 	].join(""));
 }
 var BASE_IMAGEM = "https://image.tmdb.org/t/p/";
@@ -2359,32 +2472,32 @@ function topoDaObra({ serie, nome, ano, generos = [], fundo }) {
 		`<img class="ssr-cena" src="${BASE_IMAGEM}w780${fundo}" srcset="${srcsetFundo(fundo)}" sizes="100vw" width="1280" height="720" fetchpriority="high" alt=""></picture>`,
 		"<div class=\"ssr-topo-info\">",
 		`<span class="ssr-chip">${serie ? "Série" : "Filme"}</span>`,
-		`<h1>${escaparHtml(limpo(nome))}</h1>`,
+		`<h1>${escaparHtml(limpo$1(nome))}</h1>`,
 		resumo ? `<p class="ssr-meta">${escaparHtml(resumo)}</p>` : "",
 		"</div></header>"
 	].join("");
 }
 function htmlDoPersonagem({ personagem, obra, outros = [] }) {
 	const caminhoObra = `/titulo/${obra.tipo}/${obra.id}`;
-	const nomeObra = `${limpo(obra.nome)}${obra.ano ? ` (${String(obra.ano)})` : ""}`;
+	const nomeObra = `${limpo$1(obra.nome)}${obra.ano ? ` (${String(obra.ano)})` : ""}`;
 	const vozes = personagem.dubladores.slice(0, MAX_LISTA).map((d) => {
-		const estudio = limpo(String(d?.estudio || "").split(/\s+-\s+|\s*\(|\s*\//)[0]);
-		return `${link(caminhoDaPessoa(d), limpo(d.nome))}${estudio ? ` — ${link(slugEstudio(estudio) ? `/estudio/${slugEstudio(estudio)}` : null, estudio)}` : ""}`;
+		const estudio = limpo$1(String(d?.estudio || "").split(/\s+-\s+|\s*\(|\s*\//)[0]);
+		return `${link(caminhoDaPessoa(d), limpo$1(d.nome))}${estudio ? ` — ${link(slugEstudio(estudio) ? `/estudio/${slugEstudio(estudio)}` : null, estudio)}` : ""}`;
 	});
-	const atores = personagem.atores.map((a) => link(/^\d+$/.test(String(a.id)) ? `/ator/${a.id}` : null, limpo(a.nome)));
+	const atores = personagem.atores.map((a) => link(/^\d+$/.test(String(a.id)) ? `/ator/${a.id}` : null, limpo$1(a.nome)));
 	return moldura([
-		`<h1>${escaparHtml(limpo(personagem.nome))}</h1>`,
-		`<p class="ssr-meta">Em ${link(caminhoObra, limpo(obra.nome))}${obra.ano ? ` (${escaparHtml(String(obra.ano))})` : ""}${personagem.original ? ` · no original, ${escaparHtml(limpo(personagem.original))}` : ""}</p>`,
-		vozes.length ? `<p>No Brasil, ${escaparHtml(limpo(personagem.nome))} é dublado por ${personagem.dubladores.slice(0, 3).map((d) => escaparHtml(limpo(d.nome))).join(", ")}.</p>` : "",
-		secao("Vozes no Brasil", lista(vozes)),
-		secao("No original", lista(atores)),
-		secao(`Outros personagens de ${limpo(obra.nome)}`, lista(outros.slice(0, MAX_ELENCO).map((o) => link(o.caminho, limpo(o.nome)))))
+		`<h1>${escaparHtml(limpo$1(personagem.nome))}</h1>`,
+		`<p class="ssr-meta">Em ${link(caminhoObra, limpo$1(obra.nome))}${obra.ano ? ` (${escaparHtml(String(obra.ano))})` : ""}${personagem.original ? ` · no original, ${escaparHtml(limpo$1(personagem.original))}` : ""}</p>`,
+		vozes.length ? `<p>No Brasil, ${escaparHtml(limpo$1(personagem.nome))} é dublado por ${personagem.dubladores.slice(0, 3).map((d) => escaparHtml(limpo$1(d.nome))).join(", ")}.</p>` : "",
+		secao$1("Vozes no Brasil", lista(vozes)),
+		secao$1("No original", lista(atores)),
+		secao$1(`Outros personagens de ${limpo$1(obra.nome)}`, lista(outros.slice(0, MAX_ELENCO).map((o) => link(o.caminho, limpo$1(o.nome)))))
 	].join(""), [[caminhoObra, nomeObra]]);
 }
 function htmlDaPessoa({ nome, descricao = "", biografia = "", obras = {}, vozes = [] }) {
 	const dubladores = vozes.slice(0, MAX_LISTA).map((v) => {
 		const caminho = caminhoDaPessoa(v);
-		return `${caminho ? link(caminho, limpo(v.nome)) : escaparHtml(limpo(v.nome))} — ${v.total} ${v.total === 1 ? "título" : "títulos"}`;
+		return `${caminho ? link(caminho, limpo$1(v.nome)) : escaparHtml(limpo$1(v.nome))} — ${v.total} ${v.total === 1 ? "título" : "títulos"}`;
 	});
 	const vistos = /* @__PURE__ */ new Set();
 	const itens = Object.values(obras && typeof obras === "object" ? obras : {}).filter((o) => o?.titulo && caminhoDaObra(o.chave)).sort((a, b) => String(b.ano || "").localeCompare(String(a.ano || ""))).filter((o) => {
@@ -2392,17 +2505,17 @@ function htmlDaPessoa({ nome, descricao = "", biografia = "", obras = {}, vozes 
 		return vistos.has(chave) ? false : vistos.add(chave);
 	}).slice(0, MAX_LISTA).map((o) => {
 		const personagem = personagemDeDestaque(o.personagem);
-		const ator = limpo(o.atorNome);
+		const ator = limpo$1(o.atorNome);
 		const nomePapel = personagem ? link(caminhoDoPersonagem({ chave: o.chave }, personagem), personagem) : "";
 		const papel = personagem ? ` — ${nomePapel}${ator ? ` (${escaparHtml(ator)})` : ""}` : ator ? ` — dublando ${escaparHtml(ator)}` : "";
-		return `${link(caminhoDaObra(o.chave), limpo(o.titulo))}${o.ano ? ` (${escaparHtml(String(o.ano).slice(0, 4))})` : ""}${papel}`;
+		return `${link(caminhoDaObra(o.chave), limpo$1(o.titulo))}${o.ano ? ` (${escaparHtml(String(o.ano).slice(0, 4))})` : ""}${papel}`;
 	});
 	return moldura([
-		`<h1>${escaparHtml(limpo(nome))}</h1>`,
+		`<h1>${escaparHtml(limpo$1(nome))}</h1>`,
 		paragrafo(descricao),
-		limpo(biografia) && limpo(biografia) !== limpo(descricao) ? paragrafo(biografia) : "",
-		secao("Personagens dublados", lista(itens)),
-		secao(`Quem dubla ${limpo(nome)} no Brasil`, lista(dubladores))
+		limpo$1(biografia) && limpo$1(biografia) !== limpo$1(descricao) ? paragrafo(biografia) : "",
+		secao$1("Personagens dublados", lista(itens)),
+		secao$1(`Quem dubla ${limpo$1(nome)} no Brasil`, lista(dubladores))
 	].join(""), itens.length ? [["/dubladores", "Dubladores"]] : []);
 }
 function obrasEVozesDoEstudio(partes = []) {
@@ -2419,46 +2532,46 @@ function obrasEVozesDoEstudio(partes = []) {
 }
 function htmlDoEstudio({ nome, descricao = "", partes = [] }) {
 	const { obras, dubladores } = obrasEVozesDoEstudio(partes);
-	const titulos = [...obras.entries()].sort(([, a], [, b]) => String(b.ano || "").localeCompare(String(a.ano || ""))).slice(0, MAX_LISTA).map(([chave, o]) => `${link(caminhoDaObra(chave), limpo(o.titulo))}${o.ano ? ` (${escaparHtml(String(o.ano).slice(0, 4))})` : ""}`);
+	const titulos = [...obras.entries()].sort(([, a], [, b]) => String(b.ano || "").localeCompare(String(a.ano || ""))).slice(0, MAX_LISTA).map(([chave, o]) => `${link(caminhoDaObra(chave), limpo$1(o.titulo))}${o.ano ? ` (${escaparHtml(String(o.ano).slice(0, 4))})` : ""}`);
 	const vozes = [...dubladores.entries()].sort(([, a], [, b]) => String(a.nome).localeCompare(String(b.nome), "pt-BR")).slice(0, MAX_LISTA).map(([id, d]) => link(caminhoDaPessoa({
 		id: /^\d+$/.test(id) ? id : null,
 		local: id,
 		nome: d.nome
-	}), limpo(d.nome)));
+	}), limpo$1(d.nome)));
 	const marcantes = (partes.find((p) => Array.isArray(p?.marcantes))?.marcantes || []).map((m) => {
 		const caminho = caminhoDoPersonagem({ chave: m?.o }, m?.k);
-		const titulo = limpo(obras.get(m?.o)?.titulo);
-		return caminho ? `${link(caminho, limpo(m.n || m.k))}${titulo ? ` em ${escaparHtml(titulo)}` : ""}` : "";
+		const titulo = limpo$1(obras.get(m?.o)?.titulo);
+		return caminho ? `${link(caminho, limpo$1(m.n || m.k))}${titulo ? ` em ${escaparHtml(titulo)}` : ""}` : "";
 	}).filter(Boolean);
 	return moldura([
-		`<h1>${escaparHtml(limpo(nome))}</h1>`,
+		`<h1>${escaparHtml(limpo$1(nome))}</h1>`,
 		"<p class=\"ssr-meta\">Estúdio de dublagem</p>",
 		paragrafo(descricao),
-		secao("Personagens marcantes", lista(marcantes)),
-		secao("Títulos dublados", lista(titulos)),
-		secao("Dubladores", lista(vozes))
+		secao$1("Personagens marcantes", lista(marcantes)),
+		secao$1("Títulos dublados", lista(titulos)),
+		secao$1("Dubladores", lista(vozes))
 	].join(""), [["/estudios", "Estúdios de dublagem"]]);
 }
 function htmlDaColecao({ nome, rotulo = "Franquia", linha = "", descricao = "", cabecalho = "Os títulos", titulos = [], numerada = false }) {
-	const itens = titulos.slice(0, MAX_LISTA).map((t) => `${link(caminhoDaObra(t.chave), limpo(t.titulo))}${t.ano ? ` (${escaparHtml(String(t.ano).slice(0, 4))})` : ""}`);
+	const itens = titulos.slice(0, MAX_LISTA).map((t) => `${link(caminhoDaObra(t.chave), limpo$1(t.titulo))}${t.ano ? ` (${escaparHtml(String(t.ano).slice(0, 4))})` : ""}`);
 	const listaDosTitulos = itens.length ? numerada ? `<ol>${itens.map((i) => `<li>${i}</li>`).join("")}</ol>` : lista(itens) : "";
 	return moldura([
-		`<h1>${escaparHtml(limpo(nome))}</h1>`,
+		`<h1>${escaparHtml(limpo$1(nome))}</h1>`,
 		`<p class="ssr-meta">${escaparHtml([rotulo, linha].filter(Boolean).join(" · "))}</p>`,
 		paragrafo(descricao),
-		secao(cabecalho, listaDosTitulos)
+		secao$1(cabecalho, listaDosTitulos)
 	].join(""));
 }
 function htmlDaTemporada({ serieId, serie, temporada, sinopse = "", episodios = [] }) {
-	const itens = episodios.slice(0, MAX_LISTA).map((e) => link(`/episodio/${serieId}/${temporada}/${e.numero}`, `${e.numero}. ${limpo(e.nome) || `Episódio ${e.numero}`}`));
+	const itens = episodios.slice(0, MAX_LISTA).map((e) => link(`/episodio/${serieId}/${temporada}/${e.numero}`, `${e.numero}. ${limpo$1(e.nome) || `Episódio ${e.numero}`}`));
 	return moldura([
-		`<h1>${escaparHtml(limpo(serie))}: ${escaparHtml(String(temporada))}ª temporada</h1>`,
+		`<h1>${escaparHtml(limpo$1(serie))}: ${escaparHtml(String(temporada))}ª temporada</h1>`,
 		paragrafo(sinopse),
-		secao("Episódios", lista(itens))
-	].join(""), [[`/titulo/serie/${serieId}`, limpo(serie)]]);
+		secao$1("Episódios", lista(itens))
+	].join(""), [[`/titulo/serie/${serieId}`, limpo$1(serie)]]);
 }
 function htmlDoEpisodio({ serieId, serie, temporada, episodio, nome = "", sinopse = "" }) {
-	return moldura([`<h1>${escaparHtml(limpo(serie))} T${escaparHtml(String(temporada))}E${escaparHtml(String(episodio))}${limpo(nome) ? `: ${escaparHtml(limpo(nome))}` : ""}</h1>`, paragrafo(sinopse)].join(""), [[`/titulo/serie/${serieId}`, limpo(serie)], [`/serie/${serieId}/temporada/${temporada}`, `${temporada}ª temporada`]]);
+	return moldura([`<h1>${escaparHtml(limpo$1(serie))} T${escaparHtml(String(temporada))}E${escaparHtml(String(episodio))}${limpo$1(nome) ? `: ${escaparHtml(limpo$1(nome))}` : ""}</h1>`, paragrafo(sinopse)].join(""), [[`/titulo/serie/${serieId}`, limpo$1(serie)], [`/serie/${serieId}/temporada/${temporada}`, `${temporada}ª temporada`]]);
 }
 var vozesDaDublagem = (elenco = [], atores = {}) => elenco.map((a) => ({
 	dublador: dubladoresDe(atores?.[String(a.id)])[0]?.nome,
@@ -2595,6 +2708,10 @@ var dublagemParaHtml = (doc) => doc ? so(doc, [
 	"vozesAdicionais",
 	"destaque"
 ]) : null;
+//#endregion
+//#region src/utils/nomeLatino.js
+var nomeForaDoLatim = (nome) => Boolean(String(nome || "").trim()) && !/\p{Script=Latin}/u.test(nome);
+var nomesLatinos = (nomes = []) => [...new Set((Array.isArray(nomes) ? nomes : []).map((n) => String(n || "").trim()).filter((n) => /\p{Script=Latin}/u.test(n) && /^[\p{Script=Latin}\s.'’-]+$/u.test(n)))].slice(0, 8);
 //#endregion
 //#region src/utils/correspondenciaWiki.js
 var palavras = (t) => paraComparar(t).split(" ").filter(Boolean);
@@ -2845,7 +2962,27 @@ function casarLinha(linha, elenco = [], { ficha = false } = {}) {
 	}
 	return peloPersonagem(linha.original, elenco);
 }
+var linhasSeguras = (resultado, anoBate) => (resultado?.linhas || []).filter((l) => l.situacao === "novo" && l.jeito !== "parecido" && (anoBate || l.como === "nome"));
+var MAX_OUTROS_NOMES = 60;
+var umaPalavraSo = (nome) => /^\S{3,}$/.test(String(nome || "").trim());
+async function completarNomesDoElenco(linhas = [], elenco = [], buscar) {
+	if (linhas.every((l) => comoCasou(l, elenco).como === "nome")) return false;
+	const faltam = elenco.filter((p) => p?.id && !p.outrosNomes && (nomeForaDoLatim(p.nome) || umaPalavraSo(p.nome))).slice(0, MAX_OUTROS_NOMES);
+	if (!faltam.length) return false;
+	await Promise.all(faltam.map(async (p) => {
+		try {
+			p.outrosNomes = nomesLatinos(await buscar(p.id));
+		} catch {
+			p.outrosNomes = [];
+		}
+	}));
+	return faltam.some((p) => p.outrosNomes.length);
+}
 var texto = (v, max) => typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null;
+function idDaPendencia({ original, personagem } = {}) {
+	const id = idLocalDe(`${original || ""} ${personagem || ""}`);
+	return id ? id.replace(/^mw-/, "").slice(0, 80) : null;
+}
 var itemDoIndice = ({ lista: _lista, ...resto }) => resto;
 function planejarPendencias(itens = [], elenco = [], atoresComVoz = /* @__PURE__ */ new Set()) {
 	const plano = {
@@ -3846,6 +3983,130 @@ function camposDoFirestore(campos = {}) {
 }
 var ehRespostaDaBorda = (corpo) => corpo?.borda === 1 && typeof corpo.existe === "boolean";
 //#endregion
+//#region src/utils/dubladorParecido.js
+var normalizarParaComparar = (nome) => semAcentoMinusculo(nome).replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+var MINIMO_PARA_LETRA = 8;
+var APELIDO = /^(.*?)\s*["“”'‘’]([^"“”'‘’]{2,30})["“”'‘’]\s*(.*)$/;
+function variantesDoNome(nome) {
+	const inteiro = normalizarParaComparar(nome);
+	const m = String(nome || "").match(APELIDO);
+	if (!m) return inteiro ? [inteiro] : [];
+	const [, antes, apelido, depois] = m;
+	return [...new Set([
+		inteiro,
+		normalizarParaComparar(`${antes} ${depois}`),
+		normalizarParaComparar(`${apelido} ${depois}`)
+	].filter((v) => v && v.includes(" ")))];
+}
+var temApelido = (nome) => APELIDO.test(String(nome || ""));
+var mesmoPeloApelido = (a, b) => {
+	if (!temApelido(a) && !temApelido(b)) return false;
+	const va = new Set(variantesDoNome(a));
+	return variantesDoNome(b).some((v) => va.has(v));
+};
+function umaLetra(a, b) {
+	if (a === b) return {
+		igual: true,
+		diferenca: null
+	};
+	if (Math.abs(a.length - b.length) > 1) return null;
+	let i = 0;
+	while (i < a.length && i < b.length && a[i] === b[i]) i++;
+	if (a.length === b.length) return a.slice(i + 1) === b.slice(i + 1) ? {
+		igual: false,
+		diferenca: [
+			a[i],
+			b[i],
+			i
+		]
+	} : null;
+	const [maior, menor] = a.length > b.length ? [a, b] : [b, a];
+	return maior.slice(i + 1) === menor.slice(i) ? {
+		igual: false,
+		diferenca: [
+			maior[i],
+			"",
+			i
+		]
+	} : null;
+}
+var PARES_DE_GENERO = /* @__PURE__ */ new Set(["ao", "ae"]);
+function soGenero(a, [x, y, i]) {
+	if (!x || !y) return false;
+	return (i === a.length - 1 || a[i + 1] === " ") && PARES_DE_GENERO.has([x, y].sort().join(""));
+}
+function parecidosNormalizados(a, b) {
+	if (!a || !b) return false;
+	const r = umaLetra(a, b);
+	if (!r) return false;
+	if (r.igual) return true;
+	if (Math.min(a.replace(/ /g, "").length, b.replace(/ /g, "").length) < MINIMO_PARA_LETRA) return false;
+	return !soGenero(a.length >= b.length ? a : b, r.diferenca);
+}
+var normalizados = /* @__PURE__ */ new WeakMap();
+function nomesDaLista(lista) {
+	if (!normalizados.has(lista)) normalizados.set(lista, lista.map((d) => normalizarParaComparar(d?.nome)));
+	return normalizados.get(lista);
+}
+function dubladorDoApp(nome, lista = [], desativado = () => false) {
+	const alvo = normalizarParaComparar(nome);
+	if (!alvo) return null;
+	const nomes = nomesDaLista(lista);
+	const alvoTemApelido = temApelido(nome);
+	const variantesAlvo = new Set(variantesDoNome(nome));
+	let igual = null;
+	let parecido = null;
+	let peloApelido = null;
+	for (let i = 0; i < lista.length; i++) {
+		const d = lista[i];
+		const outro = nomes[i];
+		if (!outro || desativado(d.id)) continue;
+		if ((alvoTemApelido || temApelido(d.nome)) && outro !== alvo && variantesDoNome(d.nome).some((v) => variantesAlvo.has(v))) {
+			if (!peloApelido || (d.obras || 0) > (peloApelido.obras || 0)) peloApelido = d;
+			continue;
+		}
+		if (Math.abs(outro.length - alvo.length) > 1) continue;
+		if (outro === alvo) {
+			if (!igual || (d.obras || 0) > (igual.obras || 0)) igual = d;
+		} else if (parecidosNormalizados(alvo, outro) && (!parecido || (d.obras || 0) > (parecido.obras || 0))) parecido = d;
+	}
+	return igual || peloApelido || parecido;
+}
+var PREFIXO_DO_PRIMEIRO_NOME = 3;
+var MINIMO_SOBRENOME = 4;
+function mesmaPessoaProvavelNormalizados(a, b) {
+	if (!a || !b || a === b) return false;
+	const pa = a.split(" ");
+	const pb = b.split(" ");
+	if (pa.length < 2 || pb.length < 2) return false;
+	const sobrenome = pa[pa.length - 1];
+	if (sobrenome !== pb[pb.length - 1] || sobrenome.length < MINIMO_SOBRENOME) return false;
+	const [curto, longo] = pa.length <= pb.length ? [pa, pb] : [pb, pa];
+	if (curto[0] === longo[0] && curto.every((p) => longo.includes(p))) return true;
+	if (pa.length !== pb.length || pa.slice(1).join(" ") !== pb.slice(1).join(" ")) return false;
+	const [x, y] = [pa[0], pb[0]];
+	if (x.length === y.length && x.slice(0, -1) === y.slice(0, -1)) return false;
+	let comum = 0;
+	while (comum < x.length && comum < y.length && x[comum] === y[comum]) comum++;
+	return comum >= PREFIXO_DO_PRIMEIRO_NOME && x[0] === y[0];
+}
+function sugestaoDeMesmaPessoa(nome, lista = [], desativado = () => false) {
+	const alvo = normalizarParaComparar(nome);
+	if (!alvo) return null;
+	const nomes = nomesDaLista(lista);
+	let melhor = null;
+	for (let i = 0; i < lista.length; i++) {
+		const d = lista[i];
+		if (!nomes[i] || desativado(d.id) || !(Number(d.obras) > 0)) continue;
+		if (mesmaPessoaProvavelNormalizados(alvo, nomes[i]) && (!melhor || (d.obras || 0) > (melhor.obras || 0))) melhor = d;
+	}
+	return melhor;
+}
+function destinoDeNomeDesativado(nome, desativadas = {}, sugestao = null) {
+	if (!desativadas?.[idLocalDe(nome)]) return null;
+	return sugestao ? { usar: sugestao } : { fora: true };
+}
+//#endregion
 //#region src/utils/indiceDublanet.js
 var FORUNS_DUBLANET = {
 	32: "filme",
@@ -3931,6 +4192,26 @@ function topicosDoTitulo(entradas, { titulo, tituloOriginal, ano = null, tipo = 
 function topicosParaAutomatico(topicos = []) {
 	if (!topicos.length || topicos.some((t) => t.versao)) return [];
 	return topicos.slice(0, 3);
+}
+var linhasQueBatem = (lido) => (lido?.seguras?.length || 0) + (lido?.resultado?.linhas || []).filter((l) => l.situacao === "igual").length;
+function escolherTopicoLido(lidos = []) {
+	const batem = lidos.filter((l) => linhasQueBatem(l) > 0);
+	const comAno = batem.filter((l) => l.topico?.anoBate);
+	const candidatos = comAno.length ? comAno : batem;
+	if (candidatos.length === 1) return { lido: candidatos[0] };
+	if (candidatos.length > 1) {
+		const [a, b] = [...candidatos].sort((x, y) => atoresPeloNome(y.resultado) - atoresPeloNome(x.resultado));
+		const na = atoresPeloNome(a.resultado);
+		if (na >= 2 && na >= 2 * atoresPeloNome(b.resultado)) return { lido: a };
+		return { motivo: "varios-topicos" };
+	}
+	return { motivo: "nenhum-bateu" };
+}
+var atoresPeloNome = (resultado) => (resultado?.linhas || []).filter((l) => l.como === "nome").length;
+function linhasSegurasDoTopico(resultado, anoBate, linhasSeguras) {
+	const seguras = linhasSeguras(resultado, anoBate);
+	if (anoBate) return seguras;
+	return (resultado?.linhas || []).filter((l) => l.como === "nome").length >= 2 ? seguras : [];
 }
 //#endregion
 //#region src/utils/fontes.js
@@ -4072,6 +4353,1370 @@ function suspeitosDeCasamento(docs = [], max = 200) {
 	}
 	return saida;
 }
+var limpo = (texto) => String(texto || "").replace(/\s+/g, " ").trim();
+function primeiroDaLista(texto) {
+	const partes = [];
+	let atual = "";
+	let nivel = 0;
+	for (const ch of texto) {
+		if (ch === "(") nivel++;
+		if (ch === ")") nivel = Math.max(0, nivel - 1);
+		if (ch === "," && !nivel) {
+			partes.push(atual);
+			atual = "";
+			continue;
+		}
+		atual += ch;
+	}
+	partes.push(atual);
+	const ultimo = partes.pop().split(/\s+e\s+(?![^(]*\))/);
+	const todas = [...partes, ...ultimo].map((p) => p.trim()).filter(Boolean);
+	if (todas.length < 2 || todas.some((p) => p.split(/\s+/).length > 5)) return texto;
+	return todas[0];
+}
+function nomeDaFicha(linha, ator) {
+	const bruto = primeiroDaLista(limpo(linha?.personagem));
+	if (!bruto) return null;
+	const { nome } = analisarPersonagem(bruto);
+	if (!nome) return null;
+	const doTmdb = paraComparar(analisarPersonagem(personagemPtBr(ator?.personagem || "")).nome);
+	if (paraComparar(nome) === doTmdb) return null;
+	return nome.slice(0, 200);
+}
+//#endregion
+//#region src/services/dublagemWiki/marcacao.js
+function limparMarcacao(valor) {
+	return semMarcacaoDeForum(valor).replace(/<ref[^>]*\/>/gi, "").replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, "").replace(/<!--[\s\S]*?-->/g, "").replace(/\{\{[^{}]*\}\}/g, "").replace(/\[\[(?:Arquivo|File|Imagem|Image):[^\]]*\]\]/gi, "").replace(/\[\[(?:Categoria|Category|[a-z]{2}(?:-[a-z]{2,4})?):[^\]]*\]\]/g, "").replace(/\]\]\s*\[\[/g, "]]\n[[").replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g, "$1").replace(/\[\[([^\]]*)\]\]/g, "$1").replace(/\[https?:\/\/\S+\s+([^\]]*)\]/g, "$1").replace(/'{2,}/g, "").replace(/<(br|hr)\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/[ \t]+/g, " ").trim();
+}
+var normalizarNome = paraComparar;
+function cortarProximoCampo(valor) {
+	const leitor = leitorDeCampos();
+	for (let i = 0; i < valor.length; i++) {
+		const r = leitor(valor, i);
+		if (r === "campo") return valor.slice(0, i);
+		if (r === "par") i++;
+	}
+	return valor;
+}
+var INICIO_DE_CAMPO = /^\|\s*[^\s|=[\]{}<>]+\s*=/;
+var LINK_DE_ARQUIVO = /^\[\[\s*(?:arquivo|file|imagem|image|media|m[ií]dia)\s*:/i;
+function leitorDeCampos({ qualquerBarra = false } = {}) {
+	let colchetes = 0;
+	let chaves = 0;
+	let arquivo = false;
+	return (texto, i) => {
+		const par = texto[i] + (texto[i + 1] || "");
+		if (par === "[[") {
+			if (!colchetes) arquivo = LINK_DE_ARQUIVO.test(texto.slice(i, i + 20));
+			colchetes++;
+			return "par";
+		}
+		if (par === "]]") {
+			colchetes = Math.max(0, colchetes - 1);
+			return "par";
+		}
+		if (par === "{{") {
+			chaves++;
+			return "par";
+		}
+		if (par === "}}") {
+			chaves = Math.max(0, chaves - 1);
+			return "par";
+		}
+		if (texto[i] === "\n") {
+			colchetes = 0;
+			return null;
+		}
+		if (texto[i] !== "|" || chaves) return null;
+		if (!colchetes) return qualquerBarra || texto[i + 1] === "|" || INICIO_DE_CAMPO.test(texto.slice(i, i + 80)) ? "campo" : null;
+		if (!arquivo && INICIO_DE_CAMPO.test(texto.slice(i, i + 80))) {
+			colchetes = 0;
+			return "campo";
+		}
+		return null;
+	};
+}
+function campoInfobox(texto, nome) {
+	const re = new RegExp(`\\|\\s*${nome}\\s*=([^\\n]*)`, "i");
+	const m = texto.match(re);
+	return m ? cortarProximoCampo(m[1]) : "";
+}
+function secao(texto, titulos, nivel = 2) {
+	const linhas = texto.split("\n");
+	const marca = "=".repeat(nivel);
+	const alvo = titulos.map(normalizarNome);
+	let inicio = -1;
+	for (let i = 0; i < linhas.length; i++) {
+		const m = linhas[i].match(/^(=+)\s*(.*?)\s*\1\s*$/);
+		if (!m) continue;
+		if (inicio === -1) {
+			if (m[1] === marca && alvo.includes(normalizarNome(m[2]))) inicio = i + 1;
+		} else if (m[1].length <= nivel) return linhas.slice(inicio, i).join("\n");
+	}
+	return inicio === -1 ? "" : linhas.slice(inicio).join("\n");
+}
+function secoesQueComecam(texto, prefixos, nivel = 2) {
+	const linhas = texto.split("\n");
+	const alvo = prefixos.map(normalizarNome);
+	const trechos = [];
+	let inicio = -1;
+	const fechar = (fim) => {
+		if (inicio >= 0) trechos.push(linhas.slice(inicio, fim).join("\n"));
+		inicio = -1;
+	};
+	for (let i = 0; i < linhas.length; i++) {
+		const m = linhas[i].match(/^(=+)\s*(.*?)\s*\1\s*$/);
+		if (!m || m[1].length > nivel) continue;
+		fechar(i);
+		const titulo = normalizarNome(m[2]);
+		if (m[1].length === nivel && alvo.some((a) => titulo === a || titulo.startsWith(`${a} `))) inicio = i;
+	}
+	fechar(linhas.length);
+	return trechos.join("\n");
+}
+function lerCelula(celula) {
+	let profundidade = 0;
+	for (let i = 0; i < celula.length; i++) {
+		const par = celula.slice(i, i + 2);
+		if (par === "[[" || par === "{{") {
+			profundidade++;
+			i++;
+			continue;
+		}
+		if (par === "]]" || par === "}}") {
+			profundidade--;
+			i++;
+			continue;
+		}
+		if (celula[i] === "|" && profundidade === 0) {
+			const antes = celula.slice(0, i);
+			if (/=/.test(antes) && !/\[\[/.test(antes)) {
+				const rs = antes.match(/rowspan\s*=\s*"?(\d+)/i);
+				const cs = antes.match(/colspan\s*=\s*"?(\d+)/i);
+				return {
+					conteudo: celula.slice(i + 1),
+					rowspan: rs ? Number(rs[1]) : 1,
+					colspan: cs ? Number(cs[1]) : 1
+				};
+			}
+			break;
+		}
+	}
+	return {
+		conteudo: celula,
+		rowspan: 1,
+		colspan: 1
+	};
+}
+function lerTabela(corpo) {
+	const pendentes = [];
+	const gradeCabecalho = [];
+	const linhas = [];
+	let corpoComecou = false;
+	for (const bloco of corpo.split(/\n\|-[^\n]*/)) {
+		const celulas = [];
+		for (const linha of bloco.split("\n")) {
+			if (linha.trimStart().startsWith("{|")) continue;
+			if (linha.startsWith("!")) linha.slice(1).split("!!").forEach((c) => celulas.push({
+				...lerCelula(c),
+				cabecalho: true
+			}));
+			else if (linha.startsWith("|") && !linha.startsWith("|}")) linha.slice(1).split("||").forEach((c) => celulas.push({
+				...lerCelula(c),
+				cabecalho: false
+			}));
+			else if (celulas.length && linha.trim()) celulas[celulas.length - 1].conteudo += `\n${linha}`;
+		}
+		if (!celulas.length) continue;
+		const soCabecalho = celulas.every((c) => c.cabecalho);
+		const comTexto = celulas.filter((c) => limparMarcacao(c.conteudo));
+		const faixa = comTexto.length === 1 && comTexto[0].colspan >= 3;
+		if (soCabecalho && (corpoComecou || faixa && gradeCabecalho.length)) {
+			linhas.push({ separador: celulas.map((c) => limparMarcacao(c.conteudo)).filter(Boolean).join(" ") });
+			continue;
+		}
+		const completa = [];
+		let coluna = 0;
+		const pularEsticadas = () => {
+			while (pendentes[coluna]?.restantes > 0) {
+				completa[coluna] = pendentes[coluna].conteudo;
+				pendentes[coluna].restantes--;
+				coluna++;
+			}
+		};
+		for (const celula of celulas) {
+			pularEsticadas();
+			for (let k = 0; k < celula.colspan; k++) {
+				completa[coluna] = celula.conteudo;
+				if (celula.rowspan > 1) pendentes[coluna] = {
+					conteudo: celula.conteudo,
+					restantes: celula.rowspan - 1
+				};
+				coluna++;
+			}
+		}
+		pularEsticadas();
+		if (soCabecalho) gradeCabecalho.push(completa.map((c) => limparMarcacao(c || "")));
+		else {
+			corpoComecou = true;
+			linhas.push(completa);
+		}
+	}
+	const total = Math.max(0, ...gradeCabecalho.map((l) => l.length), ...linhas.map((l) => l.length || 0));
+	return {
+		colunas: Array.from({ length: total }, (_, i) => {
+			const rotulos = [];
+			for (const linha of gradeCabecalho) {
+				const r = (linha[i] || "").replace(/\n/g, " ").trim();
+				if (r && rotulos[rotulos.length - 1] !== r) rotulos.push(r);
+			}
+			return rotulos;
+		}),
+		linhas
+	};
+}
+function lerTabelas(trecho) {
+	const tabelas = [];
+	let titulo = "";
+	const linhas = trecho.split("\n");
+	for (let i = 0; i < linhas.length; i++) {
+		const cab = linhas[i].match(/^(=+)\s*(.*?)\s*\1\s*$/);
+		if (cab) {
+			titulo = limparMarcacao(cab[2]);
+			continue;
+		}
+		if (!linhas[i].trim().startsWith("{|")) continue;
+		let fim = i + 1;
+		while (fim < linhas.length && !linhas[fim].startsWith("|}")) fim++;
+		tabelas.push({
+			titulo,
+			...lerTabela(linhas.slice(i, fim).join("\n"))
+		});
+		i = fim;
+	}
+	return tabelas;
+}
+var ehImagem = (celula) => /\[\[(Arquivo|File|Imagem|Image):|\{\{\s*Arquivo/i.test(celula);
+var semValor = (v) => !v || /^[?\-–—]+$/.test(v.trim());
+function separarPeloE(trecho) {
+	const m = String(trecho).match(/^(.+?)\s+e\s+(.+)$/);
+	if (!m) return [trecho];
+	const palavras = (t) => t.replace(/⟦\d+⟧/g, "").trim().split(/\s+/).filter(Boolean).length;
+	return palavras(m[1]) >= 2 && palavras(m[2]) >= 2 && /^\p{Lu}/u.test(m[2]) ? [m[1], m[2]] : [trecho];
+}
+var semPontuacaoNoFim = (nome) => nome.replace(/[\s,;:?!]+$/, "").replace(/(\p{L}{3,})\.$/u, (m, palavra) => /^(jr|sr|filho|neto)$/i.test(palavra) ? m : palavra);
+function separarNomesComNota(valor) {
+	const notas = [];
+	const guardar = (texto) => {
+		notas.push(limparMarcacao(texto).replace(/\s+/g, " ").replace(/^\(|\)$/g, "").trim());
+		return ` ⟦${notas.length - 1}⟧`;
+	};
+	return limparMarcacao(String(valor || "").replace(/(?:<br\s*\/?>\s*)?<small>([\s\S]*?)<\/small>/gi, (_, nota) => guardar(nota))).replace(/\(([^)]*)\)/g, (_, nota) => guardar(nota)).split(/\n|\s*\/\s*|;|,/).flatMap(separarPeloE).map((trecho) => {
+		const observacao = [...trecho.matchAll(/⟦(\d+)⟧/g)].map((m) => notas[Number(m[1])]).filter((n) => n && !semValor(n) && !/temporad/i.test(n)).join("; ");
+		return {
+			nome: semPontuacaoNoFim(trecho.replace(/⟦\d+⟧/g, "").replace(/\s+/g, " ").trim()),
+			observacao: observacao || null
+		};
+	}).filter((d) => !semValor(d.nome) && !naoEhNomeDePessoa(d.nome));
+}
+var separarNomes = (valor) => separarNomesComNota(valor).map((d) => d.nome);
+var SO_LOCAL = /^(?:AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO|rio de janeiro|s[aã]o paulo|brasil|portugal|eua)$/i;
+var curtoDemais = (v) => soLetrasENumeros(v).length < 2;
+var naoEhEstudio = (v) => !v || semValor(v) || curtoDemais(v) || /^\?+$/.test(v) || SO_LOCAL.test(v.trim()) || /dublagem|vers[aã]o|\bTV\b|cinema|dvd|vhs|streaming|original|^\d+$/i.test(v);
+function estudioDaColuna(rotulos) {
+	const ultimo = rotulos[rotulos.length - 1] || "";
+	if (rotulos.length > 1) {
+		const nome = ultimo.replace(/\([^)]*\)/g, "").replace(/\s+/g, " ").trim();
+		return naoEhEstudio(nome) ? null : nome;
+	}
+	const m = ultimo.match(/\(([^)]+)\)/);
+	return m && !naoEhEstudio(m[1].trim()) ? m[1].trim() : null;
+}
+//#endregion
+//#region src/utils/listaImportacao.js
+var observacaoJunta = (gravada, daWiki) => gravada && !(papelDaObservacao(daWiki) && !papelDaObservacao(gravada)) ? gravada : daWiki || gravada || null;
+var mesmoDublador = (a, b) => a.id && b.id && Number(a.id) === Number(b.id) || normalizarNome(a.nome) === normalizarNome(b.nome) || mesmoPeloApelido(a.nome, b.nome);
+var unirTemporadas = (a, b) => [.../* @__PURE__ */ new Set([...a || [], ...b || []])].sort((x, y) => x - y);
+function listaFinal(linha, estudioPadrao = null, { mapa = null, unica = null, versoesAtuais = [] } = {}) {
+	const estudioDe = (d) => d.estudio || estudioPadrao || null;
+	const jaEstava = (e) => e.versoes?.length ? e.versoes : mapa ? versoesDoDublador(e, versoesAtuais) : [];
+	const daImportacao = (d) => {
+		if (!mapa) return d.versoes || [];
+		const ids = trocarIdsDasVersoes(d.versoes, mapa);
+		return ids.length ? ids : unica ? [unica] : [];
+	};
+	return [...linha.existentes.map((e) => {
+		const d = linha.dubladores.find((x) => mesmoDublador(e, x));
+		if (!d) return mapa && !e.versoes?.length ? {
+			...e,
+			versoes: jaEstava(e)
+		} : e;
+		return {
+			...e,
+			estudio: e.estudio || estudioDe(d),
+			estudios: e.estudios || d.estudios || null,
+			temporadas: unirTemporadas(e.temporadas, d.temporadas),
+			observacao: observacaoJunta(e.observacao, d.observacao),
+			papel: papelDe(e) || d.papel || null,
+			imagem: e.imagem || d.imagem || null,
+			versoes: mapa ? [.../* @__PURE__ */ new Set([...jaEstava(e), ...daImportacao(d)])].sort() : e.versoes?.length ? e.versoes : d.versoes || []
+		};
+	}), ...linha.novos.map(({ sugestao, ...d }) => ({
+		...d,
+		estudio: estudioDe(d),
+		temporadas: d.temporadas || [],
+		versoes: daImportacao(d),
+		origem: linha.origem || "wiki"
+	}))];
+}
+//#endregion
+//#region src/services/dublagemWiki/dublanet.js
+var CAMPOS_FICHA_DUBLANET = {
+	estudio: /^est[uú]dios?$/i,
+	midia: /^m[ií]dias?$/i,
+	direcao: /^dire[cç][aã]o$/i,
+	traducao: /^tradu[cç][aã]o$/i
+};
+function lerNotaDublanet(nota) {
+	const n = nota.trim();
+	if (/^\d+(\s*[-–]\s*\d+)?(\s*(,|e)\s*\d+(\s*[-–]\s*\d+)?)*$/.test(n)) {
+		const temporadas = [];
+		for (const parte of n.split(/\s*(?:,|\be\b)\s*/)) {
+			const [ini, fim] = parte.split(/\s*[-–]\s*/).map(Number);
+			for (let t = ini; t <= (fim || ini); t += 1) temporadas.push(t);
+		}
+		return { temporadas };
+	}
+	const episodios = n.match(/\b\d+\.\d+\b/g);
+	if (episodios && /^[\d.\s,e]+$/.test(n)) return {
+		temporadas: [...new Set(episodios.map((e) => Number(e.split(".")[0])))],
+		observacao: `${episodios.length > 1 ? "episódios" : "episódio"} ${n}`
+	};
+	return { observacao: n };
+}
+function interpretarFormatoDublanet(texto) {
+	const linhasTexto = limparMarcacao(String(texto || "").replace(/\{\{[^}]*\}\}/g, "")).split("\n").map((l) => l.trim().replace(/^[*#:]+\s*/, ""));
+	const ficha = {};
+	const porAtor = /* @__PURE__ */ new Map();
+	const adicionais = [];
+	let temporadasDaSecao = [];
+	let lendoAdicionais = false;
+	for (let i = 0; i < linhasTexto.length; i += 1) {
+		const linha = linhasTexto[i];
+		if (!linha) continue;
+		const rotulo = linha.match(/^([^:]{3,20}):\s*(.*)$/);
+		const campo = rotulo && Object.keys(CAMPOS_FICHA_DUBLANET).find((c) => CAMPOS_FICHA_DUBLANET[c].test(rotulo[1].trim()));
+		if (campo) {
+			let valor = rotulo[2];
+			while (!valor && i + 1 < linhasTexto.length) valor = linhasTexto[++i];
+			ficha[campo] = valor.trim();
+			continue;
+		}
+		if (/^outras vozes:?$/i.test(linha)) {
+			lendoAdicionais = true;
+			continue;
+		}
+		if (lendoAdicionais && linha.includes(",")) {
+			for (const nome of linha.replace(/\.?\s*entre outros\.?$/i, "").split(",")) {
+				const limpo = nome.replace(/\s+/g, " ").trim();
+				if (limpo && !semValor(limpo)) adicionais.push(limpo);
+			}
+			continue;
+		}
+		if (!linha.includes(":") && !linha.includes("(")) {
+			const t = linha.match(/(\d+)\s*[ªº]?\s*temporada/i);
+			temporadasDaSecao = t ? [Number(t[1])] : [];
+			lendoAdicionais = false;
+			continue;
+		}
+		lendoAdicionais = false;
+		const m = linha.match(/^([^():]+?)\s*\((.*)\)\s*:\s*(.+)$/);
+		if (!m) continue;
+		const original = m[1].trim();
+		const personagemTexto = m[2].replace(/\s*\/\s*/g, " / ").trim();
+		if (naoEhNomeDePessoa(original) || ehCreditoTecnico(personagemTexto)) continue;
+		const personagem = ehNaoCreditado(personagemTexto) ? "" : personagemTexto;
+		const dubladores = [];
+		for (const trecho of m[3].split(/\s*\/\s*/)) {
+			const notas = [...trecho.matchAll(/\(([^)]*)\)/g)].map((x) => lerNotaDublanet(x[1]));
+			const nome = trecho.replace(/\([^)]*\)/g, "").replace(/\s+/g, " ").trim();
+			if (!nome || semValor(nome) || /^\?+$/.test(nome) || naoEhNomeDePessoa(nome)) continue;
+			const temporadas = [...new Set(notas.flatMap((n) => n.temporadas || []))];
+			const observacao = notas.map((n) => n.observacao).filter(Boolean).join("; ") || null;
+			dubladores.push({
+				nome,
+				estudio: null,
+				temporadas: (temporadas.length ? temporadas : temporadasDaSecao).sort((a, b) => a - b),
+				observacao
+			});
+		}
+		if (!original || !dubladores.length) continue;
+		const chave = normalizarNome(original);
+		const atual = porAtor.get(chave) || {
+			personagem,
+			original,
+			dubladores: []
+		};
+		for (const d of dubladores) {
+			const existente = atual.dubladores.find((x) => normalizarNome(x.nome) === normalizarNome(d.nome));
+			if (!existente) {
+				atual.dubladores.push(d);
+				continue;
+			}
+			existente.temporadas = [.../* @__PURE__ */ new Set([...existente.temporadas, ...d.temporadas])].sort((a, b) => a - b);
+			if (d.observacao && !(existente.observacao || "").includes(d.observacao)) existente.observacao = [existente.observacao, d.observacao].filter(Boolean).join("; ");
+		}
+		porAtor.set(chave, atual);
+	}
+	if (!porAtor.size) return null;
+	const estudios = ficha.estudio ? separarNomes(ficha.estudio).filter((e) => !naoEhEstudio(e)) : [];
+	if (estudios.length === 1) for (const ator of porAtor.values()) for (const d of ator.dubladores) d.estudio = estudios[0];
+	return {
+		estudios,
+		linhas: [...porAtor.values()],
+		adicionais,
+		ficha
+	};
+}
+//#endregion
+//#region src/services/dublagemWiki/infobox.js
+function lerInfoboxObra(texto) {
+	const wiki = String(texto || "");
+	return {
+		tituloOriginal: limparMarcacao(campoInfobox(wiki, "t[íi]tulo_original")).split("\n")[0].trim() || null,
+		ano: (limparMarcacao(campoInfobox(wiki, "ano")).match(/\b(18|19|20)\d{2}\b/) || [])[0] || null
+	};
+}
+function camposDoInfobox(wiki) {
+	const inicio = wiki.search(/\{\{\s*Infobox/i);
+	if (inicio < 0) return [];
+	let nivel = 0;
+	let fim = wiki.length;
+	for (let i = inicio; i < wiki.length - 1; i++) if (wiki[i] === "{" && wiki[i + 1] === "{") {
+		nivel++;
+		i++;
+	} else if (wiki[i] === "}" && wiki[i + 1] === "}") {
+		nivel--;
+		i++;
+		if (nivel === 0) {
+			fim = i - 1;
+			break;
+		}
+	}
+	const corpo = wiki.slice(inicio + 2, fim);
+	const partes = [];
+	let atual = "";
+	const leitor = leitorDeCampos({ qualquerBarra: true });
+	for (let i = 0; i < corpo.length; i++) {
+		const r = leitor(corpo, i);
+		if (r === "par") {
+			atual += corpo.slice(i, i + 2);
+			i++;
+			continue;
+		}
+		if (r === "campo") {
+			partes.push(atual);
+			atual = "";
+			continue;
+		}
+		atual += corpo[i];
+	}
+	partes.push(atual);
+	return partes.slice(1).map((p) => {
+		const igual = p.indexOf("=");
+		if (igual < 0) return null;
+		return {
+			chave: p.slice(0, igual).trim(),
+			valor: p.slice(igual + 1).trim()
+		};
+	}).filter(Boolean);
+}
+function lerFichaDublagem(texto) {
+	const wiki = String(texto || "");
+	const sem = (t) => semAcentoMinusculo(t).replace(/[_\s]+/g, " ").trim();
+	const versoes = /* @__PURE__ */ new Map();
+	let midia = null;
+	let gravacao = "";
+	for (const { chave, valor } of camposDoInfobox(wiki)) {
+		const c = sem(chave);
+		const v = limparMarcacao(String(valor).replace(/<(br|hr)\s*\/?>/gi, " / ")).replace(/\s*\n\s*/g, " / ").replace(/(\s*\/\s*)+/g, " / ").replace(/^\s*\/\s*|\s*\/\s*$/g, "").replace(/[[\]]/g, "").trim();
+		if (!v || semValor(v)) continue;
+		if (/^data de gravacao/.test(c)) {
+			gravacao = valor;
+			continue;
+		}
+		if (/^(midia|exibicao)/.test(c)) {
+			const n = Number((c.match(/(\d+)\s*$/) || [])[1] || 0);
+			if (n) versoes.set(n, {
+				numero: n,
+				...versoes.get(n),
+				midia: versoes.get(n)?.midia || v
+			});
+			else midia = midia || v;
+			continue;
+		}
+		let campo = null;
+		if (/^estudio de dublagem/.test(c)) campo = "estudio";
+		else if (/^(direcao|diretor) de dublagem/.test(c)) campo = "direcao";
+		else if (/^(traducao|tradutor)/.test(c)) campo = "traducao";
+		if (!campo) continue;
+		const numero = Number((c.match(/(\d+)\s*$/) || [])[1] || 1);
+		const versao = versoes.get(numero) || { numero };
+		versao[campo] = versao[campo] || v;
+		versoes.set(numero, versao);
+	}
+	if (gravacao) for (const trecho of gravacao.split(/<br\s*\/?>|\n/i)) {
+		const ano = (trecho.match(/\b(19|20)\d{2}\b/) || [])[0];
+		const nome = normalizarNome(limparMarcacao((trecho.match(/\(([^)]+)\)/) || [])[1] || ""));
+		if (!ano) continue;
+		const alvo = [...versoes.values()].find((x) => nome && normalizarNome(x.estudio) === nome) || (versoes.size === 1 ? [...versoes.values()][0] : null);
+		if (alvo && !alvo.ano) alvo.ano = ano;
+	}
+	dividirEstudiosSemNumero(versoes);
+	return { versoes: [...versoes.values()].filter((x) => x.estudio || x.direcao || x.traducao).sort((a, b) => a.numero - b.numero).map((x) => ({
+		...x,
+		midia: x.midia || midia || void 0
+	})) };
+}
+var TRECHO_DE_VERSAO = /vers[aã]o|cenas|redublag|dublagem|cinema|\btv\b|vhs|dvd|blu|streaming|netflix|disney|globo|sbt|record|band|\b(19|20)\d{2}\b/i;
+function dividirEstudiosSemNumero(versoes) {
+	const unica = versoes.size === 1 ? versoes.get(1) : null;
+	if (!unica?.estudio || !unica.estudio.includes(" / ")) return;
+	const estudios = [];
+	for (const parte of unica.estudio.split(" / ").map((p) => p.trim()).filter(Boolean)) {
+		const soNota = parte.match(/^\((.*)\)$/);
+		if (soNota) {
+			if (estudios.length) estudios[estudios.length - 1].notas.push(soNota[1]);
+			continue;
+		}
+		const notas = [...parte.matchAll(/\(([^)]*)\)/g)].map((m) => m[1]);
+		estudios.push({
+			nome: parte.replace(/\s*\([^)]*\)\s*/g, " ").trim(),
+			notas
+		});
+	}
+	const validos = estudios.filter((e) => e.nome && !naoEhEstudio(e.nome));
+	if (validos.length < 2 || validos.length !== estudios.length) return;
+	const notas = validos.flatMap((e) => e.notas);
+	if (notas.some((n) => /temporad|epis[oó]d/i.test(n)) || !notas.some((n) => TRECHO_DE_VERSAO.test(n))) return;
+	versoes.clear();
+	validos.forEach((e, i) => {
+		const base = i === 0 ? {
+			direcao: unica.direcao,
+			traducao: unica.traducao
+		} : {};
+		versoes.set(i + 1, {
+			numero: i + 1,
+			...base,
+			estudio: e.nome,
+			midia: e.notas.join(" / ") || unica.midia
+		});
+	});
+}
+var ORDINAIS = {
+	primeira: 1,
+	segunda: 2,
+	terceira: 3,
+	quarta: 4,
+	quinta: 5,
+	sexta: 6,
+	setima: 7,
+	oitava: 8,
+	nona: 9,
+	decima: 10
+};
+function lerTemporadas(texto, totalTemporadas = 0) {
+	let valor = semAcentoMinusculo(limparMarcacao(texto || "")).replace(/[–—]/g, "-").replace(/[ªº°]/g, "");
+	for (const [palavra, n] of Object.entries(ORDINAIS)) valor = valor.replace(new RegExp(palavra, "g"), String(n));
+	valor = valor.replace(/temporadas?|temp\.?/g, "");
+	const numeros = /* @__PURE__ */ new Set();
+	for (const parte of valor.split(/,| e |;|\//)) {
+		const m = parte.match(/(\d+)\s*(-)?\s*(\d+)?/);
+		if (!m) continue;
+		const inicio = Number(m[1]);
+		let fim = inicio;
+		if (m[2]) fim = m[3] ? Number(m[3]) : Math.max(inicio, totalTemporadas || inicio);
+		if (inicio < 1 || fim > 200 || fim < inicio) continue;
+		for (let n = inicio; n <= fim; n++) numeros.add(n);
+	}
+	return [...numeros].sort((a, b) => a - b);
+}
+function estudiosDoInfobox(wiki, totalTemporadas) {
+	const lista = [];
+	const re = /\|\s*est[úu]dios?_de_dublagem(?:_\d+)?\s*=([^\n]*)/gi;
+	let m;
+	while (m = re.exec(wiki)) {
+		const bruto = cortarProximoCampo(m[1]);
+		re.lastIndex = m.index + m[0].length - m[1].length + bruto.length;
+		const temporadas = /temporad/i.test(bruto) ? lerTemporadas((bruto.match(/\(([^)]*)\)/) || [])[1], totalTemporadas) : [];
+		const semApelido = bruto.replace(/<small>[\s\S]*?<\/small>/gi, "").replace(/\[\[([^\]|]+)\|[^\]]*\]\]/g, "[[$1]]");
+		for (const bruto2 of separarNomes(semApelido)) {
+			const nome = bruto2.replace(/\|.*$/, "").replace(/[[\]{}]/g, "").replace(/\s*[-–—]\s*(?:AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)$/, "").replace(/\s+/g, " ").trim();
+			if (!naoEhEstudio(nome) && !nome.startsWith("?")) lista.push({
+				nome,
+				temporadas
+			});
+		}
+	}
+	return lista;
+}
+function contextoDoTitulo(titulo, totalTemporadas) {
+	if (!/temporad/i.test(titulo || "")) return {
+		temporadas: [],
+		estudio: null
+	};
+	const estudio = (titulo.match(/\(([^)]+)\)/) || [])[1]?.trim() || null;
+	return {
+		temporadas: lerTemporadas(titulo.replace(/\([^)]*\)/g, ""), totalTemporadas),
+		estudio: estudio && !naoEhEstudio(estudio) ? estudio : null
+	};
+}
+//#endregion
+//#region src/services/dublagemWiki/interpretar.js
+var arquivoDaImagem = (celula) => (String(celula || "").match(/\[\[\s*(?:Arquivo|File|Imagem|Image)\s*:\s*([^|\]]+)/i)?.[1] || "").trim() || null;
+var CELULA_POR_IDENTIFICAR = /identific|confirmar|desconhecid|definir|encontrad|^\?+$/i;
+var A_CONFIRMAR = /^(?:por|a)\s+confirmar$|^desconhecid[oa]s?$|^n[aã]o\s+identificad/i;
+function interpretarWikitexto(texto, { totalTemporadas = 0 } = {}) {
+	const wiki = String(texto || "");
+	const estudiosInfobox = estudiosDoInfobox(wiki, totalTemporadas);
+	const versoesFicha = comIds(lerFichaDublagem(wiki).versoes);
+	const estudioPorTemporadas = (temporadas) => {
+		if (estudiosInfobox.length === 1) return estudiosInfobox[0].nome;
+		if (!temporadas.length) return null;
+		const nomes = new Set(temporadas.map((t) => estudiosInfobox.find((e) => e.temporadas.includes(t))?.nome || null));
+		return nomes.size === 1 ? [...nomes][0] : null;
+	};
+	const apelidos = /* @__PURE__ */ new Map();
+	for (const [, pagina, texto] of wiki.matchAll(/\[\[([^\]|]+)\|([^\]]+)\]\]/g)) {
+		const doInfobox = estudiosInfobox.find((e) => normalizarNome(e.nome) === normalizarNome(pagina));
+		if (doInfobox) apelidos.set(normalizarNome(texto), doInfobox.nome);
+	}
+	const canonico = (nome) => {
+		if (!nome) return nome;
+		const n = normalizarNome(nome);
+		if (apelidos.has(n)) return apelidos.get(n);
+		return estudiosInfobox.find((e) => {
+			const m = normalizarNome(e.nome);
+			return m === n || m.includes(n) || n.includes(m);
+		})?.nome || nome;
+	};
+	const estudioDaVersao = (id) => {
+		const nome = estudioUnicoDaVersao(versoesFicha.find((v) => v.id === id)?.estudio);
+		return nome && !naoEhEstudio(nome) ? canonico(nome) : null;
+	};
+	const anotarVersao = (d) => {
+		if (versoesFicha.length < 2 || !d.observacao) return false;
+		const notas = d.observacao.split("; ");
+		for (const nota of notas) {
+			const achada = versaoDaAnotacao(nota, versoesFicha);
+			if (!achada) continue;
+			d.versoes = [achada.id];
+			d.estudio ||= estudioDaVersao(achada.id);
+			if (achada.so) d.observacao = notas.filter((n) => n !== nota).join("; ") || null;
+			return true;
+		}
+		return false;
+	};
+	const trechoElenco = secoesQueComecam(wiki, ["Elenco", "Dublagem"]);
+	const estudioDoTitulo = (titulo) => {
+		const dentro = (String(titulo || "").match(/\(([^)]+)\)/) || [])[1];
+		if (!dentro) return null;
+		for (const parte of [dentro, ...dentro.split(/\s+[-–—]\s+|,\s*/)]) {
+			const n = normalizarNome(parte);
+			if (apelidos.has(n)) return apelidos.get(n);
+			const achado = estudiosInfobox.find((e) => normalizarNome(e.nome) === n);
+			if (achado) return achado.nome;
+		}
+		return null;
+	};
+	const porAtor = /* @__PURE__ */ new Map();
+	const semIdentificar = [];
+	for (const tabela of lerTabelas(trechoElenco)) {
+		const { colunas, linhas } = tabela;
+		const contexto = contextoDoTitulo(tabela.titulo, totalTemporadas);
+		if (!contexto.estudio) contexto.estudio = estudioDoTitulo(tabela.titulo);
+		const temCabecalho = colunas.some((r) => r.length);
+		const norm = colunas.map((r) => normalizarNome(r.join(" ")));
+		const base = norm.length && norm[0].startsWith("imag") ? 1 : 0;
+		let iPersonagem = norm.findIndex((c) => c.includes("personage"));
+		let iOriginal = norm.findIndex((c) => [
+			"original",
+			"interprete",
+			"ator",
+			"seiyu",
+			"atriz"
+		].some((p) => c.includes(p)));
+		const iTemporadas = norm.findIndex((c) => c.includes("temporad"));
+		if (iPersonagem < 0) iPersonagem = base;
+		if (iOriginal < 0) iOriginal = base + 1;
+		let colunasDublador = norm.map((c, i) => i !== iPersonagem && i !== iOriginal && /dublad|dublag|\bvoz|vozes/.test(c) ? i : -1).filter((i) => i >= 0);
+		if (!colunasDublador.length) colunasDublador = [base + 2];
+		let temporadasDoBloco = contexto.temporadas;
+		const registros = [];
+		let versaoPorAnotacao = false;
+		for (const linha of linhas) {
+			if (linha.separador !== void 0) {
+				if (/temporad/i.test(linha.separador)) temporadasDoBloco = lerTemporadas(linha.separador, totalTemporadas);
+				continue;
+			}
+			const celulas = temCabecalho ? linha : linha.filter((c) => !ehImagem(c || ""));
+			const imagemArquivo = arquivoDaImagem(linha.find((c) => ehImagem(c || "")) || "");
+			const personagemCelula = limparMarcacao(celulas[iPersonagem] || "").replace(/\s*\n\s*/g, " ");
+			if (ehCreditoTecnico(personagemCelula)) continue;
+			const personagem = ehNaoCreditado(personagemCelula) ? "" : personagemCelula;
+			const originais = separarNomes(celulas[iOriginal] || "");
+			const original = originais[0] || "";
+			const temporadasLinha = iTemporadas >= 0 ? lerTemporadas(celulas[iTemporadas] || "", totalTemporadas) : [];
+			const temporadas = temporadasLinha.length ? temporadasLinha : temporadasDoBloco;
+			const dubladores = colunasDublador.flatMap((i, k) => {
+				const cabecalho = (colunas[i] || []).join(" ");
+				let estudio = canonico(estudioDaColuna(colunas[i] || []) || contexto.estudio) || estudioPorTemporadas(temporadas);
+				const versao = versaoDaColuna({
+					indice: k,
+					total: colunasDublador.length,
+					estudio,
+					cabecalho
+				}, versoesFicha);
+				if (!estudio && versao) estudio = estudioDaVersao(versao);
+				return separarNomesComNota(celulas[i] || "").filter(({ nome }) => !A_CONFIRMAR.test(nome)).map(({ nome, observacao }) => {
+					const d = {
+						nome,
+						estudio,
+						temporadas: [...temporadas],
+						observacao,
+						versoes: versao ? [versao] : [],
+						...imagemArquivo ? { imagemArquivo } : {}
+					};
+					if (!versao && anotarVersao(d)) versaoPorAnotacao = true;
+					return d;
+				});
+			});
+			if (original && dubladores.length) registros.push({
+				personagem,
+				original,
+				originais,
+				dubladores
+			});
+			else if (original && colunasDublador.some((i) => CELULA_POR_IDENTIFICAR.test(limparMarcacao(celulas[i] || "").trim()))) semIdentificar.push({
+				personagem,
+				original,
+				originais
+			});
+		}
+		if (versaoPorAnotacao && versoesFicha.length > 1 && colunasDublador.length === 1) for (const d of registros.flatMap((r) => r.dubladores)) {
+			if (d.versoes.length) continue;
+			d.versoes = [versoesFicha[0].id];
+			d.estudio ||= versoesFicha[0].estudio ? canonico(versoesFicha[0].estudio) : null;
+		}
+		for (const { personagem, original, originais, dubladores } of registros) {
+			const chave = normalizarNome(original);
+			const atual = porAtor.get(chave) || {
+				personagem,
+				original,
+				originais,
+				dubladores: []
+			};
+			const outroPersonagem = personagem && atual.personagem && !normalizarNome(atual.personagem).includes(normalizarNome(personagem)) && !normalizarNome(personagem).includes(normalizarNome(atual.personagem));
+			for (const d of dubladores) {
+				const existente = atual.dubladores.find((x) => normalizarNome(x.nome) === normalizarNome(d.nome));
+				if (!existente) {
+					if (outroPersonagem) d.papel = personagem;
+					atual.dubladores.push(d);
+					continue;
+				}
+				existente.temporadas = [.../* @__PURE__ */ new Set([...existente.temporadas, ...d.temporadas])].sort((a, b) => a - b);
+				existente.versoes = [.../* @__PURE__ */ new Set([...existente.versoes, ...d.versoes])].sort();
+				if (!existente.estudio) existente.estudio = d.estudio;
+				if (!existente.imagemArquivo && d.imagemArquivo) existente.imagemArquivo = d.imagemArquivo;
+				if (d.observacao && !(existente.observacao || "").includes(d.observacao)) existente.observacao = [existente.observacao, d.observacao].filter(Boolean).join("; ");
+			}
+			porAtor.set(chave, atual);
+		}
+	}
+	for (const ator of porAtor.values()) for (const d of ator.dubladores) if (!d.estudio) d.estudio = estudioPorTemporadas(d.temporadas);
+	const adicionais = ([
+		3,
+		4,
+		2
+	].map((n) => secao(wiki, ["Vozes Adicionais"], n)).find(Boolean) || "").split("\n").filter((l) => /^\s*\*/.test(l)).map((l) => limparMarcacao(l.replace(/^\s*\*+/, ""))).filter((n) => !semValor(n));
+	const estudios = [...new Set(estudiosInfobox.map((e) => e.nome))];
+	if (!porAtor.size) {
+		const dublanet = interpretarFormatoDublanet(wiki);
+		if (dublanet) return dublanet;
+	}
+	const porIdentificar = semIdentificar.filter((l, i, todos) => !porAtor.has(normalizarNome(l.original)) && todos.findIndex((x) => normalizarNome(x.original) === normalizarNome(l.original)) === i);
+	return {
+		estudios,
+		linhas: [...porAtor.values()],
+		adicionais,
+		porIdentificar
+	};
+}
+//#endregion
+//#region src/utils/pessoasDaBusca.js
+var idTmdb = (v) => Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : null;
+function pessoaDaBusca(p = {}) {
+	const local = typeof p.local === "string" && p.local ? p.local : String(p.id || "").startsWith("mw-") ? String(p.id) : null;
+	return {
+		id: local ? null : idTmdb(p.id),
+		local,
+		nome: String(p.nome || "").trim(),
+		foto: p.foto || null,
+		obras: Number(p.obras) || 0
+	};
+}
+//#endregion
+//#region src/utils/outrasVozes.js
+function nomesDasOutrasVozes(valor) {
+	const nomes = String(valor || "").replace(/\.?\s*(entre outros|e outros|etc)\.?\s*$/i, "").split(/\s*[,;/]\s*|\s+e\s+/).map((n) => n.replace(/\s*\(.*?\)\s*/g, " ").replace(/[.*]+$/g, "").replace(/\s+/g, " ").trim()).filter((n) => n.length >= 3 && /\p{L}/u.test(n));
+	return [...new Map(nomes.map((n) => [n.toLowerCase(), n])).values()];
+}
+//#endregion
+//#region src/services/dublagemWiki/textoSimples.js
+var CAMPOS_FICHA = /^(est[uú]dios?|m[ií]dias?|dire[cç][aã]o|diretora?|tradu[cç][aã]o|tradutora?|adapta[cç][aã]o|produ[cç][aã]o|t[eé]cnico|mixagem|cliente|distribui[cç][aã]o|ano|vers[aã]o|loca?u[cç][aã]o|locutor|letreiros.*|t[ií]tulos? dados?.*|outras vozes|vozes adicionais|fontes?|cr[eé]ditos?|refer[eê]ncias?|agradecimentos?|colabora[cç][aã]o|colaboradores|pesquisa|revis[aã]o|informa[cç][oõ]es|obs(erva[cç][aã]o|erva[cç][oõ]es|\.)?|notas?)(\s+(de|da|do)\s+dublagem)?$/i;
+var pareceWikitexto = (texto) => /\{\{|\{\||^\s*\|-|\[\[/m.test(String(texto || ""));
+function separarForaDeParenteses(texto) {
+	const partes = [];
+	let atual = "";
+	let nivel = 0;
+	const t = String(texto);
+	for (let i = 0; i < t.length; i++) {
+		const c = t[i];
+		if (c === "(") nivel++;
+		if (c === ")") nivel = Math.max(0, nivel - 1);
+		const ehE = nivel === 0 && t.slice(i, i + 3) === " e " && i > 0;
+		if (nivel === 0 && (c === "/" || c === ";" || c === "," || ehE)) {
+			partes.push(atual);
+			atual = "";
+			if (ehE) i += 2;
+			continue;
+		}
+		atual += c;
+	}
+	partes.push(atual);
+	return partes.map((p) => p.trim()).filter(Boolean);
+}
+function temporadasDoTexto(texto) {
+	const t = String(texto || "");
+	const saida = /* @__PURE__ */ new Set();
+	if (/temporada/i.test(t)) {
+		for (const m of t.matchAll(/(\d{1,2})\s*[ªa]?\s*(?:-|a|até)\s*(\d{1,2})\s*[ªa]/gi)) {
+			const [ini, fim] = [Number(m[1]), Number(m[2])];
+			if (ini && fim >= ini && fim - ini < 40) for (let n = ini; n <= fim; n++) saida.add(n);
+		}
+		for (const m of t.matchAll(/(\d{1,2})\s*ª/g)) {
+			const depois = t.slice(m.index + m[0].length, m.index + m[0].length + 5);
+			if (!/^\s*voz/i.test(depois)) saida.add(Number(m[1]));
+		}
+	}
+	for (const m of t.matchAll(/\b(\d{1,2})\.\d{2}\s*(?:-|a|até)\s*(\d{1,2})\s*ª/gi)) {
+		const [ini, fim] = [Number(m[1]), Number(m[2])];
+		if (ini && fim >= ini && fim - ini < 40) for (let n = ini; n <= fim; n++) saida.add(n);
+	}
+	for (const m of t.matchAll(/\b(\d{1,2})\.\d{2}\b/g)) saida.add(Number(m[1]));
+	return [...saida].filter((n) => n > 0).sort((a, b) => a - b);
+}
+function dividirLinha(linha) {
+	const pontos = [];
+	let nivel = 0;
+	for (let i = 0; i < linha.length; i++) if (linha[i] === "(") nivel++;
+	else if (linha[i] === ")") nivel = Math.max(0, nivel - 1);
+	else if (linha[i] === ":" && nivel === 0) pontos.push(i);
+	if (!pontos.length) return null;
+	const ultimo = pontos[pontos.length - 1];
+	const inicio = pontos.length > 1 ? pontos[pontos.length - 2] + 1 : 0;
+	return [
+		linha.slice(inicio, ultimo).trim(),
+		linha.slice(ultimo + 1).trim(),
+		pontos.length > 1 ? linha.slice(0, pontos[0]).trim() : null
+	];
+}
+var semNome = (nome) => !nome || /^\?+$/.test(nome) || /^n[aã]o credit/i.test(nome) || naoEhNomeDePessoa(nome);
+function interpretarTextoSimples(texto) {
+	const estudios = [];
+	const ficha = {
+		direcao: null,
+		traducao: null,
+		midia: null
+	};
+	const porAtor = /* @__PURE__ */ new Map();
+	let campoAberto = null;
+	let temporadaSecao = null;
+	const adicionais = [];
+	const guardarFicha = (campo, valor) => {
+		if (/^(outras vozes|vozes adicionais)/i.test(campo)) {
+			adicionais.push(...nomesDasOutrasVozes(valor));
+			return;
+		}
+		const v = String(valor || "").replace(/\*+/g, "").trim().slice(0, 300);
+		if (!v) return;
+		if (/^(dire[cç][aã]o|diretora?)\b/i.test(campo)) ficha.direcao = ficha.direcao || v;
+		else if (/^(tradu[cç][aã]o|tradutora?|adapta[cç][aã]o)\b/i.test(campo)) ficha.traducao = ficha.traducao || v;
+		else if (/^m[ií]dia/i.test(campo)) ficha.midia = ficha.midia || v;
+	};
+	const lerEstudios = (valor) => {
+		for (const parte of separarForaDeParenteses(valor)) {
+			const limpo = parte.replace(/\s*\(.*?\)\s*/g, " ").replace(/\*+/g, "").trim().replace(/\s*\?+$/, "").trim();
+			if (limpo) estudios.push({
+				nome: limpo,
+				temporadas: temporadasDoTexto(parte)
+			});
+		}
+	};
+	for (const bruta of String(texto || "").split(/\r?\n/)) {
+		const linha = semMarcacaoDeForum(bruta).replace(/\s+/g, " ").trim().replace(/^(?:[•·▪◦*#]+\s*|[-–—]\s+)/, "");
+		if (!linha || /^[.\-–—*]+$/.test(linha)) continue;
+		const secao = linha.match(/^(\d{1,2})\s*ª\s*temporada$/i);
+		if (secao) {
+			temporadaSecao = Number(secao[1]);
+			campoAberto = null;
+			continue;
+		}
+		if (!linha.includes(":") && CAMPOS_FICHA.test(linha)) {
+			campoAberto = linha;
+			continue;
+		}
+		const semDoisPontos = !linha.includes(":") && !campoAberto && linha.match(/^([^()]+\([^()]+\))\s+(\p{Lu}[^()]{2,})$/u);
+		const m = dividirLinha(semDoisPontos ? `${semDoisPontos[1]}: ${semDoisPontos[2]}` : linha);
+		if (!m) {
+			if (campoAberto && /^est[uú]dio/i.test(campoAberto)) lerEstudios(linha);
+			else if (campoAberto) guardarFicha(campoAberto, linha);
+			campoAberto = null;
+			continue;
+		}
+		const [esquerda, direita, prefixo] = m;
+		if (CAMPOS_FICHA.test((prefixo || esquerda).trim())) {
+			if (direita) {
+				if (/^est[uú]dio/i.test(esquerda)) lerEstudios(direita);
+				else guardarFicha(esquerda, direita);
+				campoAberto = null;
+			} else campoAberto = esquerda;
+			continue;
+		}
+		campoAberto = null;
+		if (!direita) continue;
+		const ap = esquerda.match(/^(.+?)\s*\((.+)\)\s*$/) || esquerda.match(/^([^()]+?)\s+[-–—]\s+([^()]+)$/);
+		const original = (ap ? ap[1] : esquerda).trim();
+		const personagemTexto = ap ? ap[2].trim() : null;
+		if (semNome(original) || ehCreditoTecnico(original) || personagemTexto && ehCreditoTecnico(personagemTexto)) continue;
+		const personagem = personagemTexto && !ehNaoCreditado(personagemTexto) ? personagemTexto : null;
+		const originais = separarForaDeParenteses(original);
+		const chave = normalizarNome(original);
+		const atual = porAtor.get(chave) || {
+			personagem,
+			original: originais[0] || original,
+			originais,
+			dubladores: []
+		};
+		const outroPersonagem = personagem && atual.personagem && !normalizarNome(atual.personagem).includes(normalizarNome(personagem)) && !normalizarNome(personagem).includes(normalizarNome(atual.personagem));
+		if (personagem && !atual.personagem) atual.personagem = personagem;
+		for (const parte of separarForaDeParenteses(direita)) {
+			const obs = (parte.match(/\((.*)\)/) || [])[1]?.trim() || null;
+			const nome = parte.replace(/\s*\(.*$/, "").replace(/\?+$/, "").trim().replace(/(\p{Ll}{3,})\.$/u, "$1");
+			if (semNome(nome) || nome.length < 2) continue;
+			let temporadas = temporadasDoTexto(obs);
+			if (!temporadas.length && temporadaSecao) temporadas = [temporadaSecao];
+			const existente = atual.dubladores.find((x) => normalizarNome(x.nome) === normalizarNome(nome));
+			if (existente) {
+				existente.temporadas = [.../* @__PURE__ */ new Set([...existente.temporadas, ...temporadas])].sort((a, b) => a - b);
+				if (obs) existente.observacao = [existente.observacao, obs].filter(Boolean).join(" / ").slice(0, 300);
+			} else atual.dubladores.push({
+				nome,
+				estudio: null,
+				temporadas,
+				observacao: obs,
+				...outroPersonagem ? { papel: personagem } : {}
+			});
+		}
+		if (atual.dubladores.length) porAtor.set(chave, atual);
+	}
+	if (estudios.length > 1) for (const linha of porAtor.values()) for (const d of linha.dubladores) {
+		if (!d.temporadas.length) continue;
+		const porEstudio = /* @__PURE__ */ new Map();
+		for (const t of d.temporadas) {
+			const nome = estudios.find((e) => e.temporadas.includes(t))?.nome;
+			if (!nome) continue;
+			if (!porEstudio.has(nome)) porEstudio.set(nome, []);
+			porEstudio.get(nome).push(t);
+		}
+		if (!porEstudio.size) continue;
+		d.estudio = [...porEstudio.keys()][0];
+		if (porEstudio.size > 1) d.estudios = [...porEstudio].map(([nome, temporadas]) => ({
+			nome,
+			temporadas
+		}));
+	}
+	return {
+		estudios: [...new Set(estudios.map((e) => e.nome))],
+		linhas: [...porAtor.values()],
+		adicionais: nomesDasOutrasVozes(adicionais.join(", ")),
+		ficha
+	};
+}
+//#endregion
+//#region src/utils/lerECasar.js
+var elencoDe = (midia) => [...midia?.elenco || [], ...midia?.elencoSecundario || []];
+var numerosTemporadas = (midia) => (midia?.temporadasDetalhes || []).map((t) => t.numero);
+var totalDeTemporadas = (midia) => Math.max(0, ...midia?.tipo === "serie" ? numerosTemporadas(midia) : []);
+function lerTextoDaFonte(texto, midia) {
+	return pareceWikitexto(texto) ? interpretarWikitexto(texto, { totalTemporadas: totalDeTemporadas(midia) }) : interpretarTextoSimples(texto);
+}
+var completaNomes = (ehWiki, origem) => ehWiki || origem === "anilist";
+async function lerECasar(texto, midia, { origem = "ficha", buscarOutrosNomes = null, completarNomes = null } = {}) {
+	const ehWiki = pareceWikitexto(texto);
+	const lido = lerTextoDaFonte(texto, midia);
+	const elenco = elencoDe(midia);
+	if (completaNomes(ehWiki, origem)) {
+		const linhas = [...lido.linhas, ...lido.porIdentificar || []];
+		if (completarNomes) await completarNomes(linhas, elenco);
+		else if (buscarOutrosNomes) await completarNomesDoElenco(linhas, elenco, buscarOutrosNomes);
+	}
+	const casamentos = lido.linhas.map((linha) => casarLinha(linha, elenco, { ficha: !ehWiki }));
+	return {
+		ehWiki,
+		origem: ehWiki ? "wiki" : origem,
+		lido,
+		elenco,
+		casamentos
+	};
+}
+//#endregion
+//#region src/utils/motorDeImportacao.js
+function criarMotorDeImportacao(io) {
+	const BRASIL = /bra[sz]il|rio de janeiro|s[aã]o paulo|minas gerais|bahia|paran[aá]|pernambuco|cear[aá]|rio grande do sul|santa catarina|goi[aá]s|esp[ií]rito santo|bras[ií]lia|\b(rj|sp|mg|ba|pr|pe|ce|rs|sc|go|es|df)\b/i;
+	async function confirmarDublador(pessoaId) {
+		const origem = await io.origemDaPessoa(pessoaId);
+		if (!origem?.localNascimento) return true;
+		return BRASIL.test(origem.localNascimento);
+	}
+	async function dubladoresDoApp() {
+		try {
+			return await io.dubladoresDoApp() || [];
+		} catch {
+			return [];
+		}
+	}
+	async function dubladorNoTmdb({ nome: nomeLido, estudio, estudios, temporadas, observacao, papel, imagem, versoes }, validas) {
+		const nome = corrigirNome(nomeLido);
+		const alvo = normalizarNome(nome);
+		const [desativadas, aprendidos, doApp] = await Promise.all([
+			Promise.resolve(io.desativadas()).catch(() => ({})),
+			Promise.resolve(io.apelidos()).catch(() => ({})),
+			dubladoresDoApp()
+		]);
+		let base = null;
+		const apelido = aprendidos[alvo];
+		const separado = apelido?.separado === true;
+		if (apelido?.nome && !separado) base = {
+			id: apelido.id || null,
+			local: apelido.local || null,
+			nome: apelido.nome,
+			foto: null
+		};
+		if (!base && !separado) {
+			const doAppAchado = dubladorDoApp(nome, doApp, (id) => Boolean(desativadas[String(id)]));
+			if (doAppAchado) {
+				const p = pessoaDaBusca(doAppAchado);
+				base = {
+					id: p.id,
+					local: p.local,
+					nome: p.nome,
+					foto: p.foto
+				};
+			}
+		}
+		const achados = base ? [] : await io.buscarAtores(nome);
+		if (!base) {
+			for (const p of achados.filter((x) => normalizarNome(x.nome) === alvo && !desativadas[String(x.id)])) if (await confirmarDublador(p.id)) {
+				base = {
+					id: p.id,
+					nome: p.nome,
+					foto: p.foto
+				};
+				break;
+			}
+		}
+		let sugestao = null;
+		if (!base && !separado) {
+			const provavel = sugestaoDeMesmaPessoa(nome, doApp, (id) => Boolean(desativadas[String(id)]));
+			if (provavel) {
+				const p = pessoaDaBusca(provavel);
+				sugestao = {
+					id: p.id,
+					local: p.local,
+					nome: p.nome,
+					foto: p.foto,
+					obras: Number(provavel.obras) || 0
+				};
+			}
+		}
+		const destino = base ? null : destinoDeNomeDesativado(nome, desativadas, sugestao);
+		if (destino?.fora) return {
+			id: null,
+			local: null,
+			nome,
+			foto: null,
+			desativado: true
+		};
+		if (destino?.usar) {
+			base = {
+				id: sugestao.id,
+				local: sugestao.local,
+				nome: sugestao.nome,
+				foto: sugestao.foto
+			};
+			sugestao = null;
+		}
+		base ||= {
+			id: null,
+			nome,
+			foto: null
+		};
+		const corrigidoDe = normalizarNome(base.nome) !== normalizarNome(nomeLido) ? nomeLido : null;
+		return {
+			...base,
+			corrigidoDe,
+			sugestao,
+			estudio: estudio || null,
+			estudios: estudios || null,
+			temporadas: (temporadas || []).filter((t) => validas.includes(t)),
+			observacao: observacao || null,
+			papel: papel || null,
+			imagem: imagem || null,
+			versoes: versoes || []
+		};
+	}
+	const completarNomesDoElenco$1 = (linhas, elenco) => completarNomesDoElenco(linhas, elenco, async (id) => (await io.origemDaPessoa(id))?.outrosNomes).finally(() => io.aoAcharNomesLatinos?.(elenco));
+	async function casadosNaPagina(wikitexto, midia) {
+		const lido = interpretarWikitexto(wikitexto, { totalTemporadas: totalDeTemporadas(midia) });
+		const elenco = elencoDe(midia);
+		await completarNomesDoElenco$1(lido.linhas, elenco);
+		const casamentos = lido.linhas.map((l) => comoCasou(l, elenco).como).filter(Boolean);
+		return {
+			casados: casamentos.length,
+			porNome: casamentos.filter((c) => c === "nome").length,
+			linhas: lido.linhas.length
+		};
+	}
+	async function atorForaDoElenco(linha) {
+		const nome = String(linha?.original || "").trim();
+		if (nome.split(/\s+/).length < 2) return {};
+		const alvo = normalizarNome(nome);
+		const iguais = (await io.buscarAtores(nome)).filter((p) => normalizarNome(p.nome) === alvo);
+		if (!iguais.length) return {};
+		const p = iguais[0];
+		return {
+			ator: {
+				id: p.id,
+				nome: p.nome,
+				foto: p.foto,
+				personagem: linha.personagem || "",
+				foraDoElenco: true
+			},
+			como: "nome",
+			jeito: iguais.length > 1 ? "homonimo" : "fora-do-elenco",
+			noTmdb: null
+		};
+	}
+	async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = {}, origem: origemDaFicha = "ficha", personagemDe = () => null, foraDoElenco = false } = {}) {
+		const validas = midia?.tipo === "serie" ? numerosTemporadas(midia) : [];
+		const { ehWiki, origem, lido, elenco, casamentos } = await lerECasar(wikitexto, midia, {
+			origem: origemDaFicha,
+			completarNomes: completarNomesDoElenco$1
+		});
+		if (ehWiki && io.resolverImagens) await io.resolverImagens(lido.linhas);
+		const linhas = await Promise.all(lido.linhas.map(async (linha, i) => {
+			let casou = casamentos[i];
+			if (!casou.ator) {
+				const lembrada = String(escolhas[idDaPendencia(linha)] ?? "");
+				const escolhido = ehIdLocal(lembrada) ? atorLocalDaLinha(linha) : elenco.find((p) => String(p.id) === lembrada);
+				if (escolhido) casou = {
+					ator: escolhido,
+					como: "escolha",
+					jeito: "lembrada",
+					noTmdb: null
+				};
+			}
+			if (!casou.ator && foraDoElenco) casou = await atorForaDoElenco(linha);
+			return linhaDaPrevia({
+				id: i,
+				linha,
+				origem,
+				...casou
+			}, {
+				validas,
+				existentesDe,
+				personagemDe
+			});
+		}));
+		const infobox = ehWiki ? lerInfoboxObra(wikitexto) : null;
+		const ficha = ehWiki ? normalizarFicha(lerFichaDublagem(wikitexto)) : normalizarFicha({ versoes: [{
+			...lido.ficha,
+			estudio: lido.estudios.join(" / ")
+		}] });
+		const comDublador = new Set(linhas.filter((l) => l.ator).map((l) => String(l.ator.id)));
+		const porIdentificar = [...new Set((lido.porIdentificar || []).map((l) => casarLinha({
+			...l,
+			dubladores: []
+		}, elenco).ator?.id).filter((id) => id && !comDublador.has(String(id)) && !existentesDe(id)?.length).map(String))];
+		return {
+			linhas,
+			estudios: lido.estudios,
+			adicionais: lido.adicionais,
+			infobox,
+			ficha: ficha.versoes.length ? ficha : null,
+			porIdentificar
+		};
+	}
+	async function linhaDaPrevia({ id, linha, origem, ator = null, como = null, jeito = null, noTmdb = null }, { validas, existentesDe, personagemDe = () => null }) {
+		const dubladores = ator ? await dubladoresNoTmdb(linha, validas) : unicos(linha.dubladores.map((d) => ({
+			id: null,
+			nome: corrigirNome(d.nome),
+			foto: null,
+			estudio: d.estudio || null,
+			estudios: d.estudios || null,
+			temporadas: [],
+			observacao: d.observacao || null,
+			papel: d.papel || null,
+			imagem: d.imagem || null,
+			versoes: d.versoes || []
+		})));
+		const substitui = ator && !ehIdLocal(ator.id) ? [...new Set([linha.original, ator.nome].filter(Boolean).map(idLocalDe))].filter((id) => id && existentesDe(id).length) : [];
+		const doLocal = substitui.flatMap((id) => existentesDe(id));
+		const doAtor = ator ? existentesDe(ator.id) : [];
+		const existentes = [...doAtor, ...doLocal.filter((d, i) => !doAtor.some((e) => mesmoDublador(e, d)) && doLocal.findIndex((x) => mesmoDublador(x, d)) === i)];
+		const novos = dubladores.filter((d) => !existentes.some((e) => mesmoDublador(e, d)));
+		const completa = existentes.some((e) => {
+			const d = dubladores.find((x) => mesmoDublador(e, x));
+			if (!d) return false;
+			return !e.estudio && d.estudio || observacaoJunta(e.observacao, d.observacao) !== (e.observacao || null) || !papelDe(e) && d.papel || !e.imagem && d.imagem || !e.versoes?.length && d.versoes?.length || unirTemporadas(e.temporadas, d.temporadas).length > (e.temporadas || []).length;
+		});
+		let situacao = "novo";
+		if (!ator) situacao = "sem-ator";
+		else if (existentes.length && !novos.length && !completa) situacao = "igual";
+		else if (existentes.length) situacao = "soma";
+		const nomeNovo = ator ? nomeDaFicha(linha, ator) : null;
+		if (situacao === "igual" && nomeNovo && nomeNovo !== personagemDe(ator.id)) situacao = "soma";
+		if (substitui.length && situacao === "igual") situacao = "soma";
+		return {
+			id,
+			linha,
+			ator,
+			como,
+			jeito,
+			noTmdb,
+			dubladores,
+			desativados: dubladores.desativados || [],
+			existentes,
+			novos,
+			situacao,
+			origem,
+			substitui,
+			marcada: (situacao === "novo" || situacao === "soma") && jeito !== "homonimo"
+		};
+	}
+	function escolherAtor(linhaPrevia, ator, midia, existentesDe, personagemDe) {
+		const validas = midia?.tipo === "serie" ? numerosTemporadas(midia) : [];
+		const escolhido = ator === "local" ? atorLocalDaLinha(linhaPrevia.linha) : ator;
+		const casou = escolhido ? {
+			ator: escolhido,
+			como: "escolha",
+			jeito: ator === "local" ? "local" : "manual",
+			noTmdb: null
+		} : {};
+		return linhaDaPrevia({
+			id: linhaPrevia.id,
+			linha: linhaPrevia.linha,
+			origem: linhaPrevia.origem,
+			...casou
+		}, {
+			validas,
+			existentesDe,
+			personagemDe
+		});
+	}
+	const elencoParaEscolher = (midia) => elencoDe(midia).filter((p, i, todos) => p?.id && todos.findIndex((x) => x.id === p.id) === i);
+	const unicos = (lidos) => lidos.filter((d, i) => lidos.findIndex((x) => mesmoDublador(x, d)) === i);
+	async function dubladoresNoTmdb(linha, validas) {
+		const lidos = await Promise.all(linha.dubladores.map((d) => dubladorNoTmdb(d, validas)));
+		const saida = unicos(lidos.filter((d) => !d.desativado));
+		saida.desativados = lidos.filter((d) => d.desativado).map((d) => d.nome);
+		return saida;
+	}
+	async function listaDaPendencia(linhaPrevia, midia, estudioPadrao = null) {
+		const validas = midia?.tipo === "serie" ? numerosTemporadas(midia) : [];
+		const dubladores = await dubladoresNoTmdb(linhaPrevia.linha, validas);
+		return listaFinal({
+			existentes: [],
+			dubladores,
+			novos: dubladores,
+			origem: linhaPrevia.origem
+		}, estudioPadrao);
+	}
+	async function vozesDaPrevia(nomes = [], origem = "ficha") {
+		const saida = [];
+		for (let i = 0; i < nomes.length; i += 6) {
+			const lote = await Promise.all(nomes.slice(i, i + 6).map((nome) => dubladorNoTmdb({ nome }, []).catch(() => ({
+				id: null,
+				nome,
+				foto: null
+			}))));
+			saida.push(...lote.filter((d) => !d.desativado).map((d) => ({
+				id: d.id || null,
+				local: d.local || null,
+				nome: d.nome,
+				foto: d.foto || null,
+				corrigidoDe: d.corrigidoDe || null,
+				origem
+			})));
+		}
+		return saida;
+	}
+	async function escolherTopicoDaObra(midia, lidas, existentesDe, personagemDe) {
+		const { topicos, paraLer, fichas } = lidas;
+		if (!paraLer.length) return {
+			motivo: topicos.length ? "varias-versoes" : "sem-topico",
+			topicos
+		};
+		const lidos = [];
+		for (const topico of paraLer) {
+			const lido = fichas.get(topico.tid);
+			const resultado = await montarLinhas(lido.ficha, midia, existentesDe, {
+				origem: "dublanet",
+				personagemDe
+			});
+			const seguras = linhasSegurasDoTopico(resultado, topico.anoBate, linhasSeguras);
+			lidos.push({
+				fonte: fonteDublanet(topico.tid, lido.titulo || topico.titulo),
+				topico,
+				resultado,
+				seguras
+			});
+		}
+		const escolha = escolherTopicoLido(lidos);
+		if (escolha.lido) return escolha.lido;
+		if (escolha.motivo === "varios-topicos") return {
+			motivo: "varios-topicos",
+			topicos: lidos.filter((l) => linhasQueBatem(l)).map((l) => l.topico)
+		};
+		return paraLer.length === 1 ? lidos[0] : {
+			motivo: "nenhum-bateu",
+			topicos: paraLer
+		};
+	}
+	return {
+		dubladorNoTmdb,
+		dubladoresNoTmdb,
+		completarNomesDoElenco: completarNomesDoElenco$1,
+		casadosNaPagina,
+		montarLinhas,
+		escolherAtor,
+		elencoParaEscolher,
+		listaDaPendencia,
+		vozesDaPrevia,
+		escolherTopicoDaObra
+	};
+}
 //#endregion
 exports.FUSO_AGENDA = FUSO;
 exports.GENERO_ANIMACAO = GENERO_ANIMACAO;
@@ -4125,6 +5770,7 @@ exports.chaveTmdb = chaveTmdb;
 exports.comPagina = comPagina;
 exports.compactarIndiceDublador = compactarIndiceDublador;
 exports.creditosDaObra = creditosDaObra;
+exports.criarMotorDeImportacao = criarMotorDeImportacao;
 exports.descricaoDaColecao = descricaoDaColecao;
 exports.descricaoDaObra = descricaoDaObra;
 exports.descricaoDaPessoa = descricaoDaPessoa;

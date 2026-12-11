@@ -1,0 +1,95 @@
+/*
+ * O motor da importação (utils/motorDeImportacao.js): o mesmo código no app e no servidor. Aqui com peças
+ * de mentira (o TMDB, o cadastro) — sem rede e sem banco. A leitura + o casamento com o elenco também são
+ * conferidos pelo corpus de páginas reais (tests/corpus-importacao.test.mjs).
+ */
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { criarMotorDeImportacao } from '@/utils/motorDeImportacao'
+
+/* o TMDB e o cadastro de mentira; anota o que foi pedido ao TMDB */
+function ioDeMentira({ tmdb = {}, origem = {}, desativadas = {}, apelidos = {}, doApp = [] } = {}) {
+  const pedidos = []
+  return {
+    pedidos,
+    io: {
+      async buscarAtores(nome) { pedidos.push(['busca', nome]); return tmdb[nome] || [] },
+      async origemDaPessoa(id) { pedidos.push(['pessoa', id]); return origem[id] || null },
+      desativadas: () => desativadas,
+      apelidos: () => apelidos,
+      dubladoresDoApp: async () => doApp,
+    },
+  }
+}
+
+const midia = {
+  chave: 'filme:666277', tipo: 'filme', id: 666277, titulo: 'Vidas Passadas', ano: '2023',
+  elenco: [
+    { id: 1260481, nome: 'Greta Lee', personagem: 'Nora' },
+    { id: 1387126, nome: 'Teo Yoo', personagem: 'Hae Sung' },
+    { id: 2564137, nome: 'John Magaro', personagem: 'Arthur' },
+  ],
+}
+const nada = () => []
+
+test('motor: o dublador — do app (sem consultar o TMDB), do TMDB nascido no Brasil, ou pessoa do app', async () => {
+  const { io, pedidos } = ioDeMentira({
+    doApp: [{ id: 1001, nome: 'Samira Fernandes', obras: 300 }],
+    tmdb: { 'Raphael Rossatto': [{ id: 2002, nome: 'Raphael Rossatto', foto: '/r.jpg' }], 'Fulano Gringo': [{ id: 3003, nome: 'Fulano Gringo' }] },
+    origem: { 2002: { localNascimento: 'Rio de Janeiro, Brasil' }, 3003: { localNascimento: 'Ohio, USA' } },
+  })
+  const motor = criarMotorDeImportacao(io)
+  const samira = await motor.dubladorNoTmdb({ nome: 'Samira Fernandes' }, [])
+  assert.equal(samira.id, 1001)
+  assert.equal(pedidos.some(([, n]) => n === 'Samira Fernandes'), false) // o app já tinha: o TMDB nem é consultado
+  assert.equal((await motor.dubladorNoTmdb({ nome: 'Raphael Rossatto' }, [])).id, 2002)
+  // homônimo nascido fora do Brasil: não liga; vira pessoa do app (sem TMDB)
+  const gringo = await motor.dubladorNoTmdb({ nome: 'Fulano Gringo' }, [])
+  assert.equal(gringo.id, null)
+  assert.equal(gringo.nome, 'Fulano Gringo')
+})
+
+test('motor: o apelido aprendido vence; o desativado fica de fora', async () => {
+  const { io } = ioDeMentira({
+    apelidos: { 'mauro rams': { id: 777, nome: 'Mauro Ramos' } },
+    desativadas: { 'mw-wendel-bezera': true },
+  })
+  const motor = criarMotorDeImportacao(io)
+  const mauro = await motor.dubladorNoTmdb({ nome: 'Mauro Rams' }, [])
+  assert.equal(mauro.id, 777)
+  assert.equal(mauro.corrigidoDe, 'Mauro Rams')
+  const lista = await motor.dubladoresNoTmdb({ dubladores: [{ nome: 'Wendel Bezera' }, { nome: 'Mauro Rams' }] }, [])
+  assert.deepEqual(lista.map((d) => d.nome), ['Mauro Ramos'])
+  assert.deepEqual(lista.desativados, ['Wendel Bezera'])
+})
+
+test('motor: montarLinhas — a ficha do DubLanet casa com o elenco e cada linha diz o que muda', async () => {
+  const { io } = ioDeMentira({ doApp: [{ id: 1001, nome: 'Samira Fernandes' }, { id: 1002, nome: 'Raphael Rossatto' }] })
+  const motor = criarMotorDeImportacao(io)
+  const existentes = { 1387126: [{ id: 1002, nome: 'Raphael Rossatto' }] }
+  const r = await motor.montarLinhas(
+    'Greta Lee (Nora): Samira Fernandes\nTeo Yoo (Hae Sung): Raphael Rossatto\nAn Min-yeong (Mãe do Hae Sung): Angélica Santos',
+    midia, (id) => existentes[id] || [], { origem: 'dublanet' },
+  )
+  const porOriginal = Object.fromEntries(r.linhas.map((l) => [l.linha.original, l]))
+  assert.equal(porOriginal['Greta Lee'].situacao, 'novo')
+  assert.equal(porOriginal['Greta Lee'].ator.id, 1260481)
+  assert.equal(porOriginal['Teo Yoo'].situacao, 'igual') // já cadastrado
+  // a mãe NÃO casa com o Hae Sung (correção de 09/12/2026): fica sem ator
+  assert.equal(porOriginal['An Min-yeong'].situacao, 'sem-ator')
+  assert.ok(r.linhas.every((l) => l.origem === 'dublanet'))
+})
+
+test('motor: escolherTopicoDaObra — o tópico lido vira as linhas seguras (sem tópico: o motivo)', async () => {
+  const { io } = ioDeMentira({ doApp: [{ id: 1001, nome: 'Samira Fernandes' }, { id: 1003, nome: 'Fulano Brasileiro' }] })
+  const motor = criarMotorDeImportacao(io)
+  const ficha = 'Greta Lee (Nora): Samira Fernandes\nTeo Yoo (Hae Sung): Fulano Brasileiro\nJohn Magaro (Arthur): Samira Fernandes'
+  const topico = { tid: 43616, titulo: 'Vidas Passadas (Past Lives)', anoBate: true }
+  const lidas = { topicos: [topico], paraLer: [topico], fichas: new Map([[43616, { ficha, titulo: 'Vidas Passadas' }]]) }
+  const r = await motor.escolherTopicoDaObra(midia, lidas, nada, () => null)
+  assert.equal(r.fonte.url, 'https://www.dublanet.com.br/comunidade/showthread.php?tid=43616')
+  assert.ok(r.seguras.length >= 2)
+  assert.ok(r.seguras.every((l) => l.ator && l.marcada))
+  const semTopico = await motor.escolherTopicoDaObra(midia, { topicos: [], paraLer: [], fichas: new Map() }, nada, () => null)
+  assert.equal(semTopico.motivo, 'sem-topico')
+})

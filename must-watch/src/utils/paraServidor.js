@@ -67,3 +67,5 @@ export { topicosDoTitulo, topicosParaAutomatico, entradasDoIndice as entradasDoI
 export { montarIndiceLigacoes, ligacoesDaObra } from './ligacoesObra'
 // a conferência das importações antigas ("Mãe do X" casado com o X): a rotina lista os candidatos
 export { suspeitosDeCasamento } from './suspeitosDeCasamento'
+// o motor da importação (dez/2026): o mesmo do app, para o "Completar com o DubLanet" automático (functions/completarDublanet.js)
+export { criarMotorDeImportacao } from './motorDeImportacao'
