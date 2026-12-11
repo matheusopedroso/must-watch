@@ -48,7 +48,8 @@ test('o elenco da série vem inteiro (o corte em 200 deixava de fora as particip
 
 test('só o modal procura fora do elenco (a escolha do tópico e o lote não)', () => {
   const raiz = join(import.meta.dirname, '..', 'src')
-  const servico = readFileSync(join(raiz, 'services', 'importarDublagem.js'), 'utf8')
+  // a montagem das linhas mora no motor (utils/motorDeImportacao.js, o mesmo do servidor)
+  const servico = readFileSync(join(raiz, 'utils', 'motorDeImportacao.js'), 'utf8')
   const lote = readFileSync(join(raiz, 'services', 'importacaoEmLote.js'), 'utf8')
   const modal = readFileSync(join(raiz, 'components', 'ModalImportarDublagem.vue'), 'utf8')
   assert.match(servico, /foraDoElenco = false/)

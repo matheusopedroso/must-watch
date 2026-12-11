@@ -92,7 +92,7 @@ test('AniList no Importar dublagem: completa os nomes latinos do elenco e não g
   const { readFileSync } = await import('node:fs')
   const { join } = await import('node:path')
   const raiz = join(import.meta.dirname, '..', 'src')
-  const servico = readFileSync(join(raiz, 'services', 'importarDublagem.js'), 'utf8')
+  const servico = readFileSync(join(raiz, 'utils', 'motorDeImportacao.js'), 'utf8') // a montagem mora no motor
   const regra = await import('@/utils/lerECasar')
   const modal = readFileSync(join(raiz, 'components', 'ModalImportarDublagem.vue'), 'utf8')
   assert.equal(regra.completaNomes(false, 'anilist'), true)
