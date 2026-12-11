@@ -9,6 +9,7 @@
  * Percorre as dublagens de 50 em 50 (50 leituras por página); onde parou, os totais e as últimas
  * obras ficam neste navegador: dá para pausar, fechar a aba e continuar depois.
  */
+import NomeDaObra from '@/components/admin/NomeDaObra.vue'
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import { useUiStore } from '@/stores/ui'
@@ -37,7 +38,7 @@ const comecou = computed(() => Boolean(estado.value.depoisDe || estado.value.tot
 
 function anotar(obra, r) {
   if (r.status === 'sem-ficha') return
-  registro.value = [{ chave: obra.chave, titulo: r.titulo || obra.chave, ...r, em: Date.now() }, ...registro.value].slice(0, 100)
+  registro.value = [{ chave: obra.chave, titulo: r.titulo || '', ...r, em: Date.now() }, ...registro.value].slice(0, 100)
   const t = estado.value.totais
   t.processadas++
   if (r.status === 'nomes') { t.comNomes++; t.nomes += r.nomes || 0; t.fotos = (t.fotos || 0) + (r.fotos || 0); t.papeis = (t.papeis || 0) + (r.papeis || 0) } else if (r.status === 'erro') t.erros++
@@ -161,7 +162,7 @@ onBeforeUnmount(() => { parar = true })
       <li v-for="r in registro" :key="r.chave + r.em" :class="r.status">
         <span class="selo">{{ ROTULOS[r.status] || r.status }}</span>
         <span class="pagina">
-          <RouterLink :to="{ name: 'detalhes', params: { tipo: r.chave.split(':')[0], id: r.chave.split(':')[1] } }">{{ r.titulo }}</RouterLink>
+          <RouterLink :to="{ name: 'detalhes', params: { tipo: r.chave.split(':')[0], id: r.chave.split(':')[1] } }"><NomeDaObra :chave="r.chave" :titulo="r.titulo" /></RouterLink>
           <small v-if="r.status === 'nomes' && r.nomes"> · {{ r.nomes }} {{ r.nomes === 1 ? 'nome' : 'nomes' }}<template v-if="r.exemplo"> (ex.: {{ r.exemplo }})</template></small>
           <small v-if="r.status === 'nomes' && r.fotos"> · {{ r.fotos }} {{ r.fotos === 1 ? 'foto' : 'fotos' }}</small>
           <small v-if="r.status === 'nomes' && r.papeis"> · {{ r.papeis }} {{ r.papeis === 1 ? 'papel' : 'papéis' }}</small>

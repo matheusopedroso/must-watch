@@ -8,6 +8,8 @@
  * sem abrir título por título. Os cadastrados antes de guardar o nome buscam o nome no TMDB
  * (só ao abrir a lista; ao salvar de novo pela página do título, passam a guardar).
  */
+import { tituloDaObra } from '@/services/tmdb/tituloDaObra'
+import NomeDaObra from '@/components/admin/NomeDaObra.vue'
 import { computed, onMounted, ref } from 'vue'
 import { atualizarGradePluto, carregarCanaisFixosPluto, carregarGradePluto, salvarCanalFixoPluto } from '@/repositorios/pluto'
 import { imagem } from '@/services/tmdb/imagens'
@@ -55,7 +57,7 @@ async function remover(c) {
   if (removendo.value) return
   const ok = await ui.confirmar({
     grupo: 'Pluto TV',
-    titulo: `Tirar o canal fixo de ${c.titulo || c.chave}?`,
+    titulo: `Tirar o canal fixo de ${c.titulo || (await tituloDaObra(c.chave)) || c.chave}?`,
     mensagem: 'O selo "Ver no Pluto TV" volta a aparecer só quando o título estiver na grade.',
     confirmar: 'Tirar',
     perigo: true,
@@ -153,7 +155,7 @@ const comPar = computed(() => grade.value?.programas.filter((p) => p.chave).leng
           <img v-if="c.poster" class="pluto-poster radius-sx" :src="imagem(c.poster, 'p')" alt="" loading="lazy" />
           <span v-else class="pluto-poster radius-sx" aria-hidden="true" />
           <span class="pluto-item d-grid">
-            <button class="pluto-link" type="button" @click="abrirTitulo(c)">{{ c.titulo || c.chave }}</button>
+            <button class="pluto-link" type="button" @click="abrirTitulo(c)"><NomeDaObra :chave="c.chave" :titulo="c.titulo" /></button>
             <a :href="linkCanalPluto(c)" target="_blank" rel="noopener"><small>{{ c.nome || c.slug }} ↗</small></a>
           </span>
           <button class="pluto-remover" type="button" :disabled="removendo === c.chave" :aria-label="`Tirar o canal fixo de ${c.titulo || c.chave}`" @click="remover(c)">

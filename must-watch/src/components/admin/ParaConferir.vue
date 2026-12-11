@@ -5,6 +5,7 @@
  * Abrir leva à aba Elenco: confira as vozes e toque em "marcar como conferida" (ou corrija antes).
  * Lê só ao tocar em "Ver": 1 contagem + até 50 documentos.
  */
+import NomeDaObra from '@/components/admin/NomeDaObra.vue'
 import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useUiStore } from '@/stores/ui'
@@ -43,7 +44,7 @@ async function ver() {
         <li v-for="item in resultado.itens" :key="item.chave">
           <RouterLink class="item d-flex align-center justify-between gap-sx p-default radius-default" :to="{ name: 'detalhes', params: { tipo: item.tipo, id: item.id }, query: { aba: 'elenco' } }">
             <span class="d-grid">
-              <strong>{{ item.pagina || item.chave }}</strong>
+              <strong><NomeDaObra :chave="item.chave" :titulo="item.titulo || item.pagina" /></strong>
               <small class="txt-color-muted">{{ item.tipo === 'serie' ? 'Série' : 'Filme' }} · {{ plural(item.vozes, 'personagem com voz', 'personagens com voz') }}<template v-if="item.em"> · desde {{ data(item.em) }}</template></small>
             </span>
             <span class="abrir">Abrir →</span>

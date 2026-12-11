@@ -11,6 +11,7 @@
  * por obra que ganhar voz (já tirando da fila) ou 1 para só tirar da fila; a contagem da fila, 1 leitura.
  * O DubLanet fora do ar pausa (a obra fica na fila). Cursor e totais neste navegador.
  */
+import NomeDaObra from '@/components/admin/NomeDaObra.vue'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useLocalStorage } from '@vueuse/core'
@@ -43,13 +44,15 @@ const fila = ref([])
 
 const rodando = ref(false)
 const atual = ref('')
+// a obra em andamento: o nome dela (NomeDaObra), não a chave ("filme:11541")
+const atualObra = ref(null)
 const { esperarFranquia } = useFranquiaDoDia()
 let parar = false
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms))
 const comecou = computed(() => estado.value.totais.lidas > 0 || Boolean(estado.value.cursor))
 
 function anotar(item, r) {
-  registro.value = [{ chave: item.chave, titulo: r.titulo || item.chave, ...r, em: Date.now() }, ...registro.value].slice(0, 60)
+  registro.value = [{ chave: item.chave, titulo: r.titulo || item.lido?.fonte?.titulo || '', ...r, em: Date.now() }, ...registro.value].slice(0, 60)
   const t = estado.value.totais
   t.lidas++
   if (r.status === 'completado') { t.completadas++; t.vozes += r.vozes || 0 }
@@ -101,7 +104,8 @@ async function iniciar() {
         if (!(await proximoBloco())) break
       }
       const item = fila.value[0]
-      atual.value = item.chave
+      atual.value = ''
+      atualObra.value = { chave: item.chave, titulo: item.lido?.fonte?.titulo || '' }
       try {
         anotar(item, await completarObraPeloDublanet(item, { dublagens, estudios }))
         errosSeguidos = 0
@@ -177,9 +181,10 @@ onBeforeUnmount(() => { parar = true })
       <button v-else class="btn-principal" type="button" @click="pausar">Pausar</button>
       <button v-if="comecou" class="btn-secundario" type="button" :disabled="rodando" @click="recomecar">Recomeçar</button>
     </div>
-    <p v-if="atual" class="atual">
+    <p v-if="atual || (rodando && atualObra)" class="atual">
       <span v-if="rodando" class="giro" aria-hidden="true"></span>
-      {{ rodando ? `Processando: ${atual}` : atual }}
+      <template v-if="atual">{{ atual }}</template>
+      <template v-else>Processando: <NomeDaObra :chave="atualObra.chave" :titulo="atualObra.titulo" /></template>
     </p>
     <p v-if="rodando" class="dica">Deixe esta aba aberta. Dá para usar outras abas enquanto isso.</p>
   </section>
@@ -199,7 +204,7 @@ onBeforeUnmount(() => { parar = true })
       <li v-for="r in registro" :key="r.chave + r.em" :class="r.status">
         <span class="selo">{{ ROTULOS[r.status] || r.status }}</span>
         <span class="pagina">
-          <RouterLink :to="{ name: 'detalhes', params: { tipo: r.chave.split(':')[0], id: r.chave.split(':')[1] } }">{{ r.titulo }}</RouterLink>
+          <RouterLink :to="{ name: 'detalhes', params: { tipo: r.chave.split(':')[0], id: r.chave.split(':')[1] } }"><NomeDaObra :chave="r.chave" :titulo="r.titulo" /></RouterLink>
           <small v-if="r.status === 'completado'"> · {{ r.vozes }} {{ r.vozes === 1 ? 'linha' : 'linhas' }}</small>
           <small v-if="r.divergencias"> · {{ r.divergencias }} {{ r.divergencias === 1 ? 'diferença' : 'diferenças' }} com a wiki</small>
           <small v-if="r.mensagem"> · {{ r.mensagem }}</small>

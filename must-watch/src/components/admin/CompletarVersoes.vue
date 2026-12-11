@@ -8,6 +8,7 @@
  * A fila vem de indices/versoesPendentes (rotina de domingo / reconstruir-estudios.js): 1 leitura.
  * Fila, vistos e totais ficam neste navegador: dá para pausar e continuar depois.
  */
+import NomeDaObra from '@/components/admin/NomeDaObra.vue'
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import { useDublagensStore } from '@/stores/dublagens'
@@ -162,7 +163,7 @@ onBeforeUnmount(() => { parar = true })
       <li v-for="r in registro" :key="r.chave + r.em" :class="r.status">
         <span class="selo">{{ ROTULOS[r.status] || r.status }}</span>
         <span class="pagina">
-          <RouterLink :to="{ name: 'detalhes', params: { tipo: r.chave.split(':')[0], id: r.chave.split(':')[1] } }">{{ r.titulo }}</RouterLink>
+          <RouterLink :to="{ name: 'detalhes', params: { tipo: r.chave.split(':')[0], id: r.chave.split(':')[1] } }"><NomeDaObra :chave="r.chave" :titulo="r.titulo" /></RouterLink>
           <small v-if="r.status === 'completado'"> · {{ r.marcadas }} {{ r.marcadas === 1 ? 'voz' : 'vozes' }}</small>
           <small v-if="r.semPar"> · {{ r.semPar }} sem par na wiki</small>
           <small v-if="r.mensagem"> · {{ r.mensagem }}</small>

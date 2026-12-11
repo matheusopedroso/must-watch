@@ -193,7 +193,7 @@ export async function listarIncompletasFirebase(limite = 100) {
       const [tipo, id] = chave.split(':')
       const c = dados.completude || {}
       return {
-        chave, tipo, id: Number(id) || id, titulo: c.titulo || dados.fonte?.titulo || chave,
+        chave, tipo, id: Number(id) || id, titulo: c.titulo || dados.fonte?.titulo || '', // sem título: a tela busca no TMDB
         com: Number(c.c) || 0, total: Number(c.t) || 0, em: Number(c.em) || 0,
         dublanetConferido: Number(dados.dublanetConferido) || 0,
         fonte: dados.fonte?.nome || null,

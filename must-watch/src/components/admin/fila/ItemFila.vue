@@ -1,5 +1,6 @@
 <script setup>
 /* Um título da Fila de dublagem: posição, pôster, nome, ano e tipo, e o que mais vier (slot "info"). Abre a página do título. */
+import NomeDaObra from '@/components/admin/NomeDaObra.vue'
 import IconeApp from '@/components/IconeApp.vue'
 import { imagem } from '@/services/tmdb/imagens'
 import { useUiStore } from '@/stores/ui'
@@ -16,7 +17,7 @@ const ui = useUiStore()
     <span class="posicao">{{ posicao }}</span>
     <img v-if="midia.poster" :src="imagem(midia.poster, 'p')" alt="" loading="lazy" />
     <span class="info">
-      <strong>{{ midia.titulo || midia.chave }}</strong>
+      <strong><NomeDaObra :chave="midia.chave" :titulo="midia.titulo" /></strong>
       <small>{{ [midia.ano, midia.tipo === 'serie' ? 'Série' : 'Filme'].filter(Boolean).join(' · ') }}<slot name="info" /></small>
     </span>
     <IconeApp nome="seta-direita" class="seta" />

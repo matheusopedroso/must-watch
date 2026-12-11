@@ -30,7 +30,11 @@ async function ver() {
   carregando.value = true
   try {
     const { listarIncompletas } = await import('@/repositorios/dublagens/obra')
-    resultado.value = await listarIncompletas(100)
+    const r = await listarIncompletas(100)
+    // a obra sem título guardado: o do TMDB (de graça, em cache), para a tela e para a busca no DubLanet
+    const { tituloDaObra } = await import('@/services/tmdb/tituloDaObra')
+    await Promise.all(r.itens.filter((i) => !i.titulo).map(async (i) => { i.titulo = (await tituloDaObra(i.chave)) || i.chave }))
+    resultado.value = r
   } catch (e) {
     ui.avisar(`Não deu para listar agora (${e?.message || e}).`, { icone: 'aviso' })
   } finally {

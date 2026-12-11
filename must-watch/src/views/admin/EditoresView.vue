@@ -8,6 +8,8 @@
  * Quem é editor e o limite por dia: Admin → Testadores. Regras de texto: utils/editores.js.
  * Custo: 1 consulta dos pedidos + 1 das últimas 60 edições ao abrir.
  */
+import { tituloDaObra } from '@/services/tmdb/tituloDaObra'
+import NomeDaObra from '@/components/admin/NomeDaObra.vue'
 import Carregando from '@/components/Carregando.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import CampoSelect from '@/components/campos/CampoSelect.vue'
@@ -126,7 +128,7 @@ async function desfazer(e) {
   if (ocupado.value || e.desfeita) return
   if (!(await ui.confirmar({
     grupo: 'Editores',
-    titulo: `Desfazer a edição em ${e.titulo || e.chave}?`,
+    titulo: `Desfazer a edição em ${e.titulo || (await tituloDaObra(e.chave)) || e.chave}?`,
     mensagem: 'Os dubladores que esta edição mexeu voltam ao que eram antes dela. Se alguém editou a mesma obra depois, essa mudança também é sobrescrita nesses atores.',
     confirmar: 'Desfazer',
     perigo: true,
@@ -193,7 +195,7 @@ async function desfazer(e) {
           <div class="info d-grid gap-sx">
             <div class="d-flex align-center flex-wrap gap-sx">
               <span class="selo">{{ ROTULO[p.tipo] || p.tipo }}</span>
-              <button class="obra" type="button" @click="abrirObra(p.chave)">{{ p.titulo || p.chave }}</button>
+              <button class="obra" type="button" @click="abrirObra(p.chave)"><NomeDaObra :chave="p.chave" :titulo="p.titulo" /></button>
               <span class="data">{{ quando(p.criadoEm) }}</span>
             </div>
             <ul class="linhas">
@@ -227,7 +229,7 @@ async function desfazer(e) {
         <li v-for="e in edicoesVisiveis" :key="e.id" class="item" :class="{ desfeita: e.desfeita }">
           <div class="info d-grid gap-sx">
             <div class="d-flex align-center flex-wrap gap-sx">
-              <button class="obra" type="button" @click="abrirObra(e.chave)">{{ e.titulo || e.chave }}</button>
+              <button class="obra" type="button" @click="abrirObra(e.chave)"><NomeDaObra :chave="e.chave" :titulo="e.titulo" /></button>
               <span class="data">{{ quando(e.em) }} · {{ e.nome || e.email || 'Editor' }}</span>
               <span v-if="e.desfeita" class="selo">Desfeita</span>
             </div>

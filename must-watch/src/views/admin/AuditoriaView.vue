@@ -9,6 +9,7 @@
  * "Resolvido" apaga à mão (ex.: título que não tem dublagem mesmo).
  * Leitura: 50 por vez + contagem por grupo (consulta de contagem, barata).
  */
+import NomeDaObra from '@/components/admin/NomeDaObra.vue'
 import Carregando from '@/components/Carregando.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import CampoSelect from '@/components/campos/CampoSelect.vue'
@@ -228,7 +229,7 @@ const rotaDoTitulo = (chave) => {
           <li v-for="item in visiveis" :key="item.id" class="item d-grid gap-sx">
             <div class="d-flex flex-wrap align-center gap-sx">
               <span class="selo" :class="item.grupo">{{ MOTIVOS[item.motivo] || item.motivo }}</span>
-              <strong class="item-titulo">{{ item.titulo || item.pagina || item.chave }}</strong>
+              <strong class="item-titulo"><NomeDaObra :chave="item.chave" :titulo="item.titulo || item.pagina" /></strong>
               <span class="data">{{ item.origem === 'lote' ? 'Em lote' : 'Automática' }} · {{ quando(item.ultimaEm) }}<template v-if="item.tentativas > 1"> · {{ item.tentativas }} tentativas</template></span>
             </div>
             <small v-if="item.titulo && item.pagina" class="item-pagina">Página da wiki: {{ item.pagina }}</small>
