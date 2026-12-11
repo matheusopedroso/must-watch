@@ -21,8 +21,9 @@ async function principal() {
 
   const fila = await db.collection('dublagens').where('faltaDublanet', '==', true).limit(max).get()
   console.log(`Fila "Esperando o DubLanet": ${fila.size} obras lidas (até ${max}).`)
-  const ctx = contextoDoServidor(db, { chaveTmdb: chaveTmdb.trim() })
-  const r = await simularRodada(ctx, fila.docs.map((d) => ({ chave: d.id, dados: d.data() })))
+  // só as fichas guardadas na borda: a simulação não incomoda o fórum (as sem cópia são puladas e contadas)
+  const ctx = contextoDoServidor(db, { chaveTmdb: chaveTmdb.trim(), soCopia: true })
+  const r = await simularRodada(ctx, fila.docs.map((d) => ({ chave: d.id, dados: d.data() })), { pularSemFicha: true })
   console.log('\n== Simulação (nada gravado) ==')
   console.log(`Obras decididas: ${r.obras}${r.parou ? ` (parou: ${r.parou === 'dublanet-fora' ? 'o DubLanet não respondeu e a ficha não estava guardada' : 'orçamento'})` : ''}`)
   console.log(`Por resultado: ${JSON.stringify(r.porStatus)}`)

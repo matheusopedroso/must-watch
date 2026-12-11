@@ -94,3 +94,10 @@ test('servidor: a lista do ator como o app lê (sem "Por identificar"; o formato
   assert.deepEqual(listaDe({ id: 2, nome: 'Raphael Rossatto' }).map((d) => d.nome), ['Raphael Rossatto'])
   assert.deepEqual(listaDe(null), [])
 })
+
+test('servidor: a simulação manual pula a obra sem ficha guardada e segue', async () => {
+  const fora = ctxDeMentira({ fora: true }).ctx
+  const r = await simularRodada(fora, [{ chave: 'filme:666277', dados: { faltaDublanet: true } }], { pularSemFicha: true })
+  assert.equal(r.parou, null)
+  assert.equal(r.porStatus['sem-ficha-guardada'], 1)
+})

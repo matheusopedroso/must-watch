@@ -123,7 +123,8 @@ async function planoDaObra(ctx, { chave, dados = {} }) {
  *   fila: [{ chave, dados }] (a leitura já foi feita: 1 por obra)
  * → { obras, porStatus, gravacoes, custo, vozes, divergencias, parou, exemplos }
  */
-async function simularRodada(ctx, fila, { maximoCusto = ORCAMENTO.gravacoes } = {}) {
+// pularSemFicha: a simulação manual com o DubLanet fora segue com as obras que têm a ficha guardada na borda
+async function simularRodada(ctx, fila, { maximoCusto = ORCAMENTO.gravacoes, pularSemFicha = false } = {}) {
   const porStatus = {}
   let custo = 0
   let gravacoes = 0
@@ -137,6 +138,7 @@ async function simularRodada(ctx, fila, { maximoCusto = ORCAMENTO.gravacoes } = 
     try {
       p = await planoDaObra(ctx, item)
     } catch (erro) {
+      if (erro?.code === 'dublanet-fora' && pularSemFicha) { porStatus['sem-ficha-guardada'] = (porStatus['sem-ficha-guardada'] || 0) + 1; continue }
       if (erro?.code === 'dublanet-fora') { parou = 'dublanet-fora'; break }
       porStatus.erro = (porStatus.erro || 0) + 1
       exemplos.push(`${item.chave}: erro (${erro?.message || erro})`)
@@ -157,7 +159,8 @@ async function simularRodada(ctx, fila, { maximoCusto = ORCAMENTO.gravacoes } = 
 }
 
 /* as peças de verdade (TMDB, borda, índice do DubLanet, ficha) → o ctx de planoDaObra */
-function contextoDoServidor(db, { chaveTmdb, buscar = (...a) => fetch(...a), agora = Date.now(), dormir, pausa = 6000 }) {
+// soCopia: só as fichas guardadas na borda (não incomoda o fórum: a simulação manual)
+function contextoDoServidor(db, { chaveTmdb, buscar = (...a) => fetch(...a), agora = Date.now(), dormir, pausa = 6000, soCopia = false }) {
   const { criarLeitor } = require('./bordaServidor')
   const leitor = criarLeitor(db, { buscar })
   const tmdb = async (caminho, params = {}) => {
@@ -189,7 +192,7 @@ function contextoDoServidor(db, { chaveTmdb, buscar = (...a) => fetch(...a), ago
       return { topicos, paraLer: g.topicosParaAutomatico(topicos) }
     },
     async lerFicha(tid) {
-      const { ficha, daCopia } = await lerFichaComOrigem(tid)
+      const { ficha, daCopia } = await lerFichaComOrigem(tid, soCopia ? { soCopia: true } : {})
       if (!ficha?.ficha) throw new Error('tópico sem ficha')
       if (!daCopia && dormir) await dormir(pausa) // devagar: só o que foi ao fórum espera
       return ficha
