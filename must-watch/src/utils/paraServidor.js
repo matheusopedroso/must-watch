@@ -69,3 +69,10 @@ export { montarIndiceLigacoes, ligacoesDaObra } from './ligacoesObra'
 export { suspeitosDeCasamento } from './suspeitosDeCasamento'
 // o motor da importação (dez/2026): o mesmo do app, para o "Completar com o DubLanet" automático (functions/completarDublanet.js)
 export { criarMotorDeImportacao } from './motorDeImportacao'
+// as peças do "Completar com o DubLanet" automático no servidor (functions/completarDublanet.js): as mesmas do app
+export { midiaParaImportacao } from './midiaParaImportacao'
+export { completudeDaDublagem } from './completudeDublagem'
+export { entradasDaImportacao, estudiosUsados } from './listaImportacao'
+export { ehAnimacao, divergenciasDoTopico, textoDasDivergencias } from './indiceDublanet'
+export { lerIndiceBusca } from './indiceBusca'
+export { custoDasGravacoes } from './franquiaDiaria'

@@ -1,0 +1,36 @@
+# Simula AGORA o "Completar com o DubLanet" no servidor (functions/completarDublanet.js, fase 2): decide igual ao
+# navegador com as fichas guardadas na borda e mostra o que gravaria. NADA é gravado (só leituras: a fila, o
+# índice do DubLanet e os apelidos). O resultado sai no resumo da execução.
+name: Simular o Completar
+on:
+  workflow_dispatch:
+    inputs:
+      max:
+        description: Quantas obras da fila (até 100)
+        default: '25'
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: must-watch
+jobs:
+  simular:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: must-watch/functions/package-lock.json
+      - name: Instalar dependências
+        run: (cd functions && npm ci --omit=dev)
+      - uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - name: Simular
+        env:
+          ENV_PRODUCAO: ${{ secrets.ENV_PRODUCAO }}
+          MAX: ${{ inputs.max }}
+        run: node scripts/simularCompletar.cjs --max "$MAX"

@@ -63,10 +63,10 @@ async function lerIndiceDublanet(db) {
 }
 
 /*
- * deps: { buscar, chaveTmdb, avisar(mensagem), agora, dormir }
+ * deps: { buscar, chaveTmdb, avisar(mensagem), agora, dormir, simular (o Completar no servidor, só contando: completarDublanet.js) }
  * → { noAr, guardadas?, jaGuardadas?, obras?, parou?, avisou?, pulou? }
  */
-async function rodarVigia(db, { buscar = (...a) => fetch(...a), chaveTmdb = '', avisar = async () => 0, agora = Date.now(), dormir = dormirDeVerdade } = {}) {
+async function rodarVigia(db, { buscar = (...a) => fetch(...a), chaveTmdb = '', avisar = async () => 0, agora = Date.now(), dormir = dormirDeVerdade, simular = false } = {}) {
   const ref = db.doc(ESTADO)
   const estado = (await ref.get()).data() || {}
   if (!(await noAr(buscar))) {
@@ -102,6 +102,20 @@ async function rodarVigia(db, { buscar = (...a) => fetch(...a), chaveTmdb = '', 
     }
   }
   const obras = fila.size
+  /*
+   * O "Completar com o DubLanet" no servidor (completarDublanet.js), FASE 2: simula com as obras que já foram lidas
+   * aqui (0 leituras da fila a mais) e relata o que gravaria — nada é gravado. A fase 3 liga a gravação.
+   */
+  let simulacao = null
+  if (!parou && obras && chaveTmdb && simular) {
+    try {
+      const { contextoDoServidor, simularRodada } = require('./completarDublanet')
+      const ctx = contextoDoServidor(db, { chaveTmdb, buscar, agora })
+      simulacao = await simularRodada(ctx, fila.docs.map((d) => ({ chave: d.id, dados: d.data() })))
+    } catch (erro) {
+      simulacao = { erro: String(erro?.message || erro).slice(0, 300) }
+    }
+  }
   const avisou = obras > 0 && (voltou || agora - (Number(estado.avisadoEm) || 0) > INTERVALO_AVISO)
   if (avisou) {
     await avisar({
@@ -114,20 +128,23 @@ async function rodarVigia(db, { buscar = (...a) => fetch(...a), chaveTmdb = '', 
   await ref.set({
     noAr: true, voltouEm: voltou ? agora : (estado.voltouEm || agora), verificadoEm: agora, guardouEm: agora,
     fila: obras, guardadas, jaGuardadas, parou, ...(avisou ? { avisadoEm: agora } : {}),
+    ...(simulacao ? { simulacao: { ...simulacao, em: agora } } : {}),
   }, { merge: true })
-  return { noAr: true, obras, guardadas, jaGuardadas, parou, avisou }
+  return { noAr: true, obras, guardadas, jaGuardadas, parou, avisou, simulacao }
 }
 
 function registrar(exports, { db, REGION_OPTIONS, TMDB_KEY }) {
   const { onSchedule } = require('firebase-functions/v2/scheduler')
   const { logger } = require('firebase-functions')
-  // 9 min: até 40 fichas com 6 s de pausa (~4 min) + o TMDB
-  exports.vigiarDublanet = onSchedule({ ...REGION_OPTIONS, secrets: [TMDB_KEY], schedule: '17 * * * *', timeZone: 'America/Sao_Paulo', timeoutSeconds: 540, memory: '256MiB' }, async () => {
+  // 15 min: até 40 fichas com 6 s de pausa (~4 min) + o TMDB + a simulação do Completar (o motor consulta o TMDB por dublador)
+  exports.vigiarDublanet = onSchedule({ ...REGION_OPTIONS, secrets: [TMDB_KEY], schedule: '17 * * * *', timeZone: 'America/Sao_Paulo', timeoutSeconds: 900, memory: '512MiB' }, async () => {
     const { avisarAdmins } = require('./avisosAdmin')
-    const r = await rodarVigia(db, { chaveTmdb: TMDB_KEY.value(), avisar: (m) => avisarAdmins(db, 'dublanet', m) })
+    const r = await rodarVigia(db, { chaveTmdb: TMDB_KEY.value(), avisar: (m) => avisarAdmins(db, 'dublanet', m), simular: true })
     if (!r.noAr) logger.info('DubLanet: fora (ou barrado)')
     else if (!r.pulou) logger.info(`DubLanet no ar: ${r.obras} na fila, ${r.guardadas} fichas guardadas agora, ${r.jaGuardadas} já guardadas${r.parou ? ' (parou: caiu de novo)' : ''}${r.avisou ? ', avisado' : ''}`)
+    // a simulação do Completar no servidor (fase 2: nada gravado) — o Diagnóstico mostra esta linha
+    if (r.simulacao) logger.info(`Completar no servidor (simulação, nada gravado): ${JSON.stringify(r.simulacao)}`)
   })
 }
 
-module.exports = { registrar, rodarVigia, PAUSA, MAX_OBRAS, MAX_TOPICOS }
+module.exports = { registrar, rodarVigia, lerIndiceDublanet, PAUSA, MAX_OBRAS, MAX_TOPICOS }

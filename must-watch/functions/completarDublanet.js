@@ -1,0 +1,201 @@
+/*
+ * O "Completar com o DubLanet" no SERVIDOR (dez/2026): quando o DubLanet volta, o vigia (vigiaDublanet.js)
+ * completa sozinho as obras da fila "Esperando o DubLanet" — o admin nem sempre está disponível quando o site
+ * volta (ele cai muito).
+ *
+ * A decisão é a MESMA do navegador (services/importacaoEmLote.js → completarObraPeloDublanet): o motor da
+ * importação (utils/motorDeImportacao.js), a obra montada pela mesma regra (utils/midiaParaImportacao.js),
+ * as mesmas linhas seguras e a mesma gravação dos editores e das pendências (editores.js → gravacoesDoEditor).
+ * Daqui só saem as peças do servidor: o TMDB, o cadastro (pela borda quando é aberto) e a ficha do tópico.
+ *
+ * Orçamento (pedido do admin, 11/12/2026): até 30% da franquia grátis do dia — 15 mil leituras e 6 mil
+ * gravações (com o espelho de cada dublador, que o servidor faz depois: utils/franquiaDiaria.js).
+ *
+ * FASE 2 (esta): só SIMULA — decide e conta o que gravaria; nada é gravado. A fase 3 liga a gravação,
+ * primeiro em 1 obra. Testes em tests/completar-dublanet-servidor.test.mjs.
+ */
+const g = require('./gerado/dublagem.cjs')
+const { gravacoesDoEditor } = require('./editores')
+
+const TMDB_API = 'https://api.themoviedb.org/3'
+const ORCAMENTO = { leituras: 15000, gravacoes: 6000 } // 30% de 50 mil e de 20 mil
+
+/* a lista de um ator gravada na obra, como o app lê (stores/dublagens.js → listaDe; sem "Por identificar") */
+function listaDe(valor) {
+  const lista = Array.isArray(valor?.lista)
+    ? valor.lista.filter((d) => d?.nome).map((d) => (d.estudio ? { ...d, estudio: g.limparNomeEstudio(d.estudio) } : d))
+    : valor?.nome ? [{ id: valor.id || null, nome: valor.nome, foto: valor.foto || null, estudio: null, temporadas: [] }] : []
+  return lista.filter((d) => !g.naoEhNomeDePessoa(d.nome))
+}
+
+/* as peças do servidor para o motor (a descrição de cada uma em utils/motorDeImportacao.js) */
+function ioDoServidor({ tmdb, indiceAberto, lerDoc }) {
+  const cache = new Map()
+  const umaVez = (chave, f) => (cache.has(chave) ? cache.get(chave) : (cache.set(chave, f().catch(() => null)), cache.get(chave)))
+  return {
+    async buscarAtores(nome) {
+      const d = await umaVez(`busca:${nome}`, () => tmdb('search/person', { query: nome, include_adult: 'false' }))
+      return (d?.results || []).map((p) => ({ id: p.id, nome: p.name, foto: p.profile_path || null }))
+    },
+    async origemDaPessoa(id) {
+      const p = await umaVez(`pessoa:${id}`, () => tmdb(`person/${id}`))
+      return p ? { localNascimento: p.place_of_birth || null, outrosNomes: p.also_known_as || [] } : null
+    },
+    // índices abertos: pela borda (cópia de 1 h) antes do Firestore (bordaServidor.js)
+    desativadas: () => umaVez('desativadas', async () => (await indiceAberto('pessoasDesativadas'))?.pessoas || {}),
+    apelidos: () => umaVez('apelidos', async () => (await lerDoc('indices/apelidosDublagem'))?.pessoas || {}),
+    dubladoresDoApp: () => umaVez('busca', async () => {
+      const principal = await indiceAberto(g.idParteBusca(0))
+      const total = Math.max(1, Number(principal?.partes) || 1)
+      const extras = await Promise.all(Array.from({ length: total - 1 }, (_, i) => indiceAberto(g.idParteBusca(i + 1))))
+      return [principal, ...extras].flatMap((d) => g.lerIndiceBusca(d))
+    }),
+  }
+}
+
+/*
+ * Uma obra da fila: a mesma decisão do navegador, e o que gravaria (sem gravar).
+ *   ctx: { motor, midiaDaObra(chave), topicosDaObra(midia) → { topicos, paraLer }, lerFicha(tid) → { ficha, titulo },
+ *          naoMesmaPessoa: { par: true }, agora }
+ *   item: { chave, dados } (o documento de dublagens/{obra})
+ * → { chave, titulo, status, vozes, divergencias, caminhos, sairDaFila }
+ *   status: 'ja-conferida' | 'completa' | 'sem-dublanet' | 'completado'
+ * O fórum fora do ar lança o erro com code 'dublanet-fora' (a rodada para; a obra fica na fila).
+ */
+async function planoDaObra(ctx, { chave, dados = {} }) {
+  const naFila = dados.faltaDublanet === true
+  const saida = (r) => ({ chave, vozes: 0, divergencias: 0, caminhos: [], ...r, sairDaFila: naFila })
+  if (Number(dados.dublanetConferido)) return saida({ status: 'ja-conferida', titulo: '' })
+
+  const midia = await ctx.midiaDaObra(chave)
+  const existentesDe = (atorId) => listaDe(dados.atores?.[String(atorId)])
+  const personagemDe = (atorId) => {
+    const nome = dados.atores?.[String(atorId)]?.personagem
+    return typeof nome === 'string' && nome.trim() ? nome.trim() : null
+  }
+  const comVoz = (atorId) => existentesDe(atorId).length > 0
+  if (!g.completudeDaDublagem(midia.elenco || [], comVoz).faltam.length) return saida({ status: 'completa', titulo: midia.titulo })
+
+  // os tópicos e as fichas (o fórum devagar: lerFicha espera entre os pedidos que vão a ele)
+  const { topicos, paraLer } = await ctx.topicosDaObra(midia)
+  const fichas = new Map()
+  for (const topico of paraLer) {
+    try {
+      fichas.set(topico.tid, await ctx.lerFicha(topico.tid))
+    } catch (erro) {
+      throw Object.assign(new Error(`o DubLanet não respondeu (${erro?.message || erro})`), { code: 'dublanet-fora' })
+    }
+  }
+  const r = await ctx.motor.escolherTopicoDaObra(midia, { topicos, paraLer, fichas }, existentesDe, personagemDe)
+  if (!r?.resultado) return saida({ status: 'sem-dublanet', titulo: midia.titulo, motivo: r?.motivo || null })
+
+  // as divergências (outro dublador para quem já tem voz): vão para a obra e para a Auditoria, como no navegador
+  const divergencias = g.divergenciasDoTopico(r.resultado, ctx.naoMesmaPessoa || {}, r.topico?.anoBate)
+  const caminhosDivergencia = divergencias.length ? [`dublagens/${chave}`, `auditoriaDublagem/obra:${chave}:dublanet`] : []
+  if (!r.seguras?.length) {
+    return saida({ status: 'sem-dublanet', titulo: midia.titulo, divergencias: divergencias.length, caminhos: caminhosDivergencia, url: r.fonte?.url || null })
+  }
+
+  const padrao = r.resultado.estudios.length === 1 ? r.resultado.estudios[0] : null
+  const nova = !Object.values(dados.atores || {}).some((v) => listaDe(v).length)
+  const fichaAtual = dados.ficha && typeof dados.ficha === 'object' ? g.normalizarFicha(dados.ficha) : null
+  const { entradas, ficha } = g.entradasDaImportacao(r.seguras, padrao, nova ? r.resultado.ficha : null, fichaAtual)
+  // como o store do navegador (stores/dublagens.js → definirLote): o nome brasileiro já gravado e o "antes" de cada ator
+  const completas = entradas.filter((e) => e.ator?.id).map((e) => {
+    const personagemBr = e.ator.personagemBr || personagemDe(e.ator.id)
+    return { ...e, ator: personagemBr ? { ...e.ator, personagemBr } : e.ator, anteriores: existentesDe(e.ator.id) }
+  })
+  const daNova = nova && r.fonte?.url ? { fonte: r.fonte, autoImport: { status: 'importado', pagina: r.fonte.url }, ficha } : {}
+  const mais = { revisao: 'automatica', ...(daNova.autoImport ? { autoImport: daNova.autoImport } : {}), ...(naFila ? { faltaDublanet: false } : {}) }
+  const conferido = { entradas: completas, ficha: daNova.ficha || null, fonte: daNova.fonte || null }
+  const obra = { tipo: midia.tipo, id: midia.id, titulo: midia.titulo, poster: midia.poster || null, ano: midia.ano }
+  const gravacoes = gravacoesDoEditor(chave, conferido, obra, dados, new Set(), null, ctx.agora, mais)
+  const estudiosNovos = g.estudiosUsados(r.seguras, padrao).filter((n) => !ctx.estudioExiste?.(n))
+  return {
+    chave, titulo: midia.titulo, status: 'completado', vozes: r.seguras.length, divergencias: divergencias.length,
+    url: r.fonte?.url || null, sairDaFila: false, // a gravação já tira da fila (faltaDublanet: false)
+    caminhos: [...new Set([...gravacoes.map(([c]) => c), ...caminhosDivergencia, ...estudiosNovos.map((n) => `estudios/${g.slugEstudio(n)}`)])],
+  }
+}
+
+/*
+ * A rodada em SIMULAÇÃO: as obras da fila, uma por uma, até o orçamento da rodada ou o fórum cair.
+ *   fila: [{ chave, dados }] (a leitura já foi feita: 1 por obra)
+ * → { obras, porStatus, gravacoes, custo, vozes, divergencias, parou, exemplos }
+ */
+async function simularRodada(ctx, fila, { maximoCusto = ORCAMENTO.gravacoes } = {}) {
+  const porStatus = {}
+  let custo = 0
+  let gravacoes = 0
+  let vozes = 0
+  let divergencias = 0
+  let parou = null
+  const exemplos = []
+  let obras = 0
+  for (const item of fila) {
+    let p
+    try {
+      p = await planoDaObra(ctx, item)
+    } catch (erro) {
+      if (erro?.code === 'dublanet-fora') { parou = 'dublanet-fora'; break }
+      porStatus.erro = (porStatus.erro || 0) + 1
+      exemplos.push(`${item.chave}: erro (${erro?.message || erro})`)
+      continue
+    }
+    const caminhos = [...p.caminhos, ...(p.sairDaFila ? [`dublagens/${p.chave}`] : [])]
+    const c = g.custoDasGravacoes(caminhos)
+    if (custo + c > maximoCusto) { parou = 'orcamento'; break }
+    obras++
+    custo += c
+    gravacoes += caminhos.length
+    vozes += p.vozes
+    divergencias += p.divergencias
+    porStatus[p.status] = (porStatus[p.status] || 0) + 1
+    if (exemplos.length < 12) exemplos.push(`${p.titulo || p.chave}: ${p.status}${p.vozes ? ` (${p.vozes} vozes)` : ''}${p.divergencias ? ` · ${p.divergencias} divergências` : ''}`)
+  }
+  return { obras, porStatus, gravacoes, custo, vozes, divergencias, parou, exemplos }
+}
+
+/* as peças de verdade (TMDB, borda, índice do DubLanet, ficha) → o ctx de planoDaObra */
+function contextoDoServidor(db, { chaveTmdb, buscar = (...a) => fetch(...a), agora = Date.now(), dormir, pausa = 6000 }) {
+  const { criarLeitor } = require('./bordaServidor')
+  const leitor = criarLeitor(db, { buscar })
+  const tmdb = async (caminho, params = {}) => {
+    const url = new URL(`${TMDB_API}/${caminho}`)
+    url.searchParams.set('api_key', chaveTmdb)
+    url.searchParams.set('language', 'pt-BR')
+    for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v)
+    const r = await buscar(url, { signal: AbortSignal.timeout(10000) })
+    if (!r.ok) throw new Error(`TMDB ${r.status}`)
+    return r.json()
+  }
+  const lerDoc = async (caminho) => (await db.doc(caminho).get()).data() || null
+  const motor = g.criarMotorDeImportacao(ioDoServidor({ tmdb, indiceAberto: (id) => leitor.indice(id), lerDoc }))
+  let indice = null
+  const { lerIndiceDublanet } = require('./vigiaDublanet')
+  const { lerFichaComOrigem } = require('./dublanet')
+  return {
+    motor,
+    agora,
+    async midiaDaObra(chave) {
+      const [tipo, id] = chave.split(':')
+      const serie = tipo === 'serie'
+      const d = await tmdb(`${serie ? 'tv' : 'movie'}/${id}`, { append_to_response: serie ? 'credits,aggregate_credits' : 'credits' })
+      return { ...g.midiaParaImportacao(d, tipo), poster: d.poster_path || null }
+    },
+    async topicosDaObra(midia) {
+      indice ||= await lerIndiceDublanet(db)
+      const topicos = g.topicosDoTitulo(indice, { titulo: midia.titulo, tituloOriginal: midia.tituloOriginal, ano: midia.data || midia.ano, tipo: midia.tipo, animacao: g.ehAnimacao(midia) }, 5)
+      return { topicos, paraLer: g.topicosParaAutomatico(topicos) }
+    },
+    async lerFicha(tid) {
+      const { ficha, daCopia } = await lerFichaComOrigem(tid)
+      if (!ficha?.ficha) throw new Error('tópico sem ficha')
+      if (!daCopia && dormir) await dormir(pausa) // devagar: só o que foi ao fórum espera
+      return ficha
+    },
+    naoMesmaPessoa: {},
+  }
+}
+
+module.exports = { planoDaObra, simularRodada, contextoDoServidor, ioDoServidor, listaDe, ORCAMENTO }

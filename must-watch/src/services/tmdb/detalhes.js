@@ -6,8 +6,7 @@ import { lancamentosNaRegiao, videosComData } from '@/utils/novidadesTitulo'
 import { sinopseDasTraducoes } from '@/utils/sinopseTraduzida'
 import { trailersDe } from '@/utils/trailers'
 import { TIPOS } from '@/utils/midia'
-import { papelPrincipal, personagemPtBr } from '@/utils/personagem'
-import { ordenarElencoDaSerie } from '@/utils/elencoDaSerie'
+import { elencoDoTmdb } from '@/utils/midiaParaImportacao'
 import { pedidoDetalhesTmdb } from '@/utils/dadosIniciais'
 import { cenasDosCreditos } from '@/utils/cenasCreditos'
 import { premiosPtBr } from '@/utils/premios'
@@ -132,25 +131,9 @@ export async function detalhes(tipo, id, { comNotas = true } = {}) {
     : classificacaoFilme(d.release_dates)
   m.provedores = provedoresDaRegiao(d['watch/providers'])
   m.ficha = fichaTecnica(d, ehSerie)
-  // série: os primeiros creditados na frente, o resto por episódios (utils/elencoDaSerie.js)
-  const castSerie = ehSerie
-    ? ordenarElencoDaSerie(d.aggregate_credits?.cast || d.credits?.cast || [])
-    : (d.credits?.cast || [])
-  const pessoaElenco = (p) => ({
-    id: p.id,
-    nome: p.name,
-    personagem: personagemPtBr(p.character || papelPrincipal(p.roles) || null),
-    foto: p.profile_path ?? null,
-    episodios: ehSerie
-      ? Number(p.total_episode_count || p.episode_count || p.roles?.reduce((total, role) => total + Number(role.episode_count || 0), 0) || 0)
-      : null,
-  })
-  m.elenco = castSerie.slice(0, 10).map(pessoaElenco)
-  // resto do elenco: já vem na mesma resposta; a tela só renderiza quando pedem. Inteiro: série
-  // longa tem centenas de participações especiais (Um Maluco na TV: ~900) e o corte antigo, em
-  // 200, deixava de fora atores famosos de poucos episódios — a importação não os achava e eles
-  // viravam "Só LOCAL" (em minúsculas), e a aba Elenco não mostrava a dublagem deles
-  m.elencoSecundario = castSerie.slice(10, MAX_ELENCO).map(pessoaElenco)
+  // o elenco (os 10 primeiros são o principal; o resto inteiro, já na mesma resposta): a regra é a mesma do
+  // servidor (utils/midiaParaImportacao.js → elencoDoTmdb), que completa a dublagem sozinho
+  Object.assign(m, elencoDoTmdb(d, ehSerie))
   const crew = d.credits?.crew || []
   const crewSerie = ehSerie ? (d.aggregate_credits?.crew || crew) : crew
   const nomesUnicos = (lista) => [...new Map(
@@ -357,7 +340,6 @@ import { dataDoDia, formatarData } from '@/utils/datas'
 import { milhoes, numero } from '@/utils/numeros'
 
 // teto do elenco guardado (só contra resposta absurda; uma série longa passa de 900 pessoas)
-const MAX_ELENCO = 3000
 
 /*
  * Notas externas pelo OMDb (IMDb, Rotten Tomatoes, Metacritic, prêmios), via a
