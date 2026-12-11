@@ -64,6 +64,10 @@ async function serie({ projeto, token, metrica, inicio, fim, periodo, agruparPor
     }
     for (const s of dados.timeSeries || []) {
       for (const p of s.points || []) {
+        // só as janelas que começam dentro do intervalo: o Monitoring alinha as janelas pelo FIM do pedido e devolve
+        // também a anterior, que termina no início — um pedaço de antes contado de novo (11/12/2026: o "uso do dia"
+        // mostrou 34,3 mil gravações com 15,6 mil reais; a Análise somava as 24 h anteriores às chamadas das funções)
+        if (Date.parse(p.interval.endTime) - periodo * 1000 < inicio - 1000) continue
         const n = Number(p.value?.int64Value ?? p.value?.doubleValue ?? 0)
         pontos.push(nome ? [Date.parse(p.interval.endTime), n, nome(s)] : [Date.parse(p.interval.endTime), n])
       }

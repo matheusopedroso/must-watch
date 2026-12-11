@@ -213,15 +213,16 @@ async function completarComDublanetDepois(midia, { dublagens, estudios }, lidas 
   ])
   const r = await encontrarTopicoAutomatico(midia, (atorId) => dublagens.dubladoresDe(chave, atorId), (atorId) => dublagens.personagemDe(chave, atorId), lidas)
   if (!r?.resultado) return { dublanet: 0 }
+  // anotarDivergencias devolve QUANTAS (antes lido como lista: .length dava undefined e a tela nunca mostrava o número)
   const divergencias = await anotarDivergencias(midia, r, { dublagens, divergenciasDoTopico, textoDasDivergencias, auditoria })
-  if (!r.seguras?.length) return { dublanet: 0, dublanetUrl: r.fonte?.url, divergencias: divergencias.length }
+  if (!r.seguras?.length) return { dublanet: 0, dublanetUrl: r.fonte?.url, divergencias }
   const padrao = r.resultado.estudios.length === 1 ? r.resultado.estudios[0] : null
   for (const nome of estudiosUsados(r.seguras, padrao)) await estudios.adicionar(nome)
   const { entradas, ficha } = entradasDaImportacao(r.seguras, padrao, nova ? r.resultado.ficha : null, dublagens.fichaDe(chave))
   const daNova = nova && r.fonte?.url ? { fonte: r.fonte, autoImport: { status: 'importado', pagina: r.fonte.url }, ficha } : {}
   const ok = await dublagens.definirLote(chave, entradas, midia, { revisao: 'automatica', ...daNova, ...extras })
   if (!ok) throw new Error('a gravação do DubLanet foi recusada')
-  return { dublanet: r.seguras.length, dublanetUrl: r.fonte?.url, divergencias: divergencias.length, gravou: true }
+  return { dublanet: r.seguras.length, dublanetUrl: r.fonte?.url, divergencias, gravou: true }
 }
 
 /*

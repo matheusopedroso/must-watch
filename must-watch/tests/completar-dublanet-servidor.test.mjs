@@ -101,3 +101,11 @@ test('servidor: a simulação manual pula a obra sem ficha guardada e segue', as
   assert.equal(r.parou, null)
   assert.equal(r.porStatus['sem-ficha-guardada'], 1)
 })
+
+test('navegador: o Completar devolve QUANTAS divergências (o número, não .length de um número)', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { join } = await import('node:path')
+  const fonte = readFileSync(join(import.meta.dirname, '..', 'src', 'services', 'importacaoEmLote.js'), 'utf8')
+  const corpo = fonte.slice(fonte.indexOf('async function completarComDublanetDepois'))
+  assert.doesNotMatch(corpo.slice(0, corpo.indexOf('\n}\n')), /divergencias\.length/)
+})
