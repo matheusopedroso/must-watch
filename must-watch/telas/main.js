@@ -4,6 +4,7 @@
  * Por quê (dez/2026): a prévia isolada pegou o modal "Importar dublagem" quebrando ao abrir antes de chegar ao app.
  *   /lote?sim&rodando   ImportacaoLoteView (o lote parado ou rodando, com a simulação)
  *   /modal?semwiki      ModalImportarDublagem (a wiki acha páginas, ou não acha e a aba vai para o DubLanet)
+ *   /modal?admin        o mesmo, como admin (a prévia com "Só LOCAL", pendência e vozes adicionais)
  * Os dados: telas/falsos/ (e os aliases em telas/vite.config.mjs).
  */
 import { createApp, h } from 'vue'
@@ -27,7 +28,13 @@ const App = {
     caminho === '/modal' ? h(Tela, { aberto: true, midia: anime }) : h(Tela),
   ]),
 }
-createApp(App).use(createPinia()).use(router).mount('#app')
+const pinia = createPinia()
+const app = createApp(App).use(pinia).use(router)
+if (new URLSearchParams(location.search).has('admin')) {
+  const { useContaStore } = await import('@/stores/conta')
+  useContaStore(pinia).usuario = { admin: true, acesso: true }
+}
+app.mount('#app')
 const aba = new URLSearchParams(location.search).get('aba')
 await router.push(aba ? `/?aba=${aba}` : '/')
 window.__telaPronta = true

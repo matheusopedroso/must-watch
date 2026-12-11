@@ -13,7 +13,7 @@ const PRINTS = join(RAIZ, 'telas-prints')
 const PORTA = 5197
 
 /*
- * Cada caso: o caminho, a largura, o que fazer antes do print, o que TEM que aparecer (ver) e o que NÃO pode (naoVer).
+ * Cada caso: o caminho, a largura (e a altura), o que fazer antes do print, o que TEM que aparecer (ver) e o que NÃO pode (naoVer).
  * Um texto que some (a tela quebrou no meio, um v-if errado) também falha.
  */
 const CASOS = [
@@ -23,6 +23,12 @@ const CASOS = [
   { nome: 'lote-celular', caminho: '/lote?sim=1', largura: 400, ver: ['Lote da wiki', 'Simular'] },
   { nome: 'modal-wiki', caminho: '/modal', largura: 1100, ver: ['Naruto Shippuden', 'Página da Dublagem Wiki'] },
   { nome: 'modal-anilist', caminho: '/modal', largura: 1100, antes: async (p) => p.getByRole('tab', { name: /AniList/ }).first().click(), ver: ['mais provável', 'Série · 2002'] },
+  // a prévia (admin): o tópico do DubLanet abre a prévia de mentira (telas/falsos/motor.js); a escolha do ator e as vozes
+  {
+    nome: 'modal-previa', caminho: '/modal?admin', largura: 1100, altura: 1900, // alto: o modal rola por dentro
+    antes: async (p) => { await p.getByRole('tab', { name: /DubLanet/ }).first().click(); await p.getByText('Naruto (Clássico)').click(); await p.waitForSelector('.item-importacao') },
+    ver: ['Tópico 1', 'depois da ficha', 'escolha "Só LOCAL" ou deixe pendente', 'É Ursula Bezerra?', 'Vozes adicionais · 2 de 2', 'Mostrar 1 sem mudança', 'Algo errado nesta página?', 'Importar 2'],
+  },
   { nome: 'modal-sem-wiki-celular', caminho: '/modal?semwiki=1', largura: 400, ver: ['Naruto (Clássico)', 'Tópico do DubLanet'] },
 ]
 
@@ -34,7 +40,7 @@ async function principal() {
   const falhas = []
   try {
     for (const caso of CASOS) {
-      const pagina = await navegador.newPage({ viewport: { width: caso.largura, height: 900 } })
+      const pagina = await navegador.newPage({ viewport: { width: caso.largura, height: caso.altura || 900 } })
       const erros = []
       pagina.on('pageerror', (e) => erros.push(`erro: ${e.message}`))
       pagina.on('console', (m) => { if (m.type() === 'error') erros.push(`console: ${m.text()}`) })

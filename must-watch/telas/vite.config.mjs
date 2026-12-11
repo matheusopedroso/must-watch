@@ -20,6 +20,7 @@ export default defineConfig({
       { find: '@/services/fontes/wiki', replacement: aqui('./falsos/fontes.js') },
       { find: '@/services/fontes/anilist', replacement: aqui('./falsos/fontes.js') },
       { find: '@/composables/useTopicosDublanet', replacement: aqui('./falsos/topicos.js') },
+      { find: /^@\/(services\/importarDublagem|repositorios\/dublagens\/pendencias|services\/fontes\/dublanet)$/, replacement: aqui('./falsos/motor.js') },
       { find: /^@\/components\/admin\/(ResumoDoLote|CompletarVersoes|CompletarComDublanet|NomesPersonagens)\.vue$/, replacement: aqui('./falsos/FerramentaVazia.vue') },
       { find: '@', replacement: `${app}src` },
     ],
