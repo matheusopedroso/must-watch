@@ -1,0 +1,70 @@
+// Abre as telas do admin com dados de mentira (telas/) no Playwright: cada uma tem que abrir SEM ERRO e mostrar o
+// que importa; os prints ficam em telas-prints/ (o CI guarda como artefato da execução).
+//   npm run telas          (precisa do Chromium do Playwright: npx playwright install chromium)
+// Por quê (dez/2026): a prévia isolada pegou o modal "Importar dublagem" quebrando ao abrir antes de chegar ao app.
+// Tela nova: o caso aqui embaixo + o que ela lê do banco trocado em telas/vite.config.mjs.
+import { mkdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { createServer } from 'vite'
+import { chromium } from 'playwright'
+
+const RAIZ = join(import.meta.dirname, '..')
+const PRINTS = join(RAIZ, 'telas-prints')
+const PORTA = 5197
+
+/*
+ * Cada caso: o caminho, a largura, o que fazer antes do print, o que TEM que aparecer (ver) e o que NÃO pode (naoVer).
+ * Um texto que some (a tela quebrou no meio, um v-if errado) também falha.
+ */
+const CASOS = [
+  { nome: 'lote-parado', caminho: '/lote?sim=1', largura: 1180, ver: ['Lote da wiki', 'Simular', 'Pausado pelo limite do dia', 'importariam'] },
+  // rodando: "Começar de madrugada" some (só faz sentido parado)
+  { nome: 'lote-rodando-mais-opcoes', caminho: '/lote?rodando=1', largura: 1180, antes: async (p) => p.click('summary'), ver: ['Processando: Naruto Shippuden', 'Recomeçar', 'Pausar'], naoVer: ['Começar de madrugada'] },
+  { nome: 'lote-celular', caminho: '/lote?sim=1', largura: 400, ver: ['Lote da wiki', 'Simular'] },
+  { nome: 'modal-wiki', caminho: '/modal', largura: 1100, ver: ['Naruto Shippuden', 'Página da Dublagem Wiki'] },
+  { nome: 'modal-anilist', caminho: '/modal', largura: 1100, antes: async (p) => p.getByRole('tab', { name: /AniList/ }).first().click(), ver: ['mais provável', 'Série · 2002'] },
+  { nome: 'modal-sem-wiki-celular', caminho: '/modal?semwiki=1', largura: 400, ver: ['Naruto (Clássico)', 'Tópico do DubLanet'] },
+]
+
+async function principal() {
+  mkdirSync(PRINTS, { recursive: true })
+  const servidor = await createServer({ configFile: join(RAIZ, 'telas', 'vite.config.mjs'), server: { port: PORTA, strictPort: true }, logLevel: 'error' })
+  await servidor.listen()
+  const navegador = await chromium.launch()
+  const falhas = []
+  try {
+    for (const caso of CASOS) {
+      const pagina = await navegador.newPage({ viewport: { width: caso.largura, height: 900 } })
+      const erros = []
+      pagina.on('pageerror', (e) => erros.push(`erro: ${e.message}`))
+      pagina.on('console', (m) => { if (m.type() === 'error') erros.push(`console: ${m.text()}`) })
+      try {
+        await pagina.goto(`http://localhost:${PORTA}${caso.caminho}`)
+        await pagina.waitForFunction(() => globalThis.__telaPronta === true, null, { timeout: 30_000 })
+        await pagina.waitForTimeout(800) // as buscas de mentira e as transições
+        if (caso.antes) { await caso.antes(pagina); await pagina.waitForTimeout(400) }
+        // sem diferença de maiúsculas: os botões do admin são em caixa alta pelo CSS (o innerText vem "SIMULAR")
+        const texto = (await pagina.locator('body').innerText()).toLowerCase()
+        for (const t of caso.ver) if (!texto.includes(t.toLowerCase())) erros.push(`não apareceu: "${t}"`)
+        for (const t of caso.naoVer || []) if (texto.includes(t.toLowerCase())) erros.push(`apareceu (não devia): "${t}"`)
+      } catch (e) {
+        erros.push(`não abriu: ${e.message.split('\n')[0]}`)
+      }
+      await pagina.screenshot({ path: join(PRINTS, `${caso.nome}.png`), fullPage: true }).catch(() => {})
+      await pagina.close()
+      console.log(`${erros.length ? '✗' : '✓'} ${caso.nome}${erros.length ? `\n    ${erros.join('\n    ')}` : ''}`)
+      if (erros.length) falhas.push(caso.nome)
+    }
+  } finally {
+    await navegador.close()
+    await servidor.close()
+  }
+  if (falhas.length) {
+    console.error(`\n${falhas.length} tela(s) com problema: ${falhas.join(', ')} (os prints estão em telas-prints/)`)
+    process.exitCode = 1
+  } else {
+    console.log(`\n${CASOS.length} telas abriram sem erro. Prints em telas-prints/.`)
+  }
+}
+
+principal().catch((e) => { console.error(e); process.exitCode = 1 })

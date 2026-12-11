@@ -17,7 +17,8 @@ export default [
 
   // App (navegador)
   {
-    files: ['src/**/*.{js,vue}'],
+    // telas/: as telas do admin com dados de mentira (scripts/conferirTelas.mjs) rodam no navegador como o app
+    files: ['src/**/*.{js,vue}', 'telas/**/*.{js,vue}'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
@@ -86,7 +87,7 @@ export default [
 
   // Testes e scripts (Node, ESM)
   {
-    files: ['tests/**/*.mjs', 'scripts/**/*.mjs', '*.config.js'],
+    files: ['tests/**/*.mjs', 'scripts/**/*.mjs', '*.config.js', 'telas/vite.config.mjs'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',

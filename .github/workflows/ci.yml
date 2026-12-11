@@ -87,6 +87,22 @@ jobs:
         env:
           TZ: America/Sao_Paulo
 
+      # as telas do admin abertas com dados de mentira (telas/): falha se alguma quebrar ao abrir ou perder o
+      # que importa; os prints ficam no artefato "telas" da execução (aba Actions → a execução → Artifacts)
+      - name: Telas do admin
+        run: |
+          npx playwright install --with-deps chromium > /dev/null
+          npm run telas
+
+      - name: Guardar os prints das telas
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: telas
+          path: must-watch/telas-prints/
+          retention-days: 14
+          if-no-files-found: ignore
+
       # as functions publicam o functions/gerado/ como está no repositório: se alguém mudou o código do
       # servidor (src/utils/paraServidor.js e o que ele usa) e não rodou o build:funcoes, o servidor
       # subiria com o código antigo sem nenhum teste avisar

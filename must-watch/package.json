@@ -12,7 +12,7 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "orcamento": "node scripts/orcamentoInicial.mjs",
-    "telas": "node scripts/telas.mjs",
+    "telas": "node scripts/conferirTelas.mjs",
     "deploy:teste": "npm run lint && npm test && npm run build && firebase hosting:channel:deploy teste --only mustwatch",
     "deploy": "npm run lint && npm test && npm run build && firebase deploy --only hosting:mustwatch,firestore:rules,firestore:indexes",
     "deploy:regras": "firebase deploy --only firestore:rules,firestore:indexes",
