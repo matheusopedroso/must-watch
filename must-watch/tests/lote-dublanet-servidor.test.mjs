@@ -47,3 +47,79 @@ test('a amostra pula a ficha lenta e só para depois de 3 falhas seguidas do Dub
 test('emParalelo mantém a ordem', async () => {
   assert.deepEqual(await emParalelo([3, 1, 2], 2, async (n) => { await new Promise((r) => setTimeout(r, n)); return n * 10 }), [30, 10, 20])
 })
+
+// ---- fase 2: o gravador (gravarPlano) e a trava de custo, com um banco de mentira ----
+const { gravarPlano, travaDeCusto } = require('../functions/loteDublanet.js')
+function bancoDeMentira(docs = {}) {
+  const lotes = []
+  const lidos = []
+  const doc = (path) => ({ path, id: path.split('/').pop(), get: async () => { lidos.push(path); return snap(path) } })
+  const snap = (path) => ({ exists: path in docs, data: () => docs[path], ref: { path } })
+  return {
+    lotes, lidos,
+    doc,
+    getAll: async (...refs) => { lidos.push(...refs.map((r) => r.path)); return refs.map((r) => snap(r.path)) },
+    batch: () => {
+      const ops = []
+      return { set: (ref, valor, op) => ops.push(['set', ref.path, valor, op]), update: (ref, valor) => ops.push(['update', ref.path, valor]), commit: async () => { lotes.push(ops) } }
+    },
+  }
+}
+const APAGAR = { apagar: true }
+const FV = { delete: () => APAGAR }
+// nomes de pessoa de verdade: a trava naoEhNomeDePessoa barra números e letras soltas
+const NOMES = ['Ana', 'Bruno', 'Carla', 'Diego', 'Elisa', 'Fábio', 'Gabriela', 'Hugo']
+const SOBRENOMES = 'Silva Souza Costa Lima Rocha Alves Dias Melo Pinto Ramos Nunes Barros Freitas Moura Teixeira Cardoso Campos Monteiro Viana Pires Reis Duarte Farias Lopes Mendes Castro Rezende Brito Sales Vieira Fonseca Prado'.split(' ')
+const PLANO = (n = 1) => ({
+  chave: 'serie:4376', status: 'completado',
+  paraGravar: {
+    obra: { tipo: 'serie', id: 4376, titulo: 'JAG: Ases Invencíveis', ano: '1995', poster: null },
+    mais: { revisao: 'automatica' },
+    estudiosNovos: ['Herbert Richers'],
+    conferido: {
+      ficha: null, fonte: { nome: 'DubLanet', url: 'https://x/t9666' },
+      entradas: Array.from({ length: n }, (_, i) => ({ ator: { id: 1000 + i, nome: `Ator ${NOMES[i % 8]}`, personagem: `Personagem ${NOMES[i % 8]}` }, lista: [{ id: 2000 + i, nome: `${NOMES[i % 8]} ${SOBRENOMES[Math.floor(i / 8) % 32]}`, estudio: 'Herbert Richers' }], anteriores: [] })),
+    },
+  },
+})
+
+test('o gravador grava a obra nova por último, cria o estúdio novo e não renomeia quem já existe', async () => {
+  const db = bancoDeMentira({ 'dubladores/2000': { nome: 'Nome Antigo' } })
+  const r = await gravarPlano(db, FV, PLANO(2), { partesDe: () => 0, agora: 1 })
+  const ops = db.lotes.flat()
+  assert.equal(r.gravadas, ops.length)
+  assert.equal(ops.at(-1)[1], 'dublagens/serie:4376')
+  assert.equal(ops.at(-1)[2].revisao.status, 'automatica')
+  assert.deepEqual(ops[0].slice(0, 2), ['set', 'estudios/herbert-richers'])
+  assert.equal(ops[0][2].criadoPor, 'lote-dublanet')
+  // o dublador que já existia só ganha a obra; o novo ganha o nome
+  assert.deepEqual(Object.keys(ops.find((o) => o[1] === 'dubladores/2000')[2]), ['obras'])
+  assert.equal(ops.find((o) => o[1] === 'dubladores/2001')[2].nome, 'Bruno Silva')
+  for (const o of ops) assert.deepEqual(o[3], { merge: true })
+})
+
+test('o gravador divide uma obra grande em lotes de até 400 e não grava por cima de obra que ganhou vozes', async () => {
+  const db = bancoDeMentira()
+  const r = await gravarPlano(db, FV, PLANO(250), { partesDe: () => 0 })
+  assert.ok(db.lotes.length >= 2)
+  for (const l of db.lotes) assert.ok(l.length <= 400)
+  assert.equal(db.lotes.flat().length, r.gravadas)
+  assert.equal(db.lotes.at(-1).at(-1)[1], 'dublagens/serie:4376')
+  const ja = bancoDeMentira({ 'dublagens/serie:4376': { atores: { 1000: { lista: [{ id: 9, nome: 'Wendel Bezerra' }] } } } })
+  assert.deepEqual(await gravarPlano(ja, FV, PLANO(1), { partesDe: () => 0 }), { gravadas: 0, motivo: 'a obra já tem vozes' })
+  assert.equal(ja.lotes.length, 0)
+  // sem o registro de partes, o gravador lê (o Admin SDK passa por cima das regras)
+  const semPartes = bancoDeMentira()
+  await gravarPlano(semPartes, FV, PLANO(1))
+  assert.ok(semPartes.lidos.includes('indices/partesDosDubladores'))
+})
+
+test('a trava de custo: o freio ligado ou a conta do mês a partir de R$ 30 param o lote', async () => {
+  const inicio = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), 1, 8)).toISOString()
+  assert.equal(await travaDeCusto(bancoDeMentira({})), null)
+  assert.match(await travaDeCusto(bancoDeMentira({ 'admin/freio': { ativo: true, motivo: 'teste' } })), /freio/)
+  assert.match(await travaDeCusto(bancoDeMentira({ 'admin/freio': { ultimo: { custo: 31.5, inicio } } })), /R\$ 31\.50/)
+  assert.equal(await travaDeCusto(bancoDeMentira({ 'admin/freio': { ultimo: { custo: 12, inicio } } })), null)
+  // o aviso do mês passado não conta
+  assert.equal(await travaDeCusto(bancoDeMentira({ 'admin/freio': { ultimo: { custo: 99, inicio: '2020-01-01T08:00:00Z' } } })), null)
+})

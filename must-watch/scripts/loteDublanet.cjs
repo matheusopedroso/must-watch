@@ -1,0 +1,73 @@
+/*
+ * LOTE DO DUBLANET, fase 2 (à mão, poucas obras de cada vez): importa as obras pedidas pela mesma importação
+ * do Completar (functions/completarDublanet.js → planoDaObra) e grava com functions/loteDublanet.js → gravarPlano.
+ *   node scripts/loteDublanet.cjs --obras serie:4376,filme:603 [--gravar]
+ * Sem --gravar: só mostra o que gravaria (as vozes de cada ator), nada é gravado.
+ * Antes de cada obra: a trava de custo (o freio ligado ou a conta do mês a partir de R$ 30 → para).
+ * O fórum: um pedido a cada 6 s. Workflow: .github/workflows/lote-dublanet.yml. Saída: o resumo da execução.
+ */
+const path = require('node:path')
+const fs = require('node:fs')
+
+const MAXIMO_POR_EXECUCAO = 10 // à mão: poucas de cada vez (o automático vem depois, com a fila)
+
+async function principal() {
+  const doFunctions = require('node:module').createRequire(path.join(__dirname, '..', 'functions', 'package.json'))
+  const { initializeApp, applicationDefault } = doFunctions('firebase-admin/app')
+  const { getFirestore, FieldValue } = doFunctions('firebase-admin/firestore')
+  const i = process.argv.indexOf('--obras')
+  const obras = [...new Set(String(i >= 0 ? process.argv[i + 1] : '').split(/[\s,]+/).filter((c) => /^(filme|serie):\d+$/.test(c)))]
+  const gravar = process.argv.includes('--gravar')
+  if (!obras.length) throw new Error('Diga as obras: --obras serie:4376,filme:603')
+  if (obras.length > MAXIMO_POR_EXECUCAO) throw new Error(`No máximo ${MAXIMO_POR_EXECUCAO} obras por vez.`)
+  const chaveTmdb = (process.env.TMDB_KEY || (String(process.env.ENV_PRODUCAO || '').match(/^VITE_TMDB_KEY=(.*)$/m) || [])[1] || '').trim()
+  if (!chaveTmdb) throw new Error('Sem a chave do TMDB (TMDB_KEY ou ENV_PRODUCAO).')
+  initializeApp({ credential: applicationDefault() })
+  const db = getFirestore()
+  const g = require(path.join(__dirname, '..', 'functions', 'gerado', 'dublagem.cjs'))
+  const { contextoDoServidor, planoDaObra } = require(path.join(__dirname, '..', 'functions', 'completarDublanet.js'))
+  const { gravarPlano, travaDeCusto } = require(path.join(__dirname, '..', 'functions', 'loteDublanet.js'))
+  const { lerRegistroDePartes } = require(path.join(__dirname, '..', 'functions', 'indiceDublador.js'))
+
+  const dormir = (ms) => new Promise((r) => setTimeout(r, ms))
+  const ctx = contextoDoServidor(db, { chaveTmdb, dormir, pausa: 6000 })
+  const partesDe = gravar ? await lerRegistroDePartes(db) : null
+  const resumo = [`## Lote do DubLanet: ${gravar ? '**gravando**' : 'só mostrando (nada gravado)'}`, '']
+  let total = 0
+  for (const chave of obras) {
+    const trava = await travaDeCusto(db)
+    if (trava) { resumo.push(`**Parou antes de ${chave}: ${trava}.**`); console.log(`Parou: ${trava}`); break }
+    const dados = (await db.doc(`dublagens/${chave}`).get()).data() || {}
+    let plano
+    try {
+      plano = await planoDaObra(ctx, { chave, dados })
+    } catch (erro) {
+      const msg = erro?.code === 'dublanet-fora' ? 'o DubLanet não respondeu (tente mais tarde)' : String(erro?.message || erro)
+      resumo.push(`### ${chave}: ${msg}`, '')
+      console.log(`${chave}: ${msg}`)
+      continue
+    }
+    const custo = plano.status === 'completado' ? g.custoDasGravacoes(plano.caminhos) : 0
+    resumo.push(`### ${plano.titulo || chave} \`${chave}\`: ${plano.status}${plano.vozes ? ` · ${plano.vozes} vozes · ~${custo} gravações` : ''}`)
+    if (plano.url) resumo.push(`Fonte: ${plano.url}`)
+    if (plano.motivo) resumo.push(`Motivo: ${plano.motivo}`)
+    const entradas = plano.paraGravar?.conferido?.entradas || []
+    if (entradas.length) {
+      resumo.push('', '| Ator | Personagem | Voz |', '|---|---|---|')
+      for (const e of entradas) resumo.push(`| ${e.ator.nome} | ${e.ator.personagemBr || e.ator.personagem || ''} | ${e.lista.map((d) => `${d.nome}${d.estudio ? ` (${d.estudio})` : ''}`).join(', ')} |`)
+    }
+    console.log(`${chave} ${plano.titulo}: ${plano.status}, ${plano.vozes || 0} vozes, ~${custo} gravações`)
+    if (gravar && plano.status === 'completado') {
+      const r = await gravarPlano(db, FieldValue, plano, { partesDe })
+      total += r.gravadas
+      const feito = r.motivo ? `não gravou: ${r.motivo}` : `gravado ✓ (${r.gravadas} documentos)`
+      resumo.push('', `**${feito}**`)
+      console.log(`  ${feito}`)
+    }
+    resumo.push('')
+  }
+  if (gravar) resumo.push(`Total gravado: ${total} documentos. Os gatilhos (espelharVinculos) rodam em seguida: confira no Diagnóstico.`)
+  if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, resumo.join('\n'))
+}
+
+principal().catch((erro) => { console.error(erro); process.exitCode = 1 })

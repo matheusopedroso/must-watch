@@ -10,10 +10,15 @@
  *   amostraDoLote(ctx, faltam, { max, lerObra }) → [{ chave, titulo, status, vozes, custo, tid, url }]
  *     ctx: completarDublanet.contextoDoServidor · lerObra(chave) → dados de dublagens/{chave} ou null
  *
- * Usado por scripts/simularLoteDublanet.cjs (workflow "Simular o Lote do DubLanet").
+ *   gravarPlano(db, FieldValue, plano, { partesDe?, agora }) → { gravadas, motivo? }  (fase 2: grava UMA obra nova)
+ *   travaDeCusto(db, { limiteMes }) → null (pode) ou o motivo de não gravar
+ *
+ * Usado por scripts/simularLoteDublanet.cjs (workflow "Simular o Lote do DubLanet") e scripts/loteDublanet.cjs
+ * (workflow "Lote do DubLanet": importa as obras pedidas, uma por uma).
  */
 const g = require('./gerado/dublagem.cjs')
-const { planoDaObra } = require('./completarDublanet')
+const { planoDaObra, listaDe } = require('./completarDublanet')
+const { gravacoesDoEditor } = require('./editores')
 
 // obra nova: o gatilho dos estúdios (espelharVinculos → estudiosObras) grava o resumo de cada estúdio usado;
 // a conta de custoDasGravacoes não vê isso (é um gatilho), então a simulação soma esta margem por obra nova
@@ -83,4 +88,75 @@ async function amostraDoLote(ctx, faltam, { max = 30, lerObra = async () => null
   return saida
 }
 
-module.exports = { resolverTopicos, amostraDoLote, emParalelo, EXTRA_OBRA_NOVA, FALHAS_SEGUIDAS }
+/*
+ * Grava UMA obra nova do lote, pelo mesmo caminho do editor e das pendências (editores.js → gravacoesDoEditor):
+ * quem já existe (dubladores/, atoresDublados/) não é renomeado, os estúdios novos são criados e a obra entra
+ * como "automatica" em Para conferir. Sem transação: uma série grande passa das 500 gravações que uma transação
+ * aceita. Por isso vai em lotes, com dublagens/{obra} por ÚLTIMO — se cair no meio, a obra não aparece pela
+ * metade, e as pessoas já gravadas são regravadas iguais na próxima vez (merge).
+ *   plano: o de planoDaObra com status 'completado' (traz paraGravar)
+ */
+const POR_LOTE = 400
+// partesDe(id): quantas partes o índice de cada dublador tem (indiceDublador.js); sem ela, lê o registro (1 leitura) —
+// o Admin SDK passa por cima das regras, então quem grava no servidor SEMPRE consulta
+async function gravarPlano(db, FieldValue, plano, { partesDe = null, agora = Date.now(), criadoPor = 'lote-dublanet' } = {}) {
+  if (plano?.status !== 'completado' || !plano.paraGravar) return { gravadas: 0, motivo: 'nada para gravar' }
+  partesDe ||= await require('./indiceDublador').lerRegistroDePartes(db)
+  const { conferido, obra, mais, estudiosNovos = [] } = plano.paraGravar
+  const chave = plano.chave
+  const snapObra = await db.doc(`dublagens/${chave}`).get()
+  const atual = snapObra.exists ? snapObra.data() : null
+  // alguém importou esta obra depois do plano: o lote não grava por cima (ele só cuida de obra nova)
+  if (Object.values(atual?.atores || {}).some((v) => listaDe(v).length)) return { gravadas: 0, motivo: 'a obra já tem vozes' }
+
+  const apagar = FieldValue.delete()
+  const previa = gravacoesDoEditor(chave, conferido, obra, atual, new Set(), apagar, agora, mais)
+  const refsPessoas = previa.map(([c]) => c).filter((c) => c.startsWith('dubladores/') || c.startsWith('atoresDublados/')).map((c) => db.doc(c))
+  const refsEstudios = estudiosNovos.map((n) => [n, db.doc(`estudios/${g.slugEstudio(n)}`)]).filter(([, r]) => r.id)
+  const todas = [...refsPessoas, ...refsEstudios.map(([, r]) => r)]
+  const existentes = new Set()
+  for (let i = 0; i < todas.length; i += 100) {
+    for (const s of await db.getAll(...todas.slice(i, i + 100))) if (s.exists) existentes.add(s.ref.path)
+  }
+
+  const gravacoes = g.rotearGravacoesDoDublador(gravacoesDoEditor(chave, conferido, obra, atual, existentes, apagar, agora, mais), partesDe)
+  const daObra = gravacoes.filter(([c]) => c === `dublagens/${chave}`)
+  const ordem = [
+    ...refsEstudios.filter(([, r]) => !existentes.has(r.path)).map(([nome, r]) => [r.path, { nome, criadoEm: agora, criadoPor }]),
+    ...gravacoes.filter(([c]) => c !== `dublagens/${chave}`),
+    ...daObra,
+  ]
+  for (let i = 0; i < ordem.length; i += POR_LOTE) {
+    const batch = db.batch()
+    for (const [caminho, valor, opcoes] of ordem.slice(i, i + POR_LOTE)) {
+      if (opcoes?.substituirFicha && atual) {
+        // como o editor: a ficha troca a anterior inteira e os atores vão por caminho (atores.6384)
+        const campos = { ficha: valor.ficha }
+        for (const [id, entrada] of Object.entries(valor.atores || {})) campos[`atores.${id}`] = entrada
+        if (valor.fonte) campos.fonte = valor.fonte
+        batch.update(db.doc(caminho), campos)
+      } else {
+        batch.set(db.doc(caminho), valor, { merge: true })
+      }
+    }
+    await batch.commit()
+  }
+  return { gravadas: ordem.length }
+}
+
+/*
+ * As travas de custo (12/2026: a conta do mês nunca chega perto dos R$ 173 de nov/2026; teto da conta: R$ 40):
+ *   o freio ligado, ou o gasto do mês (o último aviso do orçamento, admin/freio) a partir de limiteMes → não grava.
+ * → null (pode gravar) ou o motivo (texto)
+ */
+const LIMITE_MES_DO_LOTE = 30 // R$: a R$ 10 do teto de R$ 40, o lote para (o resto do app segue)
+async function travaDeCusto(db, { limiteMes = LIMITE_MES_DO_LOTE } = {}) {
+  const freio = (await db.doc('admin/freio').get()).data() || {}
+  if (freio.ativo) return `o freio de custo está ligado (${freio.motivo || 'sem motivo'})`
+  const custo = Number(freio.ultimo?.custo)
+  const doMes = freio.ultimo?.inicio && new Date(freio.ultimo.inicio).getMonth() === new Date().getMonth()
+  if (doMes && custo >= limiteMes) return `a conta do mês chegou a R$ ${custo.toFixed(2)} (o lote para em R$ ${limiteMes})`
+  return null
+}
+
+module.exports = { resolverTopicos, amostraDoLote, gravarPlano, travaDeCusto, emParalelo, EXTRA_OBRA_NOVA, FALHAS_SEGUIDAS, LIMITE_MES_DO_LOTE }

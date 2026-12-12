@@ -1,0 +1,45 @@
+# LOTE DO DUBLANET, fase 2 à mão (scripts/loteDublanet.cjs): importa as obras pedidas (até 10) do DubLanet.
+# Sem "gravar": só mostra o que gravaria (as vozes de cada ator no resumo da execução). Com "gravar": grava
+# pelo mesmo caminho das pendências (a obra entra como "automática" em Auditoria → Para conferir).
+# Travas: o freio de custo ligado, ou a conta do mês a partir de R$ 30, param antes da obra seguinte.
+name: Lote do DubLanet
+on:
+  workflow_dispatch:
+    inputs:
+      obras:
+        description: As obras (ex.: serie:4376,filme:603)
+        required: true
+      gravar:
+        description: Gravar de verdade (desmarcado = só mostra)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: lote-dublanet
+  cancel-in-progress: false
+defaults:
+  run:
+    working-directory: must-watch
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: must-watch/functions/package-lock.json
+      - name: Instalar dependências
+        run: (cd functions && npm ci --omit=dev)
+      - uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - name: Importar
+        env:
+          ENV_PRODUCAO: ${{ secrets.ENV_PRODUCAO }}
+          OBRAS: ${{ inputs.obras }}
+          GRAVAR: ${{ inputs.gravar && '--gravar' || '' }}
+        run: node scripts/loteDublanet.cjs --obras "$OBRAS" $GRAVAR

@@ -115,6 +115,8 @@ async function planoDaObra(ctx, { chave, dados = {} }) {
     chave, titulo: midia.titulo, status: 'completado', vozes: r.seguras.length, divergencias: divergencias.length,
     url: r.fonte?.url || null, sairDaFila: false, // a gravação já tira da fila (faltaDublanet: false)
     caminhos: [...new Set([...gravacoes.map(([c]) => c), ...caminhosDivergencia, ...estudiosNovos.map((n) => `estudios/${g.slugEstudio(n)}`)])],
+    // o que gravar de verdade (functions/loteDublanet.js → gravarPlano): a simulação só usa os caminhos
+    paraGravar: { conferido, obra, mais, estudiosNovos },
   }
 }
 
