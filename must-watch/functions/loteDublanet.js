@@ -53,15 +53,25 @@ async function resolverTopicos(entradas, { tmdbBusca, indice = entradas, concorr
   })
 }
 
+// o fórum lento (mais de 25 s numa ficha) não é o fórum fora: pula a obra e segue; só para depois de FALHAS_SEGUIDAS
+const FALHAS_SEGUIDAS = 3
 async function amostraDoLote(ctx, faltam, { max = 30, lerObra = async () => null } = {}) {
   const saida = []
-  for (const f of faltam.slice(0, max)) {
+  let seguidas = 0
+  for (const f of faltam) {
+    if (saida.filter((a) => a.status !== 'dublanet-fora').length >= max) break
     const dados = (await lerObra(f.chave)) || {}
     let p
     try {
       p = await planoDaObra(ctx, { chave: f.chave, dados })
+      seguidas = 0
     } catch (erro) {
-      if (erro?.code === 'dublanet-fora') { saida.push({ ...f, status: 'dublanet-fora', vozes: 0, custo: 0 }); break }
+      if (erro?.code === 'dublanet-fora') {
+        saida.push({ ...f, status: 'dublanet-fora', vozes: 0, custo: 0 })
+        if (++seguidas >= FALHAS_SEGUIDAS) break
+        continue
+      }
+      seguidas = 0 // outro erro (o TMDB, por exemplo): o fórum respondeu ou nem foi chamado
       saida.push({ ...f, status: 'erro', erro: String(erro?.message || erro).slice(0, 120), vozes: 0, custo: 0 })
       continue
     }
@@ -73,4 +83,4 @@ async function amostraDoLote(ctx, faltam, { max = 30, lerObra = async () => null
   return saida
 }
 
-module.exports = { resolverTopicos, amostraDoLote, emParalelo, EXTRA_OBRA_NOVA }
+module.exports = { resolverTopicos, amostraDoLote, emParalelo, EXTRA_OBRA_NOVA, FALHAS_SEGUIDAS }

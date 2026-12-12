@@ -32,11 +32,16 @@ test('a fatia simulada confere a volta no índice inteiro', async () => {
   assert.equal(so.obra.chave, 'serie:8')
 })
 
-test('a amostra para quando o DubLanet cai e não conta o erro como obra', async () => {
+test('a amostra pula a ficha lenta e só para depois de 3 falhas seguidas do DubLanet', async () => {
   const fora = Object.assign(new Error('fora'), { code: 'dublanet-fora' })
-  const ctx = { midiaDaObra: async (chave) => { if (chave === 'filme:2') throw fora; throw new Error('TMDB 404') } }
-  const r = await amostraDoLote(ctx, [{ chave: 'filme:1' }, { chave: 'filme:2' }, { chave: 'filme:3' }], { max: 5 })
-  assert.deepEqual(r.map((a) => a.status), ['erro', 'dublanet-fora'])
+  const lentas = new Set(['filme:2', 'filme:4', 'filme:5', 'filme:6'])
+  const ctx = { midiaDaObra: async (chave) => { if (lentas.has(chave)) throw fora; throw new Error('TMDB 404') } }
+  const obras = [1, 2, 3, 4, 5, 6, 7].map((n) => ({ chave: `filme:${n}` }))
+  const r = await amostraDoLote(ctx, obras, { max: 5 })
+  assert.deepEqual(r.map((a) => a.status), ['erro', 'dublanet-fora', 'erro', 'dublanet-fora', 'dublanet-fora', 'dublanet-fora'])
+  // a ficha lenta não conta na amostra: o max vale para as que foram lidas
+  const r2 = await amostraDoLote(ctx, obras, { max: 2 })
+  assert.deepEqual(r2.map((a) => a.status), ['erro', 'dublanet-fora', 'erro'])
 })
 
 test('emParalelo mantém a ordem', async () => {

@@ -83,12 +83,13 @@ async function principal() {
   const ctx = contextoDoServidor(db, { chaveTmdb, dormir, pausa: 6000 })
   const amostra = await amostraDoLote(ctx, funil.faltam, { max: nAmostra, lerObra: async (chave) => (await db.doc(`dublagens/${chave}`).get()).data() || null })
   for (const a of amostra) console.log(`  ${a.obra} [${a.chave}] ← tópico ${a.tid}: ${a.status}${a.vozes ? ` (${a.vozes} vozes, ${a.custo} gravações)` : ''}${a.motivo ? ` · ${a.motivo}` : ''}${a.erro ? ` · ${a.erro}` : ''}`)
-  const caiu = amostra.some((a) => a.status === 'dublanet-fora')
+  const lentas = amostra.filter((a) => a.status === 'dublanet-fora').length
+  const caiu = lentas >= 3 && amostra.slice(-3).every((a) => a.status === 'dublanet-fora')
   const valida = amostra.filter((a) => a.status !== 'dublanet-fora' && a.status !== 'erro')
   const p = g.projecaoDoLote(valida, funil.faltam.length, ORCAMENTO.gravacoes)
   const pct = (x) => `${Math.round(x * 100)}%`
   const linhasProjecao = [
-    `Amostra: ${p.lidas} obras lidas${caiu ? ' (o DubLanet caiu no meio: a amostra parou)' : ''}; importariam ${p.importariam} (${pct(p.taxa)}).`,
+    `Amostra: ${p.lidas} obras lidas${lentas ? ` (${lentas} fichas puladas: o DubLanet demorou demais)` : ''}${caiu ? ' — parou depois de 3 seguidas' : ''}; importariam ${p.importariam} (${pct(p.taxa)}).`,
     `Por obra importada: ~${p.vozesPorObra.toFixed(1)} vozes, ~${p.custoPorObra.toFixed(0)} gravações (com o espelho e os estúdios).`,
     `Projeção para as ${funil.faltam.length} que faltam: ~${p.obrasPrevistas} obras, ~${p.vozesPrevistas} vozes, ~${p.custoTotal} gravações → ~${p.dias} dias a ${ORCAMENTO.gravacoes}/dia (30%).`,
   ]
