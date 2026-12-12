@@ -1,0 +1,28 @@
+# A GUARDA ÚNICA das fichas do DubLanet (cloudflare/borda.js): cria no Cloudflare o espaço do Workers KV
+# "fichas-dublanet", se ainda não existir, e mostra o id (o id não é segredo: vai para cloudflare/wrangler.toml).
+# Rodar uma vez. Usa os segredos CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID (o token precisa de "Workers KV Storage: Edit").
+name: Criar a guarda das fichas (KV)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  criar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: must-watch/cloudflare
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Criar (se não existir) e mostrar o id
+        run: |
+          lista=$(npx --yes wrangler@4 kv namespace list)
+          if ! echo "$lista" | grep -q '"title": *"fichas-dublanet"'; then
+            npx --yes wrangler@4 kv namespace create fichas-dublanet
+            lista=$(npx --yes wrangler@4 kv namespace list)
+          fi
+          echo "$lista" | python3 -c "import json,sys; [print('ESPACO', n['title'], n['id']) for n in json.load(sys.stdin) if n['title']=='fichas-dublanet']"

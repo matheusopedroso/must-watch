@@ -190,12 +190,23 @@ export async function documentosPublicos(request, { buscar = fetch, cache = glob
  *   ?soCopia=1: só a cópia guardada, sem pedir ao fórum (com o DubLanet fora, o app ainda completa o que o
  *     vigia guardou: functions/vigiaDublanet.js); sem cópia, 404 com X-Borda: 1 e X-Sem-Copia: 1
  * Só o id numérico do tópico: o Worker não vira ponte para outro endereço.
+ *
+ * A GUARDA ÚNICA (dez/2026): a cópia do cache é de cada data center da Cloudflare — o GitHub Actions caía num
+ * sem a cópia e esbarrava no fórum lento. A ficha lida do fórum vai também para o Workers KV (env.FICHAS_DUBLANET,
+ * gzip, 90 dias), que vale para todos: cache do data center → KV → fórum. O KV é opcional (sem ele, como antes) e
+ * nunca derruba a resposta: no plano grátis, passar do limite do dia (1.000 gravações) faz a operação FALHAR (não
+ * cobra) — a ficha só deixa de ir para a guarda. X-Da-Guarda: 1 quando veio do KV.
  */
 export const VALIDADE_DUBLANET = 30 * 24 * 3600
+export const VALIDADE_GUARDA = 90 * 24 * 3600
+const chaveDaGuarda = (tid) => `t${tid}`
+// os bytes como o fórum mandou (UTF-8, dez/2026): nada de decodificar e codificar de novo
+const compactar = (bytes) => new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()
+const descompactar = (gz) => new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
 const ESPERA_DUBLANET = 25_000
 const urlDoArquivo = (tid) => `https://www.dublanet.com.br/comunidade/archive/index.php?thread-${tid}.html` // = src/utils/fichaDublanet.js
 
-export async function fichasDoDublanet(request, { buscar = fetch, cache = globalThis.caches?.default, esperar = () => {}, espera = ESPERA_DUBLANET } = {}) {
+export async function fichasDoDublanet(request, { buscar = fetch, cache = globalThis.caches?.default, guarda = null, esperar = () => {}, espera = ESPERA_DUBLANET } = {}) {
   if (request.method !== 'GET') return vazio(405)
   const url = new URL(request.url)
   const m = /^\/dados\/dublanet\/(\d{1,9})$/.exec(url.pathname)
@@ -204,8 +215,14 @@ export async function fichasDoDublanet(request, { buscar = fetch, cache = global
   const chave = new Request(`${url.origin}/dados/dublanet/${tid}`, { method: 'GET' })
   const comCarimbo = (status, extra = {}) => new Response(null, { status, headers: { 'X-Borda': '1', 'Cache-Control': 'no-store', ...extra } })
 
+  const daPagina = (html, extra = {}, tipo = 'text/html; charset=UTF-8') => new Response(html, {
+    status: 200,
+    headers: { 'Content-Type': tipo, 'Cache-Control': `public, max-age=${VALIDADE_DUBLANET}`, 'X-Borda': '1', ...extra },
+  })
+
   if (url.searchParams.get('esquecer') === '1') {
     await cache?.delete(chave)
+    await guarda?.delete(chaveDaGuarda(tid)).catch(() => null)
     return comCarimbo(204)
   }
   const guardada = await cache?.match(chave)
@@ -213,6 +230,15 @@ export async function fichasDoDublanet(request, { buscar = fetch, cache = global
     const saida = new Response(guardada.body, guardada)
     saida.headers.set('X-Da-Copia', '1')
     return saida
+  }
+  // a guarda única: outro data center já leu este tópico do fórum
+  const naGuarda = await guarda?.get(chaveDaGuarda(tid), { type: 'arrayBuffer' }).catch(() => null)
+  if (naGuarda) {
+    const html = await descompactar(naGuarda).catch(() => null)
+    if (html) {
+      if (cache) esperar(cache.put(chave, daPagina(html)))
+      return daPagina(html, { 'X-Da-Copia': '1', 'X-Da-Guarda': '1' })
+    }
   }
   if (url.searchParams.get('soCopia') === '1') return comCarimbo(404, { 'X-Sem-Copia': '1' })
 
@@ -226,16 +252,15 @@ export async function fichasDoDublanet(request, { buscar = fetch, cache = global
     return comCarimbo(504)
   }
   if (!r.ok) return comCarimbo(502, { 'X-Status-Dublanet': String(r.status) })
-  const resposta = new Response(r.body, {
-    status: 200,
-    headers: {
-      'Content-Type': r.headers.get('content-type') || 'text/html; charset=utf-8',
-      'Cache-Control': `public, max-age=${VALIDADE_DUBLANET}`,
-      'X-Borda': '1',
-      'X-Lido-Em': new Date().toISOString(),
-    },
-  })
+  let html
+  try {
+    html = await r.arrayBuffer()
+  } catch {
+    return comCarimbo(504) // o fórum começou a mandar e parou
+  }
+  const resposta = daPagina(html, { 'X-Lido-Em': new Date().toISOString() }, r.headers.get('content-type') || undefined)
   if (cache) esperar(cache.put(chave, resposta.clone()))
+  if (guarda) esperar(compactar(html).then((gz) => guarda.put(chaveDaGuarda(tid), gz, { expirationTtl: VALIDADE_GUARDA })).catch(() => null))
   return resposta
 }
 
@@ -254,7 +279,7 @@ export default {
     // só /dados/indices/… é da borda; o resto de /dados/ são arquivos do site (dist/dados/titulos-populares.json,
     // gerado no deploy) e segue para o Hosting — antes a borda respondia 404 e a Busca/popularidade ficavam sem eles
     if (pathname.startsWith('/dados/indices/')) return dadosPublicos(request, { esperar: (p) => ctx.waitUntil(p) })
-    if (pathname.startsWith('/dados/dublanet/')) return fichasDoDublanet(request, { esperar: (p) => ctx.waitUntil(p) })
+    if (pathname.startsWith('/dados/dublanet/')) return fichasDoDublanet(request, { guarda: env?.FICHAS_DUBLANET || null, esperar: (p) => ctx.waitUntil(p) })
     if (pathname.startsWith('/dados/doc/') || pathname.startsWith('/dados/estudio/') || pathname.startsWith('/dados/partes/')) {
       return documentosPublicos(request, { esperar: (p) => ctx.waitUntil(p) })
     }
