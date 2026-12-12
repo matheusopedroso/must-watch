@@ -1635,7 +1635,7 @@ var TIPO = {
 	f: "filme",
 	s: "serie"
 };
-function chaveCurta(chave) {
+function chaveCurta$1(chave) {
 	const [tipo, id] = String(chave || "").split(":");
 	return PREFIXO[tipo] && /^\d+$/.test(id || "") ? `${PREFIXO[tipo]}${id}` : null;
 }
@@ -1648,7 +1648,7 @@ function hashTexto(texto) {
 	for (let i = 0; i < texto.length; i++) h = Math.imul(h ^ texto.charCodeAt(i), 16777619) >>> 0;
 	return h;
 }
-function lerObrasDubladas(doc) {
+function lerObrasDubladas$1(doc) {
 	if (!doc || doc.versao !== 1 || typeof doc.obras !== "string") return /* @__PURE__ */ new Set();
 	return new Set(doc.obras.split(" ").filter(Boolean));
 }
@@ -1691,7 +1691,7 @@ var json = (texto, padrao) => {
 	}
 };
 function aplicarFichaNoIndice(docs = [], chave, ficha, obra = {}, agora = Date.now()) {
-	const curta = chaveCurta(chave);
+	const curta = chaveCurta$1(chave);
 	if (!curta || !docs.length) return [];
 	const total = Math.max(1, Number(docs[0]?.partes) || 1);
 	const partes = docs.map((d) => ({
@@ -2347,7 +2347,7 @@ function indiceDeMapas(arquivos = []) {
 	return `${CABECALHO}<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${arquivos.map((a) => `<sitemap><loc>${escapar(`${SITE}/${a}`)}</loc></sitemap>`).join("\n")}\n</sitemapindex>\n`;
 }
 function caminhosDosTitulos(doc) {
-	return [...lerObrasDubladas(doc)].map(chaveLonga).filter(Boolean).map((chave) => `/titulo/${chave.replace(":", "/")}`);
+	return [...lerObrasDubladas$1(doc)].map(chaveLonga).filter(Boolean).map((chave) => `/titulo/${chave.replace(":", "/")}`);
 }
 function caminhosDasPessoas(docs = []) {
 	return { vozes: docs.filter(Boolean).flatMap(lerIndiceBusca).filter((p) => p.id && p.obras > 0).sort((a, b) => b.obras - a.obras).map((p) => `/ator/${encodeURIComponent(p.id)}`) };
@@ -5912,6 +5912,152 @@ function completudeDaDublagem(elenco, temVoz) {
 		incompleta
 	};
 }
+//#endregion
+//#region src/utils/loteDublanet.js
+var BALDES_LOTE_DUBLANET = [
+	"versao",
+	"sem-candidato",
+	"ambiguo",
+	"ja-no-app",
+	"repetido",
+	"falta"
+];
+var CANDIDATOS_POR_BUSCA = 5;
+function buscaDoTopico([tid, titulo, forum] = []) {
+	const lido = lerTituloDoTopico(titulo);
+	let texto = String(titulo || "").trim();
+	const sufixo = texto.match(/\s+-\s+([^()]*)$/);
+	if (sufixo) texto = texto.slice(0, sufixo.index).trim();
+	const dentro = [...texto.matchAll(/\(([^()]*)\)/g)].map((m) => m[1].trim()).filter((t) => !/^(19|20)\d{2}$/.test(t)).flatMap((t) => t.split(/\s+\/\s+/));
+	const principal = texto.replace(/\([^()]*\)/g, " ").replace(/\s+/g, " ").trim();
+	const tipoForum = FORUNS_DUBLANET[Number(forum)];
+	return {
+		tid: Number(tid),
+		titulo: String(titulo || ""),
+		forum: Number(forum) || null,
+		versao: lido.versao,
+		ano: lido.ano,
+		tipos: tipoForum === "filme" || tipoForum === "serie" ? [tipoForum] : ["filme", "serie"],
+		consultas: [...new Set([principal, ...dentro].map((t) => t.trim()).filter(Boolean))].slice(0, 3)
+	};
+}
+function midiaDoResultado(r, tipo) {
+	const serie = tipo === "serie";
+	const data = serie ? r?.first_air_date : r?.release_date;
+	return {
+		chave: `${tipo}:${r?.id}`,
+		tipo,
+		id: r?.id,
+		titulo: (serie ? r?.name : r?.title) || "",
+		tituloOriginal: (serie ? r?.original_name : r?.original_title) || "",
+		ano: data ? String(data).slice(0, 4) : null,
+		generoIds: Array.isArray(r?.genre_ids) ? r.genre_ids : [],
+		popularidade: Number(r?.popularity) || 0,
+		poster: r?.poster_path || null
+	};
+}
+function indicePorNome(entradas = []) {
+	const porNome = /* @__PURE__ */ new Map();
+	for (const e of entradas) for (const nome of lerTituloDoTopico(e[1]).nomes) {
+		if (!porNome.has(nome)) porNome.set(nome, []);
+		porNome.get(nome).push(e);
+	}
+	return { porNome };
+}
+var entradasParaObra = (entradas, midia) => {
+	if (!entradas?.porNome) return entradas;
+	return [...new Set([midia.titulo, midia.tituloOriginal].map(paraComparar).filter(Boolean).flatMap((n) => entradas.porNome.get(n) || []))];
+};
+function daAVolta(entradas, midia, tid) {
+	return topicosParaAutomatico(topicosDoTitulo(entradasParaObra(entradas, midia), {
+		titulo: midia.titulo,
+		tituloOriginal: midia.tituloOriginal,
+		ano: midia.ano,
+		tipo: midia.tipo,
+		animacao: ehAnimacao(midia)
+	}, 5)).some((t) => t.tid === Number(tid));
+}
+function decidirTopico(entradas, busca, candidatos = []) {
+	if (busca.versao) return { balde: "versao" };
+	const porChave = /* @__PURE__ */ new Map();
+	for (const c of candidatos) if (c?.id && !porChave.has(c.chave) && daAVolta(entradas, c, busca.tid)) porChave.set(c.chave, c);
+	const voltam = [...porChave.values()];
+	if (!voltam.length) return { balde: "sem-candidato" };
+	if (voltam.length > 1) return {
+		balde: "ambiguo",
+		outras: voltam.map((c) => `${c.titulo} (${c.ano || "?"}) ${c.chave}`)
+	};
+	return {
+		balde: null,
+		obra: voltam[0]
+	};
+}
+var chaveCurta = (chave) => {
+	const [tipo, id] = String(chave || "").split(":");
+	return tipo && id ? `${tipo === "serie" ? "s" : "f"}${id}` : "";
+};
+var lerObrasDubladas = (doc) => new Set(String(doc?.obras || "").split(/\s+/).filter(Boolean));
+function funilDoLote(decisoes = [], dubladas = /* @__PURE__ */ new Set(), exemplosPorBalde = 8) {
+	const porBalde = Object.fromEntries(BALDES_LOTE_DUBLANET.map((b) => [b, 0]));
+	const porForum = {};
+	const exemplos = Object.fromEntries(BALDES_LOTE_DUBLANET.map((b) => [b, []]));
+	const faltam = [];
+	const levadas = /* @__PURE__ */ new Set();
+	for (const d of decisoes) {
+		let balde = d.balde;
+		if (!balde) {
+			if (dubladas.has(chaveCurta(d.obra.chave))) balde = "ja-no-app";
+			else if (levadas.has(d.obra.chave)) balde = "repetido";
+			else {
+				balde = "falta";
+				levadas.add(d.obra.chave);
+				faltam.push({
+					tid: d.busca.tid,
+					titulo: d.busca.titulo,
+					forum: d.busca.forum,
+					chave: d.obra.chave,
+					obra: `${d.obra.titulo} (${d.obra.ano || "?"})`,
+					popularidade: d.obra.popularidade
+				});
+			}
+		}
+		porBalde[balde]++;
+		const f = porForum[d.busca.forum || 0] ||= {};
+		f[balde] = (f[balde] || 0) + 1;
+		if (exemplos[balde].length < exemplosPorBalde) {
+			const obra = d.obra ? ` → ${d.obra.titulo} (${d.obra.ano || "?"}) ${d.obra.chave}` : "";
+			exemplos[balde].push(`${d.busca.titulo}${obra}${d.outras ? ` → ${d.outras.slice(0, 3).join(" | ")}` : ""}`);
+		}
+	}
+	faltam.sort((a, b) => b.popularidade - a.popularidade || b.tid - a.tid);
+	return {
+		total: decisoes.length,
+		porBalde,
+		porForum,
+		faltam,
+		exemplos
+	};
+}
+function projecaoDoLote(amostra = [], faltam = 0, orcamentoDia = 6e3) {
+	const importadas = amostra.filter((a) => a.status === "completado");
+	const lidas = amostra.length;
+	const taxa = lidas ? importadas.length / lidas : 0;
+	const vozesPorObra = importadas.length ? importadas.reduce((s, a) => s + a.vozes, 0) / importadas.length : 0;
+	const custoPorObra = importadas.length ? importadas.reduce((s, a) => s + a.custo, 0) / importadas.length : 0;
+	const obrasPrevistas = Math.round(faltam * taxa);
+	const custoTotal = Math.round(obrasPrevistas * custoPorObra);
+	return {
+		lidas,
+		importariam: importadas.length,
+		taxa,
+		vozesPorObra,
+		custoPorObra,
+		obrasPrevistas,
+		vozesPrevistas: Math.round(obrasPrevistas * vozesPorObra),
+		custoTotal,
+		dias: orcamentoDia ? Math.ceil(custoTotal / orcamentoDia) : null
+	};
+}
 new Intl.DateTimeFormat("en-US", {
 	timeZone: "America/Los_Angeles",
 	hourCycle: "h23",
@@ -5927,6 +6073,7 @@ function custoDasGravacoes(caminhos = []) {
 	return caminhos.length + dubladores * 2;
 }
 //#endregion
+exports.CANDIDATOS_POR_BUSCA = CANDIDATOS_POR_BUSCA;
 exports.FUSO_AGENDA = FUSO;
 exports.GENERO_ANIMACAO = GENERO_ANIMACAO;
 exports.LEMBRETE_ANTES_MS = LEMBRETE_ANTES_MS;
@@ -5959,6 +6106,7 @@ exports.arquivoDoCaminho = arquivoDoCaminho;
 exports.arquivosDoMapa = arquivosDoMapa;
 exports.audiosQueSairam = audiosQueSairam;
 exports.avisoDoDia = avisoDoDia;
+exports.buscaDoTopico = buscaDoTopico;
 exports.caminhoDaEntrada = caminhoDaEntrada;
 exports.caminhoDaObra = caminhoDaObra;
 exports.caminhoDaPessoa = caminhoDaPessoa;
@@ -5974,6 +6122,7 @@ exports.caminhosDosTitulos = caminhosDosTitulos;
 exports.camposDoFirestore = camposDoFirestore;
 exports.canonicalDe = canonicalDe;
 exports.categoriaDe = categoriaDe;
+exports.chaveCurta = chaveCurta;
 exports.chaveFotoPersonagem = chaveFotoPersonagem;
 exports.chaveTmdb = chaveTmdb;
 exports.comPagina = comPagina;
@@ -5982,6 +6131,8 @@ exports.completudeDaDublagem = completudeDaDublagem;
 exports.creditosDaObra = creditosDaObra;
 exports.criarMotorDeImportacao = criarMotorDeImportacao;
 exports.custoDasGravacoes = custoDasGravacoes;
+exports.daAVolta = daAVolta;
+exports.decidirTopico = decidirTopico;
 exports.descricaoDaColecao = descricaoDaColecao;
 exports.descricaoDaObra = descricaoDaObra;
 exports.descricaoDaPessoa = descricaoDaPessoa;
@@ -6019,6 +6170,7 @@ exports.fichaDoArquivoDublanet = fichaDoArquivoDublanet;
 exports.fotoDaPessoa = fotoDaPessoa;
 exports.fotoExibidaDaPessoa = fotoExibidaDaPessoa;
 exports.fundoDoEspecial = fundoDoEspecial;
+exports.funilDoLote = funilDoLote;
 exports.gerarCodigoGrupo = gerarCodigoGrupo;
 exports.grafo = grafo;
 exports.horaEm = horaEm;
@@ -6038,6 +6190,7 @@ exports.idParteCreditos = idParteCreditos;
 exports.idValidoDublagem = idValidoDublagem;
 exports.imagemCompleta = imagemCompleta;
 exports.indiceDeMapas = indiceDeMapas;
+exports.indicePorNome = indicePorNome;
 exports.indicePublico = indicePublico;
 exports.instanteDoPost = instanteDoPost;
 exports.jaLancou = jaLancou;
@@ -6045,6 +6198,7 @@ exports.juntarPartes = juntarPartes;
 exports.lerCodigoGrupo = lerCodigoGrupo;
 exports.lerEdicao = lerEdicao;
 exports.lerIndiceBusca = lerIndiceBusca;
+exports.lerObrasDubladas = lerObrasDubladas;
 exports.ligacoesDaObra = ligacoesDaObra;
 exports.limparAmostras = limparAmostras;
 exports.limparNomeEstudio = limparNomeEstudio;
@@ -6056,6 +6210,7 @@ exports.marcantesDoEstudio = marcantesDoEstudio;
 exports.mediaDasNotas = mediaDasNotas;
 exports.mensagemLembrete = mensagemLembrete;
 exports.mensagemResultado = mensagemResultado;
+exports.midiaDoResultado = midiaDoResultado;
 exports.midiaParaImportacao = midiaParaImportacao;
 exports.migalhas = migalhas;
 exports.montarEdicao = montarEdicao;
@@ -6097,6 +6252,7 @@ exports.precisaLembrete = precisaLembrete;
 exports.preloadDaFoto = preloadDaFoto;
 exports.preloadDoTopo = preloadDoTopo;
 exports.premioDe = premioDe;
+exports.projecaoDoLote = projecaoDoLote;
 exports.resumir = resumir;
 exports.robotsDoEstudio = robotsDoEstudio;
 exports.rotaPersonagem = rotaPersonagem;

@@ -1,0 +1,49 @@
+# Simula o LOTE DO DUBLANET (scripts/simularLoteDublanet.cjs): as obras com ficha na Dublapédia que ainda não existem
+# no app, e quanto custaria importá-las. NADA é gravado. Leituras: o índice do DubLanet (~12), obrasDubladas (1) e
+# uma por obra da amostra. O fórum recebe no máximo "amostra" pedidos, um a cada 6 s (as fichas ficam na borda por
+# 30 dias). O resultado sai no resumo da execução; a lista completa no artefato "lote-dublanet".
+name: Simular o Lote do DubLanet
+on:
+  workflow_dispatch:
+    inputs:
+      max:
+        description: Quantos tópicos do índice (0 = todos)
+        default: '0'
+      amostra:
+        description: Quantas obras que faltam passam pela importação de verdade (lendo a ficha; até 100)
+        default: '30'
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: must-watch
+jobs:
+  simular:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: must-watch/functions/package-lock.json
+      - name: Instalar dependências
+        run: (cd functions && npm ci --omit=dev)
+      - uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - name: Simular
+        env:
+          ENV_PRODUCAO: ${{ secrets.ENV_PRODUCAO }}
+          MAX: ${{ inputs.max }}
+          AMOSTRA: ${{ inputs.amostra }}
+        run: node scripts/simularLoteDublanet.cjs --max "$MAX" --amostra "$AMOSTRA"
+      - name: Guardar a lista
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lote-dublanet
+          path: must-watch/lote-dublanet.json
+          retention-days: 30
+          if-no-files-found: ignore

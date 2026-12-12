@@ -1,0 +1,106 @@
+// Lote do DubLanet (utils/loteDublanet.js): do tópico à obra do TMDB, só se a obra "der a volta" pela regra do Completar
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { buscaDoTopico, chaveCurta, daAVolta, decidirTopico, funilDoLote, indicePorNome, lerObrasDubladas, midiaDoResultado, projecaoDoLote } from '../src/utils/loteDublanet.js'
+
+// títulos como o índice guarda: [tid, título do tópico, fórum] (32 filmes, 35 séries, 33 animações, 34 animes)
+const INDICE = [
+  [43616, 'Fuga Mortal (The Mongoose) - 2026', 32],
+  [41000, 'Psicose (1960)', 32],
+  [41001, 'Psicose (1998) - 1ª Dublagem', 32],
+  [41002, 'Psicose (1998) - 2ª Dublagem', 32],
+  [40000, 'Kim Possible', 33],
+  [40001, 'Kim Possible - 2019', 32],
+  [39000, 'Manhunt', 32],
+  [39001, 'Último Ato (Manhunt)', 32],
+  [38000, 'Naruto Shippuden', 34],
+]
+const filme = (id, title, original, data, generos = []) => midiaDoResultado({ id, title, original_title: original, release_date: data, genre_ids: generos, popularity: id / 10 }, 'filme')
+
+test('o título do tópico vira as buscas do TMDB (nomes como escritos, ano, versão e tipo pela seção)', () => {
+  assert.deepEqual(buscaDoTopico(INDICE[0]), { tid: 43616, titulo: 'Fuga Mortal (The Mongoose) - 2026', forum: 32, versao: '', ano: 2026, tipos: ['filme'], consultas: ['Fuga Mortal', 'The Mongoose'] })
+  assert.equal(buscaDoTopico(INDICE[2]).versao, '1ª Dublagem')
+  assert.equal(buscaDoTopico(INDICE[1]).ano, 1960)
+  assert.deepEqual(buscaDoTopico(INDICE[1]).consultas, ['Psicose'])
+  // animação e anime têm filme e série
+  assert.deepEqual(buscaDoTopico(INDICE[8]).tipos, ['filme', 'serie'])
+})
+
+test('a obra só vale se a regra do Completar devolver o mesmo tópico', () => {
+  assert.equal(daAVolta(INDICE, filme(1, 'Fuga Mortal', 'The Mongoose', '2026-02-01'), 43616), true)
+  // o ano não bate (±1): não é a obra do tópico
+  assert.equal(daAVolta(INDICE, filme(2, 'Fuga Mortal', 'The Mongoose', '2019-02-01'), 43616), false)
+  // Kim Possible de carne e osso (sem Animação) não volta para o tópico do desenho
+  assert.equal(daAVolta(INDICE, filme(3, 'Kim Possible', 'Kim Possible', '2019-02-15', [10751]), 40000), false)
+  assert.equal(daAVolta(INDICE, filme(3, 'Kim Possible', 'Kim Possible', '2019-02-15', [10751]), 40001), true)
+})
+
+test('cada tópico cai num balde: versão, sem candidato, ambíguo ou uma obra', () => {
+  const busca = (i) => buscaDoTopico(INDICE[i])
+  assert.equal(decidirTopico(INDICE, busca(2), [filme(10, 'Psicose', 'Psycho', '1998-12-04')]).balde, 'versao')
+  assert.equal(decidirTopico(INDICE, busca(0), []).balde, 'sem-candidato')
+  assert.equal(decidirTopico(INDICE, busca(0), [filme(2, 'Fuga Mortal', 'The Mongoose', '2015-01-01')]).balde, 'sem-candidato')
+  const certo = decidirTopico(INDICE, busca(1), [filme(539, 'Psicose', 'Psycho', '1960-06-22'), filme(11252, 'Psicose', 'Psycho', '1998-12-04')])
+  assert.equal(certo.balde, null)
+  assert.equal(certo.obra.chave, 'filme:539')
+  // a mesma obra achada por duas buscas conta uma vez
+  assert.equal(decidirTopico(INDICE, busca(0), [filme(1, 'Fuga Mortal', 'The Mongoose', '2026-02-01'), filme(1, 'Fuga Mortal', 'The Mongoose', '2026-02-01')]).balde, null)
+  // sem ano no tópico e dois filmes de mesmo nome que voltam: ambíguo (o admin decide)
+  const convite = [50000, 'O Convite', 32]
+  const dois = decidirTopico([...INDICE, convite], buscaDoTopico(convite), [filme(20, 'O Convite', 'The Invitation', '2015-03-13'), filme(21, 'O Convite', 'The Invitation', '2022-08-26')])
+  assert.equal(dois.balde, 'ambiguo')
+  assert.equal(dois.outras.length, 2)
+})
+
+test('o funil separa o que já tem dublagem, o repetido e o que falta (mais popular primeiro)', () => {
+  const dubladas = lerObrasDubladas({ obras: 'f539 s46260' })
+  assert.equal(chaveCurta('serie:46260'), 's46260')
+  const b = (tid, titulo) => ({ tid, titulo, forum: 32 })
+  const r = funilDoLote([
+    { busca: b(1, 'Psicose (1960)'), balde: null, obra: filme(539, 'Psicose', 'Psycho', '1960-06-22') },
+    { busca: b(2, 'Fuga Mortal'), balde: null, obra: filme(1000, 'Fuga Mortal', 'The Mongoose', '2026-02-01') },
+    { busca: b(3, 'Fuga Mortal (outra)'), balde: null, obra: filme(1000, 'Fuga Mortal', 'The Mongoose', '2026-02-01') },
+    { busca: b(4, 'Coisa Rara'), balde: null, obra: filme(5000, 'Coisa Rara', 'Rare', '2001-01-01') },
+    { busca: b(5, 'Psicose (1998) - 1ª Dublagem'), balde: 'versao' },
+  ], dubladas)
+  assert.equal(r.total, 5)
+  assert.deepEqual(r.porBalde, { versao: 1, 'sem-candidato': 0, ambiguo: 0, 'ja-no-app': 1, repetido: 1, falta: 2 })
+  assert.deepEqual(r.faltam.map((f) => f.chave), ['filme:5000', 'filme:1000'])
+  assert.deepEqual(r.porForum[32], { 'ja-no-app': 1, falta: 2, repetido: 1, versao: 1 })
+  assert.match(r.exemplos['ja-no-app'][0], /Psicose \(1960\) → Psicose \(1960\) filme:539/)
+})
+
+test('a projeção usa só as obras da amostra que importariam', () => {
+  const p = projecaoDoLote([
+    { status: 'completado', vozes: 10, custo: 40 },
+    { status: 'completado', vozes: 20, custo: 80 },
+    { status: 'sem-dublanet', vozes: 0, custo: 0 },
+    { status: 'sem-elenco', vozes: 0, custo: 0 },
+  ], 1000, 6000)
+  assert.equal(p.lidas, 4)
+  assert.equal(p.importariam, 2)
+  assert.equal(p.taxa, 0.5)
+  assert.equal(p.vozesPorObra, 15)
+  assert.equal(p.custoPorObra, 60)
+  assert.equal(p.obrasPrevistas, 500)
+  assert.equal(p.custoTotal, 30000)
+  assert.equal(p.dias, 5)
+  assert.equal(projecaoDoLote([], 100).dias, 0)
+})
+
+test('o índice por nome dá a mesma volta que o índice inteiro (só mais rápido)', () => {
+  const rapido = indicePorNome(INDICE)
+  const casos = [
+    [filme(1, 'Fuga Mortal', 'The Mongoose', '2026-02-01'), 43616],
+    [filme(2, 'Fuga Mortal', 'The Mongoose', '2019-02-01'), 43616],
+    [filme(3, 'Kim Possible', 'Kim Possible', '2019-02-15', [10751]), 40000],
+    [filme(3, 'Kim Possible', 'Kim Possible', '2019-02-15', [10751]), 40001],
+    [filme(4, 'Último Ato', 'Manhunt', '2017-01-01'), 39001],
+    [filme(5, 'Manhunt', 'Manhunt', '2017-01-01'), 39000],
+    [filme(539, 'Psicose', 'Psycho', '1960-06-22'), 41000],
+  ]
+  for (const [midia, tid] of casos) assert.equal(daAVolta(rapido, midia, tid), daAVolta(INDICE, midia, tid), `${midia.titulo} × ${tid}`)
+  const busca = buscaDoTopico(INDICE[1])
+  const candidatos = [filme(539, 'Psicose', 'Psycho', '1960-06-22'), filme(11252, 'Psicose', 'Psycho', '1998-12-04')]
+  assert.deepEqual(decidirTopico(rapido, busca, candidatos), decidirTopico(INDICE, busca, candidatos))
+})
