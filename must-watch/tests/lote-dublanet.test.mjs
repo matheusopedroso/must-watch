@@ -1,6 +1,7 @@
 // Lote do DubLanet (utils/loteDublanet.js): do tópico à obra do TMDB, só se a obra "der a volta" pela regra do Completar
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { anotarNaFila, filaParaGravar, lerFila, montarFila, orcamentoDaRodada, LIMITE_DO_LOTE, LIMITE_DO_DIA_TODO } from '../src/utils/loteDublanet.js'
 import { buscaDoTopico, chaveCurta, daAVolta, decidirTopico, ehDePortugal, funilDoLote, indicePorNome, lerObrasDubladas, midiaDoResultado, projecaoDoLote } from '../src/utils/loteDublanet.js'
 
 // títulos como o índice guarda: [tid, título do tópico, fórum] (32 filmes, 35 séries, 33 animações, 34 animes)
@@ -112,4 +113,29 @@ test('obra de Portugal fica de fora; a brasileira em português fica', () => {
   assert.equal(ehDePortugal(serie(1, 'Irmão do Jorel', ['BR'])), false)
   assert.equal(decidirTopico(indice, buscaDoTopico(indice[0]), [serie(308, 'Morangos com Açúcar', ['PT'])]).balde, 'portugal')
   assert.equal(decidirTopico(indice, buscaDoTopico(indice[1]), [serie(1, 'Irmão do Jorel', ['BR'])]).balde, null)
+})
+
+test('a fila: monta sem as já tentadas, lê, anota cada obra e volta para o documento', () => {
+  const faltam = [{ chave: 'serie:4376', tid: 9666 }, { chave: 'filme:603', tid: 1685 }, { chave: 'filme:585', tid: 1 }]
+  const fila = montarFila(faltam, new Set(['f585']))
+  assert.equal(fila, 's4376.9666 f603.1685')
+  const e = lerFila({ fila, tentadas: 'f585', hoje: { dia: '2026-12-12', gravacoes: 900 }, totais: { importadas: 2 } }, '2026-12-13')
+  assert.deepEqual(e.fila.map((f) => [f.chave, f.tid]), [['serie:4376', 9666], ['filme:603', 1685]])
+  // outro dia: o gasto de hoje zera
+  assert.deepEqual(e.hoje, { dia: '2026-12-13', gravacoes: 0 })
+  anotarNaFila(e, { curta: 's4376', status: 'completado', vozes: 7, gravacoes: 33 })
+  anotarNaFila(e, { curta: 'f603', status: 'sem-dublanet' })
+  assert.deepEqual(filaParaGravar(e), {
+    fila: '', tentadas: 'f585 s4376 f603', hoje: { dia: '2026-12-13', gravacoes: 33 },
+    totais: { importadas: 3, vozes: 7, gravacoes: 33, naoImportadas: 1 },
+  })
+  assert.equal(lerFila({ pausado: true }).pausado, true)
+})
+
+test('o orçamento da rodada: o limite do lote e o do dia todo do app; sem o uso do dia, metade do lote', () => {
+  assert.equal(orcamentoDaRodada({ hojeDoLote: 0, usoDoDia: 2000 }), LIMITE_DO_LOTE)
+  assert.equal(orcamentoDaRodada({ hojeDoLote: 5000, usoDoDia: 7000 }), 1000)
+  assert.equal(orcamentoDaRodada({ hojeDoLote: 0, usoDoDia: LIMITE_DO_DIA_TODO - 300 }), 300)
+  assert.equal(orcamentoDaRodada({ hojeDoLote: 0, usoDoDia: LIMITE_DO_DIA_TODO + 1 }), 0)
+  assert.equal(orcamentoDaRodada({ hojeDoLote: 1000, usoDoDia: null }), LIMITE_DO_LOTE / 2 - 1000)
 })

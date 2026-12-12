@@ -1,0 +1,43 @@
+# LOTE DO DUBLANET AUTOMÁTICO (scripts/rodadaLoteDublanet.cjs): a cada 3 horas, as próximas obras da fila
+# (admin/loteDublanet) são importadas do DubLanet, sem pressa e dentro da franquia grátis:
+# para sem gravar nada com a fila pausada (admin/loteDublanet.pausado = true), o freio ligado, a conta do mês a
+# partir de R$ 30, o orçamento do dia no fim (o lote: 6 mil gravações; o app todo: 15 mil) ou o fórum lento.
+# Cada obra entra em Auditoria → Para conferir (fonte: Lote do DubLanet). A fila: "Simular o Lote do DubLanet".
+name: Lote do DubLanet (automático)
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+    inputs:
+      max_minutos:
+        description: Até quantos minutos a rodada roda
+        default: '30'
+permissions:
+  contents: read
+concurrency:
+  group: lote-dublanet
+  cancel-in-progress: false
+defaults:
+  run:
+    working-directory: must-watch
+jobs:
+  rodada:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: must-watch/functions/package-lock.json
+      - name: Instalar dependências
+        run: (cd functions && npm ci --omit=dev)
+      - uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - name: Rodada
+        env:
+          ENV_PRODUCAO: ${{ secrets.ENV_PRODUCAO }}
+          MAX_MINUTOS: ${{ inputs.max_minutos || '30' }}
+        run: node scripts/rodadaLoteDublanet.cjs --max-minutos "$MAX_MINUTOS"

@@ -6066,6 +6066,87 @@ function projecaoDoLote(amostra = [], faltam = 0, orcamentoDia = 6e3) {
 		dias: orcamentoDia ? Math.ceil(custoTotal / orcamentoDia) : null
 	};
 }
+var LIMITE_DO_LOTE = 6e3;
+var LIMITE_DO_DIA_TODO = 15e3;
+var daChaveCurta = (c) => c?.[0] === "s" ? `serie:${c.slice(1)}` : c?.[0] === "f" ? `filme:${c.slice(1)}` : "";
+function montarFila(faltam = [], tentadas = /* @__PURE__ */ new Set()) {
+	return faltam.map((f) => `${chaveCurta(f.chave)}.${f.tid}`).filter((item) => !tentadas.has(item.split(".")[0])).join(" ");
+}
+function lerFila(doc = {}, dia = "") {
+	const fila = String(doc.fila || "").split(/\s+/).filter(Boolean).map((item) => {
+		const [curta, tid] = item.split(".");
+		return {
+			curta,
+			chave: daChaveCurta(curta),
+			tid: Number(tid) || null
+		};
+	}).filter((f) => f.chave);
+	const hoje = doc.hoje?.dia === dia ? {
+		dia,
+		gravacoes: Number(doc.hoje.gravacoes) || 0
+	} : {
+		dia,
+		gravacoes: 0
+	};
+	return {
+		fila,
+		tentadas: new Set(String(doc.tentadas || "").split(/\s+/).filter(Boolean)),
+		hoje,
+		totais: {
+			importadas: 0,
+			vozes: 0,
+			gravacoes: 0,
+			naoImportadas: 0,
+			...doc.totais || {}
+		},
+		pausado: !!doc.pausado
+	};
+}
+function orcamentoDaRodada({ hojeDoLote = 0, usoDoDia = null } = {}) {
+	const doLote = LIMITE_DO_LOTE - hojeDoLote;
+	const doDia = usoDoDia == null ? Math.floor(LIMITE_DO_LOTE / 2) - hojeDoLote : LIMITE_DO_DIA_TODO - usoDoDia;
+	return Math.max(0, Math.min(doLote, doDia));
+}
+function anotarNaFila(estado, { curta, status, vozes = 0, gravacoes = 0 }) {
+	estado.fila = estado.fila.filter((f) => f.curta !== curta);
+	estado.tentadas.add(curta);
+	estado.hoje.gravacoes += gravacoes;
+	if (status === "completado") {
+		estado.totais.importadas++;
+		estado.totais.vozes += vozes;
+		estado.totais.gravacoes += gravacoes;
+	} else estado.totais.naoImportadas++;
+	return estado;
+}
+var filaParaGravar = (estado) => ({
+	fila: estado.fila.map((f) => `${f.curta}.${f.tid}`).join(" "),
+	tentadas: [...estado.tentadas].join(" "),
+	hoje: estado.hoje,
+	totais: estado.totais
+});
+//#endregion
+//#region src/utils/consumoFirestore.js
+var FUSO_DA_COTA = "America/Los_Angeles";
+var formatoDia = new Intl.DateTimeFormat("en-CA", {
+	timeZone: FUSO_DA_COTA,
+	year: "numeric",
+	month: "2-digit",
+	day: "2-digit"
+});
+var formatoHora = new Intl.DateTimeFormat("en-US", {
+	timeZone: FUSO_DA_COTA,
+	hour: "2-digit",
+	hourCycle: "h23"
+});
+var diaDaCota = (ms) => formatoDia.format(new Date(ms));
+function meiaNoiteDaCota(dia) {
+	const [a, m, d] = dia.split("-").map(Number);
+	for (const horas of [7, 8]) {
+		const ms = Date.UTC(a, m - 1, d, horas);
+		if (diaDaCota(ms) === dia && formatoHora.format(new Date(ms)) === "00") return ms;
+	}
+	return Date.UTC(a, m - 1, d, 8);
+}
 new Intl.DateTimeFormat("en-US", {
 	timeZone: "America/Los_Angeles",
 	hourCycle: "h23",
@@ -6085,6 +6166,8 @@ exports.CANDIDATOS_POR_BUSCA = CANDIDATOS_POR_BUSCA;
 exports.FUSO_AGENDA = FUSO;
 exports.GENERO_ANIMACAO = GENERO_ANIMACAO;
 exports.LEMBRETE_ANTES_MS = LEMBRETE_ANTES_MS;
+exports.LIMITE_DO_DIA_TODO = LIMITE_DO_DIA_TODO;
+exports.LIMITE_DO_LOTE = LIMITE_DO_LOTE;
 exports.MAXIMO_PARTE_CREDITOS = MAXIMO_PARTE_CREDITOS;
 exports.MAXIMO_POR_ARQUIVO = MAXIMO_POR_ARQUIVO;
 exports.MAX_AMOSTRAS = MAX_AMOSTRAS;
@@ -6106,6 +6189,7 @@ exports.agruparPorDocumento = agruparPorDocumento;
 exports.algumGenerico = algumGenerico;
 exports.analisarPersonagem = analisarPersonagem;
 exports.anosDoPremio = anosDoPremio;
+exports.anotarNaFila = anotarNaFila;
 exports.aplicarFichaNoIndice = aplicarFichaNoIndice;
 exports.aplicarNoIndiceEstudios = aplicarNoIndiceEstudios;
 exports.aplicarNoIndicePendencias = aplicarNoIndicePendencias;
@@ -6150,6 +6234,7 @@ exports.descricaoDoEpisodio = descricaoDoEpisodio;
 exports.descricaoDoEstudio = descricaoDoEstudio;
 exports.descricaoDoPersonagem = descricaoDoPersonagem;
 exports.descricaoDosDubladoresDoAtor = descricaoDosDubladoresDoAtor;
+exports.diaDaCota = diaDaCota;
 exports.diaEm = diaEm;
 exports.divergenciasDoTopico = divergenciasDoTopico;
 exports.dividirIndiceBusca = dividirIndiceBusca;
@@ -6176,6 +6261,7 @@ exports.esquemaTemporada = esquemaTemporada;
 exports.estudiosUsados = estudiosUsados;
 exports.fechamentoDoBolao = fechamentoDoBolao;
 exports.fichaDoArquivoDublanet = fichaDoArquivoDublanet;
+exports.filaParaGravar = filaParaGravar;
 exports.fotoDaPessoa = fotoDaPessoa;
 exports.fotoExibidaDaPessoa = fotoExibidaDaPessoa;
 exports.fundoDoEspecial = fundoDoEspecial;
@@ -6206,6 +6292,7 @@ exports.jaLancou = jaLancou;
 exports.juntarPartes = juntarPartes;
 exports.lerCodigoGrupo = lerCodigoGrupo;
 exports.lerEdicao = lerEdicao;
+exports.lerFila = lerFila;
 exports.lerIndiceBusca = lerIndiceBusca;
 exports.lerObrasDubladas = lerObrasDubladas;
 exports.ligacoesDaObra = ligacoesDaObra;
@@ -6217,12 +6304,14 @@ exports.linhaDaColecao = linhaDaColecao;
 exports.marcaDeFalecimento = marcaDeFalecimento;
 exports.marcantesDoEstudio = marcantesDoEstudio;
 exports.mediaDasNotas = mediaDasNotas;
+exports.meiaNoiteDaCota = meiaNoiteDaCota;
 exports.mensagemLembrete = mensagemLembrete;
 exports.mensagemResultado = mensagemResultado;
 exports.midiaDoResultado = midiaDoResultado;
 exports.midiaParaImportacao = midiaParaImportacao;
 exports.migalhas = migalhas;
 exports.montarEdicao = montarEdicao;
+exports.montarFila = montarFila;
 exports.montarGravacoesDublagem = montarGravacoesDublagem;
 exports.montarIndiceBusca = montarIndiceBusca;
 exports.montarIndiceEstudios = montarIndiceEstudios;
@@ -6239,6 +6328,7 @@ exports.obraDoTmdb = obraDoTmdb;
 exports.obrasDaEdicao = obrasDaEdicao;
 exports.obrasEVozesDoEstudio = obrasEVozesDoEstudio;
 exports.obrasParaConferir = obrasParaConferir;
+exports.orcamentoDaRodada = orcamentoDaRodada;
 exports.ordenarPorDestaque = ordenarPorDestaque;
 exports.papelPrincipal = papelPrincipal;
 exports.parteDaLista = parteDaLista;

@@ -172,3 +172,71 @@ export function projecaoDoLote(amostra = [], faltam = 0, orcamentoDia = 6000) {
   const custoTotal = Math.round(obrasPrevistas * custoPorObra)
   return { lidas, importariam: importadas.length, taxa, vozesPorObra, custoPorObra, obrasPrevistas, vozesPrevistas: Math.round(obrasPrevistas * vozesPorObra), custoTotal, dias: orcamentoDia ? Math.ceil(custoTotal / orcamentoDia) : null }
 }
+
+/*
+ * A FILA do lote automático (admin/loteDublanet, só o admin lê; scripts/rodadaLoteDublanet.cjs):
+ *   fila:     "s4376.9666 f603.1685 …"  as obras que faltam, a mais popular primeiro (chave curta.tid)
+ *   tentadas: "s4376 f585 …"            as que já passaram pela rodada (importadas ou não): a fila remontada
+ *                                         (toda semana, com o índice novo do DubLanet) não as traz de volta
+ *   hoje:     { dia, gravacoes }        o que o lote gastou no dia da cota (o limite dele: LIMITE_DO_LOTE)
+ *   totais:   { importadas, vozes, gravacoes, naoImportadas }
+ * Um documento só: ~11 mil obras ≈ 200 KB (o limite do Firestore é 1 MiB).
+ */
+export const LIMITE_DO_LOTE = 6000          // gravações por dia: 30% da franquia grátis (20 mil)
+export const LIMITE_DO_DIA_TODO = 15000     // o app inteiro no dia (= LIMITE_DA_IMPORTACAO): com o resto do app junto
+
+const daChaveCurta = (c) => (c?.[0] === 's' ? `serie:${c.slice(1)}` : c?.[0] === 'f' ? `filme:${c.slice(1)}` : '')
+
+/* a fila nova a partir do funil (faltam, já na ordem), sem as que já foram tentadas */
+export function montarFila(faltam = [], tentadas = new Set()) {
+  return faltam.map((f) => `${chaveCurta(f.chave)}.${f.tid}`).filter((item) => !tentadas.has(item.split('.')[0])).join(' ')
+}
+
+export function lerFila(doc = {}, dia = '') {
+  const fila = String(doc.fila || '').split(/\s+/).filter(Boolean).map((item) => {
+    const [curta, tid] = item.split('.')
+    return { curta, chave: daChaveCurta(curta), tid: Number(tid) || null }
+  }).filter((f) => f.chave)
+  const hoje = doc.hoje?.dia === dia ? { dia, gravacoes: Number(doc.hoje.gravacoes) || 0 } : { dia, gravacoes: 0 }
+  return {
+    fila,
+    tentadas: new Set(String(doc.tentadas || '').split(/\s+/).filter(Boolean)),
+    hoje,
+    totais: { importadas: 0, vozes: 0, gravacoes: 0, naoImportadas: 0, ...(doc.totais || {}) },
+    pausado: !!doc.pausado,
+  }
+}
+
+/*
+ * Quanto a rodada pode gravar: o que sobra do limite do lote no dia e o que sobra do dia todo do app
+ * (usoDoDia: as gravações do projeto hoje, do Cloud Monitoring; null = não deu para ler → só o limite do lote,
+ * pela metade, por cautela).
+ */
+export function orcamentoDaRodada({ hojeDoLote = 0, usoDoDia = null } = {}) {
+  const doLote = LIMITE_DO_LOTE - hojeDoLote
+  const doDia = usoDoDia == null ? Math.floor(LIMITE_DO_LOTE / 2) - hojeDoLote : LIMITE_DO_DIA_TODO - usoDoDia
+  return Math.max(0, Math.min(doLote, doDia))
+}
+
+/* a obra passou pela rodada: sai da fila, entra nas tentadas e soma nos totais */
+export function anotarNaFila(estado, { curta, status, vozes = 0, gravacoes = 0 }) {
+  estado.fila = estado.fila.filter((f) => f.curta !== curta)
+  estado.tentadas.add(curta)
+  estado.hoje.gravacoes += gravacoes
+  if (status === 'completado') {
+    estado.totais.importadas++
+    estado.totais.vozes += vozes
+    estado.totais.gravacoes += gravacoes
+  } else {
+    estado.totais.naoImportadas++
+  }
+  return estado
+}
+
+/* o estado → os campos do documento */
+export const filaParaGravar = (estado) => ({
+  fila: estado.fila.map((f) => `${f.curta}.${f.tid}`).join(' '),
+  tentadas: [...estado.tentadas].join(' '),
+  hoje: estado.hoje,
+  totais: estado.totais,
+})

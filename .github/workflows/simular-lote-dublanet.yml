@@ -2,10 +2,18 @@
 # no app, e quanto custaria importá-las. NADA é gravado. Leituras: o índice do DubLanet (~12), obrasDubladas (1) e
 # uma por obra da amostra. O fórum recebe no máximo "amostra" pedidos, um a cada 6 s (as fichas ficam na borda por
 # 30 dias). O resultado sai no resumo da execução; a lista completa no artefato "lote-dublanet".
+# "guardar a fila" (e toda terça, depois do índice novo do DubLanet às segundas): grava a fila do lote automático
+# (admin/loteDublanet: 1 leitura + 1 gravação), sem as obras que já passaram por ele.
 name: Simular o Lote do DubLanet
 on:
+  schedule:
+    - cron: '23 9 * * 2'   # terça, 06:23 de Brasília: monta a fila de novo (sem amostra)
   workflow_dispatch:
     inputs:
+      guardar_fila:
+        description: Guardar a fila do lote automático (admin/loteDublanet)
+        type: boolean
+        default: false
       max:
         description: Quantos tópicos do índice (0 = todos)
         default: '0'
@@ -44,7 +52,8 @@ jobs:
           MAX: ${{ inputs.max }}
           AMOSTRA: ${{ inputs.amostra }}
           TIPO: ${{ inputs.tipo }}
-        run: node scripts/simularLoteDublanet.cjs --max "$MAX" --amostra "$AMOSTRA" --tipo "$TIPO"
+          GUARDAR: ${{ (github.event_name == 'schedule' || inputs.guardar_fila) && '--guardar-fila' || '' }}
+        run: node scripts/simularLoteDublanet.cjs --max "${MAX:-0}" --amostra "${AMOSTRA:-0}" --tipo "$TIPO" $GUARDAR
       - name: Guardar a lista
         if: always()
         uses: actions/upload-artifact@v7

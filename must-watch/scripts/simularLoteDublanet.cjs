@@ -8,6 +8,8 @@
  *     O fórum recebe no máximo N pedidos, um a cada 6 s. Custo: N leituras (dublagens/{obra}, quase todas vazias).
  *   node scripts/simularLoteDublanet.cjs [--max 0] [--amostra 30] [--tipo filme|serie]   (--max 0 = o índice inteiro;
  *   --tipo: a amostra só de filmes ou só de séries — as mais populares são quase todas séries)
+ *   --guardar-fila: grava a fila do lote automático (admin/loteDublanet: 1 leitura + 1 gravação), sem as obras
+ *   que já passaram por ele (scripts/rodadaLoteDublanet.cjs). É o único jeito deste script gravar algo.
  * Workflow: .github/workflows/simular-lote-dublanet.yml. Saída: o resumo da execução e lote-dublanet.json (artefato).
  */
 const path = require('node:path')
@@ -80,6 +82,16 @@ async function principal() {
   const segundos = Math.round((Date.now() - inicio) / 1000)
   console.log(`\n== Etapa A: ${funil.total} tópicos em ${segundos} s (${pedidosTmdb} pedidos ao TMDB) ==`)
   for (const [balde, n] of Object.entries(funil.porBalde)) console.log(`  ${balde}: ${n}`)
+
+  if (process.argv.includes('--guardar-fila')) {
+    const ref = db.doc('admin/loteDublanet')
+    const atual = (await ref.get()).data() || {}
+    const tentadas = new Set(String(atual.tentadas || '').split(/\s+/).filter(Boolean))
+    const fila = g.montarFila(funil.faltam, tentadas)
+    const n = fila ? fila.split(' ').length : 0
+    await ref.set({ fila, montadaEm: Date.now(), naMontagem: n, funil: funil.porBalde }, { merge: true })
+    console.log(`\nFila do lote guardada: ${n} obras (${tentadas.size} já tentadas ficaram de fora).`)
+  }
 
   // Etapa B
   const paraAmostra = tipoAmostra ? funil.faltam.filter((f) => f.chave.startsWith(`${tipoAmostra}:`)) : funil.faltam
