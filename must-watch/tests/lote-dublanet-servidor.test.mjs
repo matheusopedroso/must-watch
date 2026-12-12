@@ -120,6 +120,11 @@ test('a trava de custo: o freio ligado ou a conta do mês a partir de R$ 30 para
   assert.match(await travaDeCusto(bancoDeMentira({ 'admin/freio': { ativo: true, motivo: 'teste' } })), /freio/)
   assert.match(await travaDeCusto(bancoDeMentira({ 'admin/freio': { ultimo: { custo: 31.5, inicio } } })), /R\$ 31\.50/)
   assert.equal(await travaDeCusto(bancoDeMentira({ 'admin/freio': { ultimo: { custo: 12, inicio } } })), null)
-  // o aviso do mês passado não conta
+  // o aviso do mês passado não conta (nem o do mesmo mês de outro ano)
   assert.equal(await travaDeCusto(bancoDeMentira({ 'admin/freio': { ultimo: { custo: 99, inicio: '2020-01-01T08:00:00Z' } } })), null)
+  const mesmoMesOutroAno = inicio.replace(/^\d{4}/, (a) => String(Number(a) - 1))
+  assert.equal(await travaDeCusto(bancoDeMentira({ 'admin/freio': { ultimo: { custo: 99, inicio: mesmoMesOutroAno } } })), null)
+  // outra moeda: não compara com reais, para e pede para conferir
+  assert.match(await travaDeCusto(bancoDeMentira({ 'admin/freio': { ultimo: { custo: 5, moeda: 'USD', inicio } } })), /USD/)
+  assert.equal(await travaDeCusto(bancoDeMentira({ 'admin/freio': { ultimo: { custo: 5, moeda: 'BRL', inicio } } })), null)
 })

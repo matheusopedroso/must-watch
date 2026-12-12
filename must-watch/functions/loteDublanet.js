@@ -153,9 +153,13 @@ const LIMITE_MES_DO_LOTE = 30 // R$: a R$ 10 do teto de R$ 40, o lote para (o re
 async function travaDeCusto(db, { limiteMes = LIMITE_MES_DO_LOTE } = {}) {
   const freio = (await db.doc('admin/freio').get()).data() || {}
   if (freio.ativo) return `o freio de custo está ligado (${freio.motivo || 'sem motivo'})`
-  const custo = Number(freio.ultimo?.custo)
-  const doMes = freio.ultimo?.inicio && new Date(freio.ultimo.inicio).getMonth() === new Date().getMonth()
-  if (doMes && custo >= limiteMes) return `a conta do mês chegou a R$ ${custo.toFixed(2)} (o lote para em R$ ${limiteMes})`
+  const u = freio.ultimo || {}
+  // o aviso do orçamento deste mês (o começo da conta: "2026-12-01T08:00:00Z"; ano e mês, não só o mês)
+  if (!u.inicio || String(u.inicio).slice(0, 7) !== new Date().toISOString().slice(0, 7)) return null
+  // o teto é em reais: com a conta em outra moeda, a comparação não vale (melhor parar e conferir)
+  if (u.moeda && u.moeda !== 'BRL') return `a conta está em ${u.moeda}, não em reais: confira o limite do lote`
+  const custo = Number(u.custo)
+  if (custo >= limiteMes) return `a conta do mês chegou a R$ ${custo.toFixed(2)} (o lote para em R$ ${limiteMes})`
   return null
 }
 

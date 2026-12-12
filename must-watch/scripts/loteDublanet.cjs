@@ -3,7 +3,8 @@
  * do Completar (functions/completarDublanet.js → planoDaObra) e grava com functions/loteDublanet.js → gravarPlano.
  *   node scripts/loteDublanet.cjs --obras serie:4376,filme:603 [--gravar]
  * Sem --gravar: só mostra o que gravaria (as vozes de cada ator), nada é gravado.
- * Antes de cada obra: a trava de custo (o freio ligado ou a conta do mês a partir de R$ 30 → para).
+ * Antes de cada obra: a trava de custo (o freio ligado ou a conta do mês a partir de R$ 30 → para) e o teto da
+ * execução: a soma das gravações previstas não passa do orçamento do dia do lote (ORCAMENTO.gravacoes, 30% da franquia).
  * O fórum: um pedido a cada 6 s. Workflow: .github/workflows/lote-dublanet.yml. Saída: o resumo da execução.
  */
 const path = require('node:path')
@@ -25,15 +26,21 @@ async function principal() {
   initializeApp({ credential: applicationDefault() })
   const db = getFirestore()
   const g = require(path.join(__dirname, '..', 'functions', 'gerado', 'dublagem.cjs'))
-  const { contextoDoServidor, planoDaObra } = require(path.join(__dirname, '..', 'functions', 'completarDublanet.js'))
-  const { gravarPlano, travaDeCusto } = require(path.join(__dirname, '..', 'functions', 'loteDublanet.js'))
+  const { contextoDoServidor, planoDaObra, ORCAMENTO } = require(path.join(__dirname, '..', 'functions', 'completarDublanet.js'))
+  const { gravarPlano, travaDeCusto, EXTRA_OBRA_NOVA } = require(path.join(__dirname, '..', 'functions', 'loteDublanet.js'))
   const { lerRegistroDePartes } = require(path.join(__dirname, '..', 'functions', 'indiceDublador.js'))
 
   const dormir = (ms) => new Promise((r) => setTimeout(r, ms))
   const ctx = contextoDoServidor(db, { chaveTmdb, dormir, pausa: 6000 })
   const partesDe = gravar ? await lerRegistroDePartes(db) : null
   const resumo = [`## Lote do DubLanet: ${gravar ? '**gravando**' : 'só mostrando (nada gravado)'}`, '']
+  // o estado do freio e da conta (a trava compara em reais: a moeda tem que ser BRL)
+  const u = (await db.doc('admin/freio').get()).data()?.ultimo || {}
+  const conta = `Conta do mês (último aviso do orçamento): ${u.custo ?? '?'} ${u.moeda || '?'} (desde ${String(u.inicio || '?').slice(0, 10)})`
+  resumo.push(conta, '')
+  console.log(conta)
   let total = 0
+  let previsto = 0
   for (const chave of obras) {
     const trava = await travaDeCusto(db)
     if (trava) { resumo.push(`**Parou antes de ${chave}: ${trava}.**`); console.log(`Parou: ${trava}`); break }
@@ -47,7 +54,14 @@ async function principal() {
       console.log(`${chave}: ${msg}`)
       continue
     }
-    const custo = plano.status === 'completado' ? g.custoDasGravacoes(plano.caminhos) : 0
+    const custo = plano.status === 'completado' ? g.custoDasGravacoes(plano.caminhos) + EXTRA_OBRA_NOVA : 0
+    // o teto da execução: esta obra passaria do orçamento do dia do lote → para aqui (as outras ficam para depois)
+    if (previsto + custo > ORCAMENTO.gravacoes) {
+      resumo.push(`**Parou em ${plano.titulo || chave}: com ela, a execução passaria de ${ORCAMENTO.gravacoes} gravações (já previstas: ${previsto}).**`)
+      console.log(`Parou: teto da execução (${previsto} + ${custo} > ${ORCAMENTO.gravacoes})`)
+      break
+    }
+    previsto += custo
     resumo.push(`### ${plano.titulo || chave} \`${chave}\`: ${plano.status}${plano.vozes ? ` · ${plano.vozes} vozes · ~${custo} gravações` : ''}`)
     if (plano.url) resumo.push(`Fonte: ${plano.url}`)
     if (plano.motivo) resumo.push(`Motivo: ${plano.motivo}`)
@@ -66,6 +80,7 @@ async function principal() {
     }
     resumo.push('')
   }
+  resumo.push(`Previsto: ~${previsto} gravações (com o espelho dos dubladores).`)
   if (gravar) resumo.push(`Total gravado: ${total} documentos. Os gatilhos (espelharVinculos) rodam em seguida: confira no Diagnóstico.`)
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, resumo.join('\n'))
 }
