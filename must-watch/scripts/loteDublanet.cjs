@@ -70,7 +70,9 @@ async function principal() {
       resumo.push('', '| Ator | Personagem | Voz |', '|---|---|---|')
       for (const e of entradas) resumo.push(`| ${e.ator.nome} | ${e.ator.personagemBr || e.ator.personagem || ''} | ${e.lista.map((d) => `${d.nome}${d.estudio ? ` (${d.estudio})` : ''}`).join(', ')} |`)
     }
-    console.log(`${chave} ${plano.titulo}: ${plano.status}, ${plano.vozes || 0} vozes, ~${custo} gravações`)
+    console.log(`${chave} ${plano.titulo}: ${plano.status}, ${plano.vozes || 0} vozes, ~${custo} gravações${plano.url ? ` · ${plano.url}` : ''}`)
+    // a mesma lista nos registros (o resumo da execução só abre no navegador)
+    for (const e of entradas) console.log(`  ${e.ator.nome} (${e.ator.personagemBr || e.ator.personagem || '?'}) → ${e.lista.map((d) => `${d.nome}${d.estudio ? ` [${d.estudio}]` : ''}`).join(', ')}`)
     if (gravar && plano.status === 'completado') {
       const r = await gravarPlano(db, FieldValue, plano, { partesDe })
       total += r.gravadas
