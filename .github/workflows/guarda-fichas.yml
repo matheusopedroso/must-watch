@@ -1,6 +1,7 @@
 # A GUARDA ÚNICA das fichas do DubLanet (cloudflare/borda.js): cria no Cloudflare o espaço do Workers KV
-# "fichas-dublanet", se ainda não existir, e mostra o id (o id não é segredo: vai para cloudflare/wrangler.toml).
-# Rodar uma vez. Usa os segredos CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID (o token precisa de "Workers KV Storage: Edit").
+# "fichas-dublanet", se ainda não existir, e mostra o id (o id não é segredo: vai para cloudflare/wrangler.toml)
+# e quantas fichas ela guarda (as primeiras, para conferir). Pode rodar sempre: listar não grava nada
+# (o plano grátis do KV tem 1.000 listagens por dia). Usa os segredos CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID (o token precisa de "Workers KV Storage: Edit").
 name: Criar a guarda das fichas (KV)
 on:
   workflow_dispatch:
@@ -25,4 +26,7 @@ jobs:
             npx --yes wrangler@4 kv namespace create fichas-dublanet
             lista=$(npx --yes wrangler@4 kv namespace list)
           fi
-          echo "$lista" | python3 -c "import json,sys; [print('ESPACO', n['title'], n['id']) for n in json.load(sys.stdin) if n['title']=='fichas-dublanet']"
+          id=$(echo "$lista" | python3 -c "import json,sys; print(next(n['id'] for n in json.load(sys.stdin) if n['title']=='fichas-dublanet'))")
+          echo "ESPACO fichas-dublanet $id"
+          npx --yes wrangler@4 kv key list --namespace-id "$id" --remote > chaves.json
+          python3 -c "import json; c=json.load(open('chaves.json')); print('FICHAS NA GUARDA', len(c)); [print('  ', k['name']) for k in c[:20]]"
