@@ -1,7 +1,7 @@
 // Lote do DubLanet (utils/loteDublanet.js): do tópico à obra do TMDB, só se a obra "der a volta" pela regra do Completar
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buscaDoTopico, chaveCurta, daAVolta, decidirTopico, funilDoLote, indicePorNome, lerObrasDubladas, midiaDoResultado, projecaoDoLote } from '../src/utils/loteDublanet.js'
+import { buscaDoTopico, chaveCurta, daAVolta, decidirTopico, ehDePortugal, funilDoLote, indicePorNome, lerObrasDubladas, midiaDoResultado, projecaoDoLote } from '../src/utils/loteDublanet.js'
 
 // títulos como o índice guarda: [tid, título do tópico, fórum] (32 filmes, 35 séries, 33 animações, 34 animes)
 const INDICE = [
@@ -64,7 +64,7 @@ test('o funil separa o que já tem dublagem, o repetido e o que falta (mais popu
     { busca: b(5, 'Psicose (1998) - 1ª Dublagem'), balde: 'versao' },
   ], dubladas)
   assert.equal(r.total, 5)
-  assert.deepEqual(r.porBalde, { versao: 1, 'sem-candidato': 0, ambiguo: 0, 'ja-no-app': 1, repetido: 1, falta: 2 })
+  assert.deepEqual(r.porBalde, { versao: 1, 'sem-candidato': 0, ambiguo: 0, portugal: 0, 'ja-no-app': 1, repetido: 1, falta: 2 })
   assert.deepEqual(r.faltam.map((f) => f.chave), ['filme:5000', 'filme:1000'])
   assert.deepEqual(r.porForum[32], { 'ja-no-app': 1, falta: 2, repetido: 1, versao: 1 })
   assert.match(r.exemplos['ja-no-app'][0], /Psicose \(1960\) → Psicose \(1960\) filme:539/)
@@ -103,4 +103,13 @@ test('o índice por nome dá a mesma volta que o índice inteiro (só mais rápi
   const busca = buscaDoTopico(INDICE[1])
   const candidatos = [filme(539, 'Psicose', 'Psycho', '1960-06-22'), filme(11252, 'Psicose', 'Psycho', '1998-12-04')]
   assert.deepEqual(decidirTopico(rapido, busca, candidatos), decidirTopico(INDICE, busca, candidatos))
+})
+
+test('obra de Portugal fica de fora; a brasileira em português fica', () => {
+  const serie = (id, nome, paises) => midiaDoResultado({ id, name: nome, original_name: nome, first_air_date: '2003-08-30', original_language: 'pt', origin_country: paises }, 'serie')
+  const indice = [[15851, 'Morangos com Açúcar - 2003', 35], [99, 'Irmão do Jorel', 45]]
+  assert.equal(ehDePortugal(serie(308, 'Morangos com Açúcar', ['PT'])), true)
+  assert.equal(ehDePortugal(serie(1, 'Irmão do Jorel', ['BR'])), false)
+  assert.equal(decidirTopico(indice, buscaDoTopico(indice[0]), [serie(308, 'Morangos com Açúcar', ['PT'])]).balde, 'portugal')
+  assert.equal(decidirTopico(indice, buscaDoTopico(indice[1]), [serie(1, 'Irmão do Jorel', ['BR'])]).balde, null)
 })

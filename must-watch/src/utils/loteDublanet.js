@@ -10,13 +10,20 @@
  *   ambiguo       mais de uma obra dá a volta (o mesmo nome, sem ano que separe)
  *   ja-no-app     a obra já tem dublagem no app (as incompletas são do Completar)
  *   repetido      outro tópico já levou a mesma obra
+ *   portugal      obra portuguesa (o idioma original é o português e o país, Portugal): regra do app, nada de pt-PT
  *   falta         a obra não está no app: é o que o lote importaria (por popularidade)
  * Só regra (servidor e testes, via utils/paraServidor.js); testes em tests/lote-dublanet.test.mjs.
  */
 import { FORUNS_DUBLANET, ehAnimacao, lerTituloDoTopico, topicosDoTitulo, topicosParaAutomatico } from './indiceDublanet.js'
 import { paraComparar } from './texto.js'
 
-export const BALDES_LOTE_DUBLANET = ['versao', 'sem-candidato', 'ambiguo', 'ja-no-app', 'repetido', 'falta']
+export const BALDES_LOTE_DUBLANET = ['versao', 'sem-candidato', 'ambiguo', 'portugal', 'ja-no-app', 'repetido', 'falta']
+
+/*
+ * Obra de Portugal: o idioma original é o português e o país de origem é Portugal (a busca do TMDB traz
+ * origin_country). As animações brasileiras e as obras do Brasil, também em português, ficam (são do app).
+ */
+export const ehDePortugal = (obra) => obra?.idioma === 'pt' && (obra?.paises || []).includes('PT')
 // quantos resultados de cada busca no TMDB são testados (os primeiros são os de nome mais parecido)
 export const CANDIDATOS_POR_BUSCA = 5
 
@@ -57,6 +64,8 @@ export function midiaDoResultado(r, tipo) {
     ano: data ? String(data).slice(0, 4) : null,
     generoIds: Array.isArray(r?.genre_ids) ? r.genre_ids : [],
     popularidade: Number(r?.popularity) || 0,
+    idioma: r?.original_language || null,
+    paises: Array.isArray(r?.origin_country) ? r.origin_country : [],
     poster: r?.poster_path || null,
   }
 }
@@ -100,6 +109,7 @@ export function decidirTopico(entradas, busca, candidatos = []) {
   const voltam = [...porChave.values()]
   if (!voltam.length) return { balde: 'sem-candidato' }
   if (voltam.length > 1) return { balde: 'ambiguo', outras: voltam.map((c) => `${c.titulo} (${c.ano || '?'}) ${c.chave}`) }
+  if (ehDePortugal(voltam[0])) return { balde: 'portugal', obra: voltam[0] }
   return { balde: null, obra: voltam[0] }
 }
 

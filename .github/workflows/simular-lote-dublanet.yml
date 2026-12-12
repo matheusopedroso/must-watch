@@ -12,6 +12,11 @@ on:
       amostra:
         description: Quantas obras que faltam passam pela importação de verdade (lendo a ficha; até 100)
         default: '30'
+      tipo:
+        description: A amostra só de filmes ou só de séries (vazio = as mais populares, quase todas séries)
+        type: choice
+        options: ['', filme, serie]
+        default: ''
 permissions:
   contents: read
 defaults:
@@ -38,7 +43,8 @@ jobs:
           ENV_PRODUCAO: ${{ secrets.ENV_PRODUCAO }}
           MAX: ${{ inputs.max }}
           AMOSTRA: ${{ inputs.amostra }}
-        run: node scripts/simularLoteDublanet.cjs --max "$MAX" --amostra "$AMOSTRA"
+          TIPO: ${{ inputs.tipo }}
+        run: node scripts/simularLoteDublanet.cjs --max "$MAX" --amostra "$AMOSTRA" --tipo "$TIPO"
       - name: Guardar a lista
         if: always()
         uses: actions/upload-artifact@v7

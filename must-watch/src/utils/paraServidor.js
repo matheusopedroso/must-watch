@@ -75,6 +75,6 @@ export { completudeDaDublagem } from './completudeDublagem'
 export { entradasDaImportacao, estudiosUsados } from './listaImportacao'
 export { ehAnimacao, divergenciasDoTopico, textoDasDivergencias } from './indiceDublanet'
 // o Lote do DubLanet (functions/loteDublanet.js): do tópico à obra que falta no app
-export { buscaDoTopico, midiaDoResultado, indicePorNome, daAVolta, decidirTopico, funilDoLote, projecaoDoLote, lerObrasDubladas, chaveCurta, CANDIDATOS_POR_BUSCA } from './loteDublanet'
+export { buscaDoTopico, midiaDoResultado, ehDePortugal, indicePorNome, daAVolta, decidirTopico, funilDoLote, projecaoDoLote, lerObrasDubladas, chaveCurta, CANDIDATOS_POR_BUSCA } from './loteDublanet'
 export { lerIndiceBusca } from './indiceBusca'
 export { custoDasGravacoes } from './franquiaDiaria'

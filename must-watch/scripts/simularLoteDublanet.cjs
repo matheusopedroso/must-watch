@@ -6,7 +6,8 @@
  *   Etapa B (a amostra): as N obras que faltam mais populares passam pela importação de verdade (a do Completar),
  *     lendo a ficha do tópico pela borda (guardada por 30 dias: a importação de verdade não pede de novo).
  *     O fórum recebe no máximo N pedidos, um a cada 6 s. Custo: N leituras (dublagens/{obra}, quase todas vazias).
- *   node scripts/simularLoteDublanet.cjs [--max 0] [--amostra 30]   (--max 0 = o índice inteiro)
+ *   node scripts/simularLoteDublanet.cjs [--max 0] [--amostra 30] [--tipo filme|serie]   (--max 0 = o índice inteiro;
+ *   --tipo: a amostra só de filmes ou só de séries — as mais populares são quase todas séries)
  * Workflow: .github/workflows/simular-lote-dublanet.yml. Saída: o resumo da execução e lote-dublanet.json (artefato).
  */
 const path = require('node:path')
@@ -24,6 +25,8 @@ async function principal() {
   const { getFirestore } = doFunctions('firebase-admin/firestore')
   const max = arg('max', 0)
   const nAmostra = Math.min(arg('amostra', 30), 100)
+  const iTipo = process.argv.indexOf('--tipo')
+  const tipoAmostra = ['filme', 'serie'].includes(process.argv[iTipo + 1]) && iTipo >= 0 ? process.argv[iTipo + 1] : ''
   const chaveTmdb = (process.env.TMDB_KEY || (String(process.env.ENV_PRODUCAO || '').match(/^VITE_TMDB_KEY=(.*)$/m) || [])[1] || '').trim()
   if (!chaveTmdb) throw new Error('Sem a chave do TMDB (TMDB_KEY ou ENV_PRODUCAO).')
   initializeApp({ credential: applicationDefault() })
@@ -79,25 +82,27 @@ async function principal() {
   for (const [balde, n] of Object.entries(funil.porBalde)) console.log(`  ${balde}: ${n}`)
 
   // Etapa B
-  console.log(`\n== Etapa B: as ${Math.min(nAmostra, funil.faltam.length)} obras que faltam mais populares, pela importação de verdade ==`)
+  const paraAmostra = tipoAmostra ? funil.faltam.filter((f) => f.chave.startsWith(`${tipoAmostra}:`)) : funil.faltam
+  console.log(`\n== Etapa B: as ${Math.min(nAmostra, paraAmostra.length)} obras que faltam mais populares${tipoAmostra ? ` (só ${tipoAmostra}s)` : ''}, pela importação de verdade ==`)
   const ctx = contextoDoServidor(db, { chaveTmdb, dormir, pausa: 6000 })
-  const amostra = await amostraDoLote(ctx, funil.faltam, { max: nAmostra, lerObra: async (chave) => (await db.doc(`dublagens/${chave}`).get()).data() || null })
+  const amostra = await amostraDoLote(ctx, paraAmostra, { max: nAmostra, lerObra: async (chave) => (await db.doc(`dublagens/${chave}`).get()).data() || null })
   for (const a of amostra) console.log(`  ${a.obra} [${a.chave}] ← tópico ${a.tid}: ${a.status}${a.vozes ? ` (${a.vozes} vozes, ${a.custo} gravações)` : ''}${a.motivo ? ` · ${a.motivo}` : ''}${a.erro ? ` · ${a.erro}` : ''}`)
   const lentas = amostra.filter((a) => a.status === 'dublanet-fora').length
   const caiu = lentas >= 3 && amostra.slice(-3).every((a) => a.status === 'dublanet-fora')
   const valida = amostra.filter((a) => a.status !== 'dublanet-fora' && a.status !== 'erro')
-  const p = g.projecaoDoLote(valida, funil.faltam.length, ORCAMENTO.gravacoes)
+  // a projeção vale para o tipo da amostra (os filmes e as séries têm tamanhos bem diferentes)
+  const p = g.projecaoDoLote(valida, paraAmostra.length, ORCAMENTO.gravacoes)
   const pct = (x) => `${Math.round(x * 100)}%`
   const linhasProjecao = [
     `Amostra: ${p.lidas} obras lidas${lentas ? ` (${lentas} fichas puladas: o DubLanet demorou demais)` : ''}${caiu ? ' — parou depois de 3 seguidas' : ''}; importariam ${p.importariam} (${pct(p.taxa)}).`,
     `Por obra importada: ~${p.vozesPorObra.toFixed(1)} vozes, ~${p.custoPorObra.toFixed(0)} gravações (com o espelho e os estúdios).`,
-    `Projeção para as ${funil.faltam.length} que faltam: ~${p.obrasPrevistas} obras, ~${p.vozesPrevistas} vozes, ~${p.custoTotal} gravações → ~${p.dias} dias a ${ORCAMENTO.gravacoes}/dia (30%).`,
+    `Projeção para as ${paraAmostra.length} que faltam${tipoAmostra ? ` (${tipoAmostra}s)` : ''}: ~${p.obrasPrevistas} obras, ~${p.vozesPrevistas} vozes, ~${p.custoTotal} gravações → ~${p.dias} dias a ${ORCAMENTO.gravacoes}/dia (30%).`,
   ]
   console.log(`\n${linhasProjecao.join('\n')}`)
 
   fs.writeFileSync('lote-dublanet.json', JSON.stringify({ geradoEm: new Date().toISOString(), funil: { ...funil, faltam: undefined }, faltam: funil.faltam, amostra, projecao: p }, null, 1))
   if (process.env.GITHUB_STEP_SUMMARY) {
-    const nomes = { versao: 'Com versão (o admin escolhe)', 'sem-candidato': 'Sem obra no TMDB que dê a volta', ambiguo: 'Ambíguo (mais de uma obra)', 'ja-no-app': 'Já tem dublagem no app', repetido: 'Repetido (outro tópico, mesma obra)', falta: '**Falta no app**' }
+    const nomes = { portugal: 'De Portugal (fica de fora)', versao: 'Com versão (o admin escolhe)', 'sem-candidato': 'Sem obra no TMDB que dê a volta', ambiguo: 'Ambíguo (mais de uma obra)', 'ja-no-app': 'Já tem dublagem no app', repetido: 'Repetido (outro tópico, mesma obra)', falta: '**Falta no app**' }
     const secoes = { 32: 'Filmes', 35: 'Séries', 36: 'Novelas', 33: 'Animações', 34: 'Animes', 45: 'Anim. brasileiras' }
     const foruns = Object.keys(funil.porForum).sort()
     fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, [

@@ -5918,10 +5918,12 @@ var BALDES_LOTE_DUBLANET = [
 	"versao",
 	"sem-candidato",
 	"ambiguo",
+	"portugal",
 	"ja-no-app",
 	"repetido",
 	"falta"
 ];
+var ehDePortugal = (obra) => obra?.idioma === "pt" && (obra?.paises || []).includes("PT");
 var CANDIDATOS_POR_BUSCA = 5;
 function buscaDoTopico([tid, titulo, forum] = []) {
 	const lido = lerTituloDoTopico(titulo);
@@ -5953,6 +5955,8 @@ function midiaDoResultado(r, tipo) {
 		ano: data ? String(data).slice(0, 4) : null,
 		generoIds: Array.isArray(r?.genre_ids) ? r.genre_ids : [],
 		popularidade: Number(r?.popularity) || 0,
+		idioma: r?.original_language || null,
+		paises: Array.isArray(r?.origin_country) ? r.origin_country : [],
 		poster: r?.poster_path || null
 	};
 }
@@ -5986,6 +5990,10 @@ function decidirTopico(entradas, busca, candidatos = []) {
 	if (voltam.length > 1) return {
 		balde: "ambiguo",
 		outras: voltam.map((c) => `${c.titulo} (${c.ano || "?"}) ${c.chave}`)
+	};
+	if (ehDePortugal(voltam[0])) return {
+		balde: "portugal",
+		obra: voltam[0]
 	};
 	return {
 		balde: null,
@@ -6149,6 +6157,7 @@ exports.documentoPublico = documentoPublico;
 exports.dubladorExpandido = dubladorExpandido;
 exports.dublagemParaHtml = dublagemParaHtml;
 exports.ehAnimacao = ehAnimacao;
+exports.ehDePortugal = ehDePortugal;
 exports.ehDia = ehDia;
 exports.ehRespostaDaBorda = ehRespostaDaBorda;
 exports.entradaExpandida = entradaExpandida;
