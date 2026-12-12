@@ -90,6 +90,7 @@ async function principal() {
     const fila = g.montarFila(funil.faltam, tentadas)
     const n = fila ? fila.split(' ').length : 0
     await ref.set({ fila, montadaEm: Date.now(), naMontagem: n, funil: funil.porBalde }, { merge: true })
+    await db.doc('admin/lote').set({ naFila: n, montadaEm: Date.now() }, { merge: true }) // o resumo do painel
     console.log(`\nFila do lote guardada: ${n} obras (${tentadas.size} já tentadas ficaram de fora).`)
   }
 

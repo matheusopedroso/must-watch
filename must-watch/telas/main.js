@@ -5,6 +5,7 @@
  *   /lote?sim&rodando   ImportacaoLoteView (o lote parado ou rodando, com a simulação)
  *   /modal?semwiki      ModalImportarDublagem (a wiki acha páginas, ou não acha e a aba vai para o DubLanet)
  *   /modal?admin        o mesmo, como admin (a prévia com "Só LOCAL", pendência e vozes adicionais)
+ *   /lote-dublanet      o cartão "Lote do DubLanet" do painel (?pausado: pausado)
  * Os dados: telas/falsos/ (e os aliases em telas/vite.config.mjs).
  */
 import { createApp, h } from 'vue'
@@ -17,12 +18,15 @@ import '@/assets/admin.css'
 const telas = {
   '/lote': () => import('@/views/admin/ImportacaoLoteView.vue'),
   '/modal': () => import('@/components/ModalImportarDublagem.vue'),
+  '/lote-dublanet': () => import('@/components/admin/LoteDublanetAdmin.vue'),
 }
 const anime = { chave: 'serie:46260', tipo: 'serie', id: 46260, titulo: 'Naruto', tituloOriginal: 'NARUTO -ナルト-', ano: '2002', idioma: 'ja', generoIds: [16], elenco: [], elencoSecundario: [] }
 
 const caminho = location.pathname.replace(/\/$/, '') || '/lote'
 const Tela = (await (telas[caminho] || telas['/lote'])()).default
-const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: Tela }] })
+// as rotas com nome que as telas linkam (RouterLink por nome quebra sem elas)
+const vazio = { render: () => null }
+const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: Tela }, { path: '/titulo/:tipo/:id', name: 'detalhes', component: vazio }, { path: '/admin/auditoria', name: 'auditoria', component: vazio }] })
 const App = {
   render: () => h('div', { class: 'admin', style: 'padding:24px;max-width:1100px' }, [
     caminho === '/modal' ? h(Tela, { aberto: true, midia: anime }) : h(Tela),

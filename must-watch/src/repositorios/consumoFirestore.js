@@ -7,4 +7,6 @@ export {
   lerAnaliseProjetoFirebase as lerAnaliseProjeto,
   lerFreioDeCustoFirebase as lerFreioDeCusto,
   mexerNoFreioDeCustoFirebase as mexerNoFreioDeCusto,
+  lerLoteDublanetFirebase as lerLoteDublanet,
+  pausarLoteDublanetFirebase as pausarLoteDublanet,
 } from '@/services/firebase/consumoFirestore.js'

@@ -34,12 +34,19 @@ test('limparPreferencias: só os tipos conhecidos e o ligado, em booleano', () =
   assert.deepEqual(limparPreferencias(), { ativo: true, relatos: true, editores: true, lista: true, falecimentos: true, documentos: true, custo: true, dublanet: true })
 })
 
-test('regras: de admin/ o app só lê o resumo e o freio de custo; avisos, Zernio e gravações ficam com o servidor', () => {
+test('regras: de admin/ o app só lê o resumo, o freio de custo e o lote; só pausa o lote; avisos, Zernio e o resto ficam com o servidor', () => {
   const regras = readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8')
   const bloco = regras.match(/match \/admin\/\{docId\} \{([^}]*)\}/)?.[1] || ''
-  assert.match(bloco, /allow get: if isAdmin\(\) && docId in \['resumo', 'freio'\];/)
+  assert.match(bloco, /allow get: if isAdmin\(\) && docId in \['resumo', 'freio', 'lote'\];/)
   assert.doesNotMatch(bloco, /zernio/)
-  assert.doesNotMatch(bloco, /allow (write|create|update|delete|list|read)/)
+  assert.doesNotMatch(bloco, /allow (write|delete|list|read)/)
+  // o admin só cria/muda o campo da pausa do lote (dez/2026: o cartão "Lote do DubLanet" do painel)
+  for (const regra of bloco.match(/allow (create|update)[^;]*;/g) || []) {
+    assert.match(regra, /docId == 'lote'/)
+    assert.match(regra, /hasOnly\(\['pausado', 'pausadoEm'\]\)/)
+    assert.match(regra, /pausado is bool/)
+  }
+  assert.equal((bloco.match(/allow (create|update)/g) || []).length, 2)
   assert.doesNotMatch(regras, /match \/\{document=\*\*\}/)
 })
 

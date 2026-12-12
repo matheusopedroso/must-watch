@@ -29,6 +29,8 @@ const CASOS = [
     antes: async (p) => { await p.getByRole('tab', { name: /DubLanet/ }).first().click(); await p.getByText('Naruto (Clássico)').click(); await p.waitForSelector('.item-importacao') },
     ver: ['Tópico 1', 'depois da ficha', 'escolha "Só LOCAL" ou deixe pendente', 'É Ursula Bezerra?', 'Vozes adicionais · 2 de 2', 'Mostrar 1 sem mudança', 'Algo errado nesta página?', 'Importar 2'],
   },
+  { nome: 'lote-dublanet-painel', caminho: '/lote-dublanet', largura: 1100, ver: ['Lote do DubLanet', 'A cada 3 horas', 'Pausar', '11.346', 'Chame a Parteira', 'parou: chegou ao máximo'] },
+  { nome: 'lote-dublanet-pausado', caminho: '/lote-dublanet?pausado', largura: 400, ver: ['Pausado', 'Retomar', 'As rodadas não começam'] },
   { nome: 'modal-sem-wiki-celular', caminho: '/modal?semwiki=1', largura: 400, ver: ['Naruto (Clássico)', 'Tópico do DubLanet'] },
 ]
 

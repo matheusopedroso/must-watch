@@ -26,3 +26,25 @@ export async function lerFreioDeCustoFirebase() {
 
 /* acao: 'ligar' | 'desligar' | 'endereco' | 'limite' (com limite, em R$; porDia: o limite do dia) */
 export const mexerNoFreioDeCustoFirebase = (acao, limite, porDia = false) => chamarFuncaoFirebase('freioDeCustoAdmin', { acao, limite, porDia })
+
+/*
+ * O lote automático do DubLanet (scripts/rodadaLoteDublanet.cjs): admin/lote, o resumo pequeno (1 leitura ao abrir).
+ *   → { naFila, hoje: { dia, gravacoes }, totais: { importadas, vozes, gravacoes, naoImportadas },
+ *       ultimaRodada: { em, feitas, importadas, parou }, ultimas: [{ chave, titulo, vozes }], pausado, montadaEm } | {}
+ */
+export async function lerLoteDublanetFirebase() {
+  if (!firebaseConfigurado) return null
+  const ctx = await obterContextoFirestore()
+  if (!ctx) return null
+  const { doc, getDoc } = ctx.firestore
+  const snap = await getDoc(doc(ctx.db, 'admin', 'lote'))
+  return snap.exists() ? snap.data() : {}
+}
+
+/* pausar (true) ou retomar (false): a próxima rodada lê e não começa (firestore.rules: o admin só mexe nisto) */
+export async function pausarLoteDublanetFirebase(pausado) {
+  const ctx = await obterContextoFirestore()
+  if (!ctx) throw new Error('Sem conexão com o banco.')
+  const { doc, setDoc } = ctx.firestore
+  await setDoc(doc(ctx.db, 'admin', 'lote'), { pausado: !!pausado, pausadoEm: Date.now() }, { merge: true })
+}

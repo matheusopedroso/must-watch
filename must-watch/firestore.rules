@@ -475,8 +475,13 @@ service cloud.firestore {
     // admin/: só o servidor grava. O admin lê o resumo do beta (functions/resumoAdmin.js);
     // admin/avisos (quem recebe os avisos do admin) fica só com o servidor.
     match /admin/{docId} {
-      // resumo: o painel; freio: a chave de emergência do custo (functions/freioDeCusto.js, só o servidor grava)
-      allow get: if isAdmin() && docId in ['resumo', 'freio'];
+      // resumo: o painel; freio: a chave de emergência do custo (functions/freioDeCusto.js, só o servidor grava);
+      // lote: o resumo do lote automático do DubLanet (scripts/rodadaLoteDublanet.cjs grava; o admin só pausa)
+      allow get: if isAdmin() && docId in ['resumo', 'freio', 'lote'];
+      allow create: if isAdmin() && docId == 'lote' && request.resource.data.keys().hasOnly(['pausado', 'pausadoEm'])
+        && request.resource.data.pausado is bool;
+      allow update: if isAdmin() && docId == 'lote' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pausado', 'pausadoEm'])
+        && request.resource.data.pausado is bool;
     }
 
     match /satisfacao/{uid} {

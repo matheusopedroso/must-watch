@@ -9,6 +9,8 @@
  *   - a ficha que não responde vai para o fim da fila (na 3ª rodada, sai como "ficha lenta");
  *     o fórum caiu no meio (3 fichas seguidas sem resposta): para;
  *   - o andamento vai para o documento a cada 10 obras e SEMPRE no fim (mesmo com erro).
+ * O resumo pequeno (admin/lote: o cartão do painel lê só ele) vai junto; a pausa do painel (admin/lote.pausado)
+ * vale como a da fila.
  * Leituras: a fila (1) + por obra (dublagens/{obra}, quem já existe). O fórum: um pedido a cada 6 s.
  *   node scripts/rodadaLoteDublanet.cjs [--max-minutos 30] [--max-obras 15]
  */
@@ -69,8 +71,10 @@ async function principal() {
     if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, resumo.join('\n'))
   }
   const ref = db.doc('admin/loteDublanet')
-  const estado = g.lerFila((await ref.get()).data() || {}, g.diaDaCota(agora))
-  if (estado.pausado) return sair('a fila está pausada (admin/loteDublanet.pausado)')
+  const refResumo = db.doc('admin/lote')
+  const [snapFila, snapResumo] = await Promise.all([ref.get(), refResumo.get()])
+  const estado = g.lerFila(snapFila.data() || {}, g.diaDaCota(agora))
+  if (estado.pausado || snapResumo.data()?.pausado) return sair('o lote está pausado (no painel do admin)')
   if (!estado.fila.length) return sair('a fila está vazia (monte com o workflow "Simular o Lote do DubLanet", guardar a fila)')
   const trava = await travaDeCusto(db)
   if (trava) return sair(trava)
@@ -90,7 +94,13 @@ async function principal() {
   let seguidas = 0
   let parou = ''
   let desdeSalvo = 0
-  const salvar = async () => { await ref.set({ ...g.filaParaGravar(estado), ultimaRodada: { em: Date.now(), feitas: feitas.length, parou } }, { merge: true }); desdeSalvo = 0 }
+  const salvar = async () => {
+    const ultimaRodada = { em: Date.now(), feitas: feitas.length, importadas: feitas.filter((f) => f.status === 'completado').length, parou }
+    await ref.set({ ...g.filaParaGravar(estado), ultimaRodada }, { merge: true })
+    // o resumo do painel (pequeno): sem o campo pausado, que é do admin
+    await refResumo.set({ naFila: estado.fila.length, hoje: estado.hoje, totais: estado.totais, ultimaRodada, ultimas: feitas.filter((f) => f.status === 'completado').slice(-5).map((f) => ({ chave: f.chave, titulo: f.titulo || '', vozes: f.vozes })) }, { merge: true })
+    desdeSalvo = 0
+  }
 
   try {
   for (const item of [...estado.fila]) {

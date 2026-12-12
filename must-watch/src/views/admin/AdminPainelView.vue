@@ -15,6 +15,7 @@ import FocoAdmin from '@/components/admin/FocoAdmin.vue'
 import SatisfacaoAdmin from '@/components/admin/SatisfacaoAdmin.vue'
 import SaudeBeta from '@/components/admin/SaudeBeta.vue'
 import ConsumoFirestore from '@/components/admin/ConsumoFirestore.vue'
+import LoteDublanetAdmin from '@/components/admin/LoteDublanetAdmin.vue'
 import { FILAS_ADMIN, totalPendente } from '@/utils/adminMenu'
 import { plural } from '@/utils/midia'
 
@@ -82,6 +83,9 @@ const ATALHOS = [
     <SaudeBeta />
 
     <ConsumoFirestore />
+
+    <!-- o lote automático do DubLanet: o andamento e o botão de pausar (1 leitura) -->
+    <LoteDublanetAdmin />
 
     <section class="d-grid gap-sx" aria-labelledby="painel-lotes">
       <h2 id="painel-lotes" class="grupo-titulo">Tarefas em lote</h2>
