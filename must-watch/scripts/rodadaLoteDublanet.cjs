@@ -5,10 +5,12 @@
  *   - para sem gravar nada se: a fila está pausada (pausado: true), o freio está ligado, a conta do mês passou
  *     de R$ 30, o orçamento do dia acabou (o lote: 6 mil gravações; o app todo: 15 mil) ou o fórum está lento;
  *   - a obra que não cabe no que sobra do orçamento fica para a próxima rodada;
- *   - o fórum caiu no meio (3 fichas seguidas sem resposta): para, e as obras ficam na fila;
- *   - o andamento vai para o documento a cada 10 obras (cai no meio → perde no máximo isso).
+ *   - no máximo --max-obras por rodada (padrão 15: um lote pequeno de cada vez);
+ *   - a ficha que não responde vai para o fim da fila (na 3ª rodada, sai como "ficha lenta");
+ *     o fórum caiu no meio (3 fichas seguidas sem resposta): para;
+ *   - o andamento vai para o documento a cada 10 obras e SEMPRE no fim (mesmo com erro).
  * Leituras: a fila (1) + por obra (dublagens/{obra}, quem já existe). O fórum: um pedido a cada 6 s.
- *   node scripts/rodadaLoteDublanet.cjs [--max-minutos 45]
+ *   node scripts/rodadaLoteDublanet.cjs [--max-minutos 30] [--max-obras 15]
  */
 const path = require('node:path')
 const fs = require('node:fs')
@@ -16,14 +18,18 @@ const fs = require('node:fs')
 const SALVAR_A_CADA = 10
 const ORCAMENTO_MINIMO = 200 // menos que isso: nem começa (uma série média passa disso)
 
+// as gravações e as leituras do projeto hoje (Cloud Monitoring); null se não deu para ler
 async function usoDoDiaDoProjeto(g, agora) {
   try {
     const { serie, tokenDoGoogle } = require(path.join(__dirname, '..', 'functions', 'consumoFirestore.js'))
     const credenciais = process.env.GOOGLE_APPLICATION_CREDENTIALS ? JSON.parse(fs.readFileSync(process.env.GOOGLE_APPLICATION_CREDENTIALS, 'utf8')) : {}
     const projeto = process.env.GCLOUD_PROJECT || process.env.GOOGLE_CLOUD_PROJECT || credenciais.project_id
     const inicio = g.meiaNoiteDaCota(g.diaDaCota(agora))
-    const pontos = await serie({ projeto, token: await tokenDoGoogle(), metrica: 'firestore.googleapis.com/document/write_count', inicio, fim: agora, periodo: Math.max(60, Math.floor((agora - inicio) / 1000)) })
-    return pontos.reduce((s, p) => s + p[1], 0)
+    const token = await tokenDoGoogle()
+    const periodo = Math.max(60, Math.floor((agora - inicio) / 1000))
+    const soma = async (metrica) => (await serie({ projeto, token, metrica, inicio, fim: agora, periodo })).reduce((s, p) => s + p[1], 0)
+    const [gravacoes, leituras] = await Promise.all([soma('firestore.googleapis.com/document/write_count'), soma('firestore.googleapis.com/document/read_count')])
+    return { gravacoes, leituras }
   } catch (erro) {
     console.log(`(sem o uso do dia pelo Monitoring: ${erro?.message || erro} — a rodada usa só metade do limite do lote)`)
     return null
@@ -37,8 +43,12 @@ async function forumRespondendo() {
 }
 
 async function principal() {
-  const i = process.argv.indexOf('--max-minutos')
-  const maxMinutos = Math.min(Number(i >= 0 ? process.argv[i + 1] : 45) || 45, 300)
+  const valor = (nome, padrao, maximo) => {
+    const i = process.argv.indexOf(`--${nome}`)
+    return Math.min(Number(i >= 0 ? process.argv[i + 1] : padrao) || padrao, maximo)
+  }
+  const maxMinutos = valor('max-minutos', 30, 300)
+  const maxObras = valor('max-obras', 15, 200)
   const doFunctions = require('node:module').createRequire(path.join(__dirname, '..', 'functions', 'package.json'))
   const { initializeApp, applicationDefault } = doFunctions('firebase-admin/app')
   const { getFirestore, FieldValue } = doFunctions('firebase-admin/firestore')
@@ -64,10 +74,11 @@ async function principal() {
   if (!estado.fila.length) return sair('a fila está vazia (monte com o workflow "Simular o Lote do DubLanet", guardar a fila)')
   const trava = await travaDeCusto(db)
   if (trava) return sair(trava)
-  const usoDoDia = await usoDoDiaDoProjeto(g, agora)
-  let orcamento = g.orcamentoDaRodada({ hojeDoLote: estado.hoje.gravacoes, usoDoDia })
-  console.log(`Fila: ${estado.fila.length} obras · o lote hoje: ${estado.hoje.gravacoes} gravações · o projeto hoje: ${usoDoDia ?? '?'} · orçamento desta rodada: ${orcamento}`)
+  const uso = await usoDoDiaDoProjeto(g, agora)
+  let orcamento = g.orcamentoDaRodada({ hojeDoLote: estado.hoje.gravacoes, usoDoDia: uso?.gravacoes ?? null })
+  console.log(`Fila: ${estado.fila.length} obras · o lote hoje: ${estado.hoje.gravacoes} gravações · o projeto hoje: ${uso ? `${uso.gravacoes} gravações, ${uso.leituras} leituras` : '?'} · orçamento desta rodada: ${orcamento} (até ${maxObras} obras)`)
   if (orcamento < ORCAMENTO_MINIMO) return sair(`o orçamento do dia acabou (sobram ${orcamento} gravações)`)
+  if (uso && uso.leituras >= g.LEITURAS_DO_DIA_TODO) return sair(`as leituras do dia chegaram a ${uso.leituras} (o limite das automações: ${g.LEITURAS_DO_DIA_TODO})`)
   const forum = await forumRespondendo()
   if (!forum.ok) return sair(`o DubLanet está lento ou fora (${Math.round(forum.ms / 1000)} s sem resposta)`)
 
@@ -81,7 +92,9 @@ async function principal() {
   let desdeSalvo = 0
   const salvar = async () => { await ref.set({ ...g.filaParaGravar(estado), ultimaRodada: { em: Date.now(), feitas: feitas.length, parou } }, { merge: true }); desdeSalvo = 0 }
 
+  try {
   for (const item of [...estado.fila]) {
+    if (feitas.length >= maxObras) { parou = `chegou ao máximo da rodada (${maxObras} obras)`; break }
     if (Date.now() > fim) { parou = `o tempo da rodada acabou (${maxMinutos} min)`; break }
     const trava2 = feitas.length && feitas.length % SALVAR_A_CADA === 0 ? await travaDeCusto(db) : null
     if (trava2) { parou = trava2; break }
@@ -92,8 +105,11 @@ async function principal() {
       seguidas = 0
     } catch (erro) {
       if (erro?.code === 'dublanet-fora') {
+        // a ficha não respondeu: para o fim da fila (na 3ª rodada, sai como ficha lenta); 3 seguidas = o fórum caiu
+        const saiu = g.adiarNaFila(estado, item.curta)
+        if (saiu) feitas.push({ ...item, status: 'ficha-lenta' })
         if (++seguidas >= FALHAS_SEGUIDAS) { parou = 'o DubLanet parou de responder'; break }
-        continue // fica na fila (a próxima rodada tenta de novo)
+        continue
       }
       seguidas = 0
       g.anotarNaFila(estado, { curta: item.curta, status: 'erro' })
@@ -110,18 +126,29 @@ async function principal() {
         parou = `a próxima obra (${plano.titulo}, ~${custo} gravações) não cabe no que sobra hoje (${orcamento})`
         break
       } else {
-        const r = await gravarPlano(db, FieldValue, plano, { partesDe })
-        if (r.motivo) status = 'ja-tinha-vozes'
-        else { gravadas = custo; orcamento -= custo }
+        try {
+          const r = await gravarPlano(db, FieldValue, plano, { partesDe })
+          if (r.motivo) status = 'ja-tinha-vozes'
+          else { gravadas = custo; orcamento -= custo }
+        } catch (erro) {
+          // pode ter gravado parte (a obra vai por último: não aparece pela metade); conta o custo inteiro, por cautela
+          status = 'erro'
+          gravadas = custo
+          orcamento -= custo
+          console.log(`  erro ao gravar ${item.chave}: ${erro?.message || erro}`)
+        }
       }
     }
+    // o erro ao gravar conta como não importada (anotarNaFila soma as gravações em hoje, como deve)
     g.anotarNaFila(estado, { curta: item.curta, status, vozes: plano.vozes || 0, gravacoes: gravadas })
     feitas.push({ ...item, titulo: plano.titulo, status, vozes: plano.vozes || 0, gravacoes: gravadas })
     console.log(`${item.chave} ${plano.titulo || ''}: ${status}${gravadas ? ` (${plano.vozes} vozes, ~${gravadas} gravações)` : ''}`)
     if (++desdeSalvo >= SALVAR_A_CADA) await salvar()
   }
   if (!parou) parou = estado.fila.length ? '' : 'a fila acabou'
-  await salvar()
+  } finally {
+    await salvar() // sempre: o gasto do dia (hoje.gravacoes) não pode se perder
+  }
 
   const importadas = feitas.filter((f) => f.status === 'completado')
   const linha = `${importadas.length} obras importadas (${importadas.reduce((s, f) => s + f.vozes, 0)} vozes, ~${importadas.reduce((s, f) => s + f.gravacoes, 0)} gravações) · ${feitas.length - importadas.length} não importadas · fila: ${estado.fila.length}${parou ? ` · parou: ${parou}` : ''}`

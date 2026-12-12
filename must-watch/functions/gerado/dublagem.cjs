@@ -6068,6 +6068,7 @@ function projecaoDoLote(amostra = [], faltam = 0, orcamentoDia = 6e3) {
 }
 var LIMITE_DO_LOTE = 6e3;
 var LIMITE_DO_DIA_TODO = 15e3;
+var LEITURAS_DO_DIA_TODO = 4e4;
 var daChaveCurta = (c) => c?.[0] === "s" ? `serie:${c.slice(1)}` : c?.[0] === "f" ? `filme:${c.slice(1)}` : "";
 function montarFila(faltam = [], tentadas = /* @__PURE__ */ new Set()) {
 	return faltam.map((f) => `${chaveCurta(f.chave)}.${f.tid}`).filter((item) => !tentadas.has(item.split(".")[0])).join(" ");
@@ -6099,6 +6100,7 @@ function lerFila(doc = {}, dia = "") {
 			naoImportadas: 0,
 			...doc.totais || {}
 		},
+		lentas: { ...doc.lentas || {} },
 		pausado: !!doc.pausado
 	};
 }
@@ -6110,6 +6112,7 @@ function orcamentoDaRodada({ hojeDoLote = 0, usoDoDia = null } = {}) {
 function anotarNaFila(estado, { curta, status, vozes = 0, gravacoes = 0 }) {
 	estado.fila = estado.fila.filter((f) => f.curta !== curta);
 	estado.tentadas.add(curta);
+	delete estado.lentas[curta];
 	estado.hoje.gravacoes += gravacoes;
 	if (status === "completado") {
 		estado.totais.importadas++;
@@ -6118,11 +6121,26 @@ function anotarNaFila(estado, { curta, status, vozes = 0, gravacoes = 0 }) {
 	} else estado.totais.naoImportadas++;
 	return estado;
 }
+function adiarNaFila(estado, curta) {
+	const n = (estado.lentas[curta] || 0) + 1;
+	if (n >= 3) {
+		anotarNaFila(estado, {
+			curta,
+			status: "ficha-lenta"
+		});
+		return true;
+	}
+	estado.lentas[curta] = n;
+	const item = estado.fila.find((f) => f.curta === curta);
+	if (item) estado.fila = [...estado.fila.filter((f) => f.curta !== curta), item];
+	return false;
+}
 var filaParaGravar = (estado) => ({
 	fila: estado.fila.map((f) => `${f.curta}.${f.tid}`).join(" "),
 	tentadas: [...estado.tentadas].join(" "),
 	hoje: estado.hoje,
-	totais: estado.totais
+	totais: estado.totais,
+	lentas: estado.lentas
 });
 //#endregion
 //#region src/utils/consumoFirestore.js
@@ -6165,6 +6183,7 @@ function custoDasGravacoes(caminhos = []) {
 exports.CANDIDATOS_POR_BUSCA = CANDIDATOS_POR_BUSCA;
 exports.FUSO_AGENDA = FUSO;
 exports.GENERO_ANIMACAO = GENERO_ANIMACAO;
+exports.LEITURAS_DO_DIA_TODO = LEITURAS_DO_DIA_TODO;
 exports.LEMBRETE_ANTES_MS = LEMBRETE_ANTES_MS;
 exports.LIMITE_DO_DIA_TODO = LIMITE_DO_DIA_TODO;
 exports.LIMITE_DO_LOTE = LIMITE_DO_LOTE;
@@ -6185,6 +6204,7 @@ exports.RANKING_GERAL = RANKING_GERAL;
 exports.REGISTRO_DE_PARTES = REGISTRO_DE_PARTES;
 exports.SITE = SITE;
 exports.VERSAO_INDICE_ESTUDIOS = VERSAO_INDICE_ESTUDIOS;
+exports.adiarNaFila = adiarNaFila;
 exports.agruparPorDocumento = agruparPorDocumento;
 exports.algumGenerico = algumGenerico;
 exports.analisarPersonagem = analisarPersonagem;

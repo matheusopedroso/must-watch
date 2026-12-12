@@ -27,6 +27,10 @@ on:
         default: ''
 permissions:
   contents: read
+# a mesma fila de execução do lote: montar a fila com uma rodada no meio apagaria a fila nova
+concurrency:
+  group: lote-dublanet
+  cancel-in-progress: false
 defaults:
   run:
     working-directory: must-watch

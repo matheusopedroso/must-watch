@@ -180,10 +180,14 @@ export function projecaoDoLote(amostra = [], faltam = 0, orcamentoDia = 6000) {
  *                                         (toda semana, com o índice novo do DubLanet) não as traz de volta
  *   hoje:     { dia, gravacoes }        o que o lote gastou no dia da cota (o limite dele: LIMITE_DO_LOTE)
  *   totais:   { importadas, vozes, gravacoes, naoImportadas }
+ *   lentas:   { s4376: 2 }                as rodadas em que a ficha não respondeu: vai para o fim da fila e, na
+ *                                         TENTATIVAS_DA_FICHA, sai como "ficha-lenta" (não trava a fila)
  * Um documento só: ~11 mil obras ≈ 200 KB (o limite do Firestore é 1 MiB).
  */
 export const LIMITE_DO_LOTE = 6000          // gravações por dia: 30% da franquia grátis (20 mil)
 export const LIMITE_DO_DIA_TODO = 15000     // o app inteiro no dia (= LIMITE_DA_IMPORTACAO): com o resto do app junto
+export const LEITURAS_DO_DIA_TODO = 40000   // as leituras do app inteiro no dia (= LIMITE_LEITURAS_DA_AUTOMACAO)
+export const TENTATIVAS_DA_FICHA = 3
 
 const daChaveCurta = (c) => (c?.[0] === 's' ? `serie:${c.slice(1)}` : c?.[0] === 'f' ? `filme:${c.slice(1)}` : '')
 
@@ -203,6 +207,7 @@ export function lerFila(doc = {}, dia = '') {
     tentadas: new Set(String(doc.tentadas || '').split(/\s+/).filter(Boolean)),
     hoje,
     totais: { importadas: 0, vozes: 0, gravacoes: 0, naoImportadas: 0, ...(doc.totais || {}) },
+    lentas: { ...(doc.lentas || {}) },
     pausado: !!doc.pausado,
   }
 }
@@ -222,6 +227,7 @@ export function orcamentoDaRodada({ hojeDoLote = 0, usoDoDia = null } = {}) {
 export function anotarNaFila(estado, { curta, status, vozes = 0, gravacoes = 0 }) {
   estado.fila = estado.fila.filter((f) => f.curta !== curta)
   estado.tentadas.add(curta)
+  delete estado.lentas[curta]
   estado.hoje.gravacoes += gravacoes
   if (status === 'completado') {
     estado.totais.importadas++
@@ -233,10 +239,28 @@ export function anotarNaFila(estado, { curta, status, vozes = 0, gravacoes = 0 }
   return estado
 }
 
+/*
+ * A ficha não respondeu nesta rodada (o fórum estava respondendo antes): a obra vai para o FIM da fila — uma
+ * ficha que sempre demora não trava as outras. Na TENTATIVAS_DA_FICHA vez, sai da fila como "ficha-lenta".
+ * → true se saiu da fila
+ */
+export function adiarNaFila(estado, curta) {
+  const n = (estado.lentas[curta] || 0) + 1
+  if (n >= TENTATIVAS_DA_FICHA) {
+    anotarNaFila(estado, { curta, status: 'ficha-lenta' })
+    return true
+  }
+  estado.lentas[curta] = n
+  const item = estado.fila.find((f) => f.curta === curta)
+  if (item) estado.fila = [...estado.fila.filter((f) => f.curta !== curta), item]
+  return false
+}
+
 /* o estado → os campos do documento */
 export const filaParaGravar = (estado) => ({
   fila: estado.fila.map((f) => `${f.curta}.${f.tid}`).join(' '),
   tentadas: [...estado.tentadas].join(' '),
   hoje: estado.hoje,
   totais: estado.totais,
+  lentas: estado.lentas,
 })

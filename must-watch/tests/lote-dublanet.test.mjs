@@ -1,7 +1,7 @@
 // Lote do DubLanet (utils/loteDublanet.js): do tópico à obra do TMDB, só se a obra "der a volta" pela regra do Completar
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { anotarNaFila, filaParaGravar, lerFila, montarFila, orcamentoDaRodada, LIMITE_DO_LOTE, LIMITE_DO_DIA_TODO } from '../src/utils/loteDublanet.js'
+import { adiarNaFila, anotarNaFila, filaParaGravar, lerFila, montarFila, orcamentoDaRodada, LIMITE_DO_LOTE, LIMITE_DO_DIA_TODO, TENTATIVAS_DA_FICHA } from '../src/utils/loteDublanet.js'
 import { buscaDoTopico, chaveCurta, daAVolta, decidirTopico, ehDePortugal, funilDoLote, indicePorNome, lerObrasDubladas, midiaDoResultado, projecaoDoLote } from '../src/utils/loteDublanet.js'
 
 // títulos como o índice guarda: [tid, título do tópico, fórum] (32 filmes, 35 séries, 33 animações, 34 animes)
@@ -127,7 +127,7 @@ test('a fila: monta sem as já tentadas, lê, anota cada obra e volta para o doc
   anotarNaFila(e, { curta: 'f603', status: 'sem-dublanet' })
   assert.deepEqual(filaParaGravar(e), {
     fila: '', tentadas: 'f585 s4376 f603', hoje: { dia: '2026-12-13', gravacoes: 33 },
-    totais: { importadas: 3, vozes: 7, gravacoes: 33, naoImportadas: 1 },
+    totais: { importadas: 3, vozes: 7, gravacoes: 33, naoImportadas: 1 }, lentas: {},
   })
   assert.equal(lerFila({ pausado: true }).pausado, true)
 })
@@ -138,4 +138,21 @@ test('o orçamento da rodada: o limite do lote e o do dia todo do app; sem o uso
   assert.equal(orcamentoDaRodada({ hojeDoLote: 0, usoDoDia: LIMITE_DO_DIA_TODO - 300 }), 300)
   assert.equal(orcamentoDaRodada({ hojeDoLote: 0, usoDoDia: LIMITE_DO_DIA_TODO + 1 }), 0)
   assert.equal(orcamentoDaRodada({ hojeDoLote: 1000, usoDoDia: null }), LIMITE_DO_LOTE / 2 - 1000)
+})
+
+test('a ficha que não responde vai para o fim da fila e, na 3ª rodada, sai como ficha lenta (não trava a fila)', () => {
+  const e = lerFila({ fila: 's1.10 f2.20 f3.30' }, '2026-12-13')
+  assert.equal(adiarNaFila(e, 's1'), false)
+  assert.deepEqual(e.fila.map((f) => f.curta), ['f2', 'f3', 's1'])
+  assert.equal(adiarNaFila(e, 's1'), false)
+  const salvo = filaParaGravar(e)
+  assert.deepEqual(salvo.lentas, { s1: 2 })
+  // a próxima rodada lê as tentativas do documento
+  const e2 = lerFila(salvo, '2026-12-13')
+  assert.equal(adiarNaFila(e2, 's1'), true)
+  assert.equal(TENTATIVAS_DA_FICHA, 3)
+  assert.deepEqual(e2.fila.map((f) => f.curta), ['f2', 'f3'])
+  assert.ok(e2.tentadas.has('s1'))
+  assert.equal(e2.totais.naoImportadas, 1)
+  assert.deepEqual(e2.lentas, {})
 })
