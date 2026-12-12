@@ -338,13 +338,25 @@ export async function marcarRevisaoFirebase(chave, status = 'conferida') {
 }
 
 /* Auditoria → "Para conferir": as importadas sozinhas (50 por vez) e quantas são */
-export async function listarParaConferirFirebase(limite = 50) {
+/*
+ * As mais recentes primeiro (12/2026: o lote do DubLanet põe milhares aqui); fonte: só as de uma fonte
+ * ('DubLanet', 'Dublagem Wiki', 'AniList'). A ordem usa os índices compostos de firestore.indexes.json
+ * (revisao.status + [fonte.nome] + revisao.em): enquanto o índice não existe (antes da publicação), volta
+ * à consulta sem ordem.
+ */
+export async function listarParaConferirFirebase(limite = 50, { fonte = '' } = {}) {
   if (!firebaseConfigurado) return { itens: [], total: 0 }
   const contexto = await obterContextoFirestore()
   if (!contexto) return { itens: [], total: 0 }
-  const { collection, getCount, getDocs, limit, query, where } = contexto.firestore
-  const consulta = query(collection(contexto.db, 'dublagens'), where('revisao.status', '==', 'automatica'))
-  const [snap, contagem] = await Promise.all([getDocs(query(consulta, limit(limite))), getCount(consulta)])
+  const { collection, getCount, getDocs, limit, orderBy, query, where } = contexto.firestore
+  const filtros = [where('revisao.status', '==', 'automatica'), ...(fonte ? [where('fonte.nome', '==', fonte)] : [])]
+  const consulta = query(collection(contexto.db, 'dublagens'), ...filtros)
+  const ordenada = getDocs(query(consulta, orderBy('revisao.em', 'desc'), limit(limite))).catch((erro) => {
+    if (erro?.code !== 'failed-precondition') throw erro
+    console.warn('[Must Watch] Para conferir: o índice da ordem ainda não existe; a lista vem sem ordem.')
+    return getDocs(query(consulta, limit(limite)))
+  })
+  const [snap, contagem] = await Promise.all([ordenada, getCount(consulta)])
   return {
     total: contagem.data().count,
     itens: snap.docs.map((d) => {

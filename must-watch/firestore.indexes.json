@@ -13,6 +13,38 @@
           "order": "DESCENDING"
         }
       ]
+    },
+    {
+      "collectionGroup": "dublagens",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "revisao.status",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "revisao.em",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "dublagens",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "revisao.status",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "fonte.nome",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "revisao.em",
+          "order": "DESCENDING"
+        }
+      ]
     }
   ],
   "fieldOverrides": [
