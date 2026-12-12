@@ -49,7 +49,7 @@ async function principal() {
     try {
       plano = await planoDaObra(ctx, { chave, dados })
     } catch (erro) {
-      const msg = erro?.code === 'dublanet-fora' ? 'o DubLanet não respondeu (tente mais tarde)' : String(erro?.message || erro)
+      const msg = erro?.code === 'dublanet-fora' ? `o DubLanet não respondeu: ${erro.message} (tente mais tarde)` : String(erro?.message || erro)
       resumo.push(`### ${chave}: ${msg}`, '')
       console.log(`${chave}: ${msg}`)
       continue
