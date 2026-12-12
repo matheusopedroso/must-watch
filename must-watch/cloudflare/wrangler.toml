@@ -16,3 +16,9 @@ routes = [
   { pattern = "mustwatch.com.br/dados/partes/*", zone_name = "mustwatch.com.br" },
   { pattern = "mustwatch.com.br/dados/dublanet/*", zone_name = "mustwatch.com.br" },
 ]
+
+# a guarda única das fichas do DubLanet (borda.js → fichasDoDublanet): vale para todos os data centers
+# (criada pelo workflow "Criar a guarda das fichas (KV)", 12/2026)
+[[kv_namespaces]]
+binding = "FICHAS_DUBLANET"
+id = "ed2f8fed42e94231a39ee20d4bf58b56"
