@@ -339,7 +339,7 @@ function aoEnviarRemocao() {
             <!-- a biografia: quatro linhas e "Mostrar mais" (antes ficava na aba Detalhes) -->
             <BiografiaPessoa :pessoa="pessoa" />
             <!-- ator dublado no app: a voz que mais o dublou (com link para o dublador) -->
-            <VozPrincipal :vozes="vozesDoAtor" :total-obras="dubladoresDoAtor.length" />
+            <VozPrincipal :vozes="vozesDoAtor" :total-obras="dubladoresDoAtor.length" :pessoa="pessoa" />
 
             <!-- ações como na página do título: ícone redondo + rótulo, e o resto no "Mais" -->
             <!-- no computador, só os ícones (o nome vai na dica), como no banner do título -->

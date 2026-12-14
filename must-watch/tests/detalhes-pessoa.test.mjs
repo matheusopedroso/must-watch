@@ -134,6 +134,13 @@ test('vozPrincipal: a voz que mais dublou o ator, empate de duas, um título só
   assert.equal(empate.texto, '3 títulos cada')
   assert.equal(vozPrincipal([voz(1, 'A', 1), voz(2, 'B', 1), voz(3, 'C', 1)], 3), null)
   assert.equal(vozPrincipal([], 0), null)
+  // a própria pessoa não é a "Voz no Brasil" dela (voz original em português): só ela → nada; com outra, a outra
+  const mauro = { id: 1996790, nome: 'Mauro Ramos' }
+  assert.equal(vozPrincipal([voz(1996790, 'Mauro Ramos', 2)], 2, mauro), null)
+  assert.equal(vozPrincipal([voz('mw-mauro-ramos', 'Mauro Ramos', 2)], 2, mauro), null) // cadastro local, mesmo nome
+  assert.deepEqual(vozPrincipal([voz(1996790, 'Mauro Ramos', 4), voz(7, 'Guilherme Briggs', 2)], 6, mauro).vozes, [{ id: 7, nome: 'Guilherme Briggs' }])
+  // sem a pessoa (como antes): conta todo mundo
+  assert.equal(vozPrincipal([voz(1996790, 'Mauro Ramos', 2)], 2).rotulo, 'Voz no Brasil')
 })
 
 test('ficha: o perfil profissional vira linha que abre o modal; admin sem perfil vê "Buscar"', () => {

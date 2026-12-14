@@ -4,6 +4,7 @@
  * então a aba não faz nenhuma consulta a mais. Testes em tests/detalhes-pessoa.test.mjs.
  */
 import { plural } from '@/utils/midia'
+import { paraComparar } from '@/utils/texto'
 import { nomesDoEstudio } from '@/utils/nomeEstudio'
 import { ehVozOficial, textoVozOficial } from '@/utils/vozOficial'
 import { MIN_TITULOS_LINHA } from '@/utils/linhaDoTempo'
@@ -230,9 +231,15 @@ export function resumoDasObras(grupo, limite = 3) {
  * O topo da página do ator: a voz que mais o dublou no Brasil (components/pessoa/VozPrincipal.vue).
  *   vozes: os grupos por dublador (composables/useDublagemDaPessoa.js → vozes), do que mais fez para o que menos
  *   totalObras: quantos títulos dele têm dublagem no app
+ *   pessoa: { id, nome } — a própria pessoa não é a "Voz no Brasil" dela mesma (dez/2026: o Mauro Ramos fez a voz
+ *     original em português e aparecia como a própria voz): sai da conta; só ela → null
  * → { vozes: [{ id, nome }] (uma, ou as empatadas no topo — até 2), texto } ou null
  */
-export function vozPrincipal(vozes = [], totalObras = 0) {
+export function vozPrincipal(todas = [], totalObras = 0, pessoa = null) {
+  // pelo id ou pelo nome (a mesma pessoa pode estar com o id do TMDB como ator e o de um cadastro local como voz)
+  const ehEla = (v) => Boolean(pessoa) && ((v.id != null && pessoa.id != null && String(v.id) === String(pessoa.id))
+    || (Boolean(paraComparar(v.nome)) && paraComparar(v.nome) === paraComparar(pessoa.nome)))
+  const vozes = todas.filter((v) => !ehEla(v))
   const topo = vozes[0]
   if (!topo?.obras?.length || !totalObras) return null
   const n = topo.obras.length

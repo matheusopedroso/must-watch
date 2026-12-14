@@ -13,8 +13,9 @@ import { rotaPessoa } from '@/utils/rotasPessoa'
 const props = defineProps({
   vozes: { type: Array, default: () => [] },
   totalObras: { type: Number, default: 0 },
+  pessoa: { type: Object, default: null }, // { id, nome }: a própria pessoa não é a voz dela mesma
 })
-const principal = computed(() => vozPrincipal(props.vozes, props.totalObras))
+const principal = computed(() => vozPrincipal(props.vozes, props.totalObras, props.pessoa))
 </script>
 
 <template>
