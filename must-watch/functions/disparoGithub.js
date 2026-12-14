@@ -1,10 +1,14 @@
 /*
  * O DISPARO dos workflows do GitHub pela vigia (dez/2026): o GitHub atrasou em até 16 h e depois parou de disparar
  * os agendamentos do repositório (o lote do DubLanet e a publicação da madrugada ficaram sem rodar). A vigia do
- * DubLanet (vigiaDublanet.js) roda de hora em hora, pontual, no Cloud Scheduler; a cada hora ela dispara:
- *   - o lote do DubLanet automático (lote-dublanet-automatico.yml): a rodada decide sozinha se trabalha (fila, travas
- *     de custo, fórum lento);
- *   - às 04h de Brasília, a publicação (ci.yml com madrugada=true: como a agendada, pula sem nada novo).
+ * DubLanet (vigiaDublanet.js) roda de hora em hora, pontual, no Cloud Scheduler, e dispara pela AGENDA (Brasília):
+ *   - toda hora, o lote do DubLanet automático (lote-dublanet-automatico.yml): a rodada decide sozinha se trabalha
+ *     (fila, travas de custo, fórum lento);
+ *   - às 04h, a publicação (ci.yml com madrugada=true: como a agendada, pula sem nada novo);
+ *   - segunda 02h, o índice do DubLanet (dublanet.yml, o incremental: completo=false);
+ *   - domingo, terça e quinta 06h, as fotos da wiki (fotos-wiki.yml, a passada incremental: tudo=false);
+ *   - terça 07h, a fila do lote (simular-lote-dublanet.yml, guardar a fila, sem amostra), depois do índice novo.
+ * Os campos são os da execução agendada (disparada à mão, cada uma faria a versão completa).
  * Os agendamentos do próprio GitHub continuam como reserva (rodar em dobro não estraga: o lote tem a fila de execução
  * e o limite do dia; a publicação pula o que já publicou).
  *
@@ -19,16 +23,27 @@ const REPOSITORIO = 'matheusopedroso/must-watch'
 const LOTE = 'lote-dublanet-automatico.yml'
 const PUBLICACAO = 'ci.yml'
 const HORA_DA_PUBLICACAO = 4 // de Brasília (a vigia roda aos 17 min: 04:17)
+// dias: 0 = domingo … 6 = sábado (Brasília); sem dias = todo dia; sem horas = toda hora
+const AGENDA = [
+  { workflow: LOTE, inputs: {} },
+  { workflow: PUBLICACAO, horas: [HORA_DA_PUBLICACAO], inputs: { madrugada: 'true' } },
+  { workflow: 'dublanet.yml', dias: [1], horas: [2], inputs: { completo: 'false' } },
+  { workflow: 'fotos-wiki.yml', dias: [0, 2, 4], horas: [6], inputs: { tudo: 'false' } },
+  { workflow: 'simular-lote-dublanet.yml', dias: [2], horas: [7], inputs: { guardar_fila: 'true', max: '0', amostra: '0' } },
+]
 const AVISO_DE_VENCIMENTO = 14 // dias antes de o token vencer
 
 const horaEmBrasilia = (agora) => Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', hour: 'numeric', hourCycle: 'h23' }).format(agora))
+const DIAS = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }
+const diaDaSemanaEmBrasilia = (agora) => DIAS[new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', weekday: 'short' }).format(agora)]
 const diaEmBrasilia = (agora) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(agora)
 
-/* o que disparar nesta hora */
+/* o que disparar nesta hora (pela AGENDA) */
 function oQueDisparar(agora = Date.now()) {
-  const lista = [{ workflow: LOTE, inputs: {} }]
-  if (horaEmBrasilia(agora) === HORA_DA_PUBLICACAO) lista.push({ workflow: PUBLICACAO, inputs: { madrugada: 'true' } })
-  return lista
+  const hora = horaEmBrasilia(agora)
+  const dia = diaDaSemanaEmBrasilia(agora)
+  return AGENDA.filter((a) => (!a.horas || a.horas.includes(hora)) && (!a.dias || a.dias.includes(dia)))
+    .map(({ workflow, inputs }) => ({ workflow, inputs }))
 }
 
 /* → [{ workflow, ok, status, recusado, expira }]; recusado: o GitHub respondeu e não foi 204; expira: ms (o vencimento do token) */
@@ -59,11 +74,11 @@ function mensagemDoDisparo(resultados, agora = Date.now()) {
   const recusado = resultados.find((r) => r.recusado)
   if (recusado) {
     const motivo = [401, 403, 404].includes(recusado.status) ? 'o token venceu ou foi apagado' : `respondeu ${recusado.status} para ${recusado.workflow}`
-    return `O GitHub recusou o disparo da vigia (${motivo}): o lote do DubLanet e a publicação da madrugada estão parados. ${[401, 403, 404].includes(recusado.status) ? RENOVAR : 'Confira o workflow no GitHub.'}`
+    return `O GitHub recusou o disparo da vigia (${motivo}): o lote do DubLanet, a publicação da madrugada e as tarefas semanais (índice do DubLanet, fotos da wiki, fila do lote) estão parados. ${[401, 403, 404].includes(recusado.status) ? RENOVAR : 'Confira o workflow no GitHub.'}`
   }
   const expira = resultados.map((r) => r.expira).find(Boolean)
   const dias = expira ? Math.ceil((expira - agora) / 86_400_000) : null
-  if (dias != null && dias <= AVISO_DE_VENCIMENTO) return `O token DISPARO_GITHUB vence em ${Math.max(dias, 0)} ${dias === 1 ? 'dia' : 'dias'}: depois disso, o lote do DubLanet e a publicação da madrugada param. ${RENOVAR}`
+  if (dias != null && dias <= AVISO_DE_VENCIMENTO) return `O token DISPARO_GITHUB vence em ${Math.max(dias, 0)} ${dias === 1 ? 'dia' : 'dias'}: depois disso, o lote do DubLanet, a publicação da madrugada e as tarefas semanais param. ${RENOVAR}`
   return null
 }
 
@@ -78,4 +93,4 @@ async function avisarSeRecusado(db, resultados, avisar, agora = Date.now()) {
   return true
 }
 
-module.exports = { oQueDisparar, dispararWorkflows, avisarSeRecusado, mensagemDoDisparo, horaEmBrasilia, LOTE, PUBLICACAO, HORA_DA_PUBLICACAO, AVISO_DE_VENCIMENTO }
+module.exports = { AGENDA, oQueDisparar, dispararWorkflows, avisarSeRecusado, mensagemDoDisparo, horaEmBrasilia, LOTE, PUBLICACAO, HORA_DA_PUBLICACAO, AVISO_DE_VENCIMENTO }

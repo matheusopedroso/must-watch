@@ -54,3 +54,24 @@ test('o vencimento do token: lido da resposta do GitHub; avisa a partir de 14 di
   assert.match(mensagemDoDisparo([{ workflow: 'ci.yml', recusado: true, status: 422 }]), /respondeu 422 para ci\.yml.*Confira o workflow/)
   assert.match(mensagemDoDisparo([{ workflow: 'x', recusado: true, status: 401 }]), /venceu ou foi apagado.*DISPARO_GITHUB/)
 })
+
+test('a agenda: índice do DubLanet na segunda 02h, fotos da wiki dom/ter/qui 06h, a fila na terça 07h (com os campos da agendada)', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { AGENDA } = require('../functions/disparoGithub.js')
+  const em = (dia, hora) => Date.UTC(2026, 11, dia, hora + 3, 17) // dia de dez/2026, hora de Brasília
+  const nomes = (t) => oQueDisparar(t).map((d) => d.workflow)
+  // 14/12/2026 é segunda; 15 terça; 13 domingo
+  assert.deepEqual(nomes(em(14, 2)), ['lote-dublanet-automatico.yml', 'dublanet.yml'])
+  assert.deepEqual(oQueDisparar(em(14, 2))[1].inputs, { completo: 'false' })
+  assert.deepEqual(nomes(em(15, 6)), ['lote-dublanet-automatico.yml', 'fotos-wiki.yml'])
+  assert.deepEqual(oQueDisparar(em(15, 6))[1].inputs, { tudo: 'false' })
+  assert.deepEqual(nomes(em(15, 7)), ['lote-dublanet-automatico.yml', 'simular-lote-dublanet.yml'])
+  assert.deepEqual(nomes(em(13, 6)), ['lote-dublanet-automatico.yml', 'fotos-wiki.yml'])
+  assert.deepEqual(nomes(em(16, 6)), ['lote-dublanet-automatico.yml']) // quarta: nada além do lote
+  // todo workflow da agenda aceita ser disparado e tem os campos que a vigia manda
+  for (const { workflow, inputs } of AGENDA) {
+    const fluxo = readFileSync(new URL(`../../.github/workflows/${workflow}`, import.meta.url), 'utf8')
+    assert.match(fluxo, /workflow_dispatch:/, workflow)
+    for (const campo of Object.keys(inputs)) assert.match(fluxo, new RegExp(`\\n {6}${campo}:`), `${workflow}: ${campo}`)
+  }
+})
