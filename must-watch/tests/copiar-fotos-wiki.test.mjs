@@ -55,3 +55,14 @@ test('fotos nas obras: dublador do TMDB com o link da wiki na obra ou no índice
   assert.equal(obras[0].lista[0].foto, 'https://nosso/55.webp')
   assert.deepEqual(indices, [{ id: '55', foto: 'https://nosso/55.webp' }])
 })
+
+// ---- dez/2026: a passada incremental e a cópia que já está no Storage ----
+test('a cópia de personagem que já está no Storage volta com o link dela (sem baixar da wiki de novo)', async () => {
+  const bucket = (meta) => ({ name: 'b', file: () => ({ getMetadata: async () => { if (!meta) throw new Error('No such object'); return [meta] } }) })
+  const link = await m.linkDaCopia(bucket({ generation: '77', metadata: { firebaseStorageDownloadTokens: 'tok1,tok2' } }), 'personagens/abc.webp')
+  assert.equal(link, 'https://firebasestorage.googleapis.com/v0/b/b/o/personagens%2Fabc.webp?alt=media&token=tok1&v=77')
+  assert.equal(await m.linkDaCopia(bucket(null), 'personagens/x.webp'), null)
+  // sem token (enviado por fora do app): não dá para montar o link, copia de novo
+  assert.equal(await m.linkDaCopia(bucket({ metadata: {} }), 'personagens/y.webp'), null)
+  assert.equal(m.DIAS_DA_COMPLETA, 28)
+})

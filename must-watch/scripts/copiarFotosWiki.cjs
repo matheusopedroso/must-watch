@@ -15,8 +15,14 @@
  *   4. leva as fotos novas para as obras e o índice (o passo 1d da rotina: functions/fotosNasDublagens.js)
  *   5. leva o papel e a foto do personagem para o índice de cada dublador (o passo 1c:
  *      functions/personagensDublados.js) — a página do dublador mostra o rosto do personagem
- * 1 e 2 são consultas pelo começo do link (só o que falta conta leitura). 3 e 4 leem todas as
- * dublagens: só rodam com --tudo (o domingo e o "Run workflow") ou quando 1 copiou alguma foto.
+ * 1 e 2 são consultas pelo começo do link (só o que falta conta leitura). 3, 4 e 5 (dez/2026):
+ *   - INCREMENTAIS: só as obras alteradas desde a última passada (dublagens.alteradaEm, que toda gravação de
+ *     vozes marca: utils/gravacoesDublagem.js) e os dubladores delas — eram todas as dublagens e todos os
+ *     dubladores (~23 mil leituras) a cada domingo, e cresce com o lote do DubLanet;
+ *   - COMPLETAS com --tudo (o "Run workflow" com "tudo"), quando 1 copiou foto de pessoa (ela vai para todas as
+ *     obras da pessoa), na primeira passada (sem a anterior) e a cada DIAS_DA_COMPLETA (a rede para o que mudou
+ *     sem marcar alteradaEm). O estado: indices/fotosWiki { ultimaPassada, ultimaCompleta }.
+ * A foto de personagem que já tem cópia no Storage (o nome é o hash do arquivo da wiki) não é baixada de novo.
  *
  *   node scripts/copiarFotosWiki.cjs [--tudo] [--simular]
  * Precisa de GOOGLE_APPLICATION_CREDENTIALS (a conta de serviço) e do sharp instalado.
@@ -31,6 +37,7 @@ const LIMITE_FOTO = { largura: 440, altura: 660 }
 const LIMITE_LOGO = { largura: 480, altura: 480 }
 // o card de "Personagens" (~180×240) e o topo da página do personagem (~260×390), o dobro em tela de
 // alta densidade. Era 240×240 (quando só aparecia em bolinha de 44px) e ficava borrado nos cards.
+const DIAS_DA_COMPLETA = 28
 const LIMITE_PERSONAGEM = { largura: 600, altura: 800 }
 const LARGURA_BAIXADA = 800 // a versão reduzida que a wiki gera (não amplia: a menor fica do tamanho dela)
 
@@ -158,6 +165,17 @@ async function enviar(bucket, caminho, bytes) {
   return linkDeDownload(bucket.name, caminho, token)
 }
 
+/* a cópia que já está no Storage (o link com o token dela) ou null: não baixa da wiki de novo */
+async function linkDaCopia(bucket, caminho) {
+  try {
+    const [meta] = await bucket.file(caminho).getMetadata()
+    const token = String(meta?.metadata?.firebaseStorageDownloadTokens || '').split(',')[0]
+    return token ? linkDeDownload(bucket.name, caminho, token, meta.generation || 1) : null
+  } catch {
+    return null // não existe
+  }
+}
+
 /* baixa, reduz e guarda; null quando falha (o motivo vai para o log) */
 async function copiar({ sharp, bucket, simular }, url, caminho, limite, rotulo) {
   try {
@@ -228,14 +246,28 @@ async function principal() {
     })
   }
 
-  if (!tudo && !resumo.pessoas) {
-    console.log('Nada novo nas pessoas; obras e personagens ficam para a passada completa (--tudo).')
-    console.log('Resumo:', JSON.stringify(resumo))
-    return resumo
+  // 3. fotos dos personagens nas dublagens: completa ou só as obras alteradas desde a última passada
+  const refEstado = db.collection('indices').doc('fotosWiki')
+  const estado = (await refEstado.get()).data() || {}
+  const comecou = Date.now()
+  const completa = tudo || resumo.pessoas > 0 || !estado.ultimaPassada || !estado.ultimaCompleta || comecou - estado.ultimaCompleta > DIAS_DA_COMPLETA * 86_400_000
+  let dublagens
+  let dubladoresLidos
+  if (completa) {
+    [dublagens, dubladoresLidos] = await Promise.all([db.collection('dublagens').get(), db.collection('dubladores').get()])
+  } else {
+    dublagens = await db.collection('dublagens').where('alteradaEm', '>', estado.ultimaPassada).get()
+    const { chaveDoDublador } = require('../functions/indices.js')
+    const ids = [...new Set(dublagens.docs.flatMap((doc) => Object.values(doc.get('atores') || {})
+      .flatMap((v) => (Array.isArray(v?.lista) ? v.lista : []).map((d) => chaveDoDublador(d)).filter(Boolean))))]
+    const docs = []
+    for (let i = 0; i < ids.length; i += 300) {
+      for (const d of await db.getAll(...ids.slice(i, i + 300).map((id) => db.collection('dubladores').doc(String(id))))) if (d.exists) docs.push(d)
+    }
+    dubladoresLidos = { docs, size: docs.length }
   }
-
-  // 3. fotos dos personagens nas dublagens
-  const [dublagens, dubladoresLidos] = await Promise.all([db.collection('dublagens').get(), db.collection('dubladores').get()])
+  resumo.passada = completa ? 'completa' : 'incremental'
+  console.log(`Passada ${resumo.passada}: ${dublagens.size} obras, ${dubladoresLidos.size} dubladores${completa ? '' : ` (alteradas desde ${new Date(estado.ultimaPassada).toISOString()})`}`)
   // o índice dos dubladores na forma de sempre (a compactação de domingo encurta) e inteiro (com as partes de
   // quem é dividido: functions/indiceDublador.js); partesDe leva cada gravação para onde a entrada mora
   const { docsExpandidos, comPartes } = require('../functions/indiceDublador.js')
@@ -244,12 +276,18 @@ async function principal() {
   const imagens = imagensDePersonagens(dublagens.docs)
   console.log(`Imagens de personagem da wiki: ${imagens.size}`)
   const copias = new Map()
+  resumo.jaCopiadas = 0
   await emLotes([...imagens.keys()], 4, async (url) => {
-    const link = await copiar(ctx, url, caminhoPersonagem(url), LIMITE_PERSONAGEM, `personagem ${url.slice(PREFIXO_WIKI.length, PREFIXO_WIKI.length + 80)}`)
+    const caminho = caminhoPersonagem(url)
+    // já copiada antes (outra obra, ou a lista voltou a ter o link da wiki): usa a cópia, sem ir à wiki
+    const existente = simular ? null : await linkDaCopia(bucket, caminho)
+    if (existente) { copias.set(url, existente); resumo.jaCopiadas++; return }
+    const link = await copiar(ctx, url, caminho, LIMITE_PERSONAGEM, `personagem ${url.slice(PREFIXO_WIKI.length, PREFIXO_WIKI.length + 80)}`)
     if (link) copias.set(url, link)
     else resumo.falhas++
   })
   resumo.personagens = copias.size
+  console.log(`Fotos de personagem: ${copias.size} (${resumo.jaCopiadas} já estavam no Storage)`)
   const trocas = trocasDePersonagens(dublagens.docs, copias)
   if (trocas.length && !simular) {
     const escritor = db.bulkWriter()
@@ -287,6 +325,7 @@ async function principal() {
   console.log(`Personagens no índice dos dubladores: ${personagens.length} entradas`)
   if (!simular && personagens.length) resumo.falhas += (await gravarPersonagens(db, personagens, partesDe)).falhas
   resumo.indicePersonagens = personagens.length
+  if (!simular) await refEstado.set({ ultimaPassada: comecou, ...(completa ? { ultimaCompleta: comecou } : {}), obras: dublagens.size }, { merge: true })
   console.log('Resumo:', JSON.stringify(resumo))
   return resumo
 }
@@ -302,5 +341,5 @@ if (require.main === module) {
 module.exports = {
   ehDaWiki, urlWikiReduzida, caminhoPessoa, caminhoEstudio, caminhoPersonagem, linkDeDownload, imagensDePersonagens, trocasDePersonagens, trocarTextos,
   // para scripts/refazerFotosPersonagens.mjs
-  baixar, paraWebp, LIMITE_PERSONAGEM,
+  baixar, paraWebp, LIMITE_PERSONAGEM, linkDaCopia, DIAS_DA_COMPLETA,
 }

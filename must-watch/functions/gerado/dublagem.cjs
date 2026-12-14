@@ -1018,6 +1018,7 @@ function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras = {}, {
 		em: agora
 	};
 	if (typeof extras.faltaDublanet === "boolean") docObra.faltaDublanet = extras.faltaDublanet ? true : deleteField();
+	if (docObra.atores || docObra.vozesAdicionais) docObra.alteradaEm = agora;
 	gravacoes.push([`dublagens/${chave}`, docObra]);
 	for (const [id, dados] of porDublador) {
 		const valor = {};

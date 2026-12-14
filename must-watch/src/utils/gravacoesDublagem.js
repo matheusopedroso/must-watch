@@ -310,6 +310,9 @@ export function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras 
   }
   // o DubLanet estava fora do ar: a obra entra na fila "Completar com o DubLanet" (true) ou sai dela (false)
   if (typeof extras.faltaDublanet === 'boolean') docObra.faltaDublanet = extras.faltaDublanet ? true : deleteField()
+  // quando as vozes da obra mudaram (dez/2026): a passada de domingo das fotos da wiki só relê as obras alteradas
+  // desde a última (scripts/copiarFotosWiki.cjs); sem isso, ela lia todas as dublagens toda semana
+  if (docObra.atores || docObra.vozesAdicionais) docObra.alteradaEm = agora
   gravacoes.push([`dublagens/${chave}`, docObra])
   for (const [id, dados] of porDublador) {
     const valor = {}

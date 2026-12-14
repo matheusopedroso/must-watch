@@ -10,8 +10,9 @@
 #      até 1200 obras já importadas e completa a foto do personagem e o papel que faltam em cada
 #      dublador; guarda onde parou (indices/passadaFichas). Acabou, só confirma isso.
 #   2. a cópia: fotos de pessoas e logos de estúdio ainda na wiki (consulta pelo começo do link: só o
-#      que falta conta leitura). Domingo, "Run workflow" ou quando a passada trouxe fotos novas: também
-#      as fotos de personagem, as fotos nas obras e o índice dos dubladores (lê todas as dublagens).
+#      que falta conta leitura), e as fotos de personagem, as fotos nas obras e o índice dos dubladores —
+#      desde dez/2026, só das obras alteradas desde a última passada (lia TODAS as dublagens todo domingo,
+#      ~23 mil leituras). A passada completa: "Run workflow" com "tudo", fotos novas de pessoas, ou a cada 28 dias.
 # Segredo: FIREBASE_SERVICE_ACCOUNT (o mesmo do deploy).
 name: Fotos da wiki
 
@@ -124,7 +125,7 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/sharp/node_modules"
           args=""
           # passada completa: pedida no "Run workflow", domingo, ou a passada pelas fichas trouxe fotos
-          if { [ "$MANUAL" = "true" ] && [ "$TUDO" = "true" ]; } || [ "$(TZ=America/Sao_Paulo date +%u)" = "7" ] || [ "$FOTOS_NOVAS" != "0" ]; then args="$args --tudo"; fi
+          if { [ "$MANUAL" = "true" ] && [ "$TUDO" = "true" ]; } || [ "$FOTOS_NOVAS" != "0" ]; then args="$args --tudo"; fi
           if [ "$SIMULAR" = "true" ]; then args="$args --simular"; fi
           echo "node scripts/copiarFotosWiki.cjs$args"
           node scripts/copiarFotosWiki.cjs $args
