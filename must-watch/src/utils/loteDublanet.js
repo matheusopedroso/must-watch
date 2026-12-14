@@ -7,7 +7,9 @@
  * O funil (scripts/simularLoteDublanet.cjs): cada tópico cai num balde só —
  *   versao        "1ª Dublagem", "Redublagem"…: há mais de uma dublagem, quem escolhe é o admin
  *   sem-candidato o TMDB não achou nada que dê a volta
- *   ambiguo       mais de uma obra dá a volta (o mesmo nome, sem ano que separe)
+ *   ambiguo       mais de uma obra dá a volta (o mesmo nome, sem ano que separe): desde 14/12/2026, TODAS as
+ *                 candidatas vão para a fila (as que não estão no app) — a importação só grava a que casa com o
+ *                 elenco da ficha (sem ano no tópico: 2 atores pelo nome, linhasSegurasDoTopico); as outras saem sem gravar
  *   ja-no-app     a obra já tem dublagem no app (as incompletas são do Completar)
  *   repetido      outro tópico já levou a mesma obra
  *   portugal      obra portuguesa (o idioma original é o português e o país, Portugal): regra do app, nada de pt-PT
@@ -108,7 +110,7 @@ export function decidirTopico(entradas, busca, candidatos = []) {
   for (const c of candidatos) if (c?.id && !porChave.has(c.chave) && daAVolta(entradas, c, busca.tid)) porChave.set(c.chave, c)
   const voltam = [...porChave.values()]
   if (!voltam.length) return { balde: 'sem-candidato' }
-  if (voltam.length > 1) return { balde: 'ambiguo', outras: voltam.map((c) => `${c.titulo} (${c.ano || '?'}) ${c.chave}`) }
+  if (voltam.length > 1) return { balde: 'ambiguo', obras: voltam, outras: voltam.map((c) => `${c.titulo} (${c.ano || '?'}) ${c.chave}`) }
   if (ehDePortugal(voltam[0])) return { balde: 'portugal', obra: voltam[0] }
   return { balde: null, obra: voltam[0] }
 }
@@ -123,8 +125,8 @@ export const lerObrasDubladas = (doc) => new Set(String(doc?.obras || '').split(
 /*
  * Junta as decisões de todos os tópicos no funil:
  *   decisoes: [{ busca, balde, obra?, outras? }] · dubladas: Set das chaves curtas com dublagem no app
- * → { total, porBalde, porForum: { forum: { balde: n } }, faltam: [{ tid, titulo, forum, chave, obra, popularidade }] (mais popular primeiro),
- *     exemplos: { balde: [texto…] } }
+ * → { total, porBalde, porForum: { forum: { balde: n } }, faltam: [{ tid, titulo, forum, chave, obra, popularidade, ambiguo? }]
+ *     (mais popular primeiro; com as candidatas dos ambíguos), exemplos: { balde: [texto…] }, candidatasAmbiguas }
  */
 export function funilDoLote(decisoes = [], dubladas = new Set(), exemplosPorBalde = 8) {
   const porBalde = Object.fromEntries(BALDES_LOTE_DUBLANET.map((b) => [b, 0]))
@@ -132,15 +134,27 @@ export function funilDoLote(decisoes = [], dubladas = new Set(), exemplosPorBald
   const exemplos = Object.fromEntries(BALDES_LOTE_DUBLANET.map((b) => [b, []]))
   const faltam = []
   const levadas = new Set()
+  let candidatas = 0
+  const naFila = (d, obra, extra = {}) => {
+    levadas.add(obra.chave)
+    faltam.push({ tid: d.busca.tid, titulo: d.busca.titulo, forum: d.busca.forum, chave: obra.chave, obra: `${obra.titulo} (${obra.ano || '?'})`, popularidade: obra.popularidade, ...extra })
+  }
   for (const d of decisoes) {
     let balde = d.balde
+    // ambíguo: as candidatas que faltam no app vão para a fila (a importação decide pelo elenco da ficha)
+    if (balde === 'ambiguo') {
+      for (const obra of d.obras || []) {
+        if (dubladas.has(chaveCurta(obra.chave)) || levadas.has(obra.chave)) continue
+        naFila(d, obra, { ambiguo: true })
+        candidatas++
+      }
+    }
     if (!balde) {
       if (dubladas.has(chaveCurta(d.obra.chave))) balde = 'ja-no-app'
       else if (levadas.has(d.obra.chave)) balde = 'repetido'
       else {
         balde = 'falta'
-        levadas.add(d.obra.chave)
-        faltam.push({ tid: d.busca.tid, titulo: d.busca.titulo, forum: d.busca.forum, chave: d.obra.chave, obra: `${d.obra.titulo} (${d.obra.ano || '?'})`, popularidade: d.obra.popularidade })
+        naFila(d, d.obra)
       }
     }
     porBalde[balde]++
@@ -152,7 +166,7 @@ export function funilDoLote(decisoes = [], dubladas = new Set(), exemplosPorBald
     }
   }
   faltam.sort((a, b) => b.popularidade - a.popularidade || b.tid - a.tid)
-  return { total: decisoes.length, porBalde, porForum, faltam, exemplos }
+  return { total: decisoes.length, porBalde, porForum, faltam, exemplos, candidatasAmbiguas: candidatas }
 }
 
 /*
@@ -184,7 +198,7 @@ export function projecaoDoLote(amostra = [], faltam = 0, orcamentoDia = 6000) {
  *                                         TENTATIVAS_DA_FICHA, sai como "ficha-lenta" (não trava a fila)
  * Um documento só: ~11 mil obras ≈ 200 KB (o limite do Firestore é 1 MiB).
  */
-export const LIMITE_DO_LOTE = 6000          // gravações por dia: 30% da franquia grátis (20 mil)
+export const LIMITE_DO_LOTE = 10000         // gravações por dia: 50% da franquia grátis (20 mil); era 30% até 14/12/2026
 export const LIMITE_DO_DIA_TODO = 15000     // o app inteiro no dia (= LIMITE_DA_IMPORTACAO): com o resto do app junto
 export const LEITURAS_DO_DIA_TODO = 40000   // as leituras do app inteiro no dia (= LIMITE_LEITURAS_DA_AUTOMACAO)
 export const TENTATIVAS_DA_FICHA = 3

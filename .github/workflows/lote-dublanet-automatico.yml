@@ -1,7 +1,7 @@
 # LOTE DO DUBLANET AUTOMÁTICO (scripts/rodadaLoteDublanet.cjs): de hora em hora, as próximas obras da fila
 # (admin/loteDublanet) são importadas do DubLanet, sem pressa e dentro da franquia grátis:
 # para sem gravar nada com a fila pausada (admin/loteDublanet.pausado = true), o freio ligado, a conta do mês a
-# partir de R$ 30, o orçamento do dia no fim (o lote: 6 mil gravações; o app todo: 15 mil) ou o fórum lento.
+# partir de R$ 30, o orçamento do dia no fim (o lote: 10 mil gravações; o app todo: 15 mil) ou o fórum lento.
 # Até 15 obras por rodada. Cada obra entra em Auditoria → Para conferir (fonte: Lote do DubLanet). A fila: "Simular o
 # Lote do DubLanet". Para desligar: Actions → "Lote do DubLanet (automático)" → ⋯ → Disable workflow.
 name: Lote do DubLanet (automático)

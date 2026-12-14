@@ -5990,6 +5990,7 @@ function decidirTopico(entradas, busca, candidatos = []) {
 	if (!voltam.length) return { balde: "sem-candidato" };
 	if (voltam.length > 1) return {
 		balde: "ambiguo",
+		obras: voltam,
 		outras: voltam.map((c) => `${c.titulo} (${c.ano || "?"}) ${c.chave}`)
 	};
 	if (ehDePortugal(voltam[0])) return {
@@ -6012,22 +6013,32 @@ function funilDoLote(decisoes = [], dubladas = /* @__PURE__ */ new Set(), exempl
 	const exemplos = Object.fromEntries(BALDES_LOTE_DUBLANET.map((b) => [b, []]));
 	const faltam = [];
 	const levadas = /* @__PURE__ */ new Set();
+	let candidatas = 0;
+	const naFila = (d, obra, extra = {}) => {
+		levadas.add(obra.chave);
+		faltam.push({
+			tid: d.busca.tid,
+			titulo: d.busca.titulo,
+			forum: d.busca.forum,
+			chave: obra.chave,
+			obra: `${obra.titulo} (${obra.ano || "?"})`,
+			popularidade: obra.popularidade,
+			...extra
+		});
+	};
 	for (const d of decisoes) {
 		let balde = d.balde;
+		if (balde === "ambiguo") for (const obra of d.obras || []) {
+			if (dubladas.has(chaveCurta(obra.chave)) || levadas.has(obra.chave)) continue;
+			naFila(d, obra, { ambiguo: true });
+			candidatas++;
+		}
 		if (!balde) {
 			if (dubladas.has(chaveCurta(d.obra.chave))) balde = "ja-no-app";
 			else if (levadas.has(d.obra.chave)) balde = "repetido";
 			else {
 				balde = "falta";
-				levadas.add(d.obra.chave);
-				faltam.push({
-					tid: d.busca.tid,
-					titulo: d.busca.titulo,
-					forum: d.busca.forum,
-					chave: d.obra.chave,
-					obra: `${d.obra.titulo} (${d.obra.ano || "?"})`,
-					popularidade: d.obra.popularidade
-				});
+				naFila(d, d.obra);
 			}
 		}
 		porBalde[balde]++;
@@ -6044,7 +6055,8 @@ function funilDoLote(decisoes = [], dubladas = /* @__PURE__ */ new Set(), exempl
 		porBalde,
 		porForum,
 		faltam,
-		exemplos
+		exemplos,
+		candidatasAmbiguas: candidatas
 	};
 }
 function projecaoDoLote(amostra = [], faltam = 0, orcamentoDia = 6e3) {
@@ -6067,7 +6079,7 @@ function projecaoDoLote(amostra = [], faltam = 0, orcamentoDia = 6e3) {
 		dias: orcamentoDia ? Math.ceil(custoTotal / orcamentoDia) : null
 	};
 }
-var LIMITE_DO_LOTE = 6e3;
+var LIMITE_DO_LOTE = 1e4;
 var LIMITE_DO_DIA_TODO = 15e3;
 var LEITURAS_DO_DIA_TODO = 4e4;
 var daChaveCurta = (c) => c?.[0] === "s" ? `serie:${c.slice(1)}` : c?.[0] === "f" ? `filme:${c.slice(1)}` : "";

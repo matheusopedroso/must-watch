@@ -134,7 +134,8 @@ test('a fila: monta sem as já tentadas, lê, anota cada obra e volta para o doc
 
 test('o orçamento da rodada: o limite do lote e o do dia todo do app; sem o uso do dia, metade do lote', () => {
   assert.equal(orcamentoDaRodada({ hojeDoLote: 0, usoDoDia: 2000 }), LIMITE_DO_LOTE)
-  assert.equal(orcamentoDaRodada({ hojeDoLote: 5000, usoDoDia: 7000 }), 1000)
+  assert.equal(orcamentoDaRodada({ hojeDoLote: 5000, usoDoDia: 7000 }), Math.min(LIMITE_DO_LOTE - 5000, LIMITE_DO_DIA_TODO - 7000))
+  assert.equal(LIMITE_DO_LOTE, 10000) // 50% da franquia grátis (14/12/2026)
   assert.equal(orcamentoDaRodada({ hojeDoLote: 0, usoDoDia: LIMITE_DO_DIA_TODO - 300 }), 300)
   assert.equal(orcamentoDaRodada({ hojeDoLote: 0, usoDoDia: LIMITE_DO_DIA_TODO + 1 }), 0)
   assert.equal(orcamentoDaRodada({ hojeDoLote: 1000, usoDoDia: null }), LIMITE_DO_LOTE / 2 - 1000)
@@ -155,4 +156,23 @@ test('a ficha que não responde vai para o fim da fila e, na 3ª rodada, sai com
   assert.ok(e2.tentadas.has('s1'))
   assert.equal(e2.totais.naoImportadas, 1)
   assert.deepEqual(e2.lentas, {})
+})
+
+test('ambíguo: as candidatas que faltam no app entram na fila (a importação decide pelo elenco da ficha)', () => {
+  const b = (tid, titulo) => ({ tid, titulo, forum: 32 })
+  const convite15 = filme(20, 'O Convite', 'The Invitation', '2015-03-13')
+  const convite22 = filme(21, 'O Convite', 'The Invitation', '2022-08-26')
+  const r = funilDoLote([
+    { busca: b(50000, 'O Convite'), balde: 'ambiguo', obras: [convite15, convite22], outras: ['a', 'b'] },
+    // a mesma obra em outro tópico ambíguo não entra duas vezes; a que já tem dublagem no app não entra
+    { busca: b(50001, 'O Convite (outro)'), balde: 'ambiguo', obras: [convite22, filme(22, 'O Convite', 'X', '1999-01-01')] },
+  ], lerObrasDubladas({ obras: 'f22' }))
+  assert.equal(r.porBalde.ambiguo, 2)
+  assert.equal(r.porBalde.falta, 0)
+  assert.equal(r.candidatasAmbiguas, 2)
+  assert.deepEqual(r.faltam.map((f) => [f.chave, f.tid, f.ambiguo]).sort(), [['filme:20', 50000, true], ['filme:21', 50000, true]])
+  // o decidirTopico devolve as candidatas
+  const convite = [50000, 'O Convite', 32]
+  const d = decidirTopico([...INDICE, convite], buscaDoTopico(convite), [convite15, convite22])
+  assert.deepEqual(d.obras.map((o) => o.chave), ['filme:20', 'filme:21'])
 })

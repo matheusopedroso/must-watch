@@ -82,6 +82,7 @@ async function principal() {
   const segundos = Math.round((Date.now() - inicio) / 1000)
   console.log(`\n== Etapa A: ${funil.total} tópicos em ${segundos} s (${pedidosTmdb} pedidos ao TMDB) ==`)
   for (const [balde, n] of Object.entries(funil.porBalde)) console.log(`  ${balde}: ${n}`)
+  console.log(`  (dos ambíguos, ${funil.candidatasAmbiguas} obras candidatas vão para a fila: a importação decide pelo elenco)`)
 
   if (process.argv.includes('--guardar-fila')) {
     const ref = db.doc('admin/loteDublanet')
