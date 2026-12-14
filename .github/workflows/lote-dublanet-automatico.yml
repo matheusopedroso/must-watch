@@ -1,4 +1,4 @@
-# LOTE DO DUBLANET AUTOMÁTICO (scripts/rodadaLoteDublanet.cjs): a cada 3 horas, as próximas obras da fila
+# LOTE DO DUBLANET AUTOMÁTICO (scripts/rodadaLoteDublanet.cjs): de hora em hora, as próximas obras da fila
 # (admin/loteDublanet) são importadas do DubLanet, sem pressa e dentro da franquia grátis:
 # para sem gravar nada com a fila pausada (admin/loteDublanet.pausado = true), o freio ligado, a conta do mês a
 # partir de R$ 30, o orçamento do dia no fim (o lote: 6 mil gravações; o app todo: 15 mil) ou o fórum lento.
@@ -7,7 +7,9 @@
 name: Lote do DubLanet (automático)
 on:
   schedule:
-    - cron: '17 */3 * * *'
+    # de hora em hora (dez/2026: o GitHub atrasou e pulou a maioria das rodadas de 3 em 3 horas; a rodada que
+    # roda à toa não gasta nada — o limite do dia do lote continua o mesmo)
+    - cron: '17 * * * *'
   workflow_dispatch:
     inputs:
       max_obras:

@@ -39,7 +39,7 @@ async function alternar() {
   try {
     await pausarLoteDublanet(pausar)
     lote.value = { ...lote.value, pausado: pausar }
-    ui.avisar(pausar ? 'Lote pausado: a próxima rodada não começa.' : 'Lote retomado: volta na próxima rodada (a cada 3 horas).')
+    ui.avisar(pausar ? 'Lote pausado: a próxima rodada não começa.' : 'Lote retomado: volta na próxima rodada (de hora em hora).')
   } catch (erro) {
     ui.avisar(`Não deu para ${pausar ? 'pausar' : 'retomar'} (${erro?.message || erro}).`, { icone: 'aviso' })
   } finally {
@@ -62,7 +62,7 @@ const temDados = computed(() => lote.value && (lote.value.naFila != null || ulti
   <section class="d-grid gap-sx" aria-labelledby="lote-dublanet">
     <div class="barra-filtros">
       <h2 id="lote-dublanet" class="grupo-titulo">Lote do DubLanet</h2>
-      <span v-if="lote" class="selo" :class="{ pausado: lote.pausado }">{{ lote.pausado ? 'Pausado' : 'A cada 3 horas' }}</span>
+      <span v-if="lote" class="selo" :class="{ pausado: lote.pausado }">{{ lote.pausado ? 'Pausado' : 'De hora em hora' }}</span>
       <button v-if="temDados" class="btn-secundario m-l-auto" type="button" :aria-busy="mexendo" :disabled="mexendo" @click="alternar">
         {{ lote.pausado ? 'Retomar' : 'Pausar' }}
       </button>
