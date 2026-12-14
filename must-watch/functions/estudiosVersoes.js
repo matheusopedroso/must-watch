@@ -148,9 +148,12 @@ function listaDePendentes(docsDublagens = [], docsDubladores = []) {
     const sem = listas.filter((d) => !Array.isArray(d?.versoes) || !d.versoes.length).length
     if (!sem) continue
     const chave = String(dados.chave || doc.id)
-    // a página: o título salvo na fonte ou o do link (".../wiki/Título")
+    // a página: o título salvo na fonte ou o do link (".../wiki/Título") — SÓ quando a fonte é a wiki. A obra que
+    // veio do DubLanet ou do AniList (o lote do DubLanet, dez/2026) tem na fonte o título do TÓPICO ("007 Contra
+    // Goldfinger"): procurado na wiki, dava "The page you specified doesn't exist"
     const url = String(dados.fonte?.url || '')
-    const pagina = dados.fonte?.titulo || (url.includes('/wiki/') ? decodeURIComponent(url.split('/wiki/')[1].split(/[?#]/)[0]).replace(/_/g, ' ') : '')
+    const daWiki = /fandom\.com|wikia/i.test(url)
+    const pagina = !daWiki ? '' : dados.fonte?.titulo || (url.includes('/wiki/') ? decodeURIComponent(url.split('/wiki/')[1].split(/[?#]/)[0]).replace(/_/g, ' ') : '')
     if (!pagina) { semPagina++; continue }
     obras.push({ c: chave, t: titulos.get(chave) || chave, p: String(pagina).slice(0, 200), s: sem, n: listas.length })
   }
