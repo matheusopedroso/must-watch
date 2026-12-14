@@ -208,24 +208,40 @@ jobs:
         id: disparo
         env:
           DISPARO: ${{ secrets.DISPARO_GITHUB }}
+        # nunca trava a publicação do site: sem o token no Secret Manager, só as functions ficam como estão
         run: |
-          if [ -z "$DISPARO" ]; then echo "::error::Falta o segredo DISPARO_GITHUB do repositório."; exit 1; fi
+          mudou=false
           projeto=$(node -e "console.log(require(process.env.GOOGLE_APPLICATION_CREDENTIALS).project_id)")
-          atual=$(gcloud secrets versions access latest --secret=DISPARO_GITHUB --project "$projeto" 2>/dev/null || true)
-          if [ "$atual" = "$DISPARO" ]; then echo "O token não mudou."; echo "mudou=false" >> "$GITHUB_OUTPUT"; exit 0; fi
-          printf '%s' "$DISPARO" | npx --yes firebase-tools@15 functions:secrets:set DISPARO_GITHUB --data-file=- --non-interactive --force
-          echo "Token gravado no Secret Manager: a vigia sobe de novo."
-          echo "mudou=true" >> "$GITHUB_OUTPUT"
+          if [ -z "$DISPARO" ]; then
+            echo "::warning::Falta o segredo DISPARO_GITHUB do repositório: a vigia não dispara o lote nem a publicação."
+          else
+            atual=$(gcloud secrets versions access latest --secret=DISPARO_GITHUB --project "$projeto" 2>/dev/null || true)
+            if [ "$atual" = "$DISPARO" ]; then
+              echo "O token não mudou."
+            elif printf '%s' "$DISPARO" | npx --yes firebase-tools@15 functions:secrets:set DISPARO_GITHUB --data-file=- --non-interactive --force; then
+              echo "Token gravado no Secret Manager: a vigia sobe de novo."
+              mudou=true
+            else
+              echo "::warning::Não deu para gravar o DISPARO_GITHUB no Secret Manager (permissão da conta de publicação?)."
+            fi
+          fi
+          # sem o segredo no Secret Manager, a vigia (que o declara) não sobe: as functions ficam de fora desta vez
+          if gcloud secrets describe DISPARO_GITHUB --project "$projeto" >/dev/null 2>&1; then disponivel=true; else disponivel=false; fi
+          echo "mudou=$mudou" >> "$GITHUB_OUTPUT"
+          echo "disponivel=$disponivel" >> "$GITHUB_OUTPUT"
 
       - name: Publicar no Firebase
         if: steps.publicar.outputs.sim == 'true'
         env:
           FUNCTIONS: ${{ steps.functions.outputs.mudou }}
           TOKEN_NOVO: ${{ steps.disparo.outputs.mudou }}
+          TOKEN_PRONTO: ${{ steps.disparo.outputs.disponivel }}
         run: |
           # as regras do Storage vão junto (storage.rules: fotos, amostras de voz, imagens da agenda)
           alvos="hosting:mustwatch,firestore:rules,firestore:indexes,storage"
-          if [ "$FUNCTIONS" = "true" ]; then alvos="$alvos,functions"
+          if [ "$TOKEN_PRONTO" != "true" ] && { [ "$FUNCTIONS" = "true" ] || [ "$TOKEN_NOVO" = "true" ]; }; then
+            echo "::warning::Sem o DISPARO_GITHUB no Secret Manager: as functions não sobem desta vez (o site, as regras e os índices sobem)."
+          elif [ "$FUNCTIONS" = "true" ]; then alvos="$alvos,functions"
           elif [ "$TOKEN_NOVO" = "true" ]; then alvos="$alvos,functions:vigiarDublanet"; fi
           echo "Publicando: $alvos"
           # a conta que publica (para dar papéis no IAM quando uma permissão faltar)

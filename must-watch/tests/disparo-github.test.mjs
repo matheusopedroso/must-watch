@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 
 const require = createRequire(import.meta.url)
-const { oQueDisparar, dispararWorkflows, avisarSeRecusado } = require('../functions/disparoGithub.js')
+const { oQueDisparar, dispararWorkflows, avisarSeRecusado, mensagemDoDisparo } = require('../functions/disparoGithub.js')
 
 const as = (horaUtc) => Date.UTC(2026, 11, 15, horaUtc, 17) // Brasília = UTC-3
 
@@ -15,7 +15,7 @@ test('toda hora o lote; às 04h de Brasília, também a publicação (como a age
   assert.deepEqual(madrugada[1].inputs, { madrugada: 'true' })
 })
 
-test('o disparo: POST na main com o token; 204 = ok, 401/403/404 = recusado', async () => {
+test('o disparo: POST na main com o token; 204 = ok, qualquer outra resposta = recusado', async () => {
   const pedidos = []
   const buscar = async (url, op) => { pedidos.push([url, op]); return { status: 204 } }
   const r = await dispararWorkflows({ token: 'tk', agora: as(7), buscar })
@@ -42,4 +42,15 @@ test('token recusado: avisa o admin uma vez por dia', async () => {
   assert.match(avisos[0], /DISPARO_GITHUB/)
   assert.equal(await avisarSeRecusado(db, [{ ok: true, status: 204 }], avisar, as(14)), false)
   assert.equal(await avisarSeRecusado(db, recusado, avisar, as(12) + 86_400_000), true) // outro dia
+})
+
+test('o vencimento do token: lido da resposta do GitHub; avisa a partir de 14 dias antes', async () => {
+  const cabecalhos = { get: (n) => (n === 'github-authentication-token-expiration' ? '2026-12-25 15:12:00 -0300' : null) }
+  const [r] = await dispararWorkflows({ token: 'tk', agora: as(12), buscar: async () => ({ status: 204, headers: cabecalhos }) })
+  assert.equal(r.expira, Date.parse('2026-12-25T15:12:00-03:00'))
+  assert.match(mensagemDoDisparo([r], as(12)), /vence em 11 dias/)
+  assert.equal(mensagemDoDisparo([{ ...r, expira: as(12) + 30 * 86_400_000 }], as(12)), null)
+  // o workflow quebrado (422) também avisa, sem mandar trocar o token
+  assert.match(mensagemDoDisparo([{ workflow: 'ci.yml', recusado: true, status: 422 }]), /respondeu 422 para ci\.yml.*Confira o workflow/)
+  assert.match(mensagemDoDisparo([{ workflow: 'x', recusado: true, status: 401 }]), /venceu ou foi apagado.*DISPARO_GITHUB/)
 })
