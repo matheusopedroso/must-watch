@@ -35,6 +35,11 @@ on:
         description: 'Publicar as functions também (mesmo sem mudança)'
         type: boolean
         default: false
+      madrugada:
+        # a vigia do Firebase dispara a publicação às 04h (functions/disparoGithub.js): como a agendada, pula sem nada novo
+        description: 'Como a publicação da madrugada (pula se nada mudou)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -120,6 +125,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           EVENTO: ${{ github.event_name }}
+          MADRUGADA: ${{ inputs.madrugada }}
         run: |
           if [ "$NA_MAIN" != "true" ]; then echo "sim=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           # o push só verifica; publica a rotina da madrugada e o "Run workflow"
@@ -134,7 +140,7 @@ jobs:
           # de madrugada, só se a main mudou desde a última publicação (sem nada novo, nenhum aparelho baixa nada)
           ULTIMA=$(gh run list -R "$GITHUB_REPOSITORY" -w ci.yml -b main -s success -L 100 --json headSha,event \
             -q '[.[] | select(.event == "schedule" or .event == "workflow_dispatch")][0].headSha' 2>/dev/null || true)
-          if [ "$EVENTO" = "schedule" ] && [ "$ULTIMA" = "$GITHUB_SHA" ]; then
+          if { [ "$EVENTO" = "schedule" ] || [ "$MADRUGADA" = "true" ]; } && [ "$ULTIMA" = "$GITHUB_SHA" ]; then
             echo "Nada novo desde a última publicação ($ULTIMA): não publico."
             echo "sim=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
@@ -194,14 +200,33 @@ jobs:
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
 
+      - name: Token do disparo (DISPARO_GITHUB → Secret Manager)
+        # a vigia usa o token para disparar o lote e a publicação (functions/disparoGithub.js). Só grava uma versão nova
+        # quando o token muda (o Secret Manager cobra versões guardadas acima de 6); mudou → a vigia sobe de novo
+        # (ela lê a versão da hora do deploy)
+        if: steps.publicar.outputs.sim == 'true'
+        id: disparo
+        env:
+          DISPARO: ${{ secrets.DISPARO_GITHUB }}
+        run: |
+          if [ -z "$DISPARO" ]; then echo "::error::Falta o segredo DISPARO_GITHUB do repositório."; exit 1; fi
+          projeto=$(node -e "console.log(require(process.env.GOOGLE_APPLICATION_CREDENTIALS).project_id)")
+          atual=$(gcloud secrets versions access latest --secret=DISPARO_GITHUB --project "$projeto" 2>/dev/null || true)
+          if [ "$atual" = "$DISPARO" ]; then echo "O token não mudou."; echo "mudou=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          printf '%s' "$DISPARO" | npx --yes firebase-tools@15 functions:secrets:set DISPARO_GITHUB --data-file=- --non-interactive --force
+          echo "Token gravado no Secret Manager: a vigia sobe de novo."
+          echo "mudou=true" >> "$GITHUB_OUTPUT"
+
       - name: Publicar no Firebase
         if: steps.publicar.outputs.sim == 'true'
         env:
           FUNCTIONS: ${{ steps.functions.outputs.mudou }}
+          TOKEN_NOVO: ${{ steps.disparo.outputs.mudou }}
         run: |
           # as regras do Storage vão junto (storage.rules: fotos, amostras de voz, imagens da agenda)
           alvos="hosting:mustwatch,firestore:rules,firestore:indexes,storage"
-          if [ "$FUNCTIONS" = "true" ]; then alvos="$alvos,functions"; fi
+          if [ "$FUNCTIONS" = "true" ]; then alvos="$alvos,functions"
+          elif [ "$TOKEN_NOVO" = "true" ]; then alvos="$alvos,functions:vigiarDublanet"; fi
           echo "Publicando: $alvos"
           # a conta que publica (para dar papéis no IAM quando uma permissão faltar)
           echo "Conta de publicação: $(node -e "try{console.log(require(process.env.GOOGLE_APPLICATION_CREDENTIALS).client_email)}catch{console.log('?')}")"

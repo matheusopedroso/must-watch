@@ -137,8 +137,20 @@ function registrar(exports, { db, REGION_OPTIONS, TMDB_KEY }) {
   const { onSchedule } = require('firebase-functions/v2/scheduler')
   const { logger } = require('firebase-functions')
   // 15 min: até 40 fichas com 6 s de pausa (~4 min) + o TMDB + a simulação do Completar (o motor consulta o TMDB por dublador)
-  exports.vigiarDublanet = onSchedule({ ...REGION_OPTIONS, secrets: [TMDB_KEY], schedule: '17 * * * *', timeZone: 'America/Sao_Paulo', timeoutSeconds: 900, memory: '512MiB' }, async () => {
+  // o token do disparo dos workflows (disparoGithub.js): o Secret Manager recebe do segredo do repositório (ci.yml)
+  const { defineSecret } = require('firebase-functions/params')
+  const DISPARO_GITHUB = defineSecret('DISPARO_GITHUB')
+  exports.vigiarDublanet = onSchedule({ ...REGION_OPTIONS, secrets: [TMDB_KEY, DISPARO_GITHUB], schedule: '17 * * * *', timeZone: 'America/Sao_Paulo', timeoutSeconds: 900, memory: '512MiB' }, async () => {
     const { avisarAdmins } = require('./avisosAdmin')
+    // primeiro, o disparo do lote e (às 04h) da publicação: os agendamentos do GitHub pararam (dez/2026)
+    try {
+      const { dispararWorkflows, avisarSeRecusado } = require('./disparoGithub')
+      const disparos = await dispararWorkflows({ token: DISPARO_GITHUB.value() })
+      logger.info(`Disparo dos workflows: ${disparos.map((d) => `${d.workflow} ${d.status || 'sem resposta'}`).join(', ')}`)
+      await avisarSeRecusado(db, disparos, (m) => avisarAdmins(db, 'dublanet', m))
+    } catch (erro) {
+      logger.warn(`Disparo dos workflows falhou: ${erro?.message || erro}`)
+    }
     const r = await rodarVigia(db, { chaveTmdb: TMDB_KEY.value(), avisar: (m) => avisarAdmins(db, 'dublanet', m), simular: true })
     if (!r.noAr) logger.info('DubLanet: fora (ou barrado)')
     else if (!r.pulou) logger.info(`DubLanet no ar: ${r.obras} na fila, ${r.guardadas} fichas guardadas agora, ${r.jaGuardadas} já guardadas${r.parou ? ' (parou: caiu de novo)' : ''}${r.avisou ? ', avisado' : ''}`)
