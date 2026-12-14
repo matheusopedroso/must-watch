@@ -188,3 +188,13 @@ test('dublagensRecentes com destaque: os com rostos entram mesmo antigos, logo d
   const t2 = [{ chave: 'a', ano: '2026', poster: '/p', rostos: true }, { chave: 'b', ano: '2025', poster: '/p' }]
   assert.deepEqual(dublagensRecentes(t2, 5, { destaque: (t) => t.rostos }).map((t) => t.chave), ['a', 'b'])
 })
+
+test('ficha: "Na dublagem" conta os mesmos títulos do "Ver tudo" (com as vozes adicionais)', async () => {
+  const { fichaDaPessoa } = await import('@/utils/detalhesPessoa')
+  const dublagens = Array.from({ length: 12 }, (_, i) => ({ chave: `filme:${i}`, atorId: i + 1, personagem: `P${i}` }))
+  const linha = (ficha) => ficha.find((f) => f.rotulo === 'Na dublagem')?.valor || ''
+  assert.match(linha(fichaDaPessoa({ pessoa: {}, creditos: {}, dublagens })), /^12 títulos/)
+  assert.match(linha(fichaDaPessoa({ pessoa: {}, creditos: {}, dublagens, totalTitulos: 14 })), /^14 títulos · 12 atores/)
+  // nunca menos que os da própria lista
+  assert.match(linha(fichaDaPessoa({ pessoa: {}, creditos: {}, dublagens, totalTitulos: 3 })), /^12 títulos/)
+})

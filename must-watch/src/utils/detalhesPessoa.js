@@ -173,7 +173,9 @@ export function dublagensRecentes(titulos = [], limite = 12, { destaque = null, 
  *   perfilDublagem: pessoas/{id}.perfilDublagem (utils/perfilDublagem.js)
  *   buscarPerfil: sem perfil, a linha aparece mesmo assim para buscar na wiki (só o admin)
  */
-export function fichaDaPessoa({ pessoa, creditos, dublagens = [], direcaoDublagem = [], traducao = [], perfilDublagem = null, buscarPerfil = false, vozOficial = [], agora = Date.now() }) {
+// totalTitulos: os "Títulos dublados" da página (com as vozes adicionais: composables/useDublagemDaPessoa.js) — a ficha
+// mostra o mesmo número do "Ver tudo (N)" (dez/2026: 1.780 na ficha × 1.794 na lista, a diferença eram as adicionais)
+export function fichaDaPessoa({ pessoa, creditos, dublagens = [], totalTitulos = 0, direcaoDublagem = [], traducao = [], perfilDublagem = null, buscarPerfil = false, vozOficial = [], agora = Date.now() }) {
   const ficha = []
   const area = AREAS_TMDB[pessoa?.departamento]
   if (area && !pessoa?.local) ficha.push({ rotulo: 'Área', valor: area })
@@ -191,6 +193,7 @@ export function fichaDaPessoa({ pessoa, creditos, dublagens = [], direcaoDublage
   }
 
   const dublagem = resumoDaDublagem(dublagens)
+  dublagem.titulos = Math.max(dublagem.titulos, totalTitulos || 0)
   if (dublagem.titulos) {
     ficha.push({
       rotulo: 'Na dublagem',

@@ -123,7 +123,7 @@ const dadosPessoa = computed(() => dadosDaPessoa(pessoa.value))
  */
 const fichaAoLado = useMediaQuery('(min-width: 761px)')
 const fichaPessoa = computed(() => (pessoa.value ? fichaDaPessoa({
-  pessoa: pessoa.value, creditos: pessoa.value.creditos, dublagens: dublagens.value,
+  pessoa: pessoa.value, creditos: pessoa.value.creditos, dublagens: dublagens.value, totalTitulos: titulosDublados.value.length,
   direcaoDublagem: creditosFicha.direcao.value, traducao: creditosFicha.traducao.value,
   perfilDublagem: perfilDublagem.value, buscarPerfil: buscarPerfil.value, vozOficial: perfilDublador.value?.vozOficial || [],
 }) : []))
