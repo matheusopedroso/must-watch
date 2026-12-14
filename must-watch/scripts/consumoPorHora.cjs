@@ -39,7 +39,25 @@ async function principal() {
     console.log(`(sem os pedidos por método: ${erro?.message || erro})`)
   }
   const metodos = [...porMetodo].sort((a, b) => b[1] - a[1]).map(([m, n]) => `| ${m.replace(/^google\.firestore\.v1\.Firestore\./, '')} | ${n} |`)
-  const texto = [`## Consumo por hora: dia da cota ${dia} (horário de Brasília)`, '', `Total: ${total.l} leituras, ${total.g} gravações`, '', '| Hora | Leituras | Gravações | Exclusões |', '|---|---:|---:|---:|', ...linhas, '', '### Pedidos do dia por método', '', '| Método | Pedidos |', '|---|---:|', ...metodos].join('\n')
+  // os pedidos por método HORA A HORA (os 6 métodos do dia que mais pediram): mostra quem fez o pico daquela hora
+  const curto = (m) => m.replace(/^google\.firestore\.v1\.Firestore\./, '')
+  const principais = [...porMetodo].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([m]) => m)
+  const metodoPorHora = new Map()
+  try {
+    if (principais.length) {
+      for (const [t, n, metodo] of await serie({ projeto, token, metrica: 'firestore.googleapis.com/api/request_count', inicio, fim, periodo: 3600, agruparPor: 'metric.label.api_method', nome: (s) => s.metric?.labels?.api_method || '?' })) {
+        const hora = new Date(t - 3600_000).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', hour: '2-digit' })
+        const linha = metodoPorHora.get(hora) || {}
+        linha[metodo] = (linha[metodo] || 0) + n
+        metodoPorHora.set(hora, linha)
+      }
+    }
+  } catch (erro) {
+    console.log(`(sem os pedidos por hora: ${erro?.message || erro})`)
+  }
+  const porHoraMetodo = metodoPorHora.size ? ['', '### Pedidos por hora e método', '', `| Hora | ${principais.map(curto).join(' | ')} |`, `|---|${principais.map(() => '---:').join('|')}|`,
+    ...[...metodoPorHora].sort(([a], [b]) => a.localeCompare(b)).map(([h, v]) => `| ${h}h | ${principais.map((m) => v[m] || 0).join(' | ')} |`)] : []
+  const texto = [`## Consumo por hora: dia da cota ${dia} (horário de Brasília)`, '', `Total: ${total.l} leituras, ${total.g} gravações`, '', '| Hora | Leituras | Gravações | Exclusões |', '|---|---:|---:|---:|', ...linhas, '', '### Pedidos do dia por método', '', '| Método | Pedidos |', '|---|---:|', ...metodos, ...porHoraMetodo].join('\n')
   console.log(texto)
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, texto)
 }
