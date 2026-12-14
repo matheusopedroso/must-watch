@@ -17,7 +17,7 @@
  WIKI_BASE e WIKI_NOME ficam em utils/fontes.js.
 */
 import { chamarFuncaoFirebase } from '@/services/firebase/base'
-import { WIKI_BASE, WIKI_NOME } from '@/utils/fontes'
+import { WIKI_BASE, WIKI_NOME, ehPaginaDeLista } from '@/utils/fontes'
 import { CATEGORIAS_DAS_DECADAS, ehCategoriaDeJogo } from '@/utils/importacaoLote'
 import { tituloDaPagina } from '@/utils/correspondenciaWiki'
 import { lerInfoboxObra } from './infobox.js'
@@ -208,6 +208,21 @@ export async function ultimasEdicoes(titulos = []) {
  * não há cursor salvo — para retomar de onde parou depois de limpar o navegador.
  */
 export async function listarPaginasDaCategoria(categoria, continuar = null, { aPartirDe = '' } = {}) {
+  // as páginas de lista ("Anexo:…") saem; um bloco que era só delas não pode voltar vazio (o lote acharia que a
+  // categoria acabou): busca o seguinte, até 5 blocos
+  for (let volta = 0; volta < 5; volta++) {
+    const bloco = await blocoDaCategoria(categoria, continuar, { aPartirDe: volta ? '' : aPartirDe })
+    const titulos = bloco.titulos.filter((t) => !ehPaginaDeLista(t))
+    if (titulos.length || !bloco.continuar) {
+      const pageids = Object.fromEntries(Object.entries(bloco.pageids).filter(([t]) => !ehPaginaDeLista(t)))
+      return { titulos, pageids, continuar: bloco.continuar }
+    }
+    continuar = bloco.continuar
+  }
+  return { titulos: [], pageids: {}, continuar }
+}
+
+async function blocoDaCategoria(categoria, continuar = null, { aPartirDe = '' } = {}) {
   const params = {
     action: 'query',
     list: 'categorymembers',
@@ -267,7 +282,7 @@ export async function listarTodasAsDublagens(continuar = null) {
     const dados = await chamarApiJsonp(params)
     if (dados?.error) throw new Error(`a wiki recusou a lista (${dados.error.code || 'sem resposta'})`)
     const paginas = Object.values(dados?.query?.pages || {})
-      .filter((p) => !(p.categories || []).some((c) => ehCategoriaDeJogo(c.title)))
+      .filter((p) => !(p.categories || []).some((c) => ehCategoriaDeJogo(c.title)) && !ehPaginaDeLista(p.title))
       .sort((a, b) => String(a.title).localeCompare(String(b.title)))
     const proximo = dados?.continue?.gcmcontinue || null
     const continuarDepois = proximo ? `${indice}|${proximo}` : (indice + 1 < CATEGORIAS_DAS_DECADAS.length ? `${indice + 1}|` : null)
@@ -276,7 +291,7 @@ export async function listarTodasAsDublagens(continuar = null) {
       for (const p of paginas) { const id = numeroWiki(p.pageid); if (id) pageids[p.title] = id }
       return { titulos: paginas.map((p) => String(p.title)), pageids, continuar: continuarDepois }
     }
-    // o bloco só tinha jogos: segue sem voltar ao motor (que pararia num bloco vazio)
+    // o bloco só tinha jogos (ou listas "Anexo:"): segue sem voltar ao motor (que pararia num bloco vazio)
     ;[indice, cursor] = proximo ? [indice, proximo] : [indice + 1, null]
   }
   return { titulos: [], pageids: {}, continuar: null }
@@ -367,7 +382,8 @@ export async function mudancasRecentes({ desde, continuar = null } = {}) {
   }
   if (continuar) params.rccontinue = continuar
   const dados = await chamarApiJsonp(params, 20000)
-  const paginas = (dados?.query?.recentchanges || []).map((m) => ({ titulo: String(m.title), pageid: numeroWiki(m.pageid), em: Date.parse(m.timestamp) || null }))
+  const paginas = (dados?.query?.recentchanges || []).filter((m) => !ehPaginaDeLista(m.title))
+    .map((m) => ({ titulo: String(m.title), pageid: numeroWiki(m.pageid), em: Date.parse(m.timestamp) || null }))
   return { paginas, continuar: dados?.continue?.rccontinue || null }
 }
 

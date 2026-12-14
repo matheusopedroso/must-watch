@@ -10,6 +10,13 @@ export const WIKI_LICENCA = { nome: 'CC BY-SA', url: 'https://creativecommons.or
 export const ehDaWiki = (fonte) => /fandom\.com|wikia/i.test(String(fonte?.url || ''))
 
 /*
+ * Página de LISTA da wiki, não de obra (dez/2026): "Anexo:Curta-metragens de Looney Tunes (1965-1969)" — na Dublagem
+ * Wiki, "Anexo:" é parte do título (está no espaço principal, como os apêndices da Wikipédia em português) e a
+ * página reúne dezenas de obras. O lote tentava casar com um título do TMDB e virava erro na Auditoria.
+ */
+export const ehPaginaDeLista = (titulo) => /^anexo\s*:/i.test(String(titulo || '').trim())
+
+/*
  * O título da página a partir do link da Dublagem Wiki: "https://dublagem.fandom.com/wiki/Abner_Debret#Filmes"
  * → "Abner Debret". Aceita sem o "https://", o /pt-br/wiki/, o ?title= e o endereço antigo (wikia).
  * Link de outro site, página especial (Arquivo:, Categoria:…) ou texto que não é link → ''.
