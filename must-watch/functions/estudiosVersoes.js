@@ -123,7 +123,7 @@ function resumoDasVersoes(docsDublagens = []) {
  * A fila da ferramenta "Completar versões pela wiki" (Admin → Dublagens), gravada em
  * indices/versoesPendentes: as obras com 2+ dublagens na ficha, página da wiki ligada e voz
  * sem versão marcada. O título sai do índice dos dubladores (a obra não guarda o nome).
- *   { obras: [{ c: chave, t: título, p: página da wiki, s: sem versão, n: total }], semPagina, atualizadoEm,
+ *   { obras: [{ c: chave, t: título, p: página da wiki ('' = procurar), s: sem versão, n: total }], semPagina, atualizadoEm,
  *     trocadas: [{ c, t, e: [estúdios que faltam na ficha], n: vozes }] }
  * `trocadas`: obras estragadas pela importação que trocava a ficha (src/utils/versoesTrocadas.js),
  * lista "Versões trocadas" da Auditoria. Campos curtos: é um documento só, lido uma vez pelo admin.
@@ -154,7 +154,9 @@ function listaDePendentes(docsDublagens = [], docsDubladores = []) {
     const url = String(dados.fonte?.url || '')
     const daWiki = /fandom\.com|wikia/i.test(url)
     const pagina = !daWiki ? '' : dados.fonte?.titulo || (url.includes('/wiki/') ? decodeURIComponent(url.split('/wiki/')[1].split(/[?#]/)[0]).replace(/_/g, ' ') : '')
-    if (!pagina) { semPagina++; continue }
+    // sem página da wiki (veio do DubLanet/AniList, ou nunca teve): entra com p vazio e a ferramenta procura pelo
+    // título, aceitando só a página com as mesmas dublagens (services/completarVersoes.js)
+    if (!pagina) semPagina++
     obras.push({ c: chave, t: titulos.get(chave) || chave, p: String(pagina).slice(0, 200), s: sem, n: listas.length })
   }
   return { obras: obras.sort((a, b) => b.s - a.s), semPagina, trocadas: trocadas.sort((a, b) => b.n - a.n).slice(0, 500) }

@@ -52,3 +52,18 @@ export function completarVersoes({ atores = {}, linhas = [], elenco = [], versoe
   }
   return { mudancas, marcadas, semPar }
 }
+
+/*
+ * A página da wiki é a desta obra? (dez/2026) As obras completadas pelo DubLanet perderam o link da wiki (a fonte
+ * passou a ser o tópico): a ferramenta procura a página pelo título e só aceita a que traz TODAS as dublagens que a
+ * obra já guarda, pelo estúdio (a página pode ter dublagens a mais: alguém acrescentou na wiki depois).
+ *   → true (confere), false (é outra obra) ou null (a obra não guarda 2 estúdios para conferir)
+ */
+export function mesmasDublagens(versoesPagina = [], versoesGravadas = []) {
+  const nomes = (versoes) => [...new Set(versoes.flatMap((v) => String(v?.estudio || '').split(/\s*\/\s*|\s*,\s*|\s+e\s+/))
+    .map((n) => paraComparar(n)).filter(Boolean))]
+  const gravados = nomes(versoesGravadas)
+  if (gravados.length < 2) return null
+  const naPagina = new Set(nomes(versoesPagina))
+  return gravados.every((n) => naPagina.has(n))
+}

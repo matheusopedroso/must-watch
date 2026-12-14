@@ -72,9 +72,12 @@ test('fila do servidor: obras com 2+ dublagens, página ligada e voz sem versão
   ]
   const dubladores = [doc('1', { obras: { 'filme:1|5': { chave: 'filme:1', titulo: 'O Estranho Mundo de Jack' } } })]
   assert.deepEqual(servidor.listaDePendentes(dublagens, dubladores), {
+    // sem página (filme:3, sem fonte; filme:7, do DubLanet): entram com p vazio — a ferramenta procura pelo título
     obras: [
       { c: 'filme:2', t: 'filme:2', p: 'Outro', s: 2, n: 2 },
       { c: 'filme:1', t: 'O Estranho Mundo de Jack', p: 'O Estranho Mundo de Jack', s: 1, n: 2 },
+      { c: 'filme:3', t: 'filme:3', p: '', s: 1, n: 1 },
+      { c: 'filme:7', t: 'filme:7', p: '', s: 1, n: 1 },
     ],
     semPagina: 2,
     trocadas: [{ c: 'filme:6', t: 'filme:6', e: ['Delart'], n: 1 }],
@@ -95,4 +98,18 @@ test('infobox: link com "]]" errado não engole o campo seguinte', () => {
   const ok = '{{Infobox de obra\n|imagem=[[Arquivo:X.jpg|200px|alt=Cartaz]]|estúdio_de_dublagem=[[Delart|Delart Rio]]\n}}'
   assert.deepEqual(estudiosDoInfobox(ok).map((e) => e.nome), ['Delart'])
   assert.equal(cortarProximoCampo('[[Arquivo:X.jpg|200px|alt=Cartaz]]|status=Ativo'), '[[Arquivo:X.jpg|200px|alt=Cartaz]]')
+})
+
+test('a página é a da obra só se traz todas as dublagens que ela guarda (pelo estúdio)', async () => {
+  const { mesmasDublagens } = await import('../src/utils/completarVersoes.js')
+  const gravadas = [{ id: 'v1', estudio: 'Herbert Richers' }, { id: 'v2', estudio: 'Delart' }]
+  assert.equal(mesmasDublagens([{ estudio: 'Herbert Richers' }, { estudio: 'Delart' }], gravadas), true)
+  // a página tem uma dublagem a mais (acrescentada na wiki depois): confere
+  assert.equal(mesmasDublagens([{ estudio: 'Delart' }, { estudio: 'Herbert Richers' }, { estudio: 'Unidub' }], gravadas), true)
+  // outra obra de mesmo nome: outros estúdios
+  assert.equal(mesmasDublagens([{ estudio: 'Herbert Richers' }, { estudio: 'Álamo' }], gravadas), false)
+  // estúdio composto ("Voice Brazil / Gigavoxx") e acento/caixa não atrapalham
+  assert.equal(mesmasDublagens([{ estudio: 'herbert richers' }, { estudio: 'Delart / Unidub' }], gravadas), true)
+  // a obra não guarda 2 estúdios: não dá para conferir
+  assert.equal(mesmasDublagens([], [{ estudio: 'Delart' }, { estudio: '' }]), null)
 })

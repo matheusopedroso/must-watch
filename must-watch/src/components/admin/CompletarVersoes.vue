@@ -59,7 +59,8 @@ async function listar() {
 }
 
 function anotar(item, r) {
-  registro.value = [{ chave: item.c, titulo: r.titulo || item.t, pagina: item.p, ...r, em: Date.now() }, ...registro.value].slice(0, 100)
+  // pagina: a ligada, ou a achada pelo título (r.pagina, conferida pelas dublagens)
+  registro.value = [{ chave: item.c, titulo: r.titulo || item.t, ...r, pagina: r.pagina || item.p, em: Date.now() }, ...registro.value].slice(0, 100)
   if (r.status !== 'erro') vistos.value = { ...vistos.value, [item.c]: r.status }
   const t = estado.value.totais
   t.processadas++
@@ -166,9 +167,10 @@ onBeforeUnmount(() => { parar = true })
           <RouterLink :to="{ name: 'detalhes', params: { tipo: r.chave.split(':')[0], id: r.chave.split(':')[1] } }"><NomeDaObra :chave="r.chave" :titulo="r.titulo" /></RouterLink>
           <small v-if="r.status === 'completado'"> · {{ r.marcadas }} {{ r.marcadas === 1 ? 'voz' : 'vozes' }}</small>
           <small v-if="r.semPar"> · {{ r.semPar }} sem par na wiki</small>
+          <small v-if="r.achada"> · página achada pelo título (as dublagens conferem)</small>
           <small v-if="r.mensagem"> · {{ r.mensagem }}</small>
         </span>
-        <a class="wiki" :href="urlDaPagina(r.pagina)" target="_blank" rel="noopener" title="Abrir na wiki">wiki</a>
+        <a v-if="r.pagina" class="wiki" :href="urlDaPagina(r.pagina)" target="_blank" rel="noopener" title="Abrir na wiki">wiki</a>
       </li>
     </ul>
   </section>
