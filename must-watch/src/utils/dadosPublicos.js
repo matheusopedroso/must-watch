@@ -38,7 +38,9 @@ export function indiceDoCaminho(caminho) {
  * regras abrem todos para leitura (get: if true / partes: read: if true) e só o admin grava — e o
  * admin lê sempre direto do banco. A borda passa a resposta da REST como veio (sem converter: o
  * índice de um dublador grande tem centenas de KB e o Worker grátis tem 10 ms de CPU); quem converte é
- * o app (camposDoFirestore). Validade: 1 hora (o visitante vê a edição do admin em até 1 h).
+ * o app (camposDoFirestore). Validade: 6 horas (o visitante vê a edição do admin em até 6 h; o admin vê na
+ * hora). Era 1 h até 14/12/2026: os robôs varriam milhares de páginas e cada cópia vencida voltava a ler o banco
+ * (~24 mil leituras por dia, a metade da cota grátis).
  */
 const ID_DE_PESSOA = /^(\d{1,10}|mw-[a-z0-9-]{1,100})$/
 export const DOCUMENTOS_DA_BORDA = {
@@ -47,7 +49,7 @@ export const DOCUMENTOS_DA_BORDA = {
   atoresDublados: ID_DE_PESSOA,
   pessoas: ID_DE_PESSOA,
 }
-export const VALIDADE_DOCUMENTO = 3600
+export const VALIDADE_DOCUMENTO = 6 * 3600
 export const documentoPublico = (colecao, id) => Boolean(DOCUMENTOS_DA_BORDA[colecao]?.test(String(id ?? '')))
 export const caminhoDoDocumento = (colecao, id) => `/dados/doc/${colecao}/${encodeURIComponent(String(id))}`
 /* /dados/doc/{colecao}/{id} → { colecao, id } (ou null) */

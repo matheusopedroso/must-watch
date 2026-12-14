@@ -182,7 +182,7 @@ test('etapa 2: só as coleções abertas e ids válidos', async () => {
   assert.equal(estudioDoCaminho('/dados/estudio/Delart'), null)
 })
 
-test('etapa 2, borda: repassa a REST como veio (sem converter), guarda 1 h; o que não existe, 10 min', async () => {
+test('etapa 2, borda: repassa a REST como veio (sem converter), guarda 6 h (era 1 h até 14/12/2026); o que não existe, 10 min', async () => {
   const { documentosPublicos } = await import('../cloudflare/borda.js')
   const rest = JSON.stringify({ name: 'x', fields: { nome: { stringValue: 'Mauro Ramos' } } })
   const c = cenario(() => new Response(rest, { status: 200 }))
@@ -192,7 +192,7 @@ test('etapa 2, borda: repassa a REST como veio (sem converter), guarda 1 h; o qu
   assert.equal(r.headers.get('x-existe'), '1')
   assert.equal(await r.text(), rest)
   assert.match(c.pedidos[0], /documents\/dubladores\/12345\?key=/)
-  assert.equal([...c.guardadas.values()][0].headers.get('cache-control'), 'public, max-age=3600')
+  assert.equal([...c.guardadas.values()][0].headers.get('cache-control'), 'public, max-age=21600')
   await documentosPublicos(pedido('/dados/doc/dubladores/12345?x=2'), c.opcoes)
   assert.equal(c.pedidos.length, 1, 'a segunda vem do cache')
 
