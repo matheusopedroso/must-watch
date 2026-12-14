@@ -65,3 +65,11 @@ test('documentosGrandes: a lista que o resumo diário leva para a Visão geral',
   assert.deepEqual(documentosGrandes({}), [])
   assert.deepEqual(documentosGrandes({ limite: MB, dubladores: [{ id: 'x', bytes: 0.52 * MB }, { nome: 'Leve', bytes: 0.1 * MB }], busca: { bytes: 0.2 * MB } }), [{ nome: 'x', pct: 52 }])
 })
+
+test('o token recusado sai pelo índice de grupo de aparelhos.token (sem ele, a consulta falha e o aparelho morto fica)', () => {
+  const indices = JSON.parse(readFileSync(new URL('../firestore.indexes.json', import.meta.url), 'utf8'))
+  const campo = (indices.fieldOverrides || []).find((f) => f.collectionGroup === 'aparelhos' && f.fieldPath === 'token')
+  assert.ok(campo?.indexes.some((i) => i.queryScope === 'COLLECTION_GROUP' && i.order === 'ASCENDING'))
+  const fonte = readFileSync(new URL('../functions/notificacoes.js', import.meta.url), 'utf8')
+  assert.match(fonte, /collectionGroup\('aparelhos'\)\.where\('token', '==', token\)/)
+})

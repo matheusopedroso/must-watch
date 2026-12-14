@@ -265,6 +265,8 @@ async function enviar(db, messaging, tokens, { titulo, corpo, link: caminho, ima
     const codigo = r.error?.code || ''
     if (codigo.includes('registration-token-not-registered') || codigo.includes('invalid-argument')) invalidos.push(tokens[i])
   })
+  // a consulta em todos os usuários precisa do índice de grupo em aparelhos.token (firestore.indexes.json → fieldOverrides;
+  // faltou até dez/2026: o token recusado nunca saía e todo aviso tentava de novo o aparelho morto)
   for (const token of invalidos) {
     await db.collectionGroup('aparelhos').where('token', '==', token).get()
       .then((s) => Promise.all(s.docs.map((d) => d.ref.delete())))
