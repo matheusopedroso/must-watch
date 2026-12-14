@@ -227,3 +227,36 @@ test('"Por identificar" não vira dublador de estúdio', () => {
   const docs = [{ id: 'mw-por-identificar', dados: dublador({ 'filme:603|6384': entrada() }, { nome: 'Por identificar' }) }]
   assert.equal(resumosCompletos(docs).size, 0)
 })
+
+test('a memória das partes dos estúdios: lê uma vez, vale 10 min, e não vale na janela da rotina de domingo', () => {
+  const { criarMemoriaDasPartes } = require('../functions/vinculos.js')
+  let t = Date.UTC(2026, 11, 14, 12, 0) // segunda, 09h em Brasília
+  const m = criarMemoriaDasPartes({ agora: () => t })
+  assert.deepEqual(m.faltam(['delart', 'herbert-richers']), ['delart', 'herbert-richers'])
+  m.guardar('delart', 3, true)
+  m.guardar('herbert-richers', undefined, false)
+  assert.deepEqual(m.faltam(['delart', 'herbert-richers', 'alcateia']), ['alcateia'])
+  assert.equal(m.partes('delart'), 3)
+  assert.equal(m.partes('herbert-richers'), 1)
+  assert.equal(m.existe('delart'), true)
+  assert.equal(m.existe('herbert-richers'), false)
+  assert.equal(m.existe('alcateia'), false)
+  t += 9 * 60 * 1000
+  assert.deepEqual(m.faltam(['delart']), [])
+  t += 2 * 60 * 1000 // passou dos 10 min
+  assert.deepEqual(m.faltam(['delart']), ['delart'])
+  // domingo 13/12, 04h10 em Brasília: a rotina pode estar redividindo — sempre lê
+  t = Date.UTC(2026, 11, 13, 7, 10)
+  m.guardar('delart', 2, true)
+  assert.deepEqual(m.faltam(['delart']), ['delart'])
+  t = Date.UTC(2026, 11, 13, 9, 0) // domingo 06h: fora da janela
+  m.guardar('delart', 2, true)
+  assert.deepEqual(m.faltam(['delart']), [])
+})
+
+test('o estúdio: o admin confere a lista antes de cadastrar (sem ela, regravava cada estúdio de cada obra)', async () => {
+  const { readFileSync } = await import('node:fs')
+  const fonte = readFileSync(new URL('../src/stores/estudios.js', import.meta.url), 'utf8')
+  const corpo = fonte.slice(fonte.indexOf('async function adicionar'), fonte.indexOf('const resumo ='))
+  assert.ok(corpo.indexOf('await carregar()') > 0 && corpo.indexOf('await carregar()') < corpo.indexOf('salvarEstudio('), 'carregar antes de salvarEstudio')
+})

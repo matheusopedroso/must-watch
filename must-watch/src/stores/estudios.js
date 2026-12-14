@@ -48,13 +48,18 @@ export const useEstudiosStore = defineStore('estudios', () => {
       for (const n of separados) feitos.push(await adicionar(n))
       return feitos.find(Boolean) || null
     }
-    const ja = existente(nome)
-    if (ja) return ja
     // editor: o estúdio novo é criado pelo servidor junto com a dublagem (functions/editores.js)
     if (!useContaStore().usuario?.admin) {
+      const ja = existente(nome)
+      if (ja) return ja
       const id = slugEstudio(nome)
       return id ? { id, nome: limparNomeEstudio(nome) || nome } : null
     }
+    // a lista primeiro (1 leitura do índice, guardada 1 dia): sem ela, as ferramentas do painel que não abrem a
+    // lista ("Completar com o DubLanet", o lote) regravavam CADA estúdio de CADA obra (1 leitura + 2 gravações)
+    await carregar()
+    const ja = existente(nome)
+    if (ja) return ja
     try {
       const novo = await salvarEstudio(nome)
       if (novo) itens.value = [...itens.value, novo]

@@ -416,6 +416,35 @@ function alteracoesDaParte(dubladorId, perfil, antes, depois) {
   return alteracoes(dubladorId, antes ? { ...semObras, obras: antes.obras || {} } : null, depois ? { ...semObras, obras: depois.obras || {} } : null)
 }
 
+/*
+ * Quantas partes cada resumo de estúdio tem (estudiosObras/{slug}.partes), guardado na instância por 10 min.
+ * Por quê (14/12/2026): o gatilho roda a cada índice de dublador gravado e relia o principal de cada estúdio
+ * tocado: num dia de "Completar" pelo painel, 4 mil execuções = 4 mil leituras do mesmo punhado de estúdios.
+ * As partes só mudam na rotina de domingo (04h): nessa janela (domingo, 03h30 às 05h30) não usa a memória.
+ * Um número velho no máximo põe o vínculo numa parte vizinha, e a rotina refaz tudo do zero no domingo.
+ */
+const VALIDADE_DAS_PARTES = 10 * 60 * 1000
+function criarMemoriaDasPartes({ agora = () => Date.now(), validade = VALIDADE_DAS_PARTES } = {}) {
+  const guardadas = new Map() // slug → { partes, existe, em }
+  const naRotina = (t) => {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' })
+      .formatToParts(t).map((x) => [x.type, x.value]))
+    const minutos = Number(p.hour) * 60 + Number(p.minute)
+    return p.weekday === 'Sun' && minutos >= 210 && minutos < 330
+  }
+  return {
+    // os slugs que precisam de leitura (fora da memória ou vencidos)
+    faltam(slugs) {
+      const t = agora()
+      if (naRotina(t)) return [...slugs]
+      return slugs.filter((slug) => !(guardadas.has(slug) && t - guardadas.get(slug).em < validade))
+    },
+    guardar(slug, partes, existe) { guardadas.set(slug, { partes: Math.max(1, Number(partes) || 1), existe: Boolean(existe), em: agora() }) },
+    partes(slug) { return guardadas.get(slug)?.partes || 1 },
+    existe(slug) { return guardadas.get(slug)?.existe === true },
+  }
+}
+
 // grava em lote (BulkWriter: paraleliza e repete o que falhar por concorrência)
 // estudios: partes parciais (merge); principais: [slug, dados] de estúdios que ainda não tinham resumo
 const REPETIVEIS = new Set([4, 8, 10, 14]) // DEADLINE_EXCEEDED, RESOURCE_EXHAUSTED, ABORTED, UNAVAILABLE
@@ -445,22 +474,25 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   // 512 MiB: o dublador grande (Mauro Ramos, 1.700+ obras) tem o antes e o depois na memória ao mesmo
   // tempo; com 256 MiB, a gravação em massa da compactação (23/11/2026) estourou nos maiores
   // as alterações de um dublador → as partes dos resumos dos estúdios tocados (só o que muda no resumo)
+  const memoria = criarMemoriaDasPartes()
   async function espelhar(dubladorId, todas, origem) {
     const lista = todas.filter((x) => !mesmoNoResumo(x))
     if (!lista.length) return
-    // quantas partes cada estúdio tocado tem (1 leitura por estúdio; só o documento principal)
+    // quantas partes cada estúdio tocado tem (1 leitura por estúdio fora da memória; só o documento principal)
     const slugs = estudiosDe(lista)
-    const snaps = slugs.length ? await db.getAll(...slugs.map((slug) => db.collection('estudiosObras').doc(slug))) : []
-    const partes = new Map(snaps.map((s) => [s.id, Math.max(1, Number(s.data()?.partes) || 1)]))
-    const estudios = mudancasDosEstudios(lista, FieldValue.delete(), Date.now(), (slug) => partes.get(slug) || 1)
-    const principais = snaps.filter((s) => !s.exists).map((s) => [s.id, {
+    const ler = memoria.faltam(slugs)
+    const snaps = ler.length ? await db.getAll(...ler.map((slug) => db.collection('estudiosObras').doc(slug))) : []
+    for (const s of snaps) memoria.guardar(s.id, s.data()?.partes, s.exists)
+    const estudios = mudancasDosEstudios(lista, FieldValue.delete(), Date.now(), (slug) => memoria.partes(slug))
+    const principais = slugs.filter((slug) => !memoria.existe(slug)).map((slug) => [slug, {
       versao: 2, partes: 1, atualizadoEm: Date.now(),
-      nome: [...estudios.values()].find((r) => r.slug === s.id && r.nome)?.nome || null,
+      nome: [...estudios.values()].find((r) => r.slug === slug && r.nome)?.nome || null,
     }])
+    for (const [slug] of principais) memoria.guardar(slug, 1, true)
     const r = await aplicarMudancas(db, { estudios, principais }, (erro) => {
       logger.error(`falha ao gravar ${erro.documentRef?.path} (dublador ${dubladorId}): ${erro.message}`)
     })
-    logger.info(`dublador ${dubladorId}${origem}: ${todas.length} obras mudadas, ${r.estudios + r.principais} gravações de estúdio (${r.estudios} partes, ${slugs.length} leituras)${r.falhas ? `, ${r.falhas} falhas` : ''}`)
+    logger.info(`dublador ${dubladorId}${origem}: ${todas.length} obras mudadas, ${r.estudios + r.principais} gravações de estúdio (${r.estudios} partes, ${ler.length} leituras)${r.falhas ? `, ${r.falhas} falhas` : ''}`)
   }
 
   // espelha dubladores/{id} → partes dos estúdios afetados (o nome ficou: renomear = apagar e recriar a função)
@@ -533,5 +565,5 @@ module.exports = {
   limparNomeEstudio, slugEstudio, idVinculo, nomesEstudios,
   vinculoDe, vinculosDoDublador, alteracoes, mesmoNoResumo, alteracoesDoPrincipal, alteracoesDaParte, precisaDasPartes,
   parteDe, estudiosDe, mudancasDosEstudios, resumosCompletos, dividirResumo,
-  reconstruirEstudios, registrarSaude, tamanhoDoc, aplicarMudancas, registrar,
+  reconstruirEstudios, registrarSaude, tamanhoDoc, aplicarMudancas, registrar, criarMemoriaDasPartes,
 }
