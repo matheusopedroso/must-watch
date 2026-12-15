@@ -17,6 +17,7 @@ import { useDublagensStore } from '@/stores/dublagens'
 import { usePessoasStore } from '@/stores/pessoas'
 import { useUiStore } from '@/stores/ui'
 import { normalizarBusca } from '@/composables/useListaPesquisavel'
+import { useElencoDoTitulo } from '@/composables/useElencoDoTitulo'
 import Abas from '@/components/Abas.vue'
 import FiltroStatus from '@/components/FiltroStatus.vue'
 import CartaoPessoa from '@/components/CartaoPessoa.vue'
@@ -55,7 +56,8 @@ const rotuloDirecao = computed(() => (props.midia.tipo === 'serie' ? 'Criação'
 const criadores = computed(() => props.midia.direcaoPessoas?.length
   ? props.midia.direcaoPessoas
   : (props.midia.direcao || []).map((nome) => ({ id: null, nome })))
-const dubladoresDe = (p) => dublagens.dubladoresDe(props.midia.chave, p?.id)
+// o elenco (principais, demais, dubladores, foto do cadastro): composables/useElencoDoTitulo.js
+const { todoPrincipal, todoSecundario, dubladoresDe, comFotoLocal } = useElencoDoTitulo(() => props.midia)
 const ui = useUiStore()
 const fonteDublagem = computed(() => dublagens.fonteDe(props.midia.chave))
 // conferida por você (selo para todos) ou importada sozinha (o admin confere e marca)
@@ -71,30 +73,11 @@ async function marcarConferida() {
     marcando.value = false
   }
 }
-// quem vem sem foto do TMDB usa a do complemento local; nome em outro alfabeto ganha o latino
-const comFotoLocal = (p) => {
-  const foto = pessoasStore.fotoFinal(p.id, p.foto)
-  const nomeLatino = nomeLatinoDe(p)
-  return foto === p.foto && !nomeLatino ? p : { ...p, foto, nomeLatino }
-}
 
 /* principais × demais (os demais só são renderizados ao clicar) */
 const abaElenco = ref('principais')
 const qtdSecundario = ref(20)
-// o personagem com o nome da dublagem brasileira quando a ficha tem ("Ash Ketchum" no lugar do
-// "Satoshi" do TMDB; o original fica na dica e na busca): utils/personagemDublado.js
-const comNome = (p) => dublagens.comPersonagemDublado(props.midia.chave, p)
-// os atores que o elenco do TMDB não tem (só do Must Watch, ou do TMDB fora do elenco da obra)
-// entram no fim dos principais: têm voz
-const idsDoElenco = computed(() => [...(props.midia.elenco || []), ...(props.midia.elencoSecundario || [])].map((p) => p.id))
-const todoPrincipal = computed(() => [...(props.midia.elenco || []), ...dublagens.atoresLocais(props.midia.chave, idsDoElenco.value)].map(comNome))
-// demais atores: quem tem dublagem no app primeiro (é o que se procura aqui), depois a ordem do
-// TMDB (mais episódios, e no empate o mais famoso: utils/elencoDaSerie.js). "Carregar mais" puxa 20 por vez
-const todoSecundario = computed(() => {
-  const lista = (props.midia.elencoSecundario || []).map(comNome)
-  const comVoz = lista.filter((p) => dubladoresDe(p).length)
-  return comVoz.length ? [...comVoz, ...lista.filter((p) => !dubladoresDe(p).length)] : lista
-})
+// os demais: "Carregar mais" puxa 20 por vez (a ordem vem de useElencoDoTitulo)
 
 /*
  * Filtro de estúdio: só com mais de um estúdio na dublagem. Escolhido um, ficam os atores com
