@@ -60,7 +60,7 @@ async function principal() {
   const db = getFirestore()
   const g = require(path.join(__dirname, '..', 'functions', 'gerado', 'dublagem.cjs'))
   const { contextoDoServidor, planoDaObra } = require(path.join(__dirname, '..', 'functions', 'completarDublanet.js'))
-  const { gravarPlano, travaDeCusto, EXTRA_OBRA_NOVA, FALHAS_SEGUIDAS } = require(path.join(__dirname, '..', 'functions', 'loteDublanet.js'))
+  const { gravarPlano, travaDeCusto, mensagemDaRodada, EXTRA_OBRA_NOVA, FALHAS_SEGUIDAS } = require(path.join(__dirname, '..', 'functions', 'loteDublanet.js'))
   const { lerRegistroDePartes } = require(path.join(__dirname, '..', 'functions', 'indiceDublador.js'))
 
   const agora = Date.now()
@@ -165,6 +165,18 @@ async function principal() {
   console.log(`\n${linha}`)
   resumo.push(linha, '', ...feitas.map((f) => `- \`${f.chave}\` ${f.titulo || ''}: **${f.status}**${f.vozes ? ` (${f.vozes} vozes)` : ''}${f.motivo ? ` · ${f.motivo}` : ''}`))
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, resumo.join('\n'))
+
+  // o aviso no celular do admin (só com obra importada; falhar aqui não desfaz nada da rodada)
+  const mensagem = mensagemDaRodada(importadas, { naFila: estado.fila.length })
+  if (mensagem) {
+    try {
+      const { avisarAdmins } = require(path.join(__dirname, '..', 'functions', 'avisosAdmin.js'))
+      const admins = await avisarAdmins(db, 'dublanet', mensagem)
+      console.log(`Aviso no celular: ${admins} admin(s) · ${mensagem.titulo}`)
+    } catch (erro) {
+      console.log(`O aviso no celular falhou: ${erro?.message || erro}`)
+    }
+  }
 }
 
 principal().catch((erro) => { console.error(erro); process.exitCode = 1 })

@@ -128,3 +128,18 @@ test('a trava de custo: o freio ligado ou a conta do mês a partir de R$ 30 para
   assert.match(await travaDeCusto(bancoDeMentira({ 'admin/freio': { ultimo: { custo: 5, moeda: 'USD', inicio } } })), /USD/)
   assert.equal(await travaDeCusto(bancoDeMentira({ 'admin/freio': { ultimo: { custo: 5, moeda: 'BRL', inicio } } })), null)
 })
+
+test('o aviso da rodada: só com obra importada, com os nomes, as vozes e a fila, e sempre a mesma tag', () => {
+  const { mensagemDaRodada } = require('../functions/loteDublanet.js')
+  assert.equal(mensagemDaRodada([]), null)
+  const uma = mensagemDaRodada([{ titulo: 'Chame a Parteira', vozes: 201 }], { naFila: 16180 })
+  assert.equal(uma.titulo, 'Lote do DubLanet: 1 obra importada')
+  assert.equal(uma.corpo, 'Chame a Parteira · 201 vozes no app · 16.180 na fila')
+  assert.equal(uma.tag, 'lote-dublanet')
+  assert.equal(uma.link, '/admin')
+  const duas = mensagemDaRodada([{ titulo: 'JAG', vozes: 1 }, { titulo: 'Murdoch', vozes: 0 }])
+  assert.equal(duas.corpo, 'JAG e Murdoch · 1 voz no app · 0 na fila')
+  const muitas = mensagemDaRodada([{ titulo: 'A', vozes: 10 }, { titulo: 'B', vozes: 20 }, { titulo: 'C', vozes: 30 }, { titulo: 'D', vozes: 40 }], { naFila: 5 })
+  assert.equal(muitas.titulo, 'Lote do DubLanet: 4 obras importadas')
+  assert.equal(muitas.corpo, 'A, B e mais 2 · 100 vozes no app · 5 na fila')
+})

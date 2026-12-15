@@ -163,4 +163,25 @@ async function travaDeCusto(db, { limiteMes = LIMITE_MES_DO_LOTE } = {}) {
   return null
 }
 
-module.exports = { resolverTopicos, amostraDoLote, gravarPlano, travaDeCusto, emParalelo, EXTRA_OBRA_NOVA, FALHAS_SEGUIDAS, LIMITE_MES_DO_LOTE }
+/*
+ * O aviso no celular depois de uma rodada automática que importou alguma obra (o mesmo tipo "dublanet"
+ * dos avisos do fórum: quem desligou um, desligou o outro). Sem obra importada, sem aviso.
+ * A tag é sempre a mesma: a rodada seguinte troca a notificação na bandeja em vez de empilhar.
+ *   importadas: [{ titulo, vozes }] → { titulo, corpo, link, tag } | null
+ */
+function mensagemDaRodada(importadas = [], { naFila = 0 } = {}) {
+  if (!importadas.length) return null
+  const n = importadas.length
+  const vozes = importadas.reduce((s, f) => s + (Number(f.vozes) || 0), 0)
+  const nomes = importadas.map((f) => String(f.titulo || '').trim()).filter(Boolean)
+  const lista = nomes.length > 3 ? `${nomes.slice(0, 2).join(', ')} e mais ${n - 2}` : nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} e ${nomes.at(-1)}` : nomes[0] || ''
+  const milhar = (x) => Number(x).toLocaleString('pt-BR')
+  return {
+    titulo: `Lote do DubLanet: ${n} ${n === 1 ? 'obra importada' : 'obras importadas'}`,
+    corpo: `${lista ? `${lista} · ` : ''}${milhar(vozes)} ${vozes === 1 ? 'voz' : 'vozes'} no app · ${milhar(naFila)} na fila`,
+    link: '/admin', // o card do lote no painel
+    tag: 'lote-dublanet',
+  }
+}
+
+module.exports = { mensagemDaRodada, resolverTopicos, amostraDoLote, gravarPlano, travaDeCusto, emParalelo, EXTRA_OBRA_NOVA, FALHAS_SEGUIDAS, LIMITE_MES_DO_LOTE }
