@@ -6326,6 +6326,55 @@ function custoDasGravacoes(caminhos = []) {
 	const dubladores = caminhos.filter((c) => String(c).startsWith("dubladores/")).length;
 	return caminhos.length + dubladores * 2;
 }
+function versaoAlvoNaObra(linhas = [], fichaAtual = null, fichaVinda = null) {
+	const atuais = normalizarFicha(fichaAtual).versoes;
+	const vinda = normalizarFicha(fichaVinda).versoes;
+	if (!atuais.length || vinda.length !== 1) return {
+		ficha: fichaVinda,
+		alvo: null
+	};
+	const { mapa } = juntarFichas({ versoes: atuais }, { versoes: vinda });
+	const destino = mapa[vinda[0].id];
+	if (atuais.some((v) => v.id === destino)) return {
+		ficha: fichaVinda,
+		alvo: destino
+	};
+	let melhor = null;
+	for (const v of atuais) {
+		let iguais = 0;
+		let comVoz = 0;
+		for (const l of linhas) {
+			if (!l?.ator || !l.existentes?.length || !l.dubladores?.length) continue;
+			const naVersao = l.existentes.filter((e) => versoesDoDublador(e, atuais).includes(v.id));
+			if (!naVersao.length) continue;
+			comVoz++;
+			if (naVersao.some((e) => l.dubladores.some((d) => mesmoDublador(e, d)))) iguais++;
+		}
+		if (iguais >= 3 && iguais / comVoz >= .7 && (!melhor || iguais > melhor.iguais)) melhor = {
+			v,
+			iguais
+		};
+	}
+	if (!melhor) return {
+		ficha: fichaVinda,
+		alvo: null
+	};
+	const { id, ...resto } = vinda[0];
+	return {
+		ficha: { versoes: [{
+			...resto,
+			id,
+			estudio: melhor.v.estudio,
+			ano: melhor.v.ano || resto.ano
+		}] },
+		alvo: melhor.v.id
+	};
+}
+function semDivergenciasNaVersao(seguras = [], alvo = null, fichaAtual = null) {
+	if (!alvo) return seguras;
+	const atuais = normalizarFicha(fichaAtual).versoes;
+	return seguras.filter((l) => l.situacao !== "soma" || !l.existentes?.some((e) => versoesDoDublador(e, atuais).includes(alvo)));
+}
 //#endregion
 exports.CANDIDATOS_POR_BUSCA = CANDIDATOS_POR_BUSCA;
 exports.FUSO_AGENDA = FUSO;
@@ -6532,6 +6581,7 @@ exports.rotaPersonagem = rotaPersonagem;
 exports.rotearGravacoesDoDublador = rotearGravacoesDoDublador;
 exports.rotuloDaVersao = rotuloDaVersao;
 exports.scriptDadosIniciais = scriptDadosIniciais;
+exports.semDivergenciasNaVersao = semDivergenciasNaVersao;
 exports.situacaoDoBolao = situacaoDoBolao;
 exports.slugEstudio = slugEstudio;
 exports.slugPersonagem = slugPersonagem;
@@ -6556,6 +6606,7 @@ exports.urlArquivoDublanet = urlArquivoDublanet;
 exports.urlDoTopicoDublanet = urlDoTopicoDublanet;
 exports.urlset = urlset;
 exports.vencedoresDaEdicao = vencedoresDaEdicao;
+exports.versaoAlvoNaObra = versaoAlvoNaObra;
 exports.versoesTrocadas = versoesTrocadas;
 exports.vozesDaDublagem = vozesDaDublagem;
 exports.vozesDaVersao = vozesDaVersao;

@@ -142,10 +142,6 @@ async function planoDaVersao(ctx, { chave, dados }, topico, midia, saida) {
   }
   const r = await ctx.motor.escolherTopicoDaObra(midia, { topicos: [topico], paraLer: [topico], fichas: new Map([[topico.tid, lido]]) }, existentesDe, personagemDe)
   if (!r?.resultado) return saida({ status: 'sem-dublanet', titulo: midia.titulo, motivo: r?.motivo || null })
-  const seguras = g.linhasSegurasDaVersao(r.resultado, r.topico?.anoBate)
-  const vozes = g.vozesDaVersao(seguras)
-  if (!vozes) return saida({ status: 'sem-dublanet', titulo: midia.titulo, motivo: 'nada novo nesta versão', url: r.fonte?.url || null })
-
   const padrao = r.resultado.estudios.length === 1 ? r.resultado.estudios[0] : null
   let fichaVinda = g.normalizarFicha(r.resultado.ficha)
   if (!fichaVinda.versoes.length && padrao) fichaVinda = { versoes: [{ estudio: padrao }] }
@@ -153,6 +149,12 @@ async function planoDaVersao(ctx, { chave, dados }, topico, midia, saida) {
   if (!fichaVinda.versoes.some((v) => v.estudio) && !padrao) return saida({ status: 'sem-dublanet', titulo: midia.titulo, motivo: 'versão sem estúdio na ficha', url: r.fonte?.url || null })
   const nova = !Object.values(dados.atores || {}).some((v) => listaDe(v).length)
   const fichaAtual = dados.ficha && typeof dados.ficha === 'object' ? g.normalizarFicha(dados.ficha) : null
+  // a versão gravada que o tópico é (pelo estúdio ou pelas mesmas vozes) e, nela, sem as divergências (utils/versoesDoDublanet.js)
+  const alvo = g.versaoAlvoNaObra(r.resultado.linhas, fichaAtual, fichaVinda)
+  fichaVinda = alvo.ficha
+  const seguras = g.semDivergenciasNaVersao(g.linhasSegurasDaVersao(r.resultado, r.topico?.anoBate), alvo.alvo, fichaAtual)
+  const vozes = g.vozesDaVersao(seguras)
+  if (!vozes) return saida({ status: 'sem-dublanet', titulo: midia.titulo, motivo: 'nada novo nesta versão', url: r.fonte?.url || null })
   const { entradas, ficha } = g.entradasDaImportacao(seguras, padrao, fichaVinda, fichaAtual)
   const completas = entradas.filter((e) => e.ator?.id).map((e) => {
     const personagemBr = e.ator.personagemBr || personagemDe(e.ator.id)
