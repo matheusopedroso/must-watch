@@ -6,6 +6,7 @@
  *   /modal?semwiki      ModalImportarDublagem (a wiki acha páginas, ou não acha e a aba vai para o DubLanet)
  *   /modal?admin        o mesmo, como admin (a prévia com "Só LOCAL", pendência e vozes adicionais)
  *   /lote-dublanet      o cartão "Lote do DubLanet" do painel (?pausado: pausado)
+ *   /auditoria          a Auditoria em abas (?aba=conferir&fonte=dublanet: o que o lote importou)
  * Os dados: telas/falsos/ (e os aliases em telas/vite.config.mjs).
  */
 import { createApp, h } from 'vue'
@@ -19,6 +20,7 @@ const telas = {
   '/lote': () => import('@/views/admin/ImportacaoLoteView.vue'),
   '/modal': () => import('@/components/ModalImportarDublagem.vue'),
   '/lote-dublanet': () => import('@/components/admin/LoteDublanetAdmin.vue'),
+  '/auditoria': () => import('@/views/admin/AuditoriaView.vue'),
 }
 const anime = { chave: 'serie:46260', tipo: 'serie', id: 46260, titulo: 'Naruto', tituloOriginal: 'NARUTO -ナルト-', ano: '2002', idioma: 'ja', generoIds: [16], elenco: [], elencoSecundario: [] }
 
@@ -39,6 +41,7 @@ if (new URLSearchParams(location.search).has('admin')) {
   useContaStore(pinia).usuario = { admin: true, acesso: true }
 }
 app.mount('#app')
-const aba = new URLSearchParams(location.search).get('aba')
-await router.push(aba ? `/?aba=${aba}` : '/')
+// a consulta da página (?aba=, ?fonte=…) vai para a rota: as telas leem a aba e os filtros dela
+const consulta = Object.fromEntries([...new URLSearchParams(location.search)].filter(([k]) => !['admin', 'sim', 'rodando', 'semwiki', 'pausado'].includes(k)))
+await router.push({ path: '/', query: consulta })
 window.__telaPronta = true

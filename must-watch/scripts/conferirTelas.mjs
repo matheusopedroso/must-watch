@@ -31,6 +31,8 @@ const CASOS = [
   },
   { nome: 'lote-dublanet-painel', caminho: '/lote-dublanet', largura: 1100, ver: ['Lote do DubLanet', 'De hora em hora', 'Pausar', '11.346', 'Chame a Parteira', 'parou: chegou ao máximo', 'Últimas importadas', 'Ver tudo o que o lote importou'] },
   { nome: 'lote-dublanet-pausado', caminho: '/lote-dublanet?pausado', largura: 400, ver: ['Pausado', 'Retomar', 'As rodadas não começam'] },
+  { nome: 'auditoria-nao-importadas', caminho: '/auditoria', largura: 1100, ver: ['Não importadas', 'Para conferir', 'Páginas alteradas', 'Erros · 2', 'Matrix', 'A wiki não respondeu'] },
+  { nome: 'auditoria-lote-dublanet', caminho: '/auditoria?aba=conferir&fonte=dublanet', largura: 400, ver: ['Lote do DubLanet', 'Chame a Parteira', '2 dublagens para conferir'] },
   { nome: 'modal-sem-wiki-celular', caminho: '/modal?semwiki=1', largura: 400, ver: ['Naruto (Clássico)', 'Tópico do DubLanet'] },
 ]
 
