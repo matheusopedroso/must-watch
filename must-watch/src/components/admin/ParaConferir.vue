@@ -17,14 +17,14 @@ import { RouterLink } from 'vue-router'
 import { useUiStore } from '@/stores/ui'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { plural } from '@/utils/midia'
-import { diaMesCurto as data } from '@/utils/datas'
+import { dataHora } from '@/utils/datas'
 
 const ui = useUiStore()
 const resultado = ref(null)
 const carregando = ref(false)
 const FONTES = [
   { valor: 'todas', rotulo: 'Todas as fontes', nome: '' },
-  { valor: 'dublanet', rotulo: 'Lote do DubLanet', nome: DUBLANET_NOME },
+  { valor: 'dublanet', rotulo: 'DubLanet', nome: DUBLANET_NOME },
   { valor: 'wiki', rotulo: WIKI_NOME, nome: WIKI_NOME },
   { valor: 'anilist', rotulo: ANILIST_NOME, nome: ANILIST_NOME },
 ]
@@ -33,6 +33,8 @@ const fonte = computed({ get: () => fonteNaUrl.value, set: (v) => { fonteNaUrl.v
 const nomeDaFonte = computed(() => FONTES.find((f) => f.valor === fonte.value)?.nome || '')
 // trocar a fonte com a lista aberta: lê de novo (antes de "Ver", só guarda a escolha)
 watch(fonte, () => { if (resultado.value) ver() })
+// o selo de cada item: de onde veio
+const rotuloDaFonte = (nome) => FONTES.find((f) => f.nome && f.nome === nome)?.rotulo || nome || 'Importação automática'
 // chegou com a fonte no link (o aviso do lote, o card do painel): já lista
 onMounted(() => { if (fonte.value !== 'todas') ver() })
 
@@ -65,9 +67,13 @@ async function ver() {
       <ul v-if="resultado.itens.length" class="lista d-grid gap-sx">
         <li v-for="item in resultado.itens" :key="item.chave">
           <RouterLink class="item d-flex align-center justify-between gap-sx p-default radius-default" :to="{ name: 'detalhes', params: { tipo: item.tipo, id: item.id }, query: { aba: 'elenco' } }">
-            <span class="d-grid">
+            <span class="d-grid gap-sx">
               <strong><NomeDaObra :chave="item.chave" :titulo="item.titulo || item.pagina" /></strong>
-              <small class="txt-color-muted">{{ item.tipo === 'serie' ? 'Série' : 'Filme' }} · {{ plural(item.vozes, 'personagem com voz', 'personagens com voz') }}<template v-if="item.em"> · desde {{ data(item.em) }}</template></small>
+              <span class="d-flex flex-wrap align-center gap-sx">
+                <span class="selo">{{ rotuloDaFonte(item.fonte) }}</span>
+                <span class="importada">{{ item.em ? `Importada em ${dataHora(item.em)}` : 'Importada (sem data)' }}</span>
+              </span>
+              <small class="txt-color-muted">{{ item.tipo === 'serie' ? 'Série' : 'Filme' }} · {{ plural(item.vozes, 'personagem com voz', 'personagens com voz') }}</small>
             </span>
             <span class="abrir">Abrir →</span>
           </RouterLink>
@@ -87,5 +93,7 @@ async function ver() {
 .lista { margin: 16px 0 0; padding: 0; list-style: none; }
 .item { border: 1px solid rgba(var(--cream-rgb), 0.07); background: rgba(var(--cream-rgb), 0.03); color: var(--cream); text-decoration: none; font-size: 0.8125rem; }
 .item:hover { border-color: rgba(var(--gold-rgb), 0.45); }
+.importada { font-size: 0.75rem; font-weight: 700; color: var(--cream); }
+.selo { font-size: 0.6875rem; padding: 0 8px; border-radius: var(--raio-pilula); border: 1px solid rgba(var(--gold-rgb), 0.45); color: var(--gold); }
 .abrir { color: var(--gold); font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
 </style>

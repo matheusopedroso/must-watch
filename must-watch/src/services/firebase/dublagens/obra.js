@@ -365,6 +365,7 @@ export async function listarParaConferirFirebase(limite = 50, { fonte = '' } = {
       return {
         chave: String(dados.chave || d.id), tipo, id: Number(id) || id,
         pagina: dados.fonte?.titulo || null,
+        fonte: dados.fonte?.nome || '', // de onde veio (DubLanet, Dublagem Wiki, AniList): o selo da lista
         vozes: Object.values(dados.atores || {}).filter((a) => a?.lista?.length).length,
         em: Number(dados.revisao?.em) || 0,
       }
