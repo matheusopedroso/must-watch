@@ -37,22 +37,28 @@ async function emParalelo(itens, n, f) {
   return saida
 }
 
-async function resolverTopicos(entradas, { tmdbBusca, indice = entradas, concorrencia = 8, aoAndar = () => {} } = {}) {
+/*
+ * versoes: true → os tópicos de VERSÃO também vão ao TMDB, pela volta da versão (utils/loteDublanet.js →
+ * decidirTopicoDeVersao): scripts/simularVersoesDublanet.cjs. Sem ela, o tópico de versão sai sem busca.
+ */
+async function resolverTopicos(entradas, { tmdbBusca, indice = entradas, concorrencia = 8, aoAndar = () => {}, versoes = false } = {}) {
   const rapido = g.indicePorNome(indice) // uma vez: a volta de cada candidato só olha os tópicos de mesmo nome
+  const volta = versoes ? g.daAVoltaDaVersao : g.daAVolta
+  const decidir = versoes ? g.decidirTopicoDeVersao : g.decidirTopico
   let feitos = 0
   return emParalelo(entradas, concorrencia, async (entrada) => {
     const busca = g.buscaDoTopico(entrada)
     let candidatos = []
-    if (!busca.versao) {
+    if (!busca.versao || versoes) {
       const pedidos = busca.tipos.flatMap((tipo) => busca.consultas.map((consulta) => ({ tipo, consulta })))
       for (const { tipo, consulta } of pedidos) {
         const resultados = await tmdbBusca(tipo, consulta, busca.ano).catch(() => [])
         candidatos.push(...resultados.slice(0, g.CANDIDATOS_POR_BUSCA).map((r) => g.midiaDoResultado(r, tipo)))
         // já achou quem dá a volta pelo nome principal: as outras buscas só trariam o mesmo
-        if (candidatos.some((c) => g.daAVolta(rapido, c, busca.tid))) break
+        if (candidatos.some((c) => volta(rapido, c, busca.tid))) break
       }
     }
-    const decisao = { busca, ...g.decidirTopico(rapido, busca, candidatos) }
+    const decisao = { busca, ...decidir(rapido, busca, candidatos) }
     aoAndar(++feitos)
     return decisao
   })

@@ -176,3 +176,30 @@ test('ambíguo: as candidatas que faltam no app entram na fila (a importação d
   const d = decidirTopico([...INDICE, convite], buscaDoTopico(convite), [convite15, convite22])
   assert.deepEqual(d.obras.map((o) => o.chave), ['filme:20', 'filme:21'])
 })
+
+test('as versões: o rótulo, a volta da versão e os grupos por obra', async () => {
+  const { rotuloDaVersao, ehTopicoDeVersao, decidirTopicoDeVersao, gruposDeVersoes, buscaDoTopico } = await import('../src/utils/loteDublanet.js')
+  assert.equal(rotuloDaVersao('1ª Dublagem'), '1ª Dublagem')
+  assert.equal(rotuloDaVersao('2a Dublagem'), '2ª Dublagem')
+  assert.equal(rotuloDaVersao('Redublagem'), 'Redublagem')
+  assert.equal(rotuloDaVersao('Versão Netflix'), 'Versão Netflix')
+  assert.equal(rotuloDaVersao('Versão da Globo'), 'Versão Globo')
+  assert.equal(ehTopicoDeVersao([1, 'Os Simpsons - Redublagem', 35]), true)
+  assert.equal(ehTopicoDeVersao([2, 'Os Simpsons (The Simpsons)', 35]), false)
+  const indice = [[10, 'Robocop - 1ª Dublagem', 32], [11, 'Robocop - 2ª Dublagem', 32], [12, 'Robocop - 2014', 32]]
+  const obra = { chave: 'filme:5548', tipo: 'filme', id: 5548, titulo: 'RoboCop', tituloOriginal: 'RoboCop', ano: '1987', generoIds: [28], popularidade: 30 }
+  const remake = { chave: 'filme:97020', tipo: 'filme', id: 97020, titulo: 'RoboCop', tituloOriginal: 'RoboCop', ano: '2014', generoIds: [28], popularidade: 20 }
+  // o de 2014 tem o tópico com ano: o de versão (sem ano) cabe nos dois → ambíguo; sem o remake, é do de 1987
+  const b = buscaDoTopico(indice[0])
+  assert.equal(decidirTopicoDeVersao(indice, b, [obra, remake]).balde, 'ambiguo')
+  const d1 = { busca: b, ...decidirTopicoDeVersao(indice, b, [obra]) }
+  const d2 = { busca: buscaDoTopico(indice[1]), ...decidirTopicoDeVersao(indice, buscaDoTopico(indice[1]), [obra]) }
+  assert.equal(d1.balde, null)
+  const grupos = gruposDeVersoes([d1, d2, { busca: buscaDoTopico([13, 'X - Redublagem', 32]), balde: 'sem-candidato' }], new Set(['f5548']))
+  assert.equal(grupos.obras.length, 1)
+  assert.equal(grupos.obras[0].topicos.length, 2)
+  assert.equal(grupos.noApp, 1)
+  assert.deepEqual(grupos.porRotulo, { '1ª Dublagem': 1, '2ª Dublagem': 1 })
+  assert.deepEqual(grupos.porQuantidade, { 2: 1 })
+  assert.equal(grupos.porBalde['sem-candidato'], 1)
+})

@@ -6155,6 +6155,90 @@ var filaParaGravar = (estado) => ({
 	totais: estado.totais,
 	lentas: estado.lentas
 });
+var TOPICOS_DA_OBRA_COM_VERSOES = 8;
+var ehTopicoDeVersao = (entrada) => Boolean(lerTituloDoTopico(entrada?.[1]).versao);
+function rotuloDaVersao(versao = "") {
+	const v = String(versao).trim();
+	const n = v.match(/(\d+)\s*[ªaº°o]?\s*dublage/i);
+	if (n) return `${n[1]}ª Dublagem`;
+	if (/redublage/i.test(v)) return "Redublagem";
+	if (/dublagem\s+(original|cl[aá]ssica)/i.test(v)) return "Dublagem original";
+	const versaoDe = v.match(/vers[aã]o\s+(?:da\s+|do\s+|de\s+)?(.+)/i);
+	if (versaoDe) return `Versão ${versaoDe[1].trim()}`;
+	return v || "?";
+}
+function daAVoltaDaVersao(entradas, midia, tid) {
+	return topicosDoTitulo(entradasParaObra(entradas, midia), {
+		titulo: midia.titulo,
+		tituloOriginal: midia.tituloOriginal,
+		ano: midia.ano,
+		tipo: midia.tipo,
+		animacao: ehAnimacao(midia)
+	}, 8).some((t) => t.tid === Number(tid));
+}
+function decidirTopicoDeVersao(entradas, busca, candidatos = []) {
+	const porChave = /* @__PURE__ */ new Map();
+	for (const c of candidatos) if (c?.id && !porChave.has(c.chave) && daAVoltaDaVersao(entradas, c, busca.tid)) porChave.set(c.chave, c);
+	const voltam = [...porChave.values()];
+	if (!voltam.length) return { balde: "sem-candidato" };
+	if (voltam.length > 1) return {
+		balde: "ambiguo",
+		obras: voltam,
+		outras: voltam.map((c) => `${c.titulo} (${c.ano || "?"}) ${c.chave}`)
+	};
+	if (ehDePortugal(voltam[0])) return {
+		balde: "portugal",
+		obra: voltam[0]
+	};
+	return {
+		balde: null,
+		obra: voltam[0]
+	};
+}
+function gruposDeVersoes(decisoes = [], dubladas = /* @__PURE__ */ new Set()) {
+	const porBalde = {
+		obra: 0,
+		"sem-candidato": 0,
+		ambiguo: 0,
+		portugal: 0
+	};
+	const porObra = /* @__PURE__ */ new Map();
+	const porRotulo = {};
+	for (const d of decisoes) {
+		if (d.balde) {
+			porBalde[d.balde] = (porBalde[d.balde] || 0) + 1;
+			continue;
+		}
+		porBalde.obra++;
+		const rotulo = rotuloDaVersao(d.busca.versao);
+		porRotulo[rotulo] = (porRotulo[rotulo] || 0) + 1;
+		if (!porObra.has(d.obra.chave)) porObra.set(d.obra.chave, {
+			chave: d.obra.chave,
+			obra: `${d.obra.titulo} (${d.obra.ano || "?"})`,
+			popularidade: d.obra.popularidade || 0,
+			noApp: dubladas.has(chaveCurta(d.obra.chave)),
+			topicos: []
+		});
+		porObra.get(d.obra.chave).topicos.push({
+			tid: d.busca.tid,
+			titulo: d.busca.titulo,
+			versao: d.busca.versao,
+			rotulo
+		});
+	}
+	const obras = [...porObra.values()].sort((a, b) => b.popularidade - a.popularidade);
+	const porQuantidade = {};
+	for (const o of obras) porQuantidade[o.topicos.length] = (porQuantidade[o.topicos.length] || 0) + 1;
+	return {
+		topicos: decisoes.length,
+		porBalde,
+		obras,
+		porRotulo,
+		porQuantidade,
+		noApp: obras.filter((o) => o.noApp).length,
+		faltam: obras.filter((o) => !o.noApp).length
+	};
+}
 //#endregion
 //#region src/utils/consumoFirestore.js
 var FUSO_DA_COTA = "America/Los_Angeles";
@@ -6216,6 +6300,7 @@ exports.PRIMEIRO_ANO = PRIMEIRO_ANO;
 exports.RANKING_GERAL = RANKING_GERAL;
 exports.REGISTRO_DE_PARTES = REGISTRO_DE_PARTES;
 exports.SITE = SITE;
+exports.TOPICOS_DA_OBRA_COM_VERSOES = TOPICOS_DA_OBRA_COM_VERSOES;
 exports.VERSAO_INDICE_ESTUDIOS = VERSAO_INDICE_ESTUDIOS;
 exports.adiarNaFila = adiarNaFila;
 exports.agruparPorDocumento = agruparPorDocumento;
@@ -6257,7 +6342,9 @@ exports.creditosDaObra = creditosDaObra;
 exports.criarMotorDeImportacao = criarMotorDeImportacao;
 exports.custoDasGravacoes = custoDasGravacoes;
 exports.daAVolta = daAVolta;
+exports.daAVoltaDaVersao = daAVoltaDaVersao;
 exports.decidirTopico = decidirTopico;
+exports.decidirTopicoDeVersao = decidirTopicoDeVersao;
 exports.descricaoDaColecao = descricaoDaColecao;
 exports.descricaoDaObra = descricaoDaObra;
 exports.descricaoDaPessoa = descricaoDaPessoa;
@@ -6278,6 +6365,7 @@ exports.ehAnimacao = ehAnimacao;
 exports.ehDePortugal = ehDePortugal;
 exports.ehDia = ehDia;
 exports.ehRespostaDaBorda = ehRespostaDaBorda;
+exports.ehTopicoDeVersao = ehTopicoDeVersao;
 exports.entradaExpandida = entradaExpandida;
 exports.entradaParaGravar = entradaParaGravar;
 exports.entradasDaImportacao = entradasDaImportacao;
@@ -6301,6 +6389,7 @@ exports.fundoDoEspecial = fundoDoEspecial;
 exports.funilDoLote = funilDoLote;
 exports.gerarCodigoGrupo = gerarCodigoGrupo;
 exports.grafo = grafo;
+exports.gruposDeVersoes = gruposDeVersoes;
 exports.horaEm = horaEm;
 exports.horarioDoDia = horarioDoDia;
 exports.horarioValido = horarioValido;
@@ -6389,6 +6478,7 @@ exports.resumir = resumir;
 exports.robotsDoEstudio = robotsDoEstudio;
 exports.rotaPersonagem = rotaPersonagem;
 exports.rotearGravacoesDoDublador = rotearGravacoesDoDublador;
+exports.rotuloDaVersao = rotuloDaVersao;
 exports.scriptDadosIniciais = scriptDadosIniciais;
 exports.situacaoDoBolao = situacaoDoBolao;
 exports.slugEstudio = slugEstudio;

@@ -278,3 +278,71 @@ export const filaParaGravar = (estado) => ({
   totais: estado.totais,
   lentas: estado.lentas,
 })
+
+/*
+ * AS VERSÕES (15/12/2026, fase de SIMULAÇÃO): os tópicos "Título - 1ª Dublagem", "- Redublagem", "- Versão Netflix"…
+ * ficam fora do lote e do Completar (topicosParaAutomatico: com versão, o admin escolhe). Para medir quanto trariam,
+ * cada tópico de versão vai à obra do TMDB por uma volta própria: a obra, pela regra do Completar SEM o corte das
+ * versões (topicosDoTitulo), lista este tópico entre os dela. Uma obra só → o tópico é dela; mais de uma → ambíguo.
+ * Os tópicos da mesma obra viram um grupo: as dublagens dela (scripts/simularVersoesDublanet.cjs).
+ */
+export const TOPICOS_DA_OBRA_COM_VERSOES = 8
+export const ehTopicoDeVersao = (entrada) => Boolean(lerTituloDoTopico(entrada?.[1]).versao)
+
+/* a versão escrita no tópico → um rótulo para contar ("1ª Dublagem", "Redublagem", "Versão Netflix"…) */
+export function rotuloDaVersao(versao = '') {
+  const v = String(versao).trim()
+  const n = v.match(/(\d+)\s*[ªaº°o]?\s*dublage/i)
+  if (n) return `${n[1]}ª Dublagem`
+  if (/redublage/i.test(v)) return 'Redublagem'
+  if (/dublagem\s+(original|cl[aá]ssica)/i.test(v)) return 'Dublagem original'
+  const versaoDe = v.match(/vers[aã]o\s+(?:da\s+|do\s+|de\s+)?(.+)/i)
+  if (versaoDe) return `Versão ${versaoDe[1].trim()}`
+  return v || '?'
+}
+
+/* a obra dá a volta da versão? a regra do Completar sem o corte das versões lista este tópico entre os dela */
+export function daAVoltaDaVersao(entradas, midia, tid) {
+  return topicosDoTitulo(entradasParaObra(entradas, midia), { titulo: midia.titulo, tituloOriginal: midia.tituloOriginal, ano: midia.ano, tipo: midia.tipo, animacao: ehAnimacao(midia) }, TOPICOS_DA_OBRA_COM_VERSOES)
+    .some((t) => t.tid === Number(tid))
+}
+
+/* o balde de um tópico de versão (como decidirTopico, pela volta da versão) */
+export function decidirTopicoDeVersao(entradas, busca, candidatos = []) {
+  const porChave = new Map()
+  for (const c of candidatos) if (c?.id && !porChave.has(c.chave) && daAVoltaDaVersao(entradas, c, busca.tid)) porChave.set(c.chave, c)
+  const voltam = [...porChave.values()]
+  if (!voltam.length) return { balde: 'sem-candidato' }
+  if (voltam.length > 1) return { balde: 'ambiguo', obras: voltam, outras: voltam.map((c) => `${c.titulo} (${c.ano || '?'}) ${c.chave}`) }
+  if (ehDePortugal(voltam[0])) return { balde: 'portugal', obra: voltam[0] }
+  return { balde: null, obra: voltam[0] }
+}
+
+/*
+ * Os tópicos de versão agrupados pela obra:
+ *   decisoes: [{ busca, balde, obra? }] · dubladas: as obras com dublagem no app (chaves curtas)
+ * → { topicos, porBalde: { obra, 'sem-candidato', ambiguo, portugal }, obras: [{ chave, obra, popularidade, noApp,
+ *     topicos: [{ tid, titulo, versao, rotulo }] }] (mais popular primeiro), porRotulo, porQuantidade, noApp, faltam }
+ */
+export function gruposDeVersoes(decisoes = [], dubladas = new Set()) {
+  const porBalde = { obra: 0, 'sem-candidato': 0, ambiguo: 0, portugal: 0 }
+  const porObra = new Map()
+  const porRotulo = {}
+  for (const d of decisoes) {
+    if (d.balde) { porBalde[d.balde] = (porBalde[d.balde] || 0) + 1; continue }
+    porBalde.obra++
+    const rotulo = rotuloDaVersao(d.busca.versao)
+    porRotulo[rotulo] = (porRotulo[rotulo] || 0) + 1
+    if (!porObra.has(d.obra.chave)) {
+      porObra.set(d.obra.chave, { chave: d.obra.chave, obra: `${d.obra.titulo} (${d.obra.ano || '?'})`, popularidade: d.obra.popularidade || 0, noApp: dubladas.has(chaveCurta(d.obra.chave)), topicos: [] })
+    }
+    porObra.get(d.obra.chave).topicos.push({ tid: d.busca.tid, titulo: d.busca.titulo, versao: d.busca.versao, rotulo })
+  }
+  const obras = [...porObra.values()].sort((a, b) => b.popularidade - a.popularidade)
+  const porQuantidade = {}
+  for (const o of obras) porQuantidade[o.topicos.length] = (porQuantidade[o.topicos.length] || 0) + 1
+  return {
+    topicos: decisoes.length, porBalde, obras, porRotulo, porQuantidade,
+    noApp: obras.filter((o) => o.noApp).length, faltam: obras.filter((o) => !o.noApp).length,
+  }
+}
