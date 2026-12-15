@@ -98,7 +98,7 @@ function microfone() {
 }
 .foto img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
 .foto:hover, .foto:focus-visible { border-color: rgba(var(--gold-rgb), 0.5) !important; transform: translateY(-2px); }
-.nome { font-size: 0.875rem; font-weight: 700; line-height: 1.3; color: var(--cream); overflow-wrap: anywhere; }
+.cartao-elenco .nome { font-size: 0.875rem; font-weight: 700; line-height: 1.3; color: var(--cream); overflow-wrap: anywhere; }
 .personagem { font-size: 0.75rem; line-height: 1.3; }
 .episodios { font-size: 0.75rem; }
 
