@@ -179,7 +179,7 @@ function mensagemDaRodada(importadas = [], { naFila = 0 } = {}) {
   return {
     titulo: `Lote do DubLanet: ${n} ${n === 1 ? 'obra importada' : 'obras importadas'}`,
     corpo: `${lista ? `${lista} · ` : ''}${milhar(vozes)} ${vozes === 1 ? 'voz' : 'vozes'} no app · ${milhar(naFila)} na fila`,
-    link: '/admin', // o card do lote no painel
+    link: '/admin/auditoria?aba=conferir&fonte=dublanet', // a lista do que o lote importou (Para conferir)
     tag: 'lote-dublanet',
   }
 }

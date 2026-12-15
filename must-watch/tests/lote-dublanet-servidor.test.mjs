@@ -136,7 +136,7 @@ test('o aviso da rodada: só com obra importada, com os nomes, as vozes e a fila
   assert.equal(uma.titulo, 'Lote do DubLanet: 1 obra importada')
   assert.equal(uma.corpo, 'Chame a Parteira · 201 vozes no app · 16.180 na fila')
   assert.equal(uma.tag, 'lote-dublanet')
-  assert.equal(uma.link, '/admin')
+  assert.equal(uma.link, '/admin/auditoria?aba=conferir&fonte=dublanet')
   const duas = mensagemDaRodada([{ titulo: 'JAG', vozes: 1 }, { titulo: 'Murdoch', vozes: 0 }])
   assert.equal(duas.corpo, 'JAG e Murdoch · 1 voz no app · 0 na fila')
   const muitas = mensagemDaRodada([{ titulo: 'A', vozes: 10 }, { titulo: 'B', vozes: 20 }, { titulo: 'C', vozes: 30 }, { titulo: 'D', vozes: 40 }], { naFila: 5 })

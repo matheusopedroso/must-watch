@@ -5,37 +5,43 @@
  * Abrir leva à aba Elenco: confira as vozes e toque em "marcar como conferida" (ou corrija antes).
  * Lê só ao tocar em "Ver": 1 contagem + até 50 documentos, as mais recentes primeiro; o filtro de fonte separa
  * o lote do DubLanet das que vieram da wiki (trocar a fonte depois de ver lê de novo).
+ * A fonte fica na URL (?fonte=dublanet): o aviso do lote no celular e o card do painel abrem aqui já listando.
  */
 import NomeDaObra from '@/components/admin/NomeDaObra.vue'
 import CampoSelect from '@/components/campos/CampoSelect.vue'
 import { WIKI_NOME } from '@/utils/fontes'
 import { DUBLANET_NOME } from '@/utils/fichaDublanet'
 import { ANILIST_NOME } from '@/utils/fichaAnilist'
-import { ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useUiStore } from '@/stores/ui'
+import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { plural } from '@/utils/midia'
 import { diaMesCurto as data } from '@/utils/datas'
 
 const ui = useUiStore()
 const resultado = ref(null)
 const carregando = ref(false)
-const fonte = ref('')
 const FONTES = [
-  { valor: '', rotulo: 'Todas as fontes' },
-  { valor: DUBLANET_NOME, rotulo: 'Lote do DubLanet' },
-  { valor: WIKI_NOME, rotulo: WIKI_NOME },
-  { valor: ANILIST_NOME, rotulo: ANILIST_NOME },
+  { valor: 'todas', rotulo: 'Todas as fontes', nome: '' },
+  { valor: 'dublanet', rotulo: 'Lote do DubLanet', nome: DUBLANET_NOME },
+  { valor: 'wiki', rotulo: WIKI_NOME, nome: WIKI_NOME },
+  { valor: 'anilist', rotulo: ANILIST_NOME, nome: ANILIST_NOME },
 ]
+const fonteNaUrl = useAbaNaUrl({ validas: FONTES.map((f) => f.valor), padrao: 'todas', parametro: 'fonte' })
+const fonte = computed({ get: () => fonteNaUrl.value, set: (v) => { fonteNaUrl.value = v } })
+const nomeDaFonte = computed(() => FONTES.find((f) => f.valor === fonte.value)?.nome || '')
 // trocar a fonte com a lista aberta: lê de novo (antes de "Ver", só guarda a escolha)
 watch(fonte, () => { if (resultado.value) ver() })
+// chegou com a fonte no link (o aviso do lote, o card do painel): já lista
+onMounted(() => { if (fonte.value !== 'todas') ver() })
 
 async function ver() {
   if (carregando.value) return
   carregando.value = true
   try {
     const { listarParaConferir } = await import('@/repositorios/dublagens/obra')
-    resultado.value = await listarParaConferir(50, { fonte: fonte.value })
+    resultado.value = await listarParaConferir(50, { fonte: nomeDaFonte.value })
   } catch (e) {
     ui.avisar(`Não deu para listar agora (${e?.message || e}).`, { icone: 'aviso' })
   } finally {

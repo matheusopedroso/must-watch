@@ -19,6 +19,7 @@ const fs = require('node:fs')
 
 const SALVAR_A_CADA = 10
 const ORCAMENTO_MINIMO = 200 // menos que isso: nem começa (uma série média passa disso)
+const ULTIMAS_DO_CARD = 10 // as últimas importadas no card do painel (admin/lote.ultimas)
 
 // as gravações e as leituras do projeto hoje (Cloud Monitoring); null se não deu para ler
 async function usoDoDiaDoProjeto(g, agora) {
@@ -91,6 +92,7 @@ async function principal() {
   const partesDe = await lerRegistroDePartes(db)
   const fim = agora + maxMinutos * 60_000
   const feitas = []
+  const anteriores = Array.isArray(snapResumo.data()?.ultimas) ? snapResumo.data().ultimas : []
   let seguidas = 0
   let parou = ''
   let desdeSalvo = 0
@@ -98,7 +100,11 @@ async function principal() {
     const ultimaRodada = { em: Date.now(), feitas: feitas.length, importadas: feitas.filter((f) => f.status === 'completado').length, parou }
     await ref.set({ ...g.filaParaGravar(estado), ultimaRodada }, { merge: true })
     // o resumo do painel (pequeno): sem o campo pausado, que é do admin
-    await refResumo.set({ naFila: estado.fila.length, hoje: estado.hoje, totais: estado.totais, ultimaRodada, ultimas: feitas.filter((f) => f.status === 'completado').slice(-5).map((f) => ({ chave: f.chave, titulo: f.titulo || '', vozes: f.vozes })) }, { merge: true })
+    // as últimas importadas ATRAVESSAM as rodadas (as 10 mais recentes primeiro, com a hora): uma rodada sem
+    // importação não apaga a lista do card
+    const novas = feitas.filter((f) => f.status === 'completado').reverse().map((f) => ({ chave: f.chave, titulo: f.titulo || '', vozes: f.vozes, em: f.em || Date.now() }))
+    const ultimas = [...novas, ...anteriores.filter((u) => !novas.some((n) => n.chave === u.chave))].slice(0, ULTIMAS_DO_CARD)
+    await refResumo.set({ naFila: estado.fila.length, hoje: estado.hoje, totais: estado.totais, ultimaRodada, ultimas }, { merge: true })
     desdeSalvo = 0
   }
 
@@ -151,7 +157,7 @@ async function principal() {
     }
     // o erro ao gravar conta como não importada (anotarNaFila soma as gravações em hoje, como deve)
     g.anotarNaFila(estado, { curta: item.curta, status, vozes: plano.vozes || 0, gravacoes: gravadas })
-    feitas.push({ ...item, titulo: plano.titulo, status, vozes: plano.vozes || 0, gravacoes: gravadas })
+    feitas.push({ ...item, titulo: plano.titulo, status, vozes: plano.vozes || 0, gravacoes: gravadas, em: Date.now() })
     console.log(`${item.chave} ${plano.titulo || ''}: ${status}${gravadas ? ` (${plano.vozes} vozes, ~${gravadas} gravações)` : ''}`)
     if (++desdeSalvo >= SALVAR_A_CADA) await salvar()
   }

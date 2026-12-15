@@ -1,7 +1,7 @@
 <script setup>
 /*
- * Admin → Visão geral → "Lote do DubLanet": o andamento do lote automático (scripts/rodadaLoteDublanet.cjs, a cada
- * 3 horas, dentro da franquia grátis) e o botão de pausar/retomar. Lê só o resumo pequeno (admin/lote: 1 leitura
+ * Admin → Visão geral → "Lote do DubLanet": o andamento do lote automático (scripts/rodadaLoteDublanet.cjs, de
+ * hora em hora, dentro da franquia grátis) e o botão de pausar/retomar. Lê só o resumo pequeno (admin/lote: 1 leitura
  * ao abrir); pausar grava só o campo pausado (firestore.rules) e vale a partir da próxima rodada.
  */
 import CaixaAviso from '@/components/CaixaAviso.vue'
@@ -91,13 +91,16 @@ const temDados = computed(() => lote.value && (lote.value.naFila != null || ulti
       </p>
       <CaixaAviso v-if="lote.pausado" tipo="atencao" titulo="Pausado">As rodadas não começam até você retomar.</CaixaAviso>
 
-      <ul v-if="ultimas.length" class="lista d-grid gap-sx m-0 p-0">
-        <li v-for="u in ultimas" :key="u.chave">
-          <RouterLink :to="{ name: 'detalhes', params: { tipo: u.tipo, id: u.id }, query: { aba: 'elenco' } }"><NomeDaObra :chave="u.chave" :titulo="u.titulo" /></RouterLink>
-          <small class="txt-color-muted"> · {{ plural(u.vozes || 0, 'voz', 'vozes') }}</small>
-        </li>
-      </ul>
-      <RouterLink :to="{ name: 'auditoria' }" class="conferir">Conferir as importadas (Auditoria → Para conferir → Lote do DubLanet) →</RouterLink>
+      <div v-if="ultimas.length" class="d-grid gap-sx">
+        <h3 class="subtitulo m-0">Últimas importadas</h3>
+        <ul class="lista d-grid gap-sx m-0 p-0">
+          <li v-for="u in ultimas" :key="u.chave" class="d-flex flex-wrap align-center gap-sx">
+            <RouterLink :to="{ name: 'detalhes', params: { tipo: u.tipo, id: u.id }, query: { aba: 'elenco' } }"><NomeDaObra :chave="u.chave" :titulo="u.titulo" /></RouterLink>
+            <small class="txt-color-muted">{{ u.tipo === 'serie' ? 'Série' : 'Filme' }} · {{ plural(u.vozes || 0, 'voz', 'vozes') }}<template v-if="u.em"> · {{ diaMesHora(u.em) }}</template></small>
+          </li>
+        </ul>
+      </div>
+      <RouterLink :to="{ name: 'auditoria', query: { aba: 'conferir', fonte: 'dublanet' } }" class="conferir">Ver tudo o que o lote importou →</RouterLink>
     </div>
   </section>
 </template>
@@ -108,6 +111,7 @@ const temDados = computed(() => lote.value && (lote.value.naFila != null || ulti
 .selo { font-size: 0.6875rem; padding: 0 8px; border-radius: 999px; border: 1px solid rgba(var(--cream-rgb), 0.16); color: var(--muted); }
 .selo.pausado { border-color: rgba(var(--alerta-atencao-rgb), 0.6); color: rgb(var(--alerta-atencao-rgb)); }
 .rodada { font-size: 0.8125rem; }
+.subtitulo { font-size: 0.8125rem; color: var(--muted); font-weight: 700; }
 .lista { list-style: none; font-size: 0.8125rem; }
 .lista a, .conferir { color: var(--gold); text-decoration: none; }
 .conferir { font-size: 0.75rem; font-weight: 700; }
