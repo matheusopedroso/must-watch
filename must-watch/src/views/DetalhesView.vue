@@ -20,6 +20,7 @@ import ProgressoBanner from '@/components/banner/ProgressoBanner.vue'
 import { useMediaQuery } from '@vueuse/core'
 import Abas from '@/components/Abas.vue'
 import AbaElenco from '@/components/titulo/AbaElenco.vue'
+import AbaElencoCards from '@/components/titulo/AbaElencoCards.vue'
 import AbaDetalhes from '@/components/titulo/AbaDetalhes.vue'
 import AbaNovidades from '@/components/titulo/AbaNovidades.vue'
 import { novidadesDoTitulo } from '@/utils/novidadesTitulo'
@@ -455,8 +456,23 @@ const montarLegenda = useJaAbriu(editandoLegenda)
             @ver-elenco="abrirElencoDublado"
           />
 
-          <AbaElenco
+          <!-- a aba Elenco em cards (o carrossel de 20); a lista completa é a página /titulo/…/elenco (abaixo) -->
+          <AbaElencoCards
             v-else-if="aba === 'elenco'"
+            :key="`cards-${midia.chave}`"
+            :midia="midia"
+            :eh-admin="ehAdmin"
+            :pode-editar="podeEditarDublagem"
+            :pode-sugerir="podeSugerir"
+            @abrir-ator="abrirAtor"
+            @ver-dubladores="(ator) => modais?.abrir('vendo', ator, {})"
+            @editar-dubladores="modais?.abrir('editar', $event)"
+            @sugerir="modais?.abrir('sugerir', $event)"
+            @episodios="abrirEpisodiosPessoa"
+          />
+
+          <AbaElenco
+            v-else-if="aba === 'elenco-completo'"
             :key="midia.chave"
             :midia="midia"
             :eh-admin="ehAdmin"
