@@ -27,11 +27,16 @@ desta obra" continua lá, como está).
 ## O desenho
 **Aba Elenco**
 - Cabeçalho "Elenco · N pessoas" com "Ver elenco completo" e as setas do carrossel (TrilhoComSetas).
-- Card (retrato, ~2:3): a foto do ator (FotoPessoa com pessoa-id), o nome, o personagem (com o nome da dublagem
-  brasileira, como a aba faz hoje) e, se tiver, o dublador:
-  - a linha do dublador é um BOTÃO: foto redonda pequena do dublador, "Voz: Nome" (ou "2 vozes") na cor de
-    destaque, com sublinhado e "›"; no hover/foco, fundo e borda; no toque, o estado pressionado. Abre o
-    mesmo modal de vozes de hoje ('ver-dubladores').
+- Card no MESMO formato dos retratos da página do dublador (pessoa/RetratoVoz.vue: foto 3:4 com cantos do app,
+  nome e linha de baixo), indicado pelo dono como o exemplo: a foto do ator (FotoPessoa com pessoa-id), o nome, o
+  personagem (com o nome da dublagem brasileira, como a aba faz hoje) e, se tiver, o dublador:
+  - a "fotinha redonda" do dublador no canto de baixo da foto do ator, como os rostos dos personagens no canto do
+    pôster em "Títulos dublados" na página do dublador (PilhaPersonagens.vue): até 3 encavaladas quando há mais de
+    um dublador (versões), com a borda do fundo;
+  - a linha "Voz: Nome ›" (ou "2 vozes ›") embaixo do personagem, na cor de destaque e sublinhada;
+  - a fotinha e a linha são UM botão (fora do botão do ator): no hover/foco, a fotinha cresce um pouco e ganha a
+    borda de destaque e a linha muda de cor; no toque, o estado pressionado. Abre o mesmo modal de vozes de hoje
+    ('ver-dubladores').
   - série: "N episódios" no card.
   - admin/editor: um microfone discreto no canto da foto (editar ou sugerir, como hoje).
 - Tocar na foto ou no nome abre o ator (como hoje).
