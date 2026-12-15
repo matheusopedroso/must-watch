@@ -209,6 +209,7 @@ test('a importação das versões: os tópicos na ordem (sem os de corte), as li
   const t = (tid, versao = '') => ({ tid, titulo: `X${versao ? ` - ${versao}` : ''}`, versao, anoBate: false })
   // sem versão nenhuma: não é obra de versões
   assert.deepEqual(topicosDaVersaoParaImportar([t(1)]), [])
+  assert.deepEqual(topicosDaVersaoParaImportar([t(1), t(2, 'Versão Integral')]), []) // só a de corte: não
   const ordem = topicosDaVersaoParaImportar([t(5, 'Redublagem'), t(4, '2ª Dublagem'), t(3), t(2, 'Versão Integral'), t(1, '1ª Dublagem'), t(6, 'Versão Netflix')])
   assert.deepEqual(ordem.map((x) => x.tid), [3, 1, 4, 5, 6]) // a sem versão e a 1ª antes; a Integral (corte) fora
   // as linhas: quem já tem voz entra (soma/igual), pelo nome; nunca o parecido nem o homônimo; sem ano, 2 pelo nome

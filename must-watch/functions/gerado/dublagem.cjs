@@ -6255,7 +6255,7 @@ var ordemDaVersao = (t) => {
 	return 95;
 };
 function topicosDaVersaoParaImportar(topicos = []) {
-	if (!topicos.some((t) => t.versao)) return [];
+	if (!topicos.some((t) => t.versao && !VERSAO_DE_CORTE.test(t.versao))) return [];
 	return topicos.filter((t) => !t.versao || !VERSAO_DE_CORTE.test(t.versao)).map((t, i) => ({
 		t,
 		i

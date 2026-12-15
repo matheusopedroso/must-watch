@@ -366,7 +366,9 @@ const ordemDaVersao = (t) => {
   return 95
 }
 export function topicosDaVersaoParaImportar(topicos = []) {
-  if (!topicos.some((t) => t.versao)) return []
+  // só a versão de CORTE não faz da obra uma obra de versões (Dexter "- Versão Integral": os outros tópicos, "- FX" e
+  // "- DVD", não dizem qual dublagem são)
+  if (!topicos.some((t) => t.versao && !VERSAO_DE_CORTE.test(t.versao))) return []
   return topicos.filter((t) => !t.versao || !VERSAO_DE_CORTE.test(t.versao))
     .map((t, i) => ({ t, i })).sort((a, b) => ordemDaVersao(a.t) - ordemDaVersao(b.t) || a.i - b.i).map(({ t }) => t)
 }
