@@ -189,6 +189,17 @@ const router = createRouter({
       },
       component: () => import('@/views/DetalhesView.vue'),
     },
+    // o elenco completo do título (a lista com busca e filtros; a aba Elenco mostra os cards): a mesma página,
+    // no modo "só elenco" (DetalhesView → soElenco), com a mesma carga e os mesmos modais
+    {
+      path: '/titulo/:tipo/:id/elenco',
+      name: 'elenco',
+      meta: { semMenuNoCelular: true, publica: true, menuComConta: true, title: 'Elenco | Must Watch' },
+      beforeEnter: (to) => {
+        if (TIPOS[to.params.tipo]) preCarregar({ tipo: to.params.tipo, id: to.params.id })
+      },
+      component: () => import('@/views/DetalhesView.vue'),
+    },
     // endereço desconhecido: avisa (antes voltava para a Início, e o Google via um "soft 404")
     { path: '/:pathMatch(.*)*', name: 'nao-encontrada', meta: { publica: true, menuComConta: true, title: 'Página não encontrada | Must Watch', robots: 'noindex,follow' }, component: () => import('@/views/NaoEncontradaView.vue') },
   ],

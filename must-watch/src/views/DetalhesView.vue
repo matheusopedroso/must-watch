@@ -96,6 +96,10 @@ const { logo, logoFalhou } = useLogoTitulo(midia, () => usaLogoNoTitulo(config.a
 // avaliações viraram seção no fim da aba Detalhes (não são mais aba)
 // quem escolheu o foco na dublagem abre direto no Elenco, com as vozes (utils/foco.js)
 const aba = useAbaNaUrl({ validas: ['detalhes', 'elenco', 'novidades'], padrao: () => abaInicialDoTitulo(config.foco) })
+// a página do elenco completo (rota 'elenco', /titulo/:tipo/:id/elenco): a mesma página, sem o topo nem as abas,
+// com a lista de antes (AbaElenco: busca, categorias, estúdio, ações do admin)
+const soElenco = computed(() => route.name === 'elenco')
+const abaVista = computed(() => (soElenco.value ? 'elenco-completo' : aba.value))
 // Novidades (trailers, temporadas, estreias, dublagem): só com o que a página já carregou (utils/novidadesTitulo.js)
 const novidades = computed(() => novidadesDoTitulo({ midia: midia.value, atores: dublagens.dados?.[midia.value?.chave] }))
 // a aba só aparece quando há o que contar
@@ -284,7 +288,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
     <template v-else-if="midia">
       <!-- o banner: a cena de ponta a ponta (computador) ou a galeria (celular), com o título,
            as notas, as ações e a sinopse por cima; a ficha no canto direito (computador) -->
-      <section class="hero hero-topo hero-pagina hero-celular hero-banner hero-titulo">
+      <section v-if="!soElenco" class="hero hero-topo hero-pagina hero-celular hero-banner hero-titulo">
         <!-- o borrão da cena, na hora; a nítida surge por cima quando chega (assets/components/_surgir.scss) -->
         <img v-if="banner.fundo" :key="`borrao${banner.fundo}`" class="hero-borrao borrao" :src="imagem(banner.fundo, 'c')" alt="" aria-hidden="true" />
         <!-- computador e tablet: a cena nítida, na resolução da tela (o fundo desfocado ficou só no celular) -->
@@ -425,16 +429,21 @@ const montarLegenda = useJaAbriu(editandoLegenda)
 
         <template v-else-if="midia.completo">
           <!-- o plano de maratona desta série: o que ver hoje e até quando (só com plano) -->
-          <PlanoMaratona v-if="midia.tipo === 'serie'" class="m-b-md" :midia="midia" @editar="maratonaAberta = true" />
+          <!-- a página do elenco completo: só o nome do título (volta para a aba Elenco) e o título da página -->
+          <header v-if="soElenco" class="topo-elenco d-grid gap-sx m-b-md">
+            <RouterLink class="voltar-titulo" :to="{ name: 'detalhes', params: { tipo: midia.tipo, id: midia.id }, query: { aba: 'elenco' } }">← {{ midia.titulo }}</RouterLink>
+            <h1 class="m-0">Elenco</h1>
+          </header>
+          <PlanoMaratona v-if="!soElenco && midia.tipo === 'serie'" class="m-b-md" :midia="midia" @editar="maratonaAberta = true" />
           <!-- voltando à série depois de um tempo: os últimos que você viu e quem é quem -->
-          <OndeParei v-if="midia.tipo === 'serie'" class="m-b-md" :serie-id="midia.id" :serie-chave="chave" com-continuar />
+          <OndeParei v-if="!soElenco && midia.tipo === 'serie'" class="m-b-md" :serie-id="midia.id" :serie-chave="chave" com-continuar />
           <!-- admin: o DubLanet traz outro dublador para quem já tem voz (o lote anota) -->
-          <AlertaDublanet v-if="ehAdmin" :chave="chave" :midia="midia" :elenco="elencoCompleto" @importar-dublanet="(tid) => modais?.abrir('importar', null, { dublanet: tid })" />
+          <AlertaDublanet v-if="ehAdmin && !soElenco" :chave="chave" :midia="midia" :elenco="elencoCompleto" @importar-dublanet="(tid) => modais?.abrir('importar', null, { dublanet: tid })" />
           <div ref="abasTitulo" class="ancora-abas" aria-hidden="true"></div>
-          <Abas v-model="aba" :abas="ABAS" variante="capsula" rotulo="Detalhes do título" />
+          <Abas v-if="!soElenco" v-model="aba" :abas="ABAS" variante="capsula" rotulo="Detalhes do título" />
 
           <AbaDetalhes
-            v-if="aba === 'detalhes' || (aba === 'novidades' && !novidades.length)"
+            v-if="abaVista === 'detalhes' || (abaVista === 'novidades' && !novidades.length)"
             :midia="midia"
             :eh-admin="ehAdmin"
             :pode-editar="podeEditarDublagem"
@@ -450,7 +459,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
           />
 
           <AbaNovidades
-            v-else-if="aba === 'novidades' && novidades.length"
+            v-else-if="abaVista === 'novidades' && novidades.length"
             :midia="midia"
             :novidades="novidades"
             @ver-elenco="abrirElencoDublado"
@@ -458,7 +467,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
 
           <!-- a aba Elenco em cards (o carrossel de 20); a lista completa é a página /titulo/…/elenco (abaixo) -->
           <AbaElencoCards
-            v-else-if="aba === 'elenco'"
+            v-else-if="abaVista === 'elenco'"
             :key="`cards-${midia.chave}`"
             :midia="midia"
             :eh-admin="ehAdmin"
@@ -472,7 +481,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
           />
 
           <AbaElenco
-            v-else-if="aba === 'elenco-completo'"
+            v-else-if="abaVista === 'elenco-completo'"
             :key="midia.chave"
             :midia="midia"
             :eh-admin="ehAdmin"
@@ -668,4 +677,7 @@ h1.com-logo { line-height: 0; }
   .hero.hero-titulo { min-height: 0; display: block; padding: max(96px, 34vw) 16px 8px; }
   .generos { font-size: 0.75rem; }
 }
+.topo-elenco h1 { font-size: 1.75rem; line-height: 1.2; }
+.voltar-titulo { justify-self: start; color: var(--gold); font-size: 0.875rem; font-weight: 700; text-decoration: none; }
+.voltar-titulo:hover, .voltar-titulo:focus-visible { text-decoration: underline; }
 </style>

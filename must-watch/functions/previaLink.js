@@ -80,7 +80,7 @@ function rotaDoCaminho(caminho) {
   const limpo = String(caminho || '').split('?')[0].replace(/\/+$/, '')
   let m
 
-  if ((m = /^\/titulo\/(filme|serie)\/(\d+)$/.exec(limpo))) return { tipo: 'titulo', midia: m[1], id: Number(m[2]) }
+  if ((m = /^\/titulo\/(filme|serie)\/(\d+)(?:\/elenco)?$/.exec(limpo))) return { tipo: 'titulo', midia: m[1], id: Number(m[2]) }
   if ((m = /^\/episodio\/(\d+)\/(\d+)\/(\d+)$/.exec(limpo))) {
     return { tipo: 'episodio', id: Number(m[1]), temporada: Number(m[2]), episodio: Number(m[3]) }
   }

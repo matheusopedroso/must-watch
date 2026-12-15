@@ -25,6 +25,8 @@ const HTML = `<!doctype html><html><head>
 test('rota: reconhece as páginas que valem prévia', () => {
   assert.deepEqual(rotaDoCaminho('/titulo/filme/438631'), { tipo: 'titulo', midia: 'filme', id: 438631 })
   assert.deepEqual(rotaDoCaminho('/titulo/serie/110492'), { tipo: 'titulo', midia: 'serie', id: 110492 })
+  // a página do elenco completo (/titulo/…/elenco): a mesma prévia do título
+  assert.deepEqual(rotaDoCaminho('/titulo/filme/438631/elenco'), { tipo: 'titulo', midia: 'filme', id: 438631 })
   assert.deepEqual(rotaDoCaminho('/episodio/110492/2/7'), { tipo: 'episodio', id: 110492, temporada: 2, episodio: 7 })
   assert.deepEqual(rotaDoCaminho('/serie/110492/temporada/2'), { tipo: 'temporada', id: 110492, temporada: 2 })
   assert.deepEqual(rotaDoCaminho('/ator/287'), { tipo: 'pessoa', papel: 'ator', id: 287 })
