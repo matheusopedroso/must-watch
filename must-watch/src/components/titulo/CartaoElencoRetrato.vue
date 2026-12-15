@@ -15,7 +15,7 @@
  *   pessoa: { id, nome, personagem, foto, nomeLatino?, soNoApp? } (com a foto do cadastro: comFotoLocal)
  */
 import { computed } from 'vue'
-import IconeApp from '@/components/IconeApp.vue'
+import BotaoMaisAcoes from '@/components/BotaoMaisAcoes.vue'
 import AvatarVoz from '@/components/AvatarVoz.vue'
 import FotoPessoa from '@/components/FotoPessoa.vue'
 import { imagem } from '@/services/tmdb/imagens'
@@ -49,9 +49,8 @@ const dicaDasVozes = computed(() => props.dubladores.map((d) => d.nome).join(', 
         <img v-if="fotoOk(pessoa.foto)" v-surgir referrerpolicy="no-referrer" class="sobre-iniciais" :src="imagem(pessoa.foto, 'c')" alt="" loading="lazy" @error="aoFalharFoto($event, pessoa.foto)" />
       </button>
       <!-- as ações do card (adicionar/editar ou sugerir o dublador à mão…): quem usa abre o menu -->
-      <button v-if="comAcoes" class="acoes d-grid radius-full p-0" type="button" title="Ações" :aria-label="`Ações de ${nome}`" @click="emit('acoes', pessoa)">
-        <IconeApp nome="menu" />
-      </button>
+      <!-- o mesmo "⋮" dos cards da lista de dubladores (DubladoresView: BotaoMaisAcoes compacto, com o vidro escuro) -->
+      <BotaoMaisAcoes v-if="comAcoes" class="acoes" compacto :rotulo="`Ações de ${nome}`" @click="emit('acoes', pessoa)" />
       <!-- a fotinha redonda do dublador (até 3, encavaladas): parte do botão das vozes -->
       <button v-if="dubladores.length" class="fotinhas d-flex p-0" type="button" tabindex="-1" aria-hidden="true" :title="dicaDasVozes" @click="emit('ver-dubladores', pessoa)">
         <FotoPessoa v-for="d in fotinhas" :key="idDaPessoa(d) || d.nome" class="fotinha" :foto="d.foto" :alt="d.nome" :pessoa-id="idDaPessoa(d)" :tamanho="32" />
@@ -113,13 +112,13 @@ const dicaDasVozes = computed(() => props.dubladores.map((d) => d.nome).join(', 
 .cartao-elenco:has(.vozes:hover, .vozes:focus-visible, .fotinhas:hover) .vozes-texto { text-decoration-color: currentColor; }
 .vozes:active, .fotinhas:active { transform: scale(0.96); }
 
-/* o "⋮": o mesmo dos personagens na página do dublador (pessoa/AbaPersonagens.vue → .acoes-personagem) */
+/* o "⋮": o vidro escuro dos cards da lista de dubladores (DubladoresView.vue → .acoes) */
 .acoes {
-  position: absolute; top: 8px; right: 8px; z-index: 1; width: 32px; height: 32px; place-items: center;
-  background: rgba(var(--veu-rgb), 0.82) !important; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-  color: var(--cream) !important;
+  position: absolute; top: 8px; right: 8px; z-index: 1;
+  border: 1px solid rgba(var(--cream-rgb), 0.16) !important; background: rgba(var(--ink-rgb), 0.72) !important; color: var(--cream) !important;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
 }
-.acoes:hover, .acoes:focus-visible { color: var(--gold) !important; }
+.acoes:hover { background: rgba(var(--ink-rgb), 0.9) !important; border-color: rgba(var(--gold-rgb), 0.5) !important; }
 @media (prefers-reduced-motion: reduce) {
   .foto, .fotinha, .vozes { transition: none; }
 }
