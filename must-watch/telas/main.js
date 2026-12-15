@@ -33,7 +33,7 @@ const vazio = { render: () => null }
 const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: Tela }, { path: '/titulo/:tipo/:id', name: 'detalhes', component: vazio }, { path: '/admin/auditoria', name: 'auditoria', component: vazio }, { path: '/titulo/:tipo/:id/elenco', name: 'elenco', component: vazio }, { path: '/ator/:id', name: 'ator', component: vazio }] })
 const App = {
   render: () => h('div', { class: 'admin', style: 'padding:24px;max-width:1100px' }, [
-    caminho === '/modal' ? h(Tela, { aberto: true, midia: anime }) : caminho === '/elenco-cards' ? h(Tela, { midia: midiaElenco }) : h(Tela),
+    caminho === '/modal' ? h(Tela, { aberto: true, midia: anime }) : caminho === '/elenco-cards' ? h(Tela, { midia: midiaElenco, podeEditar: new URLSearchParams(location.search).has('admin') }) : h(Tela),
   ]),
 }
 const pinia = createPinia()

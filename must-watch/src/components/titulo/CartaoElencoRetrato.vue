@@ -9,6 +9,9 @@
  * fotinha e a linha, juntas) abre o modal de dubladores da página. O das vozes tem cara de clicável (pedido
  * do dono): cor de destaque, sublinhado e "›"; no hover/foco a fotinha cresce e ganha a borda de destaque;
  * no toque, o pressionado.
+ * `comAcoes` (admin, editor e quem pode sugerir): o "⋮" no canto de cima da foto, como nos personagens da página
+ * do dublador (pessoa/AbaPersonagens.vue); emite `acoes` e quem usa abre o menu (adicionar/editar ou sugerir o
+ * dublador à mão, ver as vozes, os episódios, o ator).
  *   pessoa: { id, nome, personagem, foto, nomeLatino?, soNoApp? } (com a foto do cadastro: comFotoLocal)
  */
 import { computed } from 'vue'
@@ -25,10 +28,9 @@ const props = defineProps({
   pessoa: { type: Object, required: true },
   dubladores: { type: Array, default: () => [] },
   episodios: { type: Number, default: 0 }, // série: em quantos episódios o ator aparece
-  podeEditar: { type: Boolean, default: false },
-  podeSugerir: { type: Boolean, default: false },
+  comAcoes: { type: Boolean, default: false },
 })
-const emit = defineEmits(['abrir', 'ver-dubladores', 'editar-dubladores', 'sugerir', 'episodios'])
+const emit = defineEmits(['abrir', 'ver-dubladores', 'acoes', 'episodios'])
 // o ator só do app (sem página no TMDB) não abre nada: a foto não tem cara de botão
 const abre = computed(() => Boolean(props.pessoa.id) && !props.pessoa.soNoApp)
 
@@ -36,10 +38,6 @@ const nome = computed(() => props.pessoa.nomeLatino || props.pessoa.nome)
 const rotulo = computed(() => rotuloDasVozes(props.dubladores))
 const fotinhas = computed(() => props.dubladores.slice(0, 3))
 const dicaDasVozes = computed(() => props.dubladores.map((d) => d.nome).join(', '))
-function microfone() {
-  if (props.podeEditar) emit('editar-dubladores', props.pessoa)
-  else emit('sugerir', props.pessoa)
-}
 </script>
 
 <template>
@@ -50,16 +48,9 @@ function microfone() {
         <AvatarVoz :nome="pessoa.nome" />
         <img v-if="fotoOk(pessoa.foto)" v-surgir referrerpolicy="no-referrer" class="sobre-iniciais" :src="imagem(pessoa.foto, 'c')" alt="" loading="lazy" @error="aoFalharFoto($event, pessoa.foto)" />
       </button>
-      <!-- admin/editor: o microfone discreto (editar ou sugerir os dubladores, como no cartão da lista) -->
-      <button
-        v-if="podeEditar || podeSugerir"
-        class="microfone flex-center radius-full p-0"
-        type="button"
-        :title="podeEditar ? 'Editar os dubladores' : 'Sugerir dublador'"
-        :aria-label="`${podeEditar ? 'Editar os dubladores' : 'Sugerir dublador'} de ${nome}`"
-        @click="microfone"
-      >
-        <IconeApp nome="microfone" />
+      <!-- as ações do card (adicionar/editar ou sugerir o dublador à mão…): quem usa abre o menu -->
+      <button v-if="comAcoes" class="acoes d-grid radius-full p-0" type="button" title="Ações" :aria-label="`Ações de ${nome}`" @click="emit('acoes', pessoa)">
+        <IconeApp nome="menu" />
       </button>
       <!-- a fotinha redonda do dublador (até 3, encavaladas): parte do botão das vozes -->
       <button v-if="dubladores.length" class="fotinhas d-flex p-0" type="button" tabindex="-1" aria-hidden="true" :title="dicaDasVozes" @click="emit('ver-dubladores', pessoa)">
@@ -122,9 +113,13 @@ function microfone() {
 .cartao-elenco:has(.vozes:hover, .vozes:focus-visible, .fotinhas:hover) .vozes-texto { text-decoration-color: currentColor; }
 .vozes:active, .fotinhas:active { transform: scale(0.96); }
 
-.microfone { position: absolute; top: 8px; right: 8px; z-index: 1; width: 32px; height: 32px; background: rgba(0, 0, 0, 0.55) !important; color: var(--cream) !important; opacity: 0.8; }
-.microfone:hover, .microfone:focus-visible { opacity: 1; color: var(--gold) !important; }
-.microfone :deep(svg) { width: 16px; height: 16px; }
+/* o "⋮": o mesmo dos personagens na página do dublador (pessoa/AbaPersonagens.vue → .acoes-personagem) */
+.acoes {
+  position: absolute; top: 8px; right: 8px; z-index: 1; width: 32px; height: 32px; place-items: center;
+  background: rgba(var(--veu-rgb), 0.82) !important; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  color: var(--cream) !important;
+}
+.acoes:hover, .acoes:focus-visible { color: var(--gold) !important; }
 @media (prefers-reduced-motion: reduce) {
   .foto, .fotinha, .vozes { transition: none; }
 }

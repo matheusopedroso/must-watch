@@ -6,7 +6,8 @@
  * busca, categorias, estúdio, ações do admin). Embaixo, "Por dublador" e "Vozes adicionais", como antes.
  * Sem leitura nova: o elenco e a dublagem que a página já carregou (só a foto do cadastro dos 20, como a aba fazia).
  */
-import { computed, defineAsyncComponent, watch } from 'vue'
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
+import ModalAcoes from '@/components/ModalAcoes.vue'
 import { RouterLink } from 'vue-router'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import CabecalhoSecao from '@/components/CabecalhoSecao.vue'
@@ -42,6 +43,35 @@ const porDublador = computed(() => elencoPorDublador([...todoPrincipal.value, ..
 const temVozes = computed(() => dublagens.vozesDe(props.midia.chave).length > 0)
 const rotaCompleto = computed(() => ({ name: 'elenco', params: { tipo: props.midia.tipo, id: props.midia.id } }))
 
+/*
+ * O "⋮" do card (admin, editor e quem pode sugerir): adicionar/editar o dublador à mão (ou sugerir), como o
+ * microfone da lista; e os atalhos do card (as vozes, os episódios, a página do ator). Um menu só para a aba.
+ */
+const comAcoes = computed(() => props.podeEditar || props.podeSugerir)
+const doMenu = ref(null) // o ator do menu aberto
+const opcoesDoMenu = computed(() => {
+  const p = doMenu.value
+  if (!p) return []
+  const vozes = dubladoresDe(p).length
+  return [
+    props.podeEditar && { id: 'editar', icone: 'microfone', rotulo: vozes ? 'Editar os dubladores' : 'Adicionar dublador', descricao: 'Escolher à mão quem dubla este personagem' },
+    !props.podeEditar && props.podeSugerir && { id: 'sugerir', icone: 'microfone', rotulo: 'Sugerir dublador', descricao: 'Mandar para a equipe conferir' },
+    vozes && { id: 'vozes', icone: 'ouvir', rotulo: vozes > 1 ? 'Ver as vozes' : 'Ver a voz', descricao: dubladoresDe(p).map((d) => d.nome).join(', ') },
+    props.midia.tipo === 'serie' && Number(p.episodios) > 0 && { id: 'episodios', icone: 'tela', rotulo: 'Ver os episódios', descricao: plural(Number(p.episodios), 'episódio', 'episódios') },
+    p.id && !p.soNoApp && { id: 'ator', icone: 'pessoa', rotulo: 'Abrir a página do ator' },
+  ].filter(Boolean)
+})
+function escolherNoMenu(id) {
+  const p = doMenu.value
+  doMenu.value = null
+  if (!p) return
+  if (id === 'editar') emit('editar-dubladores', comFotoLocal(p))
+  else if (id === 'sugerir') emit('sugerir', comFotoLocal(p))
+  else if (id === 'vozes') emit('ver-dubladores', comFotoLocal(p))
+  else if (id === 'episodios') emit('episodios', p)
+  else if (id === 'ator') emit('abrir-ator', comFotoLocal(p))
+}
+
 // a foto do cadastro (quem não tem no TMDB) e o nome latino dos 20 que aparecem: como a aba fazia
 watch(carrossel, (lista) => {
   const ids = lista.map((p) => p.id).filter(Boolean)
@@ -68,12 +98,10 @@ watch(carrossel, (lista) => {
             :pessoa="comFotoLocal(p)"
             :dubladores="dubladoresDe(p)"
             :episodios="midia.tipo === 'serie' ? Number(p.episodios) || 0 : 0"
-            :pode-editar="podeEditar"
-            :pode-sugerir="podeSugerir"
+            :com-acoes="comAcoes"
             @abrir="emit('abrir-ator', $event)"
             @ver-dubladores="emit('ver-dubladores', comFotoLocal(p))"
-            @editar-dubladores="emit('editar-dubladores', $event)"
-            @sugerir="emit('sugerir', $event)"
+            @acoes="doMenu = p"
             @episodios="emit('episodios', p)"
           />
           <!-- o último card: o elenco completo (a lista de antes, com busca e filtros) -->
@@ -100,6 +128,14 @@ watch(carrossel, (lista) => {
       </div>
     </template>
   </section>
+  <ModalAcoes
+    :aberto="Boolean(doMenu)"
+    :titulo="doMenu ? (doMenu.nomeLatino || doMenu.nome) : ''"
+    :subtitulo="doMenu?.personagem || ''"
+    :opcoes="opcoesDoMenu"
+    @escolher="escolherNoMenu"
+    @fechar="doMenu = null"
+  />
 </template>
 
 <style scoped>
