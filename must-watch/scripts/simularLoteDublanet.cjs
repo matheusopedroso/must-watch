@@ -85,10 +85,14 @@ async function principal() {
   console.log(`  (dos ambíguos, ${funil.candidatasAmbiguas} obras candidatas vão para a fila: a importação decide pelo elenco)`)
 
   if (process.argv.includes('--guardar-fila')) {
+    // as versões (15/12/2026): os tópicos de versão → as obras, que vão na FRENTE da fila (utils/loteDublanet.js)
+    const deVersao = todas.filter(g.ehTopicoDeVersao)
+    const grupos = g.gruposDeVersoes(await resolverTopicos(deVersao, { tmdbBusca, indice: todas, concorrencia: 8, versoes: true }), dubladas)
+    console.log(`\nAs versões: ${deVersao.length} tópicos → ${grupos.obras.length} obras (${grupos.faltam} faltam no app, ${grupos.noApp} já nele).`)
     const ref = db.doc('admin/loteDublanet')
     const atual = (await ref.get()).data() || {}
     const tentadas = new Set(String(atual.tentadas || '').split(/\s+/).filter(Boolean))
-    const fila = g.montarFila(funil.faltam, tentadas)
+    const fila = g.montarFilaComVersoes(funil.faltam, grupos, tentadas)
     const n = fila ? fila.split(' ').length : 0
     await ref.set({ fila, montadaEm: Date.now(), naMontagem: n, funil: funil.porBalde }, { merge: true })
     await db.doc('admin/lote').set({ naFila: n, montadaEm: Date.now() }, { merge: true }) // o resumo do painel

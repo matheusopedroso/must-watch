@@ -61,7 +61,7 @@ async function principal() {
   const db = getFirestore()
   const g = require(path.join(__dirname, '..', 'functions', 'gerado', 'dublagem.cjs'))
   const { contextoDoServidor, planoDaObra } = require(path.join(__dirname, '..', 'functions', 'completarDublanet.js'))
-  const { gravarPlano, travaDeCusto, mensagemDaRodada, EXTRA_OBRA_NOVA, FALHAS_SEGUIDAS } = require(path.join(__dirname, '..', 'functions', 'loteDublanet.js'))
+  const { gravarPlano, travaDeCusto, mensagemDaRodada, importarVersoes, EXTRA_OBRA_NOVA, FALHAS_SEGUIDAS } = require(path.join(__dirname, '..', 'functions', 'loteDublanet.js'))
   const { lerRegistroDePartes } = require(path.join(__dirname, '..', 'functions', 'indiceDublador.js'))
 
   const agora = Date.now()
@@ -114,6 +114,41 @@ async function principal() {
     if (Date.now() > fim) { parou = `o tempo da rodada acabou (${maxMinutos} min)`; break }
     const trava2 = feitas.length && feitas.length % SALVAR_A_CADA === 0 ? await travaDeCusto(db) : null
     if (trava2) { parou = trava2; break }
+    // as versões da obra (".v": 1ª Dublagem, Redublagem…): cada tópico gravado na hora (loteDublanet.js → importarVersoes)
+    if (item.versoes) {
+      let r
+      try {
+        r = await importarVersoes(ctx, db, FieldValue, item.chave, { partesDe, cabe: (custo) => custo <= orcamento })
+        seguidas = 0
+      } catch (erro) {
+        if (erro?.code === 'dublanet-fora') {
+          const saiu = g.adiarNaFila(estado, item.curta)
+          if (saiu) feitas.push({ ...item, status: 'ficha-lenta' })
+          if (++seguidas >= FALHAS_SEGUIDAS) { parou = 'o DubLanet parou de responder'; break }
+          continue
+        }
+        seguidas = 0
+        g.anotarNaFila(estado, { curta: item.curta, status: 'erro' })
+        feitas.push({ ...item, status: 'erro', motivo: String(erro?.message || erro).slice(0, 100) })
+        continue
+      }
+      orcamento -= r.gravacoes
+      console.log(`${item.chave} ${r.titulo || ''} (versões): ${r.status}${r.gravacoes ? ` (${r.vozes} vozes, ~${r.gravacoes} gravações)` : ''} · ${r.versoes.map((v) => `${v.tid} ${v.status}${v.vozes ? ` ${v.vozes}` : ''}${v.motivo ? ` (${v.motivo})` : ''}`).join(' | ')}`)
+      if (r.parou) {
+        // a próxima versão não coube hoje: a obra FICA na fila (amanhã as já gravadas saem como "nada novo") e o
+        // gasto de hoje conta já
+        estado.hoje.gravacoes += r.gravacoes
+        estado.totais.vozes += r.vozes
+        estado.totais.gravacoes += r.gravacoes
+        if (r.gravacoes) feitas.push({ ...item, titulo: r.titulo, status: 'completado', vozes: r.vozes, gravacoes: r.gravacoes, em: Date.now(), emParte: true })
+        parou = r.parou
+        break
+      }
+      g.anotarNaFila(estado, { curta: item.curta, status: r.status, vozes: r.vozes, gravacoes: r.gravacoes })
+      feitas.push({ ...item, titulo: r.titulo, status: r.status, vozes: r.vozes, gravacoes: r.gravacoes, em: Date.now() })
+      if (++desdeSalvo >= SALVAR_A_CADA) await salvar()
+      continue
+    }
     const dados = (await db.doc(`dublagens/${item.chave}`).get()).data() || {}
     let plano
     try {

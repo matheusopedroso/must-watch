@@ -61,10 +61,17 @@ function ioDoServidor({ tmdb, indiceAberto, lerDoc }) {
  * → { chave, titulo, status, vozes, divergencias, caminhos, sairDaFila }
  *   status: 'ja-conferida' | 'completa' | 'sem-dublanet' | 'completado'
  * O fórum fora do ar lança o erro com code 'dublanet-fora' (a rodada para; a obra fica na fila).
+ *
+ * VERSÃO (opcoes.topico, 15/12/2026): um tópico de versão da obra ("- 2ª Dublagem"), sem escolher entre tópicos. A obra
+ * pode já ter vozes (de outra dublagem): o ator com voz também entra (utils/loteDublanet.js → linhasSegurasDaVersao),
+ * a ficha do tópico SEMPRE soma à gravada (a versão nova, com o estúdio) e cada voz fica ligada a ela. Sem as
+ * divergências (outro dublador é o esperado) e sem o "já conferida"/"completa". Sem estúdio na ficha, não grava.
+ *   opcoes.midia: a obra já buscada (as versões da mesma obra não buscam de novo)
  */
-async function planoDaObra(ctx, { chave, dados = {} }) {
+async function planoDaObra(ctx, { chave, dados = {} }, { topico = null, midia: midiaPronta = null } = {}) {
   const naFila = dados.faltaDublanet === true
   const saida = (r) => ({ chave, vozes: 0, divergencias: 0, caminhos: [], ...r, sairDaFila: naFila })
+  if (topico) return planoDaVersao(ctx, { chave, dados }, topico, midiaPronta || await ctx.midiaDaObra(chave), saida)
   if (Number(dados.dublanetConferido)) return saida({ status: 'ja-conferida', titulo: '' })
 
   const midia = await ctx.midiaDaObra(chave)
@@ -117,6 +124,51 @@ async function planoDaObra(ctx, { chave, dados = {} }) {
     caminhos: [...new Set([...gravacoes.map(([c]) => c), ...caminhosDivergencia, ...estudiosNovos.map((n) => `estudios/${g.slugEstudio(n)}`)])],
     // o que gravar de verdade (functions/loteDublanet.js → gravarPlano): a simulação só usa os caminhos
     paraGravar: { conferido, obra, mais, estudiosNovos },
+  }
+}
+
+/* a versão de planoDaObra (acima): um tópico só, a ficha dele sempre somada */
+async function planoDaVersao(ctx, { chave, dados }, topico, midia, saida) {
+  const existentesDe = (atorId) => listaDe(dados.atores?.[String(atorId)])
+  const personagemDe = (atorId) => {
+    const nome = dados.atores?.[String(atorId)]?.personagem
+    return typeof nome === 'string' && nome.trim() ? nome.trim() : null
+  }
+  let lido
+  try {
+    lido = await ctx.lerFicha(topico.tid)
+  } catch (erro) {
+    throw Object.assign(new Error(`o DubLanet não respondeu (${erro?.message || erro})`), { code: 'dublanet-fora' })
+  }
+  const r = await ctx.motor.escolherTopicoDaObra(midia, { topicos: [topico], paraLer: [topico], fichas: new Map([[topico.tid, lido]]) }, existentesDe, personagemDe)
+  if (!r?.resultado) return saida({ status: 'sem-dublanet', titulo: midia.titulo, motivo: r?.motivo || null })
+  const seguras = g.linhasSegurasDaVersao(r.resultado, r.topico?.anoBate)
+  const vozes = g.vozesDaVersao(seguras)
+  if (!vozes) return saida({ status: 'sem-dublanet', titulo: midia.titulo, motivo: 'nada novo nesta versão', url: r.fonte?.url || null })
+
+  const padrao = r.resultado.estudios.length === 1 ? r.resultado.estudios[0] : null
+  let fichaVinda = g.normalizarFicha(r.resultado.ficha)
+  if (!fichaVinda.versoes.length && padrao) fichaVinda = { versoes: [{ estudio: padrao }] }
+  // sem estúdio a versão não se distingue das gravadas: as vozes iriam para a dublagem errada
+  if (!fichaVinda.versoes.some((v) => v.estudio) && !padrao) return saida({ status: 'sem-dublanet', titulo: midia.titulo, motivo: 'versão sem estúdio na ficha', url: r.fonte?.url || null })
+  const nova = !Object.values(dados.atores || {}).some((v) => listaDe(v).length)
+  const fichaAtual = dados.ficha && typeof dados.ficha === 'object' ? g.normalizarFicha(dados.ficha) : null
+  const { entradas, ficha } = g.entradasDaImportacao(seguras, padrao, fichaVinda, fichaAtual)
+  const completas = entradas.filter((e) => e.ator?.id).map((e) => {
+    const personagemBr = e.ator.personagemBr || personagemDe(e.ator.id)
+    return { ...e, ator: personagemBr ? { ...e.ator, personagemBr } : e.ator, anteriores: existentesDe(e.ator.id) }
+  })
+  const fonte = nova && r.fonte?.url ? r.fonte : null
+  const mais = { revisao: 'automatica', ...(fonte ? { autoImport: { status: 'importado', pagina: r.fonte.url } } : {}), ...(dados.faltaDublanet === true ? { faltaDublanet: false } : {}) }
+  const conferido = { entradas: completas, ficha, fonte }
+  const obra = { tipo: midia.tipo, id: midia.id, titulo: midia.titulo, poster: midia.poster || null, ano: midia.ano }
+  const gravacoes = gravacoesDoEditor(chave, conferido, obra, dados, new Set(), null, ctx.agora, mais)
+  const estudiosNovos = g.estudiosUsados(seguras, padrao).filter((n) => !ctx.estudioExiste?.(n))
+  return {
+    chave, titulo: midia.titulo, status: 'completado', vozes, divergencias: 0, url: r.fonte?.url || null, sairDaFila: false,
+    caminhos: [...new Set([...gravacoes.map(([c]) => c), ...estudiosNovos.map((n) => `estudios/${g.slugEstudio(n)}`)])],
+    // base: a obra como estava no plano (gravarPlano com versao: não grava se ela mudou nesse meio tempo)
+    paraGravar: { conferido, obra, mais, estudiosNovos, base: Number(dados.alteradaEm) || 0 },
   }
 }
 
@@ -192,6 +244,11 @@ function contextoDoServidor(db, { chaveTmdb, buscar = (...a) => fetch(...a), ago
       indice ||= await lerIndiceDublanet(db)
       const topicos = g.topicosDoTitulo(indice, { titulo: midia.titulo, tituloOriginal: midia.tituloOriginal, ano: midia.data || midia.ano, tipo: midia.tipo, animacao: g.ehAnimacao(midia) }, 5)
       return { topicos, paraLer: g.topicosParaAutomatico(topicos) }
+    },
+    // as versões da obra (os tópicos com e sem versão, os de corte fora, na ordem): utils/loteDublanet.js
+    async topicosDasVersoes(midia) {
+      indice ||= await lerIndiceDublanet(db)
+      return g.topicosDaVersaoParaImportar(g.topicosDoTitulo(indice, { titulo: midia.titulo, tituloOriginal: midia.tituloOriginal, ano: midia.data || midia.ano, tipo: midia.tipo, animacao: g.ehAnimacao(midia) }, g.TOPICOS_DA_OBRA_COM_VERSOES))
     },
     async lerFicha(tid) {
       const { ficha, daCopia } = await lerFichaComOrigem(tid, soCopia ? { soCopia: true } : {})

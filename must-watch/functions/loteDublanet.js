@@ -105,15 +105,20 @@ async function amostraDoLote(ctx, faltam, { max = 30, lerObra = async () => null
 const POR_LOTE = 400
 // partesDe(id): quantas partes o índice de cada dublador tem (indiceDublador.js); sem ela, lê o registro (1 leitura) —
 // o Admin SDK passa por cima das regras, então quem grava no servidor SEMPRE consulta
-async function gravarPlano(db, FieldValue, plano, { partesDe = null, agora = Date.now(), criadoPor = 'lote-dublanet' } = {}) {
+// versao: a obra pode já ter vozes (a versão soma): só não grava se ela mudou depois do plano (alteradaEm ≠ base)
+async function gravarPlano(db, FieldValue, plano, { partesDe = null, agora = Date.now(), criadoPor = 'lote-dublanet', versao = false } = {}) {
   if (plano?.status !== 'completado' || !plano.paraGravar) return { gravadas: 0, motivo: 'nada para gravar' }
   partesDe ||= await require('./indiceDublador').lerRegistroDePartes(db)
   const { conferido, obra, mais, estudiosNovos = [] } = plano.paraGravar
   const chave = plano.chave
   const snapObra = await db.doc(`dublagens/${chave}`).get()
   const atual = snapObra.exists ? snapObra.data() : null
-  // alguém importou esta obra depois do plano: o lote não grava por cima (ele só cuida de obra nova)
-  if (Object.values(atual?.atores || {}).some((v) => listaDe(v).length)) return { gravadas: 0, motivo: 'a obra já tem vozes' }
+  if (versao) {
+    if ((Number(atual?.alteradaEm) || 0) !== (Number(plano.paraGravar.base) || 0)) return { gravadas: 0, motivo: 'a obra mudou depois do plano' }
+  } else if (Object.values(atual?.atores || {}).some((v) => listaDe(v).length)) {
+    // alguém importou esta obra depois do plano: o lote não grava por cima (ele só cuida de obra nova)
+    return { gravadas: 0, motivo: 'a obra já tem vozes' }
+  }
 
   const apagar = FieldValue.delete()
   const previa = gravacoesDoEditor(chave, conferido, obra, atual, new Set(), apagar, agora, mais)
@@ -170,6 +175,37 @@ async function travaDeCusto(db, { limiteMes = LIMITE_MES_DO_LOTE } = {}) {
 }
 
 /*
+ * As VERSÕES de uma obra da fila (o item ".v", 15/12/2026): cada tópico (utils/loteDublanet.js →
+ * topicosDaVersaoParaImportar) passa por planoDaObra em modo versão e é gravado na hora; a obra é relida antes de
+ * cada um (1 leitura): o próximo tópico vê as vozes e a ficha que o anterior gravou.
+ *   cabe(custo) → true se ainda cabe no orçamento da rodada (o chamador desconta o que for gravado)
+ * → { status, titulo, vozes, gravacoes, versoes: [{ tid, status, vozes }], parou? }
+ *   'completado' se alguma versão gravou; o fórum fora lança 'dublanet-fora' (como planoDaObra)
+ */
+async function importarVersoes(ctx, db, FieldValue, chave, { partesDe, cabe = () => true, gravar = true } = {}) {
+  const midia = await ctx.midiaDaObra(chave)
+  const topicos = await ctx.topicosDasVersoes(midia)
+  const saida = { status: 'sem-dublanet', titulo: midia.titulo, vozes: 0, gravacoes: 0, versoes: [] }
+  if (!topicos.length) return { ...saida, motivo: 'sem versões para importar' }
+  for (const topico of topicos) {
+    const dados = (await db.doc(`dublagens/${chave}`).get()).data() || {}
+    const plano = await planoDaObra(ctx, { chave, dados }, { topico, midia })
+    if (plano.status !== 'completado') { saida.versoes.push({ tid: topico.tid, status: plano.status, motivo: plano.motivo || null }); continue }
+    const custo = g.custoDasGravacoes(plano.caminhos) + EXTRA_OBRA_NOVA
+    if (custo > g.LIMITE_DO_LOTE) { saida.versoes.push({ tid: topico.tid, status: 'grande-demais' }); continue }
+    if (!cabe(custo)) { saida.parou = `a próxima versão (${midia.titulo}, ~${custo} gravações) não cabe no que sobra hoje`; break }
+    if (!gravar) { saida.versoes.push({ tid: topico.tid, status: 'completado', vozes: plano.vozes, custo }); saida.vozes += plano.vozes; saida.gravacoes += custo; continue }
+    const r = await gravarPlano(db, FieldValue, plano, { partesDe, versao: true })
+    if (r.motivo) { saida.versoes.push({ tid: topico.tid, status: 'nao-gravou', motivo: r.motivo }); continue }
+    saida.versoes.push({ tid: topico.tid, status: 'completado', vozes: plano.vozes })
+    saida.vozes += plano.vozes
+    saida.gravacoes += custo
+  }
+  if (saida.versoes.some((v) => v.status === 'completado')) saida.status = 'completado'
+  return saida
+}
+
+/*
  * O aviso no celular depois de uma rodada automática que importou alguma obra (o mesmo tipo "dublanet"
  * dos avisos do fórum: quem desligou um, desligou o outro). Sem obra importada, sem aviso.
  * A tag é sempre a mesma: a rodada seguinte troca a notificação na bandeja em vez de empilhar.
@@ -190,4 +226,4 @@ function mensagemDaRodada(importadas = [], { naFila = 0 } = {}) {
   }
 }
 
-module.exports = { mensagemDaRodada, resolverTopicos, amostraDoLote, gravarPlano, travaDeCusto, emParalelo, EXTRA_OBRA_NOVA, FALHAS_SEGUIDAS, LIMITE_MES_DO_LOTE }
+module.exports = { mensagemDaRodada, importarVersoes, resolverTopicos, amostraDoLote, gravarPlano, travaDeCusto, emParalelo, EXTRA_OBRA_NOVA, FALHAS_SEGUIDAS, LIMITE_MES_DO_LOTE }

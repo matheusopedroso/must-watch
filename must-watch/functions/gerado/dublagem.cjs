@@ -6089,7 +6089,12 @@ function montarFila(faltam = [], tentadas = /* @__PURE__ */ new Set()) {
 function lerFila(doc = {}, dia = "") {
 	const fila = String(doc.fila || "").split(/\s+/).filter(Boolean).map((item) => {
 		const [curta, tid] = item.split(".");
-		return {
+		return tid === "v" ? {
+			curta,
+			chave: daChaveCurta(curta),
+			tid: null,
+			versoes: true
+		} : {
 			curta,
 			chave: daChaveCurta(curta),
 			tid: Number(tid) || null
@@ -6149,7 +6154,7 @@ function adiarNaFila(estado, curta) {
 	return false;
 }
 var filaParaGravar = (estado) => ({
-	fila: estado.fila.map((f) => `${f.curta}.${f.tid}`).join(" "),
+	fila: estado.fila.map((f) => `${f.curta}.${f.versoes ? "v" : f.tid}`).join(" "),
 	tentadas: [...estado.tentadas].join(" "),
 	hoje: estado.hoje,
 	totais: estado.totais,
@@ -6238,6 +6243,51 @@ function gruposDeVersoes(decisoes = [], dubladas = /* @__PURE__ */ new Set()) {
 		noApp: obras.filter((o) => o.noApp).length,
 		faltam: obras.filter((o) => !o.noApp).length
 	};
+}
+var VERSAO_DE_CORTE = /integral|estendid|diretor|sem\s+cortes|editad|remasteriz/i;
+var ordemDaVersao = (t) => {
+	if (!t.versao) return 1;
+	const r = rotuloDaVersao(t.versao);
+	const n = r.match(/^(\d+)ª/);
+	if (n) return Number(n[1]);
+	if (r === "Dublagem original") return 0;
+	if (r === "Redublagem") return 90;
+	return 95;
+};
+function topicosDaVersaoParaImportar(topicos = []) {
+	if (!topicos.some((t) => t.versao)) return [];
+	return topicos.filter((t) => !t.versao || !VERSAO_DE_CORTE.test(t.versao)).map((t, i) => ({
+		t,
+		i
+	})).sort((a, b) => ordemDaVersao(a.t) - ordemDaVersao(b.t) || a.i - b.i).map(({ t }) => t);
+}
+function linhasSegurasDaVersao(resultado, anoBate) {
+	const linhas = resultado?.linhas || [];
+	if (!anoBate && linhas.filter((l) => l.como === "nome").length < 2) return [];
+	return linhas.filter((l) => l.ator && [
+		"novo",
+		"soma",
+		"igual"
+	].includes(l.situacao) && l.jeito !== "parecido" && l.jeito !== "homonimo" && (anoBate || l.como === "nome"));
+}
+var vozesDaVersao = (seguras = []) => seguras.filter((l) => l.situacao === "novo" || l.situacao === "soma" && l.novos?.length).length;
+function montarFilaComVersoes(faltam = [], grupos = null, tentadas = /* @__PURE__ */ new Set()) {
+	const vistas = /* @__PURE__ */ new Set();
+	const itens = [];
+	const versoes = grupos?.obras || [];
+	for (const o of [...versoes.filter((x) => !x.noApp), ...versoes.filter((x) => x.noApp)]) {
+		const curta = chaveCurta(o.chave);
+		if (!curta || tentadas.has(curta) || vistas.has(curta)) continue;
+		vistas.add(curta);
+		itens.push(`${curta}.v`);
+	}
+	for (const f of faltam) {
+		const curta = chaveCurta(f.chave);
+		if (!curta || tentadas.has(curta) || vistas.has(curta)) continue;
+		vistas.add(curta);
+		itens.push(`${curta}.${f.tid}`);
+	}
+	return itens.join(" ");
 }
 //#endregion
 //#region src/utils/consumoFirestore.js
@@ -6423,6 +6473,7 @@ exports.limparNomeEstudio = limparNomeEstudio;
 exports.limparNomeGrupo = limparNomeGrupo;
 exports.limparPalpites = limparPalpites;
 exports.linhaDaColecao = linhaDaColecao;
+exports.linhasSegurasDaVersao = linhasSegurasDaVersao;
 exports.marcaDeFalecimento = marcaDeFalecimento;
 exports.marcantesDoEstudio = marcantesDoEstudio;
 exports.mediaDasNotas = mediaDasNotas;
@@ -6434,6 +6485,7 @@ exports.midiaParaImportacao = midiaParaImportacao;
 exports.migalhas = migalhas;
 exports.montarEdicao = montarEdicao;
 exports.montarFila = montarFila;
+exports.montarFilaComVersoes = montarFilaComVersoes;
 exports.montarGravacoesDublagem = montarGravacoesDublagem;
 exports.montarIndiceBusca = montarIndiceBusca;
 exports.montarIndiceEstudios = montarIndiceEstudios;
@@ -6496,6 +6548,7 @@ exports.tituloDaTemporada = tituloDaTemporada;
 exports.tituloDoEpisodio = tituloDoEpisodio;
 exports.tituloDoEstudio = tituloDoEstudio;
 exports.tituloDoPersonagem = tituloDoPersonagem;
+exports.topicosDaVersaoParaImportar = topicosDaVersaoParaImportar;
 exports.topicosDoTitulo = topicosDoTitulo;
 exports.topicosParaAutomatico = topicosParaAutomatico;
 exports.unidadeDosTitulos = unidadeDosTitulos;
@@ -6505,5 +6558,6 @@ exports.urlset = urlset;
 exports.vencedoresDaEdicao = vencedoresDaEdicao;
 exports.versoesTrocadas = versoesTrocadas;
 exports.vozesDaDublagem = vozesDaDublagem;
+exports.vozesDaVersao = vozesDaVersao;
 exports.vozesDoAtor = vozesDoAtor;
 exports.vozesOficiais = vozesOficiais;

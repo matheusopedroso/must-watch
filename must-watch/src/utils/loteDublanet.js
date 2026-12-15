@@ -213,7 +213,8 @@ export function montarFila(faltam = [], tentadas = new Set()) {
 export function lerFila(doc = {}, dia = '') {
   const fila = String(doc.fila || '').split(/\s+/).filter(Boolean).map((item) => {
     const [curta, tid] = item.split('.')
-    return { curta, chave: daChaveCurta(curta), tid: Number(tid) || null }
+    // ".v": as versões da obra (montarFilaComVersoes)
+    return tid === 'v' ? { curta, chave: daChaveCurta(curta), tid: null, versoes: true } : { curta, chave: daChaveCurta(curta), tid: Number(tid) || null }
   }).filter((f) => f.chave)
   const hoje = doc.hoje?.dia === dia ? { dia, gravacoes: Number(doc.hoje.gravacoes) || 0 } : { dia, gravacoes: 0 }
   return {
@@ -272,7 +273,7 @@ export function adiarNaFila(estado, curta) {
 
 /* o estado → os campos do documento */
 export const filaParaGravar = (estado) => ({
-  fila: estado.fila.map((f) => `${f.curta}.${f.tid}`).join(' '),
+  fila: estado.fila.map((f) => `${f.curta}.${f.versoes ? 'v' : f.tid}`).join(' '),
   tentadas: [...estado.tentadas].join(' '),
   hoje: estado.hoje,
   totais: estado.totais,
@@ -345,4 +346,66 @@ export function gruposDeVersoes(decisoes = [], dubladas = new Set()) {
     topicos: decisoes.length, porBalde, obras, porRotulo, porQuantidade,
     noApp: obras.filter((o) => o.noApp).length, faltam: obras.filter((o) => !o.noApp).length,
   }
+}
+
+/*
+ * A IMPORTAÇÃO DAS VERSÕES (15/12/2026): cada tópico da obra vira uma versão dela (a ficha do tópico traz o estúdio;
+ * utils/fichaDublagem.js → juntarFichas soma à ficha gravada e cada voz nova fica ligada à versão do seu estúdio).
+ * Ficam de fora as versões de CORTE (Integral, Estendida, do Diretor…): a mesma dublagem em outra edição do filme.
+ * A ordem: a 1ª dublagem (e o tópico sem versão, que costuma ser ela) antes das seguintes.
+ *   topicos: os de topicosDoTitulo (com as versões) → os que importar, na ordem; [] se nenhum é de versão
+ */
+const VERSAO_DE_CORTE = /integral|estendid|diretor|sem\s+cortes|editad|remasteriz/i
+const ordemDaVersao = (t) => {
+  if (!t.versao) return 1
+  const r = rotuloDaVersao(t.versao)
+  const n = r.match(/^(\d+)ª/)
+  if (n) return Number(n[1])
+  if (r === 'Dublagem original') return 0
+  if (r === 'Redublagem') return 90
+  return 95
+}
+export function topicosDaVersaoParaImportar(topicos = []) {
+  if (!topicos.some((t) => t.versao)) return []
+  return topicos.filter((t) => !t.versao || !VERSAO_DE_CORTE.test(t.versao))
+    .map((t, i) => ({ t, i })).sort((a, b) => ordemDaVersao(a.t) - ordemDaVersao(b.t) || a.i - b.i).map(({ t }) => t)
+}
+
+/*
+ * As linhas que a versão pode gravar sozinha: como linhasSeguras (correspondenciaWiki.js), mas o ator que JÁ tem voz
+ * também entra — é a voz dele nesta outra dublagem ('soma'), ou a mesma pessoa nas duas ('igual': ganha a versão).
+ * Casou pelo nome do ator (ou o ano do tópico bateu); nunca o "parecido" nem o homônimo. Sem o ano, 2 atores pelo nome.
+ */
+export function linhasSegurasDaVersao(resultado, anoBate) {
+  const linhas = resultado?.linhas || []
+  if (!anoBate && linhas.filter((l) => l.como === 'nome').length < 2) return []
+  return linhas.filter((l) => l.ator && ['novo', 'soma', 'igual'].includes(l.situacao)
+    && l.jeito !== 'parecido' && l.jeito !== 'homonimo' && (anoBate || l.como === 'nome'))
+}
+// as vozes que a versão traz de fato (a 'igual' só marca a versão de quem já estava)
+export const vozesDaVersao = (seguras = []) => seguras.filter((l) => l.situacao === 'novo' || (l.situacao === 'soma' && l.novos?.length)).length
+
+/*
+ * A fila com as versões (o item "s1405.v": todos os tópicos de versão da obra): primeiro as obras com versões que
+ * FALTAM no app, depois as que já estão nele (ganham a 2ª dublagem), cada grupo da mais popular; então a fila de
+ * sempre. Sem as já tentadas e sem repetir a obra.
+ *   faltam: funilDoLote().faltam · grupos: gruposDeVersoes() → o texto da fila
+ */
+export function montarFilaComVersoes(faltam = [], grupos = null, tentadas = new Set()) {
+  const vistas = new Set()
+  const itens = []
+  const versoes = grupos?.obras || []
+  for (const o of [...versoes.filter((x) => !x.noApp), ...versoes.filter((x) => x.noApp)]) {
+    const curta = chaveCurta(o.chave)
+    if (!curta || tentadas.has(curta) || vistas.has(curta)) continue
+    vistas.add(curta)
+    itens.push(`${curta}.v`)
+  }
+  for (const f of faltam) {
+    const curta = chaveCurta(f.chave)
+    if (!curta || tentadas.has(curta) || vistas.has(curta)) continue
+    vistas.add(curta)
+    itens.push(`${curta}.${f.tid}`)
+  }
+  return itens.join(' ')
 }

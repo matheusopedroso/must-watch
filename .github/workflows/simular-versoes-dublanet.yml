@@ -9,6 +9,9 @@ on:
       amostra:
         description: Quantas obras têm TODOS os tópicos lidos (metade faltando no app, metade já nele; até 40)
         default: '16'
+      plano:
+        description: 'Só o plano destas obras, sem gravar (ex.: filme:639,serie:95): a ficha somada e as versões de cada voz'
+        default: ''
 permissions:
   contents: read
 concurrency:
@@ -37,7 +40,8 @@ jobs:
         env:
           ENV_PRODUCAO: ${{ secrets.ENV_PRODUCAO }}
           AMOSTRA: ${{ inputs.amostra }}
-        run: node scripts/simularVersoesDublanet.cjs --amostra "${AMOSTRA:-16}"
+          PLANO: ${{ inputs.plano }}
+        run: node scripts/simularVersoesDublanet.cjs --amostra "${AMOSTRA:-16}" ${PLANO:+--plano "$PLANO"}
       - name: Guardar a lista
         if: always()
         uses: actions/upload-artifact@v7

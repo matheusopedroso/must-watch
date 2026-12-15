@@ -203,3 +203,33 @@ test('as versões: o rótulo, a volta da versão e os grupos por obra', async ()
   assert.deepEqual(grupos.porQuantidade, { 2: 1 })
   assert.equal(grupos.porBalde['sem-candidato'], 1)
 })
+
+test('a importação das versões: os tópicos na ordem (sem os de corte), as linhas seguras e a fila ".v"', async () => {
+  const { topicosDaVersaoParaImportar, linhasSegurasDaVersao, vozesDaVersao, montarFilaComVersoes } = await import('../src/utils/loteDublanet.js')
+  const t = (tid, versao = '') => ({ tid, titulo: `X${versao ? ` - ${versao}` : ''}`, versao, anoBate: false })
+  // sem versão nenhuma: não é obra de versões
+  assert.deepEqual(topicosDaVersaoParaImportar([t(1)]), [])
+  const ordem = topicosDaVersaoParaImportar([t(5, 'Redublagem'), t(4, '2ª Dublagem'), t(3), t(2, 'Versão Integral'), t(1, '1ª Dublagem'), t(6, 'Versão Netflix')])
+  assert.deepEqual(ordem.map((x) => x.tid), [3, 1, 4, 5, 6]) // a sem versão e a 1ª antes; a Integral (corte) fora
+  // as linhas: quem já tem voz entra (soma/igual), pelo nome; nunca o parecido nem o homônimo; sem ano, 2 pelo nome
+  const linhas = [
+    { ator: { id: 1 }, situacao: 'novo', como: 'nome', novos: [{}] },
+    { ator: { id: 2 }, situacao: 'soma', como: 'nome', novos: [{}] },
+    { ator: { id: 3 }, situacao: 'igual', como: 'nome', novos: [] },
+    { ator: { id: 4 }, situacao: 'soma', como: 'personagem', novos: [{}] },
+    { ator: { id: 5 }, situacao: 'novo', como: 'nome', jeito: 'parecido', novos: [{}] },
+    { ator: null, situacao: 'sem-ator', como: null },
+  ]
+  const seguras = linhasSegurasDaVersao({ linhas }, false)
+  assert.deepEqual(seguras.map((l) => l.ator.id), [1, 2, 3])
+  assert.equal(vozesDaVersao(seguras), 2)
+  assert.deepEqual(linhasSegurasDaVersao({ linhas }, true).map((l) => l.ator.id), [1, 2, 3, 4]) // o ano bateu: pelo personagem também
+  assert.deepEqual(linhasSegurasDaVersao({ linhas: [linhas[0]] }, false), []) // um só pelo nome, sem ano: nada
+  // a fila: as versões que faltam, as que já estão no app, então a de sempre; sem tentadas nem repetidas
+  const grupos = { obras: [{ chave: 'serie:1', noApp: true }, { chave: 'filme:2', noApp: false }, { chave: 'filme:9', noApp: false }] }
+  const fila = montarFilaComVersoes([{ chave: 'filme:2', tid: 7 }, { chave: 'serie:3', tid: 8 }], grupos, new Set(['f9']))
+  assert.equal(fila, 'f2.v s1.v s3.8')
+  const estado = lerFila({ fila }, '2026-12-15')
+  assert.deepEqual(estado.fila.map((f) => [f.chave, f.versoes || false, f.tid]), [['filme:2', true, null], ['serie:1', true, null], ['serie:3', false, 8]])
+  assert.equal(filaParaGravar(estado).fila, fila)
+})

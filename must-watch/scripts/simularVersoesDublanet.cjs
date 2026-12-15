@@ -62,6 +62,34 @@ async function principal() {
     return (await tmdb(caminho, base))?.results || []
   }
 
+  // --plano filme:639,serie:95: o que a importação das versões gravaria em cada obra (planoDaObra em modo versão,
+  // cada tópico contra a obra como está hoje), sem gravar: a ficha somada e a lista de alguns atores, com as versões
+  const iPlano = process.argv.indexOf('--plano')
+  if (iPlano >= 0) {
+    const { planoDaObra } = require(path.join(__dirname, '..', 'functions', 'completarDublanet.js'))
+    const ctxPlano = contextoDoServidor(db, { chaveTmdb, dormir, pausa: 6000 })
+    const linhas = ['## As versões: o plano de cada obra (nada gravado)', '']
+    for (const chave of String(process.argv[iPlano + 1] || '').split(',').filter(Boolean)) {
+      const midia = await ctxPlano.midiaDaObra(chave)
+      const dados = (await db.doc(`dublagens/${chave}`).get()).data() || {}
+      const topicos = await ctxPlano.topicosDasVersoes(midia)
+      linhas.push(`### ${midia.titulo} \`${chave}\` · ficha gravada: ${g.normalizarFicha(dados.ficha).versoes.map((v) => `${v.id} ${v.estudio || '?'}`).join(', ') || 'nenhuma'} · atores com voz: ${Object.values(dados.atores || {}).filter((v) => listaDe(v).length).length}`, '')
+      for (const topico of topicos) {
+        const p = await planoDaObra(ctxPlano, { chave, dados }, { topico, midia })
+        linhas.push(`- **${topico.titulo}** (${topico.tid}): ${p.status}${p.motivo ? ` · ${p.motivo}` : ''}${p.vozes ? ` · ${p.vozes} vozes · ~${g.custoDasGravacoes(p.caminhos)} gravações` : ''}`)
+        const c = p.paraGravar?.conferido
+        if (c) {
+          linhas.push(`  - ficha somada: ${(c.ficha?.versoes || []).map((v) => `${v.id} ${v.estudio || '?'}${v.ano ? ` ${v.ano}` : ''}`).join(' · ')}`)
+          for (const e of c.entradas.slice(0, 4)) linhas.push(`  - ${e.ator.nome}: ${e.lista.map((d) => `${d.nome} [${(d.versoes || []).join(',') || '-'}]`).join(', ')}`)
+        }
+      }
+      linhas.push('')
+    }
+    console.log(linhas.join('\n'))
+    if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, linhas.join('\n'))
+    return
+  }
+
   // Etapa A
   const todas = await lerIndiceDublanet(db)
   const deVersao = todas.filter(g.ehTopicoDeVersao)
