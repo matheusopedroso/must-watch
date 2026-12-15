@@ -63,7 +63,7 @@ async function ver() {
       </p>
       <ul v-if="itens.length" class="lista d-grid gap-sx">
         <li v-for="item in itens" :key="item.chave" class="item d-flex align-center justify-between gap-sx p-default radius-default">
-          <RouterLink class="d-grid" :to="{ name: 'detalhes', params: { tipo: item.tipo, id: item.id }, query: { aba: 'elenco' } }">
+          <RouterLink class="d-grid" :to="{ name: 'elenco', params: { tipo: item.tipo, id: item.id } }">
             <strong>{{ item.titulo }}</strong>
             <small class="txt-color-muted">
               {{ item.tipo === 'serie' ? 'Série' : 'Filme' }} · {{ item.com }} de {{ item.total }} com voz

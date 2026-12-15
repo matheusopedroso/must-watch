@@ -95,7 +95,7 @@ const temDados = computed(() => lote.value && (lote.value.naFila != null || ulti
         <h3 class="subtitulo m-0">Últimas importadas</h3>
         <ul class="lista d-grid gap-sx m-0 p-0">
           <li v-for="u in ultimas" :key="u.chave" class="d-flex flex-wrap align-center gap-sx">
-            <RouterLink :to="{ name: 'detalhes', params: { tipo: u.tipo, id: u.id }, query: { aba: 'elenco' } }"><NomeDaObra :chave="u.chave" :titulo="u.titulo" /></RouterLink>
+            <RouterLink :to="{ name: 'elenco', params: { tipo: u.tipo, id: u.id } }"><NomeDaObra :chave="u.chave" :titulo="u.titulo" /></RouterLink>
             <small class="txt-color-muted">{{ u.tipo === 'serie' ? 'Série' : 'Filme' }} · {{ plural(u.vozes || 0, 'voz', 'vozes') }}<template v-if="u.em"> · importada em {{ diaMesHora(u.em) }}</template></small>
           </li>
         </ul>

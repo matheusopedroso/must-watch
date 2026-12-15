@@ -109,7 +109,7 @@ const resumo = computed(() => {
             </span>
             <span class="d-flex flex-wrap gap-sx">
               <a class="btn-secundario" :href="linkDaMudanca(v.pagina, v.revid)" target="_blank" rel="noopener">{{ v.revid ? 'Ver a mudança' : 'Ver o histórico' }}</a>
-              <RouterLink class="btn-secundario" :to="{ name: 'detalhes', params: { tipo: v.tipo, id: v.id }, query: { aba: 'elenco', reimportar: v.pagina } }">Reimportar</RouterLink>
+              <RouterLink class="btn-secundario" :to="{ name: 'elenco', params: { tipo: v.tipo, id: v.id }, query: { reimportar: v.pagina } }">Reimportar</RouterLink>
               <button class="btn-secundario" type="button" @click="dispensar(v)">Já conferi</button>
             </span>
           </li>

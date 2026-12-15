@@ -30,7 +30,7 @@ const pendentes = computed(() => (lista.value || []).filter((o) => feitas.value[
 const quando = computed(() => dataNumerica(geradaEm.value))
 const rotaDe = (chave) => {
   const [tipo, id] = String(chave).split(':')
-  return { name: 'detalhes', params: { tipo, id }, query: { aba: 'elenco' } }
+  return { name: 'elenco', params: { tipo, id } }
 }
 
 async function ver() {

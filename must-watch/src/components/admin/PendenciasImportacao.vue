@@ -119,7 +119,7 @@ const nomeDoItem = (i) => [i.original, i.personagem && i.personagem !== i.origin
       <ul v-if="obras.length" class="lista d-grid gap-sx">
         <li v-for="obra in obras" :key="obra.chave" class="obra d-grid gap-sx p-default radius-default">
           <div class="d-flex align-center justify-between gap-sx">
-            <RouterLink class="d-grid link-obra" :to="{ name: 'detalhes', params: { tipo: obra.tipo, id: obra.id }, query: { aba: 'elenco' } }">
+            <RouterLink class="d-grid link-obra" :to="{ name: 'elenco', params: { tipo: obra.tipo, id: obra.id } }">
               <strong>{{ obra.titulo }}<template v-if="obra.ano"> ({{ obra.ano }})</template></strong>
               <small class="txt-color-muted">
                 {{ plural(obra.itens.length, 'pendente', 'pendentes') }} · desde {{ data(obra.desde) }}<template v-if="obra.conferidoEm"> · conferido {{ data(obra.conferidoEm) }}</template>

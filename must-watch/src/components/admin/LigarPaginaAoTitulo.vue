@@ -44,7 +44,7 @@ function abrir() {
 }
 
 function escolher(m) {
-  router.push({ name: 'detalhes', params: { tipo: m.tipo, id: m.id }, query: { aba: 'elenco', reimportar: props.pagina } })
+  router.push({ name: 'elenco', params: { tipo: m.tipo, id: m.id }, query: { reimportar: props.pagina } })
 }
 </script>
 

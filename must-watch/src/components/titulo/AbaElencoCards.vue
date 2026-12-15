@@ -74,6 +74,7 @@ watch(carrossel, (lista) => {
             @ver-dubladores="emit('ver-dubladores', comFotoLocal(p))"
             @editar-dubladores="emit('editar-dubladores', $event)"
             @sugerir="emit('sugerir', $event)"
+            @episodios="emit('episodios', p)"
           />
           <!-- o último card: o elenco completo (a lista de antes, com busca e filtros) -->
           <RouterLink class="ver-completo d-grid gap-sx radius-default" :to="rotaCompleto">

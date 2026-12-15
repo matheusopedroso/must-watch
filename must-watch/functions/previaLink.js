@@ -76,6 +76,12 @@ function ehDeOutroSite(caminho) {
   return PREFIXOS_DE_OUTRO_SITE.test(String(caminho || '').split('?')[0])
 }
 
+/* a página do elenco completo (/titulo/…/elenco): a prévia do título, fora da busca, com o canônico do título */
+function ajustesDoElenco(caminho) {
+  const m = /^(\/titulo\/(?:filme|serie)\/\d+)\/elenco\/?$/.exec(String(caminho || '').split('?')[0])
+  return m ? { canonico: m[1], robots: 'noindex,follow' } : null
+}
+
 function rotaDoCaminho(caminho) {
   const limpo = String(caminho || '').split('?')[0].replace(/\/+$/, '')
   let m
@@ -741,7 +747,8 @@ function registrar(exports, { db, REGION_OPTIONS }) {
       }
       if (!dados) return res.status(200).send(html)
       // o canônico próprio da página (o personagem achado pelo começo do nome) ou o caminho pedido
-      const tags = montarTags({ ...dados, url: `${SITE}${dados.canonico || req.path}` })
+      const doElenco = ajustesDoElenco(req.path)
+      const tags = montarTags({ ...dados, ...(doElenco ? { robots: doElenco.robots } : {}), url: `${SITE}${doElenco?.canonico || dados.canonico || req.path}` })
       return res.status(200).send(injetarTags(html, tags))
     } catch (erro) {
       // o TMDB disse que o título/episódio/pessoa não existe: 404 (o app mostra o aviso dele)
@@ -755,6 +762,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
 }
 
 module.exports = {
+  ajustesDoElenco,
   ehDeOutroSite,
   registrar,
   rotaDoCaminho,

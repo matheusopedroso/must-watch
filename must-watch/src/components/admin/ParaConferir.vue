@@ -66,7 +66,7 @@ async function ver() {
       <p class="dica">{{ resultado.total ? `${plural(resultado.total, 'dublagem para conferir', 'dublagens para conferir')}${resultado.total > resultado.itens.length ? ` (aqui as ${resultado.itens.length} mais recentes)` : ''}` : 'Nada para conferir ✓' }}</p>
       <ul v-if="resultado.itens.length" class="lista d-grid gap-sx">
         <li v-for="item in resultado.itens" :key="item.chave">
-          <RouterLink class="item d-flex align-center justify-between gap-sx p-default radius-default" :to="{ name: 'detalhes', params: { tipo: item.tipo, id: item.id }, query: { aba: 'elenco' } }">
+          <RouterLink class="item d-flex align-center justify-between gap-sx p-default radius-default" :to="{ name: 'elenco', params: { tipo: item.tipo, id: item.id } }">
             <span class="d-grid gap-sx">
               <strong><NomeDaObra :chave="item.chave" :titulo="item.titulo || item.pagina" /></strong>
               <span class="d-flex flex-wrap align-center gap-sx">

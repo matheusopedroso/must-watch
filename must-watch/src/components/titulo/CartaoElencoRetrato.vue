@@ -28,7 +28,9 @@ const props = defineProps({
   podeEditar: { type: Boolean, default: false },
   podeSugerir: { type: Boolean, default: false },
 })
-const emit = defineEmits(['abrir', 'ver-dubladores', 'editar-dubladores', 'sugerir'])
+const emit = defineEmits(['abrir', 'ver-dubladores', 'editar-dubladores', 'sugerir', 'episodios'])
+// o ator só do app (sem página no TMDB) não abre nada: a foto não tem cara de botão
+const abre = computed(() => Boolean(props.pessoa.id) && !props.pessoa.soNoApp)
 
 const nome = computed(() => props.pessoa.nomeLatino || props.pessoa.nome)
 const rotulo = computed(() => rotuloDasVozes(props.dubladores))
@@ -43,7 +45,7 @@ function microfone() {
 <template>
   <div class="cartao-elenco d-grid gap-sx">
     <div class="foto-area position-relative">
-      <button class="foto radius-default p-0" type="button" :aria-label="`${nome}${pessoa.personagem ? `, ${pessoa.personagem}` : ''}`" @click="emit('abrir', pessoa)">
+      <button class="foto radius-default p-0" type="button" :disabled="!abre" :aria-label="`${nome}${pessoa.personagem ? `, ${pessoa.personagem}` : ''}`" @click="emit('abrir', pessoa)">
         <!-- as iniciais ficam embaixo e a foto entra por cima quando chega: o quadro nunca fica vazio -->
         <AvatarVoz :nome="pessoa.nome" />
         <img v-if="fotoOk(pessoa.foto)" v-surgir referrerpolicy="no-referrer" class="sobre-iniciais" :src="imagem(pessoa.foto, 'c')" alt="" loading="lazy" @error="aoFalharFoto($event, pessoa.foto)" />
@@ -65,7 +67,7 @@ function microfone() {
       </button>
     </div>
 
-    <button class="nome p-0" type="button" tabindex="-1" aria-hidden="true" @click="emit('abrir', pessoa)">{{ nome }}</button>
+    <button class="nome p-0" type="button" tabindex="-1" aria-hidden="true" :disabled="!abre" @click="emit('abrir', pessoa)">{{ nome }}</button>
     <small v-if="pessoa.personagem" class="personagem txt-color-muted">{{ pessoa.personagem }}</small>
     <button
       v-if="rotulo"
@@ -77,7 +79,8 @@ function microfone() {
     >
       <span class="vozes-texto">{{ rotulo }}</span><span aria-hidden="true">›</span>
     </button>
-    <small v-if="episodios" class="episodios txt-color-muted">{{ plural(episodios, 'episódio', 'episódios') }}</small>
+    <!-- série: em quantos episódios; abre a lista deles (o mesmo modal da lista de antes) -->
+    <button v-if="episodios" class="episodios p-0" type="button" :aria-label="`Ver os ${plural(episodios, 'episódio', 'episódios')} de ${nome}`" @click="emit('episodios', pessoa)">{{ plural(episodios, 'episódio', 'episódios') }}</button>
   </div>
 </template>
 
@@ -100,15 +103,18 @@ function microfone() {
 .foto:hover, .foto:focus-visible { border-color: rgba(var(--gold-rgb), 0.5) !important; transform: translateY(-2px); }
 .cartao-elenco .nome { font-size: 0.875rem; font-weight: 700; line-height: 1.3; color: var(--cream); overflow-wrap: anywhere; }
 .personagem { font-size: 0.75rem; line-height: 1.3; }
-.episodios { font-size: 0.75rem; }
+.episodios { justify-self: start; font-size: 0.75rem !important; color: var(--muted) !important; text-decoration: underline; text-decoration-color: rgba(var(--cream-rgb), 0.25); text-underline-offset: 4px; }
+.episodios:hover, .episodios:focus-visible { color: var(--cream) !important; }
+.cartao-elenco button:disabled { cursor: default; }
+.foto:disabled:hover { border-color: rgba(var(--cream-rgb), 0.12) !important; transform: none; }
 
 /* a fotinha do dublador: canto de baixo à direita da foto, como .faixa-personagens (FaixaTitulos.vue) */
 .fotinhas { position: absolute; right: 8px; bottom: 8px; z-index: 1; }
 .fotinha { border: 2px solid var(--ink); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5); transition: transform 0.15s, border-color 0.15s; }
-.fotinha + .fotinha { margin-left: -12px; }
+.fotinha + .fotinha { margin-left: -8px; }
 /* a linha das vozes: tem cara de link (destaque, sublinhado, "›") */
 .vozes { justify-self: start; max-width: 100%; color: var(--gold) !important; font-size: 0.75rem !important; font-weight: 700; transition: color 0.15s, transform 0.15s; }
-.vozes-texto { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(var(--gold-rgb), 0.5); }
+.vozes-texto { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(var(--gold-rgb), 0.5); }
 
 /* o feedback das vozes (a linha e a fotinha respondem juntas: o mesmo botão para quem toca) */
 .cartao-elenco:has(.vozes:hover, .vozes:focus-visible, .fotinhas:hover) .fotinha { transform: scale(1.08); border-color: var(--gold); }

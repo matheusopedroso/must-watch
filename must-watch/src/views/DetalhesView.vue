@@ -86,7 +86,6 @@ watch(() => (midia.value?.titulo ? midia.value.chave : null), (c) => { if (c) re
 // o progresso na série e, começada, quanto falta (a dica da linha de progresso do banner)
 const { temporadas, progressoPorTemporada, progressoSerie, vistosAnimado, pctAnimado, dicaProgresso, faltaProgresso } = useProgressoDaSerie(midia, chave)
 // SEO: título de busca, description com as vozes e dados estruturados (composables/useSeoDoTitulo.js)
-useSeoDoTitulo(midia, chave)
 // a logo oficial no lugar do nome, quando há uma com o nome do Brasil que aparece no fundo escuro
 // (quem escolheu "Texto" em Perfil → Aparência fica sempre com o nome escrito)
 const config = useConfigStore() // foco (aba inicial) e aparência (nome do título)
@@ -100,6 +99,15 @@ const aba = useAbaNaUrl({ validas: ['detalhes', 'elenco', 'novidades'], padrao: 
 // com a lista de antes (AbaElenco: busca, categorias, estúdio, ações do admin)
 const soElenco = computed(() => route.name === 'elenco')
 const abaVista = computed(() => (soElenco.value ? 'elenco-completo' : aba.value))
+// "← título": quem veio da aba Elenco volta pelo histórico (o voltar do celular não cai de novo aqui);
+// quem chegou direto (link, recarga) troca esta página pela do título
+const rotaDoTituloNoElenco = computed(() => ({ name: 'detalhes', params: { tipo: route.params.tipo, id: route.params.id }, query: { aba: 'elenco' } }))
+function voltarAoTitulo() {
+  const anterior = String(window.history.state?.back || '')
+  if (anterior.startsWith(`/titulo/${route.params.tipo}/${route.params.id}`) && !anterior.includes('/elenco')) router.back()
+  else router.replace(rotaDoTituloNoElenco.value)
+}
+useSeoDoTitulo(midia, chave, soElenco)
 // Novidades (trailers, temporadas, estreias, dublagem): só com o que a página já carregou (utils/novidadesTitulo.js)
 const novidades = computed(() => novidadesDoTitulo({ midia: midia.value, atores: dublagens.dados?.[midia.value?.chave] }))
 // a aba só aparece quando há o que contar
@@ -431,7 +439,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
           <!-- o plano de maratona desta série: o que ver hoje e até quando (só com plano) -->
           <!-- a página do elenco completo: só o nome do título (volta para a aba Elenco) e o título da página -->
           <header v-if="soElenco" class="topo-elenco d-grid gap-sx m-b-md">
-            <RouterLink class="voltar-titulo" :to="{ name: 'detalhes', params: { tipo: midia.tipo, id: midia.id }, query: { aba: 'elenco' } }">← {{ midia.titulo }}</RouterLink>
+            <a class="voltar-titulo" :href="router.resolve(rotaDoTituloNoElenco).href" @click.prevent="voltarAoTitulo">← {{ midia.titulo }}</a>
             <h1 class="m-0">Elenco</h1>
           </header>
           <PlanoMaratona v-if="!soElenco && midia.tipo === 'serie'" class="m-b-md" :midia="midia" @editar="maratonaAberta = true" />

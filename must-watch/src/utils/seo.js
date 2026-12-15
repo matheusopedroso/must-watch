@@ -68,9 +68,10 @@ export function definirSeo({
   tipo = 'website',
   robots = 'index,follow',
   estruturado = null,
+  caminho = '', // o canônico de outra página (a do elenco aponta para o título); sem ele, o endereço aberto
 } = {}) {
   if (!temDocumento()) return
-  const canonical = canonicalDe(window.location.pathname)
+  const canonical = canonicalDe(caminho || window.location.pathname)
   const desc = resumir(descricao)
 
   document.documentElement.lang = 'pt-BR'
@@ -103,11 +104,19 @@ export function seoNaoEncontrado(titulo = 'Página não encontrada') {
   definirSeo({ titulo: `${titulo} | ${NOME_SITE}`, robots: 'noindex,follow' })
 }
 
-/* vozes: [{ dublador, personagem }] — as primeiras do elenco de dublagem, quando já carregaram */
-export function seoMidia(midia, vozes = []) {
+/*
+ * vozes: [{ dublador, personagem }] — as primeiras do elenco de dublagem, quando já carregaram.
+ * elenco: a página do elenco completo (/titulo/…/elenco): o título diz que é o elenco, e ela fica fora da busca
+ * com o canônico do título (é a mesma obra; a busca leva à página do título).
+ */
+export function seoMidia(midia, vozes = [], opcoes = {}) {
   if (!midia?.titulo) return
-  definirSeo({
-    titulo: tituloDaObra({ nome: midia.titulo, ano: midia.ano }),
+  definirSeo(dadosDoSeoDaObra(midia, vozes, opcoes))
+}
+export function dadosDoSeoDaObra(midia, vozes = [], { elenco = false } = {}) {
+  return {
+    ...(elenco ? { robots: 'noindex,follow', caminho: `/titulo/${midia.tipo}/${midia.id}` } : {}),
+    titulo: elenco ? `Elenco de ${midia.titulo}${midia.ano ? ` (${midia.ano})` : ''}: atores e dubladores | ${NOME_SITE}` : tituloDaObra({ nome: midia.titulo, ano: midia.ano }),
     descricao: descricaoDaObra({ nome: midia.titulo, sinopse: midia.sinopse, vozes }),
     imagem: imagemCompleta(midia.fundo, 'w1280') || imagemCompleta(midia.poster),
     tipo: midia.tipo === 'serie' ? 'video.tv_show' : 'video.movie',
@@ -123,7 +132,7 @@ export function seoMidia(midia, vozes = []) {
       direcao: midia.direcaoPessoas || [],
       temporadas: midia.temporadas,
     }),
-  })
+  }
 }
 
 export function seoTemporada({ serieId, serie, temporada, sinopse = '', imagem = '' }) {

@@ -80,7 +80,7 @@ const quando = computed(() => dataNumerica(atualizadoEm))
             <a class="item-nome" :href="urlDaPaginaWiki(v.pagina)" target="_blank" rel="noopener">{{ v.pagina }}</a>
             <small class="txt-color-muted">página de {{ v.anoPagina }} · obra de {{ v.anoObra }}</small>
           </span>
-          <RouterLink class="btn-secundario" :to="{ name: 'detalhes', params: { tipo: v.tipo, id: v.id }, query: { aba: 'elenco' } }">Abrir título</RouterLink>
+          <RouterLink class="btn-secundario" :to="{ name: 'elenco', params: { tipo: v.tipo, id: v.id } }">Abrir título</RouterLink>
         </li>
       </ul>
     </div>

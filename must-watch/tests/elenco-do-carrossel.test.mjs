@@ -2,6 +2,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { elencoDoCarrossel, rotuloDasVozes } from '@/utils/elencoDoCarrossel'
+import { createRequire } from 'node:module'
+
+const require = createRequire(import.meta.url)
 
 test('os 20 do carrossel: principais, depois os demais com voz, sem repetir', () => {
   const p = (id) => ({ id, nome: `A${id}` })
@@ -19,4 +22,30 @@ test('o rótulo das vozes do card', () => {
   assert.equal(rotuloDasVozes([]), '')
   assert.equal(rotuloDasVozes([{ nome: 'Wendel Bezerra' }]), 'Voz: Wendel Bezerra')
   assert.equal(rotuloDasVozes([{ nome: 'A' }, { nome: 'B' }]), '2 vozes')
+})
+
+test('o admin abre a página do elenco completo (as ferramentas ficaram nela), não a aba de cards', async () => {
+  const { readdirSync, readFileSync } = await import('node:fs')
+  const pasta = new URL('../src/components/admin/', import.meta.url)
+  const errados = readdirSync(pasta).filter((f) => f.endsWith('.vue'))
+    .filter((f) => /name: 'detalhes'[^}]*\}, query: \{ aba: 'elenco'/.test(readFileSync(new URL(f, pasta), 'utf8')))
+  assert.deepEqual(errados, [])
+})
+
+test('o SEO da página do elenco: fora da busca, o canônico é o do título, e o título diz que é o elenco', async () => {
+  const { dadosDoSeoDaObra } = await import('@/utils/seo')
+  const midia = { tipo: 'filme', id: 603, titulo: 'Matrix', ano: '1999', sinopse: 'Neo.' }
+  const titulo = dadosDoSeoDaObra(midia, [])
+  assert.equal(titulo.robots, undefined)
+  assert.equal(titulo.caminho, undefined)
+  const elenco = dadosDoSeoDaObra(midia, [], { elenco: true })
+  assert.equal(elenco.robots, 'noindex,follow')
+  assert.equal(elenco.caminho, '/titulo/filme/603')
+  assert.match(elenco.titulo, /^Elenco de Matrix \(1999\)/)
+})
+
+test('o SEO da página do elenco no servidor: noindex e o canônico do título', () => {
+  const { ajustesDoElenco } = require('../functions/previaLink.js')
+  assert.equal(ajustesDoElenco('/titulo/filme/603'), null)
+  assert.deepEqual(ajustesDoElenco('/titulo/serie/1399/elenco'), { canonico: '/titulo/serie/1399', robots: 'noindex,follow' })
 })
