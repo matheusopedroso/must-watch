@@ -473,9 +473,11 @@ const montarLegenda = useJaAbriu(editandoLegenda)
             @ver-elenco="abrirElencoDublado"
           />
 
-          <!-- a aba Elenco em cards (o carrossel de 20); a lista completa é a página /titulo/…/elenco (abaixo) -->
+          <!-- a aba Elenco: os destaques em cards (o carrossel de 20) e, embaixo, a lista inteira de sempre (os estúdios,
+               as categorias, a busca, as ações do admin); a página /titulo/…/elenco (dos links do admin) é só a lista -->
+          <template v-else-if="abaVista === 'elenco' || abaVista === 'elenco-completo'">
           <AbaElencoCards
-            v-else-if="abaVista === 'elenco'"
+            v-if="abaVista === 'elenco'"
             :key="`cards-${midia.chave}`"
             :midia="midia"
             :eh-admin="ehAdmin"
@@ -489,7 +491,6 @@ const montarLegenda = useJaAbriu(editandoLegenda)
           />
 
           <AbaElenco
-            v-else-if="abaVista === 'elenco-completo'"
             :key="midia.chave"
             :midia="midia"
             :eh-admin="ehAdmin"
@@ -507,6 +508,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
             @apagar="apagarDublagem"
             @auto-importar="importarAutomaticamente(midia)"
           />
+          </template>
 
         </template>
       </div>
