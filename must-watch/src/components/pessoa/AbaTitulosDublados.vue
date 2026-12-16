@@ -5,6 +5,8 @@
  * personagens ela fez ali quando é mais de um; busca, Tudo/Filmes/Séries, "Com personagens" (só os
  * títulos com o rosto dos personagens no pôster: com 300+ títulos, eles se perdiam na grade) e
  * "Carregar mais" (de 48 em 48; com `infinita`, sozinho). Tocar abre quem ela dublou no título (emite `abrir`).
+ * "Filtros" (16/12/2026): o Ano por década (components/FiltrosDosTitulos.vue + utils/filtrosDeTitulos.js, que recebe
+ * gênero e classificação depois sem mexer aqui).
  */
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed, ref, watch } from 'vue'
@@ -16,6 +18,8 @@ import RetratoVoz from './RetratoVoz.vue'
 import PilhaPersonagens from '@/components/PilhaPersonagens.vue'
 import { personagensDoTitulo } from '@/utils/detalhesPessoa'
 import FiltroTipo from '@/components/FiltroTipo.vue'
+import FiltrosDosTitulos from '@/components/FiltrosDosTitulos.vue'
+import { passaNosFiltros } from '@/utils/filtrosDeTitulos'
 
 const props = defineProps({
   titulos: { type: Array, required: true },
@@ -29,12 +33,13 @@ const tipo = ref('todos') // todos | filme | serie
 const temRosto = (t) => personagensDoTitulo(t, 1).length > 0
 const totalComRosto = computed(() => props.titulos.filter(temRosto).length)
 const soComRosto = ref(false)
+const filtros = ref({}) // { decada: ['1990', …] } (utils/filtrosDeTitulos.js)
 const lista = useListaPesquisavel(computed(() => props.titulos), {
   textoDe: (t) => [t.titulo, ...t.atores.flatMap((a) => [a.nome, a.personagem]), t.vozesAdicionais ? 'vozes adicionais' : ''],
-  filtro: (t) => (tipo.value === 'todos' || t.tipo === tipo.value) && (!soComRosto.value || temRosto(t)),
+  filtro: (t) => (tipo.value === 'todos' || t.tipo === tipo.value) && (!soComRosto.value || temRosto(t)) && passaNosFiltros(t, filtros.value),
   porPagina: 48,
 })
-watch([tipo, soComRosto], () => lista.voltarAoInicio())
+watch([tipo, soComRosto, filtros], () => lista.voltarAoInicio())
 // Tudo/Filmes/Séries só quando a lista tem os dois tipos
 const filtroUtil = computed(() => props.titulos.some((t) => t.tipo === 'filme') && props.titulos.some((t) => t.tipo === 'serie'))
 
@@ -62,6 +67,8 @@ const seloDe = (t) => (t.atores?.length > 1 ? `${t.atores.length} personagens` :
         >Com personagens · {{ totalComRosto }}</button>
         <i v-if="totalComRosto && filtroUtil" class="divisor-filtros" aria-hidden="true" />
         <FiltroTipo v-if="filtroUtil" v-model="tipo" />
+        <!-- o Ano (e o que vier depois: gênero, classificação), sobre o que Tudo/Filmes/Séries já deixou -->
+        <FiltrosDosTitulos v-model="filtros" :titulos="tipo === 'todos' ? titulos : titulos.filter((t) => t.tipo === tipo)" />
       </div>
     </CabecalhoPainel>
 

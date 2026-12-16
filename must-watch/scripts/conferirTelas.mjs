@@ -32,6 +32,8 @@ const CASOS = [
   { nome: 'lote-dublanet-painel', caminho: '/lote-dublanet', largura: 1100, ver: ['Lote do DubLanet', 'De hora em hora', 'Pausar', '11.346', 'Chame a Parteira', 'parou: chegou ao máximo', 'Últimas importadas', 'Ver tudo o que o lote importou'] },
   { nome: 'lote-dublanet-pausado', caminho: '/lote-dublanet?pausado', largura: 400, ver: ['Pausado', 'Retomar', 'As rodadas não começam'] },
   { nome: 'lote-dublanet-manual', caminho: '/lote-dublanet-manual', largura: 1100, antes: async (p) => p.getByRole('button', { name: 'Importar', exact: true }).click(), ver: ['Lote do DubLanet', '17.421', 'com versões', 'gravações que sobram hoje', 'a fila não tem mais obras com versões'] },
+  { nome: 'titulos-dublados-filtros', caminho: '/titulos-dublados', largura: 1100, antes: async (p) => { await p.getByRole('button', { name: 'Filtros' }).click(); await p.getByRole('button', { name: /Anos 90/ }).click() }, ver: ['Filtrar os títulos', 'Anos 90 · 3', 'Anos 2020 · 2', 'Antes de 1970 · 1', 'Sem ano · 1', 'Ver 3 títulos'] },
+  { nome: 'titulos-dublados-celular', caminho: '/titulos-dublados', largura: 400, ver: ['Títulos dublados', 'Filtros'] },
   { nome: 'elenco-cards', caminho: '/elenco-cards', largura: 1100, ver: ['Destaques do elenco', 'Voz: Mariana Torres', '2 vozes', 'Pessoa Sem Foto', '62 episódios'] },
   { nome: 'elenco-cards-celular', caminho: '/elenco-cards', largura: 400, ver: ['Elenco', 'Voz: Mauro Ramos'] },
   { nome: 'elenco-cards-admin', caminho: '/elenco-cards?admin', largura: 1100, ver: ['Elenco', 'Voz: Mariana Torres'] },
