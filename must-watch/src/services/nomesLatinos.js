@@ -3,7 +3,7 @@
  * para os cartões do elenco, a comparação de dublagens e o índice de cada dublador.
  * 1 consulta por pessoa (person/{id}, a mesma que a importação já faz e o cliente do TMDB guarda),
  * só para quem tem nome fora do alfabeto latino; o resultado fica no aparelho
- * (mustwatch:nomes-latinos-v2, id → nome, '' = o TMDB não tem), no máximo 1500 pessoas.
+ * (mustwatch:nomes-latinos-v3, [id, nome] na ordem de chegada, '' = o TMDB não tem), no máximo 3000 pessoas.
  * Quando o TMDB não tem, o cirílico vira letras latinas (utils/nomeLatino.js → transliterarCirilico).
  *
  * v2: a v1 guardava '' também quando a consulta da importação FALHAVA, e aí o aparelho de quem
@@ -13,35 +13,50 @@
 import { reactive } from 'vue'
 import { nomeForaDoLatim, nomeLatino, transliterarCirilico } from '@/utils/nomeLatino'
 
-const CHAVE = 'mustwatch:nomes-latinos-v2'
+const CHAVE = 'mustwatch:nomes-latinos-v3'
+const CHAVE_V2 = 'mustwatch:nomes-latinos-v2' // um objeto id → nome: as chaves numéricas saíam pela ordem do número
 try { localStorage.removeItem('mustwatch:nomes-latinos') } catch { /* sem localStorage */ }
-const MAX = 1500
+const MAX = 3000
 
+/*
+ * Guardado no aparelho como uma LISTA de pares [id, nome] na ordem de chegada (o objeto ordenava as chaves numéricas
+ * pelo número, e o limite tirava os ids menores, inclusive os que estavam na tela: 16/12/2026, o Kamen Rider voltava
+ * para o japonês). O limite vale só para o que se grava; a memória da sessão não perde nada.
+ */
 function lerGuardados() {
   try {
-    const salvo = JSON.parse(localStorage.getItem(CHAVE) || '{}')
-    return salvo && typeof salvo === 'object' && !Array.isArray(salvo) ? salvo : {}
+    const salvo = JSON.parse(localStorage.getItem(CHAVE) || 'null')
+    if (Array.isArray(salvo)) return salvo.filter((par) => Array.isArray(par) && par.length === 2)
+    // a v2 passa para a v3 uma vez (os nomes já buscados não se perdem)
+    const antigo = JSON.parse(localStorage.getItem(CHAVE_V2) || '{}')
+    localStorage.removeItem(CHAVE_V2)
+    return antigo && typeof antigo === 'object' && !Array.isArray(antigo) ? Object.entries(antigo) : []
   } catch {
-    return {}
+    return []
   }
 }
-const nomes = reactive(lerGuardados())
+const guardados = lerGuardados()
+const ordem = guardados.map(([id]) => String(id)) // a ordem de chegada (o mais recente no fim)
+const nomes = reactive(Object.fromEntries(guardados.map(([id, nome]) => [String(id), nome])))
 
 let espera = null
 function guardarDepois() {
   clearTimeout(espera)
   espera = setTimeout(() => {
     try {
-      const ids = Object.keys(nomes)
-      for (const id of ids.slice(0, Math.max(0, ids.length - MAX))) delete nomes[id] // os mais antigos saem
-      localStorage.setItem(CHAVE, JSON.stringify(nomes))
+      const recentes = ordem.slice(-MAX)
+      localStorage.setItem(CHAVE, JSON.stringify(recentes.map((id) => [id, nomes[id] ?? ''])))
     } catch { /* sem espaço ou sem localStorage: fica só na memória */ }
   }, 500)
 }
 
 export function lembrarNomeLatino(id, nome) {
   if (!id) return
-  nomes[String(id)] = nome || ''
+  const chave = String(id)
+  nomes[chave] = nome || ''
+  const i = ordem.indexOf(chave)
+  if (i >= 0) ordem.splice(i, 1)
+  ordem.push(chave)
   guardarDepois()
 }
 
