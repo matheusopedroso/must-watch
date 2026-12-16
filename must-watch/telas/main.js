@@ -6,6 +6,7 @@
  *   /modal?semwiki      ModalImportarDublagem (a wiki acha páginas, ou não acha e a aba vai para o DubLanet)
  *   /modal?admin        o mesmo, como admin (a prévia com "Só LOCAL", pendência e vozes adicionais)
  *   /lote-dublanet      o cartão "Lote do DubLanet" do painel (?pausado: pausado)
+ *   /lote-dublanet-manual a aba "Lote do DubLanet" (a fila à mão, com a função de mentira)
  *   /elenco-cards       a aba Elenco em cards do título (o carrossel de 20, com a fotinha do dublador)
  *   /auditoria          a Auditoria em abas (?aba=conferir&fonte=dublanet: o que o lote importou)
  * Os dados: telas/falsos/ (e os aliases em telas/vite.config.mjs).
@@ -23,6 +24,7 @@ const telas = {
   '/lote-dublanet': () => import('@/components/admin/LoteDublanetAdmin.vue'),
   '/auditoria': () => import('@/views/admin/AuditoriaView.vue'),
   '/elenco-cards': () => import('@/components/titulo/AbaElencoCards.vue'),
+  '/lote-dublanet-manual': () => import('@/components/admin/LoteDublanetManual.vue'),
 }
 const anime = { chave: 'serie:46260', tipo: 'serie', id: 46260, titulo: 'Naruto', tituloOriginal: 'NARUTO -ナルト-', ano: '2002', idioma: 'ja', generoIds: [16], elenco: [], elencoSecundario: [] }
 

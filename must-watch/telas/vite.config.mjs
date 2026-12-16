@@ -22,6 +22,7 @@ export default defineConfig({
       { find: '@/composables/useTopicosDublanet', replacement: aqui('./falsos/topicos.js') },
       { find: '@/repositorios/consumoFirestore', replacement: aqui('./falsos/consumo.js') },
       { find: /^@\/repositorios\/auditoria$/, replacement: aqui('./falsos/auditoria.js') },
+      { find: /^@\/repositorios\/loteManual$/, replacement: aqui('./falsos/loteManual.js') },
       { find: /^@\/repositorios\/dublagens\/obra$/, replacement: aqui('./falsos/obra.js') },
       { find: /^@\/(services\/importarDublagem|repositorios\/dublagens\/pendencias|services\/fontes\/dublanet)$/, replacement: aqui('./falsos/motor.js') },
       { find: /^@\/components\/admin\/(ResumoDoLote|CompletarVersoes|CompletarComDublanet|NomesPersonagens)\.vue$/, replacement: aqui('./falsos/FerramentaVazia.vue') },

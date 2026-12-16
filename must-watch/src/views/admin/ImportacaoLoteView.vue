@@ -24,6 +24,7 @@ import NumerosDoLote from '@/components/admin/NumerosDoLote.vue'
 import RegistroDoLote from '@/components/admin/RegistroDoLote.vue'
 import CompletarVersoes from '@/components/admin/CompletarVersoes.vue'
 import CompletarComDublanet from '@/components/admin/CompletarComDublanet.vue'
+import LoteDublanetManual from '@/components/admin/LoteDublanetManual.vue'
 import ResumoDoLote from '@/components/admin/ResumoDoLote.vue'
 import NomesPersonagens from '@/components/admin/NomesPersonagens.vue'
 import { useImportacaoLote } from '@/composables/useImportacaoLote'
@@ -49,6 +50,7 @@ const mil = (n) => `${numero(n / 1000, 1)} mil`
  */
 const ABAS = [
   { id: 'lote', rotulo: 'Lote da wiki' },
+  { id: 'lote-dublanet', rotulo: 'Lote do DubLanet' },
   { id: 'versoes', rotulo: 'Completar versões' },
   { id: 'dublanet', rotulo: 'Completar com o DubLanet' },
   { id: 'nomes', rotulo: 'Nomes dos personagens' },
@@ -216,6 +218,8 @@ function usarTitulo() {
       <CompletarVersoes v-else-if="aba === 'versoes'" />
       <!-- as que ficaram só com a wiki quando o DubLanet estava fora (components/admin/CompletarComDublanet.vue) -->
       <CompletarComDublanet v-else-if="aba === 'dublanet'" />
+      <!-- a fila do lote automático do DubLanet, à mão (components/admin/LoteDublanetManual.vue) -->
+      <LoteDublanetManual v-else-if="aba === 'lote-dublanet'" />
       <!-- o nome brasileiro dos personagens das obras já importadas (components/admin/NomesPersonagens.vue) -->
       <NomesPersonagens v-else-if="aba === 'nomes'" />
     </div>
