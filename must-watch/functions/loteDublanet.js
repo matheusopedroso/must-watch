@@ -206,6 +206,81 @@ async function importarVersoes(ctx, db, FieldValue, chave, { partesDe, cabe = ()
 }
 
 /*
+ * UM item da fila (16/12/2026): o motor da rodada automática (scripts/rodadaLoteDublanet.cjs) e da importação à mão
+ * (loteManual.js). Muda `estado` (anotarNaFila / adiarNaFila) como a rodada sempre fez:
+ *   - importou ou ficou de fora: sai da fila (anotado) → { feita, gasto };
+ *   - o fórum não respondeu: vai para o fim da fila (na 3ª vez sai como ficha lenta) → { feita|null, forumFora };
+ *   - não cabe no que sobra hoje: FICA na fila → { feita: null, gasto: 0, parou } (as versões gravadas em parte contam).
+ * deps: para os testes (planoDaObra, importarVersoes, gravarPlano de mentira).
+ */
+async function processarItemDaFila(ctx, db, FieldValue, estado, item, { partesDe = null, orcamento = 0, deps = {} } = {}) {
+  const plano_ = deps.planoDaObra || planoDaObra
+  const versoes_ = deps.importarVersoes || importarVersoes
+  const gravar_ = deps.gravarPlano || gravarPlano
+  const foraOuErro = (erro) => {
+    if (erro?.code === 'dublanet-fora') {
+      const saiu = g.adiarNaFila(estado, item.curta)
+      return { feita: saiu ? { ...item, status: 'ficha-lenta', em: Date.now() } : null, gasto: 0, forumFora: true }
+    }
+    g.anotarNaFila(estado, { curta: item.curta, status: 'erro' })
+    return { feita: { ...item, status: 'erro', motivo: String(erro?.message || erro).slice(0, 100), em: Date.now() }, gasto: 0 }
+  }
+
+  // as versões da obra (".v": 1ª Dublagem, Redublagem…): cada tópico gravado na hora (importarVersoes)
+  if (item.versoes) {
+    let r
+    try {
+      r = await versoes_(ctx, db, FieldValue, item.chave, { partesDe, cabe: (custo) => custo <= orcamento })
+    } catch (erro) {
+      return foraOuErro(erro)
+    }
+    const feita = { ...item, titulo: r.titulo, status: r.status, vozes: r.vozes, gravacoes: r.gravacoes, versoes: r.versoes, motivo: r.motivo || null, em: Date.now() }
+    if (r.parou) {
+      // a próxima versão não coube hoje: a obra FICA na fila (amanhã as já gravadas saem como "nada novo") e o gasto
+      // de hoje conta já
+      estado.hoje.gravacoes += r.gravacoes
+      estado.totais.vozes += r.vozes
+      estado.totais.gravacoes += r.gravacoes
+      return { feita: r.gravacoes ? { ...feita, status: 'completado', emParte: true } : null, gasto: r.gravacoes, parou: r.parou }
+    }
+    g.anotarNaFila(estado, { curta: item.curta, status: r.status, vozes: r.vozes, gravacoes: r.gravacoes })
+    return { feita, gasto: r.gravacoes }
+  }
+
+  const dados = (await db.doc(`dublagens/${item.chave}`).get()).data() || {}
+  let plano
+  try {
+    plano = await plano_(ctx, { chave: item.chave, dados })
+  } catch (erro) {
+    return foraOuErro(erro)
+  }
+  let status = plano.status === 'completa' && !Object.keys(dados.atores || {}).length ? 'sem-elenco' : plano.status
+  let gravadas = 0
+  let motivo = plano.motivo || null
+  if (status === 'completado') {
+    const custo = g.custoDasGravacoes(plano.caminhos) + EXTRA_OBRA_NOVA
+    if (custo > g.LIMITE_DO_LOTE) {
+      status = 'grande-demais' // nunca caberia num dia do lote: fica para o admin
+    } else if (custo > orcamento) {
+      return { feita: null, gasto: 0, parou: `a próxima obra (${plano.titulo}, ~${custo} gravações) não cabe no que sobra hoje (${orcamento})` }
+    } else {
+      try {
+        const r = await gravar_(db, FieldValue, plano, { partesDe })
+        if (r.motivo) { status = 'ja-tinha-vozes'; motivo = r.motivo } else gravadas = custo
+      } catch (erro) {
+        // pode ter gravado parte (a obra vai por último: não aparece pela metade); conta o custo inteiro, por cautela
+        status = 'erro'
+        gravadas = custo
+        motivo = String(erro?.message || erro).slice(0, 100)
+      }
+    }
+  }
+  // o erro ao gravar conta como não importada (anotarNaFila soma as gravações em hoje, como deve)
+  g.anotarNaFila(estado, { curta: item.curta, status, vozes: plano.vozes || 0, gravacoes: gravadas })
+  return { feita: { ...item, titulo: plano.titulo, status, vozes: plano.vozes || 0, gravacoes: gravadas, motivo, em: Date.now() }, gasto: gravadas }
+}
+
+/*
  * O aviso no celular depois de uma rodada automática que importou alguma obra (o mesmo tipo "dublanet"
  * dos avisos do fórum: quem desligou um, desligou o outro). Sem obra importada, sem aviso.
  * A tag é sempre a mesma: a rodada seguinte troca a notificação na bandeja em vez de empilhar.
@@ -226,4 +301,4 @@ function mensagemDaRodada(importadas = [], { naFila = 0 } = {}) {
   }
 }
 
-module.exports = { mensagemDaRodada, importarVersoes, resolverTopicos, amostraDoLote, gravarPlano, travaDeCusto, emParalelo, EXTRA_OBRA_NOVA, FALHAS_SEGUIDAS, LIMITE_MES_DO_LOTE }
+module.exports = { processarItemDaFila, mensagemDaRodada, importarVersoes, resolverTopicos, amostraDoLote, gravarPlano, travaDeCusto, emParalelo, EXTRA_OBRA_NOVA, FALHAS_SEGUIDAS, LIMITE_MES_DO_LOTE }

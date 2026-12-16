@@ -143,3 +143,40 @@ test('o aviso da rodada: só com obra importada, com os nomes, as vozes e a fila
   assert.equal(muitas.titulo, 'Lote do DubLanet: 4 obras importadas')
   assert.equal(muitas.corpo, 'A, B e mais 2 · 100 vozes no app · 5 na fila')
 })
+
+test('um item da fila (o motor da rodada e do manual): importa e sai; fórum fora vai para o fim; não cabe = fica e para', async () => {
+  const { processarItemDaFila } = require('../functions/loteDublanet.js')
+  const g = require('../functions/gerado/dublagem.cjs')
+  const db = { doc: () => ({ get: async () => ({ data: () => ({}) }) }) }
+  const novo = () => g.lerFila({ fila: 'f1.10 f2.11 s3.v' }, '2026-12-16')
+  const plano = (status, caminhos = ['dublagens/filme:1', 'dubladores/9']) => async () => ({ chave: 'filme:1', titulo: 'Um', status, vozes: 4, caminhos, paraGravar: {} })
+  const gravar = async () => ({ gravadas: 2 })
+
+  let estado = novo()
+  let r = await processarItemDaFila({}, db, {}, estado, estado.fila[0], { partesDe: () => 1, orcamento: 5000, deps: { planoDaObra: plano('completado'), gravarPlano: gravar } })
+  assert.equal(r.feita.status, 'completado')
+  assert.ok(r.gasto > 0)
+  assert.deepEqual(estado.fila.map((f) => f.curta), ['f2', 's3'])
+
+  estado = novo()
+  const fora = async () => { throw Object.assign(new Error('fora'), { code: 'dublanet-fora' }) }
+  r = await processarItemDaFila({}, db, {}, estado, estado.fila[0], { orcamento: 5000, deps: { planoDaObra: fora } })
+  assert.equal(r.forumFora, true)
+  assert.equal(r.feita, null)
+  assert.deepEqual(estado.fila.map((f) => f.curta), ['f2', 's3', 'f1'])
+
+  estado = novo()
+  r = await processarItemDaFila({}, db, {}, estado, estado.fila[0], { orcamento: 3, deps: { planoDaObra: plano('completado') } })
+  assert.match(r.parou, /não cabe/)
+  assert.equal(r.feita, null)
+  assert.equal(estado.fila.length, 3)
+
+  // as versões: o resultado de importarVersoes, com as versões no item feito
+  estado = novo()
+  const versoes = async () => ({ status: 'completado', titulo: 'Três', vozes: 9, gravacoes: 40, versoes: [{ tid: 5, status: 'completado', vozes: 9 }] })
+  r = await processarItemDaFila({}, db, {}, estado, estado.fila[2], { orcamento: 5000, deps: { importarVersoes: versoes } })
+  assert.equal(r.feita.status, 'completado')
+  assert.equal(r.feita.versoes.length, 1)
+  assert.equal(r.gasto, 40)
+  assert.deepEqual(estado.fila.map((f) => f.curta), ['f1', 'f2'])
+})

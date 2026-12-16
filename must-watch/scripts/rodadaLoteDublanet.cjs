@@ -60,8 +60,8 @@ async function principal() {
   initializeApp({ credential: applicationDefault() })
   const db = getFirestore()
   const g = require(path.join(__dirname, '..', 'functions', 'gerado', 'dublagem.cjs'))
-  const { contextoDoServidor, planoDaObra } = require(path.join(__dirname, '..', 'functions', 'completarDublanet.js'))
-  const { gravarPlano, travaDeCusto, mensagemDaRodada, importarVersoes, EXTRA_OBRA_NOVA, FALHAS_SEGUIDAS } = require(path.join(__dirname, '..', 'functions', 'loteDublanet.js'))
+  const { contextoDoServidor } = require(path.join(__dirname, '..', 'functions', 'completarDublanet.js'))
+  const { travaDeCusto, mensagemDaRodada, processarItemDaFila, FALHAS_SEGUIDAS } = require(path.join(__dirname, '..', 'functions', 'loteDublanet.js'))
   const { lerRegistroDePartes } = require(path.join(__dirname, '..', 'functions', 'indiceDublador.js'))
 
   const agora = Date.now()
@@ -114,86 +114,22 @@ async function principal() {
     if (Date.now() > fim) { parou = `o tempo da rodada acabou (${maxMinutos} min)`; break }
     const trava2 = feitas.length && feitas.length % SALVAR_A_CADA === 0 ? await travaDeCusto(db) : null
     if (trava2) { parou = trava2; break }
-    // as versões da obra (".v": 1ª Dublagem, Redublagem…): cada tópico gravado na hora (loteDublanet.js → importarVersoes)
-    if (item.versoes) {
-      let r
-      try {
-        r = await importarVersoes(ctx, db, FieldValue, item.chave, { partesDe, cabe: (custo) => custo <= orcamento })
-        seguidas = 0
-      } catch (erro) {
-        if (erro?.code === 'dublanet-fora') {
-          const saiu = g.adiarNaFila(estado, item.curta)
-          if (saiu) feitas.push({ ...item, status: 'ficha-lenta' })
-          if (++seguidas >= FALHAS_SEGUIDAS) { parou = 'o DubLanet parou de responder'; break }
-          continue
-        }
-        seguidas = 0
-        g.anotarNaFila(estado, { curta: item.curta, status: 'erro' })
-        feitas.push({ ...item, status: 'erro', motivo: String(erro?.message || erro).slice(0, 100) })
-        continue
-      }
-      orcamento -= r.gravacoes
-      console.log(`${item.chave} ${r.titulo || ''} (versões): ${r.status}${r.gravacoes ? ` (${r.vozes} vozes, ~${r.gravacoes} gravações)` : ''} · ${r.versoes.map((v) => `${v.tid} ${v.status}${v.vozes ? ` ${v.vozes}` : ''}${v.motivo ? ` (${v.motivo})` : ''}`).join(' | ')}`)
-      if (r.parou) {
-        // a próxima versão não coube hoje: a obra FICA na fila (amanhã as já gravadas saem como "nada novo") e o
-        // gasto de hoje conta já
-        estado.hoje.gravacoes += r.gravacoes
-        estado.totais.vozes += r.vozes
-        estado.totais.gravacoes += r.gravacoes
-        if (r.gravacoes) feitas.push({ ...item, titulo: r.titulo, status: 'completado', vozes: r.vozes, gravacoes: r.gravacoes, em: Date.now(), emParte: true })
-        parou = r.parou
-        break
-      }
-      g.anotarNaFila(estado, { curta: item.curta, status: r.status, vozes: r.vozes, gravacoes: r.gravacoes })
-      feitas.push({ ...item, titulo: r.titulo, status: r.status, vozes: r.vozes, gravacoes: r.gravacoes, em: Date.now() })
-      if (++desdeSalvo >= SALVAR_A_CADA) await salvar()
+    // o item: o mesmo motor da importação à mão (functions/loteDublanet.js → processarItemDaFila)
+    const r = await processarItemDaFila(ctx, db, FieldValue, estado, item, { partesDe, orcamento })
+    if (r.forumFora) {
+      // a ficha não respondeu: foi para o fim da fila (na 3ª rodada, sai como ficha lenta); 3 seguidas = o fórum caiu
+      if (r.feita) feitas.push(r.feita)
+      if (++seguidas >= FALHAS_SEGUIDAS) { parou = 'o DubLanet parou de responder'; break }
       continue
     }
-    const dados = (await db.doc(`dublagens/${item.chave}`).get()).data() || {}
-    let plano
-    try {
-      plano = await planoDaObra(ctx, { chave: item.chave, dados })
-      seguidas = 0
-    } catch (erro) {
-      if (erro?.code === 'dublanet-fora') {
-        // a ficha não respondeu: para o fim da fila (na 3ª rodada, sai como ficha lenta); 3 seguidas = o fórum caiu
-        const saiu = g.adiarNaFila(estado, item.curta)
-        if (saiu) feitas.push({ ...item, status: 'ficha-lenta' })
-        if (++seguidas >= FALHAS_SEGUIDAS) { parou = 'o DubLanet parou de responder'; break }
-        continue
-      }
-      seguidas = 0
-      g.anotarNaFila(estado, { curta: item.curta, status: 'erro' })
-      feitas.push({ ...item, status: 'erro', motivo: String(erro?.message || erro).slice(0, 100) })
-      continue
+    seguidas = 0
+    orcamento -= r.gasto
+    if (r.feita) {
+      feitas.push(r.feita)
+      const f = r.feita
+      console.log(`${f.chave} ${f.titulo || ''}${f.versoes ? ' (versões)' : ''}: ${f.status}${f.gravacoes ? ` (${f.vozes} vozes, ~${f.gravacoes} gravações)` : ''}${f.motivo ? ` · ${f.motivo}` : ''}${f.versoes ? ` · ${f.versoes.map((v) => `${v.tid} ${v.status}${v.vozes ? ` ${v.vozes}` : ''}${v.motivo ? ` (${v.motivo})` : ''}`).join(' | ')}` : ''}`)
     }
-    let status = plano.status === 'completa' && !Object.keys(dados.atores || {}).length ? 'sem-elenco' : plano.status
-    let gravadas = 0
-    if (status === 'completado') {
-      const custo = g.custoDasGravacoes(plano.caminhos) + EXTRA_OBRA_NOVA
-      if (custo > g.LIMITE_DO_LOTE) {
-        status = 'grande-demais' // nunca caberia num dia do lote: fica para o admin
-      } else if (custo > orcamento) {
-        parou = `a próxima obra (${plano.titulo}, ~${custo} gravações) não cabe no que sobra hoje (${orcamento})`
-        break
-      } else {
-        try {
-          const r = await gravarPlano(db, FieldValue, plano, { partesDe })
-          if (r.motivo) status = 'ja-tinha-vozes'
-          else { gravadas = custo; orcamento -= custo }
-        } catch (erro) {
-          // pode ter gravado parte (a obra vai por último: não aparece pela metade); conta o custo inteiro, por cautela
-          status = 'erro'
-          gravadas = custo
-          orcamento -= custo
-          console.log(`  erro ao gravar ${item.chave}: ${erro?.message || erro}`)
-        }
-      }
-    }
-    // o erro ao gravar conta como não importada (anotarNaFila soma as gravações em hoje, como deve)
-    g.anotarNaFila(estado, { curta: item.curta, status, vozes: plano.vozes || 0, gravacoes: gravadas })
-    feitas.push({ ...item, titulo: plano.titulo, status, vozes: plano.vozes || 0, gravacoes: gravadas, em: Date.now() })
-    console.log(`${item.chave} ${plano.titulo || ''}: ${status}${gravadas ? ` (${plano.vozes} vozes, ~${gravadas} gravações)` : ''}`)
+    if (r.parou) { parou = r.parou; break }
     if (++desdeSalvo >= SALVAR_A_CADA) await salvar()
   }
   if (!parou) parou = estado.fila.length ? '' : 'a fila acabou'
