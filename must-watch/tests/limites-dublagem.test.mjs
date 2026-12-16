@@ -31,11 +31,11 @@ test('conferirLimites: soma o que já existe com o que entra (merge) e tira o qu
   assert.deepEqual(conferirLimites([['dubladores/7', { obras: { nova: {}, o1: APAGAR } }]], atuais, ehApagar), [])
 })
 
-test('conferirLimites: título com mais de 200 atores; documento novo; aviso', () => {
-  const atores = obras(201, 'a')
+test('conferirLimites: título com mais de 1000 atores (a trava de segurança da regra); documento novo; aviso', () => {
+  const atores = obras(1001, 'a')
   const r = conferirLimites([['dublagens/serie:1', { chave: 'serie:1', atores }], ['atoresDublados/9', { nome: 'X', obras: { a: {} } }]], {}, ehApagar)
   assert.equal(r.length, 1)
   assert.equal(r[0].nome, 'serie:1')
-  assert.equal(avisoDosLimites(r), 'Não salvou: serie:1 passaria de 200 atores no título (201).')
+  assert.equal(avisoDosLimites(r), 'Não salvou: serie:1 passaria de 1000 atores no título (1001).')
   assert.equal(avisoDosLimites([]), null)
 })

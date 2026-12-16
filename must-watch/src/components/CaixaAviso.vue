@@ -2,7 +2,7 @@
 /*
  * A caixa de aviso do app (o "alert"): um recado dentro da tela — atenção antes de gravar, um erro
  * que pede ação, uma informação. Fundo e borda na cor do tipo, o ícone à esquerda, título opcional.
- *   <CaixaAviso tipo="atencao" titulo="Perto do limite">A obra fica com 199 de 200 atores.</CaixaAviso>
+ *   <CaixaAviso tipo="atencao" titulo="Perto do limite">O documento da obra fica com ~720 KB de 1 MB.</CaixaAviso>
  *   tipo: info (padrão) · atencao · erro · sucesso
  * O aviso que some sozinho é o toast (AvisoToast.vue, ui.avisar); este fica na tela.
  * erro e atencao são anunciados pelo leitor de tela (role="alert" / "status").

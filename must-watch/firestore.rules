@@ -216,7 +216,8 @@ service cloud.firestore {
       allow write: if isAdmin()
         && request.resource.data.chave == midiaId
         && request.resource.data.get('atores', {}) is map
-        && request.resource.data.get('atores', {}).size() <= 200;
+        // a trava de segurança (16/12/2026: era 200; o limite de verdade é 1 MB, que a prévia confere: utils/limiteAtores.js)
+        && request.resource.data.get('atores', {}).size() <= 1000;
     }
 
     // Índice reverso: obras dubladas por cada dublador (página da pessoa).

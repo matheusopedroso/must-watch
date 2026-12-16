@@ -29,7 +29,7 @@ import EscolhaDoAtor from '@/components/importar/EscolhaDoAtor.vue'
 import VozesDaPrevia from '@/components/importar/VozesDaPrevia.vue'
 import MandarCaso from '@/components/importar/MandarCaso.vue'
 import { useMemoriaDaImportacao } from '@/composables/useMemoriaDaImportacao'
-import { atoresDepoisDaImportacao, avisoDoLimite } from '@/utils/limiteAtores'
+import { atoresDepoisDaImportacao, avisoDoLimite, tamanhoEstimado } from '@/utils/limiteAtores'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },
@@ -147,13 +147,15 @@ const textoImportar = computed(() => {
   if (!selecionadas.value.length && vozesEscolhidas.value.length) return `Importar ${vozesEscolhidas.value.length} ${vozesEscolhidas.value.length === 1 ? 'voz adicional' : 'vozes adicionais'}`
   return `Importar ${selecionadas.value.length}`
 })
-// o limite de atores por obra do banco (utils/limiteAtores.js): a prévia avisa antes de a gravação falhar
+// o limite da obra (utils/limiteAtores.js): o TAMANHO do documento (1 MB); a prévia avisa antes de a gravação falhar
 const limite = computed(() => {
   if (etapa.value !== 'previa') return null
-  const atuais = Object.keys(dublagens.dados?.[props.midia?.chave] || {})
+  const gravados = dublagens.dados?.[props.midia?.chave] || {}
+  const atuais = Object.keys(gravados)
   const entram = selecionadas.value.map((l) => l.ator?.id).filter(Boolean)
   const saem = selecionadas.value.flatMap((l) => l.substitui || [])
-  return avisoDoLimite(atoresDepoisDaImportacao(atuais, entram, saem))
+  const novos = entram.filter((id) => !(String(id) in gravados)).length
+  return avisoDoLimite({ atores: atoresDepoisDaImportacao(atuais, entram, saem), bytes: tamanhoEstimado(gravados, novos) })
 })
 // as linhas que não mudam nada (já cadastradas iguais) ficam escondidas: só aparecem a pedido
 const mostrarIguais = ref(false)

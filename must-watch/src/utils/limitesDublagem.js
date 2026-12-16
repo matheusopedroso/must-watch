@@ -8,7 +8,7 @@
  * (o Firestore aceita até 1 MB por documento; o aviso de 50% chega pouco antes desta trava).
  */
 export const LIMITES_DUBLAGEM = {
-  dublagens: { campo: 'atores', max: 200, rotulo: 'atores no título' },
+  dublagens: { campo: 'atores', max: 1000, rotulo: 'atores no título' }, // a trava de segurança (o limite de verdade é 1 MB: utils/limiteAtores.js)
   dubladores: { campo: 'obras', max: 2600, rotulo: 'obras no índice do dublador' },
   atoresDublados: { campo: 'obras', max: 2000, rotulo: 'obras no índice do ator' },
 }
