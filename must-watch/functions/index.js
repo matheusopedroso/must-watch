@@ -81,3 +81,4 @@ require('./saindoDoStreaming').registrar(exports, { db, REGION_OPTIONS })
 require('./dublanet').registrar(exports, { REGION_OPTIONS })
 // o vigia do DubLanet: de hora em hora vê se o fórum voltou e guarda as fichas da fila "Esperando o DubLanet"
 require('./vigiaDublanet').registrar(exports, { db, REGION_OPTIONS, TMDB_KEY })
+require('./loteManual').registrar(exports, { db, REGION_OPTIONS, TMDB_KEY }) // o lote do DubLanet à mão (a aba do painel)

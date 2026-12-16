@@ -234,3 +234,15 @@ test('a importação das versões: os tópicos na ordem (sem os de corte), as li
   assert.deepEqual(estado.fila.map((f) => [f.chave, f.versoes || false, f.tid]), [['filme:2', true, null], ['serie:1', true, null], ['serie:3', false, 8]])
   assert.equal(filaParaGravar(estado).fila, fila)
 })
+
+test('à mão: o próximo da fila pelo tipo, e a fila contada', async () => {
+  const { proximoDaFila, contarFila } = await import('../src/utils/loteDublanet.js')
+  const estado = lerFila({ fila: 's1.v f2.20 s3.30 f4.v f5.50' }, '2026-12-16')
+  assert.equal(proximoDaFila(estado, 'tudo').curta, 's1')
+  assert.equal(proximoDaFila(estado, 'filme').curta, 'f2')
+  assert.equal(proximoDaFila(estado, 'serie').curta, 's1')
+  assert.equal(proximoDaFila(estado, 'versoes').curta, 's1')
+  assert.equal(proximoDaFila(lerFila({ fila: 'f2.20' }, '2026-12-16'), 'versoes'), null)
+  assert.equal(proximoDaFila(lerFila({ fila: '' }, '2026-12-16'), 'tudo'), null)
+  assert.deepEqual(contarFila(estado), { total: 5, filmes: 3, series: 2, versoes: 2 })
+})

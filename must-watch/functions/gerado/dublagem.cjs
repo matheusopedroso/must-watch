@@ -6289,6 +6289,22 @@ function montarFilaComVersoes(faltam = [], grupos = null, tentadas = /* @__PURE_
 	}
 	return itens.join(" ");
 }
+var TIPOS_DO_MANUAL = [
+	"tudo",
+	"filme",
+	"serie",
+	"versoes"
+];
+var doTipo = (f, tipo) => tipo === "versoes" ? f.versoes : tipo === "filme" ? f.chave?.startsWith("filme:") : tipo === "serie" ? f.chave?.startsWith("serie:") : true;
+var proximoDaFila = (estado, tipo = "tudo") => estado.fila.find((f) => doTipo(f, tipo)) || null;
+function contarFila(estado) {
+	return {
+		total: estado.fila.length,
+		filmes: estado.fila.filter((f) => doTipo(f, "filme")).length,
+		series: estado.fila.filter((f) => doTipo(f, "serie")).length,
+		versoes: estado.fila.filter((f) => f.versoes).length
+	};
+}
 //#endregion
 //#region src/utils/consumoFirestore.js
 var FUSO_DA_COTA = "America/Los_Angeles";
@@ -6399,6 +6415,7 @@ exports.PRIMEIRO_ANO = PRIMEIRO_ANO;
 exports.RANKING_GERAL = RANKING_GERAL;
 exports.REGISTRO_DE_PARTES = REGISTRO_DE_PARTES;
 exports.SITE = SITE;
+exports.TIPOS_DO_MANUAL = TIPOS_DO_MANUAL;
 exports.TOPICOS_DA_OBRA_COM_VERSOES = TOPICOS_DA_OBRA_COM_VERSOES;
 exports.VERSAO_INDICE_ESTUDIOS = VERSAO_INDICE_ESTUDIOS;
 exports.adiarNaFila = adiarNaFila;
@@ -6437,6 +6454,7 @@ exports.chaveTmdb = chaveTmdb;
 exports.comPagina = comPagina;
 exports.compactarIndiceDublador = compactarIndiceDublador;
 exports.completudeDaDublagem = completudeDaDublagem;
+exports.contarFila = contarFila;
 exports.creditosDaObra = creditosDaObra;
 exports.criarMotorDeImportacao = criarMotorDeImportacao;
 exports.custoDasGravacoes = custoDasGravacoes;
@@ -6575,6 +6593,7 @@ exports.preloadDaFoto = preloadDaFoto;
 exports.preloadDoTopo = preloadDoTopo;
 exports.premioDe = premioDe;
 exports.projecaoDoLote = projecaoDoLote;
+exports.proximoDaFila = proximoDaFila;
 exports.resumir = resumir;
 exports.robotsDoEstudio = robotsDoEstudio;
 exports.rotaPersonagem = rotaPersonagem;

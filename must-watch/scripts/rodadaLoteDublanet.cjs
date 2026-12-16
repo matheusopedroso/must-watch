@@ -76,6 +76,8 @@ async function principal() {
   const [snapFila, snapResumo] = await Promise.all([ref.get(), refResumo.get()])
   const estado = g.lerFila(snapFila.data() || {}, g.diaDaCota(agora))
   if (estado.pausado || snapResumo.data()?.pausado) return sair('o lote está pausado (no painel do admin)')
+  // o admin está importando à mão pela aba do painel (functions/loteManual.js): as duas não mexem na fila juntas
+  if (Number(snapFila.data()?.manualAte) > agora) return sair('o admin está importando à mão no painel (a rodada volta na próxima hora)')
   if (!estado.fila.length) return sair('a fila está vazia (monte com o workflow "Simular o Lote do DubLanet", guardar a fila)')
   const trava = await travaDeCusto(db)
   if (trava) return sair(trava)
@@ -87,6 +89,8 @@ async function principal() {
   const forum = await forumRespondendo()
   if (!forum.ok) return sair(`o DubLanet está lento ou fora (${Math.round(forum.ms / 1000)} s sem resposta)`)
 
+  // enquanto a rodada roda, a importação à mão espera (functions/loteManual.js lê rodandoAte)
+  await ref.set({ rodandoAte: agora + maxMinutos * 60_000 }, { merge: true })
   const dormir = (ms) => new Promise((r) => setTimeout(r, ms))
   const ctx = contextoDoServidor(db, { chaveTmdb, dormir, pausa: 6000 })
   const partesDe = await lerRegistroDePartes(db)
@@ -135,6 +139,7 @@ async function principal() {
   if (!parou) parou = estado.fila.length ? '' : 'a fila acabou'
   } finally {
     await salvar() // sempre: o gasto do dia (hoje.gravacoes) não pode se perder
+    await ref.set({ rodandoAte: 0 }, { merge: true }) // libera a importação à mão
   }
 
   const importadas = feitas.filter((f) => f.status === 'completado')

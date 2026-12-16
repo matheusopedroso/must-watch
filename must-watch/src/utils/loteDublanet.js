@@ -411,3 +411,19 @@ export function montarFilaComVersoes(faltam = [], grupos = null, tentadas = new 
   }
   return itens.join(' ')
 }
+
+/*
+ * A importação À MÃO (16/12/2026, functions/loteManual.js): o próximo item da fila do tipo pedido e a fila contada
+ * para a aba do painel. 'versoes' = os itens ".v" (as obras com versões); 'filme'/'serie' pelo tipo da obra.
+ */
+export const TIPOS_DO_MANUAL = ['tudo', 'filme', 'serie', 'versoes']
+const doTipo = (f, tipo) => tipo === 'versoes' ? f.versoes : tipo === 'filme' ? f.chave?.startsWith('filme:') : tipo === 'serie' ? f.chave?.startsWith('serie:') : true
+export const proximoDaFila = (estado, tipo = 'tudo') => estado.fila.find((f) => doTipo(f, tipo)) || null
+export function contarFila(estado) {
+  return {
+    total: estado.fila.length,
+    filmes: estado.fila.filter((f) => doTipo(f, 'filme')).length,
+    series: estado.fila.filter((f) => doTipo(f, 'serie')).length,
+    versoes: estado.fila.filter((f) => f.versoes).length,
+  }
+}
