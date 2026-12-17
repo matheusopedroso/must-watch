@@ -80,7 +80,7 @@ const LIMITE_FAIXA = 20
 const totalDe = (id) => props.categorias.find((c) => c.id === id)?.total || 0
 
 const ficha = computed(() => (props.semFicha ? [] : fichaDaPessoa({
-  pessoa: props.pessoa, creditos: props.pessoa.creditos, dublagens: props.dublagens, totalTitulos: props.titulos?.length || 0,
+  pessoa: props.pessoa, creditos: props.pessoa.creditos, dublagens: props.dublagens, titulos: props.titulos || [], totalTitulos: props.titulos?.length || 0,
   direcaoDublagem: props.direcaoDublagem, traducao: props.traducao,
   perfilDublagem: props.perfilDublagem, buscarPerfil: props.buscarPerfil, vozOficial: props.vozOficial,
 })))

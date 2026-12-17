@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  anoDe, conhecidoPor, contarObras, dublagensRecentes, estudiosFrequentes, fichaDaPessoa,
+  anoDe, tituloMaisRecente, conhecidoPor, contarObras, dublagensRecentes, estudiosFrequentes, fichaDaPessoa,
   periodoDosAnos, resumoDaDublagem, resumoDasObras, textoDoPeriodo,
 } from '@/utils/detalhesPessoa'
 
@@ -197,4 +197,17 @@ test('ficha: "Na dublagem" conta os mesmos títulos do "Ver tudo" (com as vozes 
   assert.match(linha(fichaDaPessoa({ pessoa: {}, creditos: {}, dublagens, totalTitulos: 14 })), /^14 títulos · 12 atores/)
   // nunca menos que os da própria lista
   assert.match(linha(fichaDaPessoa({ pessoa: {}, creditos: {}, dublagens, totalTitulos: 3 })), /^12 títulos/)
+})
+
+test('o título mais recente (pelo ano de lançamento): sem vozes adicionais nem sem ano; o rótulo muda para quem faleceu', () => {
+  const t = (chave, ano, atores = [{ id: 1 }]) => ({ chave, tipo: 'filme', id: Number(chave.slice(1)), titulo: `T${chave}`, ano, atores })
+  const titulos = [t('f1', '2019'), t('f2', '2025-03-01'), t('f3', '2025-11-20'), t('f4', null), t('f5', '2026', [])]
+  // f5 (2026) é só vozes adicionais; f4 sem ano; no mesmo ano, a data mais nova
+  assert.equal(tituloMaisRecente(titulos).chave, 'f3')
+  assert.equal(tituloMaisRecente([t('f4', null)]), null)
+  assert.equal(tituloMaisRecente([]), null)
+
+  const linha = (pessoa) => fichaDaPessoa({ pessoa, creditos: {}, dublagens: [], titulos, totalTitulos: 5 }).find((l) => l.acao === 'titulo-recente')
+  assert.deepEqual(linha({}), { rotulo: 'Mais recente', valor: 'Tf3 (2025)', acao: 'titulo-recente' })
+  assert.equal(linha({ falecimento: '2020-05-01' }).rotulo, 'Último lançamento com a voz')
 })

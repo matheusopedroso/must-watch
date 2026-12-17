@@ -36,7 +36,7 @@ import { nomeDeArquivo } from '@/utils/cartaoCompartilhar'
 import IconeApp from '@/components/IconeApp.vue'
 import BiografiaPessoa from '@/components/pessoa/BiografiaPessoa.vue'
 import CartaoFicha from '@/components/banner/CartaoFicha.vue'
-import { fichaDaPessoa } from '@/utils/detalhesPessoa'
+import { fichaDaPessoa, tituloMaisRecente } from '@/utils/detalhesPessoa'
 import { useMediaQuery } from '@vueuse/core'
 import VozPrincipal from '@/components/pessoa/VozPrincipal.vue'
 import ErroCarregar from '@/components/ErroCarregar.vue'
@@ -123,7 +123,7 @@ const dadosPessoa = computed(() => dadosDaPessoa(pessoa.value))
  */
 const fichaAoLado = useMediaQuery('(min-width: 761px)')
 const fichaPessoa = computed(() => (pessoa.value ? fichaDaPessoa({
-  pessoa: pessoa.value, creditos: pessoa.value.creditos, dublagens: dublagens.value, totalTitulos: titulosDublados.value.length,
+  pessoa: pessoa.value, creditos: pessoa.value.creditos, dublagens: dublagens.value, titulos: titulosDublados.value, totalTitulos: titulosDublados.value.length,
   direcaoDublagem: creditosFicha.direcao.value, traducao: creditosFicha.traducao.value,
   perfilDublagem: perfilDublagem.value, buscarPerfil: buscarPerfil.value, vozOficial: perfilDublador.value?.vozOficial || [],
 }) : []))
@@ -214,6 +214,11 @@ const jaViuPerfil = ref(false)
 function acaoDaFicha(acao) {
   if (acao === 'perfil-dublagem') { jaViuPerfil.value = true; vendoPerfil.value = true }
   if (acao === 'linha-do-tempo') { jaViuLinha.value = true; vendoLinha.value = true }
+  // "Mais recente": abre o título (a página dele)
+  if (acao === 'titulo-recente') {
+    const t = tituloMaisRecente(titulosDublados.value)
+    if (t) router.push({ name: 'detalhes', params: { tipo: t.tipo, id: t.id } })
+  }
 }
 const cartao = useCartaoDublador({ pessoa, dublagens, titulos: titulosDublados, atoresDublados })
 const rotulosCreditos = rotulosDeCreditos(ehDiretor)
