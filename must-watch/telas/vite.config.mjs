@@ -9,7 +9,7 @@ const app = fileURLToPath(new URL('..', import.meta.url))
 export default defineConfig({
   root: aqui('.'),
   plugins: [vue()],
-  define: { __APP_VERSAO__: '"telas"' },
+  define: { __APP_VERSAO__: '"telas"', __APP_BUILD__: '"telas"' },
   build: { target: 'es2022' },
   esbuild: { target: 'es2022' },
   optimizeDeps: { esbuildOptions: { target: 'es2022' } },

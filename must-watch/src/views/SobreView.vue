@@ -11,6 +11,8 @@ import TopoPagina from '@/components/TopoPagina.vue'
 import BotaoVoltar from '@/components/BotaoVoltar.vue'
 import { useContaStore } from '@/stores/conta'
 import { WIKI_BASE, WIKI_LICENCA, WIKI_NOME } from '@/utils/fontes'
+import { DUBLANET_BASE, DUBLANET_NOME } from '@/utils/fichaDublanet'
+import { ANILIST_BASE, ANILIST_NOME } from '@/utils/fichaAnilist'
 
 // quem já está no beta não precisa de um convite para entrar nele
 const conta = useContaStore()
@@ -55,7 +57,7 @@ const build = __APP_BUILD__
       </p>
     </section>
 
-    <section class="bloco">
+    <section id="dados" class="bloco">
       <h2>De onde vêm os dados</h2>
       <ul class="fontes">
         <li>
@@ -67,10 +69,11 @@ const build = __APP_BUILD__
           <b>Onde assistir:</b> dados do <a href="https://www.justwatch.com/br" target="_blank" rel="noopener">JustWatch</a>, via TMDB.
         </li>
         <li>
-          <b>Dublagem:</b> parte vem da <a :href="WIKI_BASE" target="_blank" rel="noopener">{{ WIKI_NOME }}</a>, feita por fãs, sob a licença
-          <a :href="WIKI_LICENCA.url" target="_blank" rel="noopener">{{ WIKI_LICENCA.nome }}</a>; nos animes, parte vem do
-          <a href="https://anilist.co" target="_blank" rel="noopener">AniList</a>; o resto é cadastrado e revisado no próprio app.
-          Pode haver erros ou informações incompletas.
+          <b>Dublagem:</b> vem de fichas feitas por fãs. Da <a :href="WIKI_BASE" target="_blank" rel="noopener">{{ WIKI_NOME }}</a>, sob a licença
+          <a :href="WIKI_LICENCA.url" target="_blank" rel="noopener">{{ WIKI_LICENCA.nome }}</a>; da Dublapédia do fórum
+          <a :href="DUBLANET_BASE" target="_blank" rel="noopener">{{ DUBLANET_NOME }}</a>; e, nos animes, do
+          <a :href="ANILIST_BASE" target="_blank" rel="noopener">{{ ANILIST_NOME }}</a>. O resto é cadastrado e revisado no próprio app.
+          Cada título mostra de onde veio a dublagem dele, com o link para a ficha original. Pode haver erros ou informações incompletas.
         </li>
         <li><b>Notas do IMDb, Rotten Tomatoes e Metacritic:</b> via OMDb.</li>
         <li><b>Histórico de quem conecta:</b> <a href="https://trakt.tv" target="_blank" rel="noopener">Trakt</a>.</li>
@@ -80,6 +83,20 @@ const build = __APP_BUILD__
           a dublagem é uma obra à parte e não está em domínio público.
         </li>
       </ul>
+    </section>
+
+    <section class="bloco">
+      <h2>Obrigado, comunidade da dublagem</h2>
+      <p>
+        Nada disso existiria sem quem registra, há anos, quem dublou cada personagem: os editores da
+        <a :href="WIKI_BASE" target="_blank" rel="noopener">{{ WIKI_NOME }}</a>, os colaboradores da Dublapédia do
+        <a :href="DUBLANET_BASE" target="_blank" rel="noopener">{{ DUBLANET_NOME }}</a> e a comunidade do
+        <a :href="ANILIST_BASE" target="_blank" rel="noopener">{{ ANILIST_NOME }}</a>. O Must Watch quer levar mais gente até esse trabalho.
+      </p>
+      <p class="dica">
+        Faz parte de uma dessas comunidades e quer sugerir algo, corrigir um crédito ou conversar sobre uma parceria?
+        Escreva para <a :href="mailtoContato('Comunidade da dublagem')">{{ EMAIL_CONTATO }}</a>.
+      </p>
     </section>
 
     <section class="bloco">

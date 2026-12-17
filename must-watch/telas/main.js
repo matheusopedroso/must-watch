@@ -9,6 +9,7 @@
  *   /lote-dublanet-manual a aba "Lote do DubLanet" (a fila à mão, com a função de mentira)
  *   /titulos-dublados  "Títulos dublados" da pessoa (o botão Filtros, o Ano por década)
  *   /elenco-cards       a aba Elenco em cards do título (o carrossel de 20, com a fotinha do dublador)
+ *   /sobre              a página Sobre (de onde vêm os dados e o obrigado às comunidades)
  *   /auditoria          a Auditoria em abas (?aba=conferir&fonte=dublanet: o que o lote importou)
  * Os dados: telas/falsos/ (e os aliases em telas/vite.config.mjs).
  */
@@ -27,6 +28,7 @@ const telas = {
   '/elenco-cards': () => import('@/components/titulo/AbaElencoCards.vue'),
   '/titulos-dublados': () => import('@/components/pessoa/AbaTitulosDublados.vue'),
   '/lote-dublanet-manual': () => import('@/components/admin/LoteDublanetManual.vue'),
+  '/sobre': () => import('@/views/SobreView.vue'),
 }
 const anime = { chave: 'serie:46260', tipo: 'serie', id: 46260, titulo: 'Naruto', tituloOriginal: 'NARUTO -ナルト-', ano: '2002', idioma: 'ja', generoIds: [16], elenco: [], elencoSecundario: [] }
 
@@ -34,7 +36,7 @@ const caminho = location.pathname.replace(/\/$/, '') || '/lote'
 const Tela = (await (telas[caminho] || telas['/lote'])()).default
 // as rotas com nome que as telas linkam (RouterLink por nome quebra sem elas)
 const vazio = { render: () => null }
-const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: Tela }, { path: '/titulo/:tipo/:id', name: 'detalhes', component: vazio }, { path: '/admin/auditoria', name: 'auditoria', component: vazio }, { path: '/titulo/:tipo/:id/elenco', name: 'elenco', component: vazio }, { path: '/ator/:id', name: 'ator', component: vazio }] })
+const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: Tela }, { path: '/titulo/:tipo/:id', name: 'detalhes', component: vazio }, { path: '/admin/auditoria', name: 'auditoria', component: vazio }, { path: '/titulo/:tipo/:id/elenco', name: 'elenco', component: vazio }, { path: '/ator/:id', name: 'ator', component: vazio }, { path: '/entrar', name: 'entrar', component: vazio }, { path: '/dubladores', name: 'dubladores', component: vazio }] })
 const App = {
   render: () => h('div', { class: 'admin', style: 'padding:24px;max-width:1100px' }, [
     caminho === '/modal' ? h(Tela, { aberto: true, midia: anime }) : caminho === '/titulos-dublados' ? h(Tela, { titulos: titulosFalsos, nomePessoa: 'Fulano' }) : caminho === '/elenco-cards' ? h(Tela, { midia: midiaElenco, podeEditar: new URLSearchParams(location.search).has('admin') }) : h(Tela),
