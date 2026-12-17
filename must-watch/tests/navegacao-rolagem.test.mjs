@@ -13,3 +13,20 @@ test('tela nova abre no topo; mudar só a query não rola', () => {
   assert.deepEqual(rolagemEntreTelas({ path: '/busca' }, { path: '/' }, null), { top: 0 })
   assert.equal(rolagemEntreTelas({ path: '/descobrir' }, { path: '/descobrir' }, { top: 300 }), false)
 })
+
+test('link com âncora (/sobre#dados): rola até a seção quando ela existir; sem ela, o topo', async () => {
+  const antes = { window: globalThis.window, document: globalThis.document, performance: globalThis.performance, raf: globalThis.requestAnimationFrame }
+  let existe = false
+  globalThis.window = {}
+  globalThis.requestAnimationFrame = (f) => setTimeout(f, 1)
+  globalThis.document = { querySelector: (s) => (existe && s === '#dados' ? {} : null) }
+  try {
+    setTimeout(() => { existe = true }, 10) // a tela ainda está montando
+    assert.deepEqual(await rolagemEntreTelas({ path: '/sobre', hash: '#dados' }, { path: '/titulo/filme/1' }, null), { el: '#dados', top: 96 })
+    existe = false
+    globalThis.performance = { now: (() => { let t = 0; return () => (t += 500) })() } // passa da espera
+    assert.deepEqual(await rolagemEntreTelas({ path: '/sobre', hash: '#nada' }, { path: '/' }, null), { top: 0 })
+  } finally {
+    Object.assign(globalThis, { window: antes.window, document: antes.document, performance: antes.performance, requestAnimationFrame: antes.raf })
+  }
+})

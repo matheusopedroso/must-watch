@@ -3,8 +3,10 @@
  * Crédito dos dados de dublagem + aviso de que podem ter erros. Quem creditar: utils/creditoDublagem.js
  *   (a fonte da obra com o link exato, as que completaram as vozes e, nas páginas gerais, todas).
  * Só a Dublagem Wiki leva a licença (CC BY-SA); DubLanet e AniList levam o link.
+ * "Sobre os dados" leva à seção da página Sobre (/sobre#dados; a rolagem até a âncora: router/rolagem.js).
  */
 import { computed } from 'vue'
+import { RouterLink } from 'vue-router'
 import { fontesDoCredito } from '@/utils/creditoDublagem'
 
 const props = defineProps({
@@ -23,6 +25,7 @@ const separador = (i) => (i === 0 ? '' : i === fontes.value.length - 1 ? ' e ' :
       <a :href="f.url" target="_blank" rel="noopener">{{ f.nome }}</a><template v-if="f.licenca">
         (<a :href="f.licenca.url" target="_blank" rel="noopener license">{{ f.licenca.nome }}</a>)</template></template>,
     feitos por fãs. Pode haver erros ou informações incompletas.
+    <RouterLink :to="{ name: 'sobre', hash: '#dados' }">Sobre os dados</RouterLink>
   </p>
 </template>
 

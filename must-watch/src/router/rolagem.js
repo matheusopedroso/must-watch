@@ -7,14 +7,18 @@
  * quadro, a página ter altura para aquela posição — no máximo ESPERA_MAXIMA; passou disso, vai
  * até onde der.
  * Tela nova abre no topo; mudar só a query da mesma tela (aba, filtro) não mexe na rolagem.
+ * Link com âncora (/sobre#dados): espera a seção existir (a tela é carregada sob demanda) e para nela,
+ * abaixo do menu flutuante (--topo-pagina, 92px → 96, múltiplo de 8); não achou a tempo, o topo.
  */
 export const ESPERA_MAXIMA = 1200
+const FOLGA_DO_MENU = 96
 
 /* a página já tem altura para rolar até `topo`? (4px de folga para arredondamento) */
 export const cabeNaPagina = (topo, alturaDaPagina, alturaDaJanela) => alturaDaPagina - alturaDaJanela >= topo - 4
 
 export function rolagemEntreTelas(to, from, posicaoSalva) {
   if (to.path === from.path) return false
+  if (!posicaoSalva && to.hash && typeof window !== 'undefined') return esperarAncora(to.hash)
   if (!posicaoSalva) return { top: 0 }
   if (typeof window === 'undefined') return posicaoSalva
   return new Promise((pronto) => {
@@ -22,6 +26,20 @@ export function rolagemEntreTelas(to, from, posicaoSalva) {
     const tentar = () => {
       const cabe = cabeNaPagina(posicaoSalva.top || 0, document.documentElement.scrollHeight, window.innerHeight)
       if (cabe || performance.now() - inicio > ESPERA_MAXIMA) pronto(posicaoSalva)
+      else requestAnimationFrame(tentar)
+    }
+    requestAnimationFrame(tentar)
+  })
+}
+
+function esperarAncora(hash) {
+  return new Promise((pronto) => {
+    const inicio = performance.now()
+    const tentar = () => {
+      let existe = null
+      try { existe = document.querySelector(hash) } catch { /* âncora que não é seletor válido */ }
+      if (existe) pronto({ el: hash, top: FOLGA_DO_MENU })
+      else if (performance.now() - inicio > ESPERA_MAXIMA) pronto({ top: 0 })
       else requestAnimationFrame(tentar)
     }
     requestAnimationFrame(tentar)
