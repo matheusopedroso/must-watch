@@ -24,7 +24,7 @@ import CartaoPessoa from '@/components/CartaoPessoa.vue'
 import TagPessoa from '@/components/TagPessoa.vue'
 import { buscarNomesLatinos, nomeLatinoDe } from '@/services/nomesLatinos'
 import ModalAcoes from '@/components/ModalAcoes.vue'
-import { ehDaWiki } from '@/utils/fontes'
+import { fontesDoCredito } from '@/utils/creditoDublagem'
 import { elencoPorDublador } from '@/utils/elencoPorDublador'
 import { doEstudio, ehDoEstudio, estudiosDoElenco } from '@/utils/estudiosDoElenco'
 import { papelDe } from '@/utils/papelDublador'
@@ -60,6 +60,12 @@ const criadores = computed(() => props.midia.direcaoPessoas?.length
 const { todoPrincipal, todoSecundario, dubladoresDe, comFotoLocal } = useElencoDoTitulo(() => props.midia)
 const ui = useUiStore()
 const fonteDublagem = computed(() => dublagens.fonteDe(props.midia.chave))
+// o crédito: a fonte da obra e as que completaram as vozes (utils/creditoDublagem.js)
+const fontesDaDublagem = computed(() => {
+  if (!fonteDublagem.value) return []
+  const origens = Object.values(dublagens.dados?.[props.midia.chave] || {}).flatMap((v) => (v?.lista || []).map((d) => d?.origem))
+  return fontesDoCredito({ ...fonteDublagem.value, origens })
+})
 // conferida por você (selo para todos) ou importada sozinha (o admin confere e marca)
 const revisao = computed(() => dublagens.revisaoDe(props.midia.chave)?.status || null)
 const marcando = ref(false)
@@ -277,10 +283,9 @@ watchDebounced(elencoAtual, (lista) => {
         <span v-if="revisao === 'conferida'" class="selo-conferida d-flex align-center radius-pilula" title="Conferida pela equipe do Must Watch">
           <IconeApp nome="visto" /> Conferida
         </span>
-        <span v-if="fonteDublagem">
+        <span v-if="fontesDaDublagem.length">
           Dados de dublagem:
-          <a :href="fonteDublagem.url" target="_blank" rel="noopener">{{ fonteDublagem.nome }}</a>
-          <template v-if="ehDaWiki(fonteDublagem)">&nbsp;(CC BY-SA)</template>
+          <template v-for="(f, i) in fontesDaDublagem" :key="f.id">{{ i ? ', ' : '' }}<a :href="f.url" target="_blank" rel="noopener">{{ f.nome }}</a><template v-if="f.licenca">&nbsp;({{ f.licenca.nome }})</template></template>
         </span>
         <!-- admin: a importação foi sozinha; depois de olhar as vozes, marca como conferida -->
         <button v-if="ehAdmin && revisao === 'automatica'" class="marcar-conferida" type="button" :disabled="marcando" @click="marcarConferida">

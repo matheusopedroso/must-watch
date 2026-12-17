@@ -193,7 +193,7 @@ async function puxarDaWiki(d) {
         </div>
       </section>
     </div>
-    <CreditoDublagem :url="fonte?.url || ''" :nome="fonte?.nome || ''" :anilist="lista.some((d) => d.origem === 'anilist')" />
+    <CreditoDublagem :url="fonte?.url || ''" :nome="fonte?.nome || ''" :origens="lista.map((d) => d.origem)" />
   </ModalBase>
 
   <ModalAmostrasVoz

@@ -8,7 +8,8 @@
  * Só regra (app e servidor, via utils/paraServidor.js); testes em tests/ficha-dublanet.test.mjs.
  */
 export const DUBLANET_NOME = 'DubLanet'
-const BASE = 'https://www.dublanet.com.br/comunidade'
+export const DUBLANET_BASE = 'https://www.dublanet.com.br/comunidade'
+const BASE = DUBLANET_BASE
 const MAX_TEXTO = 20_000
 const MAX_RESPOSTAS = 10
 
