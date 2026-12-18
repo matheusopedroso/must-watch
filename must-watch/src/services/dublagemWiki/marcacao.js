@@ -322,3 +322,21 @@ export function estudioDaColuna(rotulos) {
   const m = ultimo.match(/\(([^)]+)\)/)
   return m && !naoEhEstudio(m[1].trim()) ? m[1].trim() : null
 }
+
+/*
+ * O texto SEM uma seção (o título e o corpo, até o próximo título do mesmo nível ou maior), em qualquer nível.
+ * Ex.: tirar "=== Vozes Adicionais ===" de dentro da seção de elenco: a tabela dela (uma coluna por estúdio, com
+ * "====Estúdio====" e "*[[Nome]]") não é do elenco (A Primeira Noite de um Homem, 18/12/2026).
+ */
+export function semSecao(texto, titulos) {
+  const alvo = titulos.map(normalizarNome)
+  const saida = []
+  let pulando = 0 // o nível do título da seção que está sendo tirada (0: nenhuma)
+  for (const linha of String(texto || '').split('\n')) {
+    const m = linha.match(/^(=+)\s*(.*?)\s*\1\s*$/)
+    if (m && pulando && m[1].length <= pulando) pulando = 0
+    if (!pulando && m && alvo.includes(normalizarNome(m[2]))) { pulando = m[1].length; continue }
+    if (!pulando) saida.push(linha)
+  }
+  return saida.join('\n')
+}

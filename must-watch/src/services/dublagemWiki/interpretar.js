@@ -4,7 +4,7 @@
 import { ehCreditoTecnico, ehNaoCreditado } from '../../utils/nomeDePessoa.js'
 import { interpretarFormatoDublanet } from './dublanet.js'
 import { contextoDoTitulo, estudiosDoInfobox, lerFichaDublagem, lerTemporadas } from './infobox.js'
-import { ehImagem, estudioDaColuna, lerTabelas, limparMarcacao, naoEhEstudio, normalizarNome, secao, secoesQueComecam, semValor, separarNomes, separarNomesComNota } from './marcacao.js'
+import { ehImagem, estudioDaColuna, lerTabelas, limparMarcacao, naoEhEstudio, normalizarNome, secao, secoesQueComecam, semSecao, semValor, separarNomes, separarNomesComNota } from './marcacao.js'
 import { comIds, versaoDaAnotacao, versaoDaColuna } from '@/utils/versoesDublagem'
 import { estudioUnicoDaVersao } from '@/utils/estudiosDublagem'
 
@@ -95,8 +95,9 @@ export function interpretarWikitexto(texto, { totalTemporadas = 0 } = {}) {
     return false
   }
 
-  // "== Elenco ==", ou o elenco dividido em seções: "== Elenco (UniDub - Série Integral) =="
-  const trechoElenco = secoesQueComecam(wiki, ['Elenco', 'Dublagem'])
+  // "== Elenco ==", ou o elenco dividido em seções: "== Elenco (UniDub - Série Integral) =="; sem as "Vozes
+  // Adicionais" que moram dentro dela (a tabela delas, uma coluna por estúdio, não é do elenco; lidas lá embaixo)
+  const trechoElenco = semSecao(secoesQueComecam(wiki, ['Elenco', 'Dublagem']), ['Vozes Adicionais'])
 
   /*
    * O estúdio de um título de seção/tabela com o nome entre parênteses, quando é um dos do

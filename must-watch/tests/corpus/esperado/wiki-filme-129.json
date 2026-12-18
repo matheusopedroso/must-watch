@@ -1,12 +1,12 @@
 {
  "origem": "wiki",
- "linhas": 15,
+ "linhas": 14,
  "porComo": {
   "nome/grafia": 2,
   "nome/igual": 6,
   "nome/outro-nome": 3,
   "personagem/igual": 1,
-  "sem-ator": 3
+  "sem-ator": 2
  },
  "estudios": [
   "Delart",
@@ -29,7 +29,6 @@
   "Takehiko Ono (Aniyaku) → 小野武彦 #544088 · personagem/igual · Luiz Carlos Persy {Delart} <v1> / Jorge Lucas {MGE Studios} <v2> / Rafael Corrêa {Mídia P} <v3>",
   "Yō Ōizumi (Capataz) → 大泉洋 #40450 · nome/outro-nome · Carlos Seidl {Delart} <v1> / Ricardo Rossatto {MGE Studios} <v2> / Bruno Tarta {Mídia P} <v3>",
   "Koba Hayashi (Espírito do Rio) → — · sem-ator · Guilherme Lopes {MGE Studios} <v2>",
-  "Tatsuya Gashuin (Aogaeru) → 我修院達也 #19592 · nome/outro-nome · Mauro Ramos {Delart} <v1> / Mário Jorge Andrade {MGE Studios} <v2> / João Vitor Balboa {Mídia P} <v3>",
-  "MGE Studios (Delart *Francisco José *Luiz Carlos Persy *Maíra Góes *Márcia Morelli *Mauro Ramos *Nair Amorim *Rosane Corrêa) → — · sem-ator · Mídia P / * Digão Vicente"
+  "Tatsuya Gashuin (Aogaeru) → 我修院達也 #19592 · nome/outro-nome · Mauro Ramos {Delart} <v1> / Mário Jorge Andrade {MGE Studios} <v2> / João Vitor Balboa {Mídia P} <v3>"
  ]
 }

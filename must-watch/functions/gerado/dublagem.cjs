@@ -4750,6 +4750,21 @@ function estudioDaColuna(rotulos) {
 	const m = ultimo.match(/\(([^)]+)\)/);
 	return m && !naoEhEstudio(m[1].trim()) ? m[1].trim() : null;
 }
+function semSecao(texto, titulos) {
+	const alvo = titulos.map(normalizarNome);
+	const saida = [];
+	let pulando = 0;
+	for (const linha of String(texto || "").split("\n")) {
+		const m = linha.match(/^(=+)\s*(.*?)\s*\1\s*$/);
+		if (m && pulando && m[1].length <= pulando) pulando = 0;
+		if (!pulando && m && alvo.includes(normalizarNome(m[2]))) {
+			pulando = m[1].length;
+			continue;
+		}
+		if (!pulando) saida.push(linha);
+	}
+	return saida.join("\n");
+}
 //#endregion
 //#region src/utils/listaImportacao.js
 var observacaoJunta = (gravada, daWiki) => gravada && !(papelDaObservacao(daWiki) && !papelDaObservacao(gravada)) ? gravada : daWiki || gravada || null;
@@ -5179,7 +5194,7 @@ function interpretarWikitexto(texto, { totalTemporadas = 0 } = {}) {
 		}
 		return false;
 	};
-	const trechoElenco = secoesQueComecam(wiki, ["Elenco", "Dublagem"]);
+	const trechoElenco = semSecao(secoesQueComecam(wiki, ["Elenco", "Dublagem"]), ["Vozes Adicionais"]);
 	const estudioDoTitulo = (titulo) => {
 		const dentro = (String(titulo || "").match(/\(([^)]+)\)/) || [])[1];
 		if (!dentro) return null;
