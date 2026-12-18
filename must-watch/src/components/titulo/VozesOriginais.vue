@@ -42,7 +42,7 @@ function abrir(a) {
 
 <template>
   <section v-if="vozes.length" class="d-grid gap-default" aria-labelledby="vozes-originais-titulo">
-    <CabecalhoSecao id="vozes-originais" titulo="Vozes originais" :total="vozes.length" :setas="false">
+    <CabecalhoSecao id="vozes-originais" titulo="Vozes originais" :total="vozes.length" :unidade="['voz', 'vozes']" :setas="false">
       <template #icone><span class="cabecalho-secao-icone" aria-hidden="true"><IconeApp nome="microfone" /></span></template>
     </CabecalhoSecao>
     <TrilhoComSetas largura="168px" largura-movel="124px" espaco="16px" espaco-movel="8px" rotulo="Vozes originais">

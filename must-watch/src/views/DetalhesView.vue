@@ -21,6 +21,7 @@ import { useMediaQuery } from '@vueuse/core'
 import Abas from '@/components/Abas.vue'
 import AbaElenco from '@/components/titulo/AbaElenco.vue'
 import AbaElencoCards from '@/components/titulo/AbaElencoCards.vue'
+import TopoElenco from '@/components/titulo/TopoElenco.vue'
 import AbaDetalhes from '@/components/titulo/AbaDetalhes.vue'
 import AbaNovidades from '@/components/titulo/AbaNovidades.vue'
 import { novidadesDoTitulo } from '@/utils/novidadesTitulo'
@@ -102,6 +103,7 @@ const abaVista = computed(() => (soElenco.value ? 'elenco-completo' : aba.value)
 // "← título": quem veio da aba Elenco volta pelo histórico (o voltar do celular não cai de novo aqui);
 // quem chegou direto (link, recarga) troca esta página pela do título
 const rotaDoTituloNoElenco = computed(() => ({ name: 'detalhes', params: { tipo: route.params.tipo, id: route.params.id }, query: { aba: 'elenco' } }))
+const hrefDoTitulo = computed(() => router.resolve(rotaDoTituloNoElenco.value).href)
 function voltarAoTitulo() {
   const anterior = String(window.history.state?.back || '')
   if (anterior.startsWith(`/titulo/${route.params.tipo}/${route.params.id}`) && !anterior.includes('/elenco')) router.back()
@@ -293,6 +295,16 @@ const montarLegenda = useJaAbriu(editandoLegenda)
 
     <ErroCarregar v-if="erro && !midia" class="detalhe-erro" :tipo="erro" o-que="o título" @tentar="tentarDeNovo" @voltar="voltar" />
 
+    <!-- o elenco aberto pelo link direto, antes de qualquer dado do título: o topo e o esqueleto -->
+    <div v-else-if="soElenco && !midia" class="conteudo">
+      <TopoElenco :href="hrefDoTitulo" @voltar="voltarAoTitulo" />
+      <div class="carregando" aria-busy="true">
+        <div class="esqueleto linha" style="width: 90%"></div>
+        <div class="esqueleto linha" style="width: 75%"></div>
+        <div class="esqueleto linha" style="width: 60%"></div>
+      </div>
+    </div>
+
     <template v-else-if="midia">
       <!-- o banner: a cena de ponta a ponta (computador) ou a galeria (celular), com o título,
            as notas, as ações e a sinopse por cima; a ficha no canto direito (computador) -->
@@ -429,6 +441,8 @@ const montarLegenda = useJaAbriu(editandoLegenda)
       </section>
 
       <div class="conteudo">
+        <!-- a página do elenco completo: o topo aparece já no carregamento (components/titulo/TopoElenco.vue) -->
+        <TopoElenco v-if="soElenco" :titulo="midia.titulo" :href="hrefDoTitulo" @voltar="voltarAoTitulo" />
         <div v-if="carregando" class="carregando">
           <div class="esqueleto linha" style="width: 90%"></div>
           <div class="esqueleto linha" style="width: 75%"></div>
@@ -437,11 +451,6 @@ const montarLegenda = useJaAbriu(editandoLegenda)
 
         <template v-else-if="midia.completo">
           <!-- o plano de maratona desta série: o que ver hoje e até quando (só com plano) -->
-          <!-- a página do elenco completo: só o nome do título (volta para a aba Elenco) e o título da página -->
-          <header v-if="soElenco" class="topo-elenco d-grid gap-sx m-b-md">
-            <a class="voltar-titulo" :href="router.resolve(rotaDoTituloNoElenco).href" @click.prevent="voltarAoTitulo">← {{ midia.titulo }}</a>
-            <h1 class="m-0">Elenco</h1>
-          </header>
           <PlanoMaratona v-if="!soElenco && midia.tipo === 'serie'" class="m-b-md" :midia="midia" @editar="maratonaAberta = true" />
           <!-- voltando à série depois de um tempo: os últimos que você viu e quem é quem -->
           <OndeParei v-if="!soElenco && midia.tipo === 'serie'" class="m-b-md" :serie-id="midia.id" :serie-chave="chave" com-continuar />
@@ -687,7 +696,4 @@ h1.com-logo { line-height: 0; }
   .hero.hero-titulo { min-height: 0; display: block; padding: max(96px, 34vw) 16px 8px; }
   .generos { font-size: 0.75rem; }
 }
-.topo-elenco h1 { font-size: 1.75rem; line-height: 1.2; }
-.voltar-titulo { justify-self: start; color: var(--gold); font-size: 0.875rem; font-weight: 700; text-decoration: none; }
-.voltar-titulo:hover, .voltar-titulo:focus-visible { text-decoration: underline; }
 </style>

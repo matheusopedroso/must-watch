@@ -13,17 +13,21 @@
  * Slots: "icone" troca o ícone (ex.: foto do dublador); "acao" ("Ver tudo") entra por último, rente ao
  * canto: no PC as setas e o "⋮" só aparecem com o mouse, e o espaço deles fica à esquerda do link.
  * `total`: a quantidade, em cinza ao lado do nome ("Continuar assistindo 4"); sem ele, nada.
+ *   `unidade`: o que se conta, para o leitor de tela ("5 vozes"); padrão: títulos.
  * O estilo fica no CSS global (assets/components/_cabecalho-secao.scss).
  */
+import { computed } from 'vue'
 import MenuSecaoInicio from './MenuSecaoInicio.vue'
+import { plural } from '@/utils/numeros'
 
-defineProps({
+const props = defineProps({
   id: { type: String, required: true }, // vira "<id>-titulo", para o aria-labelledby da seção
   titulo: { type: String, required: true },
   icone: { type: String, default: '✦' },
   nivel: { type: String, default: 'span' }, // 'h1' só no título principal da Início
   secaoInicio: { type: String, default: '' }, // id em utils/secoesInicio.js: mostra o "⋮"
   total: { type: Number, default: null }, // quantos há na seção (em cinza, ao lado do nome)
+  unidade: { type: Array, default: () => ['título', 'títulos'] }, // [singular, plural] do total, para o leitor de tela
   setas: { type: Boolean, default: true },
   podeVoltar: { type: Boolean, default: false },
   podeAvancar: { type: Boolean, default: false },
@@ -32,6 +36,7 @@ defineProps({
   rotuloAvancar: { type: String, default: '' },
 })
 defineEmits(['voltar', 'avancar'])
+const rotuloDoTotal = computed(() => plural(props.total, props.unidade[0], props.unidade[1]))
 </script>
 
 <template>
@@ -39,7 +44,7 @@ defineEmits(['voltar', 'avancar'])
     <component :is="nivel" class="cabecalho-secao-titulo">
       <slot name="icone"><span class="cabecalho-secao-icone" aria-hidden="true">{{ icone }}</span></slot>
       <span :id="`${id}-titulo`">{{ titulo }}</span>
-      <span v-if="total" class="cabecalho-secao-total" :aria-label="`${total} ${total === 1 ? 'título' : 'títulos'}`">{{ total }}</span>
+      <span v-if="total" class="cabecalho-secao-total" :aria-label="rotuloDoTotal">{{ total }}</span>
     </component>
     <span class="cabecalho-secao-nav">
       <template v-if="setas">
