@@ -12,6 +12,9 @@ on:
       plano:
         description: 'Só o plano destas obras, sem gravar (ex.: filme:639,serie:95): a ficha somada e as versões de cada voz'
         default: ''
+      ano:
+        description: 'O ano da dublagem que cada voz ganharia no índice (ex.: filme:639,filme:105), sem gravar'
+        default: ''
 permissions:
   contents: read
 concurrency:
@@ -41,7 +44,8 @@ jobs:
           ENV_PRODUCAO: ${{ secrets.ENV_PRODUCAO }}
           AMOSTRA: ${{ inputs.amostra }}
           PLANO: ${{ inputs.plano }}
-        run: node scripts/simularVersoesDublanet.cjs --amostra "${AMOSTRA:-16}" ${PLANO:+--plano "$PLANO"}
+          ANO: ${{ inputs.ano }}
+        run: node scripts/simularVersoesDublanet.cjs --amostra "${AMOSTRA:-16}" ${PLANO:+--plano "$PLANO"} ${ANO:+--ano "$ANO"}
       - name: Guardar a lista
         if: always()
         uses: actions/upload-artifact@v7

@@ -176,15 +176,19 @@ export function dublagensRecentes(titulos = [], limite = 12, { destaque = null, 
 // totalTitulos: os "Títulos dublados" da página (com as vozes adicionais: composables/useDublagemDaPessoa.js) — a ficha
 // mostra o mesmo número do "Ver tudo (N)" (dez/2026: 1.780 na ficha × 1.794 na lista, a diferença eram as adicionais)
 /*
- * O título dublado mais recente (17/12/2026, a linha "Mais recente" da ficha): pelo ANO DE LANÇAMENTO da obra, que a
+ * O título dublado mais recente (17/12/2026, a linha "Mais recente" da ficha): pelo ANO DA DUBLAGEM quando é uma redublagem
+ * (anoDublagem, 18/12/2026) e, senão, pelo ANO DE LANÇAMENTO da obra, que a
  * lista do dublador traz — não é o ano da gravação (uma redublagem de filme antigo entra pelo ano do filme; uma série,
  * pelo da estreia). Fora os títulos sem ano e os só de vozes adicionais. No mesmo ano, a data mais nova, se houver.
  */
+// numa redublagem, o ano dela (anoDublagem, do índice do dublador) vale sobre o do lançamento
+const quandoDublou = (t) => t?.anoDublagem || t?.ano
+
 export function tituloMaisRecente(titulos = []) {
   let melhor = null
   for (const t of titulos) {
-    if (!t?.atores?.length || !anoDe(t.ano)) continue
-    if (!melhor || String(t.ano) > String(melhor.ano)) melhor = t
+    if (!t?.atores?.length || !anoDe(quandoDublou(t))) continue
+    if (!melhor || String(quandoDublou(t)) > String(quandoDublou(melhor))) melhor = t
   }
   return melhor
 }
@@ -223,7 +227,7 @@ export function fichaDaPessoa({ pessoa, creditos, dublagens = [], titulos = [], 
   // o lançamento mais recente com a voz dele (tituloMaisRecente); para quem faleceu, "último", e pode ser póstumo
   const recente = tituloMaisRecente(titulos)
   if (recente) {
-    ficha.push({ rotulo: pessoa?.falecimento ? 'Último lançamento com a voz' : 'Mais recente', valor: `${recente.titulo} (${anoDe(recente.ano)})`, acao: 'titulo-recente' })
+    ficha.push({ rotulo: pessoa?.falecimento ? 'Último lançamento com a voz' : 'Mais recente', valor: recente.anoDublagem ? `${recente.titulo} (dublagem de ${recente.anoDublagem})` : `${recente.titulo} (${anoDe(recente.ano)})`, acao: 'titulo-recente' })
   }
   // os atores que ele fez na maioria dos títulos (utils/vozOficial.js; a rotina grava no documento dele)
   if (vozOficial?.length) ficha.push({ rotulo: 'Voz oficial de', valor: textoVozOficial(vozOficial) })

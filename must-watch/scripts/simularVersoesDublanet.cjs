@@ -62,6 +62,40 @@ async function principal() {
     return (await tmdb(caminho, base))?.results || []
   }
 
+  // --ano filme:639,serie:95: o ANO DA DUBLAGEM que cada voz ganharia no índice do dublador, se a obra fosse regravada
+  // como está hoje (a mesma montarGravacoesDublagem da gravação real; docs/superpowers/specs/2026-12-18-ano-da-dublagem-design.md).
+  // Nada é gravado: 1 leitura por obra (+ o TMDB). Confere a regra contra documentos de verdade antes da migração.
+  const iAno = process.argv.indexOf('--ano')
+  if (iAno >= 0) {
+    const ctxAno = contextoDoServidor(db, { chaveTmdb, dormir, pausa: 0 })
+    const linhas = ['## O ano da dublagem no índice (nada gravado)', '']
+    for (const chave of String(process.argv[iAno + 1] || '').split(',').filter(Boolean)) {
+      const midia = await ctxAno.midiaDaObra(chave)
+      const dados = (await db.doc(`dublagens/${chave}`).get()).data() || {}
+      const versoes = g.normalizarFicha(dados.ficha).versoes
+      const entradas = Object.entries(dados.atores || {})
+        .filter(([, v]) => listaDe(v).length)
+        .map(([id, v]) => ({ ator: { id: /^\d+$/.test(id) ? Number(id) : id, nome: v.nome || id, personagem: v.personagem || null }, lista: listaDe(v), anteriores: listaDe(v) }))
+      const obra = { tipo: midia.tipo, id: midia.id, titulo: midia.titulo, poster: midia.poster || null, ano: midia.ano }
+      const { gravacoes } = g.montarGravacoesDublagem(chave, entradas, obra, { versoesDaObra: versoes }, { agora: Date.now() })
+      const porAno = new Map()
+      for (const [caminho, valor] of gravacoes) {
+        if (!caminho.startsWith('dubladores/')) continue
+        for (const o of Object.values(valor.obras || {})) {
+          const ano = typeof o.anoDublagem === 'string' ? o.anoDublagem : '(sem: original ou sem ano)'
+          if (!porAno.has(ano)) porAno.set(ano, [])
+          porAno.get(ano).push(String(valor.nome || caminho.split('/')[1]))
+        }
+      }
+      linhas.push(`### ${midia.titulo} \`${chave}\` · lançamento ${midia.ano || '?'} · versões: ${versoes.map((v) => `${v.id} ${v.estudio || '?'} ${v.ano || 's/ ano'}`).join(' · ') || 'nenhuma'}`)
+      for (const [ano, nomes] of porAno) linhas.push(`- **${ano}**: ${nomes.length} vozes (${nomes.slice(0, 6).join(', ')}${nomes.length > 6 ? '…' : ''})`)
+      linhas.push('')
+    }
+    console.log(linhas.join('\n'))
+    if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, linhas.join('\n'))
+    return
+  }
+
   // --plano filme:639,serie:95: o que a importação das versões gravaria em cada obra (planoDaObra em modo versão,
   // cada tópico contra a obra como está hoje), sem gravar: a ficha somada e a lista de alguns atores, com as versões
   const iPlano = process.argv.indexOf('--plano')

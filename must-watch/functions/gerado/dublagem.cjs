@@ -268,6 +268,28 @@ function comIds(versoes = []) {
 }
 var trocarIdsDasVersoes = (lista, mapa = {}) => limparVersoesDoDublador((Array.isArray(lista) ? lista : []).map((id) => mapa[id]));
 var limparVersoesDoDublador = (lista) => [...new Set((Array.isArray(lista) ? lista : []).filter((id) => ID_VALIDO$1.test(id)))].slice(0, 6);
+var primeiroAno = (texto) => (String(texto || "").match(/\b(1[89]\d{2}|20\d{2})\b/) || [])[1] || null;
+function anoDaDublagem(ids = [], versoes = [], anoObra = null) {
+	const original = versoes[0]?.id;
+	const anos = limparVersoesDoDublador(ids).filter((id) => id !== original).map((id) => primeiroAno(versoes.find((v) => v?.id === id)?.ano)).filter(Boolean);
+	if (!anos.length) return null;
+	const maior = anos.sort().at(-1);
+	const lancamento = primeiroAno(anoObra);
+	return !lancamento || maior > lancamento ? maior : null;
+}
+function versoesParaOAno(gravadas = [], importadas = []) {
+	const porId = /* @__PURE__ */ new Map();
+	for (const v of [...gravadas, ...importadas]) {
+		if (!v?.id) continue;
+		const ja = porId.get(v.id);
+		if (!ja) porId.set(v.id, {
+			id: v.id,
+			ano: v.ano || null
+		});
+		else if (!ja.ano && v.ano) ja.ano = v.ano;
+	}
+	return [...porId.values()];
+}
 function versoesDoDublador(d, versoes = []) {
 	const ids = versoes.map((v) => v.id);
 	const proprias = limparVersoesDoDublador(d?.versoes).filter((id) => ids.includes(id));
@@ -505,7 +527,8 @@ var CAMPOS_OPCIONAIS = [
 	"estudios",
 	"temporadas",
 	"observacao",
-	"origem"
+	"origem",
+	"anoDublagem"
 ];
 var vazio = (v) => v === null || v === void 0 || v === "" || Array.isArray(v) && !v.length;
 function entradaParaGravar(entrada = {}, apagar = () => null) {
@@ -889,6 +912,7 @@ function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras = {}, {
 		ano: obra.ano ? String(obra.ano).slice(0, 4) : null
 	};
 	const versoesObra = normalizarFicha(extras.ficha).versoes.length ? normalizarFicha(extras.ficha).versoes : normalizarFicha({ versoes: extras.versoesDaObra }).versoes;
+	const versoesComAno = versoesParaOAno(normalizarFicha({ versoes: extras.versoesDaObra }).versoes, normalizarFicha(extras.ficha).versoes);
 	const estudiosNoIndice = (d) => {
 		const nomes = nomesDosEstudios(d, versoesObra).map(limparNomeEstudio).filter(Boolean);
 		const unicos = nomes.filter((n, i) => nomes.findIndex((x) => x.toLowerCase() === n.toLowerCase()) === i);
@@ -954,6 +978,7 @@ function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras = {}, {
 				temporadas: d.temporadas,
 				observacao: d.observacao,
 				origem: d.origem,
+				anoDublagem: anoDaDublagem(d.versoes, versoesComAno, dadosObra.ano),
 				atualizadoEm: agora,
 				...idsAnteriores.has(idIndice) ? {} : { adicionadoEm: agora }
 			}, deleteField);

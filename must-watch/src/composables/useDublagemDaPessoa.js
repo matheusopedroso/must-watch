@@ -54,6 +54,8 @@ export function useDublagemDaPessoa(dubladoresDoAtor, dublagens, vozesAdicionais
     for (const d of dublagens.value) {
       const g = grupos.get(d.chave) || { chave: d.chave, id: d.id, tipo: d.tipo, titulo: d.titulo, poster: d.poster, ano: d.ano, atores: [] }
       if (!g.poster && d.poster) g.poster = d.poster
+      // numa redublagem, o ano dela (o maior entre os papéis da pessoa na obra): o "Mais recente" da ficha
+      if (d.anoDublagem && (!g.anoDublagem || d.anoDublagem > g.anoDublagem)) g.anoDublagem = d.anoDublagem
       g.atores.push({
         id: idDoAtor(d.atorId), nome: d.atorNome || 'Ator', foto: d.atorFoto || null,
         // gravado com "Si mesmo" antes (reality, documentário): sai (utils/personagem.js)

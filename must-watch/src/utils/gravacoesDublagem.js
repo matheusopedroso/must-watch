@@ -12,7 +12,7 @@ import { limparEstudiosPorTemporada, nomesDosEstudios } from '@/utils/estudiosDu
 import { limparTemporadas } from '@/utils/temporadas'
 import { normalizarFicha } from '@/utils/fichaDublagem'
 import { limparVozes, pessoaDaVoz } from '@/utils/vozesAdicionais'
-import { limparVersoesDoDublador } from '@/utils/versoesDublagem'
+import { anoDaDublagem, limparVersoesDoDublador, versoesParaOAno } from '@/utils/versoesDublagem'
 import { limparNomeEstudio } from '@/utils/nomeEstudio'
 import { entradaParaGravar } from '@/utils/indiceCompacto'
 import { naoEhNomeDePessoa } from '@/utils/nomeDePessoa'
@@ -160,6 +160,8 @@ export function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras 
   const versoesObra = normalizarFicha(extras.ficha).versoes.length
     ? normalizarFicha(extras.ficha).versoes
     : normalizarFicha({ versoes: extras.versoesDaObra }).versoes
+  // o ano de cada versão (a gravada e a importada, juntas por id; a original primeiro): o ano da dublagem no índice
+  const versoesComAno = versoesParaOAno(normalizarFicha({ versoes: extras.versoesDaObra }).versoes, normalizarFicha(extras.ficha).versoes)
   const estudiosNoIndice = (d) => {
     const nomes = nomesDosEstudios(d, versoesObra).map(limparNomeEstudio).filter(Boolean)
     const unicos = nomes.filter((n, i) => nomes.findIndex((x) => x.toLowerCase() === n.toLowerCase()) === i)
@@ -227,6 +229,8 @@ export function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras 
         temporadas: d.temporadas,
         observacao: d.observacao,
         origem: d.origem,
+        // numa redublagem, o ano dela (o "Mais recente" da ficha do dublador); vazio não é gravado
+        anoDublagem: anoDaDublagem(d.versoes, versoesComAno, dadosObra.ano),
         atualizadoEm: agora,
         // só quando o par é novo: a gravação é com merge, então editar depois mantém a data
         // original — é ela que diz "título novo com a voz de…" para quem segue o dublador
