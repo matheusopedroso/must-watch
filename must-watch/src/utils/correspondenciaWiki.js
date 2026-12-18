@@ -229,11 +229,19 @@ export function casarLinha(linha, elenco = [], { ficha = false } = {}) {
 /*
  * O que a importação automática (e em lote) pode gravar sozinha (services/importarDublagem.js):
  * ator do elenco ainda sem dublador e, se o ano da página não conferiu, só quem casou pelo NOME
- * do ator (pelo personagem, sem o ano, pode ser o remake de mesmo nome). O personagem "parecido"
- * (uma letra de diferença: "Thorn" ≈ "Aunt Thon") só com alguém conferindo na prévia.
+ * do ator (pelo personagem, sem o ano, pode ser o remake de mesmo nome) — a menos que a própria
+ * página já prove que é desta obra: PROVA_PELO_NOME atores casados pelo nome (novos ou já gravados
+ * iguais). Um remake tem outro elenco; com 3 nomes batendo, o "pelo personagem" é deste filme
+ * (18/12/2026: o lote deixava de fora o Omar Epps de Um Time Muito Louco, casado pelo personagem).
+ * O personagem "parecido" (uma letra de diferença: "Thorn" ≈ "Aunt Thon") só com alguém conferindo na prévia.
  */
-export const linhasSeguras = (resultado, anoBate) => (resultado?.linhas || [])
-  .filter((l) => l.situacao === 'novo' && l.jeito !== 'parecido' && (anoBate || l.como === 'nome'))
+export const PROVA_PELO_NOME = 3
+export const paginaProvadaPeloNome = (resultado) => (resultado?.linhas || [])
+  .filter((l) => l.como === 'nome' && l.jeito !== 'parecido' && l.jeito !== 'homonimo').length >= PROVA_PELO_NOME
+export const linhasSeguras = (resultado, anoBate) => {
+  const provada = anoBate || paginaProvadaPeloNome(resultado)
+  return (resultado?.linhas || []).filter((l) => l.situacao === 'novo' && l.jeito !== 'parecido' && (provada || l.como === 'nome'))
+}
 
 /*
  * Antes de casar: elenco com nome fora do alfabeto latino ou com nome artístico de uma palavra só ganha os outros nomes da pessoa

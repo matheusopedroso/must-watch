@@ -3053,7 +3053,11 @@ function casarLinha(linha, elenco = [], { ficha = false } = {}) {
 	}
 	return peloPersonagem(linha.original, elenco);
 }
-var linhasSeguras = (resultado, anoBate) => (resultado?.linhas || []).filter((l) => l.situacao === "novo" && l.jeito !== "parecido" && (anoBate || l.como === "nome"));
+var paginaProvadaPeloNome = (resultado) => (resultado?.linhas || []).filter((l) => l.como === "nome" && l.jeito !== "parecido" && l.jeito !== "homonimo").length >= 3;
+var linhasSeguras = (resultado, anoBate) => {
+	const provada = anoBate || paginaProvadaPeloNome(resultado);
+	return (resultado?.linhas || []).filter((l) => l.situacao === "novo" && l.jeito !== "parecido" && (provada || l.como === "nome"));
+};
 var MAX_OUTROS_NOMES = 60;
 var umaPalavraSo = (nome) => /^\S{3,}$/.test(String(nome || "").trim());
 async function completarNomesDoElenco(linhas = [], elenco = [], buscar) {
@@ -6288,11 +6292,34 @@ function topicosDaVersaoParaImportar(topicos = []) {
 function linhasSegurasDaVersao(resultado, anoBate) {
 	const linhas = resultado?.linhas || [];
 	if (!anoBate && linhas.filter((l) => l.como === "nome").length < 2) return [];
+	const provada = anoBate || paginaProvadaPeloNome(resultado);
 	return linhas.filter((l) => l.ator && [
 		"novo",
 		"soma",
 		"igual"
-	].includes(l.situacao) && l.jeito !== "parecido" && l.jeito !== "homonimo" && (anoBate || l.como === "nome"));
+	].includes(l.situacao) && l.jeito !== "parecido" && l.jeito !== "homonimo" && (provada || l.como === "nome"));
+}
+async function vozesSegurasDoLote(nomes = [], resolver, { atuais = [] } = {}) {
+	const vistos = new Set((atuais || []).map(pessoaDaVoz));
+	const saida = [];
+	const lista = (nomes || []).filter((n) => typeof n === "string" && n.trim()).slice(0, 80);
+	for (let i = 0; i < lista.length; i += 6) {
+		const lote = await Promise.all(lista.slice(i, i + 6).map((nome) => Promise.resolve(resolver({ nome }, [])).catch(() => null)));
+		for (const d of lote) {
+			if (!d || d.desativado || d.corrigidoDe || d.sugestao) continue;
+			const voz = limparVoz({
+				id: d.id,
+				local: d.local,
+				nome: d.nome,
+				foto: d.foto,
+				origem: "dublanet"
+			});
+			if (!voz || vistos.has(pessoaDaVoz(voz))) continue;
+			vistos.add(pessoaDaVoz(voz));
+			saida.push(voz);
+		}
+	}
+	return saida;
 }
 var vozesDaVersao = (seguras = []) => seguras.filter((l) => l.situacao === "novo" || l.situacao === "soma" && l.novos?.length).length;
 function montarFilaComVersoes(faltam = [], grupos = null, tentadas = /* @__PURE__ */ new Set()) {
@@ -6655,3 +6682,4 @@ exports.vozesDaDublagem = vozesDaDublagem;
 exports.vozesDaVersao = vozesDaVersao;
 exports.vozesDoAtor = vozesDoAtor;
 exports.vozesOficiais = vozesOficiais;
+exports.vozesSegurasDoLote = vozesSegurasDoLote;

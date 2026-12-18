@@ -17,15 +17,23 @@ async function principal() {
   const { initializeApp, applicationDefault } = doFunctions('firebase-admin/app')
   const { getFirestore, FieldValue } = doFunctions('firebase-admin/firestore')
   const i = process.argv.indexOf('--obras')
-  const obras = [...new Set(String(i >= 0 ? process.argv[i + 1] : '').split(/[\s,]+/).filter((c) => /^(filme|serie):\d+$/.test(c)))]
+  const pedido = String(i >= 0 ? process.argv[i + 1] : '')
+  // "fila:5": as 5 primeiras obras SEM versões da fila do lote automático (1 leitura), para ver o que a rodada faria
+  const daFila = Number((pedido.match(/^fila:(\d+)$/) || [])[1]) || 0
+  let obras = [...new Set(pedido.split(/[\s,]+/).filter((c) => /^(filme|serie):\d+$/.test(c)))]
   const gravar = process.argv.includes('--gravar')
-  if (!obras.length) throw new Error('Diga as obras: --obras serie:4376,filme:603')
-  if (obras.length > MAXIMO_POR_EXECUCAO) throw new Error(`No máximo ${MAXIMO_POR_EXECUCAO} obras por vez.`)
+  if (daFila && gravar) throw new Error('"fila:N" é só para ver (sem gravar): grave pela rodada automática.')
+  if (!obras.length && !daFila) throw new Error('Diga as obras: --obras serie:4376,filme:603 (ou fila:5)')
+  if (!daFila && obras.length > MAXIMO_POR_EXECUCAO) throw new Error(`No máximo ${MAXIMO_POR_EXECUCAO} obras por vez.`)
   const chaveTmdb = (process.env.TMDB_KEY || (String(process.env.ENV_PRODUCAO || '').match(/^VITE_TMDB_KEY=(.*)$/m) || [])[1] || '').trim()
   if (!chaveTmdb) throw new Error('Sem a chave do TMDB (TMDB_KEY ou ENV_PRODUCAO).')
   initializeApp({ credential: applicationDefault() })
   const db = getFirestore()
   const g = require(path.join(__dirname, '..', 'functions', 'gerado', 'dublagem.cjs'))
+  if (daFila) {
+    const fila = g.lerFila((await db.doc('admin/loteDublanet').get()).data() || {}).fila
+    obras = fila.filter((f) => !f.versoes).slice(0, Math.min(daFila, MAXIMO_POR_EXECUCAO)).map((f) => f.chave)
+  }
   const { contextoDoServidor, planoDaObra, ORCAMENTO } = require(path.join(__dirname, '..', 'functions', 'completarDublanet.js'))
   const { gravarPlano, travaDeCusto, EXTRA_OBRA_NOVA } = require(path.join(__dirname, '..', 'functions', 'loteDublanet.js'))
   const { lerRegistroDePartes } = require(path.join(__dirname, '..', 'functions', 'indiceDublador.js'))
@@ -73,6 +81,13 @@ async function principal() {
     console.log(`${chave} ${plano.titulo}: ${plano.status}, ${plano.vozes || 0} vozes, ~${custo} gravações${plano.url ? ` · ${plano.url}` : ''}`)
     // a mesma lista nos registros (o resumo da execução só abre no navegador)
     for (const e of entradas) console.log(`  ${e.ator.nome} (${e.ator.personagemBr || e.ator.personagem || '?'}) → ${e.lista.map((d) => `${d.nome}${d.estudio ? ` [${d.estudio}]` : ''}`).join(', ')}`)
+    // as vozes adicionais que entram junto (utils/loteDublanet.js → vozesSegurasDoLote): a lista final da obra
+    const vozesDaObra = plano.paraGravar?.conferido?.vozesAdicionais
+    if (vozesDaObra) {
+      const linhaVozes = `  Vozes adicionais (${plano.adicionais} novas; ${vozesDaObra.length} na obra): ${vozesDaObra.map((v) => v.nome).join(', ')}`
+      console.log(linhaVozes)
+      resumo.push('', linhaVozes.trim())
+    }
     if (gravar && plano.status === 'completado') {
       const r = await gravarPlano(db, FieldValue, plano, { partesDe })
       total += r.gravadas

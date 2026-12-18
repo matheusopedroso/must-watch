@@ -75,7 +75,7 @@ export { completudeDaDublagem } from './completudeDublagem'
 export { entradasDaImportacao, estudiosUsados } from './listaImportacao'
 export { ehAnimacao, divergenciasDoTopico, textoDasDivergencias } from './indiceDublanet'
 // o Lote do DubLanet (functions/loteDublanet.js): do tópico à obra que falta no app
-export { buscaDoTopico, midiaDoResultado, ehDePortugal, indicePorNome, daAVolta, decidirTopico, ehTopicoDeVersao, rotuloDaVersao, daAVoltaDaVersao, decidirTopicoDeVersao, gruposDeVersoes, TOPICOS_DA_OBRA_COM_VERSOES, topicosDaVersaoParaImportar, linhasSegurasDaVersao, vozesDaVersao, montarFilaComVersoes, proximoDaFila, contarFila, TIPOS_DO_MANUAL, funilDoLote, projecaoDoLote, lerObrasDubladas, chaveCurta, CANDIDATOS_POR_BUSCA, montarFila, lerFila, orcamentoDaRodada, anotarNaFila, adiarNaFila, filaParaGravar, LIMITE_DO_LOTE, LIMITE_DO_DIA_TODO, LEITURAS_DO_DIA_TODO } from './loteDublanet'
+export { buscaDoTopico, midiaDoResultado, ehDePortugal, indicePorNome, daAVolta, decidirTopico, ehTopicoDeVersao, rotuloDaVersao, daAVoltaDaVersao, decidirTopicoDeVersao, gruposDeVersoes, TOPICOS_DA_OBRA_COM_VERSOES, topicosDaVersaoParaImportar, linhasSegurasDaVersao, vozesDaVersao, vozesSegurasDoLote, montarFilaComVersoes, proximoDaFila, contarFila, TIPOS_DO_MANUAL, funilDoLote, projecaoDoLote, lerObrasDubladas, chaveCurta, CANDIDATOS_POR_BUSCA, montarFila, lerFila, orcamentoDaRodada, anotarNaFila, adiarNaFila, filaParaGravar, LIMITE_DO_LOTE, LIMITE_DO_DIA_TODO, LEITURAS_DO_DIA_TODO } from './loteDublanet'
 // o dia da cota grátis (vira à meia-noite do Pacífico): o lote conta o que gastou no dia
 export { diaDaCota, meiaNoiteDaCota } from './consumoFirestore'
 export { lerIndiceBusca } from './indiceBusca'

@@ -234,6 +234,8 @@ function gravacoesDoEditor(chave, conferido, obra, atual, existentes, apagar, ag
     ...mais,
     ...(conferido.ficha ? { ficha: conferido.ficha } : {}),
     ...(conferido.fonte ? { fonte: conferido.fonte } : {}),
+    // as vozes adicionais (o lote do DubLanet: utils/loteDublanet.js → vozesSegurasDoLote), já somadas às da obra
+    ...(Array.isArray(conferido.vozesAdicionais) ? { vozesAdicionais: conferido.vozesAdicionais, vozesAntes: atual?.vozesAdicionais || [] } : {}),
     versoesDaObra: versoesDe(atual?.ficha),
   }, { apagar: () => apagar, agora, nomeDoAtor: (a) => a.exibicao || a.nome })
   return gravacoes.map(([caminho, valor]) => {

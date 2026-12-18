@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       obras:
-        description: 'As obras (ex.: serie:4376,filme:603)'
+        description: 'As obras (ex.: serie:4376,filme:603), ou fila:5 = as 5 próximas da fila (só para ver)'
         required: true
       gravar:
         description: Gravar de verdade (desmarcado = só mostra)

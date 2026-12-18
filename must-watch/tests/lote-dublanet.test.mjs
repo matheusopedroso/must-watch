@@ -221,9 +221,12 @@ test('a importação das versões: os tópicos na ordem (sem os de corte), as li
     { ator: { id: 5 }, situacao: 'novo', como: 'nome', jeito: 'parecido', novos: [{}] },
     { ator: null, situacao: 'sem-ator', como: null },
   ]
-  const seguras = linhasSegurasDaVersao({ linhas }, false)
-  assert.deepEqual(seguras.map((l) => l.ator.id), [1, 2, 3])
+  // só 2 pelo nome (o parecido não conta), sem o ano: o "pelo personagem" fica de fora
+  const seguras = linhasSegurasDaVersao({ linhas: linhas.filter((l) => l.ator?.id !== 3) }, false)
+  assert.deepEqual(seguras.map((l) => l.ator.id), [1, 2])
   assert.equal(vozesDaVersao(seguras), 2)
+  // 3 pelo nome: a página é da obra (utils/correspondenciaWiki.js → paginaProvadaPeloNome) e o personagem entra (18/12/2026)
+  assert.deepEqual(linhasSegurasDaVersao({ linhas }, false).map((l) => l.ator.id), [1, 2, 3, 4])
   assert.deepEqual(linhasSegurasDaVersao({ linhas }, true).map((l) => l.ator.id), [1, 2, 3, 4]) // o ano bateu: pelo personagem também
   assert.deepEqual(linhasSegurasDaVersao({ linhas: [linhas[0]] }, false), []) // um só pelo nome, sem ano: nada
   // a fila: as versões que faltam, as que já estão no app, então a de sempre; sem tentadas nem repetidas

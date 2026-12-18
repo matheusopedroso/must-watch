@@ -106,7 +106,9 @@ async function planoDaObra(ctx, { chave, dados = {} }, { topico = null, midia: m
   const padrao = r.resultado.estudios.length === 1 ? r.resultado.estudios[0] : null
   const nova = !Object.values(dados.atores || {}).some((v) => listaDe(v).length)
   const fichaAtual = dados.ficha && typeof dados.ficha === 'object' ? g.normalizarFicha(dados.ficha) : null
-  const { entradas, ficha } = g.entradasDaImportacao(r.seguras, padrao, nova ? r.resultado.ficha : null, fichaAtual)
+  // as vozes adicionais seguras da mesma ficha (utils/loteDublanet.js → vozesSegurasDoLote), somadas às da obra
+  const vozes = await g.vozesSegurasDoLote(r.resultado.adicionais, ctx.motor.dubladorNoTmdb, { atuais: dados.vozesAdicionais })
+  const { entradas, ficha, vozesAdicionais } = g.entradasDaImportacao(r.seguras, padrao, nova ? r.resultado.ficha : null, fichaAtual, { vozes, vozesAtuais: dados.vozesAdicionais || [] })
   // como o store do navegador (stores/dublagens.js → definirLote): o nome brasileiro já gravado e o "antes" de cada ator
   const completas = entradas.filter((e) => e.ator?.id).map((e) => {
     const personagemBr = e.ator.personagemBr || personagemDe(e.ator.id)
@@ -114,12 +116,12 @@ async function planoDaObra(ctx, { chave, dados = {} }, { topico = null, midia: m
   })
   const daNova = nova && r.fonte?.url ? { fonte: r.fonte, autoImport: { status: 'importado', pagina: r.fonte.url }, ficha } : {}
   const mais = { revisao: 'automatica', ...(daNova.autoImport ? { autoImport: daNova.autoImport } : {}), ...(naFila ? { faltaDublanet: false } : {}) }
-  const conferido = { entradas: completas, ficha: daNova.ficha || null, fonte: daNova.fonte || null }
+  const conferido = { entradas: completas, ficha: daNova.ficha || null, fonte: daNova.fonte || null, ...(vozes.length ? { vozesAdicionais } : {}) }
   const obra = { tipo: midia.tipo, id: midia.id, titulo: midia.titulo, poster: midia.poster || null, ano: midia.ano }
   const gravacoes = gravacoesDoEditor(chave, conferido, obra, dados, new Set(), null, ctx.agora, mais)
   const estudiosNovos = g.estudiosUsados(r.seguras, padrao).filter((n) => !ctx.estudioExiste?.(n))
   return {
-    chave, titulo: midia.titulo, status: 'completado', vozes: r.seguras.length, divergencias: divergencias.length,
+    chave, titulo: midia.titulo, status: 'completado', vozes: r.seguras.length, adicionais: vozes.length, divergencias: divergencias.length,
     url: r.fonte?.url || null, sairDaFila: false, // a gravação já tira da fila (faltaDublanet: false)
     caminhos: [...new Set([...gravacoes.map(([c]) => c), ...caminhosDivergencia, ...estudiosNovos.map((n) => `estudios/${g.slugEstudio(n)}`)])],
     // o que gravar de verdade (functions/loteDublanet.js → gravarPlano): a simulação só usa os caminhos
@@ -155,19 +157,20 @@ async function planoDaVersao(ctx, { chave, dados }, topico, midia, saida) {
   const seguras = g.semDivergenciasNaVersao(g.linhasSegurasDaVersao(r.resultado, r.topico?.anoBate), alvo.alvo, fichaAtual)
   const vozes = g.vozesDaVersao(seguras)
   if (!vozes) return saida({ status: 'sem-dublanet', titulo: midia.titulo, motivo: 'nada novo nesta versão', url: r.fonte?.url || null })
-  const { entradas, ficha } = g.entradasDaImportacao(seguras, padrao, fichaVinda, fichaAtual)
+  const vozesExtras = await g.vozesSegurasDoLote(r.resultado.adicionais, ctx.motor.dubladorNoTmdb, { atuais: dados.vozesAdicionais })
+  const { entradas, ficha, vozesAdicionais } = g.entradasDaImportacao(seguras, padrao, fichaVinda, fichaAtual, { vozes: vozesExtras, vozesAtuais: dados.vozesAdicionais || [] })
   const completas = entradas.filter((e) => e.ator?.id).map((e) => {
     const personagemBr = e.ator.personagemBr || personagemDe(e.ator.id)
     return { ...e, ator: personagemBr ? { ...e.ator, personagemBr } : e.ator, anteriores: existentesDe(e.ator.id) }
   })
   const fonte = nova && r.fonte?.url ? r.fonte : null
   const mais = { revisao: 'automatica', ...(fonte ? { autoImport: { status: 'importado', pagina: r.fonte.url } } : {}), ...(dados.faltaDublanet === true ? { faltaDublanet: false } : {}) }
-  const conferido = { entradas: completas, ficha, fonte }
+  const conferido = { entradas: completas, ficha, fonte, ...(vozesExtras.length ? { vozesAdicionais } : {}) }
   const obra = { tipo: midia.tipo, id: midia.id, titulo: midia.titulo, poster: midia.poster || null, ano: midia.ano }
   const gravacoes = gravacoesDoEditor(chave, conferido, obra, dados, new Set(), null, ctx.agora, mais)
   const estudiosNovos = g.estudiosUsados(seguras, padrao).filter((n) => !ctx.estudioExiste?.(n))
   return {
-    chave, titulo: midia.titulo, status: 'completado', vozes, divergencias: 0, url: r.fonte?.url || null, sairDaFila: false,
+    chave, titulo: midia.titulo, status: 'completado', vozes, adicionais: vozesExtras.length, divergencias: 0, url: r.fonte?.url || null, sairDaFila: false,
     caminhos: [...new Set([...gravacoes.map(([c]) => c), ...estudiosNovos.map((n) => `estudios/${g.slugEstudio(n)}`)])],
     // base: a obra como estava no plano (gravarPlano com versao: não grava se ela mudou nesse meio tempo)
     paraGravar: { conferido, obra, mais, estudiosNovos, base: Number(dados.alteradaEm) || 0 },

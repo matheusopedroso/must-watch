@@ -219,6 +219,19 @@ test('importação automática: o personagem "parecido" fica de fora; o resto se
   assert.deepEqual(linhasSeguras({ linhas }, false).map((l) => l.id), [1])
 })
 
+test('linhasSeguras sem o ano: com 3+ atores casados pelo NOME a ficha é da obra, e o "pelo personagem" também entra (18/12/2026)', async () => {
+  const { linhasSeguras, PROVA_PELO_NOME } = await import('@/utils/correspondenciaWiki')
+  assert.equal(PROVA_PELO_NOME, 3)
+  const porNome = (id, situacao = 'novo') => ({ id, situacao, como: 'nome', jeito: 'igual' })
+  const peloPersonagem = { id: 9, situacao: 'novo', como: 'personagem', jeito: 'sem-tratamento' }
+  const parecido = { id: 10, situacao: 'novo', como: 'personagem', jeito: 'parecido' }
+  // Um Time Muito Louco (DubLanet, sem ano no tópico): 8 do elenco pelo nome — Omar Epps entra pelo personagem
+  const provada = [porNome(1), porNome(2, 'igual'), porNome(3, 'igual'), peloPersonagem, parecido]
+  assert.deepEqual(linhasSeguras({ linhas: provada }, false).map((l) => l.id), [1, 9])
+  // só 2 pelo nome: pode ser o remake de mesmo nome — o personagem continua de fora
+  assert.deepEqual(linhasSeguras({ linhas: [porNome(1), porNome(2), peloPersonagem] }, false).map((l) => l.id), [1, 2])
+})
+
 test('casarLinha: na ficha a ordem ator/personagem pode vir trocada; na wiki não troca', async () => {
   const { casarLinha, rotuloDoCasamento } = await import('@/utils/correspondenciaWiki')
   const elenco = [{ id: 20, nome: 'Novo Ator', personagem: 'Kittisak' }, { id: 1, nome: 'Tanawat Tantiwaleeawat', personagem: 'Uncle Phol' }]

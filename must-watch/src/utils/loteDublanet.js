@@ -18,6 +18,8 @@
  */
 import { FORUNS_DUBLANET, ehAnimacao, lerTituloDoTopico, topicosDoTitulo, topicosParaAutomatico } from './indiceDublanet.js'
 import { paraComparar } from './texto.js'
+import { paginaProvadaPeloNome } from './correspondenciaWiki.js'
+import { limparVoz, MAX_VOZES_ADICIONAIS, pessoaDaVoz } from './vozesAdicionais.js'
 
 export const BALDES_LOTE_DUBLANET = ['versao', 'sem-candidato', 'ambiguo', 'portugal', 'ja-no-app', 'repetido', 'falta']
 
@@ -381,9 +383,36 @@ export function topicosDaVersaoParaImportar(topicos = []) {
 export function linhasSegurasDaVersao(resultado, anoBate) {
   const linhas = resultado?.linhas || []
   if (!anoBate && linhas.filter((l) => l.como === 'nome').length < 2) return []
+  // com o ano, ou com a página provada pelos nomes (utils/correspondenciaWiki.js → paginaProvadaPeloNome), o "pelo personagem" também
+  const provada = anoBate || paginaProvadaPeloNome(resultado)
   return linhas.filter((l) => l.ator && ['novo', 'soma', 'igual'].includes(l.situacao)
-    && l.jeito !== 'parecido' && l.jeito !== 'homonimo' && (anoBate || l.como === 'nome'))
+    && l.jeito !== 'parecido' && l.jeito !== 'homonimo' && (provada || l.como === 'nome'))
 }
+/*
+ * As VOZES ADICIONAIS que o lote importa sozinho ("Outras vozes" da ficha; 18/12/2026 — antes o admin entrava em cada
+ * título para importar o resto). Cada nome passa pelo mesmo dubladorNoTmdb das vozes do elenco; entra só o seguro:
+ * o nome igual a um dublador (ou pessoa nova sem ninguém parecido). O nome corrigido ("Mauro Rams"), a sugestão
+ * ("É Gaby Milani?") e o desativado ficam para o admin, no Importar dublagem. Quem já está na obra não repete.
+ * O lote só chama com vozes do elenco seguras na mesma ficha: são elas que provam que a ficha é da obra.
+ *   nomes: resultado.adicionais · resolver: motor.dubladorNoTmdb · atuais: dublagens/{obra}.vozesAdicionais
+ */
+export async function vozesSegurasDoLote(nomes = [], resolver, { atuais = [] } = {}) {
+  const vistos = new Set((atuais || []).map(pessoaDaVoz))
+  const saida = []
+  const lista = (nomes || []).filter((n) => typeof n === 'string' && n.trim()).slice(0, MAX_VOZES_ADICIONAIS)
+  for (let i = 0; i < lista.length; i += 6) {
+    const lote = await Promise.all(lista.slice(i, i + 6).map((nome) => Promise.resolve(resolver({ nome }, [])).catch(() => null)))
+    for (const d of lote) {
+      if (!d || d.desativado || d.corrigidoDe || d.sugestao) continue
+      const voz = limparVoz({ id: d.id, local: d.local, nome: d.nome, foto: d.foto, origem: 'dublanet' })
+      if (!voz || vistos.has(pessoaDaVoz(voz))) continue
+      vistos.add(pessoaDaVoz(voz))
+      saida.push(voz)
+    }
+  }
+  return saida
+}
+
 // as vozes que a versão traz de fato (a 'igual' só marca a versão de quem já estava)
 export const vozesDaVersao = (seguras = []) => seguras.filter((l) => l.situacao === 'novo' || (l.situacao === 'soma' && l.novos?.length)).length
 
