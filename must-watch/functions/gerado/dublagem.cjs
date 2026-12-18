@@ -270,8 +270,7 @@ var trocarIdsDasVersoes = (lista, mapa = {}) => limparVersoesDoDublador((Array.i
 var limparVersoesDoDublador = (lista) => [...new Set((Array.isArray(lista) ? lista : []).filter((id) => ID_VALIDO$1.test(id)))].slice(0, 6);
 var primeiroAno = (texto) => (String(texto || "").match(/\b(1[89]\d{2}|20\d{2})\b/) || [])[1] || null;
 function anoDaDublagem(ids = [], versoes = [], anoObra = null) {
-	const original = versoes[0]?.id;
-	const anos = limparVersoesDoDublador(ids).filter((id) => id !== original).map((id) => primeiroAno(versoes.find((v) => v?.id === id)?.ano)).filter(Boolean);
+	const anos = limparVersoesDoDublador(ids).map((id) => primeiroAno(versoes.find((v) => v?.id === id)?.ano)).filter(Boolean);
 	if (!anos.length) return null;
 	const maior = anos.sort().at(-1);
 	const lancamento = primeiroAno(anoObra);

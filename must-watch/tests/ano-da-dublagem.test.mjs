@@ -15,19 +15,23 @@ const { alteracoes } = require('../functions/vinculos.js')
 
 const VERSOES = [{ id: 'v1', estudio: 'Herbert Richers', ano: '1985' }, { id: 'v2', estudio: 'Delart', ano: '2020' }, { id: 'v3', estudio: 'Unidub', ano: '2005–2010' }]
 
-test('a regra: só numa versão que não é a original (a 1ª); o maior ano, quando passa do lançamento', () => {
+test('a regra: o maior ano das versões do dublador, só quando passa do lançamento (pelo ano, não pela ordem)', () => {
   assert.equal(anoDaDublagem(['v2'], VERSOES, '1984'), '2020')
   assert.equal(anoDaDublagem(['v1', 'v2'], VERSOES, '1984'), '2020') // nas duas: a redublagem
   assert.equal(anoDaDublagem(['v3'], VERSOES, '1984'), '2005') // "2005–2010": o primeiro ano
-  assert.equal(anoDaDublagem(['v1'], VERSOES, '1984'), null) // só na original (dublada em 1985): não grava
-  assert.equal(anoDaDublagem(['v1'], [VERSOES[0]], null), null) // obra de uma versão só
+  assert.equal(anoDaDublagem(['v1'], VERSOES, '1985'), null) // dublada no ano do lançamento: não grava
+  assert.equal(anoDaDublagem(['v1'], VERSOES, '1984'), '1985') // dublada depois do lançamento: o ano da dublagem
+  // Procurando Nemo de verdade (18/12/2026): a v1 é a redublagem de 2012, a v2 (Delart) não tem ano
+  const nemo = [{ id: 'v1', estudio: 'Double Sound', ano: '2012' }, { id: 'v2', estudio: 'Delart' }]
+  assert.equal(anoDaDublagem(['v1'], nemo, '2003'), '2012')
+  assert.equal(anoDaDublagem(['v2'], nemo, '2003'), null)
   assert.equal(anoDaDublagem(['v2'], VERSOES, '2021'), null) // não passa do lançamento
   assert.equal(anoDaDublagem([], VERSOES, '1984'), null) // não marcado em versão nenhuma
   assert.equal(anoDaDublagem(['v9'], VERSOES, '1984'), null) // versão sem ficha
   assert.equal(anoDaDublagem(['v2'], [VERSOES[0], { id: 'v2', estudio: 'Delart' }], '1984'), null) // versão sem ano
 })
 
-test('as versões para o ano: a gravada primeiro (a original); mesmo id não perde o ano', () => {
+test('as versões para o ano: gravada e importada juntas por id; mesmo id não perde o ano', () => {
   const r = versoesParaOAno([{ id: 'v1', ano: '1985' }, { id: 'v2', ano: '2020' }], [{ id: 'v2', ano: null }, { id: 'v3', ano: '2023' }])
   assert.deepEqual(r, [{ id: 'v1', ano: '1985' }, { id: 'v2', ano: '2020' }, { id: 'v3', ano: '2023' }])
   // só a importada (obra nova): a ordem dela
@@ -36,10 +40,10 @@ test('as versões para o ano: a gravada primeiro (a original); mesmo id não per
   assert.equal(versoesParaOAno([{ id: 'v2' }], [{ id: 'v2', ano: '2020' }])[0].ano, '2020')
 })
 
-const obra = { tipo: 'filme', id: 105, titulo: 'De Volta para o Futuro', ano: '1985-07-03' }
+const obra = { tipo: 'filme', id: 105, titulo: 'De Volta para o Futuro', ano: '1985-07-03' } // v1 dublada em 1985: igual ao lançamento
 const indiceDe = (gravacoes, id, ator = 1) => gravacoes.find(([c]) => c === `dubladores/${id}`)?.[1]?.obras?.[`filme:105|${ator}`]
 
-test('gravação: quem está só na redublagem leva o ano dela; quem está na original, não', () => {
+test('gravação: quem está na redublagem leva o ano dela; quem está na dublagem do ano do lançamento, não', () => {
   const entradas = [
     { ator: { id: 1, nome: 'Michael J. Fox' }, lista: [{ id: 20, nome: 'Fulano de Tal', versoes: ['v2'] }] },
     { ator: { id: 2, nome: 'Christopher Lloyd' }, lista: [{ id: 10, nome: 'Carlos Seidl', versoes: ['v1'] }] },

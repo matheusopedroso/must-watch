@@ -40,16 +40,14 @@ export const limparVersoesDoDublador = (lista) => [...new Set((Array.isArray(lis
 
 /*
  * O ano da dublagem para o índice do dublador (docs/superpowers/specs/2026-12-18-ano-da-dublagem-design.md):
- * só para quem está numa versão que NÃO é a original (a 1ª da ficha) — a redublagem. Vale o maior ano dessas
- * versões (o 1º ano de 4 dígitos de cada: "2005–2010" → 2005), e só quando passa do lançamento da obra;
- * senão null (o índice fica enxuto e a leitura usa o `ano`).
- *   ids: as versões do dublador (d.versoes) · versoes: [{ id, ano }], a original primeiro · anoObra: '1985' ou '1985-07-03'
+ * o maior ano das versões em que ele está (o 1º ano de 4 dígitos de cada: "2005–2010" → 2005), só quando passa
+ * do lançamento da obra; senão null (o índice fica enxuto e a leitura usa o `ano`). Pelo ANO, não pela ordem: a
+ * ficha nem sempre põe a original primeiro (Procurando Nemo: v1 Double Sound 2012, v2 Delart sem ano).
+ *   ids: as versões do dublador (d.versoes) · versoes: [{ id, ano }] · anoObra: '1985' ou '1985-07-03'
  */
 const primeiroAno = (texto) => (String(texto || '').match(/\b(1[89]\d{2}|20\d{2})\b/) || [])[1] || null
 export function anoDaDublagem(ids = [], versoes = [], anoObra = null) {
-  const original = versoes[0]?.id
   const anos = limparVersoesDoDublador(ids)
-    .filter((id) => id !== original)
     .map((id) => primeiroAno(versoes.find((v) => v?.id === id)?.ano))
     .filter(Boolean)
   if (!anos.length) return null
@@ -59,8 +57,7 @@ export function anoDaDublagem(ids = [], versoes = [], anoObra = null) {
 }
 
 /*
- * As versões da obra para o ano da dublagem: a ficha gravada primeiro (a ordem dela diz qual é a original),
- * depois as que só vieram na importação (o tópico de uma versão do DubLanet manda só a nova). Mesmo id = mesma
+ * As versões da obra para o ano da dublagem: a ficha gravada primeiro, depois as que só vieram na importação (o tópico de uma versão do DubLanet manda só a nova). Mesmo id = mesma
  * versão (os ids da importação já são os da ficha final): o ano é o primeiro que houver, nunca se perde.
  */
 export function versoesParaOAno(gravadas = [], importadas = []) {

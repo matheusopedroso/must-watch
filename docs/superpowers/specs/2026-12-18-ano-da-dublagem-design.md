@@ -16,6 +16,11 @@ ler cada obra na página do dublador custaria muitas leituras. Decisão do usuá
 - As versões em que o dublador está (`d.versoes`, ids) → o 1º ano de 4 dígitos de cada `ano` ("2005–2010" → 2005).
 - Vale o MAIOR desses anos, e só quando é maior que o ano de lançamento da obra (senão não grava: o índice
   continua enxuto e a leitura cai no `ano`). Sem versões marcadas ou sem ano: nada.
+- Pelo ANO, não pela posição: conferido em documentos reais (18/12/2026, `simularVersoesDublanet --ano`), a ficha
+  nem sempre põe a original primeiro (Procurando Nemo: v1 Double Sound 2012, v2 Delart sem ano). Efeito: a dublagem
+  original feita depois do lançamento também ganha o ano dela (que é, de fato, o ano da dublagem).
+- Achado da mesma conferência: a maioria das versões gravadas NÃO tem ano (Harry & Sally: 3 versões, nenhuma com
+  ano). O ganho depende de a ficha trazer o ano; a migração só vale se a medição mostrar pares suficientes.
 - As versões vêm da ficha importada E da gravada, juntas por id (a importação de um tópico de versão manda só
   a versão nova; o dublador pode estar também numa antiga).
 
