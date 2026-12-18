@@ -65,6 +65,17 @@ async function principal() {
   // --ano filme:639,serie:95: o ANO DA DUBLAGEM que cada voz ganharia no índice do dublador, se a obra fosse regravada
   // como está hoje (a mesma montarGravacoesDublagem da gravação real; docs/superpowers/specs/2026-12-18-ano-da-dublagem-design.md).
   // Nada é gravado: 1 leitura por obra (+ o TMDB). Confere a regra contra documentos de verdade antes da migração.
+  // --ficha 2574,25179: o texto da ficha de cada tópico como o app recebe (pela cópia da borda) — para ver um erro de leitura
+  const iFicha = process.argv.indexOf('--ficha')
+  if (iFicha >= 0) {
+    const ctxFicha = contextoDoServidor(db, { chaveTmdb, dormir, pausa: 0 })
+    for (const tid of String(process.argv[iFicha + 1] || '').split(',').filter(Boolean)) {
+      const lido = await ctxFicha.lerFicha(Number(tid))
+      console.log(`\n===== tópico ${tid}: ${lido?.titulo || '?'} =====\n${lido?.ficha || '(sem ficha)'}\n===== fim ${tid} =====`)
+    }
+    return
+  }
+
   const iAno = process.argv.indexOf('--ano')
   if (iAno >= 0) {
     const ctxAno = contextoDoServidor(db, { chaveTmdb, dormir, pausa: 0 })

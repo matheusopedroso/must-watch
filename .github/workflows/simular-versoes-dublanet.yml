@@ -12,6 +12,9 @@ on:
       plano:
         description: 'Só o plano destas obras, sem gravar (ex.: filme:639,serie:95): a ficha somada e as versões de cada voz'
         default: ''
+      ficha:
+        description: 'O texto da ficha destes tópicos (ex.: 2574,25179), para ver um erro de leitura'
+        default: ''
       ano:
         description: 'O ano da dublagem que cada voz ganharia no índice (ex.: filme:639,filme:105), sem gravar'
         default: ''
@@ -45,7 +48,8 @@ jobs:
           AMOSTRA: ${{ inputs.amostra }}
           PLANO: ${{ inputs.plano }}
           ANO: ${{ inputs.ano }}
-        run: node scripts/simularVersoesDublanet.cjs --amostra "${AMOSTRA:-16}" ${PLANO:+--plano "$PLANO"} ${ANO:+--ano "$ANO"}
+          FICHA: ${{ inputs.ficha }}
+        run: node scripts/simularVersoesDublanet.cjs --amostra "${AMOSTRA:-16}" ${PLANO:+--plano "$PLANO"} ${ANO:+--ano "$ANO"} ${FICHA:+--ficha "$FICHA"}
       - name: Guardar a lista
         if: always()
         uses: actions/upload-artifact@v7
