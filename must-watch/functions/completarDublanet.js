@@ -167,7 +167,12 @@ async function planoDaVersao(ctx, { chave, dados }, topico, midia, saida) {
   // as vozes adicionais que faltam também contam como novidade (18/12/2026): a versão sem voz nova do elenco ainda
   // completa a obra com elas — as linhas seguras (mesmo as 'igual') provam que o tópico é desta obra
   const vozesExtras = seguras.length ? await g.vozesSegurasDoLote(r.resultado.adicionais, ctx.motor.dubladorNoTmdb, { atuais: dados.vozesAdicionais }) : []
-  if (!vozes && !vozesExtras.length) return saida({ status: 'sem-dublanet', titulo: midia.titulo, motivo: 'nada novo nesta versão', url: r.fonte?.url || null })
+  if (!vozes && !vozesExtras.length) {
+    // o porquê, para a simulação e o aviso: quantas linhas, quantas seguras, quantas vozes adicionais na ficha
+    const linhas = r.resultado.linhas || []
+    const detalhe = `${linhas.length} linhas, ${linhas.filter((l) => l.como === 'nome').length} pelo nome, ${seguras.length} seguras, ${(r.resultado.adicionais || []).length} vozes adicionais na ficha`
+    return saida({ status: 'sem-dublanet', titulo: midia.titulo, motivo: `nada novo nesta versão (${detalhe})`, url: r.fonte?.url || null })
+  }
   const { entradas, ficha, vozesAdicionais } = g.entradasDaImportacao(seguras, padrao, fichaVinda, fichaAtual, { vozes: vozesExtras, vozesAtuais: dados.vozesAdicionais || [] })
   const completas = entradas.filter((e) => e.ator?.id).map((e) => {
     const personagemBr = e.ator.personagemBr || personagemDe(e.ator.id)
