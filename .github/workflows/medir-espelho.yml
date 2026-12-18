@@ -1,0 +1,55 @@
+# Mede o ESPELHO DOS ESTÚDIOS (gatilhos espelharVinculos e espelharPartesDoDublador) num intervalo: quantas vezes rodou
+# com mudança, quantas gravações de estúdio e leituras fez. Junto com a "Medição do script" da rodada do lote
+# (scripts/rodadaLoteDublanet.cjs), separa o custo da rodada entre o script e os gatilhos (medição de 18/12/2026).
+# Só lê os registros (Cloud Logging): nada no Firestore.
+name: Medir o espelho dos estúdios
+on:
+  workflow_dispatch:
+    inputs:
+      desde:
+        description: 'Início (UTC, ex.: 2026-12-18T13:17:00Z)'
+        required: true
+      ate:
+        description: 'Fim (UTC; vazio = agora)'
+        default: ''
+permissions:
+  contents: read
+jobs:
+  medir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Somar os registros
+        env:
+          DESDE: ${{ inputs.desde }}
+          ATE: ${{ inputs.ate }}
+        run: |
+          ATE="${ATE:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"
+          gcloud logging read "(resource.labels.service_name=\"espelharvinculos\" OR resource.labels.service_name=\"espelharpartesdodublador\") AND timestamp>=\"${DESDE}\" AND timestamp<=\"${ATE}\" AND textPayload:\"gravações de estúdio\"" \
+            --project filmtoday-1276 --limit 200000 --order asc --format='value(resource.labels.service_name,textPayload)' > espelho.txt || true
+          python3 - "$DESDE" "$ATE" <<'PY'
+          import os, re, sys
+          linhas = open('espelho.txt', encoding='utf-8').read().splitlines()
+          padrao = re.compile(r'(\d+) obras mudadas, (\d+) gravações de estúdio \((\d+) partes, (\d+) leituras\)')
+          por = {}
+          for l in linhas:
+              servico = l.split('\t', 1)[0]
+              m = padrao.search(l)
+              if not m: continue
+              s = por.setdefault(servico, [0, 0, 0, 0, 0])
+              s[0] += 1
+              for i in range(4): s[i + 1] += int(m.group(i + 1))
+          tab = ['## O espelho dos estúdios', f'De {sys.argv[1]} a {sys.argv[2]} (UTC)', '',
+                 '| Gatilho | Execuções com mudança | Obras mudadas | Gravações de estúdio | Partes | Leituras |', '|---|---:|---:|---:|---:|---:|']
+          tot = [0] * 5
+          for servico, s in sorted(por.items()):
+              tab.append(f'| {servico} | ' + ' | '.join(str(x) for x in s) + ' |')
+              tot = [a + b for a, b in zip(tot, s)]
+          tab.append('| **total** | ' + ' | '.join(f'**{x}**' for x in tot) + ' |')
+          print('\n'.join(tab))
+          with open(os.environ.get('GITHUB_STEP_SUMMARY', '/dev/null'), 'a', encoding='utf-8') as f: f.write('\n'.join(tab) + '\n')
+          PY

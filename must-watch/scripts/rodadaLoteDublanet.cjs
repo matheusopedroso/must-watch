@@ -59,6 +59,9 @@ async function principal() {
   if (!chaveTmdb) throw new Error('Sem a chave do TMDB (TMDB_KEY ou ENV_PRODUCAO).')
   initializeApp({ credential: applicationDefault() })
   const db = getFirestore()
+  // o que ESTE script lê e grava, por coleção (scripts/contadorFirestore.cjs): os gatilhos que as gravações disparam
+  // (espelharVinculos) contam à parte — workflow "Medir o espelho dos estúdios"
+  const contador = require('./contadorFirestore.cjs').instalarContador(db)
   const g = require(path.join(__dirname, '..', 'functions', 'gerado', 'dublagem.cjs'))
   const { contextoDoServidor } = require(path.join(__dirname, '..', 'functions', 'completarDublanet.js'))
   const { travaDeCusto, mensagemDaRodada, processarItemDaFila, FALHAS_SEGUIDAS } = require(path.join(__dirname, '..', 'functions', 'loteDublanet.js'))
@@ -145,7 +148,9 @@ async function principal() {
   const importadas = feitas.filter((f) => f.status === 'completado')
   const linha = `${importadas.length} obras importadas (${importadas.reduce((s, f) => s + f.vozes, 0)} vozes, ~${importadas.reduce((s, f) => s + f.gravacoes, 0)} gravações) · ${feitas.length - importadas.length} não importadas · fila: ${estado.fila.length}${parou ? ` · parou: ${parou}` : ''}`
   console.log(`\n${linha}`)
-  resumo.push(linha, '', ...feitas.map((f) => `- \`${f.chave}\` ${f.titulo || ''}: **${f.status}**${f.vozes ? ` (${f.vozes} vozes)` : ''}${f.motivo ? ` · ${f.motivo}` : ''}`))
+  const medicao = `Medição do script (sem os gatilhos): ${contador.texto()} · de ${new Date(agora).toISOString()} a ${new Date().toISOString()}`
+  console.log(medicao)
+  resumo.push(linha, '', medicao, '', ...feitas.map((f) => `- \`${f.chave}\` ${f.titulo || ''}: **${f.status}**${f.vozes ? ` (${f.vozes} vozes)` : ''}${f.motivo ? ` · ${f.motivo}` : ''}`))
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, resumo.join('\n'))
 
   // o aviso no celular do admin (só com obra importada; falhar aqui não desfaz nada da rodada)
