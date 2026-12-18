@@ -71,7 +71,8 @@ async function principal() {
     const pagina = String(process.argv[iWiki + 1] || '')
     const url = `https://dublagem.fandom.com/api.php?action=parse&page=${encodeURIComponent(pagina)}&prop=wikitext&format=json&formatversion=2&redirects=1`
     const json = await (await fetch(url, { headers: { 'User-Agent': 'MustWatch/1.0 (mustwatch.com.br)' } })).json()
-    console.log(`\n===== wiki: ${pagina} =====\n${json?.parse?.wikitext || JSON.stringify(json).slice(0, 500)}\n===== fim wiki =====`)
+    // chaves trocadas por ‹ › (o log do GitHub esconde as chaves duplas)
+    console.log(`\n===== wiki: ${pagina} =====\n${String(json?.parse?.wikitext || JSON.stringify(json).slice(0, 500)).replace(/{/g, '‹').replace(/}/g, '›')}\n===== fim wiki =====`)
     return
   }
 
