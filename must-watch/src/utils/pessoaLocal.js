@@ -3,7 +3,7 @@
  * do próprio app: "mw-" + nome normalizado. Mesmo nome = mesma pessoa, ignorando
  * acentos e maiúsculas ("Márcio Simões" e "Marcio Simoes" viram "mw-marcio-simoes").
  */
-import { paraSlug } from './texto.js' // relativo: o vite.config.js carrega esta cadeia sem o atalho @/
+import { paraComparar, paraSlug } from './texto.js' // relativo: o vite.config.js carrega esta cadeia sem o atalho @/
 export const PREFIXO_LOCAL = 'mw-'
 
 export const slugPessoa = (nome) => paraSlug(nome)
@@ -45,4 +45,32 @@ export function atorLocalDaLinha(linha) {
   const nome = String(linha?.original || '').trim()
   const id = nome ? idLocalDe(nome) : null
   return id ? { id, nome, personagem: linha?.personagem || '', foto: null, soNoApp: true } : null
+}
+
+/*
+ * "Só LOCAL" automático na prévia da importação (ModalImportarDublagem.vue, 18/12/2026): a linha sem ator no elenco do
+ * TMDB vira o ator só do Must Watch quando o nome parece de PESSOA — 2+ nomes de verdade (fora "de", "van"…), sem número
+ * e sem palavra de papel genérico ou de crédito ("Locução", "Título", "Narrador", "Repórter de TV", "Voz do Rádio").
+ * Na dúvida, não: a linha fica para o admin escolher, como antes.
+ */
+const LIGACOES = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'van', 'von', 'der', 'den', 'del', 'della', 'di', 'du', 'la', 'le', 'y', 'bin', 'al', 'el', 'st'])
+const GENERICOS = new Set([
+  // créditos e partes da dublagem
+  'locucao', 'locucoes', 'locutor', 'locutora', 'narrador', 'narradora', 'narracao', 'titulo', 'titulos', 'letreiro', 'letreiros',
+  'insert', 'inserts', 'inserto', 'insertos', 'vinheta', 'vinhetas', 'trailer', 'coro', 'corais', 'cancao', 'cancoes', 'musica',
+  'musicas', 'cantor', 'cantora', 'cantores', 'voz', 'vozes', 'adicionais', 'adicional', 'outras', 'outros', 'diversos', 'diversas',
+  'elenco', 'figurante', 'figurantes', 'efeitos', 'gritos', 'multidao', 'radio', 'tv', 'televisao', 'anuncio', 'comercial',
+  // papéis genéricos
+  'reporter', 'apresentador', 'apresentadora', 'policial', 'guarda', 'soldado', 'piloto', 'medico', 'medica', 'enfermeira',
+  'enfermeiro', 'garcom', 'garconete', 'homem', 'mulher', 'menino', 'menina', 'garoto', 'garota', 'crianca', 'criancas', 'velho',
+  'velha', 'senhor', 'senhora', 'jornalista', 'juiz', 'juiza', 'professor', 'professora', 'aluno', 'aluna', 'motorista', 'taxista',
+  'atendente', 'secretaria', 'secretario', 'vendedor', 'vendedora', 'cliente', 'bandido', 'capanga', 'seguranca', 'detetive',
+  'agente', 'oficial', 'sargento', 'capitao', 'general', 'tenente', 'comandante', 'presidente', 'mae', 'pai', 'filho', 'filha',
+])
+export function pareceNomeDePessoa(nome) {
+  const original = String(nome || '').trim()
+  if (!original || /\d/.test(original)) return false
+  const palavras = paraComparar(original).split(' ').filter(Boolean)
+  if (palavras.length < 2 || palavras.length > 6 || palavras.some((p) => GENERICOS.has(p))) return false
+  return palavras.filter((p) => !LIGACOES.has(p)).length >= 2
 }

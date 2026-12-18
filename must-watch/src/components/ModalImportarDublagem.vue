@@ -12,6 +12,7 @@ import { useTopicosDublanet } from '@/composables/useTopicosDublanet'
 import { ANILIST_NOME, ehAnime, idDoLinkAnime, soLinkAnime } from '@/utils/fichaAnilist'
 import { fonteDoAnilist } from '@/services/fontes/anilist'
 import { fonteDaWiki } from '@/services/fontes/wiki'
+import { pareceNomeDePessoa } from '@/utils/pessoaLocal'
 import { elencoParaEscolher, entradasDaImportacao, escolherAtor, estudiosUsados, listaDaPendencia, montarLinhas, vozesDaPrevia } from '@/services/importarDublagem'
 import { pessoaDaVoz } from '@/utils/vozesAdicionais'
 import { numero } from '@/utils/numeros'
@@ -115,6 +116,20 @@ async function escolher(l, valor) {
   } finally {
     escolhendo.value = null
   }
+}
+
+/*
+ * O "Só LOCAL" automático (admin): a linha sem ator no elenco do TMDB cujo nome parece de pessoa — 2+ nomes, sem
+ * "Locução", "Título", "Narrador"… (utils/pessoaLocal.js → pareceNomeDePessoa) — já vem como o ator só do Must Watch,
+ * marcada e com o selo "Só LOCAL automático". Na dúvida a linha fica para escolher, como antes; dá para trocar na escolha.
+ */
+async function escolherLocaisSozinho() {
+  const alvos = linhas.value.filter((l) => l.situacao === 'sem-ator' && pareceNomeDePessoa(l.linha?.original))
+  const novas = await Promise.all(alvos.map((l) => escolherAtor(l, 'local', props.midia, existentesDe, personagemDe).catch(() => null)))
+  novas.forEach((nova, i) => {
+    const j = nova ? linhas.value.findIndex((x) => x.id === alvos[i].id) : -1
+    if (j >= 0) linhas.value.splice(j, 1, { ...nova, localAutomatico: true })
+  })
 }
 
 // os nomes aprendidos ("É Gaby Milani?") e as escolhas à mão: a próxima importação lembra (composables/useMemoriaDaImportacao.js)
@@ -317,6 +332,7 @@ async function montarPrevia(wikitexto, fonteEscolhida, origem = 'ficha', { foraD
     return
   }
   linhas.value = resultado.linhas
+  if (guardaPendencias.value) await escolherLocaisSozinho()
   adicionais.value = resultado.adicionais || []
   await lerVozes(adicionais.value, origem)
   // estúdio padrão: o do infobox quando é um só (colunas por estúdio já vêm preenchidas)
