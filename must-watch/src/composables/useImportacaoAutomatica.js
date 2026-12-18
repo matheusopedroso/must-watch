@@ -1,3 +1,4 @@
+import { resumoDeTodasAsFontes } from '@/utils/importarTodasAsFontes'
 import { computed, ref, watch } from 'vue'
 import { useDublagensStore } from '@/stores/dublagens'
 import { useEstudiosStore } from '@/stores/estudios'
@@ -165,5 +166,34 @@ export function useImportacaoAutomatica(midia, ehAdmin) {
     }
   }
 
-  return { importandoAuto, situacaoAuto, importarAutomaticamente }
+  /*
+   * "Importar de todas as fontes" (admin, menu da aba Elenco; 18/12/2026): sem precisar escolher a fonte.
+   *   1. a obra sem nenhuma voz: a importação automática de sempre (a wiki; sem ela, um tópico certo do DubLanet);
+   *   2. o DubLanet no servidor, pelo motor do lote (functions/loteManual.js com a chave): TODAS as versões da obra
+   *      (1ª dublagem, redublagens…) ou o tópico dela, com as vozes adicionais seguras. Completa, nunca troca.
+   * O que é dúvida (parecido, nome corrigido, sem ator) continua no Importar dublagem.
+   */
+  const importandoTudo = ref(null)
+  async function importarDeTodasAsFontes(obra) {
+    const c = obra?.chave
+    if (!c || importandoTudo.value) return
+    if (!(await temCotaOuConfirma())) return
+    importandoTudo.value = c
+    try {
+      if (!dublagens.temDublagem(c)) await importarAutomaticamente(obra)
+      if (midia.value?.chave === c) ui.avisar('Procurando todas as dublagens no DubLanet…')
+      const { importarObraDoDublanet } = await import('@/repositorios/loteManual')
+      const r = await importarObraDoDublanet(c)
+      await dublagens.carregar(c, true)
+      if (midia.value?.chave === c) ui.avisar(resumoDeTodasAsFontes(r), { icone: r?.feita?.status === 'completado' ? 'ok' : 'aviso' })
+    } catch (erro) {
+      console.warn('[Must Watch] Importar de todas as fontes:', erro?.message || erro)
+      if (midia.value?.chave === c) ui.avisar(`Não deu para buscar no DubLanet agora (${erro?.message || erro})`, { icone: 'aviso' })
+    } finally {
+      importandoTudo.value = null
+    }
+  }
+
+  return { importandoAuto, situacaoAuto, importarAutomaticamente, importandoTudo, importarDeTodasAsFontes }
 }
+

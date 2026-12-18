@@ -45,7 +45,7 @@ const props = defineProps({
 })
 const emit = defineEmits([
   'abrir-ator', 'ver-dubladores', 'editar-dubladores', 'sugerir', 'episodios',
-  'importar', 'estudios-lote', 'apagar', 'auto-importar',
+  'importar', 'estudios-lote', 'apagar', 'auto-importar', 'todas-fontes',
 ])
 
 const dublagens = useDublagensStore()
@@ -170,6 +170,8 @@ const vendoAcoes = ref(false)
 const temDublagem = computed(() => dublagens.temDublagem(props.midia.chave))
 const acoesDublagem = computed(() => [
   { id: 'importar', icone: 'importar', rotulo: 'Importar dublagem', descricao: 'Da Dublagem Wiki ou de uma ficha colada' },
+  // sem escolher a fonte (composables/useImportacaoAutomatica.js → importarDeTodasAsFontes)
+  props.ehAdmin && { id: 'todas-fontes', icone: 'sincronizar', rotulo: 'Importar de todas as fontes', descricao: 'Todas as versões do DubLanet (e a wiki, se ainda não tem nada): completa, nunca troca' },
   temDublagem.value && { id: 'estudios-lote', icone: 'estudio', rotulo: 'Estúdios em lote', descricao: 'Definir o estúdio de vários dubladores' },
   props.ehAdmin && temDublagem.value && { id: 'mosaico', icone: 'imagem', rotulo: 'Mosaico das vozes', descricao: 'Abrir o gerador da Divulgação com este título' },
   props.ehAdmin && ['erro', 'aviso', 'pendente'].includes(props.situacaoAuto?.tipo) && { id: 'auto-importar', icone: 'sincronizar', rotulo: 'Tentar importação automática', descricao: 'Buscar de novo na Dublagem Wiki' },

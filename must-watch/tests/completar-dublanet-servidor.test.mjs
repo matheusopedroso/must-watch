@@ -109,3 +109,35 @@ test('navegador: o Completar devolve QUANTAS divergências (o número, não .len
   const corpo = fonte.slice(fonte.indexOf('async function completarComDublanetDepois'))
   assert.doesNotMatch(corpo.slice(0, corpo.indexOf('\n}\n')), /divergencias\.length/)
 })
+
+/*
+ * "Importar de todas as fontes" no título (18/12/2026): o admin pede a obra na hora. Completa, nunca troca — mesmo a
+ * obra "completa" ou "já conferida" é lida; quem já tem voz fica; vozes adicionais entram só com a página provada
+ * pelos nomes; a gravação confere que a obra não mudou depois do plano (base = alteradaEm).
+ */
+test('completar tudo: a obra completa ganha só o que falta (vozes adicionais), com a página provada pelos nomes', async () => {
+  const FICHA_COM_VOZES = `${FICHA}\nOutras vozes: Guilherme Briggs, Mabel Cezar`
+  const { ctx } = ctxDeMentira({ ficha: FICHA_COM_VOZES })
+  ctx.motor = g.criarMotorDeImportacao({
+    buscarAtores: async () => [], origemDaPessoa: async () => null, desativadas: () => ({}), apelidos: () => ({}),
+    dubladoresDoApp: async () => [{ id: 1001, nome: 'Samira Fernandes' }, { id: 1002, nome: 'Raphael Rossatto' }, { id: 1003, nome: 'Mauro Ramos' }, { id: 1004, nome: 'Guilherme Briggs' }, { id: 1005, nome: 'Mabel Cezar' }],
+  })
+  const nomes = ['Samira Fernandes', 'Raphael Rossatto', 'Mauro Ramos']
+  const completa = { alteradaEm: 77, dublanetConferido: 5, atores: Object.fromEntries(midia.elenco.map((a, i) => [a.id, { lista: [{ id: 1001 + i, nome: nomes[i] }] }])) }
+  // sem pedir: como sempre (o lote nem lê)
+  assert.equal((await planoDaObra(ctx, { chave: 'filme:666277', dados: completa })).status, 'ja-conferida')
+  const p = await planoDaObra(ctx, { chave: 'filme:666277', dados: completa }, { completarTudo: true })
+  assert.equal(p.status, 'completado')
+  assert.equal(p.vozes, 0) // ninguém do elenco troca
+  assert.equal(p.adicionais, 2)
+  assert.equal(p.paraGravar.base, 77)
+  assert.deepEqual(p.paraGravar.conferido.entradas, [])
+  assert.deepEqual(p.paraGravar.conferido.vozesAdicionais.map((v) => v.nome), ['Guilherme Briggs', 'Mabel Cezar'])
+})
+
+test('completar tudo: sem nada novo, continua "sem-dublanet" (nada a gravar)', async () => {
+  const { ctx } = ctxDeMentira()
+  const nomes = ['Samira Fernandes', 'Raphael Rossatto', 'Mauro Ramos']
+  const completa = { atores: Object.fromEntries(midia.elenco.map((a, i) => [a.id, { lista: [{ id: 1001 + i, nome: nomes[i] }] }])) }
+  assert.equal((await planoDaObra(ctx, { chave: 'filme:666277', dados: completa }, { completarTudo: true })).status, 'sem-dublanet')
+})

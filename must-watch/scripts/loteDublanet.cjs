@@ -22,6 +22,8 @@ async function principal() {
   const daFila = Number((pedido.match(/^fila:(\d+)$/) || [])[1]) || 0
   let obras = [...new Set(pedido.split(/[\s,]+/).filter((c) => /^(filme|serie):\d+$/.test(c)))]
   const gravar = process.argv.includes('--gravar')
+  const completarTudo = process.argv.includes('--completar')
+  if (completarTudo && gravar) throw new Error('--completar é só para ver: grave pelo título (Importar de todas as fontes).')
   if (daFila && gravar) throw new Error('"fila:N" é só para ver (sem gravar): grave pela rodada automática.')
   if (!obras.length && !daFila) throw new Error('Diga as obras: --obras serie:4376,filme:603 (ou fila:5)')
   if (!daFila && obras.length > MAXIMO_POR_EXECUCAO) throw new Error(`No máximo ${MAXIMO_POR_EXECUCAO} obras por vez.`)
@@ -55,7 +57,8 @@ async function principal() {
     const dados = (await db.doc(`dublagens/${chave}`).get()).data() || {}
     let plano
     try {
-      plano = await planoDaObra(ctx, { chave, dados })
+      // --completar: como o "Importar de todas as fontes" do título (completa a obra mesmo com vozes; só para ver)
+      plano = await planoDaObra(ctx, { chave, dados }, completarTudo ? { completarTudo: true } : undefined)
     } catch (erro) {
       const msg = erro?.code === 'dublanet-fora' ? `o DubLanet não respondeu: ${erro.message} (tente mais tarde)` : String(erro?.message || erro)
       resumo.push(`### ${chave}: ${msg}`, '')

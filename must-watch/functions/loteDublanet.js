@@ -106,14 +106,15 @@ const POR_LOTE = 400
 // partesDe(id): quantas partes o índice de cada dublador tem (indiceDublador.js); sem ela, lê o registro (1 leitura) —
 // o Admin SDK passa por cima das regras, então quem grava no servidor SEMPRE consulta
 // versao: a obra pode já ter vozes (a versão soma): só não grava se ela mudou depois do plano (alteradaEm ≠ base)
-async function gravarPlano(db, FieldValue, plano, { partesDe = null, agora = Date.now(), criadoPor = 'lote-dublanet', versao = false } = {}) {
+async function gravarPlano(db, FieldValue, plano, { partesDe = null, agora = Date.now(), criadoPor = 'lote-dublanet', versao = false, completar = false } = {}) {
   if (plano?.status !== 'completado' || !plano.paraGravar) return { gravadas: 0, motivo: 'nada para gravar' }
   partesDe ||= await require('./indiceDublador').lerRegistroDePartes(db)
   const { conferido, obra, mais, estudiosNovos = [] } = plano.paraGravar
   const chave = plano.chave
   const snapObra = await db.doc(`dublagens/${chave}`).get()
   const atual = snapObra.exists ? snapObra.data() : null
-  if (versao) {
+  // a versão e o "completar tudo" somam à obra que já tem vozes: só não gravam se ela mudou depois do plano
+  if (versao || completar) {
     if ((Number(atual?.alteradaEm) || 0) !== (Number(plano.paraGravar.base) || 0)) return { gravadas: 0, motivo: 'a obra mudou depois do plano' }
   } else if (Object.values(atual?.atores || {}).some((v) => listaDe(v).length)) {
     // alguém importou esta obra depois do plano: o lote não grava por cima (ele só cuida de obra nova)
@@ -212,8 +213,10 @@ async function importarVersoes(ctx, db, FieldValue, chave, { partesDe, cabe = ()
  *   - o fórum não respondeu: vai para o fim da fila (na 3ª vez sai como ficha lenta) → { feita|null, forumFora };
  *   - não cabe no que sobra hoje: FICA na fila → { feita: null, gasto: 0, parou } (as versões gravadas em parte contam).
  * deps: para os testes (planoDaObra, importarVersoes, gravarPlano de mentira).
+ * completarTudo: a obra pedida pelo admin no título ("Importar de todas as fontes"): completa a obra mesmo com vozes
+ *   (completarDublanet.js → planoDaObra, opção completarTudo; gravarPlano confere que ela não mudou).
  */
-async function processarItemDaFila(ctx, db, FieldValue, estado, item, { partesDe = null, orcamento = 0, deps = {} } = {}) {
+async function processarItemDaFila(ctx, db, FieldValue, estado, item, { partesDe = null, orcamento = 0, deps = {}, completarTudo = false } = {}) {
   const plano_ = deps.planoDaObra || planoDaObra
   const versoes_ = deps.importarVersoes || importarVersoes
   const gravar_ = deps.gravarPlano || gravarPlano
@@ -250,7 +253,7 @@ async function processarItemDaFila(ctx, db, FieldValue, estado, item, { partesDe
   const dados = (await db.doc(`dublagens/${item.chave}`).get()).data() || {}
   let plano
   try {
-    plano = await plano_(ctx, { chave: item.chave, dados })
+    plano = await plano_(ctx, { chave: item.chave, dados }, completarTudo ? { completarTudo: true } : undefined)
   } catch (erro) {
     return foraOuErro(erro)
   }
@@ -265,7 +268,7 @@ async function processarItemDaFila(ctx, db, FieldValue, estado, item, { partesDe
       return { feita: null, gasto: 0, parou: `a próxima obra (${plano.titulo}, ~${custo} gravações) não cabe no que sobra hoje (${orcamento})` }
     } else {
       try {
-        const r = await gravar_(db, FieldValue, plano, { partesDe })
+        const r = await gravar_(db, FieldValue, plano, { partesDe, ...(completarTudo ? { completar: true } : {}) })
         if (r.motivo) { status = 'ja-tinha-vozes'; motivo = r.motivo } else gravadas = custo
       } catch (erro) {
         // pode ter gravado parte (a obra vai por último: não aparece pela metade); conta o custo inteiro, por cautela
@@ -277,7 +280,7 @@ async function processarItemDaFila(ctx, db, FieldValue, estado, item, { partesDe
   }
   // o erro ao gravar conta como não importada (anotarNaFila soma as gravações em hoje, como deve)
   g.anotarNaFila(estado, { curta: item.curta, status, vozes: plano.vozes || 0, gravacoes: gravadas })
-  return { feita: { ...item, titulo: plano.titulo, status, vozes: plano.vozes || 0, gravacoes: gravadas, motivo, em: Date.now() }, gasto: gravadas }
+  return { feita: { ...item, titulo: plano.titulo, status, vozes: plano.vozes || 0, adicionais: plano.adicionais || 0, gravacoes: gravadas, motivo, em: Date.now() }, gasto: gravadas }
 }
 
 /*

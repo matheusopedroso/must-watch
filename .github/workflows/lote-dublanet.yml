@@ -13,6 +13,10 @@ on:
         description: Gravar de verdade (desmarcado = só mostra)
         type: boolean
         default: false
+      completar:
+        description: Como o "Importar de todas as fontes" do título (completa obra com vozes; só mostra)
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -42,4 +46,5 @@ jobs:
           ENV_PRODUCAO: ${{ secrets.ENV_PRODUCAO }}
           OBRAS: ${{ inputs.obras }}
           GRAVAR: ${{ inputs.gravar && '--gravar' || '' }}
-        run: node scripts/loteDublanet.cjs --obras "$OBRAS" $GRAVAR
+          COMPLETAR: ${{ inputs.completar && '--completar' || '' }}
+        run: node scripts/loteDublanet.cjs --obras "$OBRAS" $GRAVAR $COMPLETAR

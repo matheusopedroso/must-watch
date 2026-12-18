@@ -194,7 +194,7 @@ function abrirAtor(pessoa) {
 }
 
 // dublagem da obra + importação automática da wiki (admin): composables/useImportacaoAutomatica
-const { importandoAuto, situacaoAuto, importarAutomaticamente } = useImportacaoAutomatica(midia, ehAdmin)
+const { importandoAuto, situacaoAuto, importarAutomaticamente, importarDeTodasAsFontes } = useImportacaoAutomatica(midia, ehAdmin)
 
 // modais de dublagem (ver, editar, sugerir, importar, estúdios em lote): components/titulo/ModaisDublagem
 const modais = ref(null)
@@ -516,6 +516,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
             @estudios-lote="modais?.abrir('estudios')"
             @apagar="apagarDublagem"
             @auto-importar="importarAutomaticamente(midia)"
+            @todas-fontes="importarDeTodasAsFontes(midia)"
           />
           </template>
 

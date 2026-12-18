@@ -3053,6 +3053,7 @@ function casarLinha(linha, elenco = [], { ficha = false } = {}) {
 	}
 	return peloPersonagem(linha.original, elenco);
 }
+var PROVA_PELO_NOME = 3;
 var paginaProvadaPeloNome = (resultado) => (resultado?.linhas || []).filter((l) => l.como === "nome" && l.jeito !== "parecido" && l.jeito !== "homonimo").length >= 3;
 var linhasSeguras = (resultado, anoBate) => {
 	const provada = anoBate || paginaProvadaPeloNome(resultado);
@@ -6463,6 +6464,7 @@ exports.OBRAS_POR_PARTE = OBRAS_POR_PARTE;
 exports.PAGINAS_FIXAS = PAGINAS_FIXAS;
 exports.PREMIOS = PREMIOS;
 exports.PRIMEIRO_ANO = PRIMEIRO_ANO;
+exports.PROVA_PELO_NOME = PROVA_PELO_NOME;
 exports.RANKING_GERAL = RANKING_GERAL;
 exports.REGISTRO_DE_PARTES = REGISTRO_DE_PARTES;
 exports.SITE = SITE;
@@ -6622,6 +6624,7 @@ exports.obrasEVozesDoEstudio = obrasEVozesDoEstudio;
 exports.obrasParaConferir = obrasParaConferir;
 exports.orcamentoDaRodada = orcamentoDaRodada;
 exports.ordenarPorDestaque = ordenarPorDestaque;
+exports.paginaProvadaPeloNome = paginaProvadaPeloNome;
 exports.papelPrincipal = papelPrincipal;
 exports.parteDaLista = parteDaLista;
 exports.parteDaObra = parteDaObra;

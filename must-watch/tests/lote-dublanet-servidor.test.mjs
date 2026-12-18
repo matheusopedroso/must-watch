@@ -180,3 +180,10 @@ test('um item da fila (o motor da rodada e do manual): importa e sai; fórum for
   assert.equal(r.gasto, 40)
   assert.deepEqual(estado.fila.map((f) => f.curta), ['f1', 'f2'])
 })
+
+test('gravarPlano com completar: confere a base (a obra não mudou) em vez de recusar a obra com vozes', async () => {
+  const { gravarPlano } = require('../functions/loteDublanet.js')
+  const db = { doc: (c) => ({ path: c, get: async () => ({ data: () => ({ alteradaEm: 9, atores: { 1: { lista: [{ id: 5, nome: 'X' }] } } }) }) }) }
+  const plano = { status: 'completado', paraGravar: { base: 8 } }
+  assert.equal((await gravarPlano(db, {}, plano, { completar: true })).motivo, 'a obra mudou depois do plano')
+})

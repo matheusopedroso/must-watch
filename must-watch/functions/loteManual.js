@@ -6,6 +6,9 @@
  * segue de onde parou.
  *
  *   importarDoLoteDublanet({ tipo: 'tudo'|'filme'|'serie'|'versoes', contar?: true })
+ *   importarDoLoteDublanet({ chave: 'filme:603' })  — "Importar de todas as fontes" no título (18/12/2026): ESTA obra,
+ *     esteja ou não na fila. Com tópicos de versão no DubLanet, todas as versões (1ª, redublagens…); senão o tópico
+ *     dela. Completa, nunca troca (processarItemDaFila → completarTudo). Sai da fila, se estava nela.
  *   → { fila: { total, filmes, series, versoes }, hoje: { gravacoes, limite, sobra }, feita?, parou? }
  *
  * A trava com a rodada automática: aqui se marca `manualAte` (agora + 3 min) na fila, e a rodada que o encontrar no
@@ -68,8 +71,9 @@ function registrar(exports, { db, REGION_OPTIONS, TMDB_KEY }) {
 
     const parar = (parou) => ({ ...numeros(), parou })
     if (Number(dados.rodandoAte) > agora) return parar('a rodada automática está rodando agora; tente de novo em alguns minutos')
-    const item = g.proximoDaFila(estado, tipo)
-    if (!item) return parar(tipo === 'tudo' ? 'a fila acabou' : `a fila não tem mais ${{ filme: 'filmes', serie: 'séries', versoes: 'obras com versões' }[tipo]}`)
+    const pedida = /^(filme|serie):\d+$/.test(String(request.data?.chave || '')) ? request.data.chave : null
+    let item = pedida ? null : g.proximoDaFila(estado, tipo)
+    if (!pedida && !item) return parar(tipo === 'tudo' ? 'a fila acabou' : `a fila não tem mais ${{ filme: 'filmes', serie: 'séries', versoes: 'obras com versões' }[tipo]}`)
     const { travaDeCusto, processarItemDaFila } = require('./loteDublanet')
     const trava = await travaDeCusto(db)
     if (trava) return parar(trava)
@@ -83,7 +87,12 @@ function registrar(exports, { db, REGION_OPTIONS, TMDB_KEY }) {
     const { ctx, partesDe } = await contexto()
     let r
     try {
-      r = await processarItemDaFila(ctx, db, FieldValue, estado, item, { partesDe, orcamento })
+      if (pedida) {
+        // a obra pedida no título: com tópicos de versão, todas as versões; senão o tópico dela
+        const versoes = (await ctx.topicosDasVersoes(await ctx.midiaDaObra(pedida))).length > 0
+        item = { curta: g.chaveCurta(pedida), chave: pedida, tid: null, versoes }
+      }
+      r = await processarItemDaFila(ctx, db, FieldValue, estado, item, { partesDe, orcamento, completarTudo: Boolean(pedida) })
     } catch (erro) {
       // um erro fora do motor (não deveria): a obra fica na fila e o admin vê o motivo
       throw new HttpsError('internal', `Não deu para importar ${item.chave}: ${String(erro?.message || erro).slice(0, 160)}`)
@@ -102,7 +111,7 @@ function registrar(exports, { db, REGION_OPTIONS, TMDB_KEY }) {
     const saida = numeros(Math.max(0, orcamento - (r.gasto || 0)))
     return {
       ...saida,
-      feita: feita ? { chave: feita.chave, tipo: feita.chave.split(':')[0], id: Number(feita.chave.split(':')[1]), titulo: feita.titulo || '', status: feita.status, vozes: feita.vozes || 0, gravacoes: feita.gravacoes || 0, motivo: feita.motivo || null, emParte: Boolean(feita.emParte), versoes: (feita.versoes || []).map((v) => ({ tid: v.tid, status: v.status, vozes: v.vozes || 0, motivo: v.motivo || null })) } : null,
+      feita: feita ? { chave: feita.chave, tipo: feita.chave.split(':')[0], id: Number(feita.chave.split(':')[1]), titulo: feita.titulo || '', status: feita.status, vozes: feita.vozes || 0, adicionais: feita.adicionais || 0, gravacoes: feita.gravacoes || 0, motivo: feita.motivo || null, emParte: Boolean(feita.emParte), versoes: (feita.versoes || []).map((v) => ({ tid: v.tid, status: v.status, vozes: v.vozes || 0, motivo: v.motivo || null })) } : null,
       ...(r.forumFora ? { adiada: item.chave } : {}),
       ...(r.parou ? { parou: r.parou } : {}),
     }

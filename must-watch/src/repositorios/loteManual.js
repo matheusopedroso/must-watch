@@ -5,4 +5,5 @@
 export {
   contarLoteDublanetFirebase as contarLoteDublanet,
   importarDoLoteDublanetFirebase as importarDoLoteDublanet,
+  importarObraDoDublanetFirebase as importarObraDoDublanet,
 } from '@/services/firebase/loteManual'

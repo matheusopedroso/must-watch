@@ -67,12 +67,18 @@ function ioDoServidor({ tmdb, indiceAberto, lerDoc }) {
  * a ficha do tópico SEMPRE soma à gravada (a versão nova, com o estúdio) e cada voz fica ligada a ela. Sem as
  * divergências (outro dublador é o esperado) e sem o "já conferida"/"completa". Sem estúdio na ficha, não grava.
  *   opcoes.midia: a obra já buscada (as versões da mesma obra não buscam de novo)
+ *
+ * COMPLETAR TUDO (opcoes.completarTudo, 18/12/2026: "Importar de todas as fontes" no título, o admin pede): completa,
+ * nunca troca. Lê o tópico mesmo com a obra "completa" ou "já conferida"; só entra quem ainda não tem voz (as linhas
+ * seguras são as 'novo') e as vozes adicionais que faltam — essas, sem nenhum ator novo, só com a página provada
+ * pelos nomes (3+ atores do elenco batendo: utils/correspondenciaWiki.js → paginaProvadaPeloNome). A gravação confere
+ * a base (paraGravar.base = alteradaEm): a obra que mudou depois do plano não é gravada (gravarPlano → completar).
  */
-async function planoDaObra(ctx, { chave, dados = {} }, { topico = null, midia: midiaPronta = null } = {}) {
+async function planoDaObra(ctx, { chave, dados = {} }, { topico = null, midia: midiaPronta = null, completarTudo = false } = {}) {
   const naFila = dados.faltaDublanet === true
   const saida = (r) => ({ chave, vozes: 0, divergencias: 0, caminhos: [], ...r, sairDaFila: naFila })
   if (topico) return planoDaVersao(ctx, { chave, dados }, topico, midiaPronta || await ctx.midiaDaObra(chave), saida)
-  if (Number(dados.dublanetConferido)) return saida({ status: 'ja-conferida', titulo: '' })
+  if (!completarTudo && Number(dados.dublanetConferido)) return saida({ status: 'ja-conferida', titulo: '' })
 
   const midia = await ctx.midiaDaObra(chave)
   const existentesDe = (atorId) => listaDe(dados.atores?.[String(atorId)])
@@ -81,7 +87,7 @@ async function planoDaObra(ctx, { chave, dados = {} }, { topico = null, midia: m
     return typeof nome === 'string' && nome.trim() ? nome.trim() : null
   }
   const comVoz = (atorId) => existentesDe(atorId).length > 0
-  if (!g.completudeDaDublagem(midia.elenco || [], comVoz).faltam.length) return saida({ status: 'completa', titulo: midia.titulo })
+  if (!completarTudo && !g.completudeDaDublagem(midia.elenco || [], comVoz).faltam.length) return saida({ status: 'completa', titulo: midia.titulo })
 
   // os tópicos e as fichas (o fórum devagar: lerFicha espera entre os pedidos que vão a ele)
   const { topicos, paraLer } = await ctx.topicosDaObra(midia)
@@ -99,16 +105,18 @@ async function planoDaObra(ctx, { chave, dados = {} }, { topico = null, midia: m
   // as divergências (outro dublador para quem já tem voz): vão para a obra e para a Auditoria, como no navegador
   const divergencias = g.divergenciasDoTopico(r.resultado, ctx.naoMesmaPessoa || {}, r.topico?.anoBate)
   const caminhosDivergencia = divergencias.length ? [`dublagens/${chave}`, `auditoriaDublagem/obra:${chave}:dublanet`] : []
-  if (!r.seguras?.length) {
-    return saida({ status: 'sem-dublanet', titulo: midia.titulo, divergencias: divergencias.length, caminhos: caminhosDivergencia, url: r.fonte?.url || null })
-  }
+  const semNada = () => saida({ status: 'sem-dublanet', titulo: midia.titulo, divergencias: divergencias.length, caminhos: caminhosDivergencia, url: r.fonte?.url || null })
+  // sem voz do elenco segura, as vozes adicionais só entram no "completar tudo" com a página provada pelos nomes
+  const soAsVozes = !r.seguras?.length
+  if (soAsVozes && !(completarTudo && g.paginaProvadaPeloNome(r.resultado))) return semNada()
 
   const padrao = r.resultado.estudios.length === 1 ? r.resultado.estudios[0] : null
   const nova = !Object.values(dados.atores || {}).some((v) => listaDe(v).length)
   const fichaAtual = dados.ficha && typeof dados.ficha === 'object' ? g.normalizarFicha(dados.ficha) : null
   // as vozes adicionais seguras da mesma ficha (utils/loteDublanet.js → vozesSegurasDoLote), somadas às da obra
   const vozes = await g.vozesSegurasDoLote(r.resultado.adicionais, ctx.motor.dubladorNoTmdb, { atuais: dados.vozesAdicionais })
-  const { entradas, ficha, vozesAdicionais } = g.entradasDaImportacao(r.seguras, padrao, nova ? r.resultado.ficha : null, fichaAtual, { vozes, vozesAtuais: dados.vozesAdicionais || [] })
+  if (soAsVozes && !vozes.length) return semNada()
+  const { entradas, ficha, vozesAdicionais } = g.entradasDaImportacao(r.seguras || [], padrao, nova ? r.resultado.ficha : null, fichaAtual, { vozes, vozesAtuais: dados.vozesAdicionais || [] })
   // como o store do navegador (stores/dublagens.js → definirLote): o nome brasileiro já gravado e o "antes" de cada ator
   const completas = entradas.filter((e) => e.ator?.id).map((e) => {
     const personagemBr = e.ator.personagemBr || personagemDe(e.ator.id)
@@ -119,13 +127,13 @@ async function planoDaObra(ctx, { chave, dados = {} }, { topico = null, midia: m
   const conferido = { entradas: completas, ficha: daNova.ficha || null, fonte: daNova.fonte || null, ...(vozes.length ? { vozesAdicionais } : {}) }
   const obra = { tipo: midia.tipo, id: midia.id, titulo: midia.titulo, poster: midia.poster || null, ano: midia.ano }
   const gravacoes = gravacoesDoEditor(chave, conferido, obra, dados, new Set(), null, ctx.agora, mais)
-  const estudiosNovos = g.estudiosUsados(r.seguras, padrao).filter((n) => !ctx.estudioExiste?.(n))
+  const estudiosNovos = g.estudiosUsados(r.seguras || [], padrao).filter((n) => !ctx.estudioExiste?.(n))
   return {
-    chave, titulo: midia.titulo, status: 'completado', vozes: r.seguras.length, adicionais: vozes.length, divergencias: divergencias.length,
+    chave, titulo: midia.titulo, status: 'completado', vozes: (r.seguras || []).length, adicionais: vozes.length, divergencias: divergencias.length,
     url: r.fonte?.url || null, sairDaFila: false, // a gravação já tira da fila (faltaDublanet: false)
     caminhos: [...new Set([...gravacoes.map(([c]) => c), ...caminhosDivergencia, ...estudiosNovos.map((n) => `estudios/${g.slugEstudio(n)}`)])],
     // o que gravar de verdade (functions/loteDublanet.js → gravarPlano): a simulação só usa os caminhos
-    paraGravar: { conferido, obra, mais, estudiosNovos },
+    paraGravar: { conferido, obra, mais, estudiosNovos, ...(completarTudo ? { base: Number(dados.alteradaEm) || 0 } : {}) },
   }
 }
 
