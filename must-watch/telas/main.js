@@ -10,6 +10,7 @@
  *   /titulos-dublados  "Títulos dublados" da pessoa (o botão Filtros, o Ano por década)
  *   /elenco-cards       a aba Elenco em cards do título (o carrossel de 20, com a fotinha do dublador)
  *   /sobre              a página Sobre (de onde vêm os dados e o obrigado às comunidades)
+ *   /completar-dubladores  Completar dubladores (a lista "Sem foto: para completar à mão")
  *   /auditoria          a Auditoria em abas (?aba=conferir&fonte=dublanet: o que o lote importou)
  * Os dados: telas/falsos/ (e os aliases em telas/vite.config.mjs).
  */
@@ -29,10 +30,17 @@ const telas = {
   '/titulos-dublados': () => import('@/components/pessoa/AbaTitulosDublados.vue'),
   '/lote-dublanet-manual': () => import('@/components/admin/LoteDublanetManual.vue'),
   '/sobre': () => import('@/views/SobreView.vue'),
+  '/completar-dubladores': () => import('@/views/admin/CompletarDubladoresView.vue'),
 }
 const anime = { chave: 'serie:46260', tipo: 'serie', id: 46260, titulo: 'Naruto', tituloOriginal: 'NARUTO -ナルト-', ano: '2002', idioma: 'ja', generoIds: [16], elenco: [], elencoSecundario: [] }
 
 const caminho = location.pathname.replace(/\/$/, '') || '/lote'
+// Completar dubladores: a última lista e os já vistos, como se a busca automática já tivesse passado
+if (caminho === '/completar-dubladores') {
+  const { ESTADO_COMPLETAR, VISTOS_COMPLETAR } = await import('./falsos/completar.js')
+  localStorage.setItem('mustwatch:completar-dubladores', JSON.stringify(ESTADO_COMPLETAR))
+  localStorage.setItem('mustwatch:completar-dubladores-vistos-v3', JSON.stringify(VISTOS_COMPLETAR))
+}
 const Tela = (await (telas[caminho] || telas['/lote'])()).default
 // as rotas com nome que as telas linkam (RouterLink por nome quebra sem elas)
 const vazio = { render: () => null }

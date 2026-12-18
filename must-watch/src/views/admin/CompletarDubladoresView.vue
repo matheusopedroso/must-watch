@@ -8,6 +8,8 @@
  * do TMDB ou, sem ele, com o mesmo nome marcada como dubladora — para não misturar pessoas.
  * Guarda também o código do Wikidata (links da página, aviso de falecimento) e de onde veio cada dado.
  * A fila e o progresso ficam salvos neste navegador: dá para pausar e continuar depois.
+ * "Sem foto: à mão": quem a busca já tentou e continua sem foto, mais títulos primeiro (utils/listasAdminDubladores.js),
+ * montada na hora de listar (sem leitura a mais).
  * No computador (tela larga), o resumo de tudo na coluna ao lado (components/admin/ResumoDosDubladores.vue).
  */
 import { computed, onBeforeUnmount, ref } from 'vue'
@@ -15,6 +17,8 @@ import { useLocalStorage } from '@vueuse/core'
 import { usePessoasStore } from '@/stores/pessoas'
 import { useDubladoresStore } from '@/stores/dubladores'
 import { listarDubladoresIncompletos } from '@/repositorios/pessoas'
+import { candidatosSemFoto, semFotoParaMao } from '@/utils/listasAdminDubladores'
+import { plural } from '@/utils/numeros'
 import { useUiStore } from '@/stores/ui'
 import DescricoesEmLote from '@/components/DescricoesEmLote.vue'
 import AmostrasEmLote from '@/components/admin/AmostrasEmLote.vue'
@@ -39,6 +43,7 @@ const ROTULOS = { completado: 'completado', 'nada-novo': 'nada novo', 'sem-pagin
 const estadoInicial = () => ({
   fila: [],            // [{ id, nome, obras }] ainda por processar
   listadoEm: 0,
+  semFoto: [],         // [{ id, nome, obras }] sem foto no cadastro nem no TMDB (para a lista "à mão")
   totais: { processados: 0, completados: 0, campos: 0, nadaNovo: 0, semPagina: 0, erros: 0 },
 })
 const estado = useLocalStorage('mustwatch:completar-dubladores', estadoInicial(), { mergeDefaults: true })
@@ -74,9 +79,10 @@ async function listar() {
   atual.value = 'Procurando dubladores com dados faltando…'
   try {
     // o índice da Busca (já no aparelho) diz quem é dublador; só pessoas/ é lida (services/firebase/pessoas.js)
-    const lista = await listarDubladoresIncompletos(await dubladores.carregar())
+    const indice = await dubladores.carregar()
+    const lista = await listarDubladoresIncompletos(indice)
     const fila = lista.filter((d) => !podePular(d.id)).map(({ id, nome, obras }) => ({ id, nome, obras }))
-    estado.value = { ...estado.value, fila, listadoEm: Date.now() }
+    estado.value = { ...estado.value, fila, semFoto: candidatosSemFoto(lista, indice), listadoEm: Date.now() }
     atual.value = `${lista.length} com dados faltando · ${fila.length} na fila (${lista.length - fila.length} já vistos)`
   } catch (erro) {
     atual.value = `Não foi possível listar os dubladores (${erro?.message || erro}).`
@@ -151,6 +157,9 @@ async function esquecerVistos() {
   vistos.value = {}
 }
 
+// quem a busca automática já tentou e continua sem foto: o admin envia pela página da pessoa
+const paraMao = computed(() => semFotoParaMao(estado.value.semFoto, vistos.value))
+
 const listadoHa = computed(() => dataHora(estado.value.listadoEm))
 
 onBeforeUnmount(() => { parar = true })
@@ -200,6 +209,22 @@ onBeforeUnmount(() => { parar = true })
     <p class="memoria centro">
       <button class="link" type="button" :disabled="rodando" @click="zerarTotais">Zerar totais</button>
     </p>
+
+    <section v-if="paraMao.length" class="cartao">
+      <h2>Sem foto: para completar à mão</h2>
+      <p class="texto">
+        A busca automática já passou por estes dubladores e não achou foto (nem na wiki, nem na Wikipédia, nem no TMDB).
+        Quem tem mais títulos vem primeiro. Abra a página da pessoa e use o "Editar" para enviar a foto, de uma fonte com permissão de uso.
+        Quem ganhou foto sai da lista no próximo "Recarregar lista".
+      </p>
+      <ul class="registro">
+        <li v-for="d in paraMao" :key="d.id">
+          <span class="selo">{{ plural(d.obras, 'título', 'títulos') }}</span>
+          <span class="pagina"><RouterLink :to="{ name: 'ator', params: { id: d.id } }">{{ d.nome }}</RouterLink></span>
+          <span></span>
+        </li>
+      </ul>
+    </section>
 
     <DescricoesEmLote />
 

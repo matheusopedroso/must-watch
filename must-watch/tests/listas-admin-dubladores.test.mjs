@@ -57,3 +57,28 @@ test('Biografias: as obras de um documento, sem as que não têm título', () =>
   assert.deepEqual(obras, [{ chave: 'filme:1', tipo: 'filme', titulo: 'Toy Story', ano: 1995, atorNome: 'Tom Hanks', personagem: 'Woody', estudio: 'Delart' }])
   assert.deepEqual(obrasParaDescricao({}), [])
 })
+
+/* Sem foto, para completar à mão: quem a automação já tentou e continua sem foto (nem no índice) */
+import { candidatosSemFoto, semFotoParaMao } from '../src/utils/listasAdminDubladores.js'
+
+test('candidatos sem foto: falta a foto no cadastro E no índice; mais títulos primeiro; com limite', () => {
+  const incompletos = [
+    { id: '1', nome: 'Com TMDB', faltando: ['foto'], obras: 90 },
+    { id: '2', nome: 'Sem Nada', faltando: ['foto', 'biografia'], obras: 40 },
+    { id: '3', nome: 'Só Bio', faltando: ['biografia'], obras: 80 },
+    { id: 'mw-4', nome: 'Local', faltando: ['foto'], obras: 60 },
+  ]
+  const indiceSemFoto = [{ id: '1', foto: '/abc.jpg' }, { id: '2', foto: null }, { id: 'mw-4' }]
+  assert.deepEqual(candidatosSemFoto(incompletos, indiceSemFoto), [
+    { id: 'mw-4', nome: 'Local', obras: 60 },
+    { id: '2', nome: 'Sem Nada', obras: 40 },
+  ])
+  assert.equal(candidatosSemFoto(incompletos, indiceSemFoto, 1).length, 1)
+})
+
+test('à mão: só quem a busca automática já tentou (sem página, nada novo, completado); erro e não visto ficam de fora', () => {
+  const candidatos = [{ id: 'a', nome: 'A', obras: 9 }, { id: 'b', nome: 'B', obras: 8 }, { id: 'c', nome: 'C', obras: 7 }, { id: 'd', nome: 'D', obras: 6 }]
+  const vistos = { a: { status: 'sem-pagina' }, b: { status: 'erro' }, d: { status: 'nada-novo' } }
+  assert.deepEqual(semFotoParaMao(candidatos, vistos).map((d) => d.id), ['a', 'd'])
+  assert.deepEqual(semFotoParaMao(candidatos, vistos, 1).map((d) => d.id), ['a'])
+})

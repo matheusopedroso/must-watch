@@ -76,3 +76,25 @@ export function entraNaDescricao(d, { semBiografia = true, daWiki = true, gerada
   if (d.origemBiografia === 'gerada') return gerada
   return false // manual ou sem origem conhecida
 }
+
+/*
+ * Sem foto, para completar à mão (Completar dubladores). A busca automática (wiki, Wikipédia) não acha
+ * foto de muita gente que veio do DubLanet: quem tem mais títulos vem primeiro, para valer o esforço.
+ * candidatosSemFoto: na hora de listar (sem leitura a mais) — falta a foto no cadastro e o índice não tem a do TMDB.
+ *   indice: [{ id, foto }] (o da Busca, já no aparelho) → [{ id, nome, obras }], até `limite`
+ * semFotoParaMao: na tela — só quem a automação já tentou (vistos[id].status), para não pedir à mão o que ela ainda acha.
+ */
+const TENTADOS = new Set(['sem-pagina', 'nada-novo', 'completado'])
+
+export function candidatosSemFoto(incompletos = [], indice = [], limite = 500) {
+  const temFoto = new Set(indice.filter((d) => d?.foto).map((d) => String(d.id)))
+  return incompletos
+    .filter((d) => d.faltando?.includes('foto') && !temFoto.has(String(d.id)))
+    .sort(porObras)
+    .slice(0, limite)
+    .map(({ id, nome, obras }) => ({ id, nome, obras }))
+}
+
+export function semFotoParaMao(candidatos = [], vistos = {}, limite = 50) {
+  return candidatos.filter((d) => TENTADOS.has(vistos?.[d.id]?.status)).slice(0, limite)
+}
