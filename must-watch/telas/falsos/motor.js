@@ -4,6 +4,8 @@ const linhas = () => [
   { id: 'a', situacao: 'novo', marcada: true, como: 'nome', ator: { id: 1, nome: 'Junko Takeuchi' }, linha: { original: 'Junko Takeuchi', personagem: 'Naruto Uzumaki' }, dubladores: [dub('Úrsula Bezerra', { sugestao: { id: 7, nome: 'Ursula Bezerra', obras: 41 } })] },
   { id: 'b', situacao: 'soma', marcada: true, como: 'personagem', jeito: 'parecido', noTmdb: 'Sasuke', ator: { id: 2, nome: 'Noriaki Sugiyama' }, linha: { original: 'Noriaki Sugiyama', personagem: 'Sasuke Uchiha' }, dubladores: [dub('Yuri Chesman')], existentes: [dub('Wendel Bezerra')] },
   { id: 'c', situacao: 'sem-ator', marcada: false, ator: null, linha: { original: 'Kazuhiko Inoue', personagem: 'Kakashi Hatake' }, dubladores: [dub('Márcio Araújo')] },
+  // "Locução": sem ator e sem nome de pessoa — continua para escolher (o Kazuhiko Inoue vira "Só LOCAL automático")
+  { id: 'e', situacao: 'sem-ator', marcada: false, ator: null, linha: { original: 'Locução', personagem: '' }, dubladores: [dub('Cido Tavares')] },
   { id: 'd', situacao: 'igual', marcada: false, como: 'nome', ator: { id: 4, nome: 'Chie Nakamura' }, linha: { original: 'Chie Nakamura', personagem: 'Sakura Haruno' }, dubladores: [dub('Tatiane Keplmair')] },
 ]
 export async function montarLinhas() {

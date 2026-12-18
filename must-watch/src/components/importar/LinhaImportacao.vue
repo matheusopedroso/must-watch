@@ -38,7 +38,7 @@ const detalhe = (d) => [props.ehSerie ? rotuloTemporadas(d.temporadas) : '', d.e
       </div>
       <div class="item-tags d-flex flex-wrap align-center gap-sx">
         <!-- como achou o ator: o "parecido" (uma letra de diferença) pede uma olhada antes de gravar -->
-        <span v-if="casamento" class="selo casamento d-flex align-center gap-sx" :class="{ conferir: casamento.conferir }" :title="casamento.texto">
+        <span v-if="casamento && !l.localAutomatico" class="selo casamento d-flex align-center gap-sx" :class="{ conferir: casamento.conferir }" :title="casamento.texto">
           <IconeApp v-if="casamento.conferir" nome="atencao" class="icon-sx" /><span class="cortar">{{ casamento.texto }}</span>
         </span>
         <span v-if="l.localAutomatico" class="selo casamento" title="Não está no elenco do TMDB e o nome parece de pessoa: entra como ator só do Must Watch (dá para trocar abaixo)">Só LOCAL automático</span>
