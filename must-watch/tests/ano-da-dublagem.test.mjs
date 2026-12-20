@@ -82,3 +82,16 @@ test('"Mais recente": o ano da dublagem vale sobre o do lançamento, e a ficha d
   const semRedub = fichaDaPessoa({ pessoa: {}, creditos: {}, dublagens: [], titulos: [t('f1', '2019')], totalTitulos: 1 }).find((l) => l.acao === 'titulo-recente')
   assert.equal(semRedub.valor, 'Tf1 (2019)')
 })
+
+/*
+ * O estúdio de cada versão no índice (20/12/2026): a importação de UM tópico de versão do DubLanet manda só a versão
+ * nova em extras.ficha; o índice levava só o estúdio dela e a rotina de domingo "acertava" 2.213 entradas (e os
+ * gatilhos dos estúdios regravavam tudo de novo). As versões gravadas e a importada entram juntas, por id.
+ */
+test('índice: quem está na versão gravada e na nova leva os dois estúdios', () => {
+  const entradas = [{ ator: { id: 1, nome: 'Michael J. Fox' }, lista: [{ id: 30, nome: 'Beltrano Souza', estudio: 'Delart', versoes: ['v1', 'v2'] }] }]
+  const extras = { ficha: { versoes: [VERSOES[1]] }, versoesDaObra: [VERSOES[0]] } // o tópico mandou só a v2 (Delart)
+  const { gravacoes } = montarGravacoesDublagem('filme:105', entradas, obra, extras, { agora: 1 })
+  const e = indiceDe(gravacoes, 30)
+  assert.deepEqual([...(e.estudios || [])].sort(), ['Delart', 'Herbert Richers'])
+})

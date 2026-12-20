@@ -157,11 +157,14 @@ export function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras 
   }
 
   // versões da obra (a ficha que veio na importação, ou a já gravada): o estúdio de cada uma
-  const versoesObra = normalizarFicha(extras.ficha).versoes.length
-    ? normalizarFicha(extras.ficha).versoes
-    : normalizarFicha({ versoes: extras.versoesDaObra }).versoes
-  // o ano de cada versão (a gravada e a importada, juntas por id; a original primeiro): o ano da dublagem no índice
-  const versoesComAno = versoesParaOAno(normalizarFicha({ versoes: extras.versoesDaObra }).versoes, normalizarFicha(extras.ficha).versoes)
+  // as versões da obra: as gravadas E as da importação, juntas por id (a importada vence no mesmo id). A importação
+  // de UM tópico de versão do DubLanet manda só a nova; sem as gravadas, quem está também numa antiga perdia o estúdio
+  // dela no índice — e a rotina de domingo "acertava" 2.213 entradas (20/12/2026; functions/estudiosVersoes.js)
+  const versoesGravadas = normalizarFicha({ versoes: extras.versoesDaObra }).versoes
+  const versoesImportadas = normalizarFicha(extras.ficha).versoes
+  const versoesObra = [...versoesGravadas.filter((v) => !versoesImportadas.some((x) => x.id === v.id)), ...versoesImportadas]
+  // o ano de cada versão (a gravada e a importada, juntas por id): o ano da dublagem no índice
+  const versoesComAno = versoesParaOAno(versoesGravadas, versoesImportadas)
   const estudiosNoIndice = (d) => {
     const nomes = nomesDosEstudios(d, versoesObra).map(limparNomeEstudio).filter(Boolean)
     const unicos = nomes.filter((n, i) => nomes.findIndex((x) => x.toLowerCase() === n.toLowerCase()) === i)

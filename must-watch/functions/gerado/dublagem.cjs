@@ -910,8 +910,10 @@ function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras = {}, {
 		poster: textoDublagem(obra.poster, 300),
 		ano: obra.ano ? String(obra.ano).slice(0, 4) : null
 	};
-	const versoesObra = normalizarFicha(extras.ficha).versoes.length ? normalizarFicha(extras.ficha).versoes : normalizarFicha({ versoes: extras.versoesDaObra }).versoes;
-	const versoesComAno = versoesParaOAno(normalizarFicha({ versoes: extras.versoesDaObra }).versoes, normalizarFicha(extras.ficha).versoes);
+	const versoesGravadas = normalizarFicha({ versoes: extras.versoesDaObra }).versoes;
+	const versoesImportadas = normalizarFicha(extras.ficha).versoes;
+	const versoesObra = [...versoesGravadas.filter((v) => !versoesImportadas.some((x) => x.id === v.id)), ...versoesImportadas];
+	const versoesComAno = versoesParaOAno(versoesGravadas, versoesImportadas);
 	const estudiosNoIndice = (d) => {
 		const nomes = nomesDosEstudios(d, versoesObra).map(limparNomeEstudio).filter(Boolean);
 		const unicos = nomes.filter((n, i) => nomes.findIndex((x) => x.toLowerCase() === n.toLowerCase()) === i);
