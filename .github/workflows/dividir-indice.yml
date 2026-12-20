@@ -11,7 +11,7 @@ on:
         description: Id do dublador (o do TMDB, ou mw-…) — ou deixe vazio e use o nome
         default: ''
       nome:
-        description: Ou o nome exato do dublador (ex.: Alexandre Moreno)
+        description: 'Ou o nome exato do dublador (ex.: Alexandre Moreno)'
         default: ''
       gravar:
         description: Gravar (desmarcado = só o plano)
