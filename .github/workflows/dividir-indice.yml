@@ -8,8 +8,11 @@ on:
   workflow_dispatch:
     inputs:
       dublador:
-        description: Id do dublador (o do TMDB, ou mw-…)
-        required: true
+        description: Id do dublador (o do TMDB, ou mw-…) — ou deixe vazio e use o nome
+        default: ''
+      nome:
+        description: Ou o nome exato do dublador (ex.: Alexandre Moreno)
+        default: ''
       gravar:
         description: Gravar (desmarcado = só o plano)
         type: boolean
@@ -50,4 +53,5 @@ jobs:
       - name: Dividir
         env:
           DUBLADOR: ${{ inputs.dublador }}
-        run: node scripts/dividirIndice.cjs --id "$DUBLADOR" $([ "${{ inputs.gravar }}" = "true" ] && echo --gravar)
+          NOME: ${{ inputs.nome }}
+        run: node scripts/dividirIndice.cjs ${DUBLADOR:+--id "$DUBLADOR"} ${NOME:+--nome "$NOME"} $([ "${{ inputs.gravar }}" = "true" ] && echo --gravar)

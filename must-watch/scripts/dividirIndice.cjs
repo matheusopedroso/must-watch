@@ -4,6 +4,7 @@
  * Sem --gravar só mostra o plano (1 leitura). Rodar DEPOIS de publicar as functions: o gatilho das partes
  * (espelharPartesDoDublador) tem de existir quando o lote for gravado.
  *   node scripts/dividirIndice.cjs --id 1996790 [--gravar]
+ *   node scripts/dividirIndice.cjs --nome "Alexandre Moreno" [--gravar]   (acha o id pelo nome: 1 leitura por homônimo)
  * Precisa de GOOGLE_APPLICATION_CREDENTIALS.
  */
 const path = require('node:path')
@@ -12,11 +13,20 @@ async function principal() {
   const doFunctions = require('node:module').createRequire(path.join(__dirname, '..', 'functions', 'package.json'))
   const { initializeApp, applicationDefault } = doFunctions('firebase-admin/app')
   const { getFirestore, FieldValue } = doFunctions('firebase-admin/firestore')
-  const id = process.argv[process.argv.indexOf('--id') + 1]
-  if (!process.argv.includes('--id') || !/^(\d+|mw-[a-z0-9-]+)$/.test(String(id || ''))) throw new Error('Informe --id <id do dublador>')
+  const arg = (nome) => (process.argv.includes(nome) ? String(process.argv[process.argv.indexOf(nome) + 1] || '').trim() : '')
+  let id = arg('--id')
+  const nome = arg('--nome')
   const gravar = process.argv.includes('--gravar')
   initializeApp({ credential: applicationDefault() })
   const db = getFirestore()
+  if (!id && nome) {
+    // pelo nome exato do cadastro; com homônimos, lista e para (escolha pelo id)
+    const achados = (await db.collection('dubladores').where('nome', '==', nome).select('nome').get()).docs.map((d) => d.id)
+    if (achados.length !== 1) throw new Error(achados.length ? `"${nome}" tem ${achados.length} cadastros: ${achados.join(', ')} — rode com --id` : `Nenhum dublador com o nome "${nome}"`)
+    id = achados[0]
+    console.log(`${nome} → id ${id}`)
+  }
+  if (!/^(\d+|mw-[a-z0-9-]+)$/.test(String(id || ''))) throw new Error('Informe --id <id do dublador> ou --nome "Nome do dublador"')
   const { dividirIndice } = require(path.join(__dirname, '..', 'functions', 'dividirIndice.js'))
 
   // o gatilho das partes publicado? (sem ele os estúdios não recebem as obras divididas)
