@@ -83,7 +83,7 @@ const PADRONIZADOS = [
   'src/components/admin/PaginasAlteradasWiki.vue', 'src/components/admin/ParaConferir.vue',
   'src/components/admin/PendenciasImportacao.vue', 'src/components/admin/RegistroDoLote.vue',
   'src/components/admin/RestaurarFotosAtores.vue', 'src/components/admin/RestaurarIndiceDubladores.vue',
-  'src/components/admin/ResumoPorCanal.vue', 'src/components/admin/SaindoDoStreamingAdmin.vue',
+  'src/components/admin/SaindoDoStreamingAdmin.vue',
   'src/components/admin/SatisfacaoAdmin.vue', 'src/components/admin/SaudeBeta.vue', 'src/components/admin/TabelaDesempenho.vue',
   'src/components/admin/VersoesTrocadas.vue', 'src/components/admin/divulgacao/ContatosDivulgacao.vue',
   'src/components/admin/divulgacao/ConvitesAdmin.vue', 'src/components/admin/divulgacao/EscolhaConvite.vue',

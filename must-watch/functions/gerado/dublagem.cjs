@@ -1,13 +1,12 @@
 Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
-//#region src/utils/texto.js
+// src/utils/texto.js
 var DIACRITICOS = /[̀-ͯ]/g;
 var tirarAcentos = (texto) => String(texto || "").normalize("NFD").replace(DIACRITICOS, "");
 var semAcentoMinusculo = (texto) => tirarAcentos(texto).toLowerCase();
 var paraComparar = (texto) => semAcentoMinusculo(texto).replace(/[^a-z0-9]+/g, " ").trim();
 var paraSlug = (texto) => semAcentoMinusculo(texto).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 var soLetrasENumeros = (texto) => semAcentoMinusculo(texto).replace(/[^a-z0-9]/g, "");
-//#endregion
-//#region src/utils/papelDublador.js
+// src/utils/papelDublador.js
 var COMO = /(?:^|;\s*)como\s+([^;]+)/i;
 var papelDaObservacao = (observacao) => (String(observacao || "").match(COMO)?.[1] || "").trim();
 var papelDe = (d) => String(d?.papel || "").trim() || papelDaObservacao(d?.observacao);
@@ -70,7 +69,7 @@ function gruposPorPapel(lista = [], ator = null) {
 }
 var slugPessoa = (nome) => paraSlug(nome).slice(0, 80);
 function resumoDoNome(texto) {
-	let h = 2166136261;
+	let h = 0x811c9dc5;
 	for (const c of texto) {
 		h ^= c.codePointAt(0);
 		h = Math.imul(h, 16777619) >>> 0;
@@ -96,8 +95,7 @@ function atorLocalDaLinha(linha) {
 		soNoApp: true
 	} : null;
 }
-//#endregion
-//#region src/utils/origemDublagem.js
+// src/utils/origemDublagem.js
 var ORIGENS_DUBLAGEM = [
 	"manual",
 	"ficha",
@@ -107,14 +105,12 @@ var ORIGENS_DUBLAGEM = [
 	"anilist"
 ];
 var origemValida = (origem) => ORIGENS_DUBLAGEM.includes(origem) ? origem : null;
-//#endregion
-//#region src/utils/temporadas.js
+// src/utils/temporadas.js
 function limparTemporadas(valor) {
 	if (!Array.isArray(valor)) return [];
 	return [...new Set(valor.map(Number).filter((n) => Number.isInteger(n) && n > 0 && n <= 200))].sort((a, b) => a - b);
 }
-//#endregion
-//#region src/utils/nomeEstudio.js
+// src/utils/nomeEstudio.js
 function limparNomeEstudio(nome) {
 	const limpo = String(nome || "").replace(/\[\[([^\]|]*)\|?[^\]]*\]\]/g, "$1").split("|")[0].replace(/[[\]{}]/g, "").replace(/\s*[-–—]\s*(?:AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)\s*$/, "").replace(/\s+/g, " ").trim().replace(/\s*\((?=[^)]*(?:\d+\s*[ªº°]|temporad|em diante))[^)]*\)\s*$/i, "").replace(/\s*\(\s*T?\d+(?:\s*(?:[-–]|a|e)\s*\d+)*\s*\)\s*$|\s+T?\d+\s*[-–]\s*\d+\s*$/i, "").replace(/\s+\d+\s*[ªº°](?:\s*[-–]\s*\d+\s*[ªº°]?)?(?:\s.*)?$|\s+temporadas?\b.*$|\s+em diante\b.*$/i, "").slice(0, 120);
 	if (!limpo || limpo.startsWith("?") || soLetrasENumeros(limpo).length < 2) return null;
@@ -150,8 +146,7 @@ function nomesDoEstudio(nome) {
 	}
 	return nomes;
 }
-//#endregion
-//#region src/utils/estudiosDublagem.js
+// src/utils/estudiosDublagem.js
 var nomeLimpo = (v) => String(v || "").replace(/\s+/g, " ").trim().slice(0, 120);
 function limparEstudiosPorTemporada(lista) {
 	const vistos = /* @__PURE__ */ new Set();
@@ -194,8 +189,7 @@ function nomesDosEstudios(d, versoes = []) {
 	for (const nome of [...proprios, ...estudiosDasVersoes(d, versoes).map((e) => e.nome)].map((n) => limparNomeEstudio(n))) if (nome && !nomes.some((n) => n.toLowerCase() === nome.toLowerCase())) nomes.push(nome);
 	return nomes;
 }
-//#endregion
-//#region src/dados/correcoesDeNomes.js
+// src/dados/correcoesDeNomes.js
 var CORRECOES_DE_NOMES = {
 	"Leonardo \"Léo\" Rabelo": "Léo Rabelo",
 	"Sylvia Salusti": "Sylvia Salustti",
@@ -204,16 +198,14 @@ var CORRECOES_DE_NOMES = {
 	"Júlio Cezar Barreiros": "Julio Cesar",
 	"Luis Manuel": "Luís Manuel"
 };
-//#endregion
-//#region src/utils/corrigirNome.js
+// src/utils/corrigirNome.js
 var chaveDoNome = paraComparar;
 var MAPA = new Map(Object.entries(CORRECOES_DE_NOMES).map(([errado, certo]) => [chaveDoNome(errado), certo]));
 function corrigirNome(nome) {
 	const limpo = String(nome || "").trim();
 	return MAPA.get(chaveDoNome(limpo)) || limpo;
 }
-//#endregion
-//#region src/utils/pessoasDaFicha.js
+// src/utils/pessoasDaFicha.js
 var chave = paraComparar;
 function pedacos(valor) {
 	const texto = String(valor || "");
@@ -380,8 +372,7 @@ function versaoDaAnotacao(nota, versoes = []) {
 		so: !sobra.length
 	};
 }
-//#endregion
-//#region src/utils/fichaDublagem.js
+// src/utils/fichaDublagem.js
 var CAMPOS = [
 	"estudio",
 	"ano",
@@ -515,8 +506,7 @@ function juntarVozes(atuais = [], novas = [], { mapa = null, unica = null } = {}
 	}
 	return saida;
 }
-//#endregion
-//#region src/utils/indiceCompacto.js
+// src/utils/indiceCompacto.js
 var CAMPOS_OPCIONAIS = [
 	"personagem",
 	"personagemImagem",
@@ -654,7 +644,7 @@ var partesDoIndice = (dados) => {
 function parteDaObra(chaveIndice, partes) {
 	const n = Math.floor(Number(partes) || 0);
 	if (n <= 1) return 0;
-	let h = 2166136261;
+	let h = 0x811c9dc5;
 	const texto = String(chaveIndice);
 	for (let i = 0; i < texto.length; i++) {
 		h ^= texto.charCodeAt(i);
@@ -732,8 +722,7 @@ function agruparPorDocumento(id, itens = [], partes = 0, chaveDe = (x) => x.chav
 	}
 	return grupos;
 }
-//#endregion
-//#region src/utils/nomeDePessoa.js
+// src/utils/nomeDePessoa.js
 var semAcento$2 = semAcentoMinusculo;
 var comparavel = (t) => semAcento$2(t).replace(/[\s.,;:!?'"()[\]{}*/\\–—-]+/g, " ").trim();
 var MARCACAO_DE_FORUM = /\[\/?(?:b|i|u|s|center|left|right|color|size|font|url|quote)(?:=[^\]]*)?\]/gi;
@@ -857,8 +846,7 @@ function naoEhNomeDePessoa(nome) {
 	if (/^(s\d+\s*e\d+|ep\s*\d+|epis[oó]dio\s*\d+|\d+\s*x\s*\d+|temporada\s*\d+|\d+\s*temporada|parte\s*\d+)$/.test(texto)) return true;
 	return MARCADORES.has(texto);
 }
-//#endregion
-//#region src/utils/gravacoesDublagem.js
+// src/utils/gravacoesDublagem.js
 var REVISOES = ["automatica", "conferida"];
 var chaveIndiceDublagem = (chave, atorId) => `${chave}|${atorId}`;
 var numeroPositivo = (v) => Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : null;
@@ -1107,8 +1095,7 @@ function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras = {}, {
 		locais
 	};
 }
-//#endregion
-//#region src/utils/fichaDublanet.js
+// src/utils/fichaDublanet.js
 var DUBLANET_NOME = "DubLanet";
 var BASE = "https://www.dublanet.com.br/comunidade";
 var MAX_TEXTO = 2e4;
@@ -1154,8 +1141,7 @@ function fichaDoArquivoDublanet(html) {
 		}))
 	};
 }
-//#endregion
-//#region src/utils/versoesTrocadas.js
+// src/utils/versoesTrocadas.js
 var estudiosDaVersao = (v) => String(v?.estudio || "").split(/\s*\/\s*|\s*,\s*|\s+e\s+/).map(chaveEstudio).filter(Boolean);
 function estudioDe(d) {
 	if (Array.isArray(d?.estudios) && d.estudios.length > 1) return null;
@@ -1184,15 +1170,13 @@ function versoesTrocadas(atores = {}, ficha = null) {
 	}
 	return [...faltando.values()];
 }
-//#endregion
-//#region src/utils/fotoPessoa.js
+// src/utils/fotoPessoa.js
 function fotoExibidaDaPessoa(complemento, fotoTmdb) {
 	const propria = complemento?.foto || null;
 	if (propria && complemento?.sobrepor?.includes("foto")) return propria;
 	return fotoTmdb || propria || null;
 }
-//#endregion
-//#region src/utils/youtube.js
+// src/utils/youtube.js
 var CODIGO = /^[A-Za-z0-9_-]{11}$/;
 function idDoVideoYoutube(texto) {
 	const valor = String(texto || "").trim();
@@ -1209,14 +1193,12 @@ function idDoVideoYoutube(texto) {
 	else if (host === "youtube.com" || host === "youtube-nocookie.com") id = url.searchParams.get("v") || url.pathname.match(/^\/(?:shorts|embed|live|v)\/([^/?#]+)/)?.[1] || null;
 	return id && CODIGO.test(id) ? id : null;
 }
-//#endregion
-//#region src/utils/datas.js
+// src/utils/datas.js
 function chaveDoDia(valor = Date.now()) {
 	const d = valor instanceof Date ? valor : new Date(valor);
 	return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
-//#endregion
-//#region src/utils/temas.js
+// src/utils/temas.js
 var OSCAR = { 2027: {
 	edicao: 99,
 	indicados: "2027-01-21",
@@ -1226,7 +1208,21 @@ var diaSeguinte = (dia) => {
 	const [a, m, d] = dia.split("-").map(Number);
 	return chaveDoDia(new Date(a, m - 1, d + 1));
 };
-var TEMAS = [
+function variaveisDoTema(tema) {
+	if (!tema) return {};
+	const { tom } = tema;
+	return {
+		"--luz-2-rgb": tema.luz,
+		"--arte-filtro": tema.arte,
+		"--ink-rgb": tom.ink,
+		"--ink-2-rgb": tom.ink2,
+		"--ink-3": tom.ink3,
+		"--vidro-rgb": tom.vidro,
+		"--veu-rgb": tom.veu,
+		"--muted": tom.muted
+	};
+}
+Object.keys(variaveisDoTema([
 	{
 		id: "halloween",
 		nome: "Halloween",
@@ -1311,27 +1307,10 @@ var TEMAS = [
 		arte: "sepia(0.7) saturate(1.2) hue-rotate(-6deg) brightness(0.62)",
 		periodo: (ano) => OSCAR[ano] ? [OSCAR[ano].indicados, diaSeguinte(OSCAR[ano].cerimonia.slice(0, 10))] : null
 	}
-];
-function variaveisDoTema(tema) {
-	if (!tema) return {};
-	const { tom } = tema;
-	return {
-		"--luz-2-rgb": tema.luz,
-		"--arte-filtro": tema.arte,
-		"--ink-rgb": tom.ink,
-		"--ink-2-rgb": tom.ink2,
-		"--ink-3": tom.ink3,
-		"--vidro-rgb": tom.vidro,
-		"--veu-rgb": tom.veu,
-		"--muted": tom.muted
-	};
-}
-Object.keys(variaveisDoTema(TEMAS[0]));
-//#endregion
-//#region src/utils/especiais.js
+][0]));
+// src/utils/especiais.js
 var fundoDoEspecial = (e) => e?.fundo || (e?.secoes || []).flatMap((s) => s?.titulos || []).find((t) => t?.fundo)?.fundo || null;
-//#endregion
-//#region src/utils/nomeEpisodio.js
+// src/utils/nomeEpisodio.js
 var GENERICO$1 = /^(?:epis[oó]dio|episode|[ée]pisode|ep\.?|cap[ií]tulo|chapter|folge|aflevering|odcinek)\s*#?\s*\d+$|^第\s*\d+\s*[話话集回]$|^\d+$/i;
 var nomeGenerico = (nome) => {
 	const limpo = String(nome ?? "").trim();
@@ -1343,8 +1322,7 @@ function nomeDoEpisodio(traduzido, ingles, numero) {
 	return numero ? `Episódio ${numero}` : "";
 }
 var algumGenerico = (episodios = [], campo = "name") => episodios.some((e) => nomeGenerico(e?.[campo]));
-//#endregion
-//#region src/utils/amostrasVoz.js
+// src/utils/amostrasVoz.js
 var MAX_AMOSTRAS = 10;
 var CAMINHO_AUDIO = /^amostras\/(\d{1,10}|mw-[a-z0-9-]{1,140})\/[a-z0-9]{8,40}\.mp3$/;
 var LINK_AUDIO = /^(https:\/\/firebasestorage\.googleapis\.com|http:\/\/(localhost|127\.0\.0\.1):\d+)\/v0\/b\//;
@@ -1410,8 +1388,7 @@ function soSomou(antes = [], depois = []) {
 	const ficam = new Set(limparAmostras(depois).map(chaveDaAmostra));
 	return limparAmostras(antes).every((a) => ficam.has(chaveDaAmostra(a)));
 }
-//#endregion
-//#region src/utils/indiceBusca.js
+// src/utils/indiceBusca.js
 var MAX_ESTUDIOS = 2;
 var MAX_TITULOS = 2;
 var MAX_TITULO = 40;
@@ -1554,8 +1531,7 @@ function vozesOficiais(docs = [], max = 8) {
 	for (const [id, lista] of resultado) resultado.set(id, lista.sort((x, y) => y.n - x.n || y.n / y.total - x.n / x.total || x.nome.localeCompare(y.nome, "pt-BR")).slice(0, max));
 	return resultado;
 }
-//#endregion
-//#region src/utils/personagensDaObra.js
+// src/utils/personagensDaObra.js
 var limparPersonagem = (texto) => String(texto || "").replace(/\s*\((?:voz|voice|vozes|voices|uncredited|não creditad[oa])\)\s*/gi, " ").replace(/\s+/g, " ").trim();
 var NAO_PERSONAGEM = /^(ele|ela|eles|elas|si) mesm[oa]s?$|^(self|himself|herself|themselves)$|^vozes adicionais$|^voz$|^v[aá]rias vozes$/i;
 var slugPersonagem = (nome) => paraSlug(limparPersonagem(nome)).slice(0, 80);
@@ -1686,8 +1662,7 @@ function marcantesDoEstudio(resumo = {}, fotos = /* @__PURE__ */ new Map(), max 
 		i: g.imagem
 	}));
 }
-//#endregion
-//#region src/utils/vozes.js
+// src/utils/vozes.js
 var PREFIXO = {
 	filme: "f",
 	serie: "s"
@@ -1705,7 +1680,7 @@ function chaveLonga(curta) {
 	return tipo ? `${tipo}:${String(curta).slice(1)}` : null;
 }
 function hashTexto(texto) {
-	let h = 2166136261;
+	let h = 0x811c9dc5;
 	for (let i = 0; i < texto.length; i++) h = Math.imul(h ^ texto.charCodeAt(i), 16777619) >>> 0;
 	return h;
 }
@@ -1713,12 +1688,10 @@ function lerObrasDubladas$1(doc) {
 	if (!doc || doc.versao !== 1 || typeof doc.obras !== "string") return /* @__PURE__ */ new Set();
 	return new Set(doc.obras.split(" ").filter(Boolean));
 }
-//#endregion
-//#region src/utils/creditosFicha.js
+// src/utils/creditosFicha.js
 var chaveDeNome = paraComparar;
 var parteDoNome = (chave, partes) => partes > 1 ? hashTexto(chave) % partes : 0;
-//#endregion
-//#region src/utils/creditosFichaIndice.js
+// src/utils/creditosFichaIndice.js
 var FUNCOES_FICHA = {
 	direcao: "d",
 	traducao: "t"
@@ -1805,8 +1778,7 @@ function aplicarFichaNoIndice(docs = [], chave, ficha, obra = {}, agora = Date.n
 }
 var idParteCreditos = (n) => n ? `creditosFicha-${n}` : "creditosFicha";
 var MAXIMO_PARTE_CREDITOS = 95e4;
-//#endregion
-//#region src/utils/personagem.js
+// src/utils/personagem.js
 var ANOTACOES = [
 	[/\(singing voice\)/gi, "(voz cantada)"],
 	[/\(speaking voice\)/gi, "(voz falada)"],
@@ -1909,8 +1881,7 @@ function ordenarPorDestaque(lista = [], { personagem = (o) => o.personagem, obra
 		p: peso(o)
 	})).sort((a, b) => b.p - a.p || a.i - b.i).map((x) => x.o);
 }
-//#endregion
-//#region src/utils/textosSeo.js
+// src/utils/textosSeo.js
 var SITE = "https://mustwatch.com.br";
 var NOME_SITE = "Must Watch";
 var TMDB_IMAGEM = "https://image.tmdb.org/t/p";
@@ -2278,8 +2249,7 @@ function esquemaColecao({ caminho, nome, descricao = "", imagem = "", titulos = 
 		caminho
 	}]));
 }
-//#endregion
-//#region src/utils/indiceEstudios.js
+// src/utils/indiceEstudios.js
 var VERSAO_INDICE_ESTUDIOS = 1;
 var texto$1 = (v, max) => String(v || "").trim().slice(0, max);
 function entradaDoEstudio(dados = {}) {
@@ -2387,8 +2357,7 @@ function aplicarNoIndiceEstudios(doc, mudancas = [], agora = Date.now()) {
 	}
 	return documento([...porId.values()], agora);
 }
-//#endregion
-//#region src/utils/mapaDoSite.js
+// src/utils/mapaDoSite.js
 var MAXIMO_POR_ARQUIVO = 4e4;
 var PAGINAS_FIXAS = [
 	"/",
@@ -2417,7 +2386,7 @@ function caminhosDosEstudios(doc, minimo = 3) {
 	return lerIndiceEstudios(doc).filter((e) => e.obras >= minimo).sort((a, b) => b.obras - a.obras).map((e) => `/estudio/${e.id}`);
 }
 function caminhosDasColecoes(doc) {
-	const caminhos = Object.values(doc?.itens || {}).filter((e) => e?.slug).sort((a, b) => (a.ordem ?? Infinity) - (b.ordem ?? Infinity) || String(a.slug).localeCompare(String(b.slug))).map((e) => Number(e.tmdb) > 0 ? `/franquia/${Number(e.tmdb)}` : /^[a-z0-9-]{1,80}$/.test(e.slug) ? `/colecao/${e.slug}` : null).filter(Boolean);
+	const caminhos = Object.values(doc?.itens || {}).filter((e) => e?.slug).sort((a, b) => (a.ordem ?? 1e400) - (b.ordem ?? 1e400) || String(a.slug).localeCompare(String(b.slug))).map((e) => Number(e.tmdb) > 0 ? `/franquia/${Number(e.tmdb)}` : /^[a-z0-9-]{1,80}$/.test(e.slug) ? `/colecao/${e.slug}` : null).filter(Boolean);
 	return [...new Set(caminhos)];
 }
 var partesDe = (total, maximo = MAXIMO_POR_ARQUIVO) => Math.max(1, Math.ceil(total / maximo));
@@ -2443,15 +2412,13 @@ function arquivoDoCaminho(caminho) {
 		parte: Number(m[2])
 	} : null;
 }
-//#endregion
-//#region src/services/tmdb/imagens.js
+// src/services/tmdb/imagens.js
 var BASE_IMAGEM$1 = "https://image.tmdb.org/t/p/";
 var montarSrcset = (caminho, larguras) => !caminho || /^https?:\/\//i.test(caminho) ? null : larguras.map((w) => `${BASE_IMAGEM$1}w${w}${caminho} ${w}w`).join(", ");
 var srcsetFundo = (caminho) => montarSrcset(caminho, [780, 1280]);
 var srcsetBanner = (caminho) => !caminho || /^https?:\/\//i.test(caminho) ? null : `${BASE_IMAGEM$1}w780${caminho} 780w, ${BASE_IMAGEM$1}w1280${caminho} 1280w, ${BASE_IMAGEM$1}original${caminho} 1920w`;
 var SIZES_CENA = "max(100vw, 107vh)";
-//#endregion
-//#region src/utils/numeros.js
+// src/utils/numeros.js
 var LOCAL = "pt-BR";
 var formatadores = /* @__PURE__ */ new Map();
 function formatador(min, max) {
@@ -2516,8 +2483,7 @@ function linhaDaColecao({ total = 0, unidade = null, periodo = null, media: nota
 		nota ? `nota média ${notaDecimal(nota)}` : ""
 	].filter(Boolean).join(" · ");
 }
-//#endregion
-//#region src/utils/paginaServidor.js
+// src/utils/paginaServidor.js
 var MAX_ELENCO$1 = 20;
 var MAX_LISTA = 120;
 var escaparHtml = (t) => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -2724,8 +2690,7 @@ function preloadDoTopo(fundo) {
 	const atributos = "rel=\"preload\" as=\"image\" fetchpriority=\"high\"";
 	return [`<link ${atributos} media="(max-width: 560px)" imagesrcset="${srcsetFundo(fundo)}" imagesizes="100vw">`, `<link ${atributos} media="(min-width: 561px)" imagesrcset="${srcsetBanner(fundo)}" imagesizes="${SIZES_CENA}">`].join("\n");
 }
-//#endregion
-//#region src/utils/dadosIniciais.js
+// src/utils/dadosIniciais.js
 var ID_DADOS_INICIAIS = "dados-iniciais";
 var BASE_TMDB = "https://api.themoviedb.org/3";
 function pedidoDetalhesTmdb(tipo, id) {
@@ -2835,12 +2800,10 @@ var dublagemParaHtml = (doc) => doc ? so(doc, [
 	"vozesAdicionais",
 	"destaque"
 ]) : null;
-//#endregion
-//#region src/utils/nomeLatino.js
+// src/utils/nomeLatino.js
 var nomeForaDoLatim = (nome) => Boolean(String(nome || "").trim()) && !/\p{Script=Latin}/u.test(nome);
 var nomesLatinos = (nomes = []) => [...new Set((Array.isArray(nomes) ? nomes : []).map((n) => String(n || "").trim()).filter((n) => /\p{Script=Latin}/u.test(n) && /^[\p{Script=Latin}\s.'’-]+$/u.test(n)))].slice(0, 8);
-//#endregion
-//#region src/utils/correspondenciaWiki.js
+// src/utils/correspondenciaWiki.js
 var palavras = (t) => paraComparar(t).split(" ").filter(Boolean);
 var normal = (t) => palavras(t).join(" ");
 var semVogalLonga = (p) => p.replace(/ou|oo|oh(?![aeiou])/g, "o").replace(/uu/g, "u").replace(/ii/g, "i").replace(/aa/g, "a").replace(/ee/g, "e");
@@ -3220,8 +3183,7 @@ function obrasParaConferir(doc, maximo = 150) {
 		...e
 	}));
 }
-//#endregion
-//#region src/utils/premiacoes.js
+// src/utils/premiacoes.js
 var T = (chave, nome, regra, extra = {}) => ({
 	chave,
 	nome,
@@ -3811,8 +3773,7 @@ function fotoDaPessoa(d, pessoa) {
 	}
 	return null;
 }
-//#endregion
-//#region src/utils/bolao.js
+// src/utils/bolao.js
 var PESOS = {
 	filme: 5,
 	direcao: 3,
@@ -3928,8 +3889,7 @@ function lerCodigoGrupo(texto) {
 	return CODIGO_GRUPO.test(codigo) ? codigo : null;
 }
 var limparNomeGrupo = (nome) => String(nome || "").replace(/\s+/g, " ").trim().slice(0, 40);
-//#endregion
-//#region src/utils/maratona.js
+// src/utils/maratona.js
 var BRASILIA = new Intl.DateTimeFormat("en-CA", {
 	timeZone: "America/Sao_Paulo",
 	year: "numeric",
@@ -4067,8 +4027,7 @@ function textosDoTikTok(legenda = "") {
 		descricao: texto.slice(0, MAX_DESCRICAO_TIKTOK)
 	};
 }
-//#endregion
-//#region src/utils/dadosPublicos.js
+// src/utils/dadosPublicos.js
 var INDICES_ABERTOS = /* @__PURE__ */ new Set([
 	"planos",
 	"obrasDubladas",
@@ -4114,8 +4073,7 @@ function camposDoFirestore(campos = {}) {
 	return saida;
 }
 var ehRespostaDaBorda = (corpo) => corpo?.borda === 1 && typeof corpo.existe === "boolean";
-//#endregion
-//#region src/utils/dubladorParecido.js
+// src/utils/dubladorParecido.js
 var normalizarParaComparar = (nome) => semAcentoMinusculo(nome).replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 var MINIMO_PARA_LETRA = 8;
 var chaveDoPar = (a, b) => [String(a), String(b)].sort().join("|");
@@ -4239,8 +4197,7 @@ function destinoDeNomeDesativado(nome, desativadas = {}, sugestao = null) {
 	if (!desativadas?.[idLocalDe(nome)]) return null;
 	return sugestao ? { usar: sugestao } : { fora: true };
 }
-//#endregion
-//#region src/utils/indiceDublanet.js
+// src/utils/indiceDublanet.js
 var FORUNS_DUBLANET = {
 	32: "filme",
 	35: "serie",
@@ -4367,8 +4324,7 @@ function linhasSegurasDoTopico(resultado, anoBate, linhasSeguras) {
 	if (anoBate) return seguras;
 	return (resultado?.linhas || []).filter((l) => l.como === "nome").length >= 2 ? seguras : [];
 }
-//#endregion
-//#region src/utils/fontes.js
+// src/utils/fontes.js
 var ESPACOS_DA_WIKI = /^(especial|special|arquivo|file|imagem|image|categoria|category|predefini[cç][aã]o|template|usu[aá]rio|user|mediawiki|ajuda|help|discuss[aã]o|talk)\s*:/i;
 function tituloDaPaginaWiki(texto) {
 	const bruto = String(texto || "").trim();
@@ -4387,8 +4343,7 @@ function tituloDaPaginaWiki(texto) {
 	titulo = (titulo || url.searchParams.get("title") || "").replace(/_/g, " ").replace(/\s+/g, " ").trim();
 	return titulo && !ESPACOS_DA_WIKI.test(titulo) ? titulo : "";
 }
-//#endregion
-//#region src/utils/ligacoesObra.js
+// src/utils/ligacoesObra.js
 function tituloWikiNormalizado(titulo) {
 	const t = String(titulo || "").replace(/_/g, " ").replace(/\s+/g, " ").trim();
 	return t ? t[0].toUpperCase() + t.slice(1) : "";
@@ -4396,7 +4351,7 @@ function tituloWikiNormalizado(titulo) {
 function resumoDoTituloWiki(titulo) {
 	const t = tituloWikiNormalizado(titulo);
 	if (!t) return null;
-	let h = 2166136261;
+	let h = 0x811c9dc5;
 	for (const c of t) {
 		h ^= c.codePointAt(0);
 		h = Math.imul(h, 16777619) >>> 0;
@@ -4481,8 +4436,7 @@ function montarIndiceLigacoes(docs = []) {
 		wikiSemPageid
 	};
 }
-//#endregion
-//#region src/utils/suspeitosDeCasamento.js
+// src/utils/suspeitosDeCasamento.js
 var RELACAO_PT = /^(m[ãa]e|pai|irm[ãa]o?|filh[oa]|av[óôo]|vov[óôo]|tio|tia|amig[oa]|espos[ao]|marido|mulher|namorad[oa]|prim[oa]|sobrinh[oa]|net[oa]|cunhad[oa]|sogr[oa]|madrasta|padrasto|entead[oa]|noiv[oa]|ex-(mulher|marido|namorad[oa]|espos[ao]))\s+(d[oae]s?)\s+\S/i;
 var RELACAO_EN = /['’]s\s+(mom|mum|mother|dad|father|wife|husband|friend|brother|sister|son|daughter|boyfriend|girlfriend|grandma|grandmother|grandpa|grandfather|uncle|aunt)\b/i;
 var pareceRelacao = (personagem) => {
@@ -4537,8 +4491,7 @@ function nomeDaFicha(linha, ator) {
 	if (paraComparar(nome) === doTmdb) return null;
 	return nome.slice(0, 200);
 }
-//#endregion
-//#region src/services/dublagemWiki/marcacao.js
+// src/services/dublagemWiki/marcacao.js
 function limparMarcacao(valor) {
 	return semMarcacaoDeForum(valor).replace(/<ref[^>]*\/>/gi, "").replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, "").replace(/<!--[\s\S]*?-->/g, "").replace(/\{\{[^{}]*\}\}/g, "").replace(/\[\[(?:Arquivo|File|Imagem|Image):[^\]]*\]\]/gi, "").replace(/\[\[(?:Categoria|Category|[a-z]{2}(?:-[a-z]{2,4})?):[^\]]*\]\]/g, "").replace(/\]\]\s*\[\[/g, "]]\n[[").replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g, "$1").replace(/\[\[([^\]]*)\]\]/g, "$1").replace(/\[https?:\/\/\S+\s+([^\]]*)\]/g, "$1").replace(/'{2,}/g, "").replace(/<(br|hr)\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/[ \t]+/g, " ").trim();
 }
@@ -4801,8 +4754,7 @@ function semSecao(texto, titulos) {
 	}
 	return saida.join("\n");
 }
-//#endregion
-//#region src/utils/listaImportacao.js
+// src/utils/listaImportacao.js
 var observacaoJunta = (gravada, daWiki) => gravada && !(papelDaObservacao(daWiki) && !papelDaObservacao(gravada)) ? gravada : daWiki || gravada || null;
 var atorDaLinha = (l) => {
 	const personagemBr = l.linha ? nomeDaFicha(l.linha, l.ator) : null;
@@ -4882,8 +4834,7 @@ function entradasDaImportacao(linhas, estudioPadrao = null, fichaImportada = nul
 	};
 }
 var estudiosUsados = (linhas, estudioPadrao = null) => [...new Set(linhas.flatMap((l) => l.novos.flatMap((d) => d.estudios?.length ? d.estudios.map((e) => e.nome) : [d.estudio || estudioPadrao])).flatMap(nomesDoEstudio))];
-//#endregion
-//#region src/utils/outrasVozes.js
+// src/utils/outrasVozes.js
 function lerVozAdicional(texto) {
 	const t = String(texto || "").replace(/\s+/g, " ").trim();
 	const [antes, ...papel] = t.split(/\s[-–—]\s/);
@@ -4906,8 +4857,7 @@ function vozesDasOutrasVozes(valor) {
 	return [...porNome.values()];
 }
 var notasDasVozes = (vozes = []) => Object.fromEntries(vozes.filter((v) => v.nota).map((v) => [v.nome.toLowerCase(), v.nota]));
-//#endregion
-//#region src/services/dublagemWiki/dublanet.js
+// src/services/dublagemWiki/dublanet.js
 var CAMPOS_FICHA_DUBLANET = {
 	estudio: /^est[uú]dios?$/i,
 	midia: /^m[ií]dias?$/i,
@@ -5015,8 +4965,7 @@ function interpretarFormatoDublanet(texto) {
 		ficha
 	};
 }
-//#endregion
-//#region src/services/dublagemWiki/infobox.js
+// src/services/dublagemWiki/infobox.js
 function lerInfoboxObra(texto) {
 	const wiki = String(texto || "");
 	return {
@@ -5208,8 +5157,7 @@ function contextoDoTitulo(titulo, totalTemporadas) {
 		estudio: estudio && !naoEhEstudio(estudio) ? estudio : null
 	};
 }
-//#endregion
-//#region src/services/dublagemWiki/interpretar.js
+// src/services/dublagemWiki/interpretar.js
 var arquivoDaImagem = (celula) => (String(celula || "").match(/\[\[\s*(?:Arquivo|File|Imagem|Image)\s*:\s*([^|\]]+)/i)?.[1] || "").trim() || null;
 var CELULA_POR_IDENTIFICAR = /identific|confirmar|desconhecid|definir|encontrad|^\?+$/i;
 var A_CONFIRMAR = /^(?:por|a)\s+confirmar$|^desconhecid[oa]s?$|^n[aã]o\s+identificad/i;
@@ -5392,8 +5340,7 @@ function interpretarWikitexto(texto, { totalTemporadas = 0 } = {}) {
 		porIdentificar
 	};
 }
-//#endregion
-//#region src/utils/pessoasDaBusca.js
+// src/utils/pessoasDaBusca.js
 var idTmdb = (v) => Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : null;
 function pessoaDaBusca(p = {}) {
 	const local = typeof p.local === "string" && p.local ? p.local : String(p.id || "").startsWith("mw-") ? String(p.id) : null;
@@ -5405,8 +5352,7 @@ function pessoaDaBusca(p = {}) {
 		obras: Number(p.obras) || 0
 	};
 }
-//#endregion
-//#region src/services/dublagemWiki/textoSimples.js
+// src/services/dublagemWiki/textoSimples.js
 var CAMPOS_FICHA = /^(est[uú]dios?|m[ií]dias?|dire[cç][aã]o|diretora?|tradu[cç][aã]o|tradutora?|adapta[cç][aã]o|produ[cç][aã]o|t[eé]cnico|mixagem|cliente|distribui[cç][aã]o|ano|vers[aã]o|loca?u[cç][aã]o|locutor|letreiros.*|t[ií]tulos? dados?.*|outras vozes|vozes adicionais|fontes?|cr[eé]ditos?|refer[eê]ncias?|agradecimentos?|colabora[cç][aã]o|colaboradores|pesquisa|revis[aã]o|informa[cç][oõ]es|obs(erva[cç][aã]o|erva[cç][oõ]es|\.)?|notas?)(\s+(de|da|do)\s+dublagem)?$/i;
 var pareceWikitexto = (texto) => /\{\{|\{\||^\s*\|-|\[\[/m.test(String(texto || ""));
 function separarForaDeParenteses(texto) {
@@ -5589,8 +5535,7 @@ function interpretarTextoSimples(texto) {
 		ficha
 	};
 }
-//#endregion
-//#region src/utils/lerECasar.js
+// src/utils/lerECasar.js
 var elencoDe = (midia) => [...midia?.elenco || [], ...midia?.elencoSecundario || []];
 var numerosTemporadas = (midia) => (midia?.temporadasDetalhes || []).map((t) => t.numero);
 var totalDeTemporadas = (midia) => Math.max(0, ...midia?.tipo === "serie" ? numerosTemporadas(midia) : []);
@@ -5616,8 +5561,7 @@ async function lerECasar(texto, midia, { origem = "ficha", buscarOutrosNomes = n
 		casamentos
 	};
 }
-//#endregion
-//#region src/utils/motorDeImportacao.js
+// src/utils/motorDeImportacao.js
 function criarMotorDeImportacao(io) {
 	const BRASIL = /bra[sz]il|rio de janeiro|s[aã]o paulo|minas gerais|bahia|paran[aá]|pernambuco|cear[aá]|rio grande do sul|santa catarina|goi[aá]s|esp[ií]rito santo|bras[ií]lia|\b(rj|sp|mg|ba|pr|pe|ce|rs|sc|go|es|df)\b/i;
 	async function confirmarDublador(pessoaId) {
@@ -6028,8 +5972,7 @@ function completudeDaDublagem(elenco, temVoz) {
 		incompleta
 	};
 }
-//#endregion
-//#region src/utils/loteDublanet.js
+// src/utils/loteDublanet.js
 var BALDES_LOTE_DUBLANET = [
 	"versao",
 	"sem-candidato",
@@ -6445,8 +6388,7 @@ function contarFila(estado) {
 		versoes: estado.fila.filter((f) => f.versoes).length
 	};
 }
-//#endregion
-//#region src/utils/consumoFirestore.js
+// src/utils/consumoFirestore.js
 var FUSO_DA_COTA = "America/Los_Angeles";
 var formatoDia = new Intl.DateTimeFormat("en-CA", {
 	timeZone: FUSO_DA_COTA,
@@ -6531,7 +6473,6 @@ function semDivergenciasNaVersao(seguras = [], alvo = null, fichaAtual = null) {
 	const atuais = normalizarFicha(fichaAtual).versoes;
 	return seguras.filter((l) => l.situacao !== "soma" || !l.existentes?.some((e) => versoesDoDublador(e, atuais).includes(alvo)));
 }
-//#endregion
 exports.CANDIDATOS_POR_BUSCA = CANDIDATOS_POR_BUSCA;
 exports.FUSO_AGENDA = FUSO;
 exports.GENERO_ANIMACAO = GENERO_ANIMACAO;
