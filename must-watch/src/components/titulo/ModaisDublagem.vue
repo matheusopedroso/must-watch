@@ -88,12 +88,13 @@ function aoEnviarSugestao() {
   ui.avisar('Sugestão enviada ✓ Obrigado!')
 }
 
-function aoImportar({ importados, total, aviso }) {
+// desfazer: o modal manda quando a gravação deu certo (o aviso mostra o botão por 6 s)
+function aoImportar({ importados, total, aviso, desfazer = null }) {
   importando.value = false
-  if (aviso) { ui.avisar(aviso); return }
+  if (aviso) { ui.avisar(aviso, { desfazer }); return }
   ui.avisar(importados === total
     ? `${importados} ${importados === 1 ? 'dublagem importada' : 'dublagens importadas'} ✓`
-    : `${importados} de ${total} importadas — algumas falharam`)
+    : `${importados} de ${total} importadas — algumas falharam`, { desfazer })
 }
 
 function aoAplicarEstudios({ total, estudio, aviso }) {

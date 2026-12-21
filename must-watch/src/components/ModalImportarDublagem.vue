@@ -31,6 +31,7 @@ import VozesDaPrevia from '@/components/importar/VozesDaPrevia.vue'
 import MandarCaso from '@/components/importar/MandarCaso.vue'
 import { useMemoriaDaImportacao } from '@/composables/useMemoriaDaImportacao'
 import { atoresDepoisDaImportacao, avisoDoLimite, tamanhoEstimado } from '@/utils/limiteAtores'
+import { mudouAlgo, planoDeDesfazer, retratoAntes } from '@/utils/desfazerImportacao'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },
@@ -404,14 +405,20 @@ async function importar() {
   // as vozes adicionais escolhidas, somadas às da obra (na versão da ficha importada)
   const opcoesVozes = { vozes: vozesEscolhidas.value, vozesAtuais: dublagens.vozesDe(chave) }
 
+  const midiaAgora = props.midia
+  const retratoDe = (entradasDaVez) => retratoAntes(chave, entradasDaVez, {
+    dubladoresDe: dublagens.dubladoresDe, vozes: dublagens.vozesDe(chave), ficha: dublagens.fichaDe(chave), revisao: dublagens.revisaoDe(chave),
+  })
+
   // nenhuma linha nova: só pendências e/ou vozes adicionais
   if (!selecionadas.value.length) {
+    const retrato = retratoDe([])
     const guardadas = pendentes.value.length ? await guardarPendencias(padrao) : 0
     const { vozesAdicionais } = entradasDaImportacao([], padrao, fichaDublagem.value, dublagens.fichaDe(chave), opcoesVozes)
     const vozesOk = vozesAdicionais ? await dublagens.salvarVozesAdicionais(chave, vozesAdicionais, props.midia || {}).catch(() => false) : false
     salvando.value = false
     const partes = [vozesOk && `${vozesEscolhidas.value.length} ${vozesEscolhidas.value.length === 1 ? 'voz adicional' : 'vozes adicionais'} ✓`, guardadas && avisoPendentes(guardadas)].filter(Boolean)
-    emit('concluido', { importados: 0, total: 0, aviso: partes.join(' · ') || 'Não deu para gravar agora.' })
+    emit('concluido', { importados: 0, total: 0, aviso: partes.join(' · ') || 'Não deu para gravar agora.', desfazer: vozesOk ? desfazerCom(retrato, midiaAgora) : null })
     return
   }
 
@@ -425,6 +432,7 @@ async function importar() {
   // o AniList não troca o crédito que a obra já tem (a wiki pede o crédito: CC BY-SA); o dele aparece
   // pela origem de cada dublador (CreditoDublagem.vue)
   const gravarFonte = fonte.value && !(fonte.value.nome === ANILIST_NOME && dublagens.fonteDe(chave))
+  const retrato = retratoDe([...entradas, ...locaisQueSaem])
   const r = await dublagens.definirLote(
     chave,
     [...entradas, ...locaisQueSaem],
@@ -442,7 +450,27 @@ async function importar() {
   const total = entradas.length
   // aviso: o editor (pedido ao admin, obras que faltam hoje ou o limite do dia); ou as pendências
   const aviso = r?.aviso || (guardadas ? `${total} ${total === 1 ? 'importada' : 'importadas'} ✓ · ${avisoPendentes(guardadas)}` : null)
-  emit('concluido', { importados: ok ? total : 0, total, aviso })
+  // o editor manda pedido ao admin (r.aviso): não há o que desfazer daqui
+  emit('concluido', { importados: ok ? total : 0, total, aviso, desfazer: ok && !r?.aviso ? desfazerCom(retrato, midiaAgora) : null })
+}
+
+/*
+ * Desfazer (utils/desfazerImportacao.js): o retrato de antes, gravado de volta pelo mesmo caminho da importação.
+ * Vai no "concluido" como função; o aviso mostra o botão por 6 s (stores/ui.js → avisar({ desfazer })).
+ */
+function desfazerCom(retrato, midia) {
+  return async () => {
+    const chave = retrato.chave
+    const { entradas, extras } = planoDeDesfazer(retrato)
+    let ok = true
+    if (entradas.length) {
+      const r = await dublagens.definirLote(chave, entradas, midia, extras).catch(() => false)
+      ok = r === true || Boolean(r?.ok)
+    }
+    if (mudouAlgo(retrato.vozes, dublagens.vozesDe(chave))) ok = (await dublagens.salvarVozesAdicionais(chave, retrato.vozes, midia).catch(() => false)) && ok
+    if (mudouAlgo(retrato.ficha, dublagens.fichaDe(chave))) ok = (await dublagens.salvarFicha(chave, retrato.ficha || { versoes: [] }, midia).catch(() => false)) && ok
+    ui.avisar(ok ? 'Importação desfeita ✓' : 'Não deu para desfazer tudo: confira a aba Elenco')
+  }
 }
 
 const avisoPendentes = (n) => `${n} ${n === 1 ? 'fica pendente' : 'ficam pendentes'} até o ator aparecer no TMDB`
