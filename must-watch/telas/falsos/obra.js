@@ -14,3 +14,5 @@ export async function listarParaConferirPorFila(fila, limite, { fonte = '' } = {
   const itens = fila.length ? (await listarParaConferir(limite, { fonte })).itens : []
   return { total: itens.length, itens, consultas: 1 }
 }
+
+export async function contarConferencia() { return { automaticas: 12000, conferidas: 900, semana: 40 } }

@@ -9,8 +9,10 @@
  * Ordem "Mais populares no Brasil" (?ordem=populares): o ranking do arquivo estático cruzado com
  * indices/obrasDubladas (nenhum dos dois lê o banco além do de sempre) e a consulta em lotes de 30
  * até juntar 50 (utils/conferirPorPopularidade.js): o que mais gente abre é conferido primeiro.
+ * No alto, o progresso (ProgressoConferencia): 3 contagens junto do primeiro "Ver" (~15 leituras).
  */
 import NomeDaObra from '@/components/admin/NomeDaObra.vue'
+import ProgressoConferencia from '@/components/admin/ProgressoConferencia.vue'
 import CampoSelect from '@/components/campos/CampoSelect.vue'
 import { WIKI_NOME } from '@/utils/fontes'
 import { DUBLANET_NOME } from '@/utils/fichaDublanet'
@@ -24,6 +26,7 @@ import { dataHora } from '@/utils/datas'
 
 const ui = useUiStore()
 const resultado = ref(null)
+const progresso = ref(null)
 const carregando = ref(false)
 const FONTES = [
   { valor: 'todas', rotulo: 'Todas as fontes', nome: '' },
@@ -68,11 +71,28 @@ async function listarPorPopularidade() {
   return { ...r, itens: util.comPosicao(r.itens, ranking), ordem: 'populares' }
 }
 
+// uma vez por tela (trocar fonte/ordem não conta de novo); sem ele a lista funciona igual
+async function carregarProgresso() {
+  try {
+    const [{ contarConferencia }, { carregarObrasDubladas }, { resumoDaConferencia, SETE_DIAS }] = await Promise.all([
+      import('@/repositorios/dublagens/obra'), import('@/repositorios/indices'), import('@/utils/progressoConferencia'),
+    ])
+    const [contagens, dubladas] = await Promise.all([contarConferencia(Date.now() - SETE_DIAS), carregarObrasDubladas().catch(() => new Set())])
+    progresso.value = resumoDaConferencia({ ...contagens, total: dubladas.size })
+  } catch (e) {
+    console.warn('[Must Watch] Progresso da conferência:', e?.message || e)
+  }
+}
+
 async function ver() {
   if (carregando.value) return
   carregando.value = true
   try {
-    resultado.value = ordem.value === 'populares' ? await listarPorPopularidade() : await listarPorData()
+    const [lista] = await Promise.all([
+      ordem.value === 'populares' ? listarPorPopularidade() : listarPorData(),
+      progresso.value ? null : carregarProgresso(),
+    ])
+    resultado.value = lista
   } catch (e) {
     ui.avisar(`Não deu para listar agora (${e?.message || e}).`, { icone: 'aviso' })
   } finally {
@@ -93,6 +113,8 @@ async function ver() {
       <CampoSelect v-model="fonte" compacto rotulo="Fonte" :opcoes="FONTES" />
       <CampoSelect v-model="ordem" compacto rotulo="Ordem" :opcoes="ORDENS" />
     </div>
+
+    <ProgressoConferencia v-if="progresso" :resumo="progresso" />
 
     <template v-if="resultado">
       <p class="dica">{{ resultado.total ? `${plural(resultado.total, 'dublagem para conferir', 'dublagens para conferir')}${resultado.total > resultado.itens.length ? ` (aqui as ${resultado.itens.length} ${porPopularidade ? 'mais populares' : 'mais recentes'})` : ''}` : 'Nada para conferir ✓' }}</p>

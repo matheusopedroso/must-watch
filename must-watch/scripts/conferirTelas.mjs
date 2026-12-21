@@ -42,7 +42,7 @@ const CASOS = [
   { nome: 'completar-sem-foto', caminho: '/completar-dubladores', largura: 1100, ver: ['Sem foto: para completar à mão', 'Ana Lúcia Menezes', '312 títulos', 'Carlos Seidl', '1 título'], naoVer: ['Ainda Não Visto'] },
   { nome: 'consertar-nomes', caminho: '/consertar-nomes', largura: 1100, ver: ['Consertar nomes', 'Apagar · 3', 'Juntar · 2', 'Renomear · 2', 'Dividir · 2', 'Arthur Salerno + Hector Gomes', 'Conferir à mão · 1', 'Leandro Vila,', 'Consertar 9'], naoVer: ['Bianca Alencar'] },
   { nome: 'auditoria-nao-importadas', caminho: '/auditoria', largura: 1100, ver: ['Não importadas', 'Para conferir', 'Páginas alteradas', 'Erros · 2', 'Matrix', 'A wiki não respondeu'] },
-  { nome: 'conferir-populares', caminho: '/auditoria?aba=conferir&fonte=dublanet&ordem=populares', largura: 400, ver: ['Mais populares no Brasil', 'nº 40 no Brasil', 'nº 120 no Brasil', 'Green Book: O Guia'] },
+  { nome: 'conferir-populares', caminho: '/auditoria?aba=conferir&fonte=dublanet&ordem=populares', largura: 400, ver: ['Mais populares no Brasil', '10% da base revisada', '40 conferidas nos últimos 7 dias', '519 cadastradas à mão', 'nº 40 no Brasil', 'nº 120 no Brasil', 'Green Book: O Guia'] },
   { nome: 'auditoria-lote-dublanet', caminho: '/auditoria?aba=conferir&fonte=dublanet', largura: 400, ver: ['DubLanet', 'Chame a Parteira', '2 dublagens para conferir', 'Importada em 15/12/2026'] },
   { nome: 'modal-sem-wiki-celular', caminho: '/modal?semwiki=1', largura: 400, ver: ['Naruto (Clássico)', 'Tópico do DubLanet'] },
 ]

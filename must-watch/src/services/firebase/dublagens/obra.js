@@ -363,6 +363,26 @@ export async function listarParaConferirFirebase(limite = 50, { fonte = '' } = {
   }
 }
 
+/*
+ * O progresso da conferência: 3 contagens (cada uma ~1 leitura a cada mil documentos), pelo índice
+ * revisao.status + revisao.em que a lista já usa. desde: o começo da "semana" (ms).
+ * → { automaticas, conferidas, semana }
+ */
+export async function contarConferenciaFirebase(desde = 0) {
+  if (!firebaseConfigurado) return { automaticas: 0, conferidas: 0, semana: 0 }
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return { automaticas: 0, conferidas: 0, semana: 0 }
+  const { collection, getCount, query, where } = contexto.firestore
+  const colecao = collection(contexto.db, 'dublagens')
+  const status = (s) => where('revisao.status', '==', s)
+  const [automaticas, conferidas, semana] = await Promise.all([
+    getCount(query(colecao, status('automatica'))),
+    getCount(query(colecao, status('conferida'))),
+    getCount(query(colecao, status('conferida'), where('revisao.em', '>=', desde))),
+  ])
+  return { automaticas: automaticas.data().count, conferidas: conferidas.data().count, semana: semana.data().count }
+}
+
 /* um documento de dublagens/ → o item da lista "Para conferir" */
 function itemParaConferir(d) {
   const dados = d.data() || {}
