@@ -7,6 +7,7 @@
  *   apagar   → dubladores.excluir (sai das obras; o ator fica "sem dublador identificado")
  *   juntar   → as dublagens e as vozes adicionais passam para quem já tem o nome certo; o cadastro errado sai
  *   renomear → o mesmo cadastro com o nome certo (o mesmo id: só o nome) ou as obras para o cadastro do nome certo
+ *   dividir  → duas pessoas num nome: as obras passam para a 1ª e a 2ª entra junto em cada uma (incluirJunto)
  *   conferir → só a lista, com o link: à mão (duas pessoas num nome, "MPB-4"…)
  */
 import { computed, ref, watch } from 'vue'
@@ -36,6 +37,7 @@ const TITULOS = {
   apagar: { titulo: 'Apagar', explica: 'Não é pessoa: sai das obras e o ator fica "sem dublador identificado".' },
   juntar: { titulo: 'Juntar', explica: 'O nome certo já existe: as dublagens passam para ele e o cadastro errado sai.' },
   renomear: { titulo: 'Renomear', explica: 'O nome certo ainda não existe: o cadastro fica com o nome limpo.' },
+  dividir: { titulo: 'Dividir', explica: 'Duas pessoas num nome: cada obra fica com as duas, com o mesmo papel e estúdio (a ficha não diz quem fez o quê).' },
   conferir: { titulo: 'Conferir à mão', explica: 'Duas pessoas num nome, número que pode ser de verdade, uma palavra só: abra e decida.' },
 }
 
@@ -66,7 +68,7 @@ function alternar(id) {
 }
 
 // o depois de cada linha
-const depoisDe = (p) => (p.acao === 'apagar' ? 'sai das obras' : p.destino ? p.destino.nome : '—')
+const depoisDe = (p) => (p.acao === 'apagar' ? 'sai das obras' : p.acao === 'dividir' ? p.destinos.map((x) => x.nome).join(' + ') : p.destino ? p.destino.nome : '—')
 
 async function fazer(p) {
   const d = dubladores.itens.find((x) => x.id === p.id) || { id: p.id, nome: p.nome, obras: p.obras }
@@ -78,6 +80,21 @@ async function fazer(p) {
     const alvo = dubladores.itens.find((x) => x.id === String(p.destino.id ?? p.destino.local))
     if (!alvo) throw new Error('o cadastro certo não está mais na lista')
     if ((await juntarSemPerguntar(d, alvo)) === null) throw new Error('não deu para juntar')
+    return
+  }
+  if (p.acao === 'dividir') {
+    // as obras e as vozes adicionais vão para a 1ª pessoa; cada outra entra junto, nas mesmas obras
+    const { obras = [], vozesAdicionais = [] } = await dublagens.carregarDadosDublador(p.id)
+    const chaves = obras.filter((o) => o.atorId).map((o) => `${o.chave}|${o.atorId}`)
+    const chavesVozes = vozesAdicionais.map((v) => v.chave).filter(Boolean)
+    const [primeira, ...outras] = p.destinos
+    const r = await dublagens.transferirDublagens(p.id, primeira, chaves, true)
+    if (!r.ok) throw new Error(`não deu para passar para ${primeira.nome}`)
+    for (const outra of outras) {
+      const r2 = await dublagens.incluirJunto(primeira, outra, chaves, chavesVozes)
+      if (!r2.ok) throw new Error(`não deu para incluir ${outra.nome} (${primeira.nome} já ficou com as obras)`)
+    }
+    await dubladores.excluir(p.id)
     return
   }
   // renomear: o mesmo id (mw-fulano) só troca o nome; outro id → as obras vão para o cadastro do nome certo

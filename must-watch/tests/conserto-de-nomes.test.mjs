@@ -7,7 +7,7 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { planoDeConserto } from '@/utils/consertoDeNomes'
+import { partesDoNome, planoDeConserto } from '@/utils/consertoDeNomes'
 import { limparNomeDePessoa } from '@/utils/nomeDePessoa'
 
 const BUSCA = [
@@ -27,6 +27,8 @@ const BUSCA = [
   { id: 'mw-mpb-4', nome: 'MPB-4', obras: 1 },
   { id: 'mw-gay', nome: 'Gay!!', obras: 1 },
   { id: '1', nome: 'Bianca Alencar', obras: 10 },
+  { id: '4242', nome: 'Hector Gomes', obras: 12 },
+  { id: 'mw-ronaldo-ou', nome: 'Ronaldo Rangel ou João Carlos Barroso', obras: 1 },
 ]
 
 test('a ação de cada nome errado (e os certos ficam de fora)', () => {
@@ -41,12 +43,18 @@ test('a ação de cada nome errado (e os certos ficam de fora)', () => {
   assert.deepEqual([plano['Sylvia Salustti - Jornalista da TV'].acao, plano['Sylvia Salustti - Jornalista da TV'].destino.id], ['juntar', 999])
   assert.deepEqual([plano['Henrique Carlassara.'].acao, plano['Henrique Carlassara.'].destino], ['renomear', { id: null, local: 'mw-henrique-carlassara', nome: 'Henrique Carlassara' }])
   assert.equal(plano['Jaime Queiroz?'].acao, 'renomear')
-  for (const nome of ['Arthur Salerno/Hector Gomes', 'MPB-4', 'Gay!!']) assert.equal(plano[nome].acao, 'conferir', nome)
+  for (const nome of ['MPB-4', 'Gay!!']) assert.equal(plano[nome].acao, 'conferir', nome)
+  // duas pessoas num nome: dividir — as obras ficam com as duas (cada uma já existente ou nova, só do app)
+  assert.equal(plano['Arthur Salerno/Hector Gomes'].acao, 'dividir')
+  assert.deepEqual(plano['Arthur Salerno/Hector Gomes'].destinos, [
+    { id: null, local: 'mw-arthur-salerno', nome: 'Arthur Salerno' },
+    { id: 4242, local: null, nome: 'Hector Gomes' },
+  ])
 })
 
 test('a ordem: apagar, juntar, renomear, conferir; dentro, mais títulos primeiro', () => {
   const acoes = planoDeConserto(BUSCA).map((p) => p.acao)
-  assert.deepEqual([...new Set(acoes)], ['apagar', 'juntar', 'renomear', 'conferir'])
+  assert.deepEqual([...new Set(acoes)], ['apagar', 'juntar', 'renomear', 'dividir', 'conferir'])
 })
 
 test('limpar também corta o parêntese aberto e o "?"/"." do fim (fica o "Jr.")', () => {
@@ -54,4 +62,16 @@ test('limpar também corta o parêntese aberto e o "?"/"." do fim (fica o "Jr.")
   assert.equal(limparNomeDePessoa('Jaime Queiroz?'), 'Jaime Queiroz')
   assert.equal(limparNomeDePessoa('Henrique Carlassara.'), 'Henrique Carlassara')
   assert.equal(limparNomeDePessoa('Paulo Mathias Jr.'), 'Paulo Mathias Jr.')
+})
+
+test('as partes de um nome com duas pessoas ("ou" é dúvida: não divide)', () => {
+  assert.deepEqual(partesDoNome('Arthur Salerno/Hector Gomes'), ['Arthur Salerno', 'Hector Gomes'])
+  assert.deepEqual(partesDoNome('Vinicius Barros /Marco Moreira'), ['Vinicius Barros', 'Marco Moreira'])
+  assert.deepEqual(partesDoNome('Natali Pazete e Marcela Duarte'), ['Natali Pazete', 'Marcela Duarte'])
+  assert.deepEqual(partesDoNome('Adna CruzVanessa Alves'), ['Adna Cruz', 'Vanessa Alves'])
+  assert.deepEqual(partesDoNome('Márcia ReginaSandra Mara Azevedo'), ['Márcia Regina', 'Sandra Mara Azevedo'])
+  assert.deepEqual(partesDoNome('Cláudio Corrêa e Castro'), []) // um nome só, com "e"
+  assert.deepEqual(partesDoNome('Ronaldo Rangel ou João Carlos Barroso'), [])
+  assert.deepEqual(partesDoNome('Grey DeLisle'), [])
+  assert.deepEqual(partesDoNome('Bianca Alencar'), [])
 })

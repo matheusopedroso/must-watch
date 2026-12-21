@@ -612,6 +612,18 @@ export const useDublagensStore = defineStore('dublagens', () => {
     }
   }
 
+  /* outra pessoa junto de uma que já está nas obras ("Dividir": "Fulano/Beltrano" → os dois) */
+  async function incluirJunto(referencia, nova, chavesIndice, chavesVozes = []) {
+    try {
+      const r = await dadosDubladores.incluirJunto(referencia, nova, chavesIndice, chavesVozes)
+      esquecerTransferencia(referencia?.id ?? referencia?.local, nova?.id ?? (nova?.local || idLocalDe(nova?.nome || '')), r)
+      return { ok: true, ...r }
+    } catch (erro) {
+      console.warn('[Must Watch] Não foi possível incluir junto:', erro)
+      return { ok: false, obras: [], atores: [] }
+    }
+  }
+
   /* o nome de uma pessoa só do app, sem trocar o id ("Consertar nomes": "Fulano." → "Fulano") */
   async function renomearPessoaLocal(localId, nome) {
     try {
@@ -664,6 +676,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
   return {
     transferirDublagens,
     renomearPessoaLocal,
+    incluirJunto,
     porIdentificar,
     atoresLocais,
     desligarDoTmdb,

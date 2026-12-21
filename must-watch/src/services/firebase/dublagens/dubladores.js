@@ -295,6 +295,90 @@ export async function transferirDublagensFirebase(origemId, destino, chavesIndic
 }
 
 /*
+ * Põe OUTRA pessoa junto de uma que já está nas obras (21/12/2026, "Dividir": o cadastro "Arthur Salerno/Hector Gomes"
+ * vai para Arthur Salerno pela transferência, e Hector Gomes entra ao lado dele nas mesmas obras). Em cada obra das
+ * chaves: na lista do ator, a nova pessoa logo depois da de referência, com o mesmo estúdio, versões e temporadas;
+ * o índice dela ganha a mesma entrada; nas vozes adicionais, entra ao lado também. Quem já estava não repete.
+ *   referencia: { id } ou { local } · nova: { id, local, nome, foto } · chavesIndice: ["obra|ator"] · chavesVozes: ["obra"]
+ * Devolve { obras: [chave], atores: [atorId] }.
+ */
+export async function incluirJuntoFirebase(referencia, nova, chavesIndice = [], chavesVozes = []) {
+  const refId = idValidoDublagem(referencia?.id) ? String(idValidoDublagem(referencia.id)) : String(referencia?.local || '')
+  const novaTmdb = idValidoDublagem(nova?.id)
+  const novaId = novaTmdb ? String(novaTmdb) : (nova?.local || idLocalDe(nova?.nome || ''))
+  const vazio = { obras: [], atores: [] }
+  if (!firebaseConfigurado || !refId || !novaId || refId === novaId || !nova?.nome) return vazio
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return vazio
+  const { doc, getDoc } = contexto.firestore
+  const db = contexto.db
+  const nomeNova = String(nova.nome).slice(0, 120)
+  const fotoNova = nova.foto ? String(nova.foto).slice(0, 300) : null
+  const localNova = novaTmdb ? null : String(novaId)
+  const identidade = (d) => (idValidoDublagem(d?.id) ? String(idValidoDublagem(d.id)) : (d?.local || idLocalDe(d?.nome || '')))
+  const comoNova = (d) => ({ ...d, id: novaTmdb, local: localNova, nome: nomeNova, foto: fotoNova })
+  // a nova logo depois da de referência (se ainda não está na lista)
+  const comANova = (lista) => {
+    const itens = Array.isArray(lista) ? lista : []
+    const i = itens.findIndex((d) => identidade(d) === refId)
+    if (i < 0 || itens.some((d) => identidade(d) === novaId)) return null
+    return [...itens.slice(0, i + 1), comoNova(itens[i]), ...itens.slice(i + 1)]
+  }
+
+  const gravacoes = new Map()
+  const juntar = (colecao, docId, valor) => {
+    const caminho = `${colecao}/${docId}`
+    const atual = gravacoes.get(caminho)
+    if (!atual) { gravacoes.set(caminho, [doc(db, colecao, String(docId)), valor]); return }
+    for (const [k, v] of Object.entries(valor)) {
+      atual[1][k] = v && typeof v === 'object' && !Array.isArray(v) && atual[1][k] && typeof atual[1][k] === 'object' ? { ...atual[1][k], ...v } : v
+    }
+  }
+  const lidos = new Map()
+  const lerDoc = async (colecao, docId) => {
+    const caminho = `${colecao}/${docId}`
+    if (!lidos.has(caminho)) {
+      const snap = await getDoc(doc(db, colecao, String(docId)))
+      lidos.set(caminho, snap.exists() ? snap.data() || {} : null)
+    }
+    return lidos.get(caminho)
+  }
+  const dadosRef = await lerIndiceDoDublador(contexto, refId)
+  const indiceRef = dadosRef ? dubladorExpandido(dadosRef) : null
+  if (!indiceRef) return vazio
+  const perfilNova = { id: novaTmdb, local: localNova, nome: nomeNova, ...(fotoNova ? { foto: fotoNova } : {}) }
+
+  const obras = new Set()
+  const atores = new Set()
+  for (const chaveIndice of chavesIndice) {
+    const entrada = indiceRef.obras?.[chaveIndice]
+    if (!entrada?.chave || !entrada?.atorId) continue
+    const obra = await lerDoc('dublagens', entrada.chave)
+    const lista = comANova(obra?.atores?.[String(entrada.atorId)]?.lista)
+    if (lista) juntar('dublagens', entrada.chave, { chave: String(entrada.chave), atores: { [String(entrada.atorId)]: { lista, atualizadoEm: Date.now() } } })
+    const ator = await lerDoc('atoresDublados', entrada.atorId)
+    const listaAtor = comANova(ator?.obras?.[String(entrada.chave)]?.lista)
+    if (listaAtor) juntar('atoresDublados', entrada.atorId, { obras: { [String(entrada.chave)]: { lista: listaAtor } } })
+    if (!lista) continue
+    juntar('dubladores', novaId, { ...perfilNova, obras: { [chaveIndice]: entradaParaGravar({ ...entrada, atualizadoEm: Date.now() }, contexto.firestore.deleteField) } })
+    obras.add(String(entrada.chave))
+    atores.add(Number(entrada.atorId))
+  }
+  for (const chave of chavesVozes) {
+    const obra = await lerDoc('dublagens', chave)
+    const vozes = comANova(obra?.vozesAdicionais)
+    if (!vozes) continue
+    juntar('dublagens', chave, { chave: String(chave), vozesAdicionais: vozes })
+    juntar('dubladores', novaId, { ...perfilNova, vozesAdicionais: { [chave]: { ...(indiceRef.vozesAdicionais?.[chave] || {}), atualizadoEm: Date.now() } } })
+    obras.add(String(chave))
+  }
+  if (localNova && obras.size) juntar('indices', 'pessoasLocais', { pessoas: { [localNova]: { n: nomeNova } }, atualizadoEm: Date.now() })
+  await gravarComPartes(contexto, gravacoes)
+  if (localNova && obras.size) juntarNoIndiceLocais({ [localNova]: { n: nomeNova } })
+  return { obras: [...obras], atores: [...atores] }
+}
+
+/*
  * O NOME de uma pessoa só do app, sem trocar o id (21/12/2026, "Consertar nomes": "Henrique Carlassara." →
  * "Henrique Carlassara" tem o mesmo mw-henrique-carlassara, e a transferência não troca alguém por ele mesmo).
  * Atualiza a cópia do nome em: dubladores/{id}, a lista de cada obra (dublagens e atoresDublados), as vozes
