@@ -3,25 +3,23 @@
  *
  *   npm run busca-dubladores    (depois do build: grava dist/dados/busca-dubladores.json)
  *
- * Roda na publicação (.github/workflows/ci.yml). Lê indices/dubladoresBusca (e as partes) pela borda
- * (/dados/indices/…, a cópia de 1 h: em geral, nenhuma leitura do banco). Sem rede ou sem o índice, não
- * grava nada: a busca da API responde 503 e o resto do site segue igual.
+ * Roda na publicação (.github/workflows/ci.yml). Lê indices/dubladoresBusca (e as partes) direto da REST
+ * do Firestore (índice aberto nas regras; 1 leitura por parte, ~2 por publicação). Pela borda não dá: o
+ * Cloudflare recusa (403) os pedidos dos servidores do GitHub. Sem rede ou sem o índice, não grava nada:
+ * a busca da API responde 503 e o resto do site segue igual.
  */
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { listaDeBusca } from '../src/utils/buscaDaApi.js'
+import { camposDoFirestore, enderecoFirestore } from '../src/utils/dadosPublicos.js'
 
 const RAIZ = fileURLToPath(new URL('..', import.meta.url))
 const DESTINO = join(RAIZ, 'dist', 'dados', 'busca-dubladores.json')
-const BASE = process.env.BASE_BORDA || 'https://mustwatch.com.br'
-
 async function indice(id) {
-  const r = await fetch(`${BASE}/dados/indices/${id}`, { headers: { accept: 'application/json' } })
+  const r = await fetch(enderecoFirestore('indices', id), { headers: { accept: 'application/json' } })
   if (!r.ok) throw new Error(`${id}: HTTP ${r.status}`)
-  const corpo = await r.json()
-  if (corpo?.borda !== 1 || !corpo.existe) throw new Error(`${id}: não veio da borda`)
-  return corpo.dados
+  return camposDoFirestore((await r.json())?.fields)
 }
 
 try {
