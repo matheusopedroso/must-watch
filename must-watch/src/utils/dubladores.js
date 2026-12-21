@@ -22,6 +22,8 @@ export const FILTROS_ADMIN = [
   { id: 'suspeitos', rotulo: 'Suspeitos' },
   // nome igual ou com 1 letra de diferença de quem tem mais títulos (utils/dubladorParecido.js): "Juntar"
   { id: 'parecidos', rotulo: 'Parecidos' },
+  // 0 títulos no índice da Busca (sobras de transferências): "Limpar sem obras…" confere e apaga (utils/limparSemObras.js)
+  { id: 'semObras', rotulo: 'Sem obras' },
   // amostra de voz (indices/amostrasVoz): para subir os áudios de quem ainda não tem
   { id: 'comVoz', rotulo: 'Com voz' },
   { id: 'semVoz', rotulo: 'Sem voz' },
@@ -29,13 +31,14 @@ export const FILTROS_ADMIN = [
 
 /* quem aparece: desativado nunca para o público; o admin filtra por sem TMDB, desativados ou suspeitos */
 // temVoz: tem áudio (só YouTube conta como sem: o cartão toca só áudio)
-export function apareceNaLista({ ehAdmin, filtro, desativado, semTmdb, suspeito = false, parecido = false, falecido = false, temVoz = false }) {
+export function apareceNaLista({ ehAdmin, filtro, desativado, semTmdb, suspeito = false, parecido = false, falecido = false, temVoz = false, semObras = false }) {
   if (filtro === 'memoria' && !falecido) return false
   if (!ehAdmin) return !desativado
   if (filtro === 'semTmdb') return semTmdb
   if (filtro === 'desativados') return desativado
   if (filtro === 'suspeitos') return suspeito
   if (filtro === 'parecidos') return parecido
+  if (filtro === 'semObras') return semObras
   if (filtro === 'comVoz') return temVoz && !desativado
   if (filtro === 'semVoz') return !temVoz && !desativado
   return true

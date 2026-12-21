@@ -51,6 +51,8 @@ import ModalAcoes from '@/components/ModalAcoes.vue'
 import { plural } from '@/utils/numeros'
 // "Consertar nomes" (admin): só carrega quando abre
 const ModalConsertarNomes = defineAsyncComponent(() => import('@/components/admin/ModalConsertarNomes.vue'))
+// "Limpar sem obras" (admin): só carrega quando abre
+const ModalLimparSemObras = defineAsyncComponent(() => import('@/components/admin/ModalLimparSemObras.vue'))
 
 const router = useRouter()
 const conta = useContaStore()
@@ -61,6 +63,7 @@ const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
 
 const carregando = ref(false)
 const consertandoNomes = ref(false)
+const limpandoSemObras = ref(false)
 const filtro = ref('todos') // todos | memoria; admin: + semTmdb | desativados | suspeitos | parecidos
 const filtros = computed(() => (ehAdmin.value ? FILTROS_ADMIN : FILTROS_DUBLADORES))
 // "Parecidos": cada um → o parecido com mais títulos; só calcula com o filtro aberto
@@ -149,6 +152,7 @@ const listaDubladores = useListaPesquisavel(lista, {
     ehAdmin: ehAdmin.value, filtro: filtro.value, desativado: pessoas.estaDesativada(d.id), semTmdb: ehIdLocal(d.id),
     suspeito: filtro.value === 'suspeitos' && nomeSuspeito(d.nome),
     parecido: parecidos.value.has(d.id),
+    semObras: !(Number(d.obras) > 0),
     falecido: Boolean(d.falecido),
     temVoz: filtroDeVoz.value && tipoDeVozDe(d) === 'a',
   }),
@@ -299,6 +303,13 @@ const escolher = (acao) => {
       <small class="txt-color-muted">Mostra o que vai acontecer com cada um (apagar, juntar, renomear) antes de gravar.</small>
     </div>
     <ModalConsertarNomes v-if="ehAdmin" :aberto="consertandoNomes" @fechar="consertandoNomes = false" />
+
+    <!-- "Limpar sem obras": confere cada um (obras, vozes adicionais, direção/tradução) antes de apagar (components/admin/ModalLimparSemObras.vue) -->
+    <div v-if="ehAdmin && filtro === 'semObras'" class="d-flex flex-wrap align-center gap-sx m-b-default">
+      <button class="btn-principal pequeno" type="button" @click="limpandoSemObras = true">Limpar sem obras…</button>
+      <small class="txt-color-muted">Confere cada cadastro antes; só os que não têm obra, voz adicional nem crédito de direção/tradução podem sair.</small>
+    </div>
+    <ModalLimparSemObras v-if="ehAdmin" :aberto="limpandoSemObras" @fechar="limpandoSemObras = false" />
 
     <div v-if="filtroDeVoz" class="d-flex flex-wrap align-center gap-sx m-b-default">
       <template v-if="indiceVozes === null"><Carregando em-linha texto="Carregando a lista de vozes…" /></template>
