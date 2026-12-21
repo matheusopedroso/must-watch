@@ -7,6 +7,8 @@
  *   → { id, media_type, updated_at, reviewed, versions, cast, additional_voices, attribution } ou null (sem voz)
  * Cada linha diz de onde veio (source), para um parceiro ficar só com o que pode usar; attribution é o
  * mesmo crédito da página (utils/creditoDublagem.js). Design: docs/superpowers/specs/2026-12-21-api-dublagem-design.md
+ * Consistência (21/12): a linha sem estúdio herda o das suas versões; cada pessoa sai com UM nome na
+ * resposta (o do elenco, que vem da página; a ficha às vezes escreve sem acento).
  * Sem imports com "@": o Worker empacota. Testes em tests/dublagem-para-api.test.mjs.
  */
 import { fontesDoCredito } from './creditoDublagem.js'
@@ -55,6 +57,21 @@ export function dublagemParaApi(doc, { tipo, id } = {}) {
   })
   if (!cast.length && !additional_voices.length) return null
 
+  const versions = versoesDa(doc, citadas)
+  const estudioDa = new Map(versions.map((v) => [v.id, v.studio]))
+  for (const c of cast) {
+    for (const d of c.dubbing) {
+      if (!d.studios.length) d.studios = [...new Set(d.versions.map((v) => estudioDa.get(v)).filter(Boolean))]
+    }
+  }
+  // um nome por pessoa: o primeiro que aparece no elenco (ou nas vozes adicionais, se só estiver lá)
+  const nomes = new Map()
+  const chave = (v) => (v.tmdb_id ? `t${v.tmdb_id}` : `m${v.mw_id}`)
+  for (const v of [...cast.flatMap((c) => c.dubbing.map((d) => d.voice_actor)), ...additional_voices.map((x) => x.voice_actor)]) {
+    if (!nomes.has(chave(v))) nomes.set(chave(v), v.name)
+    v.name = nomes.get(chave(v))
+  }
+
   const origens = [...cast.flatMap((c) => c.dubbing.map((d) => d.source)), ...additional_voices.map((v) => v.source)]
     .map((s) => Object.keys(FONTE).find((k) => FONTE[k] === s))
   const attribution = fontesDoCredito({ url: doc.fonte?.url || '', nome: doc.fonte?.nome || '', origens })
@@ -66,7 +83,7 @@ export function dublagemParaApi(doc, { tipo, id } = {}) {
     media_type: tipo === 'serie' ? 'tv' : 'movie',
     updated_at: quando ? new Date(quando).toISOString() : null,
     reviewed: doc.revisao?.status !== 'automatica',
-    versions: versoesDa(doc, citadas),
+    versions,
     cast,
     additional_voices,
     attribution,

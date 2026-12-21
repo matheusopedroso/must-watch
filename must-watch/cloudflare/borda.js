@@ -26,6 +26,7 @@ import {
   camposDoFirestore, TOKEN_DE_PAGINA, documentoDoCaminho, dubladorDasPartes, enderecoDasPartes, enderecoDasPartesDoDublador, enderecoFirestore, estudioDoCaminho, indiceDoCaminho, respostaDaBorda,
 } from '../src/utils/dadosPublicos.js'
 import { dublagemParaApi } from '../src/utils/dublagemParaApi.js'
+import { dubladorParaApi } from '../src/utils/dubladorParaApi.js'
 
 const { conferir } = sentry
 const { TMDB_IMAGENS, USER_AGENT, REFERER_WIKI, origemDaImagem, TIPOS_DE_IMAGEM } = imagens
@@ -274,14 +275,18 @@ function navegador(resposta) {
 }
 
 /*
- * /api/v1/{movie|tv}/{tmdbId}/dubbing: a API privada da dublagem (utils/dublagemParaApi.js; design em
- * docs/superpowers/specs/2026-12-21-api-dublagem-design.md). Lê pela MESMA cópia de /dados/doc/dublagens/…
- * (documentosPublicos): obra já aberta no site não custa leitura do banco.
+ * A API privada da dublagem (design em docs/superpowers/specs/2026-12-21-api-dublagem-design.md):
+ *   /api/v1/{movie|tv}/{tmdbId}/dubbing   a obra (utils/dublagemParaApi.js)
+ *   /api/v1/voice_actor/{id}?page=N       os trabalhos do dublador (utils/dubladorParaApi.js): uma página por
+ *                                         parte do índice (o dublador inteiro passaria do limite de CPU)
+ * Lê pelas MESMAS cópias de /dados/doc/… (documentosPublicos): o que o site já abriu não custa leitura do banco;
+ * a parte do índice ganha a própria cópia de 6 h.
  *   chave: Authorization: Bearer <uma das chaves do segredo API_CHAVES, separadas por vírgula>; o segredo é
  *     criado no painel do Cloudflare (nunca no código). Sem segredo: 503 (desligada). Sem/errada: 401.
  *   404: caminho fora do formato ou obra sem voz · 502: o Firestore não respondeu · OPTIONS: 204 (CORS)
  */
 const ROTA_DA_API = /^\/api\/v1\/(movie|tv)\/(\d{1,10})\/dubbing$/
+const ROTA_DO_DUBLADOR = /^\/api\/v1\/voice_actor\/(\d{1,10}|mw-[a-z0-9-]{1,100})$/
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, OPTIONS',
@@ -315,22 +320,71 @@ export async function apiDublagem(request, { buscar = fetch, cache = globalThis.
   if (!String(env?.API_CHAVES || '').trim()) return respostaDaApi(503, { error: 'api_disabled' })
   if (!chaveValida(request.headers.get('authorization'), env.API_CHAVES)) return respostaDaApi(401, { error: 'unauthorized' })
   const url = new URL(request.url)
+  const opcoes = { buscar, cache, esperar }
+  const dublador = ROTA_DO_DUBLADOR.exec(url.pathname)
+  if (dublador) return apiDoDublador(url, dublador[1], opcoes)
   const m = ROTA_DA_API.exec(url.pathname)
   if (!m) return respostaDaApi(404, { error: 'not_found' })
   const tipo = m[1] === 'tv' ? 'serie' : 'filme'
   const id = Number(m[2])
 
-  const doc = await documentosPublicos(new Request(`${url.origin}/dados/doc/dublagens/${tipo}:${id}`), { buscar, cache, esperar })
-  if (doc.status !== 200) return respostaDaApi(502, { error: 'upstream_unavailable' })
-  if (doc.headers.get('X-Existe') === '0') return respostaDaApi(404, { error: 'not_found' })
-  let dados
-  try {
-    dados = dublagemParaApi(camposDoFirestore((await doc.json())?.fields), { tipo, id })
-  } catch {
-    return respostaDaApi(502, { error: 'upstream_unavailable' })
-  }
+  const doc = await documentoDaBorda(url.origin, 'dublagens', `${tipo}:${id}`, opcoes)
+  if (doc === 'erro') return respostaDaApi(502, { error: 'upstream_unavailable' })
+  const dados = doc ? dublagemParaApi(doc, { tipo, id }) : null
   if (!dados) return respostaDaApi(404, { error: 'not_found' })
   return respostaDaApi(200, dados, { 'Cache-Control': 'private, max-age=3600' })
+}
+
+// o documento pela cópia de /dados/doc/… (a mesma do site) → os campos, null (não existe) ou 'erro'
+async function documentoDaBorda(origem, colecao, id, opcoes) {
+  const r = await documentosPublicos(new Request(`${origem}/dados/doc/${colecao}/${encodeURIComponent(id)}`), opcoes)
+  if (r.status !== 200) return 'erro'
+  if (r.headers.get('X-Existe') === '0') return null
+  try {
+    return camposDoFirestore((await r.json())?.fields)
+  } catch {
+    return 'erro'
+  }
+}
+
+// uma parte do índice do dublador (dubladores/{id}/partes/{n}), com cópia de 6 h na borda → campos, null ou 'erro'
+async function parteDoDublador(origem, id, n, { buscar, cache, esperar }) {
+  const chave = new Request(`${origem}/dados/parte/dubladores/${encodeURIComponent(id)}/${n}`, { method: 'GET' })
+  let r = await cache?.match(chave)
+  if (!r) {
+    try {
+      r = await buscar(enderecoFirestore(`dubladores/${encodeURIComponent(id)}/partes`, String(n)), { headers: { accept: 'application/json' } })
+    } catch {
+      return 'erro'
+    }
+    if (r.status === 404) return null
+    if (r.status !== 200) return 'erro'
+    const corpo = await r.text()
+    if (cache) esperar(cache.put(chave, new Response(corpo, { headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${VALIDADE_DOCUMENTO}` } })))
+    r = new Response(corpo)
+  }
+  try {
+    return camposDoFirestore((await r.json())?.fields)
+  } catch {
+    return 'erro'
+  }
+}
+
+async function apiDoDublador(url, id, opcoes) {
+  const textoDaPagina = url.searchParams.get('page') ?? '1'
+  const pagina = /^\d{1,3}$/.test(textoDaPagina) ? Number(textoDaPagina) : 0
+  const doc = await documentoDaBorda(url.origin, 'dubladores', id, opcoes)
+  if (doc === 'erro') return respostaDaApi(502, { error: 'upstream_unavailable' })
+  if (!doc) return respostaDaApi(404, { error: 'not_found' })
+  const totalPaginas = Number(doc.partes) > 0 ? Number(doc.partes) : 1
+  if (pagina < 1 || pagina > totalPaginas) return respostaDaApi(404, { error: 'page_not_found' })
+  let obras = doc.obras
+  if (Number(doc.partes) > 0) {
+    const parte = await parteDoDublador(url.origin, id, pagina - 1, opcoes)
+    if (parte === 'erro') return respostaDaApi(502, { error: 'upstream_unavailable' })
+    obras = parte?.obras || {}
+  }
+  return respostaDaApi(200, dubladorParaApi(doc, { id, pagina, totalPaginas, obras }), { 'Cache-Control': 'private, max-age=3600' })
 }
 
 export default {

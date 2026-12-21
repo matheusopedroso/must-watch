@@ -45,3 +45,18 @@ leiam sem aprender o formato interno do Firestore. Privada por enquanto: só que
 
 ## Para o construtor
 Ordem das chaves e dos itens: a do documento. Teste com documentos reais da amostra (fixture).
+
+## Adendo (21/12, depois do primeiro teste real)
+- Consistência na obra: linha sem estúdio herda o das suas versões; cada pessoa sai com UM nome na resposta
+  (o primeiro do elenco).
+- Cópia: a API lê `/dados/doc/{coleção}/{id}` com o id codificado (`filme%3A37247`), o MESMO endereço que o app
+  pede (`caminhoDoDocumento`); a primeira versão usava `filme:37247` e não aproveitava a cópia do site.
+- `GET /api/v1/voice_actor/{id}?page=N` (id = número do TMDB ou `mw-…`): uma página = uma parte do índice
+  (`dubladores/{id}/partes/{N-1}`, cópia própria de 6 h); não dividido = 1 página. Medição: o Mauro Ramos inteiro
+  (3 partes, 2.210 obras) ~14 ms de CPU, acima dos 10 ms do Worker grátis; uma parte ~3 ms.
+  ```
+  { id, tmdb_id, mw_id, name, deceased, active, page, total_pages,
+    works: [{ media_type, id, actor: { tmdb_id, mw_id }, studios: [], seasons: [], note, dubbing_year, source }],
+    additional_voices: [{ media_type, id, studios: [] }]   // só na página 1 }
+  ```
+  Fora: título, nome do ator, personagem, pôster, fotos (vêm do TMDB). Página fora do intervalo: 404 `page_not_found`.

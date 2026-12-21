@@ -34,6 +34,15 @@ test('elenco pelo id do ator no TMDB; dublador com tmdb_id OU mw_id; fonte mapea
   assert.ok(api.cast.every((c) => Number.isInteger(c.id)))
 })
 
+test('linha sem estúdio herda o da versão; cada pessoa sai com um nome só', () => {
+  const v3 = api.cast.flatMap((c) => c.dubbing).filter((d) => d.versions.join() === 'v3')
+  assert.ok(v3.length && v3.every((d) => d.studios.join() === 'Estúdio de Cinema'))
+  const dario = [...api.cast.flatMap((c) => c.dubbing.map((d) => d.voice_actor)), ...api.additional_voices.map((v) => v.voice_actor)]
+    .filter((v) => v.mw_id === 'mw-dario-lourenco').map((v) => v.name)
+  assert.ok(dario.length >= 2)
+  assert.deepEqual([...new Set(dario)], ['Dário Lourenço'])
+})
+
 test('nada de foto, imagem ou campo interno na resposta', () => {
   const texto = JSON.stringify(api)
   assert.doesNotMatch(texto, /firebasestorage|image\.tmdb|"foto"|"imagem"|autoImport|revisao/)

@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import borda, { apiDublagem } from '../cloudflare/borda.js'
+import { caminhoDoDocumento } from '../src/utils/dadosPublicos.js'
 
 const rest = readFileSync(new URL('./fixtures/dublagem-filme-37247-rest.json', import.meta.url), 'utf8')
 const BASE = 'https://mustwatch.com.br'
@@ -52,7 +53,7 @@ test('200: JSON da v1, CORS, cópia privada de 1 h; lê pela mesma cópia de /da
   assert.equal(corpo.cast.length, 15)
   assert.equal(c.pedidos.length, 1)
   assert.match(c.pedidos[0], /documents\/dublagens\/filme(:|%3A)37247/)
-  assert.ok(c.guardadas.has(`${BASE}/dados/doc/dublagens/filme:37247`), 'a cópia é a mesma do site')
+  assert.ok(c.guardadas.has(`${BASE}${caminhoDoDocumento('dublagens', 'filme:37247')}`), 'a cópia é a mesma do site (o mesmo endereço que o app pede)')
   await apiDublagem(pedido('/api/v1/movie/37247/dubbing', comChave('chave-tv')), c.opcoes)
   assert.equal(c.pedidos.length, 1)
 })
@@ -78,4 +79,57 @@ test('obra sem dublagem: 404; caminho fora do formato: 404; Firestore fora: 502'
 test('o Worker manda /api/v1/ para a API', async () => {
   const r = await borda.fetch(pedido('/api/v1/movie/1/dubbing'), {}, { waitUntil: () => {} })
   assert.equal(r.status, 503)
+})
+
+// ---- /api/v1/voice_actor/{id} ----
+const restElza = readFileSync(new URL('./fixtures/dublador-elza-martins-rest.json', import.meta.url), 'utf8')
+const campo = (v) => (typeof v === 'number' ? { integerValue: String(v) } : { stringValue: v })
+const parte = (n, chaves) => JSON.stringify({ name: `x/partes/${n}`, fields: { obras: { mapValue: { fields: Object.fromEntries(chaves.map((c) => [c, { mapValue: { fields: { estudio: campo('Delart') } } }])) } } } })
+const dividido = JSON.stringify({ fields: { nome: campo('Mauro Ramos'), partes: campo(3), falecido: { booleanValue: false } } })
+
+function cenarioDublador() {
+  const pedidos = []
+  const guardadas = new Map()
+  const cache = { match: async (r) => guardadas.get(r.url)?.clone(), put: async (r, resp) => { guardadas.set(r.url, resp) } }
+  const buscar = async (url) => {
+    pedidos.push(url)
+    if (/dubladores\/mw-elza-martins\?/.test(url)) return new Response(restElza, { status: 200 })
+    if (/dubladores\/1996790\/partes\/(\d)\?/.test(url)) { const n = Number(/partes\/(\d)/.exec(url)[1]); return new Response(parte(n, [`filme:${100 + n}|7`]), { status: 200 }) }
+    if (/dubladores\/1996790\?/.test(url)) return new Response(dividido, { status: 200 })
+    return new Response('', { status: 404 })
+  }
+  return { pedidos, guardadas, opcoes: { buscar, cache, esperar: (p) => p, env } }
+}
+
+test('voice_actor: dublador não dividido numa página; pela mesma cópia do site', async () => {
+  const c = cenarioDublador()
+  const r = await apiDublagem(pedido('/api/v1/voice_actor/mw-elza-martins', comChave('chave-tv')), c.opcoes)
+  assert.equal(r.status, 200)
+  const corpo = await r.json()
+  assert.equal(corpo.name, 'Elza Martins')
+  assert.equal(corpo.works.length, 120)
+  assert.equal(corpo.total_pages, 1)
+  assert.ok(c.guardadas.has(`${BASE}${caminhoDoDocumento('dubladores', 'mw-elza-martins')}`))
+  assert.equal((await apiDublagem(pedido('/api/v1/voice_actor/mw-elza-martins?page=2', comChave('chave-tv')), c.opcoes)).status, 404)
+})
+
+test('voice_actor: dividido → uma parte por página (só a pedida é lida), com cópia', async () => {
+  const c = cenarioDublador()
+  const r = await apiDublagem(pedido('/api/v1/voice_actor/1996790?page=2', comChave('chave-tv')), c.opcoes)
+  assert.equal(r.status, 200)
+  const corpo = await r.json()
+  assert.deepEqual([corpo.page, corpo.total_pages, corpo.works.map((w) => w.id)], [2, 3, [101]])
+  assert.equal(c.pedidos.filter((u) => /partes\//.test(u)).length, 1)
+  await apiDublagem(pedido('/api/v1/voice_actor/1996790?page=2', comChave('chave-tv')), c.opcoes)
+  assert.equal(c.pedidos.length, 2, 'a 2ª chamada sai das cópias')
+  assert.equal((await (await apiDublagem(pedido('/api/v1/voice_actor/1996790', comChave('chave-tv')), c.opcoes)).json()).page, 1)
+})
+
+test('voice_actor: página inválida, id fora do formato, pessoa inexistente e sem chave', async () => {
+  const c = cenarioDublador()
+  for (const q of ['?page=0', '?page=4', '?page=x']) assert.equal((await apiDublagem(pedido(`/api/v1/voice_actor/1996790${q}`, comChave('chave-tv')), c.opcoes)).status, 404, q)
+  assert.equal((await apiDublagem(pedido('/api/v1/voice_actor/../x', comChave('chave-tv')), c.opcoes)).status, 404)
+  assert.equal((await apiDublagem(pedido('/api/v1/voice_actor/Mw-X', comChave('chave-tv')), c.opcoes)).status, 404)
+  assert.equal((await apiDublagem(pedido('/api/v1/voice_actor/999', comChave('chave-tv')), c.opcoes)).status, 404)
+  assert.equal((await apiDublagem(pedido('/api/v1/voice_actor/999'), c.opcoes)).status, 401)
 })
