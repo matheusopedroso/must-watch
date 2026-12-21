@@ -2,7 +2,7 @@
 const dub = (nome, extra = {}) => ({ id: null, nome, estudio: 'Álamo', ...extra })
 const linhas = () => [
   { id: 'a', situacao: 'novo', marcada: true, como: 'nome', ator: { id: 1, nome: 'Junko Takeuchi' }, linha: { original: 'Junko Takeuchi', personagem: 'Naruto Uzumaki' }, dubladores: [dub('Úrsula Bezerra', { sugestao: { id: 7, nome: 'Ursula Bezerra', obras: 41 } })] },
-  { id: 'b', situacao: 'soma', marcada: true, como: 'personagem', jeito: 'parecido', noTmdb: 'Sasuke', ator: { id: 2, nome: 'Noriaki Sugiyama' }, linha: { original: 'Noriaki Sugiyama', personagem: 'Sasuke Uchiha' }, dubladores: [dub('Yuri Chesman')], existentes: [dub('Wendel Bezerra')] },
+  { id: 'b', situacao: 'soma', marcada: true, como: 'personagem', jeito: 'parecido', noTmdb: 'Sasuke', ator: { id: 2, nome: 'Noriaki Sugiyama' }, linha: { original: 'Noriaki Sugiyama', personagem: 'Sasuke Uchiha' }, dubladores: [dub('Yuri Chesman')], existentes: [dub('Wendel Bezerra')], desativados: [{ nome: 'Taxista', motivo: 'parece papel ou crédito técnico, não pessoa' }] },
   { id: 'c', situacao: 'sem-ator', marcada: false, ator: null, linha: { original: 'Kazuhiko Inoue', personagem: 'Kakashi Hatake' }, dubladores: [dub('Márcio Araújo')] },
   // "Locução": sem ator e sem nome de pessoa — continua para escolher (o Kazuhiko Inoue vira "Só LOCAL automático")
   { id: 'e', situacao: 'sem-ator', marcada: false, ator: null, linha: { original: 'Locução', personagem: '' }, dubladores: [dub('Cido Tavares')] },
@@ -12,7 +12,8 @@ export async function montarLinhas() {
   return { linhas: linhas(), adicionais: ['Fábio Lucindo', 'Gilberto Baroli'], estudios: ['Álamo', 'Unidub'], ficha: null, porIdentificar: [] }
 }
 export const elencoParaEscolher = () => [{ id: 3, nome: 'Kazuhiko Inoue', personagem: 'Kakashi Hatake' }, { id: 5, nome: 'Хидэо Исикава', personagem: 'Itachi Uchiha' }]
-export const vozesDaPrevia = async (nomes) => nomes.map((nome, i) => ({ id: i ? null : 9, nome }))
+export const vozesDaPrevia = async (nomes) => Object.assign(nomes.map((nome, i) => ({ id: i ? null : 9, nome })), { fora: [{ nome: 'Locução', motivo: 'parece papel ou crédito técnico, não pessoa' }] })
+export const dubladorNoTmdb = async ({ nome }) => ({ id: null, local: null, nome, foto: null })
 export const escolherAtor = async (l, ator) => ({ ...l, como: 'escolha', jeito: 'manual', situacao: 'novo', marcada: true, ator: ator === 'local' ? { id: 'local', soNoApp: true, nome: l.linha.original } : ator })
 export const entradasDaImportacao = () => ({ entradas: [], ficha: null, vozesAdicionais: null })
 export const estudiosUsados = () => []

@@ -23,6 +23,11 @@ export function useMemoriaDaImportacao() {
     if (l.existentes?.some((e) => mesmoDublador(e, d))) l.novos = (l.novos || []).filter((x) => x !== d)
   }
 
+  /* "É pessoa": o nome que a prévia tirou entra e fica aprendido (a próxima importação não tira de novo) */
+  function devolverNome(original, pessoa) {
+    aprendidos.set(original, { id: pessoa.id || null, local: pessoa.local || null, nome: pessoa.nome })
+  }
+
   async function aprenderNomes() {
     if (!aprendidos.size) return
     try {
@@ -53,5 +58,5 @@ export function useMemoriaDaImportacao() {
   // modal aberto de novo: nada do que foi aceito antes (e não importado) vale para a obra nova
   const esquecer = () => aprendidos.clear()
 
-  return { usarSugestao, aprenderNomes, lembrarEscolhas, esquecer }
+  return { usarSugestao, devolverNome, aprenderNomes, lembrarEscolhas, esquecer }
 }

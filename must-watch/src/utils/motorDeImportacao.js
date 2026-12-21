@@ -20,6 +20,7 @@ import { mesmoDublador, observacaoJunta, unirTemporadas, listaFinal } from '@/ut
 import { papelDe } from '@/utils/papelDublador'
 import { corrigirNome } from '@/utils/corrigirNome'
 import { limparNomeDePessoa, naoEhNomeDePessoa } from '@/utils/nomeDePessoa'
+import { classeDoNome, partesDoNome, personagensDaObra } from '@/utils/classificarNome'
 import { fonteDublanet } from '@/utils/fichaDublanet'
 import { interpretarWikitexto } from '@/services/dublagemWiki/interpretar'
 import { lerFichaDublagem, lerInfoboxObra } from '@/services/dublagemWiki/infobox'
@@ -53,11 +54,11 @@ async function dubladoresDoApp() {
   }
 }
 
-async function dubladorNoTmdb({ nome: nomeLido, estudio, estudios, temporadas, observacao, papel, imagem, versoes }, validas) {
+async function dubladorNoTmdb({ nome: nomeLido, estudio, estudios, temporadas, observacao, papel, imagem, versoes, divididoDe = null }, validas, { personagens = null, forcar = false } = {}) {
   // o nome limpo antes de tudo (utils/nomeDePessoa.js → limparNomeDePessoa: "Fulano,", "Fulano (ep. 1-2)", "JosÃ©");
   // o que nem assim é nome de pessoa ("1.07", "Locuções") fica de fora, como o nome desativado
   const nome = corrigirNome(limparNomeDePessoa(nomeLido)) // grafias erradas/apelidos → nome certo (src/dados/correcoesDeNomes.js)
-  if (naoEhNomeDePessoa(nome)) return { id: null, local: null, nome: nome || String(nomeLido || ''), foto: null, desativado: true }
+  if (naoEhNomeDePessoa(nome)) return { id: null, local: null, nome: nome || String(nomeLido || ''), foto: null, desativado: true, motivoFora: classeDoNome(nome || String(nomeLido || '')).motivo || 'não é nome de pessoa' }
   const alvo = normalizarNome(nome)
   const [desativadas, aprendidos, doApp] = await Promise.all([
     Promise.resolve(io.desativadas()).catch(() => ({})),
@@ -65,11 +66,12 @@ async function dubladorNoTmdb({ nome: nomeLido, estudio, estudios, temporadas, o
     dubladoresDoApp(),
   ])
   let base = null
+  let conhecida = false // o TMDB ou o app já conhece (classeDoNome: vence a palavra de papel)
   // 1) você já corrigiu este nome antes: vai direto para a pessoa certa
   //    (à parte: é outra pessoa — não junta com o parecido abaixo e procura no TMDB pelo nome)
   const apelido = aprendidos[alvo]
   const separado = apelido?.separado === true
-  if (apelido?.nome && !separado) base = { id: apelido.id || null, local: apelido.local || null, nome: apelido.nome, foto: null }
+  if (apelido?.nome && !separado) { base = { id: apelido.id || null, local: apelido.local || null, nome: apelido.nome, foto: null }; conhecida = true }
   // 2) já é dublador no app, com o nome igual ou com uma letra de diferença ("Mauro Rams"):
   //    vai para o que tem mais títulos, em vez de criar uma pessoa nova com o nome errado
   //    (utils/dubladorParecido.js; o TMDB nem é consultado)
@@ -78,13 +80,14 @@ async function dubladorNoTmdb({ nome: nomeLido, estudio, estudios, temporadas, o
     if (doAppAchado) {
       const p = pessoaDaBusca(doAppAchado)
       base = { id: p.id, local: p.local, nome: p.nome, foto: p.foto }
+      conhecida = Boolean(p.id) || Number(doAppAchado.obras) >= 2
     }
   }
   // 3) mesmo nome no TMDB, que não seja homônimo desativado nem nascido fora do Brasil
   const achados = base ? [] : await io.buscarAtores(nome)
   if (!base) {
     for (const p of achados.filter((x) => normalizarNome(x.nome) === alvo && !desativadas[String(x.id)])) {
-      if (await confirmarDublador(p.id)) { base = { id: p.id, nome: p.nome, foto: p.foto }; break }
+      if (await confirmarDublador(p.id)) { base = { id: p.id, nome: p.nome, foto: p.foto }; conhecida = true; break }
     }
   }
   // 4) sem confirmação: pessoa do app (sem TMDB) — e, se alguém do app parece a mesma pessoa
@@ -108,10 +111,19 @@ async function dubladorNoTmdb({ nome: nomeLido, estudio, estudios, temporadas, o
     base = { id: sugestao.id, local: sugestao.local, nome: sugestao.nome, foto: sugestao.foto }
     sugestao = null
   }
+  /*
+   * Papel, crédito técnico, personagem da obra ou título ("Taxista", "Locução", "Agumon", "O Gênio da Bola"):
+   * fica de fora, com o motivo, a menos que o TMDB ou o app já conheçam a pessoa (utils/classificarNome.js).
+   * Uma palavra só, sem cadastro: entra com o selo "confira".
+   */
+  const classe = classeDoNome(base?.nome || nome, { conhecida: conhecida || Boolean(base?.id), personagens })
+  // forcar: o admin tocou em "É pessoa" na prévia (o nome fica aprendido)
+  if (!forcar && (classe.classe === 'papel' || classe.classe === 'lixo')) return { id: null, local: null, nome, foto: null, desativado: true, motivoFora: classe.motivo }
+  const confira = !forcar && classe.classe === 'duvida'
   base ||= { id: null, nome, foto: null }
   // a prévia mostra quando o nome da wiki era outro ("escrito Mauro Rams na wiki")
-  const corrigidoDe = normalizarNome(base.nome) !== normalizarNome(nomeLido) ? nomeLido : null
-  return { ...base, corrigidoDe, sugestao, estudio: estudio || null, estudios: estudios || null, temporadas: (temporadas || []).filter((t) => validas.includes(t)), observacao: observacao || null, papel: papel || null, imagem: imagem || null, versoes: versoes || [] }
+  const corrigidoDe = divididoDe || (normalizarNome(base.nome) !== normalizarNome(nomeLido) ? nomeLido : null)
+  return { ...base, corrigidoDe, sugestao, confira, estudio: estudio || null, estudios: estudios || null, temporadas: (temporadas || []).filter((t) => validas.includes(t)), observacao: observacao || null, papel: papel || null, imagem: imagem || null, versoes: versoes || [] }
 }
 
 
@@ -180,6 +192,8 @@ async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = {}, ori
   const { ehWiki, origem, lido, elenco, casamentos } = await lerECasar(wikitexto, midia, { origem: origemDaFicha, completarNomes: completarNomesDoElenco })
   if (ehWiki && io.resolverImagens) await io.resolverImagens(lido.linhas) // as fotos dos personagens: só o app
 
+  // os personagens da obra: nome de dublador igual a um deles é papel, não pessoa (classificarNome.js)
+  const personagens = personagensDaObra(elenco, lido.linhas)
   const linhas = await Promise.all(lido.linhas.map(async (linha, i) => {
     let casou = casamentos[i]
     // não casou, mas o admin já escolheu o ator desta linha antes: vale a escolha (do elenco, ou
@@ -192,7 +206,7 @@ async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = {}, ori
     // nem no elenco nem escolhido: o nome da ficha procurado entre as pessoas do TMDB (o ator que o
     // TMDB não creditou nesta obra). Nome igual → liga a ele; mais de um com o nome → pede conferência
     if (!casou.ator && foraDoElenco) casou = await atorForaDoElenco(linha)
-    return linhaDaPrevia({ id: i, linha, origem, ...casou }, { validas, existentesDe, personagemDe })
+    return linhaDaPrevia({ id: i, linha, origem, ...casou }, { validas, existentesDe, personagemDe, personagens })
   }))
 
   const infobox = ehWiki ? lerInfoboxObra(wikitexto) : null
@@ -210,7 +224,7 @@ async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = {}, ori
     .map((l) => casarLinha({ ...l, dubladores: [] }, elenco).ator?.id)
     .filter((id) => id && !comDublador.has(String(id)) && !existentesDe(id)?.length)
     .map(String))]
-  return { linhas, estudios: lido.estudios, adicionais: lido.adicionais, notasAdicionais: lido.notasAdicionais || {}, infobox, ficha: ficha.versoes.length ? ficha : null, porIdentificar }
+  return { linhas, estudios: lido.estudios, adicionais: lido.adicionais, notasAdicionais: lido.notasAdicionais || {}, infobox, ficha: ficha.versoes.length ? ficha : null, porIdentificar, personagens: [...personagens] }
 }
 
 
@@ -218,10 +232,10 @@ async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = {}, ori
  * Uma linha da prévia com o ator já decidido (ou sem ator): os dubladores no TMDB, o que já está
  * cadastrado e a situação. Usada pela montagem acima e pela escolha à mão (escolherAtor).
  */
-async function linhaDaPrevia({ id, linha, origem, ator = null, como = null, jeito = null, noTmdb = null }, { validas, existentesDe, personagemDe = () => null }) {
+async function linhaDaPrevia({ id, linha, origem, ator = null, como = null, jeito = null, noTmdb = null }, { validas, existentesDe, personagemDe = () => null, personagens = null }) {
   // sem ator no elenco a prévia não busca os dubladores no TMDB (só ao guardar a pendência)
   const dubladores = ator
-    ? await dubladoresNoTmdb(linha, validas)
+    ? await dubladoresNoTmdb(linha, validas, { personagens })
     : unicos(linha.dubladores.map((d) => ({ id: null, nome: corrigirNome(d.nome), foto: null, estudio: d.estudio || null, estudios: d.estudios || null, temporadas: [], observacao: d.observacao || null, papel: d.papel || null, imagem: d.imagem || null, versoes: d.versoes || [] })))
   // o ator agora está no elenco do TMDB, mas uma importação anterior o gravou "só no Must Watch"
   // (mw-nome: o elenco da série vinha cortado): a voz passa para o ator do TMDB e o local sai
@@ -274,11 +288,17 @@ const elencoParaEscolher = (midia) => elencoDe(midia).filter((p, i, todos) => p?
 
 // duas grafias da mesma pessoa ("Tai Keplmair" e "Tatiane Kelpmair") viram uma só
 const unicos = (lidos) => lidos.filter((d, i) => lidos.findIndex((x) => mesmoDublador(x, d)) === i)
-// os nomes de cadastros desativados (sem ninguém parecido) ficam de fora: lidos.desativados, para a prévia avisar
-async function dubladoresNoTmdb(linha, validas) {
-  const lidos = await Promise.all(linha.dubladores.map((d) => dubladorNoTmdb(d, validas)))
+/* "A/B", "A e B", "AB" colado: duas pessoas, cada uma com o resto da linha (o nome lido vai no corrigidoDe) */
+const dividirNomes = (dubladores = []) => dubladores.flatMap((d) => {
+  const partes = partesDoNome(limparNomeDePessoa(d.nome))
+  return partes.length ? partes.map((nome) => ({ ...d, nome, divididoDe: d.nome })) : [d]
+})
+
+// o que ficou de fora (desativado no app, papel, título…) vai em lidos.desativados: [{ nome, motivo }], para a prévia avisar
+async function dubladoresNoTmdb(linha, validas, contexto = {}) {
+  const lidos = await Promise.all(dividirNomes(linha.dubladores).map((d) => dubladorNoTmdb(d, validas, contexto)))
   const saida = unicos(lidos.filter((d) => !d.desativado))
-  saida.desativados = lidos.filter((d) => d.desativado).map((d) => d.nome)
+  saida.desativados = lidos.filter((d) => d.desativado).map((d) => ({ nome: d.nome, motivo: d.motivoFora || 'desativado no app' }))
   return saida
 }
 
@@ -300,14 +320,17 @@ async function listaDaPendencia(linhaPrevia, midia, estudioPadrao = null) {
  * linhas (o do app, o do TMDB confirmado ou pessoa do app), 6 consultas por vez.
  */
 // notas: { [nome em minúsculas]: 'ep. 1-2' } (resultado.notasAdicionais): a nota dos episódios vai junto com a voz
-async function vozesDaPrevia(nomes = [], origem = 'ficha', notas = {}) {
+async function vozesDaPrevia(nomes = [], origem = 'ficha', notas = {}, { personagens = [] } = {}) {
+  const contexto = { personagens: new Set(personagens) }
+  const pedidos = dividirNomes(nomes.map((nome) => ({ nome }))).map((d) => ({ ...d, notaDe: d.divididoDe || d.nome }))
   const saida = []
-  for (let i = 0; i < nomes.length; i += 6) {
-    const pedidos = nomes.slice(i, i + 6)
-    const lote = await Promise.all(pedidos.map((nome) => dubladorNoTmdb({ nome }, []).catch(() => ({ id: null, nome, foto: null }))))
+  saida.fora = []
+  for (let i = 0; i < pedidos.length; i += 6) {
+    const parte = pedidos.slice(i, i + 6)
+    const lote = await Promise.all(parte.map((p) => dubladorNoTmdb(p, [], contexto).catch(() => ({ id: null, nome: p.nome, foto: null }))))
     lote.forEach((d, j) => {
-      if (d.desativado) return
-      saida.push({ id: d.id || null, local: d.local || null, nome: d.nome, foto: d.foto || null, corrigidoDe: d.corrigidoDe || null, origem, nota: notas?.[String(pedidos[j]).toLowerCase()] || null })
+      if (d.desativado) { saida.fora.push({ nome: d.nome, motivo: d.motivoFora || 'desativado no app' }); return }
+      saida.push({ id: d.id || null, local: d.local || null, nome: d.nome, foto: d.foto || null, corrigidoDe: d.corrigidoDe || null, confira: Boolean(d.confira), origem, nota: notas?.[String(parte[j].notaDe).toLowerCase()] || null })
     })
   }
   return saida

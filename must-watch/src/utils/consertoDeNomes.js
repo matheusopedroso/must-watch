@@ -21,26 +21,11 @@ export const ACOES_DO_CONSERTO = ['apagar', 'juntar', 'renomear', 'dividir', 'co
 // sobra de cabeçalho com ano ("2015-presente", "1983-Presente", "Anos 80"): não é pessoa
 const SO_TEMPO = /^(\d{4}\s*[-–]\s*(presente|atual|\d{4})|anos\s+\d{2,4})$/i
 const idTmdb = (id) => (/^\d+$/.test(String(id)) ? Number(id) : null)
-const PREFIXOS = /^(mc|mac|de|le|la|di|da|du|van|von|o)$/i
 const nomeInteiro = (n) => n && !naoEhNomeDePessoa(n) && !motivoDoNomeSuspeito(n) && n.split(/\s+/).length >= 2
 
-/*
- * As pessoas de um nome com duas: "A/B", "A e B" (os dois com 2+ palavras: "Cláudio Corrêa e Castro" é um nome só) e
- * "Adna CruzVanessa Alves" (a quebra de linha que sumiu da célula). "A ou B" é dúvida: não divide. [] = não é o caso.
- */
-export function partesDoNome(nome) {
-  const t = String(nome || '').trim()
-  if (/\sou\s/i.test(t)) return []
-  let partes = []
-  if (t.includes('/')) partes = t.split(/\s*\/\s*/)
-  else if (/\s+e\s+/.test(t)) partes = t.split(/\s+e\s+/)
-  else {
-    const m = [...t.matchAll(/(\p{L}+)(\p{Lu}\p{Ll}{2,})/gu)].find((x) => /\p{Ll}{2,}$/u.test(x[1]) && !PREFIXOS.test(x[1]) && x[1].replace(/^\p{Lu}/u, '').length >= 3)
-    if (m) partes = [t.slice(0, m.index + m[1].length), t.slice(m.index + m[1].length)]
-  }
-  partes = partes.map((p) => limparNomeDePessoa(p))
-  return partes.length >= 2 && partes.every(nomeInteiro) ? partes : []
-}
+// "A/B", "A e B", "AB" colado: mora em utils/classificarNome.js (a importação usa também)
+export { partesDoNome } from '@/utils/classificarNome'
+import { classeDoNome, partesDoNome } from '@/utils/classificarNome'
 
 export function planoDeConserto(pessoas = []) {
   const porNome = new Map()
@@ -50,9 +35,22 @@ export function planoDeConserto(pessoas = []) {
     // com dois cadastros do mesmo nome, o de mais títulos
     if (!porNome.has(chave) || (porNome.get(chave).obras || 0) < (p.obras || 0)) porNome.set(chave, p)
   }
+  /*
+   * Além do nome quebrado, num cadastro só do app (quem tem TMDB é pessoa; utils/classificarNome.js) → apagar:
+   * papel ou crédito técnico ("Taxista", "Locução") com qualquer número de obras; título ("O Gênio da Bola") com 0–1.
+   */
+  const motivoDe = (p) => {
+    const suspeito = motivoDoNomeSuspeito(p.nome)
+    if (suspeito) return suspeito
+    if (idTmdb(p.id)) return null
+    const classe = classeDoNome(p.nome)
+    // o nome INTEIRO é papel ("Locução", "Taxista"): lixo com qualquer número de obras; título, só com 0–1
+    if (classe.classe === 'papel') return classe.motivo
+    return classe.classe === 'lixo' && !naoEhNomeDePessoa(p.nome) && Number(p.obras) <= 1 ? classe.motivo : null
+  }
   const plano = []
   for (const p of pessoas) {
-    const motivo = motivoDoNomeSuspeito(p.nome)
+    const motivo = motivoDe(p)
     if (!motivo) continue
     const limpo = limparNomeDePessoa(p.nome)
     const item = { id: String(p.id), nome: p.nome, obras: Number(p.obras) || 0, motivo, limpo, acao: 'conferir', destino: null }
@@ -67,6 +65,7 @@ export function planoDeConserto(pessoas = []) {
           : { id: null, local: idLocalDe(nome), nome }
       })
     } else if (naoEhNomeDePessoa(p.nome) && !limpoServe) item.acao = 'apagar'
+    else if (!motivoDoNomeSuspeito(p.nome)) item.acao = 'apagar' // papel ou título (motivoDe acima)
     else if (SO_TEMPO.test(String(p.nome).trim())) item.acao = 'apagar'
     else if (limpoServe && limpo !== p.nome) {
       const existente = porNome.get(paraComparar(limpo))

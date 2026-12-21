@@ -75,3 +75,23 @@ test('as partes de um nome com duas pessoas ("ou" é dúvida: não divide)', () 
   assert.deepEqual(partesDoNome('Grey DeLisle'), [])
   assert.deepEqual(partesDoNome('Bianca Alencar'), [])
 })
+
+test('cadastro só do app: papel sai sempre, título com 0–1 obra; com TMDB, fica', () => {
+  const plano = planoDeConserto([
+    { id: 'mw-taxista', nome: 'Taxista', obras: 1 },
+    { id: 'mw-o-genio-da-bola', nome: 'O Gênio da Bola', obras: 1 },
+    { id: 'mw-morador-1', nome: 'Morador 1', obras: 0 },
+    { id: 'mw-locucao', nome: 'Locução', obras: 3 },
+    { id: '555', nome: 'Almirante', obras: 1 },
+    { id: 'mw-ana-paula', nome: 'Ana Paula', obras: 1 },
+  ])
+  const porId = Object.fromEntries(plano.map((i) => [i.id, i]))
+  assert.equal(porId['mw-taxista'].acao, 'apagar')
+  assert.match(porId['mw-taxista'].motivo, /papel/)
+  assert.equal(porId['mw-o-genio-da-bola'].acao, 'apagar')
+  assert.match(porId['mw-o-genio-da-bola'].motivo, /título/)
+  assert.ok(porId['mw-morador-1'], 'Morador 1 entra (o número no nome já era suspeito)')
+  assert.equal(porId['mw-locucao'].acao, 'apagar', 'o nome inteiro é crédito técnico: sai com qualquer número de obras')
+  assert.equal(porId['555'], undefined)
+  assert.equal(porId['mw-ana-paula'], undefined)
+})

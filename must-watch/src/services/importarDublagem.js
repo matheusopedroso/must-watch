@@ -69,7 +69,7 @@ const motor = criarMotorDeImportacao({
 })
 
 export const {
-  completarNomesDoElenco, casadosNaPagina, montarLinhas, escolherAtor, elencoParaEscolher, listaDaPendencia, vozesDaPrevia,
+  completarNomesDoElenco, casadosNaPagina, montarLinhas, escolherAtor, elencoParaEscolher, listaDaPendencia, vozesDaPrevia, dubladorNoTmdb,
 } = motor
 
 /* ------------------------------------------------------------------

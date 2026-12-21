@@ -27,7 +27,7 @@ const CASOS = [
   {
     nome: 'modal-previa', caminho: '/modal?admin', largura: 1100, altura: 1900, // alto: o modal rola por dentro
     antes: async (p) => { await p.getByRole('tab', { name: /DubLanet/ }).first().click(); await p.getByText('Naruto (Clássico)').click(); await p.waitForSelector('.item-importacao') },
-    ver: ['Tópico 1', 'depois da ficha', 'escolha "Só LOCAL" ou deixe pendente', 'Só LOCAL automático', 'Kazuhiko Inoue', 'Locução', 'É Ursula Bezerra?', 'Vozes adicionais · 2 de 2', 'Mostrar 1 sem mudança', 'Algo errado nesta página?', 'Importar 3'],
+    ver: ['Tópico 1', 'depois da ficha', 'escolha "Só LOCAL" ou deixe pendente', 'Só LOCAL automático', 'Kazuhiko Inoue', 'Locução', 'É Ursula Bezerra?', '“Taxista”', 'parece papel ou crédito técnico', 'É pessoa', 'Vozes adicionais · 2 de 2', 'Mostrar 1 sem mudança', 'Algo errado nesta página?', 'Importar 3'],
   },
   { nome: 'lote-dublanet-painel', caminho: '/lote-dublanet', largura: 1100, ver: ['Lote do DubLanet', 'De hora em hora', 'Pausar', '11.346', 'Chame a Parteira', 'parou: chegou ao máximo', 'Últimas importadas', 'Ver tudo o que o lote importou'] },
   { nome: 'lote-dublanet-pausado', caminho: '/lote-dublanet?pausado', largura: 400, ver: ['Pausado', 'Retomar', 'As rodadas não começam'] },

@@ -1794,7 +1794,7 @@ var ANOTACOES = [
 ];
 var SI_MESMO = /^(self|himself|herself|themselves|si mesm[oa]|ele mesmo|ela mesma|eles mesmos|elas mesmas)$/i;
 var ehSiMesmo = (trecho) => SI_MESMO.test(String(trecho).replace(/\s*\(.*\)\s*$/, "").trim());
-var PAPEIS = {
+var PAPEIS$1 = {
 	host: "Apresentador",
 	"co-host": "Coapresentador",
 	presenter: "Apresentador",
@@ -1819,7 +1819,7 @@ function traduzirTrecho(trecho) {
 	const m = limpo.match(/^(.*?)(\s*\(.*\))?$/);
 	const papel = m?.[1]?.trim() || "";
 	const resto = m?.[2] || "";
-	const traduzido = PAPEIS[papel.toLowerCase()];
+	const traduzido = PAPEIS$1[papel.toLowerCase()];
 	return traduzido ? `${traduzido}${resto}` : limpo;
 }
 function personagemPtBr(texto) {
@@ -4834,6 +4834,152 @@ function entradasDaImportacao(linhas, estudioPadrao = null, fichaImportada = nul
 	};
 }
 var estudiosUsados = (linhas, estudioPadrao = null) => [...new Set(linhas.flatMap((l) => l.novos.flatMap((d) => d.estudios?.length ? d.estudios.map((e) => e.nome) : [d.estudio || estudioPadrao])).flatMap(nomesDoEstudio))];
+// src/utils/classificarNome.js
+var MOTIVOS_FORA = {
+	papel: "parece papel ou crédito técnico, não pessoa",
+	personagem: "é o nome de um personagem da obra",
+	titulo: "parece título de episódio ou de obra",
+	palavra: "não é nome de pessoa"
+};
+var TECNICOS = /* @__PURE__ */ new Set([
+	"locucao",
+	"locucoes",
+	"placas",
+	"placa",
+	"letreiros",
+	"letreiro",
+	"narracao",
+	"insert",
+	"inserts",
+	"coro",
+	"coral",
+	"vozes",
+	"voz",
+	"cancoes",
+	"cancao",
+	"musicas",
+	"figurantes",
+	"figurante",
+	"multidao",
+	"elenco",
+	"creditos"
+]);
+var PAPEIS = new Set(`narrador narradora taxista morador moradora policial policia garcom garconete guarda soldado vendedor
+vendedora reporter apresentador apresentadora locutor locutora medico medica enfermeiro enfermeira padeiro padeira motorista
+seguranca crianca menino menina garoto garota homem mulher senhor senhora velho velha idoso idosa aluno aluna professor professora
+cliente funcionario funcionaria recepcionista atendente piloto capitao sargento tenente general almirante rei rainha principe
+princesa monstro robo alienigena filho filha pai mae irmao irma esposa marido namorada namorado amigo amiga vizinho vizinha chefe
+juiz juiza advogado advogada ladrao bandido pirata cantor cantora anunciante entregador entregadora carteiro porteiro porteira
+bombeiro jornalista radialista comentarista operador operadora agente detetive doutor doutora cozinheiro cozinheira empregada
+mordomo fazendeiro pescador marinheiro cowboy caubói xerife prefeito presidente ministro bebe bebes torcedor torcida publico
+convidado convidada passageiro passageira estudante paciente cientista assistente secretaria secretario fantasma zumbi`.split(/\s+/));
+var SOLTAS = /* @__PURE__ */ new Set([
+	"ausente",
+	"confirmar",
+	"a confirmar",
+	"indefinido",
+	"indefinida",
+	"desconhecido",
+	"desconhecida",
+	"nenhum",
+	"nenhuma",
+	"n/a",
+	"tbd",
+	"outros",
+	"outras",
+	"diversos",
+	"diversas",
+	"sem dublagem",
+	"original",
+	"personagens",
+	"por",
+	"inaudivel",
+	"jr",
+	"jr.",
+	"sr",
+	"sr.",
+	"dublador",
+	"dubladora",
+	"dublagem",
+	"diretor",
+	"diretora",
+	"direcao"
+]);
+var RESTO_DE_PAPEL = /^(#?\d+|[ivx]+|\(.*\)|(do|da|de|dos|das|e)\s.+)?$/i;
+var PREFIXOS = /^(mc|mac|de|le|la|di|da|du|van|von|o)$/i;
+var nomeInteiro = (n) => n && !naoEhNomeDePessoa(n) && !motivoDoNomeSuspeito(n) && n.split(/\s+/).length >= 2;
+function partesDoNome(nome) {
+	const t = String(nome || "").trim();
+	if (/\sou\s/i.test(t)) return [];
+	let partes = [];
+	if (t.includes("/")) partes = t.split(/\s*\/\s*/);
+	else if (/\s+e\s+/.test(t)) partes = t.split(/\s+e\s+/);
+	else {
+		const m = [...t.matchAll(/(\p{L}+)(\p{Lu}\p{Ll}{2,})/gu)].find((x) => /\p{Ll}{2,}$/u.test(x[1]) && !PREFIXOS.test(x[1]) && x[1].replace(/^\p{Lu}/u, "").length >= 3);
+		if (m) partes = [t.slice(0, m.index + m[1].length), t.slice(m.index + m[1].length)];
+	}
+	partes = partes.map((p) => limparNomeDePessoa(p));
+	return partes.length >= 2 && partes.every(nomeInteiro) ? partes : [];
+}
+function motivoDePapel(nome) {
+	const [primeira = "", ...resto] = semAcentoMinusculo(String(nome || "")).replace(/\s+/g, " ").trim().split(" ");
+	if (TECNICOS.has(primeira)) return MOTIVOS_FORA.papel;
+	if (PAPEIS.has(primeira) && RESTO_DE_PAPEL.test(resto.join(" "))) return MOTIVOS_FORA.papel;
+	return null;
+}
+function classeDoNome(nome, { conhecida = false, personagens = null } = {}) {
+	const cru = String(nome || "").trim();
+	const normal = semAcentoMinusculo(cru).replace(/\s+/g, " ");
+	const partes = partesDoNome(cru);
+	if (partes.length) return {
+		classe: "dividir",
+		motivo: "parece mais de uma pessoa",
+		partes
+	};
+	const papel = motivoDePapel(cru);
+	if (papel && !conhecida) return {
+		classe: "papel",
+		motivo: papel
+	};
+	if (personagens?.has?.(normal) && !conhecida) return {
+		classe: "papel",
+		motivo: MOTIVOS_FORA.personagem
+	};
+	if (naoEhNomeDePessoa(cru)) return {
+		classe: "lixo",
+		motivo: motivoDoNomeSuspeito(cru) || MOTIVOS_FORA.palavra
+	};
+	const suspeito = conhecida ? null : motivoDoNomeSuspeito(cru);
+	if (suspeito) return {
+		classe: "lixo",
+		motivo: suspeito
+	};
+	if (SOLTAS.has(normal)) return {
+		classe: "lixo",
+		motivo: MOTIVOS_FORA.palavra
+	};
+	const palavras = normal.split(" ").filter(Boolean);
+	if (/^(o|a|os|as|um|uma)$/.test(palavras[0]) && palavras.length >= 3 && !conhecida) return {
+		classe: "lixo",
+		motivo: MOTIVOS_FORA.titulo
+	};
+	if (palavras.length === 1 && !conhecida) return {
+		classe: "duvida",
+		motivo: "uma palavra só, sem cadastro no TMDB"
+	};
+	return {
+		classe: "pessoa",
+		motivo: null
+	};
+}
+function personagensDaObra$1(...listas) {
+	const saida = /* @__PURE__ */ new Set();
+	for (const lista of listas) for (const item of lista || []) for (const p of String(item?.personagem || "").split(/\s+\/\s+/)) {
+		const n = semAcentoMinusculo(p).replace(/\s+/g, " ").trim();
+		if (n.length >= 3) saida.add(n);
+	}
+	return saida;
+}
 // src/utils/outrasVozes.js
 function lerVozAdicional(texto) {
 	const t = String(texto || "").replace(/\s+/g, " ").trim();
@@ -5576,14 +5722,15 @@ function criarMotorDeImportacao(io) {
 			return [];
 		}
 	}
-	async function dubladorNoTmdb({ nome: nomeLido, estudio, estudios, temporadas, observacao, papel, imagem, versoes }, validas) {
+	async function dubladorNoTmdb({ nome: nomeLido, estudio, estudios, temporadas, observacao, papel, imagem, versoes, divididoDe = null }, validas, { personagens = null, forcar = false } = {}) {
 		const nome = corrigirNome(limparNomeDePessoa(nomeLido));
 		if (naoEhNomeDePessoa(nome)) return {
 			id: null,
 			local: null,
 			nome: nome || String(nomeLido || ""),
 			foto: null,
-			desativado: true
+			desativado: true,
+			motivoFora: classeDoNome(nome || String(nomeLido || "")).motivo || "não é nome de pessoa"
 		};
 		const alvo = normalizarNome(nome);
 		const [desativadas, aprendidos, doApp] = await Promise.all([
@@ -5592,14 +5739,18 @@ function criarMotorDeImportacao(io) {
 			dubladoresDoApp()
 		]);
 		let base = null;
+		let conhecida = false;
 		const apelido = aprendidos[alvo];
 		const separado = apelido?.separado === true;
-		if (apelido?.nome && !separado) base = {
-			id: apelido.id || null,
-			local: apelido.local || null,
-			nome: apelido.nome,
-			foto: null
-		};
+		if (apelido?.nome && !separado) {
+			base = {
+				id: apelido.id || null,
+				local: apelido.local || null,
+				nome: apelido.nome,
+				foto: null
+			};
+			conhecida = true;
+		}
 		if (!base && !separado) {
 			const doAppAchado = dubladorDoApp(nome, doApp, (id) => Boolean(desativadas[String(id)]));
 			if (doAppAchado) {
@@ -5610,6 +5761,7 @@ function criarMotorDeImportacao(io) {
 					nome: p.nome,
 					foto: p.foto
 				};
+				conhecida = Boolean(p.id) || Number(doAppAchado.obras) >= 2;
 			}
 		}
 		const achados = base ? [] : await io.buscarAtores(nome);
@@ -5620,6 +5772,7 @@ function criarMotorDeImportacao(io) {
 					nome: p.nome,
 					foto: p.foto
 				};
+				conhecida = true;
 				break;
 			}
 		}
@@ -5654,16 +5807,30 @@ function criarMotorDeImportacao(io) {
 			};
 			sugestao = null;
 		}
+		const classe = classeDoNome(base?.nome || nome, {
+			conhecida: conhecida || Boolean(base?.id),
+			personagens
+		});
+		if (!forcar && (classe.classe === "papel" || classe.classe === "lixo")) return {
+			id: null,
+			local: null,
+			nome,
+			foto: null,
+			desativado: true,
+			motivoFora: classe.motivo
+		};
+		const confira = !forcar && classe.classe === "duvida";
 		base ||= {
 			id: null,
 			nome,
 			foto: null
 		};
-		const corrigidoDe = normalizarNome(base.nome) !== normalizarNome(nomeLido) ? nomeLido : null;
+		const corrigidoDe = divididoDe || (normalizarNome(base.nome) !== normalizarNome(nomeLido) ? nomeLido : null);
 		return {
 			...base,
 			corrigidoDe,
 			sugestao,
+			confira,
 			estudio: estudio || null,
 			estudios: estudios || null,
 			temporadas: (temporadas || []).filter((t) => validas.includes(t)),
@@ -5712,6 +5879,7 @@ function criarMotorDeImportacao(io) {
 			completarNomes: completarNomesDoElenco$1
 		});
 		if (ehWiki && io.resolverImagens) await io.resolverImagens(lido.linhas);
+		const personagens = personagensDaObra$1(elenco, lido.linhas);
 		const linhas = await Promise.all(lido.linhas.map(async (linha, i) => {
 			let casou = casamentos[i];
 			if (!casou.ator) {
@@ -5733,7 +5901,8 @@ function criarMotorDeImportacao(io) {
 			}, {
 				validas,
 				existentesDe,
-				personagemDe
+				personagemDe,
+				personagens
 			});
 		}));
 		const infobox = ehWiki ? lerInfoboxObra(wikitexto) : null;
@@ -5753,11 +5922,12 @@ function criarMotorDeImportacao(io) {
 			notasAdicionais: lido.notasAdicionais || {},
 			infobox,
 			ficha: ficha.versoes.length ? ficha : null,
-			porIdentificar
+			porIdentificar,
+			personagens: [...personagens]
 		};
 	}
-	async function linhaDaPrevia({ id, linha, origem, ator = null, como = null, jeito = null, noTmdb = null }, { validas, existentesDe, personagemDe = () => null }) {
-		const dubladores = ator ? await dubladoresNoTmdb(linha, validas) : unicos(linha.dubladores.map((d) => ({
+	async function linhaDaPrevia({ id, linha, origem, ator = null, como = null, jeito = null, noTmdb = null }, { validas, existentesDe, personagemDe = () => null, personagens = null }) {
+		const dubladores = ator ? await dubladoresNoTmdb(linha, validas, { personagens }) : unicos(linha.dubladores.map((d) => ({
 			id: null,
 			nome: corrigirNome(d.nome),
 			foto: null,
@@ -5825,10 +5995,21 @@ function criarMotorDeImportacao(io) {
 	}
 	const elencoParaEscolher = (midia) => elencoDe(midia).filter((p, i, todos) => p?.id && todos.findIndex((x) => x.id === p.id) === i);
 	const unicos = (lidos) => lidos.filter((d, i) => lidos.findIndex((x) => mesmoDublador(x, d)) === i);
-	async function dubladoresNoTmdb(linha, validas) {
-		const lidos = await Promise.all(linha.dubladores.map((d) => dubladorNoTmdb(d, validas)));
+	const dividirNomes = (dubladores = []) => dubladores.flatMap((d) => {
+		const partes = partesDoNome(limparNomeDePessoa(d.nome));
+		return partes.length ? partes.map((nome) => ({
+			...d,
+			nome,
+			divididoDe: d.nome
+		})) : [d];
+	});
+	async function dubladoresNoTmdb(linha, validas, contexto = {}) {
+		const lidos = await Promise.all(dividirNomes(linha.dubladores).map((d) => dubladorNoTmdb(d, validas, contexto)));
 		const saida = unicos(lidos.filter((d) => !d.desativado));
-		saida.desativados = lidos.filter((d) => d.desativado).map((d) => d.nome);
+		saida.desativados = lidos.filter((d) => d.desativado).map((d) => ({
+			nome: d.nome,
+			motivo: d.motivoFora || "desativado no app"
+		}));
 		return saida;
 	}
 	async function listaDaPendencia(linhaPrevia, midia, estudioPadrao = null) {
@@ -5841,24 +6022,37 @@ function criarMotorDeImportacao(io) {
 			origem: linhaPrevia.origem
 		}, estudioPadrao);
 	}
-	async function vozesDaPrevia(nomes = [], origem = "ficha", notas = {}) {
+	async function vozesDaPrevia(nomes = [], origem = "ficha", notas = {}, { personagens = [] } = {}) {
+		const contexto = { personagens: new Set(personagens) };
+		const pedidos = dividirNomes(nomes.map((nome) => ({ nome }))).map((d) => ({
+			...d,
+			notaDe: d.divididoDe || d.nome
+		}));
 		const saida = [];
-		for (let i = 0; i < nomes.length; i += 6) {
-			const pedidos = nomes.slice(i, i + 6);
-			(await Promise.all(pedidos.map((nome) => dubladorNoTmdb({ nome }, []).catch(() => ({
+		saida.fora = [];
+		for (let i = 0; i < pedidos.length; i += 6) {
+			const parte = pedidos.slice(i, i + 6);
+			(await Promise.all(parte.map((p) => dubladorNoTmdb(p, [], contexto).catch(() => ({
 				id: null,
-				nome,
+				nome: p.nome,
 				foto: null
 			}))))).forEach((d, j) => {
-				if (d.desativado) return;
+				if (d.desativado) {
+					saida.fora.push({
+						nome: d.nome,
+						motivo: d.motivoFora || "desativado no app"
+					});
+					return;
+				}
 				saida.push({
 					id: d.id || null,
 					local: d.local || null,
 					nome: d.nome,
 					foto: d.foto || null,
 					corrigidoDe: d.corrigidoDe || null,
+					confira: Boolean(d.confira),
 					origem,
-					nota: notas?.[String(pedidos[j]).toLowerCase()] || null
+					nota: notas?.[String(parte[j].notaDe).toLowerCase()] || null
 				});
 			});
 		}

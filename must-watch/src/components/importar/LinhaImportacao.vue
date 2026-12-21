@@ -19,7 +19,7 @@ const props = defineProps({
   estudio: { type: String, default: '' }, // o estúdio padrão da importação
   ehSerie: { type: Boolean, default: false },
 })
-const emit = defineEmits(['update:marcada', 'usar-sugestao'])
+const emit = defineEmits(['update:marcada', 'usar-sugestao', 'devolver'])
 
 const l = computed(() => props.linha)
 const casamento = computed(() => (l.value.ator ? rotuloDoCasamento(l.value) : null))
@@ -49,14 +49,13 @@ const detalhe = (d) => [props.ehSerie ? rotuloTemporadas(d.temporadas) : '', d.e
 
     <div class="item-pe d-flex flex-wrap align-center gap-sx p-sx">
       <span v-for="d in l.dubladores" :key="d.nome" class="pilula">
-        Voz: <b>{{ d.nome }}</b><small v-if="!d.id && l.ator"> (sem TMDB)</small><small v-if="d.corrigidoDe" class="corrigido"> · na wiki: “{{ d.corrigidoDe }}”</small><small v-if="detalhe(d)"> · {{ detalhe(d) }}</small>
+        Voz: <b>{{ d.nome }}</b><small v-if="!d.id && l.ator"> (sem TMDB)</small><small v-if="d.corrigidoDe" class="corrigido"> · na wiki: “{{ d.corrigidoDe }}”</small><small v-if="d.confira" class="corrigido" title="Uma palavra só, sem cadastro no TMDB: confira se é mesmo uma pessoa"> · confira</small><small v-if="detalhe(d)"> · {{ detalhe(d) }}</small>
       </span>
-      <small
-        v-for="nome in l.desativados || []"
-        :key="`x-${nome}`"
-        class="txt-color-muted"
-        title="Esse cadastro foi desativado no app e ninguém parecido foi achado: a voz não entra. Para ligar à pessoa certa, use “Trocar dublador” depois."
-      >Fora: “{{ nome }}” (desativado no app)</small>
+      <!-- o que ficou de fora: papel, crédito técnico, título (utils/classificarNome.js) ou cadastro desativado -->
+      <small v-for="f in l.desativados || []" :key="`x-${f.nome}`" class="d-inline-flex align-center gap-sx txt-color-muted">
+        Fora: <s>“{{ f.nome }}”</s> ({{ f.motivo }})
+        <button v-if="f.motivo !== 'desativado no app'" class="btn-link" type="button" @click.prevent.stop="emit('devolver', f)">É pessoa</button>
+      </small>
       <template v-for="d in l.dubladores" :key="`s-${d.nome}`">
         <button
           v-if="d.sugestao"

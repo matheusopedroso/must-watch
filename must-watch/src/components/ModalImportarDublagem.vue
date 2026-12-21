@@ -13,7 +13,7 @@ import { ANILIST_NOME, ehAnime, idDoLinkAnime, soLinkAnime } from '@/utils/ficha
 import { fonteDoAnilist } from '@/services/fontes/anilist'
 import { fonteDaWiki } from '@/services/fontes/wiki'
 import { pareceNomeDePessoa } from '@/utils/pessoaLocal'
-import { elencoParaEscolher, entradasDaImportacao, escolherAtor, estudiosUsados, listaDaPendencia, montarLinhas, vozesDaPrevia } from '@/services/importarDublagem'
+import { dubladorNoTmdb, elencoParaEscolher, entradasDaImportacao, escolherAtor, estudiosUsados, listaDaPendencia, montarLinhas, vozesDaPrevia } from '@/services/importarDublagem'
 import { pessoaDaVoz } from '@/utils/vozesAdicionais'
 import { numero } from '@/utils/numeros'
 import { idDaPendencia, linkElencoNoTmdb, pendenciaDaLinha } from '@/utils/pendenciasDublagem'
@@ -137,20 +137,45 @@ const memoria = useMemoriaDaImportacao()
 const usarSugestao = memoria.usarSugestao
 
 /*
+ * "É pessoa": a prévia tirou o nome (papel, título, personagem — utils/classificarNome.js) e o admin discorda.
+ * Na linha, a voz entra como nova; nas vozes adicionais, entra marcada. O nome fica aprendido.
+ */
+async function devolverNaLinha(l, fora) {
+  const original = l.linha?.dubladores?.find((d) => d.nome === fora.nome || String(d.nome).includes(fora.nome)) || { nome: fora.nome }
+  const d = await dubladorNoTmdb({ ...original, nome: fora.nome }, [], { forcar: true })
+  l.desativados = (l.desativados || []).filter((x) => x !== fora)
+  l.dubladores = [...(l.dubladores || []), d]
+  if (!l.existentes?.some((e) => e.nome === d.nome)) l.novos = [...(l.novos || []), d]
+  if (l.situacao === 'igual') l.situacao = 'soma'
+  l.marcada = true
+  memoria.devolverNome(fora.nome, d)
+}
+async function devolverVoz(fora) {
+  const d = await dubladorNoTmdb({ nome: fora.nome }, [], { forcar: true })
+  vozesFora.value = vozesFora.value.filter((x) => x !== fora)
+  vozes.value = [...vozes.value, { id: d.id || null, local: d.local || null, nome: d.nome, foto: d.foto || null, origem: 'ficha', marcada: true, ja: false }]
+  memoria.devolverNome(fora.nome, d)
+}
+
+/*
  * Vozes adicionais ("Outras vozes" da ficha, "Vozes adicionais" da wiki): o admin vê os nomes já
  * ligados a um dublador e escolhe quais entram (utils/vozesAdicionais.js). Quem já está na obra
  * aparece marcado e não conta de novo.
  */
-const vozes = ref([]) // [{ id, local, nome, foto, corrigidoDe, origem, marcada, ja }]
+const vozes = ref([]) // [{ id, local, nome, foto, corrigidoDe, origem, marcada, ja, confira }]
+const vozesFora = ref([]) // os nomes que a prévia tirou: [{ nome, motivo }] ("É pessoa" devolve)
 const buscandoVozes = ref(false)
 const vozesEscolhidas = computed(() => vozes.value.filter((v) => v.marcada && !v.ja))
-async function lerVozes(nomes, origem, notas = {}) {
+async function lerVozes(nomes, origem, notas = {}, personagens = []) {
   vozes.value = []
+  vozesFora.value = []
   if (!guardaPendencias.value || !nomes?.length) return
   buscandoVozes.value = true
   try {
     const ja = new Set(dublagens.vozesDe(props.midia?.chave).map(pessoaDaVoz))
-    vozes.value = (await vozesDaPrevia(nomes.slice(0, 80), origem, notas)).map((v) => ({ ...v, ja: ja.has(pessoaDaVoz(v)), marcada: true }))
+    const lidas = await vozesDaPrevia(nomes.slice(0, 80), origem, notas, { personagens })
+    vozes.value = lidas.map((v) => ({ ...v, ja: ja.has(pessoaDaVoz(v)), marcada: true }))
+    vozesFora.value = lidas.fora || []
   } finally {
     buscandoVozes.value = false
   }
@@ -334,7 +359,7 @@ async function montarPrevia(wikitexto, fonteEscolhida, origem = 'ficha', { foraD
   linhas.value = resultado.linhas
   if (guardaPendencias.value) await escolherLocaisSozinho()
   adicionais.value = resultado.adicionais || []
-  await lerVozes(adicionais.value, origem, resultado.notasAdicionais)
+  await lerVozes(adicionais.value, origem, resultado.notasAdicionais, resultado.personagens)
   // estúdio padrão: o do infobox quando é um só (colunas por estúdio já vêm preenchidas)
   estudio.value = resultado.estudios.length === 1 ? resultado.estudios[0] : ''
   estudiosDaPagina.value = resultado.estudios
@@ -503,6 +528,7 @@ watch(() => props.aberto, (v) => {
           :eh-serie="ehSerie"
           @update:marcada="l.marcada = $event"
           @usar-sugestao="usarSugestao(l, $event)"
+          @devolver="devolverNaLinha(l, $event)"
         >
           <!-- sem ator no elenco do TMDB: escolher à mão, "Só LOCAL" ou deixar pendente -->
           <template v-if="podeEscolher(l) && (guardaPendencias || elencoEscolhivel.length)" #default>
@@ -521,11 +547,13 @@ watch(() => props.aberto, (v) => {
 
       <!-- vozes adicionais ("Outras vozes"): o admin escolhe quais entram (aba "Vozes adicionais" do Elenco) -->
       <VozesDaPrevia
-        v-if="guardaPendencias && (vozesVisiveis.length || buscandoVozes)"
+        v-if="guardaPendencias && (vozesVisiveis.length || vozesFora.length || buscandoVozes)"
         :vozes="vozesVisiveis"
+        :fora="vozesFora"
         :escolhidas="vozesEscolhidas.length"
         :novas="vozesNovas.length"
         :buscando="buscandoVozes"
+        @devolver="devolverVoz"
       />
       <CaixaAviso v-else-if="adicionais.length" class="m-t-default">
         {{ adicionais.length }} {{ adicionais.length === 1 ? 'voz adicional' : 'vozes adicionais' }} na página: só o admin importa.

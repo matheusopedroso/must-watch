@@ -60,7 +60,34 @@ test('motor: o apelido aprendido vence; o desativado fica de fora', async () => 
   assert.equal(mauro.corrigidoDe, 'Mauro Rams')
   const lista = await motor.dubladoresNoTmdb({ dubladores: [{ nome: 'Wendel Bezera' }, { nome: 'Mauro Rams' }] }, [])
   assert.deepEqual(lista.map((d) => d.nome), ['Mauro Ramos'])
-  assert.deepEqual(lista.desativados, ['Wendel Bezera'])
+  assert.deepEqual(lista.desativados, [{ nome: 'Wendel Bezera', motivo: 'desativado no app' }])
+})
+
+test('motor: papel, crédito técnico e personagem ficam de fora com o motivo; "A/B" vira duas pessoas', async () => {
+  const { io } = ioDeMentira({ doApp: [{ id: 1001, nome: 'Samira Fernandes', obras: 30 }] })
+  const motor = criarMotorDeImportacao(io)
+  const lista = await motor.dubladoresNoTmdb({ dubladores: [
+    { nome: 'Taxista' }, { nome: 'Locução' }, { nome: 'Morador 1' }, { nome: 'Agumon' },
+    { nome: 'Samira Fernandes/Carla Pompílio' },
+  ] }, [], { personagens: new Set(['agumon']) })
+  assert.deepEqual(lista.map((d) => [d.nome, d.corrigidoDe]), [['Samira Fernandes', 'Samira Fernandes/Carla Pompílio'], ['Carla Pompílio', 'Samira Fernandes/Carla Pompílio']])
+  assert.deepEqual(lista.desativados.map((d) => d.nome), ['Taxista', 'Locução', 'Morador 1', 'Agumon'])
+  assert.match(lista.desativados[3].motivo, /personagem/)
+})
+
+test('motor: uma palavra só, sem TMDB nem cadastro, entra com "confira"; quem o app conhece, não', async () => {
+  const { io } = ioDeMentira({ doApp: [{ id: 'mw-gottsha', nome: 'Gottsha', obras: 8 }] })
+  const motor = criarMotorDeImportacao(io)
+  assert.equal((await motor.dubladorNoTmdb({ nome: 'Lacarv' }, [])).confira, true)
+  assert.equal((await motor.dubladorNoTmdb({ nome: 'Gottsha' }, [])).confira, false)
+})
+
+test('motor: vozes adicionais — o que sai vai em .fora, com o motivo', async () => {
+  const { io } = ioDeMentira({})
+  const motor = criarMotorDeImportacao(io)
+  const vozes = await motor.vozesDaPrevia(['Locução', 'Ana Paula Silva', 'Placas'], 'ficha')
+  assert.deepEqual(vozes.map((v) => v.nome), ['Ana Paula Silva'])
+  assert.deepEqual(vozes.fora.map((v) => v.nome), ['Locução', 'Placas'])
 })
 
 test('motor: montarLinhas — a ficha do DubLanet casa com o elenco e cada linha diz o que muda', async () => {
