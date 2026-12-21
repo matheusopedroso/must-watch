@@ -4,11 +4,12 @@
  *     completaram as vozes (origem de cada dublador), com o link do site.
  *   Obra sem fonte: as fontes das vozes; páginas gerais (dublador, estúdio): todas as fontes.
  * Só a Dublagem Wiki leva licença (CC BY-SA); DubLanet e AniList levam o link.
+ * Sem imports com "@": a API da borda (utils/dublagemParaApi.js) usa o mesmo crédito.
  * Testes: tests/credito-dublagem.test.mjs
  */
-import { WIKI_BASE, WIKI_LICENCA, WIKI_NOME, ehDaWiki } from '@/utils/fontes'
-import { DUBLANET_BASE, DUBLANET_NOME } from '@/utils/fichaDublanet'
-import { ANILIST_BASE, ANILIST_NOME } from '@/utils/fichaAnilist'
+import { WIKI_BASE, WIKI_LICENCA, WIKI_NOME, ehDaWiki } from './fontes.js'
+import { DUBLANET_BASE, DUBLANET_NOME } from './fichaDublanet.js'
+import { ANILIST_BASE, ANILIST_NOME } from './fichaAnilist.js'
 
 const FONTES = {
   wiki: { id: 'wiki', artigo: 'da', nome: WIKI_NOME, url: WIKI_BASE, licenca: WIKI_LICENCA },

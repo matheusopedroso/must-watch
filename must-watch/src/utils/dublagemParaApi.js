@@ -1,0 +1,74 @@
+/*
+ * A dublagem de uma obra no formato da API privada (v1): /api/v1/{movie|tv}/{tmdbId}/dubbing
+ * (cloudflare/borda.js → apiDublagem). Formato pensado para quem já usa o TMDB: o ator original pelo id
+ * de pessoa do TMDB (como no "credits" deles), chaves em inglês, e só o que é NOSSO — nada copiado do
+ * TMDB (nome de ator/personagem, pôster, foto) e nenhuma foto ou campo interno.
+ *   doc: dublagens/{obra} já convertido (camposDoFirestore) · { tipo: 'filme'|'serie', id }
+ *   → { id, media_type, updated_at, reviewed, versions, cast, additional_voices, attribution } ou null (sem voz)
+ * Cada linha diz de onde veio (source), para um parceiro ficar só com o que pode usar; attribution é o
+ * mesmo crédito da página (utils/creditoDublagem.js). Design: docs/superpowers/specs/2026-12-21-api-dublagem-design.md
+ * Sem imports com "@": o Worker empacota. Testes em tests/dublagem-para-api.test.mjs.
+ */
+import { fontesDoCredito } from './creditoDublagem.js'
+
+export const FONTES_DA_API = ['dublagem_wiki', 'dublanet', 'anilist', 'ficha', 'manual']
+const FONTE = { wiki: 'dublagem_wiki', dublanet: 'dublanet', anilist: 'anilist', ficha: 'ficha', manual: 'manual' }
+const fonteDaLinha = (origem) => FONTE[origem] || 'manual'
+
+const texto = (v) => (v === undefined || v === null || v === '' ? null : String(v))
+const lista = (v) => (Array.isArray(v) ? v.filter((x) => x !== null && x !== undefined && x !== '') : [])
+const vozDe = (e) => ({ tmdb_id: Number(e?.id) || null, mw_id: e?.id ? null : texto(e?.local), name: texto(e?.nome) })
+const temVoz = (e) => Boolean(e && (e.id || e.local) && e.nome)
+
+function versoesDa(doc, citadas) {
+  const daFicha = lista(doc?.ficha?.versoes).filter((v) => v?.id).map((v) => ({
+    id: String(v.id), studio: texto(v.estudio), director: texto(v.direcao), translator: texto(v.traducao),
+    year: Number(v.ano) || null, media: texto(v.midia),
+  }))
+  const ja = new Set(daFicha.map((v) => v.id))
+  const extras = [...new Set(citadas)].filter((id) => !ja.has(id))
+    .map((id) => ({ id, studio: null, director: null, translator: null, year: null, media: null }))
+  return [...daFicha, ...extras]
+}
+
+export function dublagemParaApi(doc, { tipo, id } = {}) {
+  if (!doc || typeof doc !== 'object') return null
+  const citadas = []
+  const cast = Object.entries(doc.atores && typeof doc.atores === 'object' ? doc.atores : {})
+    .map(([atorId, ator]) => ({
+      id: Number(atorId),
+      dubbing: lista(ator?.lista).filter(temVoz).map((e) => {
+        const versions = lista(e.versoes).map(String)
+        citadas.push(...versions)
+        return {
+          voice_actor: vozDe(e), versions,
+          studios: lista(e.estudios).length ? lista(e.estudios).map(String) : (e.estudio ? [String(e.estudio)] : []),
+          role: texto(e.papel), note: texto(e.observacao), seasons: lista(e.temporadas), source: fonteDaLinha(e.origem),
+        }
+      }),
+    }))
+    .filter((c) => Number.isInteger(c.id) && c.dubbing.length)
+  const additional_voices = lista(doc.vozesAdicionais).filter(temVoz).map((v) => {
+    const versions = lista(v.versoes).map(String)
+    citadas.push(...versions)
+    return { voice_actor: vozDe(v), versions, note: texto(v.nota), source: fonteDaLinha(v.origem) }
+  })
+  if (!cast.length && !additional_voices.length) return null
+
+  const origens = [...cast.flatMap((c) => c.dubbing.map((d) => d.source)), ...additional_voices.map((v) => v.source)]
+    .map((s) => Object.keys(FONTE).find((k) => FONTE[k] === s))
+  const attribution = fontesDoCredito({ url: doc.fonte?.url || '', nome: doc.fonte?.nome || '', origens })
+    .map((f) => ({ source: fonteDaLinha(f.id), name: f.nome, url: f.url, license: f.licenca ? { name: f.licenca.nome, url: f.licenca.url } : null }))
+  const quando = Number(doc.alteradaEm || doc.revisao?.em) || 0
+
+  return {
+    id: Number(id) || null,
+    media_type: tipo === 'serie' ? 'tv' : 'movie',
+    updated_at: quando ? new Date(quando).toISOString() : null,
+    reviewed: doc.revisao?.status !== 'automatica',
+    versions: versoesDa(doc, citadas),
+    cast,
+    additional_voices,
+    attribution,
+  }
+}
