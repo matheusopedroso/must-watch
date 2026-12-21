@@ -249,30 +249,41 @@ jobs:
           elif [ "$FUNCTIONS" = "true" ]; then alvos="$alvos,functions"
           elif [ "$TOKEN_NOVO" = "true" ]; then alvos="$alvos,functions:relogio"; fi
           echo "Publicando: $alvos"
-          # as 14 funções agendadas de antes do relógio das rotinas (functions/agenda.js, 21/12/2026): o deploy sem
-          # --force não apaga função que saiu do código, então as que ainda existirem saem aqui (só estas; depois, nada)
-          if printf '%s' "$alvos" | grep -q ',functions'; then
-            antigas="atoresEmAltaDiario avisosEspeciais bolaoApurar copiaSegurancaSemanal falecimentosSemanal avisosMaratona avisosEpisodios pendenciasDiario plutoGrade resumoAdminDiario saindoDoStreamingSemanal chegouNoStreamingDiario vigiarDublanet reconstruirEstudiosSemanal"
-            existentes=$(npx --yes firebase-tools@15 functions:list --json 2>/dev/null | ANTIGAS="$antigas" node -e '
-              let t = ""; process.stdin.on("data", (c) => { t += c }).on("end", () => {
-                let lista = []; try { lista = JSON.parse(t).result || [] } catch {}
-                const nomes = new Set(lista.map((f) => String(f.id || f.name || "").split("/").pop()))
-                console.log(process.env.ANTIGAS.split(" ").filter((n) => nomes.has(n)).join(" "))
-              })') || existentes=""
-            if [ -n "$existentes" ]; then
-              echo "Apagando as agendadas antigas: $existentes"
-              npx --yes firebase-tools@15 functions:delete $existentes --region southamerica-east1 --force --non-interactive
-            fi
-          fi
-          # a conta que publica (para dar papéis no IAM quando uma permissão faltar)
-          echo "Conta de publicação: $(node -e "try{console.log(require(process.env.GOOGLE_APPLICATION_CREDENTIALS).client_email)}catch{console.log('?')}")"
           # se falhar, o motivo de cada função está no firebase-debug.log (o resumo da CLI não diz)
-          npx --yes firebase-tools@15 deploy --only "$alvos" --non-interactive || {
+          falhou() {
             echo "::group::firebase-debug.log (os erros)"
             grep -iE "error|denied|permission|failed" firebase-debug.log | tail -40 || true
             echo "::endgroup::"
             exit 1
           }
+          # as 14 funções agendadas de antes do relógio das rotinas (functions/agenda.js, 21/12/2026). O deploy sem
+          # --force não apaga função que saiu do código, então, quando as funções sobem e alguma antiga ainda existe:
+          # 1) o relogio e a rotinaDeDomingo sobem primeiro (sem buraco: por alguns minutos, antigas e novas juntas);
+          # 2) as antigas saem; 3) o deploy completo. Lista que não dá para ler: para antes de mudar qualquer coisa.
+          if [ "$FUNCTIONS" = "true" ] && printf '%s' "$alvos" | grep -q ',functions'; then
+            antigas="atoresEmAltaDiario avisosEspeciais bolaoApurar copiaSegurancaSemanal falecimentosSemanal avisosMaratona avisosEpisodios pendenciasDiario plutoGrade resumoAdminDiario saindoDoStreamingSemanal chegouNoStreamingDiario vigiarDublanet reconstruirEstudiosSemanal"
+            lista=$(npx --yes firebase-tools@15 functions:list --json --non-interactive) || { echo "::error::Não deu para listar as funções; nada foi publicado."; exit 1; }
+            existentes=$(printf '%s' "$lista" | ANTIGAS="$antigas" node -e '
+              let t = ""; process.stdin.on("data", (c) => { t += c }).on("end", () => {
+                let lista = []
+                try { lista = JSON.parse(t.slice(t.indexOf("{"))).result || [] } catch {}
+                const nomes = new Set(lista.map((f) => String(f.id || f.name || "").split("/").pop()).filter(Boolean))
+                if (nomes.size < 10) { console.error(`a lista veio com ${nomes.size} funções`); process.exit(2) }
+                console.log(process.env.ANTIGAS.split(" ").filter((n) => nomes.has(n)).join(" "))
+              })') || { echo "::error::A lista de funções veio vazia ou num formato inesperado; nada foi publicado."; printf '%s' "$lista" | head -c 600; exit 1; }
+            if [ -n "$existentes" ]; then
+              echo "1/3 O relógio das rotinas sobe antes de apagar as antigas"
+              npx --yes firebase-tools@15 deploy --only functions:relogio,functions:rotinaDeDomingo --non-interactive || falhou
+              echo "2/3 Apagando as agendadas antigas: $existentes"
+              npx --yes firebase-tools@15 functions:delete $existentes --region southamerica-east1 --force --non-interactive || falhou
+              echo "3/3 O resto"
+            else
+              echo "Nenhuma agendada antiga para apagar."
+            fi
+          fi
+          # a conta que publica (para dar papéis no IAM quando uma permissão faltar)
+          echo "Conta de publicação: $(node -e "try{console.log(require(process.env.GOOGLE_APPLICATION_CREDENTIALS).client_email)}catch{console.log('?')}")"
+          npx --yes firebase-tools@15 deploy --only "$alvos" --non-interactive || falhou
 
       - name: Publicar a borda no Cloudflare (Worker)
         # cloudflare/borda.js responde /erros e /img na borda, sem acordar função do Firebase.

@@ -3,14 +3,17 @@
  * grátis por conta), 2 — o `relogio` (a cada 15 min) e a `rotinaDeDomingo` (functions/index.js).
  * Cada módulo registra a rotina com agendar('nome', opcoes, executar) — as mesmas opções do onSchedule
  * (schedule, timeZone, secrets, memory…) — e esta lista decide quem roda em cada quarto de hora.
- *   leves:   rodam no relógio, EM PARALELO, quando o horário cai no quarto de hora atual ([hh:mm, hh:mm+15));
- *            horário fora da grade roda no começo do quarto (vigia :17 → :15)
+ *   leves:   rodam no relógio quando o horário cai no quarto de hora atual ([hh:mm, hh:mm+15)); horário fora
+ *            da grade roda no começo do quarto (vigia :17 → :15). As de 512 MiB ou mais (MEMORIA_EM_FILA: antes cada
+ *            uma tinha a própria instância) vão EM FILA, uma por vez, e as outras EM PARALELO com a fila — o
+ *            relógio tem 1 GiB (09:00: episódios + Pluto + bolão juntos passariam disso)
  *   pesadas: memory 2GiB; rodam na rotinaDeDomingo, EM SEQUÊNCIA, na ordem do horário (todas de domingo)
  * Por que não Pub/Sub nem Cloud Tasks: a conta do CI não cria tópicos (functions/freioDeCusto.js).
  * Design: docs/superpowers/specs/2026-12-21-relogio-das-rotinas-design.md · Testes: tests/relogio-das-rotinas.test.mjs
  */
 const FUSO = 'America/Sao_Paulo'
 const GRUPO_PESADO = '2GiB'
+const MEMORIA_EM_FILA = new Set(['512MiB', '1GiB'])
 const DIAS = { sunday: 0, monday: 1, tuesday: 2, wednesday: 3, thursday: 4, friday: 5, saturday: 6 }
 
 /* o horário do onSchedule → { minutos, horas, diasSemana } (campos de cron); dia do mês e mês: só '*' */
@@ -91,7 +94,14 @@ function criarAgenda() {
           return { nome: r.nome, ok: false, ms: Date.now() - inicio, erro: String(erro?.message || erro) }
         }
       }
-      if (emParalelo) return Promise.all(lista.map(uma))
+      if (emParalelo) {
+        // as de memória grande em fila (uma por vez); as outras em paralelo com a fila. A saída segue a lista.
+        const fila = lista.filter((r) => MEMORIA_EM_FILA.has(r.opcoes.memory))
+        const resultados = new Map()
+        const emFila = (async () => { for (const r of fila) resultados.set(r, await uma(r)) })()
+        await Promise.all([emFila, ...lista.filter((r) => !fila.includes(r)).map(async (r) => { resultados.set(r, await uma(r)) })])
+        return lista.map((r) => resultados.get(r))
+      }
       const saida = []
       for (const r of lista) saida.push(await uma(r))
       return saida
@@ -99,4 +109,4 @@ function criarAgenda() {
   }
 }
 
-module.exports = { FUSO, GRUPO_PESADO, camposDoAgendamento, quartoDeHora, devidasNoQuarto, criarAgenda }
+module.exports = { FUSO, GRUPO_PESADO, MEMORIA_EM_FILA, camposDoAgendamento, quartoDeHora, devidasNoQuarto, criarAgenda }

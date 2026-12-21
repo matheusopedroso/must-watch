@@ -36,3 +36,16 @@ Mudar o que cada rotina faz, o horário de cada uma (além do arredondamento aci
 - Um quarto de hora com várias rotinas: em paralelo, o mais longo manda (vigia: até 900 s < 1800 s).
 - Memória compartilhada no relógio: 1 GiB (antes, no máximo 512 MiB por rotina).
 - Um disparo perdido do relógio pula as rotinas daquele quarto de hora, como pularia hoje.
+
+## Adendo (revisão, 21/12)
+- **Memória:** as rotinas de 512 MiB (episódios, Pluto, bolão, vigia) tinham instância própria. No relógio (1 GiB)
+  elas vão **em fila**, uma por vez, e as outras em paralelo com a fila. Pior quarto de hora: 09:00, episódios 540 s +
+  Pluto 300 s + bolão 300 s = 1.140 s, abaixo de 1.800 s. Há teste que fixa essa regra.
+- **Deploy sem buraco:** só quando as funções mudaram. Se alguma antiga existe:
+  1. sobem `relogio` e `rotinaDeDomingo` (`--only`);
+  2. as antigas saem (`functions:delete`, só as da lista);
+  3. roda o deploy completo.
+  Lista ilegível ou com menos de 10 funções: o CI para antes de mudar qualquer coisa. O atalho só do token (`TOKEN_NOVO`)
+  nunca apaga nada.
+- **Minutos fora da grade:** o vigia decide o que disparar só pela hora (`disparoGithub.js`), então `:17` → `:15` não
+  muda nada; "saindo" (06:00) continua antes de "chegou" (06:15).

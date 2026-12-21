@@ -22,7 +22,7 @@
 const REPOSITORIO = 'matheusopedroso/must-watch'
 const LOTE = 'lote-dublanet-automatico.yml'
 const PUBLICACAO = 'ci.yml'
-const HORA_DA_PUBLICACAO = 4 // de Brasília (a vigia roda aos 17 min: 04:17)
+const HORA_DA_PUBLICACAO = 4 // de Brasília (a vigia roda no relógio, no quarto de hora das :15: 04:15)
 // dias: 0 = domingo … 6 = sábado (Brasília); sem dias = todo dia; sem horas = toda hora
 const AGENDA = [
   { workflow: LOTE, inputs: {} },

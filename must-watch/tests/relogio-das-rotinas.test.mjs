@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
 
 const require = createRequire(import.meta.url)
-const { criarAgenda, devidasNoQuarto, quartoDeHora, camposDoAgendamento, GRUPO_PESADO } = require('../functions/agenda.js')
+const { criarAgenda, devidasNoQuarto, quartoDeHora, camposDoAgendamento, GRUPO_PESADO, MEMORIA_EM_FILA } = require('../functions/agenda.js')
 
 // os 14 horários de hoje (functions/*.js)
 const HOJE = {
@@ -75,6 +75,28 @@ test('rodar: em paralelo, isoladas (o erro de uma não para as outras), com o te
   assert.deepEqual(r.map((x) => [x.nome, x.ok]), [['lenta', true], ['quebra', false], ['rapida', true]])
   assert.match(r[1].erro, /caiu/)
   assert.ok(r.every((x) => Number.isFinite(x.ms)))
+})
+
+test('memória: as de 512 MiB+ vão em fila (uma por vez) e as leves em paralelo com a fila — cabe em 1 GiB', async () => {
+  const a = criarAgenda()
+  let agora = 0
+  let maximo = 0
+  const linha = []
+  const media = (nome, ms) => async () => {
+    agora++; maximo = Math.max(maximo, agora); linha.push(`+${nome}`)
+    await new Promise((r) => setTimeout(r, ms))
+    agora--; linha.push(`-${nome}`)
+  }
+  a.agendar('episodios', { schedule: '0 9 * * *', memory: '512MiB' }, media('episodios', 30))
+  a.agendar('pluto', { schedule: 'every 3 hours', memory: '512MiB' }, media('pluto', 10))
+  a.agendar('bolao', { schedule: 'every 30 minutes', memory: '512MiB' }, media('bolao', 10))
+  const leves = []
+  a.agendar('especiais', { schedule: 'every 15 minutes' }, async () => { leves.push(agora) })
+  await a.rodar(a.leves(), { emParalelo: true })
+  assert.equal(maximo, 1, 'nunca duas de 512 MiB ao mesmo tempo')
+  assert.deepEqual(linha, ['+episodios', '-episodios', '+pluto', '-pluto', '+bolao', '-bolao'])
+  assert.deepEqual(leves, [1], 'a leve rodou junto com a fila, sem esperar')
+  assert.equal(MEMORIA_EM_FILA.has('512MiB'), true)
 })
 
 test('segredos: a união, sem repetir', () => {
