@@ -57,6 +57,7 @@ export function motivoDoNomeSuspeito(nome) {
   if (naoEhNomeDePessoa(t)) return 'não é nome de pessoa'
   if (QUEBRADO.test(t)) return 'caractere quebrado'
   if (/[()[\]{}]/.test(t)) return 'parêntese no nome'
+  if (/\s[-–—]\s/.test(t)) return 'papel junto do nome'
   if (/^[\s,;:.\-–—*/|]+|[,;:\-–—*/|]\s*$/.test(t)) return 'pontuação nas pontas'
   if (/\d/.test(t.replace(/\bn[ºo°]\s*\d+/gi, ''))) return 'número no nome'
   if (/[#@$%&+=<>_~^`\\]/.test(t)) return 'caractere estranho'
@@ -65,7 +66,8 @@ export function motivoDoNomeSuspeito(nome) {
 export const nomeSuspeito = (nome) => motivoDoNomeSuspeito(nome) !== null
 
 /*
- * O nome limpo antes de virar dublador (o ponto único: utils/motorDeImportacao.js → dubladorNoTmdb): sem o parêntese
+ * O nome limpo antes de virar dublador (o ponto único: utils/motorDeImportacao.js → dubladorNoTmdb): sem o papel colado
+ * ("Nome - Papel"), sem o parêntese
  * (a nota fica à parte), sem aspas e asterisco, sem pontuação nas pontas ("Fulano," "- Fulano;"), um espaço só, e o
  * "JosÃ© MarÃ§al" consertado (o utf-8 lido como latin1). "Jr." fica.
  */
@@ -78,6 +80,7 @@ export function limparNomeDePessoa(nome) {
     } catch { /* não era isso: fica como veio */ }
   }
   return t
+    .split(/\s[-–—]\s/)[0] // "Nome - Papel" (listas de vozes adicionais): o papel não é parte do nome
     .replace(/\([^)]*\)|\[[^\]]*\]/g, ' ')
     .replace(/["“”*]+/g, ' ')
     .replace(/\s+/g, ' ')

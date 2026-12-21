@@ -50,3 +50,10 @@ test('na aba: os episódios embaixo do nome', () => {
   assert.equal(legendaDaVoz({ nota: 'ep. 7' }), 'Vozes adicionais · ep. 7')
   assert.equal(legendaDaVoz({ estudio: 'Delart' }), 'Delart')
 })
+
+test('"Nome - Papel, Papel": o papel vai para a nota e a vírgula dele não vira outra pessoa', () => {
+  assert.deepEqual(vozesDasOutrasVozes('Paulo Porto - Paciente, Motorista, Homem 1; Renato Soares - Homem 2 (ep. 3)'), [
+    { nome: 'Paulo Porto', nota: 'Paciente, Motorista, Homem 1' },
+    { nome: 'Renato Soares', nota: 'Homem 2; ep. 3' },
+  ])
+})

@@ -16,6 +16,10 @@ test('limpar: pontuação nas pontas, parêntese, aspas, espaços e o "Ã©" que
   assert.equal(limparNomeDePessoa('JosÃ© MarÃ§al'), 'José Marçal')
   assert.equal(limparNomeDePessoa('Márcio Simões Jr.'), 'Márcio Simões Jr.')
   assert.equal(limparNomeDePessoa("Conan O'Brien"), "Conan O'Brien")
+  // o papel colado no nome ("Nome - Papel", de listas de vozes adicionais): fica só o nome
+  assert.equal(limparNomeDePessoa('Carloz Magno - Menino (ep. 47)'), 'Carloz Magno')
+  assert.equal(limparNomeDePessoa('Jonatas Carmona - Maki; Outras Vozes'), 'Jonatas Carmona')
+  assert.equal(limparNomeDePessoa('Mary-Kate Olsen'), 'Mary-Kate Olsen')
 })
 
 test('suspeito, com o motivo: número, parêntese, caractere quebrado, pontuação nas pontas', () => {
@@ -28,6 +32,8 @@ test('suspeito, com o motivo: número, parêntese, caractere quebrado, pontuaç�
     'JosÃ© MarÃ§al': 'caractere quebrado',
     'Ana\uFFFD Souza': 'caractere quebrado',
     'Bruno #Camargo': 'caractere estranho',
+    'Sylvia Salustti - Jornalista da TV': 'papel junto do nome',
+    '2015-presente': 'número no nome',
   }
   for (const [nome, motivo] of Object.entries(casos)) assert.equal(motivoDoNomeSuspeito(nome), motivo, nome)
   for (const nome of ['Bianca Alencar', "Conan O'Brien", 'Mary-Kate Olsen', 'Márcio Simões Jr.', '朝倉あき']) assert.equal(motivoDoNomeSuspeito(nome), null, nome)

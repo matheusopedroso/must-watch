@@ -820,6 +820,7 @@ function motivoDoNomeSuspeito(nome) {
 	if (naoEhNomeDePessoa(t)) return "não é nome de pessoa";
 	if (QUEBRADO.test(t)) return "caractere quebrado";
 	if (/[()[\]{}]/.test(t)) return "parêntese no nome";
+	if (/\s[-–—]\s/.test(t)) return "papel junto do nome";
 	if (/^[\s,;:.\-–—*/|]+|[,;:\-–—*/|]\s*$/.test(t)) return "pontuação nas pontas";
 	if (/\d/.test(t.replace(/\bn[ºo°]\s*\d+/gi, ""))) return "número no nome";
 	if (/[#@$%&+=<>_~^`\\]/.test(t)) return "caractere estranho";
@@ -831,7 +832,7 @@ function limparNomeDePessoa(nome) {
 		const bytes = Uint8Array.from([...t].map((c) => c.charCodeAt(0)));
 		if ([...t].every((c) => c.charCodeAt(0) < 256)) t = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
 	} catch {}
-	return t.replace(/\([^)]*\)|\[[^\]]*\]/g, " ").replace(/["“”*]+/g, " ").replace(/\s+/g, " ").trim().replace(/^[\s,;:.\-–—/|]+/, "").replace(/[\s,;:\-–—/|]+$/, "").trim();
+	return t.split(/\s[-–—]\s/)[0].replace(/\([^)]*\)|\[[^\]]*\]/g, " ").replace(/["“”*]+/g, " ").replace(/\s+/g, " ").trim().replace(/^[\s,;:.\-–—/|]+/, "").replace(/[\s,;:\-–—/|]+$/, "").trim();
 }
 function nomeSuspeitoPorFormato(t) {
 	if (t.includes("/")) return true;
@@ -4885,15 +4886,18 @@ var estudiosUsados = (linhas, estudioPadrao = null) => [...new Set(linhas.flatMa
 //#region src/utils/outrasVozes.js
 function lerVozAdicional(texto) {
 	const t = String(texto || "").replace(/\s+/g, " ").trim();
-	const notas = [...t.matchAll(/\(([^)]*)\)/g)].map((m) => m[1].trim()).filter(Boolean);
+	const [antes, ...papel] = t.split(/\s[-–—]\s/);
+	const notas = [papel.join(" - ").replace(/\s*\([^)]*\)\s*/g, " ").trim(), ...[...t.matchAll(/\(([^)]*)\)/g)].map((m) => m[1].trim())].filter(Boolean);
 	return {
-		nome: t.replace(/\s*\([^)]*\)\s*/g, " ").replace(/[.*]+$/g, "").replace(/\s+/g, " ").trim(),
+		nome: antes.replace(/\s*\([^)]*\)\s*/g, " ").replace(/[.*]+$/g, "").replace(/\s+/g, " ").trim(),
 		nota: notas.join("; ").slice(0, 80) || null
 	};
 }
 function partesDaLista(valor) {
 	const guardados = [];
-	return String(valor || "").replace(/\([^)]*\)/g, (m) => `\uE000${guardados.push(m) - 1}\uE000`).split(/\s*[,;/]\s*|\s+e\s+/).map((p) => p.replace(/\uE000(\d+)\uE000/g, (_, i) => guardados[Number(i)]));
+	const protegido = String(valor || "").replace(/\([^)]*\)/g, (m) => `\uE000${guardados.push(m) - 1}\uE000`);
+	const voltar = (p) => p.replace(/\uE000(\d+)\uE000/g, (_, i) => guardados[Number(i)]);
+	return protegido.split(/\s*[\n;]\s*/).flatMap((linha) => /\s[-–—]\s/.test(linha) ? [linha] : linha.split(/\s*[,/]\s*|\s+e\s+/)).map(voltar);
 }
 function vozesDasOutrasVozes(valor) {
 	const vozes = partesDaLista(String(valor || "").replace(/\.?\s*(entre outros|e outros|etc)\.?\s*$/i, "")).map(lerVozAdicional).filter((v) => v.nome.length >= 3 && /\p{L}/u.test(v.nome));
