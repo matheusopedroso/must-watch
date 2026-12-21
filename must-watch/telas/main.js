@@ -12,6 +12,7 @@
  *   /sobre              a página Sobre (de onde vêm os dados e o obrigado às comunidades)
  *   /completar-dubladores  Completar dubladores (a lista "Sem foto: para completar à mão")
  *   /consertar-nomes    o modal "Consertar nomes" (com dubladores de mentira, alguns de nome errado)
+ *   /comecados          a página Começados (títulos abertos no Stremio/Nuvio, de mentira)
  *   /limpar-sem-obras   o modal "Limpar sem obras" (cadastros com 0 títulos, cada um com o que tem de verdade)
  *   /auditoria          a Auditoria em abas (?aba=conferir&fonte=dublanet: o que o lote importou)
  * Os dados: telas/falsos/ (e os aliases em telas/vite.config.mjs).
@@ -35,6 +36,7 @@ const telas = {
   '/completar-dubladores': () => import('@/views/admin/CompletarDubladoresView.vue'),
   '/consertar-nomes': () => import('@/components/admin/ModalConsertarNomes.vue'),
   '/limpar-sem-obras': () => import('@/components/admin/ModalLimparSemObras.vue'),
+  '/comecados': () => import('@/views/ComecadosView.vue'),
 }
 const anime = { chave: 'serie:46260', tipo: 'serie', id: 46260, titulo: 'Naruto', tituloOriginal: 'NARUTO -ナルト-', ano: '2002', idioma: 'ja', generoIds: [16], elenco: [], elencoSecundario: [] }
 
@@ -48,7 +50,7 @@ if (caminho === '/completar-dubladores') {
 const Tela = (await (telas[caminho] || telas['/lote'])()).default
 // as rotas com nome que as telas linkam (RouterLink por nome quebra sem elas)
 const vazio = { render: () => null }
-const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: Tela }, { path: '/titulo/:tipo/:id', name: 'detalhes', component: vazio }, { path: '/admin/auditoria', name: 'auditoria', component: vazio }, { path: '/titulo/:tipo/:id/elenco', name: 'elenco', component: vazio }, { path: '/ator/:id', name: 'ator', component: vazio }, { path: '/entrar', name: 'entrar', component: vazio }, { path: '/dubladores', name: 'dubladores', component: vazio }, { path: '/sobre', name: 'sobre', component: vazio }] })
+const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: Tela }, { path: '/titulo/:tipo/:id', name: 'detalhes', component: vazio }, { path: '/admin/auditoria', name: 'auditoria', component: vazio }, { path: '/titulo/:tipo/:id/elenco', name: 'elenco', component: vazio }, { path: '/ator/:id', name: 'ator', component: vazio }, { path: '/entrar', name: 'entrar', component: vazio }, { path: '/dubladores', name: 'dubladores', component: vazio }, { path: '/sobre', name: 'sobre', component: vazio }, { path: '/ajustes', name: 'ajustes', component: vazio }] })
 const App = {
   render: () => h('div', { class: 'admin', style: 'padding:24px;max-width:1100px' }, [
     caminho === '/modal' ? h(Tela, { aberto: true, midia: anime }) : ['/consertar-nomes', '/limpar-sem-obras'].includes(caminho) ? h(Tela, { aberto: true }) : caminho === '/titulos-dublados' ? h(Tela, { titulos: titulosFalsos, nomePessoa: 'Fulano' }) : caminho === '/elenco-cards' ? h(Tela, { midia: midiaElenco, podeEditar: new URLSearchParams(location.search).has('admin') }) : h(Tela),

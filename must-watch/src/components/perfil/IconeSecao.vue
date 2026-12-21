@@ -56,6 +56,11 @@ defineProps({
       <path d="M12 4v11M7 10l5 5 5-5" />
       <path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2" />
     </template>
+    <template v-else-if="nome === 'comecados'">
+      <rect x="3" y="5" width="18" height="12" rx="2" />
+      <path d="m10.5 8.5 4 2.5-4 2.5z" />
+      <path d="M3 20h8" />
+    </template>
     <template v-else-if="nome === 'conectar'">
       <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
       <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />

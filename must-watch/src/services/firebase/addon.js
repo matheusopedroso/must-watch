@@ -38,6 +38,16 @@ export async function apagarComecados(chaves = []) {
   await updateDoc(alvo.ref, primeiro, ...resto)
 }
 
+/* "Ainda não" (a Início para de perguntar; o título fica na página Começados): adiadoEm em cada um, numa gravação */
+export async function adiarComecados(chaves = [], agora = Date.now()) {
+  if (!chaves.length) return
+  const alvo = await referencia()
+  if (!alvo) return
+  const { updateDoc, FieldPath } = alvo.contexto.firestore
+  const [primeiro, ...resto] = chaves.flatMap((c) => [new FieldPath('comecados', c, 'adiadoEm'), agora])
+  await updateDoc(alvo.ref, primeiro, ...resto)
+}
+
 /* cria (ou troca: o link antigo para de funcionar) → o endereço novo */
 export const gerarLinkDoAddon = async () => (await chamarFuncaoFirebase('addonLink', { acao: 'gerar' }))?.url || null
 

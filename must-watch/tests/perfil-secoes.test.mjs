@@ -29,7 +29,7 @@ test('menu da foto: curto; Editar só com Google; plano e admin só para admin',
 })
 
 test('lateral do Perfil: listas, vozes, retrospectiva e Configurações; plano e admin só para admin', () => {
-  assert.deepEqual(itensDoPerfil(true).map((i) => i.id), ['listas', 'vozes', 'retrospectiva', 'configuracoes', 'plano', 'admin'])
-  assert.deepEqual(itensDoPerfil(false).map((i) => i.id), ['listas', 'vozes', 'retrospectiva', 'configuracoes'])
+  assert.deepEqual(itensDoPerfil(true).map((i) => i.id), ['listas', 'comecados', 'vozes', 'retrospectiva', 'configuracoes', 'plano', 'admin'])
+  assert.deepEqual(itensDoPerfil(false).map((i) => i.id), ['listas', 'comecados', 'vozes', 'retrospectiva', 'configuracoes'])
   assert.ok(itensDoPerfil(true).every((i) => i.titulo && i.descricao && i.icone && i.para))
 })

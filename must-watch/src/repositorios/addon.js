@@ -7,6 +7,7 @@ export {
   lerAddon,
   lerLinkDoAddon,
   apagarComecados,
+  adiarComecados,
   gerarLinkDoAddon,
   desligarAddon,
 } from '@/services/firebase/addon.js'

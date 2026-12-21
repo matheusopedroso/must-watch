@@ -107,6 +107,7 @@ const router = createRouter({
     // Assistidos virou Perfil → Filmes / Séries; o endereço antigo continua funcionando
     { path: '/assistidos', name: 'assistidos', redirect: { name: 'biblioteca', params: { tipo: 'filmes' } } },
     // Perfil → Filmes / Séries: o que viu, está vendo, pausou ou quer ver, com o status de cada um
+    { path: '/perfil/comecados', name: 'comecados', meta: { title: 'Começados no Stremio e no Nuvio — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/ComecadosView.vue') },
     { path: '/perfil/:tipo(filmes|series)', name: 'biblioteca', meta: { title: 'Filmes e séries — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/BibliotecaView.vue'), props: true },
     { path: '/listas', name: 'listas', meta: { title: 'Minhas listas — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/ListasView.vue') },
     {
