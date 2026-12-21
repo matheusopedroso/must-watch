@@ -27,6 +27,7 @@ import {
 } from '../src/utils/dadosPublicos.js'
 import { dublagemParaApi } from '../src/utils/dublagemParaApi.js'
 import { dubladorParaApi } from '../src/utils/dubladorParaApi.js'
+import { consultaValida, resultadoDaBusca } from '../src/utils/buscaDaApi.js'
 
 const { conferir } = sentry
 const { TMDB_IMAGENS, USER_AGENT, REFERER_WIKI, origemDaImagem, TIPOS_DE_IMAGEM } = imagens
@@ -279,6 +280,8 @@ function navegador(resposta) {
  *   /api/v1/{movie|tv}/{tmdbId}/dubbing   a obra (utils/dublagemParaApi.js)
  *   /api/v1/voice_actor/{id}?page=N       os trabalhos do dublador (utils/dubladorParaApi.js): uma página por
  *                                         parte do índice (o dublador inteiro passaria do limite de CPU)
+ *   /api/v1/search/voice_actor?query=     busca pelo nome (utils/buscaDaApi.js), na lista enxuta que a
+ *                                         publicação grava (dist/dados/busca-dubladores.json), lida 1 vez por hora
  * Lê pelas MESMAS cópias de /dados/doc/… (documentosPublicos): o que o site já abriu não custa leitura do banco;
  * a parte do índice ganha a própria cópia de 6 h.
  *   chave: Authorization: Bearer <uma das chaves do segredo API_CHAVES, separadas por vírgula>; o segredo é
@@ -314,13 +317,34 @@ export function chaveValida(cabecalho, segredo) {
   return ok
 }
 
-export async function apiDublagem(request, { buscar = fetch, cache = globalThis.caches?.default, esperar = () => {}, env = {} } = {}) {
+// a lista da busca lida nesta instância do Worker (vale 1 hora; cada instância lê o arquivo uma vez)
+const LISTA_DA_BUSCA = {}
+const VALIDADE_DA_LISTA = 3600 * 1000
+
+async function apiDaBusca(url, { buscar, memoria }) {
+  const consulta = url.searchParams.get('query')
+  if (!consultaValida(consulta)) return respostaDaApi(400, { error: 'invalid_query', detail: 'query: 2 a 60 letras' })
+  if (!memoria.lista || Date.now() - memoria.em > VALIDADE_DA_LISTA) {
+    try {
+      const r = await buscar(`${url.origin}/dados/busca-dubladores.json`, { headers: { accept: 'application/json' } })
+      const corpo = r.ok ? await r.json() : null
+      if (!Array.isArray(corpo?.pessoas)) return respostaDaApi(503, { error: 'search_unavailable' })
+      Object.assign(memoria, { lista: corpo.pessoas, em: Date.now() })
+    } catch {
+      return respostaDaApi(503, { error: 'search_unavailable' })
+    }
+  }
+  return respostaDaApi(200, resultadoDaBusca(memoria.lista, consulta), { 'Cache-Control': 'private, max-age=3600' })
+}
+
+export async function apiDublagem(request, { buscar = fetch, cache = globalThis.caches?.default, esperar = () => {}, env = {}, memoria = LISTA_DA_BUSCA } = {}) {
   if (request.method === 'OPTIONS') return respostaDaApi(204, null)
   if (request.method !== 'GET' && request.method !== 'HEAD') return respostaDaApi(405, { error: 'method_not_allowed' })
   if (!String(env?.API_CHAVES || '').trim()) return respostaDaApi(503, { error: 'api_disabled' })
   if (!chaveValida(request.headers.get('authorization'), env.API_CHAVES)) return respostaDaApi(401, { error: 'unauthorized' })
   const url = new URL(request.url)
   const opcoes = { buscar, cache, esperar }
+  if (url.pathname === '/api/v1/search/voice_actor') return apiDaBusca(url, { buscar, memoria })
   const dublador = ROTA_DO_DUBLADOR.exec(url.pathname)
   if (dublador) return apiDoDublador(url, dublador[1], opcoes)
   const m = ROTA_DA_API.exec(url.pathname)

@@ -164,6 +164,11 @@ jobs:
         if: steps.publicar.outputs.sim == 'true'
         run: npm run titulos-populares
 
+      - name: Busca de dubladores da API (/api/v1/search/voice_actor)
+        # dist/dados/busca-dubladores.json (scripts/buscaDubladores.mjs); falhou, só a busca da API fica indisponível
+        if: steps.publicar.outputs.sim == 'true'
+        run: npm run busca-dubladores
+
       - name: Peso da primeira abertura
         # passou do orçamento (scripts/orcamentoInicial.mjs), não publica
         if: steps.publicar.outputs.sim == 'true'

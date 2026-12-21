@@ -133,3 +133,31 @@ test('voice_actor: página inválida, id fora do formato, pessoa inexistente e s
   assert.equal((await apiDublagem(pedido('/api/v1/voice_actor/999', comChave('chave-tv')), c.opcoes)).status, 404)
   assert.equal((await apiDublagem(pedido('/api/v1/voice_actor/999'), c.opcoes)).status, 401)
 })
+
+// ---- /api/v1/search/voice_actor?query= ----
+const arquivoDaBusca = JSON.stringify({ versao: 1, em: 1, pessoas: [['1996790', 'Mauro Ramos', 'mauro ramos', 1837, 0], ['mw-maura-lima', 'Maura Lima', 'maura lima', 3, 0]] })
+function cenarioBusca(status = 200) {
+  const pedidos = []
+  const buscar = async (url) => { pedidos.push(url); return new Response(status === 200 ? arquivoDaBusca : 'not found', { status }) }
+  return { pedidos, opcoes: { buscar, cache: null, esperar: (p) => p, env, memoria: {} } }
+}
+
+test('search/voice_actor: formato do TMDB, lê o arquivo da publicação uma vez por hora', async () => {
+  const c = cenarioBusca()
+  const r = await apiDublagem(pedido('/api/v1/search/voice_actor?query=mau', comChave('chave-tv')), c.opcoes)
+  assert.equal(r.status, 200)
+  const corpo = await r.json()
+  assert.deepEqual([corpo.page, corpo.total_results, corpo.results.map((p) => p.name)], [1, 2, ['Mauro Ramos', 'Maura Lima']])
+  assert.equal(c.pedidos[0], `${BASE}/dados/busca-dubladores.json`)
+  await apiDublagem(pedido('/api/v1/search/voice_actor?query=maura', comChave('chave-tv')), c.opcoes)
+  assert.equal(c.pedidos.length, 1, 'a segunda busca usa a lista já lida')
+})
+
+test('search/voice_actor: consulta curta 400; sem o arquivo 503; sem chave 401', async () => {
+  assert.equal((await apiDublagem(pedido('/api/v1/search/voice_actor?query=m', comChave('chave-tv')), cenarioBusca().opcoes)).status, 400)
+  assert.equal((await apiDublagem(pedido('/api/v1/search/voice_actor', comChave('chave-tv')), cenarioBusca().opcoes)).status, 400)
+  const semArquivo = await apiDublagem(pedido('/api/v1/search/voice_actor?query=mauro', comChave('chave-tv')), cenarioBusca(404).opcoes)
+  assert.equal(semArquivo.status, 503)
+  assert.equal((await semArquivo.json()).error, 'search_unavailable')
+  assert.equal((await apiDublagem(pedido('/api/v1/search/voice_actor?query=mauro'), cenarioBusca().opcoes)).status, 401)
+})

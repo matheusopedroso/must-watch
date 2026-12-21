@@ -60,3 +60,10 @@ Ordem das chaves e dos itens: a do documento. Teste com documentos reais da amos
     additional_voices: [{ media_type, id, studios: [] }]   // só na página 1 }
   ```
   Fora: título, nome do ator, personagem, pôster, fotos (vêm do TMDB). Página fora do intervalo: 404 `page_not_found`.
+- `GET /api/v1/search/voice_actor?query=` (como o `search/person` do TMDB): `{ page: 1, results: [{ id, tmdb_id, mw_id,
+  name, works_count, deceased }], total_results }`, até 20, ordem: nome igual > começa com > cada palavra começa
+  uma palavra > contém; empate por número de obras; todas as palavras precisam aparecer; sem acento.
+  Medição: ler as 2 partes de `indices/dubladoresBusca` a cada busca, 6–8 ms de CPU. Então a publicação grava a lista
+  enxuta (`scripts/buscaDubladores.mjs` → `dist/dados/busca-dubladores.json`, ~314 KB, lida pela borda: sem leitura
+  do banco) e o Worker a guarda 1 h por instância (~1 ms por busca). O índice só muda no domingo/"Atualizar índices".
+  Sem o arquivo: 503 `search_unavailable`; consulta fora de 2–60 letras: 400 `invalid_query`.
