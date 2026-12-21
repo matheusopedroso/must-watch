@@ -188,8 +188,7 @@ async function atualizarChegadas(db, chave, agora = Date.now()) {
   return { chegadas: Object.keys(chegadas).length, consultas: consultas + paginas }
 }
 
-function registrar(exports, { db, REGION_OPTIONS }) {
-  const { onSchedule } = require('firebase-functions/v2/scheduler')
+function registrar(exports, { db, REGION_OPTIONS, agendar }) {
   const { onCall, HttpsError } = require('firebase-functions/v2/https')
   const { adminRequired } = require('./comum')
   const { defineSecret } = require('firebase-functions/params')
@@ -197,7 +196,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   const SA_RAPIDAPI_KEY = defineSecret('SA_RAPIDAPI_KEY')
   const opcoes = { ...REGION_OPTIONS, secrets: [SA_RAPIDAPI_KEY], timeoutSeconds: 180 }
 
-  exports.saindoDoStreamingSemanal = onSchedule({ ...opcoes, schedule: '10 6 * * 1', timeZone: FUSO }, async () => {
+  agendar('saindoDoStreamingSemanal', { ...opcoes, schedule: '10 6 * * 1', timeZone: FUSO }, async () => {
     try {
       const r = await atualizarSaindo(db, SA_RAPIDAPI_KEY.value())
       if (r.pulou) logger.warn('Saindo do streaming: cota baixa, ficou o índice anterior')
@@ -207,7 +206,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
     }
   })
 
-  exports.chegouNoStreamingDiario = onSchedule({ ...opcoes, schedule: '20 6 * * *', timeZone: FUSO }, async () => {
+  agendar('chegouNoStreamingDiario', { ...opcoes, schedule: '20 6 * * *', timeZone: FUSO }, async () => {
     try {
       const r = await atualizarChegadas(db, SA_RAPIDAPI_KEY.value())
       if (r.pulou) logger.warn('Chegou no streaming: cota baixa, ficaram as chegadas anteriores')

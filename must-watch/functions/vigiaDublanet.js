@@ -133,14 +133,13 @@ async function rodarVigia(db, { buscar = (...a) => fetch(...a), chaveTmdb = '', 
   return { noAr: true, obras, guardadas, jaGuardadas, parou, avisou, simulacao }
 }
 
-function registrar(exports, { db, REGION_OPTIONS, TMDB_KEY }) {
-  const { onSchedule } = require('firebase-functions/v2/scheduler')
+function registrar(exports, { db, REGION_OPTIONS, TMDB_KEY, agendar }) {
   const { logger } = require('firebase-functions')
   // 15 min: até 40 fichas com 6 s de pausa (~4 min) + o TMDB + a simulação do Completar (o motor consulta o TMDB por dublador)
   // o token do disparo dos workflows (disparoGithub.js): o Secret Manager recebe do segredo do repositório (ci.yml)
   const { defineSecret } = require('firebase-functions/params')
   const DISPARO_GITHUB = defineSecret('DISPARO_GITHUB')
-  exports.vigiarDublanet = onSchedule({ ...REGION_OPTIONS, secrets: [TMDB_KEY, DISPARO_GITHUB], schedule: '17 * * * *', timeZone: 'America/Sao_Paulo', timeoutSeconds: 900, memory: '512MiB' }, async () => {
+  agendar('vigiarDublanet', { ...REGION_OPTIONS, secrets: [TMDB_KEY, DISPARO_GITHUB], schedule: '17 * * * *', timeZone: 'America/Sao_Paulo', timeoutSeconds: 900, memory: '512MiB' }, async () => {
     const { avisarAdmins } = require('./avisosAdmin')
     // primeiro, o disparo do lote e (às 04h) da publicação: os agendamentos do GitHub pararam (dez/2026)
     try {

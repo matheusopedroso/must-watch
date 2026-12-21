@@ -1,15 +1,18 @@
-# Rodar agora uma rotina agendada (manual): dispara o agendamento da função no Cloud Scheduler,
-# sem esperar o horário dela — ex.: a rotina de domingo, depois de corrigir uma falha.
-# Actions → Rodar rotina → Run workflow (o nome da função, como no functions/).
-# Depois, os registros dela: Actions → Diagnóstico.
+# Rodar agora uma tarefa agendada (manual): dispara a tarefa no Cloud Scheduler, sem esperar o horário dela.
+# Desde 21/12/2026 só existem 2 (functions/agenda.js — o relógio das rotinas):
+#   rotinaDeDomingo  a cópia de segurança e a reconstrução dos estúdios, em sequência (ex.: depois de corrigir uma falha)
+#   relogio          as rotinas leves cujo horário cai no quarto de hora de AGORA
+# Depois, os registros: Actions → Diagnóstico (função relogio ou rotinaDeDomingo).
 name: Rodar rotina
 
 on:
   workflow_dispatch:
     inputs:
       funcao:
-        description: Nome da função agendada (como no código)
-        default: reconstruirEstudiosSemanal
+        description: Tarefa agendada
+        type: choice
+        options: [rotinaDeDomingo, relogio]
+        default: rotinaDeDomingo
 
 permissions:
   contents: read

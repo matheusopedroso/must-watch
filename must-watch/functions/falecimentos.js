@@ -115,8 +115,7 @@ async function conferirFalecimentos(db, { gravar = true, agora = Date.now() } = 
   return { conferidas: pessoas.length, marcados, conferir }
 }
 
-function registrar(exports, { db, REGION_OPTIONS }) {
-  const { onSchedule } = require('firebase-functions/v2/scheduler')
+function registrar(exports, { db, REGION_OPTIONS, agendar }) {
   const { onCall } = require('firebase-functions/v2/https')
   const { adminRequired } = require('./comum')
   const { logger } = require('firebase-functions')
@@ -125,7 +124,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   const avisarAdmin = (resultado) => avisarAdmins(db, 'falecimentos', mensagemDosFalecimentos(resultado.marcados, resultado.conferir))
 
   // segunda, 8h (horário de São Paulo)
-  exports.falecimentosSemanal = onSchedule({ ...REGION_OPTIONS, schedule: '0 8 * * 1', timeZone: 'America/Sao_Paulo', timeoutSeconds: 300 }, async () => {
+  agendar('falecimentosSemanal', { ...REGION_OPTIONS, schedule: '0 8 * * 1', timeZone: 'America/Sao_Paulo', timeoutSeconds: 300 }, async () => {
     try {
       const r = await conferirFalecimentos(db)
       logger.info(`Falecimentos: ${r.conferidas} conferidas, ${r.marcados.length} marcadas, ${r.conferir.length} para conferir`)

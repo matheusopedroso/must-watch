@@ -69,8 +69,7 @@ async function atualizarAtoresEmAlta(db, chaveTmdb, agora = Date.now()) {
   return JSON.parse(indice.dados).length
 }
 
-function registrar(exports, { db, REGION_OPTIONS }) {
-  const { onSchedule } = require('firebase-functions/v2/scheduler')
+function registrar(exports, { db, REGION_OPTIONS, agendar }) {
   const { onCall } = require('firebase-functions/v2/https')
   const { adminRequired } = require('./comum')
   const { defineSecret } = require('firebase-functions/params')
@@ -78,7 +77,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   const TMDB_KEY = defineSecret('TMDB_KEY')
   const opcoes = { ...REGION_OPTIONS, secrets: [TMDB_KEY] }
 
-  exports.atoresEmAltaDiario = onSchedule({ ...opcoes, schedule: '30 5 * * *', timeZone: 'America/Sao_Paulo' }, async () => {
+  agendar('atoresEmAltaDiario', { ...opcoes, schedule: '30 5 * * *', timeZone: 'America/Sao_Paulo' }, async () => {
     try {
       logger.info(`Atores em alta: ${await atualizarAtoresEmAlta(db, TMDB_KEY.value())} com voz cadastrada`)
     } catch (erro) {

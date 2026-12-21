@@ -88,14 +88,13 @@ async function contarPedidos(db, slugs = []) {
   return Object.fromEntries(contagens)
 }
 
-function registrar(exports, { db, REGION_OPTIONS }) {
-  const { onSchedule } = require('firebase-functions/v2/scheduler')
+function registrar(exports, { db, REGION_OPTIONS, agendar }) {
   const { onCall } = require('firebase-functions/v2/https')
   const { adminRequired } = require('./comum')
   const { getMessaging } = require('firebase-admin/messaging')
   const { logger } = require('firebase-functions')
 
-  exports.avisosEspeciais = onSchedule(
+  agendar('avisosEspeciais', 
     { ...REGION_OPTIONS, schedule: 'every 15 minutes', timeZone: 'America/Sao_Paulo', timeoutSeconds: 300 },
     async () => {
       try {

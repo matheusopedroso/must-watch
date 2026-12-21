@@ -247,8 +247,23 @@ jobs:
           if [ "$TOKEN_PRONTO" != "true" ] && { [ "$FUNCTIONS" = "true" ] || [ "$TOKEN_NOVO" = "true" ]; }; then
             echo "::warning::Sem o DISPARO_GITHUB no Secret Manager: as functions não sobem desta vez (o site, as regras e os índices sobem)."
           elif [ "$FUNCTIONS" = "true" ]; then alvos="$alvos,functions"
-          elif [ "$TOKEN_NOVO" = "true" ]; then alvos="$alvos,functions:vigiarDublanet"; fi
+          elif [ "$TOKEN_NOVO" = "true" ]; then alvos="$alvos,functions:relogio"; fi
           echo "Publicando: $alvos"
+          # as 14 funções agendadas de antes do relógio das rotinas (functions/agenda.js, 21/12/2026): o deploy sem
+          # --force não apaga função que saiu do código, então as que ainda existirem saem aqui (só estas; depois, nada)
+          if printf '%s' "$alvos" | grep -q ',functions'; then
+            antigas="atoresEmAltaDiario avisosEspeciais bolaoApurar copiaSegurancaSemanal falecimentosSemanal avisosMaratona avisosEpisodios pendenciasDiario plutoGrade resumoAdminDiario saindoDoStreamingSemanal chegouNoStreamingDiario vigiarDublanet reconstruirEstudiosSemanal"
+            existentes=$(npx --yes firebase-tools@15 functions:list --json 2>/dev/null | ANTIGAS="$antigas" node -e '
+              let t = ""; process.stdin.on("data", (c) => { t += c }).on("end", () => {
+                let lista = []; try { lista = JSON.parse(t).result || [] } catch {}
+                const nomes = new Set(lista.map((f) => String(f.id || f.name || "").split("/").pop()))
+                console.log(process.env.ANTIGAS.split(" ").filter((n) => nomes.has(n)).join(" "))
+              })') || existentes=""
+            if [ -n "$existentes" ]; then
+              echo "Apagando as agendadas antigas: $existentes"
+              npx --yes firebase-tools@15 functions:delete $existentes --region southamerica-east1 --force --non-interactive
+            fi
+          fi
           # a conta que publica (para dar papéis no IAM quando uma permissão faltar)
           echo "Conta de publicação: $(node -e "try{console.log(require(process.env.GOOGLE_APPLICATION_CREDENTIALS).client_email)}catch{console.log('?')}")"
           # se falhar, o motivo de cada função está no firebase-debug.log (o resumo da CLI não diz)

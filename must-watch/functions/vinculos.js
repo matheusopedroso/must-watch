@@ -464,9 +464,8 @@ async function aplicarMudancas(db, { estudios = new Map(), principais = [] }, ao
 }
 
 // registra as funções no index.js
-function registrar(exports, { db, REGION_OPTIONS }) {
+function registrar(exports, { db, REGION_OPTIONS, agendar }) {
   const { onDocumentWritten } = require('firebase-functions/v2/firestore')
-  const { onSchedule } = require('firebase-functions/v2/scheduler')
   const { logger } = require('firebase-functions')
   const { FieldValue } = require('firebase-admin/firestore')
 
@@ -530,7 +529,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   // base — e o índice da Busca, as contagens de títulos e o resto ficaram parados desde 08/11.
   // 2 GiB: roda ~1 min por semana, custo desprezível. Se morrer de novo, o Diagnóstico
   // (.github/workflows/diagnostico.yml) mostra; aí é hora de ler em partes.
-  exports.reconstruirEstudiosSemanal = onSchedule({
+  agendar('reconstruirEstudiosSemanal', {
     ...REGION_OPTIONS, schedule: 'every sunday 04:00', timeZone: 'America/Sao_Paulo', timeoutSeconds: 540, memory: '2GiB',
   }, async () => {
     const { executarRotina } = require('./rotina') // aqui dentro: rotina.js também usa este arquivo

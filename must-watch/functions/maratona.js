@@ -53,11 +53,10 @@ async function executarMaratonas(db, messaging, logger, agora = Date.now()) {
   return { planos: planos.size, avisados }
 }
 
-function registrar(exports, { db, REGION_OPTIONS }) {
-  const { onSchedule } = require('firebase-functions/v2/scheduler')
+function registrar(exports, { db, REGION_OPTIONS, agendar }) {
   const { getMessaging } = require('firebase-admin/messaging')
   const { logger } = require('firebase-functions')
-  exports.avisosMaratona = onSchedule(
+  agendar('avisosMaratona', 
     { ...REGION_OPTIONS, schedule: '0 * * * *', timeZone: 'America/Sao_Paulo', timeoutSeconds: 300 },
     async () => {
       try {

@@ -88,14 +88,13 @@ async function calcularResumo(db, agora = Date.now()) {
   return resumo
 }
 
-function registrar(exports, { db, REGION_OPTIONS }) {
-  const { onSchedule } = require('firebase-functions/v2/scheduler')
+function registrar(exports, { db, REGION_OPTIONS, agendar }) {
   const { onCall } = require('firebase-functions/v2/https')
   const { adminRequired } = require('./comum')
   const { logger } = require('firebase-functions')
 
   // todo dia cedo: o painel já abre com o dia anterior fechado
-  exports.resumoAdminDiario = onSchedule({ ...REGION_OPTIONS, schedule: '0 6 * * *', timeZone: 'America/Sao_Paulo' }, async () => {
+  agendar('resumoAdminDiario', { ...REGION_OPTIONS, schedule: '0 6 * * *', timeZone: 'America/Sao_Paulo' }, async () => {
     try {
       const r = await calcularResumo(db)
       logger.info(`Resumo do beta: ${r.ativos.semana} ativos de ${r.testadores}`)

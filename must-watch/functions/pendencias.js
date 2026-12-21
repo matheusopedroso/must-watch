@@ -99,8 +99,7 @@ async function conferirPendencias(db, chaveTmdb, { FieldValue, logger = console,
   return resumo
 }
 
-function registrar(exports, { db, REGION_OPTIONS }) {
-  const { onSchedule } = require('firebase-functions/v2/scheduler')
+function registrar(exports, { db, REGION_OPTIONS, agendar }) {
   const { onCall } = require('firebase-functions/v2/https')
   const { adminRequired } = require('./comum')
   const { defineSecret } = require('firebase-functions/params')
@@ -109,7 +108,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   const TMDB_KEY = defineSecret('TMDB_KEY')
   const opcoes = { ...REGION_OPTIONS, secrets: [TMDB_KEY], timeoutSeconds: 300 }
 
-  exports.pendenciasDiario = onSchedule({ ...opcoes, schedule: '45 5 * * *', timeZone: 'America/Sao_Paulo' }, async () => {
+  agendar('pendenciasDiario', { ...opcoes, schedule: '45 5 * * *', timeZone: 'America/Sao_Paulo' }, async () => {
     try {
       const r = await conferirPendencias(db, TMDB_KEY.value(), { FieldValue, logger })
       logger.info(`Pendências: ${r.obras} obra(s) conferida(s), ${r.gravados} gravado(s), ${r.sugeridos} sugestão(ões)`)

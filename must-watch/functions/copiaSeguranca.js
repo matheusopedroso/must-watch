@@ -170,14 +170,13 @@ async function copiarEAnotar(db, origem, logger = console) {
 
 const OPCOES = { timeoutSeconds: 540, memory: '2GiB' }
 
-function registrar(exports, { db, REGION_OPTIONS }) {
+function registrar(exports, { db, REGION_OPTIONS, agendar }) {
   const { onCall, HttpsError } = require('firebase-functions/v2/https')
   const { adminRequired } = require('./comum')
-  const { onSchedule } = require('firebase-functions/v2/scheduler')
   const { logger } = require('firebase-functions')
 
   // todo domingo, ANTES da rotina das 4h (vinculos.js → reconstruirEstudiosSemanal)
-  exports.copiaSegurancaSemanal = onSchedule({ ...REGION_OPTIONS, ...OPCOES, schedule: 'every sunday 03:30', timeZone: 'America/Sao_Paulo' }, async () => {
+  agendar('copiaSegurancaSemanal', { ...REGION_OPTIONS, ...OPCOES, schedule: 'every sunday 03:30', timeZone: 'America/Sao_Paulo' }, async () => {
     await copiarEAnotar(db, 'domingo', logger)
   })
 

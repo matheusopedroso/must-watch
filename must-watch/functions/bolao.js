@@ -107,9 +107,8 @@ async function avisar(db, messaging, ano, qual, pessoas, mensagemDe, logger) {
   return { enviados }
 }
 
-function registrar(exports, { db, REGION_OPTIONS }) {
+function registrar(exports, { db, REGION_OPTIONS, agendar }) {
   const { onCall, HttpsError } = require('firebase-functions/v2/https')
-  const { onSchedule } = require('firebase-functions/v2/scheduler')
   const { getMessaging } = require('firebase-admin/messaging')
   const { defineSecret } = require('firebase-functions/params')
   const { FieldValue } = require('firebase-admin/firestore')
@@ -195,7 +194,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
     throw new HttpsError('invalid-argument', 'Ação desconhecida.')
   })
 
-  exports.bolaoApurar = onSchedule({
+  agendar('bolaoApurar', {
     ...REGION_OPTIONS, secrets: [TMDB_KEY], schedule: 'every 30 minutes', timeZone: 'America/Sao_Paulo', timeoutSeconds: 300, memory: '512MiB',
   }, async () => {
     const agora = Date.now()

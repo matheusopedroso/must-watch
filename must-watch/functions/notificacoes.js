@@ -482,8 +482,7 @@ async function executarAvisos(db, messaging, logger, {
   }
 }
 
-function registrar(exports, { db, REGION_OPTIONS }) {
-  const { onSchedule } = require('firebase-functions/v2/scheduler')
+function registrar(exports, { db, REGION_OPTIONS, agendar }) {
   const { onCall, HttpsError } = require('firebase-functions/v2/https')
   const { adminRequired } = require('./comum')
   const { defineSecret } = require('firebase-functions/params')
@@ -493,7 +492,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   const opcoes = { ...REGION_OPTIONS, secrets: [TMDB_KEY], timeoutSeconds: 540, memory: '512MiB' }
 
   // uma vez por dia, de manhã — ninguém quer o celular apitando às 3h
-  exports.avisosEpisodios = onSchedule(
+  agendar('avisosEpisodios', 
     { ...opcoes, schedule: '0 9 * * *', timeZone: 'America/Sao_Paulo' },
     async () => {
       try {

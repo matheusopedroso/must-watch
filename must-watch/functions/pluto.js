@@ -216,8 +216,7 @@ async function registrarFalha(db, erro) {
   await db.collection('pluto').doc('grade').set({ ultimaFalha: { em: Date.now(), mensagem: String(erro?.message || erro).slice(0, 300) } }, { merge: true })
 }
 
-function registrar(exports, { db, REGION_OPTIONS }) {
-  const { onSchedule } = require('firebase-functions/v2/scheduler')
+function registrar(exports, { db, REGION_OPTIONS, agendar }) {
   const { onCall, HttpsError } = require('firebase-functions/v2/https')
   const { adminRequired } = require('./comum')
   const { defineSecret } = require('firebase-functions/params')
@@ -227,7 +226,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   const opcoes = { ...REGION_OPTIONS, secrets: [TMDB_KEY], timeoutSeconds: 300, memory: '512MiB' }
 
   // a cada 3 horas (a grade cobre as próximas 12 h, então uma falha isolada não apaga nada)
-  exports.plutoGrade = onSchedule({ ...opcoes, schedule: 'every 3 hours' }, async () => {
+  agendar('plutoGrade', { ...opcoes, schedule: 'every 3 hours' }, async () => {
     try {
       await atualizarGrade(db, logger, { chaveTmdb: TMDB_KEY.value() })
     } catch (erro) {
