@@ -206,7 +206,7 @@ async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = {}, ori
     .map((l) => casarLinha({ ...l, dubladores: [] }, elenco).ator?.id)
     .filter((id) => id && !comDublador.has(String(id)) && !existentesDe(id)?.length)
     .map(String))]
-  return { linhas, estudios: lido.estudios, adicionais: lido.adicionais, infobox, ficha: ficha.versoes.length ? ficha : null, porIdentificar }
+  return { linhas, estudios: lido.estudios, adicionais: lido.adicionais, notasAdicionais: lido.notasAdicionais || {}, infobox, ficha: ficha.versoes.length ? ficha : null, porIdentificar }
 }
 
 
@@ -295,11 +295,16 @@ async function listaDaPendencia(linhaPrevia, midia, estudioPadrao = null) {
  * As vozes adicionais da prévia ("Outras vozes"): cada nome vira dublador do mesmo jeito que nas
  * linhas (o do app, o do TMDB confirmado ou pessoa do app), 6 consultas por vez.
  */
-async function vozesDaPrevia(nomes = [], origem = 'ficha') {
+// notas: { [nome em minúsculas]: 'ep. 1-2' } (resultado.notasAdicionais): a nota dos episódios vai junto com a voz
+async function vozesDaPrevia(nomes = [], origem = 'ficha', notas = {}) {
   const saida = []
   for (let i = 0; i < nomes.length; i += 6) {
-    const lote = await Promise.all(nomes.slice(i, i + 6).map((nome) => dubladorNoTmdb({ nome }, []).catch(() => ({ id: null, nome, foto: null }))))
-    saida.push(...lote.filter((d) => !d.desativado).map((d) => ({ id: d.id || null, local: d.local || null, nome: d.nome, foto: d.foto || null, corrigidoDe: d.corrigidoDe || null, origem })))
+    const pedidos = nomes.slice(i, i + 6)
+    const lote = await Promise.all(pedidos.map((nome) => dubladorNoTmdb({ nome }, []).catch(() => ({ id: null, nome, foto: null }))))
+    lote.forEach((d, j) => {
+      if (d.desativado) return
+      saida.push({ id: d.id || null, local: d.local || null, nome: d.nome, foto: d.foto || null, corrigidoDe: d.corrigidoDe || null, origem, nota: notas?.[String(pedidos[j]).toLowerCase()] || null })
+    })
   }
   return saida
 }

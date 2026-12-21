@@ -31,7 +31,7 @@ test('o leitor de fichas guarda as vozes adicionais (na mesma linha ou na de bai
 
 test('limpar e somar: pela pessoa, sem repetir, com a versão da ficha importada', () => {
   assert.equal(limparVoz({ nome: '  ' }), null)
-  assert.deepEqual(limparVoz({ id: '7', nome: 'Ana', versoes: ['v1', 'x'], origem: 'dublanet', lixo: 1 }), { id: 7, local: null, nome: 'Ana', foto: null, estudio: null, versoes: ['v1'], origem: 'dublanet' })
+  assert.deepEqual(limparVoz({ id: '7', nome: 'Ana', versoes: ['v1', 'x'], origem: 'dublanet', lixo: 1 }), { id: 7, local: null, nome: 'Ana', foto: null, estudio: null, versoes: ['v1'], origem: 'dublanet', nota: null })
   assert.equal(limparVoz({ nome: 'Bia Souza' }).local, 'mw-bia-souza')
   const atuais = [{ id: 7, nome: 'Ana', versoes: ['v1'] }, { nome: 'Bia Souza', versoes: [] }]
   // a 2ª dublagem (v2 na ficha final): Ana ganha a v2, Bia continua valendo para todas, Caio entra na v2

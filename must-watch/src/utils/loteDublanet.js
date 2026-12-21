@@ -396,15 +396,17 @@ export function linhasSegurasDaVersao(resultado, anoBate) {
  * O lote só chama com vozes do elenco seguras na mesma ficha: são elas que provam que a ficha é da obra.
  *   nomes: resultado.adicionais · resolver: motor.dubladorNoTmdb · atuais: dublagens/{obra}.vozesAdicionais
  */
-export async function vozesSegurasDoLote(nomes = [], resolver, { atuais = [] } = {}) {
+export async function vozesSegurasDoLote(nomes = [], resolver, { atuais = [], notas = {} } = {}) {
   const vistos = new Set((atuais || []).map(pessoaDaVoz))
   const saida = []
   const lista = (nomes || []).filter((n) => typeof n === 'string' && n.trim()).slice(0, MAX_VOZES_ADICIONAIS)
   for (let i = 0; i < lista.length; i += 6) {
-    const lote = await Promise.all(lista.slice(i, i + 6).map((nome) => Promise.resolve(resolver({ nome }, [])).catch(() => null)))
-    for (const d of lote) {
+    const pedidos = lista.slice(i, i + 6)
+    const lote = await Promise.all(pedidos.map((nome) => Promise.resolve(resolver({ nome }, [])).catch(() => null)))
+    for (const [j, d] of lote.entries()) {
       if (!d || d.desativado || d.corrigidoDe || d.sugestao) continue
-      const voz = limparVoz({ id: d.id, local: d.local, nome: d.nome, foto: d.foto, origem: 'dublanet' })
+      // a nota dos episódios da ficha ("ep. 1-2") vai junto (resultado.notasAdicionais)
+      const voz = limparVoz({ id: d.id, local: d.local, nome: d.nome, foto: d.foto, origem: 'dublanet', nota: notas?.[pedidos[j].toLowerCase()] })
       if (!voz || vistos.has(pessoaDaVoz(voz))) continue
       vistos.add(pessoaDaVoz(voz))
       saida.push(voz)

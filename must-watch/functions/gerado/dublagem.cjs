@@ -475,7 +475,8 @@ function limparVoz(v = {}) {
 		foto: texto$2(v.foto, 300),
 		estudio: texto$2(v.estudio, 120),
 		versoes: limparVersoesDoDublador(v.versoes),
-		origem: origemValida(v.origem)
+		origem: origemValida(v.origem),
+		nota: texto$2(v.nota, 80)
 	};
 }
 var limparVozes = (lista) => (Array.isArray(lista) ? lista : []).map(limparVoz).filter(Boolean).slice(0, 80);
@@ -508,6 +509,7 @@ function juntarVozes(atuais = [], novas = [], { mapa = null, unica = null } = {}
 			...atual,
 			foto: atual.foto || v.foto,
 			estudio: atual.estudio || v.estudio,
+			nota: v.nota || atual.nota || null,
 			versoes: atual.versoes.length && versoes.length ? [.../* @__PURE__ */ new Set([...atual.versoes, ...versoes])].sort() : atual.versoes.length ? atual.versoes : []
 		};
 	}
@@ -4849,6 +4851,27 @@ function entradasDaImportacao(linhas, estudioPadrao = null, fichaImportada = nul
 }
 var estudiosUsados = (linhas, estudioPadrao = null) => [...new Set(linhas.flatMap((l) => l.novos.flatMap((d) => d.estudios?.length ? d.estudios.map((e) => e.nome) : [d.estudio || estudioPadrao])).flatMap(nomesDoEstudio))];
 //#endregion
+//#region src/utils/outrasVozes.js
+function lerVozAdicional(texto) {
+	const t = String(texto || "").replace(/\s+/g, " ").trim();
+	const notas = [...t.matchAll(/\(([^)]*)\)/g)].map((m) => m[1].trim()).filter(Boolean);
+	return {
+		nome: t.replace(/\s*\([^)]*\)\s*/g, " ").replace(/[.*]+$/g, "").replace(/\s+/g, " ").trim(),
+		nota: notas.join("; ").slice(0, 80) || null
+	};
+}
+function partesDaLista(valor) {
+	const guardados = [];
+	return String(valor || "").replace(/\([^)]*\)/g, (m) => `\uE000${guardados.push(m) - 1}\uE000`).split(/\s*[,;/]\s*|\s+e\s+/).map((p) => p.replace(/\uE000(\d+)\uE000/g, (_, i) => guardados[Number(i)]));
+}
+function vozesDasOutrasVozes(valor) {
+	const vozes = partesDaLista(String(valor || "").replace(/\.?\s*(entre outros|e outros|etc)\.?\s*$/i, "")).map(lerVozAdicional).filter((v) => v.nome.length >= 3 && /\p{L}/u.test(v.nome));
+	const porNome = /* @__PURE__ */ new Map();
+	for (const v of vozes) if (!porNome.has(v.nome.toLowerCase())) porNome.set(v.nome.toLowerCase(), v);
+	return [...porNome.values()];
+}
+var notasDasVozes = (vozes = []) => Object.fromEntries(vozes.filter((v) => v.nota).map((v) => [v.nome.toLowerCase(), v.nota]));
+//#endregion
 //#region src/services/dublagemWiki/dublanet.js
 var CAMPOS_FICHA_DUBLANET = {
 	estudio: /^est[uú]dios?$/i,
@@ -5313,11 +5336,13 @@ function interpretarWikitexto(texto, { totalTemporadas = 0 } = {}) {
 		}
 	}
 	for (const ator of porAtor.values()) for (const d of ator.dubladores) if (!d.estudio) d.estudio = estudioPorTemporadas(d.temporadas);
-	const adicionais = ([
+	const vozesAdicionais = ([
 		3,
 		4,
 		2
-	].map((n) => secao(wiki, ["Vozes Adicionais"], n)).find(Boolean) || "").split("\n").filter((l) => /^\s*\*/.test(l)).map((l) => limparMarcacao(l.replace(/^\s*\*+/, ""))).filter((n) => !semValor(n));
+	].map((n) => secao(wiki, ["Vozes Adicionais"], n)).find(Boolean) || "").split("\n").filter((l) => /^\s*\*/.test(l)).map((l) => lerVozAdicional(limparMarcacao(l.replace(/^\s*\*+/, "")))).filter((v) => v.nome && !semValor(v.nome));
+	const adicionais = vozesAdicionais.map((v) => v.nome);
+	const notasAdicionais = notasDasVozes(vozesAdicionais);
 	const estudios = [...new Set(estudiosInfobox.map((e) => e.nome))];
 	if (!porAtor.size) {
 		const dublanet = interpretarFormatoDublanet(wiki);
@@ -5328,6 +5353,7 @@ function interpretarWikitexto(texto, { totalTemporadas = 0 } = {}) {
 		estudios,
 		linhas: [...porAtor.values()],
 		adicionais,
+		notasAdicionais,
 		porIdentificar
 	};
 }
@@ -5343,12 +5369,6 @@ function pessoaDaBusca(p = {}) {
 		foto: p.foto || null,
 		obras: Number(p.obras) || 0
 	};
-}
-//#endregion
-//#region src/utils/outrasVozes.js
-function nomesDasOutrasVozes(valor) {
-	const nomes = String(valor || "").replace(/\.?\s*(entre outros|e outros|etc)\.?\s*$/i, "").split(/\s*[,;/]\s*|\s+e\s+/).map((n) => n.replace(/\s*\(.*?\)\s*/g, " ").replace(/[.*]+$/g, "").replace(/\s+/g, " ").trim()).filter((n) => n.length >= 3 && /\p{L}/u.test(n));
-	return [...new Map(nomes.map((n) => [n.toLowerCase(), n])).values()];
 }
 //#endregion
 //#region src/services/dublagemWiki/textoSimples.js
@@ -5424,7 +5444,7 @@ function interpretarTextoSimples(texto) {
 	const adicionais = [];
 	const guardarFicha = (campo, valor) => {
 		if (/^(outras vozes|vozes adicionais)/i.test(campo)) {
-			adicionais.push(...nomesDasOutrasVozes(valor));
+			adicionais.push(valor);
 			return;
 		}
 		const v = String(valor || "").replace(/\*+/g, "").trim().slice(0, 300);
@@ -5525,10 +5545,12 @@ function interpretarTextoSimples(texto) {
 			temporadas
 		}));
 	}
+	const vozes = vozesDasOutrasVozes(adicionais.join(", "));
 	return {
 		estudios: [...new Set(estudios.map((e) => e.nome))],
 		linhas: [...porAtor.values()],
-		adicionais: nomesDasOutrasVozes(adicionais.join(", ")),
+		adicionais: vozes.map((v) => v.nome),
+		notasAdicionais: notasDasVozes(vozes),
 		ficha
 	};
 }
@@ -5742,6 +5764,7 @@ function criarMotorDeImportacao(io) {
 			linhas,
 			estudios: lido.estudios,
 			adicionais: lido.adicionais,
+			notasAdicionais: lido.notasAdicionais || {},
 			infobox,
 			ficha: ficha.versoes.length ? ficha : null,
 			porIdentificar
@@ -5832,22 +5855,26 @@ function criarMotorDeImportacao(io) {
 			origem: linhaPrevia.origem
 		}, estudioPadrao);
 	}
-	async function vozesDaPrevia(nomes = [], origem = "ficha") {
+	async function vozesDaPrevia(nomes = [], origem = "ficha", notas = {}) {
 		const saida = [];
 		for (let i = 0; i < nomes.length; i += 6) {
-			const lote = await Promise.all(nomes.slice(i, i + 6).map((nome) => dubladorNoTmdb({ nome }, []).catch(() => ({
+			const pedidos = nomes.slice(i, i + 6);
+			(await Promise.all(pedidos.map((nome) => dubladorNoTmdb({ nome }, []).catch(() => ({
 				id: null,
 				nome,
 				foto: null
-			}))));
-			saida.push(...lote.filter((d) => !d.desativado).map((d) => ({
-				id: d.id || null,
-				local: d.local || null,
-				nome: d.nome,
-				foto: d.foto || null,
-				corrigidoDe: d.corrigidoDe || null,
-				origem
-			})));
+			}))))).forEach((d, j) => {
+				if (d.desativado) return;
+				saida.push({
+					id: d.id || null,
+					local: d.local || null,
+					nome: d.nome,
+					foto: d.foto || null,
+					corrigidoDe: d.corrigidoDe || null,
+					origem,
+					nota: notas?.[String(pedidos[j]).toLowerCase()] || null
+				});
+			});
 		}
 		return saida;
 	}
@@ -6317,20 +6344,22 @@ function linhasSegurasDaVersao(resultado, anoBate) {
 		"igual"
 	].includes(l.situacao) && l.jeito !== "parecido" && l.jeito !== "homonimo" && (provada || l.como === "nome"));
 }
-async function vozesSegurasDoLote(nomes = [], resolver, { atuais = [] } = {}) {
+async function vozesSegurasDoLote(nomes = [], resolver, { atuais = [], notas = {} } = {}) {
 	const vistos = new Set((atuais || []).map(pessoaDaVoz));
 	const saida = [];
 	const lista = (nomes || []).filter((n) => typeof n === "string" && n.trim()).slice(0, 80);
 	for (let i = 0; i < lista.length; i += 6) {
-		const lote = await Promise.all(lista.slice(i, i + 6).map((nome) => Promise.resolve(resolver({ nome }, [])).catch(() => null)));
-		for (const d of lote) {
+		const pedidos = lista.slice(i, i + 6);
+		const lote = await Promise.all(pedidos.map((nome) => Promise.resolve(resolver({ nome }, [])).catch(() => null)));
+		for (const [j, d] of lote.entries()) {
 			if (!d || d.desativado || d.corrigidoDe || d.sugestao) continue;
 			const voz = limparVoz({
 				id: d.id,
 				local: d.local,
 				nome: d.nome,
 				foto: d.foto,
-				origem: "dublanet"
+				origem: "dublanet",
+				nota: notas?.[pedidos[j].toLowerCase()]
 			});
 			if (!voz || vistos.has(pessoaDaVoz(voz))) continue;
 			vistos.add(pessoaDaVoz(voz));

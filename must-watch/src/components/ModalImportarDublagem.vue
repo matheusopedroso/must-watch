@@ -144,13 +144,13 @@ const usarSugestao = memoria.usarSugestao
 const vozes = ref([]) // [{ id, local, nome, foto, corrigidoDe, origem, marcada, ja }]
 const buscandoVozes = ref(false)
 const vozesEscolhidas = computed(() => vozes.value.filter((v) => v.marcada && !v.ja))
-async function lerVozes(nomes, origem) {
+async function lerVozes(nomes, origem, notas = {}) {
   vozes.value = []
   if (!guardaPendencias.value || !nomes?.length) return
   buscandoVozes.value = true
   try {
     const ja = new Set(dublagens.vozesDe(props.midia?.chave).map(pessoaDaVoz))
-    vozes.value = (await vozesDaPrevia(nomes.slice(0, 80), origem)).map((v) => ({ ...v, ja: ja.has(pessoaDaVoz(v)), marcada: true }))
+    vozes.value = (await vozesDaPrevia(nomes.slice(0, 80), origem, notas)).map((v) => ({ ...v, ja: ja.has(pessoaDaVoz(v)), marcada: true }))
   } finally {
     buscandoVozes.value = false
   }
@@ -334,7 +334,7 @@ async function montarPrevia(wikitexto, fonteEscolhida, origem = 'ficha', { foraD
   linhas.value = resultado.linhas
   if (guardaPendencias.value) await escolherLocaisSozinho()
   adicionais.value = resultado.adicionais || []
-  await lerVozes(adicionais.value, origem)
+  await lerVozes(adicionais.value, origem, resultado.notasAdicionais)
   // estúdio padrão: o do infobox quando é um só (colunas por estúdio já vêm preenchidas)
   estudio.value = resultado.estudios.length === 1 ? resultado.estudios[0] : ''
   estudiosDaPagina.value = resultado.estudios

@@ -31,6 +31,7 @@ export function limparVoz(v = {}) {
     estudio: texto(v.estudio, 120),
     versoes: limparVersoesDoDublador(v.versoes),
     origem: origemValida(v.origem),
+    nota: texto(v.nota, 80), // os episódios da ficha ("ep. 1-2, 7-9"), à parte do nome
   }
 }
 
@@ -64,6 +65,7 @@ export function juntarVozes(atuais = [], novas = [], { mapa = null, unica = null
       ...atual,
       foto: atual.foto || v.foto,
       estudio: atual.estudio || v.estudio,
+      nota: v.nota || atual.nota || null,
       // sem versão marcada valia para todas: continua assim
       versoes: atual.versoes.length && versoes.length ? [...new Set([...atual.versoes, ...versoes])].sort() : (atual.versoes.length ? atual.versoes : []),
     }
@@ -76,14 +78,17 @@ export const semAVoz = (vozes = [], pessoa) => limparVozes(vozes).filter((v) => 
 
 /*
  * O que aparece embaixo do nome na aba: com mais de uma dublagem na ficha, a(s) versão(ões) da voz
- * (versoes = versoesParaExibir da ficha: [{ id, rotulo }]); senão, o estúdio, ou "Vozes adicionais".
+ * (versoes = versoesParaExibir da ficha: [{ id, rotulo }]); senão, o estúdio, ou "Vozes adicionais" — e os
+ * episódios da ficha (voz.nota), quando ela diz.
  */
 export function legendaDaVoz(v, versoes = []) {
+  let base = v?.estudio || 'Vozes adicionais'
   if (versoes.length > 1 && v?.versoes?.length) {
     const rotulos = versoes.filter((x) => v.versoes.includes(x.id)).map((x) => x.rotulo)
-    if (rotulos.length) return rotulos.join(' · ')
+    if (rotulos.length) base = rotulos.join(' · ')
   }
-  return v?.estudio || 'Vozes adicionais'
+  // os episódios da ficha, quando ela diz ("Delart · ep. 1-2, 7-9")
+  return v?.nota ? `${base} · ${v.nota}` : base
 }
 
 /*

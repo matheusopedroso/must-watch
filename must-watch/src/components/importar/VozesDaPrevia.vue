@@ -34,7 +34,7 @@ const dica = (v) => {
         :disabled="v.ja"
         :title="dica(v)"
         @click="v.marcada = !v.marcada"
-      >{{ v.nome }}<template v-if="v.ja"> ✓</template></button>
+      >{{ v.nome }}<span v-if="v.nota" class="txt-color-muted"> ({{ v.nota }})</span><template v-if="v.ja"> ✓</template></button>
     </div>
   </section>
 </template>

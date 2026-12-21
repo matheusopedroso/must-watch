@@ -1,6 +1,7 @@
 /*
  Interpretação da página de uma obra (tabelas de elenco → linhas de dublagem).
 */
+import { lerVozAdicional, notasDasVozes } from '../../utils/outrasVozes.js'
 import { ehCreditoTecnico, ehNaoCreditado } from '../../utils/nomeDePessoa.js'
 import { interpretarFormatoDublanet } from './dublanet.js'
 import { contextoDoTitulo, estudiosDoInfobox, lerFichaDublagem, lerTemporadas } from './infobox.js'
@@ -14,7 +15,7 @@ import { estudioUnicoDaVersao } from '@/utils/estudiosDublagem'
  *     estudios: [nome],   // do infobox
  *     linhas: [{ personagem, original, originais: [nome], dubladores: [{ nome, estudio, temporadas: [n], versoes: ['v2'] }] }],
  *     porIdentificar: [{ personagem, original, originais }]  (a wiki diz "Por identificar" no dublador)
- *     adicionais: [nome],
+ *     adicionais: [nome], notasAdicionais: { [nome em minúsculas]: 'ep. 1-2' },
  *   }
  * Estúdio de cada dublador, em ordem de prioridade: cabeçalho da coluna,
  * subtítulo da tabela, estúdio do infobox para as temporadas dele (se for um só),
@@ -232,11 +233,14 @@ export function interpretarWikitexto(texto, { totalTemporadas = 0 } = {}) {
 
   // "=== Vozes Adicionais ===" (ou "====", dentro de uma seção de elenco)
   const trechoAdicionais = [3, 4, 2].map((n) => secao(wiki, ['Vozes Adicionais'], n)).find(Boolean) || ''
-  const adicionais = trechoAdicionais
+  // cada item: o nome limpo e a nota dos episódios à parte ("*[[Nome]] (ep. 1-2)": utils/outrasVozes.js)
+  const vozesAdicionais = trechoAdicionais
     .split('\n')
     .filter((l) => /^\s*\*/.test(l))
-    .map((l) => limparMarcacao(l.replace(/^\s*\*+/, '')))
-    .filter((n) => !semValor(n))
+    .map((l) => lerVozAdicional(limparMarcacao(l.replace(/^\s*\*+/, ''))))
+    .filter((v) => v.nome && !semValor(v.nome))
+  const adicionais = vozesAdicionais.map((v) => v.nome)
+  const notasAdicionais = notasDasVozes(vozesAdicionais)
 
   const estudios = [...new Set(estudiosInfobox.map((e) => e.nome))]
   // sem tabela de elenco: tenta o formato em texto corrido da migração do Dublanet
@@ -247,5 +251,5 @@ export function interpretarWikitexto(texto, { totalTemporadas = 0 } = {}) {
   // quem também tem dublador em outra linha (outra versão, outro personagem) não é "por identificar"
   const porIdentificar = semIdentificar.filter((l, i, todos) => !porAtor.has(normalizarNome(l.original))
     && todos.findIndex((x) => normalizarNome(x.original) === normalizarNome(l.original)) === i)
-  return { estudios, linhas: [...porAtor.values()], adicionais, porIdentificar }
+  return { estudios, linhas: [...porAtor.values()], adicionais, notasAdicionais, porIdentificar }
 }

@@ -114,7 +114,7 @@ async function planoDaObra(ctx, { chave, dados = {} }, { topico = null, midia: m
   const nova = !Object.values(dados.atores || {}).some((v) => listaDe(v).length)
   const fichaAtual = dados.ficha && typeof dados.ficha === 'object' ? g.normalizarFicha(dados.ficha) : null
   // as vozes adicionais seguras da mesma ficha (utils/loteDublanet.js → vozesSegurasDoLote), somadas às da obra
-  const vozes = await g.vozesSegurasDoLote(r.resultado.adicionais, ctx.motor.dubladorNoTmdb, { atuais: dados.vozesAdicionais })
+  const vozes = await g.vozesSegurasDoLote(r.resultado.adicionais, ctx.motor.dubladorNoTmdb, { atuais: dados.vozesAdicionais, notas: r.resultado.notasAdicionais })
   if (soAsVozes && !vozes.length) return semNada()
   const { entradas, ficha, vozesAdicionais } = g.entradasDaImportacao(r.seguras || [], padrao, nova ? r.resultado.ficha : null, fichaAtual, { vozes, vozesAtuais: dados.vozesAdicionais || [] })
   // como o store do navegador (stores/dublagens.js → definirLote): o nome brasileiro já gravado e o "antes" de cada ator
@@ -166,7 +166,7 @@ async function planoDaVersao(ctx, { chave, dados }, topico, midia, saida) {
   const vozes = g.vozesDaVersao(seguras)
   // as vozes adicionais que faltam também contam como novidade (18/12/2026): a versão sem voz nova do elenco ainda
   // completa a obra com elas — as linhas seguras (mesmo as 'igual') provam que o tópico é desta obra
-  const vozesExtras = seguras.length ? await g.vozesSegurasDoLote(r.resultado.adicionais, ctx.motor.dubladorNoTmdb, { atuais: dados.vozesAdicionais }) : []
+  const vozesExtras = seguras.length ? await g.vozesSegurasDoLote(r.resultado.adicionais, ctx.motor.dubladorNoTmdb, { atuais: dados.vozesAdicionais, notas: r.resultado.notasAdicionais }) : []
   if (!vozes && !vozesExtras.length) {
     // o porquê, para a simulação e o aviso: quantas linhas, quantas seguras, quantas vozes adicionais na ficha
     const linhas = r.resultado.linhas || []
