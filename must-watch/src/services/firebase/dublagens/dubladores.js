@@ -140,7 +140,8 @@ async function gravarComPartes(contexto, gravacoes) {
 /*
  * Transfere dublagens de uma pessoa (origem) para outra (destino), em lote.
  * Uso típico: a importação ligou um homônimo errado em várias obras.
- * chavesIndice: ["<obra>|<atorId>", ...] — entradas de dubladores/{origem}.obras a transferir.
+ * chavesIndice: ["<obra>|<atorId>", ...] — entradas de dubladores/{origem}.obras a transferir (true = todas:
+ *   o "Consertar nomes" junta o cadastro inteiro).
  * Em cada obra a pessoa é trocada na lista do ator, mantendo estúdio e temporadas;
  * se o destino já estava na lista, as duas entradas viram uma só.
  * chavesVozes: as obras em que a origem fez VOZES ADICIONAIS (dubladores/{origem}.vozesAdicionais)
@@ -205,7 +206,7 @@ export async function transferirDublagensFirebase(origemId, destino, chavesIndic
 
   const indiceOrigem = await lerDoc('dubladores', origem)
   const entradas = Object.entries(indiceOrigem?.obras || {})
-    .filter(([k, v]) => chavesIndice.includes(k) && v?.chave && v?.atorId)
+    .filter(([k, v]) => (chavesIndice === true || chavesIndice.includes(k)) && v?.chave && v?.atorId)
 
   const gravacoes = new Map()
   const juntar = (colecao, docId, valor) => {
@@ -291,6 +292,67 @@ export async function transferirDublagensFirebase(origemId, destino, chavesIndic
   await gravarComPartes(contexto, gravacoes)
   if (destinoLocalId && (entradas.length || vozes)) juntarNoIndiceLocais({ [destinoLocalId]: { n: String(nomeDestino).slice(0, 120) } })
   return { transferidas: entradas.length, vozes, atores: [...atores], obras: [...obras] }
+}
+
+/*
+ * O NOME de uma pessoa só do app, sem trocar o id (21/12/2026, "Consertar nomes": "Henrique Carlassara." →
+ * "Henrique Carlassara" tem o mesmo mw-henrique-carlassara, e a transferência não troca alguém por ele mesmo).
+ * Atualiza a cópia do nome em: dubladores/{id}, a lista de cada obra (dublagens e atoresDublados), as vozes
+ * adicionais de cada obra e o índice das pessoas locais. Devolve quantos documentos gravou.
+ */
+export async function renomearPessoaLocalFirebase(localId, nome) {
+  const id = String(localId || '')
+  const nomeLimpo = String(nome || '').trim().slice(0, 120)
+  if (!firebaseConfigurado || !id.startsWith('mw-') || !nomeLimpo) return 0
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return 0
+  const { doc, getDoc } = contexto.firestore
+  const db = contexto.db
+  const ehEle = (d) => !idValidoDublagem(d?.id) && (d?.local || idLocalDe(d?.nome || '')) === id
+  const naLista = (lista) => (Array.isArray(lista) ? lista : []).map((d) => (ehEle(d) ? { ...d, local: id, nome: nomeLimpo } : d))
+
+  const gravacoes = new Map()
+  const juntar = (colecao, docId, valor) => {
+    const caminho = `${colecao}/${docId}`
+    const atual = gravacoes.get(caminho)
+    if (!atual) { gravacoes.set(caminho, [doc(db, colecao, String(docId)), valor]); return }
+    for (const [k, v] of Object.entries(valor)) {
+      atual[1][k] = v && typeof v === 'object' && !Array.isArray(v) && atual[1][k] && typeof atual[1][k] === 'object' ? { ...atual[1][k], ...v } : v
+    }
+  }
+  const lidos = new Map()
+  const lerDoc = async (colecao, docId) => {
+    const caminho = `${colecao}/${docId}`
+    if (!lidos.has(caminho)) {
+      const snap = await getDoc(doc(db, colecao, String(docId)))
+      lidos.set(caminho, snap.exists() ? snap.data() || {} : null)
+    }
+    return lidos.get(caminho)
+  }
+
+  const dados = await lerIndiceDoDublador(contexto, id)
+  const indice = dados ? dubladorExpandido(dados) : null
+  if (!indice) return 0
+  juntar('dubladores', id, { local: id, nome: nomeLimpo })
+  for (const entrada of Object.values(indice.obras || {})) {
+    if (!entrada?.chave || !entrada?.atorId) continue
+    const obra = await lerDoc('dublagens', entrada.chave)
+    const lista = obra?.atores?.[String(entrada.atorId)]?.lista
+    if (Array.isArray(lista)) juntar('dublagens', entrada.chave, { chave: String(entrada.chave), atores: { [String(entrada.atorId)]: { lista: naLista(lista) } } })
+    const ator = await lerDoc('atoresDublados', entrada.atorId)
+    const listaAtor = ator?.obras?.[String(entrada.chave)]?.lista
+    if (Array.isArray(listaAtor)) juntar('atoresDublados', entrada.atorId, { obras: { [String(entrada.chave)]: { lista: naLista(listaAtor) } } })
+  }
+  for (const chave of Object.keys(indice.vozesAdicionais || {})) {
+    const obra = await lerDoc('dublagens', chave)
+    if (Array.isArray(obra?.vozesAdicionais) && obra.vozesAdicionais.some(ehEle)) {
+      juntar('dublagens', chave, { chave: String(chave), vozesAdicionais: naLista(obra.vozesAdicionais) })
+    }
+  }
+  juntar('indices', 'pessoasLocais', { pessoas: { [id]: { n: nomeLimpo } }, atualizadoEm: Date.now() })
+  const gravadas = await gravarComPartes(contexto, gravacoes)
+  juntarNoIndiceLocais({ [id]: { n: nomeLimpo } })
+  return gravadas.length
 }
 
 /*

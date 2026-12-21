@@ -49,6 +49,8 @@ import BotaoOrdenar from '@/components/BotaoOrdenar.vue'
 import RetratoVoz from '@/components/pessoa/RetratoVoz.vue'
 import ModalAcoes from '@/components/ModalAcoes.vue'
 import { plural } from '@/utils/numeros'
+// "Consertar nomes" (admin): só carrega quando abre
+const ModalConsertarNomes = defineAsyncComponent(() => import('@/components/admin/ModalConsertarNomes.vue'))
 
 const router = useRouter()
 const conta = useContaStore()
@@ -58,6 +60,7 @@ const ui = useUiStore()
 const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
 
 const carregando = ref(false)
+const consertandoNomes = ref(false)
 const filtro = ref('todos') // todos | memoria; admin: + semTmdb | desativados | suspeitos | parecidos
 const filtros = computed(() => (ehAdmin.value ? FILTROS_ADMIN : FILTROS_DUBLADORES))
 // "Parecidos": cada um → o parecido com mais títulos; só calcula com o filtro aberto
@@ -289,6 +292,13 @@ const escolher = (acao) => {
       </button>
       <small class="txt-color-muted">Os de uma letra de diferença (e "Gaby" × "Gabriela") ficam para conferir um a um, pelo "⋮": "Juntar" ou "Não é…".</small>
     </div>
+
+    <!-- "Consertar nomes": o plano de cada nome errado, antes de gravar (components/admin/ModalConsertarNomes.vue) -->
+    <div v-if="ehAdmin && filtro === 'suspeitos'" class="d-flex flex-wrap align-center gap-sx m-b-default">
+      <button class="btn-principal pequeno" type="button" @click="consertandoNomes = true">Consertar nomes…</button>
+      <small class="txt-color-muted">Mostra o que vai acontecer com cada um (apagar, juntar, renomear) antes de gravar.</small>
+    </div>
+    <ModalConsertarNomes v-if="ehAdmin" :aberto="consertandoNomes" @fechar="consertandoNomes = false" />
 
     <div v-if="filtroDeVoz" class="d-flex flex-wrap align-center gap-sx m-b-default">
       <template v-if="indiceVozes === null"><Carregando em-linha texto="Carregando a lista de vozes…" /></template>

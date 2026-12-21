@@ -82,11 +82,13 @@ export function limparNomeDePessoa(nome) {
   return t
     .split(/\s[-–—]\s/)[0] // "Nome - Papel" (listas de vozes adicionais): o papel não é parte do nome
     .replace(/\([^)]*\)|\[[^\]]*\]/g, ' ')
+    .replace(/\s*[([][^)\]]*$/, '') // o parêntese que abriu e não fechou ("Dado Monteiro (1ª voz")
     .replace(/["“”*]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
     .replace(/^[\s,;:.\-–—/|]+/, '')
-    .replace(/[\s,;:\-–—/|]+$/, '')
+    .replace(/[\s,;:\-–—/|?!]+$/, '')
+    .replace(/(?<!\b(?:jr|sr|jr|filho))\.$/i, '') // o ponto final sobrando ("Henrique Carlassara."), não o "Jr."
     .trim()
 }
 

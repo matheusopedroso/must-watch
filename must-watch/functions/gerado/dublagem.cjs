@@ -832,7 +832,7 @@ function limparNomeDePessoa(nome) {
 		const bytes = Uint8Array.from([...t].map((c) => c.charCodeAt(0)));
 		if ([...t].every((c) => c.charCodeAt(0) < 256)) t = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
 	} catch {}
-	return t.split(/\s[-–—]\s/)[0].replace(/\([^)]*\)|\[[^\]]*\]/g, " ").replace(/["“”*]+/g, " ").replace(/\s+/g, " ").trim().replace(/^[\s,;:.\-–—/|]+/, "").replace(/[\s,;:\-–—/|]+$/, "").trim();
+	return t.split(/\s[-–—]\s/)[0].replace(/\([^)]*\)|\[[^\]]*\]/g, " ").replace(/\s*[([][^)\]]*$/, "").replace(/["“”*]+/g, " ").replace(/\s+/g, " ").trim().replace(/^[\s,;:.\-–—/|]+/, "").replace(/[\s,;:\-–—/|?!]+$/, "").replace(/(?<!\b(?:jr|sr|jr|filho))\.$/i, "").trim();
 }
 function nomeSuspeitoPorFormato(t) {
 	if (t.includes("/")) return true;

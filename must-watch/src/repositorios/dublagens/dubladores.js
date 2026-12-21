@@ -7,6 +7,7 @@ export {
   carregarDubladoresDoAtorFirebase as carregarDubladoresDoAtor,
   sincronizarPessoaFirebase as sincronizarPessoa,
   transferirDublagensFirebase as transferirDublagens,
+  renomearPessoaLocalFirebase as renomearPessoaLocal,
   carregarPerfilEDublagensDoDubladorFirebase as carregarPerfilEDublagensDoDublador,
   carregarDublagensDoDubladorFirebase as carregarDublagensDoDublador,
   salvarPerfilDubladorFirebase as salvarPerfilDublador,

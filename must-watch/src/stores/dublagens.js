@@ -612,6 +612,18 @@ export const useDublagensStore = defineStore('dublagens', () => {
     }
   }
 
+  /* o nome de uma pessoa só do app, sem trocar o id ("Consertar nomes": "Fulano." → "Fulano") */
+  async function renomearPessoaLocal(localId, nome) {
+    try {
+      const n = await dadosDubladores.renomearPessoaLocal(localId, nome)
+      if (n) esquecerTransferencia(localId, localId, { atores: [], obras: [] })
+      return { ok: n > 0, documentos: n }
+    } catch (erro) {
+      console.warn('[Must Watch] Não foi possível renomear:', erro)
+      return { ok: false, documentos: 0 }
+    }
+  }
+
   /*
    * "Não é dublador": as dublagens do ator do TMDB passam para a pessoa do app com o mesmo
    * nome (o dublador de verdade). Desativar a pessoa fica a cargo de quem chama.
@@ -651,6 +663,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
 
   return {
     transferirDublagens,
+    renomearPessoaLocal,
     porIdentificar,
     atoresLocais,
     desligarDoTmdb,

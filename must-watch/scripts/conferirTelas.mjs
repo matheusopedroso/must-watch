@@ -40,6 +40,7 @@ const CASOS = [
   { nome: 'elenco-cards-acoes', caminho: '/elenco-cards?admin', largura: 1100, antes: async (p) => p.getByRole('button', { name: 'Ações de Pessoa Sem Foto' }).click(), ver: ['Adicionar dublador', 'Ver os episódios', 'Abrir a página do ator'] },
   { nome: 'sobre-dados', caminho: '/sobre', largura: 1100, ver: ['De onde vêm os dados', 'Dublapédia do fórum', 'DubLanet', 'Obrigado, comunidade da dublagem'] },
   { nome: 'completar-sem-foto', caminho: '/completar-dubladores', largura: 1100, ver: ['Sem foto: para completar à mão', 'Ana Lúcia Menezes', '312 títulos', 'Carlos Seidl', '1 título'], naoVer: ['Ainda Não Visto'] },
+  { nome: 'consertar-nomes', caminho: '/consertar-nomes', largura: 1100, ver: ['Consertar nomes', 'Apagar · 3', 'Juntar · 2', 'Renomear · 2', 'Conferir à mão · 2', 'Leandro Vila,', 'Consertar 7'], naoVer: ['Bianca Alencar'] },
   { nome: 'auditoria-nao-importadas', caminho: '/auditoria', largura: 1100, ver: ['Não importadas', 'Para conferir', 'Páginas alteradas', 'Erros · 2', 'Matrix', 'A wiki não respondeu'] },
   { nome: 'auditoria-lote-dublanet', caminho: '/auditoria?aba=conferir&fonte=dublanet', largura: 400, ver: ['DubLanet', 'Chame a Parteira', '2 dublagens para conferir', 'Importada em 15/12/2026'] },
   { nome: 'modal-sem-wiki-celular', caminho: '/modal?semwiki=1', largura: 400, ver: ['Naruto (Clássico)', 'Tópico do DubLanet'] },
