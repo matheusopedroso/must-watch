@@ -182,7 +182,7 @@ async function remover() {
 
 <style scoped>
 .legenda-classico h2 { font-family: var(--display); font-size: 1.3rem; }
-.texto-ajuda { margin: 0; color: var(--muted); font-size: 0.8125rem; line-height: 1.5; }
+.texto-ajuda { margin: 0; color: var(--muted); font-size: 0.875rem; line-height: 1.5; }
 .rotulo { color: var(--muted); font-size: var(--texto-min); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
 .arquivo {
   text-align: left; cursor: pointer; color: var(--cream);

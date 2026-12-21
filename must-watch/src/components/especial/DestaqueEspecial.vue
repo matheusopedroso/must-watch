@@ -94,7 +94,7 @@ const midia = computed(() => ({ ...props.item, ...(ficha.value || {}), chave: pr
 .rotulo { color: var(--gold); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
 .visto { padding: 0 8px; background: rgba(var(--teal-rgb), 0.2); color: var(--teal); letter-spacing: 0.04em; text-transform: none; }
 .nome { font-family: var(--display); font-size: clamp(1.5rem, 2.6vw, 2.25rem); line-height: 1.1; }
-.linha { color: var(--muted); font-size: 0.8125rem; }
+.linha { color: var(--muted); font-size: 0.875rem; }
 .texto { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 5; -webkit-box-orient: vertical; color: var(--cream); font-size: 0.9375rem; line-height: 1.6; }
 .texto.do-admin { font-style: italic; }
 .onde-logo { width: 32px; height: 32px; object-fit: cover; }

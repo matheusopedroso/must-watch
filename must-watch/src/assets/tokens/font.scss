@@ -1,5 +1,6 @@
 @use "mixins.scss";
 @use "sass:map";
+@use "sass:list";
 
 $sizes: (
 // Escala +2 para textos de UI e corpo
@@ -18,8 +19,9 @@ $sizes: (
   "xxl": (font-size: mixins.rem(54), line-height: 1.1)   // 48 + 6
 );
 
-@mixin fontSize($lineHeights: null) {
+@mixin fontSize($lineHeights: null, $apenas: null) {
   @each $name, $values in $sizes {
+    @if not $apenas or list.index($apenas, $name) {
     &-#{$name} {
       font-size: map.get($values, font-size);
       @if $lineHeights {
@@ -28,5 +30,15 @@ $sizes: (
         line-height: map.get($values, line-height);
       }
     }
+    }
   }
+}
+
+/*
+ * As classes de tamanho de texto (21/12/2026): .txt-size-sx (12) · smaller (14) · default (16) · sm (18) · md (24) · lg (30).
+ * Só as que a interface usa (cada classe vai para o CSS da 1ª visita); 10 px fica de fora: abaixo de --texto-min.
+ * Use no lugar de font-size no <style> do componente (tests/padroes-visuais.test.mjs).
+ */
+.txt-size {
+  @include fontSize($apenas: ("sx", "smaller", "default", "sm", "md", "lg"));
 }

@@ -260,9 +260,9 @@ function tentarDeNovo(chave) {
 /* o lugar dos streamings enquanto chegam: a altura de um chip com logo */
 .chip-esqueleto { flex: 0 0 auto; width: 104px; height: 34px; }
 .chip-logo { width: 16px; height: 16px; object-fit: cover; }
-.chip-servico small { color: var(--muted); font-size: 0.6875rem; font-weight: 700; }
+.chip-servico small { color: var(--muted); font-size: 0.75rem; font-weight: 700; }
 .chip-servico.ativo small { color: inherit; opacity: 0.75; }
 
-.vazio { margin: 32px 0; color: var(--muted); text-align: center; font-size: 0.8125rem; }
+.vazio { margin: 32px 0; color: var(--muted); text-align: center; font-size: 0.875rem; }
 .mais { display: flex; justify-content: center; margin-top: 32px; }
 </style>

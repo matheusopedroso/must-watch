@@ -235,7 +235,7 @@ const COLUNAS_CENA = { '--colunas-xl': 4, '--colunas-largo': 4, '--colunas': 3, 
 .selo {
   position: absolute; left: 8px; padding: 4px 8px;
   background: rgba(var(--veu-rgb), 0.82); backdrop-filter: blur(6px);
-  font-family: var(--ui); font-size: 0.6875rem; font-weight: 800;
+  font-family: var(--ui); font-size: 0.75rem; font-weight: 800;
 }
 /* o mesmo selo do canto dos retratos (pessoa/RetratoVoz.vue) */
 .selo-total { top: 8px; color: var(--gold); }
@@ -249,8 +249,8 @@ const COLUNAS_CENA = { '--colunas-xl': 4, '--colunas-largo': 4, '--colunas': 3, 
 .esq-linha { height: 14px; width: 60%; border-radius: 8px; }
 @media (max-width: 560px) {
   .inicial { font-size: 2rem; }
-  .nome { font-size: 0.8125rem; }
+  .nome { font-size: 0.875rem; }
 }
-.vazio { margin: 32px 0; color: var(--muted); text-align: center; font-size: 0.8125rem; }
+.vazio { margin: 32px 0; color: var(--muted); text-align: center; font-size: 0.875rem; }
 .mais { margin-top: 24px; }
 </style>

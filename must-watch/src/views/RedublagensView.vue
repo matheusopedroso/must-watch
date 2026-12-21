@@ -86,5 +86,5 @@ onMounted(async () => {
   color: var(--muted); font-family: var(--ui); font-size: 0.75rem; line-height: 1.4;
 }
 .mais { margin: 24px 0 48px; }
-.vazio { padding-top: 32px; text-align: center; font-size: 0.8125rem; }
+.vazio { padding-top: 32px; text-align: center; font-size: 0.875rem; }
 </style>

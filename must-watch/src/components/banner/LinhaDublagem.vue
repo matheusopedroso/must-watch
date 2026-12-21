@@ -39,7 +39,7 @@ const maisEstudios = computed(() => Math.max(0, (props.linha?.estudios?.length |
 </template>
 
 <style scoped>
-.linha-dublagem { margin-top: 8px; color: rgba(var(--cream-rgb), 0.84); font-family: var(--ui); font-size: 0.8125rem; font-weight: 600; }
+.linha-dublagem { margin-top: 8px; color: rgba(var(--cream-rgb), 0.84); font-family: var(--ui); font-size: 0.875rem; font-weight: 600; }
 .linha-dublagem-icone { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: rgba(var(--gold-rgb), 0.16); color: var(--gold); }
 .linha-dublagem-icone :deep(svg) { width: 14px; height: 14px; }
 .linha-dublagem-estudio { color: var(--cream); font-weight: 800; text-decoration: underline; text-decoration-color: rgba(var(--cream-rgb), 0.32); text-underline-offset: 3px; }

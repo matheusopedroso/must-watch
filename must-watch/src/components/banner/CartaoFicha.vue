@@ -119,7 +119,7 @@ dd {
   min-width: 0;
   margin: 0 0 0 auto;
   color: var(--cream);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 700;
   text-align: right;
   overflow-wrap: anywhere;

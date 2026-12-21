@@ -113,7 +113,7 @@ function tocar(r) {
 .linha-campo .campo::-webkit-search-cancel-button { display: none; } /* o ✕ é o nosso */
 .limpar { position: absolute; right: 8px; width: 24px; height: 24px; font-size: 0.75rem; }
 ul { overflow: hidden; border: 1px solid rgba(var(--cream-rgb), 0.08); }
-.resultado { width: 100%; border: 0; background: none; color: var(--cream); font: inherit; font-size: 0.8125rem; text-align: left; cursor: pointer; }
+.resultado { width: 100%; border: 0; background: none; color: var(--cream); font: inherit; font-size: 0.875rem; text-align: left; cursor: pointer; }
 .resultado:hover:not(:disabled), .resultado:focus-visible { background: rgba(var(--cream-rgb), 0.06); }
 .resultado:disabled { cursor: default; }
 .resultado.escolhido { background: rgba(var(--selecao-rgb), 0.08); }

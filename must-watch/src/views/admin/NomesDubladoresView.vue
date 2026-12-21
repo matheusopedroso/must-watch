@@ -213,8 +213,8 @@ const rotaDe = (l) => (l.id || l.local ? { name: 'ator', params: { id: l.id || l
 </template>
 
 <style scoped>
-.rotulo-campo { font-family: var(--ui); font-size: 0.8125rem; font-weight: 700; }
-.aviso-curto { font-size: 0.8125rem; }
+.rotulo-campo { font-family: var(--ui); font-size: 0.875rem; font-weight: 700; }
+.aviso-curto { font-size: 0.875rem; }
 .lista-nomes { list-style: none; }
 .linha-nome { background: rgba(var(--cream-rgb), 0.04); }
 .nome-linha { flex: 1 1 auto; min-width: 0; }

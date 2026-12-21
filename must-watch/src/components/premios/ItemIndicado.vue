@@ -56,7 +56,7 @@ const rotulo = computed(() => [props.venceu ? 'Vencedor' : 'Indicado', props.pes
   background: rgba(var(--ink-rgb), 0.72);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
   padding: 4px 8px;
   border-radius: 8px;
@@ -66,7 +66,7 @@ const rotulo = computed(() => [props.venceu ? 'Vencedor' : 'Indicado', props.pes
 .vencedor { top: 8px; left: 8px; color: var(--sobre-destaque); background: var(--gold); }
 .visto { top: 8px; right: 8px; color: var(--teal); }
 .dublado { bottom: 8px; right: 8px; color: var(--gold); border: 1px solid rgba(var(--gold-rgb), 0.45); }
-.texto p { margin: 0; font-size: 0.8125rem; line-height: 1.35; overflow-wrap: anywhere; }
+.texto p { margin: 0; font-size: 0.875rem; line-height: 1.35; overflow-wrap: anywhere; }
 .obra { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .logo { width: 24px; height: 24px; object-fit: cover; }
 </style>

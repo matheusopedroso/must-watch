@@ -309,7 +309,7 @@ textarea.campo { font: inherit; }
 .moldura-previa { overflow: hidden; border: 1px solid rgba(var(--cream-rgb), 0.1); background: var(--ink); }
 .link { overflow-wrap: anywhere; }
 .alerta { color: var(--erro-vivo); }
-.erros { padding-left: 16px; color: var(--erro-vivo); font-size: 0.8125rem; }
+.erros { padding-left: 16px; color: var(--erro-vivo); font-size: 0.875rem; }
 .rodape { position: sticky; bottom: 0; z-index: 2; background: rgba(var(--ink-rgb), 0.94); backdrop-filter: blur(12px); }
 .perigo { color: var(--erro-vivo); }
 </style>

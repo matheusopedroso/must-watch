@@ -266,7 +266,7 @@ onBeforeUnmount(() => { parar = true })
 /* o mesmo tom do link "wiki" da linha (admin.css → .wiki) */
 .tentar {
   padding: 0; border: 0; background: none; cursor: pointer;
-  color: var(--gold); font: inherit; font-size: 0.6875rem; font-weight: 600; text-decoration: underline;
+  color: var(--gold); font: inherit; font-size: 0.75rem; font-weight: 600; text-decoration: underline;
 }
 .tentar:hover:not(:disabled), .tentar:focus-visible { color: var(--cream); outline: none; }
 .tentar:disabled { color: var(--muted); cursor: default; text-decoration: none; }

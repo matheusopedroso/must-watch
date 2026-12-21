@@ -191,6 +191,6 @@ function abrirEpisodio(temporada, episodio) {
 }
 @media (max-width: 560px) {
   .celula, .media, .celula-esq { width: 48px; }
-  .celula { height: 36px; font-size: 0.8125rem; }
+  .celula { height: 36px; font-size: 0.875rem; }
 }
 </style>

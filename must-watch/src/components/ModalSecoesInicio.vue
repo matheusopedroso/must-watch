@@ -120,7 +120,7 @@ const restaurar = () => { config.home = JSON.parse(JSON.stringify(HOME_PADRAO)) 
 }
 .secao.desligada .textos { opacity: 0.5; }
 .textos { flex: 1; min-width: 0; gap: 4px; }
-.textos strong { color: var(--cream); font-family: var(--ui); font-size: 0.8125rem; font-weight: 700; }
+.textos strong { color: var(--cream); font-family: var(--ui); font-size: 0.875rem; font-weight: 700; }
 .textos small { color: var(--muted); font-size: var(--texto-min); line-height: 1.4; }
 .fixa {
   flex: 0 0 auto;

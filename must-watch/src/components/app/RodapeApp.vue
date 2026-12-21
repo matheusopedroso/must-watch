@@ -131,7 +131,7 @@ const redes = REDES.filter((r) => r.url)
   border: 1px solid rgba(var(--cream-rgb), 0.18);
   background: rgba(var(--cream-rgb), 0.04);
   color: var(--cream);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 700;
   text-decoration: none;
   transition: border-color 0.18s, color 0.18s;
@@ -145,7 +145,7 @@ const redes = REDES.filter((r) => r.url)
   border: 1px solid rgba(var(--cream-rgb), 0.14);
   background: rgba(var(--cream-rgb), 0.04);
   color: var(--cream);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 800;
   text-decoration: none;
 }
@@ -174,7 +174,7 @@ const redes = REDES.filter((r) => r.url)
   margin-top: 48px;
   padding: 24px 0;
   border-top: 1px solid rgba(var(--cream-rgb), 0.1);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
 .creditos { text-align: right; line-height: 1.6; }
 /* link no meio do texto: sublinhado, não só pela cor (WCAG 1.4.1) */

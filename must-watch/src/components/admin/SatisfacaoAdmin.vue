@@ -75,5 +75,5 @@ async function ver() {
 .barra.neutro, strong.neutro { background: rgba(var(--cream-rgb), 0.35); color: var(--cream); }
 .barra.detrator, strong.detrator { background: var(--erro); color: var(--erro); }
 strong.promotor, strong.neutro, strong.detrator { background: none; }
-.comentario { background: rgba(var(--cream-rgb), 0.04); font-size: 0.8125rem; line-height: 1.5; }
+.comentario { background: rgba(var(--cream-rgb), 0.04); font-size: 0.875rem; line-height: 1.5; }
 </style>

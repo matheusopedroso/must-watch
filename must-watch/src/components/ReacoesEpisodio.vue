@@ -36,7 +36,7 @@ const emit = defineEmits(['escolher'])
 .pergunta { font-size: var(--texto-min); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
 .reacao {
   min-height: 40px; padding: 0 16px; border: 1px solid rgba(var(--cream-rgb), 0.14);
-  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font: inherit; font-size: 0.8125rem; cursor: pointer;
+  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font: inherit; font-size: 0.875rem; cursor: pointer;
   transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
 }
 .reacao:hover { border-color: rgba(var(--gold-rgb), 0.5); }

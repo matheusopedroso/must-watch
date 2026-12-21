@@ -144,7 +144,7 @@ function dispensar(chave = null) {
   background: var(--gold);
   box-shadow: 0 0 0 2px var(--ink);
   color: var(--sobre-destaque);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-style: normal;
   font-weight: 800;
   line-height: 1;
@@ -165,7 +165,7 @@ function dispensar(chave = null) {
 .painel-titulo { font-family: var(--ui); font-size: 0.875rem; font-weight: 700; }
 .painel-sub {
   color: var(--muted);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -175,7 +175,7 @@ function dispensar(chave = null) {
   background: none;
   color: var(--gold);
   font-family: var(--ui);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;

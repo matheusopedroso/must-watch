@@ -142,6 +142,6 @@ const baixar = arquivo.baixar
   --giro-tamanho: 14px;
 }
 .previa { height: auto; aspect-ratio: auto; display: block; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5); }
-.erro { margin: 0; color: var(--muted); font-size: 0.8125rem; line-height: 1.6; text-align: center; }
+.erro { margin: 0; color: var(--muted); font-size: 0.875rem; line-height: 1.6; text-align: center; }
 .rodape { margin-top: 16px; }
 </style>

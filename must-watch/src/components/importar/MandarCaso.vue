@@ -53,5 +53,5 @@ async function enviar() {
 </template>
 
 <style scoped>
-.nota { font-size: 0.8125rem; padding: 8px 16px; }
+.nota { font-size: 0.875rem; padding: 8px 16px; }
 </style>

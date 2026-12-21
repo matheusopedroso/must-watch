@@ -175,13 +175,13 @@ const comPar = computed(() => grade.value?.programas.filter((p) => p.chave).leng
 <style scoped>
 .pluto-titulo { margin: 0; }
 .pluto-alerta { margin: 0; border: 1px solid rgba(var(--ao-vivo-rgb), 0.5); background: rgba(var(--ao-vivo-rgb), 0.1); color: #ffb3b5; font-size: 0.7812rem; line-height: 1.5; }
-.pluto-lista summary { cursor: pointer; color: var(--gold); font-size: 0.8125rem; }
+.pluto-lista summary { cursor: pointer; color: var(--gold); font-size: 0.875rem; }
 .pluto-busca { width: 100%; border: 1px solid rgba(var(--cream-rgb), 0.15); background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font: inherit; }
 .pluto-lista ul { max-height: 400px; overflow-y: auto; padding: 0; list-style: none; }
 .pluto-lista li + li { border-top: 1px solid rgba(var(--cream-rgb), 0.06); }
 .pluto-lista a { color: var(--cream); text-decoration: none; }
 .pluto-num { width: 48px; flex: 0 0 auto; color: var(--muted); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
-.pluto-item { min-width: 0; font-size: 0.8125rem; }
+.pluto-item { min-width: 0; font-size: 0.875rem; }
 .pluto-item small { color: var(--muted); font-size: 0.75rem; }
 .pluto-item { flex: 1; }
 .pluto-poster { width: 32px; height: 48px; flex: 0 0 auto; object-fit: cover; background: rgba(var(--cream-rgb), 0.06); }

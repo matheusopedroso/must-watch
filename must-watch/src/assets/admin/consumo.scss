@@ -6,9 +6,9 @@
   .consumo-rotulo { color: var(--muted); font-family: var(--ui); font-size: 0.75rem; font-weight: 700; }
   .consumo-numero { font-family: var(--display); font-size: 2rem; line-height: 1; }
   .consumo-tom { color: var(--muted); font-size: var(--texto-min); }
-  .consumo-nome { font-family: var(--ui); font-size: 0.8125rem; font-weight: 700; }
+  .consumo-nome { font-family: var(--ui); font-size: 0.875rem; font-weight: 700; }
   .consumo-valor {
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
     small { color: var(--muted); }
     &.quase { color: rgb(var(--alerta-atencao-rgb)); }

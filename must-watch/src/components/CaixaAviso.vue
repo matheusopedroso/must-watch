@@ -44,7 +44,7 @@ const papel = computed(() => (props.tipo === 'erro' ? 'alert' : 'status'))
 
 .caixa-icone { flex: 0 0 auto; color: rgb(var(--cor-rgb)); }
 .caixa-texto { gap: 4px; min-width: 0; }
-.caixa-titulo { color: rgb(var(--cor-rgb)); font-size: 0.8125rem; line-height: 20px; }
+.caixa-titulo { color: rgb(var(--cor-rgb)); font-size: 0.875rem; line-height: 20px; }
 .caixa-corpo { color: rgba(var(--cream-rgb), 0.86); font-size: 0.75rem; line-height: 1.55; }
 // sem título, o texto alinha com o meio do ícone (20px)
 .caixa-texto:not(:has(.caixa-titulo)) .caixa-corpo { padding-top: 1px; }

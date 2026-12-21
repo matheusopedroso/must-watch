@@ -24,6 +24,9 @@ estas regras: elas vêm de problemas que já aconteceram.
 - Use as classes utilitárias de `src/assets/tokens.scss` (`d-flex`, `d-grid`, `gap-*`, `p-*`, `m-*`,
   `radius-*`, `justify-*`, `align-*`, `txt-color-muted`…) antes de escrever CSS. `radius-full` é 50%
   (para círculos); barra/pílula usa `border-radius` próprio.
+- Tamanho de texto pela escala (`tokens/font.scss`): `txt-size-sx` (12 px), `txt-size-smaller` (14),
+  `txt-size-default` (16), `txt-size-sm` (18), `txt-size-md` (24), `txt-size-lg` (30). No `<style>`, só valores da
+  escala: nada de 11 ou 13 px (há teste). O menor texto é `--texto-min` (12 px).
 - Aviso dentro da tela (atenção, erro, informação, sucesso): `<CaixaAviso tipo="atencao" titulo="…">texto</CaixaAviso>`
   (`components/CaixaAviso.vue`), não um `<p>` solto. O que some sozinho é o toast (`ui.avisar`). As cores
   dos avisos são fixas (`--alerta-*-rgb` em `base/_variaveis.scss`): atenção âmbar, erro vermelho, sucesso

@@ -66,5 +66,5 @@ const dica = computed(() => [
 .uso-do-dia.pausando, .uso-do-dia.pausando strong { color: var(--erro); }
 .uso-do-dia .liberado, .uso-do-dia .fora { color: rgb(var(--alerta-atencao-rgb)); }
 /* celular: o topo do admin não cabe o "hoje no projeto" (a dica ao tocar explica) */
-@media (max-width: 560px) { .uso-do-dia.compacto { font-size: 0.6875rem; } .uso-do-dia.compacto .onde, .uso-do-dia.compacto .btn-link { display: none; } }
+@media (max-width: 560px) { .uso-do-dia.compacto { font-size: 0.75rem; } .uso-do-dia.compacto .onde, .uso-do-dia.compacto .btn-link { display: none; } }
 </style>

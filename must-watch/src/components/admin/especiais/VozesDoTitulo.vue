@@ -107,7 +107,7 @@ async function buscarTitulos(texto) {
 <style scoped>
 .poster { width: 32px; aspect-ratio: 2 / 3; object-fit: cover; }
 .grade-vozes { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
-.voz { width: 100%; border: 1px solid rgba(var(--cream-rgb), 0.08); background: rgba(var(--cream-rgb), 0.03); color: var(--cream); font: inherit; font-size: 0.8125rem; text-align: left; cursor: pointer; }
+.voz { width: 100%; border: 1px solid rgba(var(--cream-rgb), 0.08); background: rgba(var(--cream-rgb), 0.03); color: var(--cream); font: inherit; font-size: 0.875rem; text-align: left; cursor: pointer; }
 .voz:hover:not(:disabled), .voz:focus-visible { border-color: rgba(var(--gold-rgb), 0.6); }
 .voz:disabled { opacity: 0.5; cursor: default; }
 .voz small { color: var(--muted); font-size: 0.75rem; }

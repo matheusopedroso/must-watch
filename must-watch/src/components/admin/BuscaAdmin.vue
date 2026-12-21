@@ -150,5 +150,5 @@ const novoGrupo = (i) => i === 0 || resultados.value[i - 1].grupo !== resultados
 .textos { min-width: 0; gap: 2px; }
 .textos strong { font-size: 0.8438rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .textos small { color: var(--muted); font-size: var(--texto-min); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dica { margin: 0; padding: 24px 16px; color: var(--muted); font-size: 0.8125rem; text-align: center; }
+.dica { margin: 0; padding: 24px 16px; color: var(--muted); font-size: 0.875rem; text-align: center; }
 </style>

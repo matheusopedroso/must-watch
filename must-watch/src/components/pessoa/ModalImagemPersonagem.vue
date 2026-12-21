@@ -208,7 +208,7 @@ function escolherArquivo(evento) {
 </template>
 
 <style scoped>
-.rotulo-campo { font-family: var(--ui); font-size: 0.8125rem; font-weight: 700; }
+.rotulo-campo { font-family: var(--ui); font-size: 0.875rem; font-weight: 700; }
 .opcoes-imagem { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
 .opcao-imagem { aspect-ratio: 3 / 4; padding: 0; overflow: hidden; border: 2px solid transparent; background: rgba(var(--cream-rgb), 0.06); cursor: pointer; }
 .opcao-imagem:hover, .opcao-imagem:focus-visible { border-color: rgba(var(--selecao-rgb), 0.8); }
@@ -217,7 +217,7 @@ function escolherArquivo(evento) {
 .quadro { display: block; aspect-ratio: 3 / 4; overflow: hidden; background: rgba(var(--cream-rgb), 0.06); }
 .quadro.vazio { border: 2px dashed rgba(var(--cream-rgb), 0.16); }
 .quadro img { width: 100%; height: 100%; object-fit: cover; display: block; }
-figcaption { display: grid; font-size: 0.8125rem; }
+figcaption { display: grid; font-size: 0.875rem; }
 figcaption small { color: var(--muted); }
 .opcao-imagem img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .enviar-imagem { display: inline-flex; justify-self: start; cursor: pointer; }

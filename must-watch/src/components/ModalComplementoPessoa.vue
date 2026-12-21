@@ -467,7 +467,7 @@ async function salvar() {
 .star-talent.ativa .star-talent-chave { background: var(--selecao); }
 .star-talent.ativa .star-talent-chave::after { transform: translateX(14px); background: var(--sobre-destaque); }
 .star-talent-textos { display: grid; gap: 4px; }
-.star-talent-textos strong { font-family: var(--ui); font-size: 0.8125rem; }
+.star-talent-textos strong { font-family: var(--ui); font-size: 0.875rem; }
 .star-talent.ativa .star-talent-textos strong { color: var(--selecao); }
 .star-talent-textos small { color: var(--muted); font-size: var(--texto-min); line-height: 1.4; }
 .gerar-texto { margin-left: auto; }

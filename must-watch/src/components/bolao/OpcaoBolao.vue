@@ -68,7 +68,7 @@ const rotulo = computed(() => [props.indicado.pessoa, obra.value.titulo].filter(
 .acertou .marca { background: var(--teal); color: var(--sobre-teal); }
 .errou .marca { background: rgba(var(--ink-rgb), 0.8); color: var(--cream); }
 .marca svg { width: 16px; height: 16px; }
-.texto { gap: 4px; font-size: 0.8125rem; line-height: 1.35; }
+.texto { gap: 4px; font-size: 0.875rem; line-height: 1.35; }
 .pessoa { overflow-wrap: anywhere; }
 .obra { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 </style>

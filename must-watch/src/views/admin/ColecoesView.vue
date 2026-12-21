@@ -117,7 +117,7 @@ const jaTem = (r) => Boolean(col.catalogo.value[`tmdb-${r.id}`])
 <style scoped>
 .item + .item { border-top: 1px solid rgba(var(--cream-rgb), 0.06); }
 .cena { width: 96px; aspect-ratio: 16 / 9; flex: 0 0 auto; object-fit: cover; background: rgba(var(--cream-rgb), 0.06); }
-.dados { flex: 1; min-width: 0; font-size: 0.8125rem; }
+.dados { flex: 1; min-width: 0; font-size: 0.875rem; }
 .dados small { color: var(--muted); font-size: 0.75rem; }
 .nome { overflow: hidden; color: var(--cream); font-weight: 700; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
 .nome:hover, .nome:focus-visible { color: var(--gold); }

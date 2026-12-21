@@ -58,7 +58,7 @@ const idTitulo = useId()
 /* "Agora não" discreto: o destaque é a ação principal */
 :slotted(.agora-nao) {
   min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: none; color: var(--muted);
-  font-family: var(--ui); font-size: 0.8125rem; font-weight: 700; cursor: pointer;
+  font-family: var(--ui); font-size: 0.875rem; font-weight: 700; cursor: pointer;
 }
 :slotted(.agora-nao:hover) { color: var(--cream); background: rgba(var(--cream-rgb), 0.06); }
 .aviso-flutuante-enter-active, .aviso-flutuante-leave-active { transition: opacity 0.25s ease, translate 0.25s ease; }

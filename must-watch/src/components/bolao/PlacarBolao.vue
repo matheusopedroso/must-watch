@@ -56,7 +56,7 @@ button.cabeca { cursor: pointer; }
 .nome { flex: 1 1 auto; min-width: 0; overflow: hidden; font-size: 0.875rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .acertos { font-size: var(--texto-min); white-space: nowrap; }
 .pontos { flex: 0 0 auto; min-width: 56px; font-size: 0.875rem; text-align: right; }
-.palpites { font-size: 0.8125rem; border-top: 1px solid rgba(var(--cream-rgb), 0.08); }
+.palpites { font-size: 0.875rem; border-top: 1px solid rgba(var(--cream-rgb), 0.08); }
 @media (max-width: 560px) {
   .acertos { display: none; }
 }

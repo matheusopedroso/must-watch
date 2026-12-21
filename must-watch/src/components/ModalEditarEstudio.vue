@@ -175,7 +175,7 @@ function salvar() {
 .campos { display: grid; gap: 16px; }
 .grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .campo-bloco { display: grid; gap: 8px; min-width: 0; }
-.rotulo { color: var(--muted); font-size: 0.6875rem; font-weight: 700; }
+.rotulo { color: var(--muted); font-size: 0.75rem; font-weight: 700; }
 .logo-linha { display: flex; align-items: center; gap: 8px; }
 .logo-previa { width: 42px; height: 42px; flex: 0 0 auto; object-fit: contain; border-radius: 10px; background: var(--ink-2); }
 .acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }

@@ -101,7 +101,7 @@ function confirmar() {
 
 <style scoped>
 .titulo { margin: 8px 0 4px; font-family: var(--display); font-size: 1.5rem; line-height: 1.1; text-align: center; }
-.rotulo { display: block; margin-bottom: 8px; color: var(--muted); font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.rotulo { display: block; margin-bottom: 8px; color: var(--muted); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; }
 .atalhos { display: flex; gap: 8px; }
 .sem-poster { width: 34px; aspect-ratio: 2 / 3; border-radius: 6px; object-fit: cover; background: var(--ink-2); }
 .opcao { display: flex; align-items: center; gap: 8px; margin-top: 16px; color: var(--muted); font-size: 0.75rem; cursor: pointer; }

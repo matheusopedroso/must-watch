@@ -93,7 +93,7 @@ const arrasto = useArrastoEntreListas({ aoSoltar: (id, _lista, indice) => mover(
 .retrato { position: relative; display: grid; place-items: center; flex: 0 0 40px; width: 40px; height: 40px; overflow: hidden; border-radius: var(--raio-pilula); background: var(--ink-2); }
 .retrato img { width: 100%; height: 100%; object-fit: cover; }
 .textos { min-width: 0; flex: 1; }
-.textos strong { font-size: 0.8125rem; }
+.textos strong { font-size: 0.875rem; }
 .textos small, .textos strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .seta { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid rgba(var(--cream-rgb), 0.12); border-radius: var(--raio-pilula); background: none; color: var(--cream); cursor: pointer; }
 .seta:disabled { opacity: 0.3; cursor: default; }

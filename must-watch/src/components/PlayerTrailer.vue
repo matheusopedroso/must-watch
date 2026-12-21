@@ -145,7 +145,7 @@ onBeforeUnmount(() => { document.body.style.overflow = '' })
   white-space: nowrap;
 }
 .textos strong { color: var(--cream); font-family: var(--ui); font-size: 0.875rem; font-weight: 700; }
-.textos small { color: var(--muted); font-family: var(--ui); font-size: 0.6875rem; font-weight: 600; }
+.textos small { color: var(--muted); font-family: var(--ui); font-size: 0.75rem; font-weight: 600; }
 .botao-barra {
   flex: 0 0 auto;
   width: 32px;

@@ -136,6 +136,6 @@ const selo = computed(() => {
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .onde { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 24px; margin-top: 4px; }
-.onde small { color: var(--muted); font-size: 0.6875rem; }
+.onde small { color: var(--muted); font-size: 0.75rem; }
 .onde .sem { opacity: 0.7; }
 </style>

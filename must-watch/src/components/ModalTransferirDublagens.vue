@@ -229,7 +229,7 @@ small { color: var(--muted); font-weight: 400; font-size: var(--texto-min); }
 .pessoa:hover { border-color: rgba(var(--gold-rgb), 0.46); }
 .pessoa.escolhida { cursor: default; border-color: rgba(var(--selecao-rgb), 0.5); background: rgba(var(--selecao-rgb), 0.07); }
 svg { width: 18px; height: 18px; stroke: var(--muted); stroke-width: 1.8; }
-.nome { flex: 1; min-width: 0; font-family: var(--ui); font-size: 0.8125rem; font-weight: 700; }
+.nome { flex: 1; min-width: 0; font-family: var(--ui); font-size: 0.875rem; font-weight: 700; }
 .link { border: 0; background: none; padding: 0; color: var(--gold); font: inherit; font-size: 0.75rem; cursor: pointer; text-decoration: underline; }
 .obras-topo .rotulo { margin-bottom: 0; }
 .obras { display: grid; gap: 8px; margin-top: 8px; max-height: min(38vh, 360px); overflow-y: auto; overscroll-behavior: contain; }

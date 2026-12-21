@@ -114,7 +114,7 @@ function mudarDuracao(chave, valor) {
 .trechos, .lista, .trecho { min-width: 0; grid-template-columns: minmax(0, 1fr); }
 .trecho { background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.08); }
 /* o nome ocupa o que sobrar (cortado com reticências) e o botão fica sempre na mesma linha */
-.rotulo { flex: 1 1 auto; min-width: 0; font-size: 0.8125rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rotulo { flex: 1 1 auto; min-width: 0; font-size: 0.875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .escolher { flex: 0 0 auto; }
 .nome { color: var(--muted); font-size: var(--texto-min); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .escolher { position: relative; cursor: pointer; }
@@ -123,7 +123,7 @@ function mudarDuracao(chave, valor) {
 .numero { color: var(--muted); font-size: 0.75rem; }
 .numero input {
   width: 72px; min-height: 40px; padding: 0 8px; border-radius: var(--raio-sx); border: 1px solid rgba(var(--cream-rgb), 0.14);
-  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font: inherit; font-size: 0.8125rem; text-align: center;
+  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font: inherit; font-size: 0.875rem; text-align: center;
 }
 .btn-link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 0.75rem; text-decoration: underline; cursor: pointer; }
 </style>

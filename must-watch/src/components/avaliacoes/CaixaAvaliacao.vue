@@ -170,9 +170,9 @@ defineExpose({ abrir })
 
 .resumo { min-width: 0; }
 .estrelas-resumo { font-size: 1rem; }
-.valor { color: var(--gold); font-family: var(--ui); font-size: 0.8125rem; font-weight: 800; }
+.valor { color: var(--gold); font-family: var(--ui); font-size: 0.875rem; font-weight: 800; }
 .dublagem { color: var(--muted); font-family: var(--ui); font-size: 0.75rem; font-weight: 700; }
-.trecho { overflow: hidden; color: rgba(var(--cream-rgb), 0.78); font-size: 0.8125rem; text-overflow: ellipsis; white-space: nowrap; }
+.trecho { overflow: hidden; color: rgba(var(--cream-rgb), 0.78); font-size: 0.875rem; text-overflow: ellipsis; white-space: nowrap; }
 
 @media (max-width: 560px) {
   .notas, .rodape { padding-left: 0; }

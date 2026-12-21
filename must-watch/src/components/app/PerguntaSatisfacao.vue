@@ -101,11 +101,11 @@ async function enviar() {
 .nota {
   min-height: 40px; padding: 0; border: 1px solid rgba(var(--cream-rgb), 0.14);
   background: rgba(var(--cream-rgb), 0.04); color: var(--cream);
-  font-family: var(--ui); font-size: 0.8125rem; font-weight: 700; cursor: pointer;
+  font-family: var(--ui); font-size: 0.875rem; font-weight: 700; cursor: pointer;
 }
 .nota:hover { border-color: rgba(var(--gold-rgb), 0.5); }
 .nota.ativa { border-color: var(--selecao); background: var(--selecao); color: var(--sobre-selecao); }
-.extremos { font-size: 0.6875rem; }
+.extremos { font-size: 0.75rem; }
 .porque { font-size: 0.75rem; }
-textarea.campo { resize: none; font-size: 0.8125rem; }
+textarea.campo { resize: none; font-size: 0.875rem; }
 </style>

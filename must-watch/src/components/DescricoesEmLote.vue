@@ -192,7 +192,7 @@ const rotuloAtual = (d) => (!d.biografia ? 'sem biografia' : d.origemBiografia =
 .lista { list-style: none; max-height: 60vh; overflow-y: auto; }
 .item { background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.07); }
 .item.marcado { border-color: rgba(var(--selecao-rgb), 0.4); }
-.linha strong { font-size: 0.8125rem; }
+.linha strong { font-size: 0.875rem; }
 .selo-atual { margin-left: auto; font-size: var(--texto-min); text-transform: uppercase; letter-spacing: 0.08em; }
 .previa { margin: 8px 0 0 24px; font-size: 0.75rem; line-height: 1.55; }
 </style>

@@ -20,7 +20,7 @@ defineProps({
 </template>
 
 <style scoped lang="scss">
-.carregando-texto { color: var(--muted); font-size: 0.8125rem; line-height: 1.5; }
+.carregando-texto { color: var(--muted); font-size: 0.875rem; line-height: 1.5; }
 div.carregando-texto { padding: 8px 0; }
 span.carregando-texto { font-size: var(--texto-min); }
 .giro { color: var(--gold); }

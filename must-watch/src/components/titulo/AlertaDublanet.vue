@@ -236,13 +236,13 @@ async function conferido() {
 </template>
 
 <style scoped>
-.diferenca { border: 1px solid rgba(var(--cream-rgb), 0.08); background: rgba(var(--cream-rgb), 0.03); font-size: 0.8125rem; line-height: 1.5; }
+.diferenca { border: 1px solid rgba(var(--cream-rgb), 0.08); background: rgba(var(--cream-rgb), 0.03); font-size: 0.875rem; line-height: 1.5; }
 .diferenca h3 { font-family: var(--ui); font-size: 0.875rem; }
-.link-modal { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 0.8125rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.link-modal { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 0.875rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .link-modal:hover, .link-modal:focus-visible { color: var(--cream); outline: none; }
 .escolhido { border-color: rgba(var(--selecao-rgb), 0.6); }
 .escolher { flex-shrink: 0; }
-.de-onde { flex-wrap: wrap; font-size: 0.8125rem; text-align: center; }
+.de-onde { flex-wrap: wrap; font-size: 0.875rem; text-align: center; }
 .de-onde a { color: var(--gold); font-weight: 700; }
 /* celular: os botões do cartão de cada diferença se espalham (o aviso: assets/components/_alerta-admin.scss) */
 @media (max-width: 560px) {

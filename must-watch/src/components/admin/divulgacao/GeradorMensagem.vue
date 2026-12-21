@@ -220,7 +220,7 @@ async function obrasDoDublador(id) {
 .gerador { padding-top: 16px; border-top: 1px solid rgba(var(--cream-rgb), 0.08); }
 .busca-obra {
   width: 100%; min-width: 0; min-height: 40px; padding: 0 16px; border-radius: var(--raio-pilula); border: 1px solid rgba(var(--cream-rgb), 0.14);
-  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font-family: var(--ui); font-size: 0.8125rem; outline: none;
+  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font-family: var(--ui); font-size: 0.875rem; outline: none;
 }
 .busca-obra:focus { border-color: rgba(var(--gold-rgb), 0.5); }
 .chip .obra { opacity: 0.7; font-weight: 600; }

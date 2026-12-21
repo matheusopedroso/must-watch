@@ -200,3 +200,22 @@ test('nenhuma tela apaga o brilho do .esqueleto', () => {
   }
   assert.deepEqual(fora, [])
 })
+
+/*
+ * Tamanho de texto (21/12/2026): a escala é a de tokens/font.scss (12, 14, 16, 18…). Os 11 px e 13 px que
+ * sobravam (0,6875rem e 0,8125rem: ~200 lugares) viraram 12 e 14. E as classes .txt-size-* existem — antes o
+ * mixin fontSize estava definido, mas nada o incluía.
+ */
+const FORA_DA_ESCALA = /font-size:\s*(0?\.6875rem|0?\.8125rem|11px|13px)\b/
+test('texto: nada de 11 px nem 13 px (fora da escala) nos componentes e no SCSS', () => {
+  const fora = [...arquivos('src', '.vue'), ...arquivos('src/assets', '.scss')]
+    .flatMap((p) => [...readFileSync(p, 'utf8').matchAll(new RegExp(FORA_DA_ESCALA, 'g'))].map((m) => `${p}: ${m[0]}`))
+  assert.deepEqual(fora, [])
+})
+
+test('texto: as classes .txt-size-* da escala existem (só as de interface, de 12 px para cima)', async () => {
+  const { compileString } = await import('sass')
+  const css = compileString('@use "tokens/font";', { loadPaths: ['src/assets'] }).css
+  const tamanhos = Object.fromEntries([...css.matchAll(/\.txt-size-([a-z]+)\s*\{\s*font-size:\s*([\d.]+)rem/g)].map((m) => [m[1], Number(m[2]) * 16]))
+  assert.deepEqual(tamanhos, { sx: 12, smaller: 14, default: 16, sm: 18, md: 24, lg: 30 })
+})

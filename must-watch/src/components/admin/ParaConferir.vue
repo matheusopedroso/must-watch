@@ -146,9 +146,9 @@ async function ver() {
 
 <style scoped>
 .lista { margin: 16px 0 0; padding: 0; list-style: none; }
-.item { border: 1px solid rgba(var(--cream-rgb), 0.07); background: rgba(var(--cream-rgb), 0.03); color: var(--cream); text-decoration: none; font-size: 0.8125rem; }
+.item { border: 1px solid rgba(var(--cream-rgb), 0.07); background: rgba(var(--cream-rgb), 0.03); color: var(--cream); text-decoration: none; font-size: 0.875rem; }
 .item:hover { border-color: rgba(var(--gold-rgb), 0.45); }
 .importada { font-size: 0.75rem; font-weight: 700; color: var(--cream); }
-.selo { font-size: 0.6875rem; padding: 0 8px; border-radius: var(--raio-pilula); border: 1px solid rgba(var(--gold-rgb), 0.45); color: var(--gold); }
+.selo { font-size: 0.75rem; padding: 0 8px; border-radius: var(--raio-pilula); border: 1px solid rgba(var(--gold-rgb), 0.45); color: var(--gold); }
 .abrir { color: var(--gold); font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
 </style>

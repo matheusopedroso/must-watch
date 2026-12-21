@@ -96,7 +96,7 @@ const textoDoBotao = computed(() => {
 .achados { display: grid; gap: 8px; max-height: 320px; overflow-y: auto; }
 .achado {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
-  padding: 8px 16px; border-radius: 12px; font: inherit; font-size: 0.8125rem; color: var(--cream); text-align: left; cursor: pointer;
+  padding: 8px 16px; border-radius: 12px; font: inherit; font-size: 0.875rem; color: var(--cream); text-align: left; cursor: pointer;
   background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.08);
 }
 .achado:hover:not(:disabled) { border-color: rgba(var(--gold-rgb), 0.46); background: rgba(var(--gold-rgb), 0.07); }

@@ -118,7 +118,7 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
 .lado :deep(:is(.btn-principal, .btn-secundario)) {
   min-height: 48px;
   padding-inline: 24px;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -149,7 +149,7 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
   cursor: pointer;
   color: var(--muted);
   text-decoration: none;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.07em;
   text-transform: uppercase;

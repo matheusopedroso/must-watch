@@ -105,7 +105,7 @@ const salvarLegenda = () => { if (legenda.value !== (props.post?.legenda || ''))
 
 .selo-estado {
   padding: 4px 8px; border-radius: var(--raio-pilula); border: 1px solid rgba(var(--cor-rgb), 0.5);
-  color: rgb(var(--cor-rgb)); font-size: 0.6875rem; font-weight: 700; white-space: nowrap;
+  color: rgb(var(--cor-rgb)); font-size: 0.75rem; font-weight: 700; white-space: nowrap;
   --cor-rgb: var(--cream-rgb);
   &.tom-info { --cor-rgb: var(--gold-rgb); }
   &.tom-sucesso { --cor-rgb: var(--teal-rgb); }

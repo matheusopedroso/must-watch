@@ -161,7 +161,7 @@ async function aplicar() {
 </template>
 
 <style scoped>
-.rotulo { display: block; margin-bottom: 8px; color: var(--muted); font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.rotulo { display: block; margin-bottom: 8px; color: var(--muted); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; }
 .atalhos { display: flex; flex-wrap: wrap; gap: 8px; }
 .previa-estudio { color: var(--teal) !important; }
 .previa-estudio.vazio { color: var(--erro) !important; }

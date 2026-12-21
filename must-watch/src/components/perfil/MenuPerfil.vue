@@ -177,8 +177,8 @@ async function sairDaqui() {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.cabeca-textos strong { font-family: var(--ui); font-size: 0.8125rem; font-weight: 700; }
-.cabeca-textos span { margin-top: 4px; color: var(--muted); font-size: 0.6875rem; }
+.cabeca-textos strong { font-family: var(--ui); font-size: 0.875rem; font-weight: 700; }
+.cabeca-textos span { margin-top: 4px; color: var(--muted); font-size: 0.75rem; }
 
 .itens { display: grid; gap: 4px; }
 .item {
@@ -187,7 +187,7 @@ async function sairDaqui() {
   background: none;
   color: var(--cream);
   font-family: var(--ui);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 600;
   text-align: left;
   text-decoration: none;

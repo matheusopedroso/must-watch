@@ -182,7 +182,7 @@ async function definirEditor(p, mudanca) {
 <style scoped>
 .busca {
   flex: 1 1 240px; min-width: 0; min-height: 40px; padding: 0 16px; border-radius: var(--raio-pilula); border: 1px solid rgba(var(--cream-rgb), 0.14);
-  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font-family: var(--ui); font-size: 0.8125rem; outline: none;
+  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font-family: var(--ui); font-size: 0.875rem; outline: none;
 }
 .busca:focus { border-color: rgba(var(--gold-rgb), 0.5); }
 
@@ -227,7 +227,7 @@ async function definirEditor(p, mudanca) {
   .c-vistos, .c-listas { text-align: right; }
 }
 
-.avatar { width: 32px; height: 32px; flex: 0 0 32px; object-fit: cover; background: rgba(var(--gold-rgb), 0.16); color: var(--gold); font-weight: 800; font-size: 0.8125rem; }
+.avatar { width: 32px; height: 32px; flex: 0 0 32px; object-fit: cover; background: rgba(var(--gold-rgb), 0.16); color: var(--gold); font-weight: 800; font-size: 0.875rem; }
 .nome { min-width: 0; gap: 2px; }
 .nome strong { font-size: 0.8438rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nome small { color: var(--muted); font-size: var(--texto-min); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

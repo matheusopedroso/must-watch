@@ -373,6 +373,6 @@ textarea.campo { min-height: 160px; }
 .pronto { border: 1px solid rgba(var(--teal-rgb), 0.5); background: rgba(var(--teal-rgb), 0.08); }
 .marcadores { border: 1px solid rgba(var(--cream-rgb), 0.08); background: rgba(var(--cream-rgb), 0.03); }
 .marcadores summary { cursor: pointer; }
-.lista-marcadores { margin: 0; padding-left: 24px; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.lista-marcadores { margin: 0; padding-left: 24px; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
 .btn-link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 0.75rem; text-decoration: underline; cursor: pointer; }
 </style>

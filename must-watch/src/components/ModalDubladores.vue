@@ -222,8 +222,8 @@ async function puxarDaWiki(d) {
 .clicavel { cursor: pointer; }
 .clicavel:hover { border-color: rgba(var(--gold-rgb), 0.46); background: rgba(var(--gold-rgb), 0.07); }
 .info { flex: 1; min-width: 0; }
-.nome { display: block; font-family: var(--ui); font-size: 0.8125rem; font-weight: 700; }
-.estudio { display: block; margin-top: 4px; color: var(--muted); font-family: var(--ui); font-size: 0.6875rem; }
+.nome { display: block; font-family: var(--ui); font-size: 0.875rem; font-weight: 700; }
+.estudio { display: block; margin-top: 4px; color: var(--muted); font-family: var(--ui); font-size: 0.75rem; }
 .estudio-link {
   padding: 0;
   border: 0;
@@ -242,7 +242,7 @@ async function puxarDaWiki(d) {
   border: 1px solid rgba(var(--gold-rgb), 0.5); color: var(--gold);
   font-family: var(--ui); font-size: 0.6562rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
 }
-.observacao { display: block; margin-top: 4px; color: var(--gold); font-family: var(--ui); font-size: 0.6875rem; font-style: italic; }
+.observacao { display: block; margin-top: 4px; color: var(--gold); font-family: var(--ui); font-size: 0.75rem; font-style: italic; }
 svg { width: 18px; height: 18px; stroke: var(--muted); stroke-width: 1.8; }
 .seta { width: 16px; height: 16px; flex: 0 0 auto; }
 .clicavel:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }

@@ -237,7 +237,7 @@ function usarTitulo() {
 .opcao input { margin-top: 4px; }
 /* "Mais opções": o que se usa pouco fica fechado (antes, 5 botões do mesmo tamanho na mesma linha) */
 .mais-opcoes { padding-top: 16px; border-top: 1px solid rgba(var(--cream-rgb), 0.08); }
-.mais-opcoes summary { color: var(--muted); font-size: 0.8125rem; }
+.mais-opcoes summary { color: var(--muted); font-size: 0.875rem; }
 .mais-opcoes[open] summary { color: var(--cream); }
 .numeros-simulacao div { display: grid; }
 /* o "Esquecer" no meio da dica (o estilo do admin.css vale só dentro de .memoria) */

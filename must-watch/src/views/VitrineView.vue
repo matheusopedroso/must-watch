@@ -55,7 +55,7 @@ onMounted(() => { ui.inicioPronto = true })
 .vitrine { position: relative; margin-top: calc(-1 * var(--topo-pagina)); --largura-topo: 1120px; }
 .miolo { width: min(1120px, 100%); margin: 0 auto; }
 .rodape-vitrine { width: min(1120px, 100%); margin-inline: auto; }
-.rodape-vitrine a { color: var(--muted); font-family: var(--ui); font-size: 0.8125rem; text-decoration: none; }
+.rodape-vitrine a { color: var(--muted); font-family: var(--ui); font-size: 0.875rem; text-decoration: none; }
 .rodape-vitrine a:hover { color: var(--gold); }
 .rodape-vitrine small { font-size: 0.75rem; }
 </style>

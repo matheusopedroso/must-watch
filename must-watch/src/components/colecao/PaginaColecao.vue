@@ -319,7 +319,7 @@ function compartilhar() {
 .tipo-label {
   display: inline-flex; padding: 4px 8px; border-radius: 999px;
   color: var(--teal); border: 1px solid rgba(var(--teal-rgb), 0.36); background: rgba(var(--ink-rgb), 0.34);
-  font-size: 0.6875rem; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase;
+  font-size: 0.75rem; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase;
 }
 h1 { font-family: var(--display); font-size: clamp(2rem, 5vw, 4.2rem); line-height: 0.98; margin: 16px 0 8px; }
 .hero-meta {

@@ -62,7 +62,7 @@ const itens = computed(() => [
 @keyframes gira { to { transform: rotate(1turn); } }
 .numeros { list-style: none; }
 strong { font-family: var(--display); font-size: 2rem; line-height: 1.1; color: var(--gold); font-variant-numeric: tabular-nums; }
-span { font-size: 0.8125rem; }
+span { font-size: 0.875rem; }
 p { max-width: 560px; margin-inline: auto; line-height: 1.6; }
 @media (prefers-reduced-motion: reduce) { .chamada::before { animation: none; } }
 </style>

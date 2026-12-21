@@ -14,7 +14,7 @@
 .voz-modal-item:hover { border-color: rgba(var(--gold-rgb), 0.46); background: rgba(var(--gold-rgb), 0.07); }
 .voz-modal-item img, .voz-modal-sem-poster { width: 46px; aspect-ratio: 2 / 3; border-radius: 6px; object-fit: cover; background: var(--ink-2); }
 .voz-modal-info { min-width: 0; display: grid; gap: 4px; }
-.voz-modal-info strong { font-size: 0.8125rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.voz-modal-info strong { font-size: 0.875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* o nome original (Фёдор Бондарчук) pequeno, depois do latino (Fedor Bondarchuk) */
 .voz-modal-info strong .nome-original { margin-left: 8px; font-size: var(--texto-min); font-weight: 600; }
 .voz-modal-info span { color: var(--muted); font-size: var(--texto-min); }

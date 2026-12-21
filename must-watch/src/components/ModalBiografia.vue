@@ -31,7 +31,7 @@ const emit = defineEmits(['fechar'])
 .texto-modal-longo {
   margin: 24px 0 0;
   color: rgba(var(--cream-rgb), 0.84);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   line-height: 1.8;
   white-space: pre-line;
 }

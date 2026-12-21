@@ -102,7 +102,7 @@ const estadoDaOpcao = (o) => {
 .opcao.certa { border-color: var(--teal); background: rgba(var(--teal-rgb), 0.18); }
 .opcao.errada { border-color: var(--erro); background: rgba(var(--erro-rgb), 0.16); }
 .opcao.apagada { opacity: 0.45; }
-.link-voz { color: var(--gold); font-size: 0.8125rem; font-weight: 700; }
+.link-voz { color: var(--gold); font-size: 0.875rem; font-weight: 700; }
 
 /* tablet e celular: o contador em cima, o pôster pequeno ao lado do personagem, as opções embaixo */
 @media (max-width: 760px) {

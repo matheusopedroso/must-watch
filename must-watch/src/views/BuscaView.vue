@@ -431,7 +431,7 @@ const exemplo = computed(() => {
 .filtros > * { flex: 0 0 auto; }
 /* os exemplos e os atalhos ficam fora do topo: a mesma largura do conteúdo, alinhados com o campo */
 .exemplos-busca, .atalhos { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); }
-.exemplos-busca { margin: 16px auto; font-size: 0.8125rem; }
+.exemplos-busca { margin: 16px auto; font-size: 0.875rem; }
 .atalhos {
   /* os 4 numa linha no computador (2 × 2 no tablet) */
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px;

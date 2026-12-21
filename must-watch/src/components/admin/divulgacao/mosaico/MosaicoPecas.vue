@@ -60,5 +60,5 @@ const iniciais = (t) => String(t || '').split(/\s+/).filter(Boolean).slice(0, 2)
   overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
 }
 .marca { position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; background: var(--gold); color: var(--ink, #14100b); font-size: 0.75rem; font-weight: 800; }
-.link-acao { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 0.8125rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.link-acao { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 0.875rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 </style>

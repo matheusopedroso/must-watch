@@ -63,8 +63,8 @@ const emit = defineEmits(['fechar', 'abrir-ator', 'abrir-dublador'])
 .clicavel { cursor: pointer; }
 .clicavel:hover, .clicavel:focus-visible { border-color: rgba(var(--gold-rgb), 0.46); background: rgba(var(--gold-rgb), 0.07); outline: none; }
 .info { flex: 1; min-width: 0; }
-.nome { display: block; font-family: var(--ui); font-size: 0.8125rem; font-weight: 700; }
-.ator { display: block; margin-top: 4px; color: var(--muted); font-family: var(--ui); font-size: 0.6875rem; }
-.observacao { display: block; margin-top: 4px; color: var(--gold); font-family: var(--ui); font-size: 0.6875rem; font-style: italic; }
+.nome { display: block; font-family: var(--ui); font-size: 0.875rem; font-weight: 700; }
+.ator { display: block; margin-top: 4px; color: var(--muted); font-family: var(--ui); font-size: 0.75rem; }
+.observacao { display: block; margin-top: 4px; color: var(--gold); font-family: var(--ui); font-size: 0.75rem; font-style: italic; }
 .modal-acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 </style>

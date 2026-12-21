@@ -108,11 +108,11 @@ const temDados = computed(() => lote.value && (lote.value.naFila != null || ulti
 <style scoped>
 .numeros { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
 .valor { font-size: 1.5rem; line-height: 1.2; }
-.selo { font-size: 0.6875rem; padding: 0 8px; border-radius: 999px; border: 1px solid rgba(var(--cream-rgb), 0.16); color: var(--muted); }
+.selo { font-size: 0.75rem; padding: 0 8px; border-radius: 999px; border: 1px solid rgba(var(--cream-rgb), 0.16); color: var(--muted); }
 .selo.pausado { border-color: rgba(var(--alerta-atencao-rgb), 0.6); color: rgb(var(--alerta-atencao-rgb)); }
-.rodada { font-size: 0.8125rem; }
-.subtitulo { font-size: 0.8125rem; color: var(--muted); font-weight: 700; }
-.lista { list-style: none; font-size: 0.8125rem; }
+.rodada { font-size: 0.875rem; }
+.subtitulo { font-size: 0.875rem; color: var(--muted); font-weight: 700; }
+.lista { list-style: none; font-size: 0.875rem; }
 .lista a, .conferir { color: var(--gold); text-decoration: none; }
 .conferir { font-size: 0.75rem; font-weight: 700; }
 </style>

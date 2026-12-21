@@ -177,13 +177,13 @@ async function enviar() {
 <style scoped>
 .titulo { margin: 8px 0 4px; font-family: var(--display); font-size: 1.5rem; line-height: 1.1; text-align: center; }
 .tipos { display: flex; justify-content: center; gap: 8px; margin-bottom: 16px; }
-.rotulo { display: block; margin: 16px 0 8px; color: var(--muted); font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.rotulo { display: block; margin: 16px 0 8px; color: var(--muted); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; }
 .rotulo small { text-transform: none; letter-spacing: 0; }
 .resultados { display: grid; gap: 4px; margin-top: 8px; max-height: 240px; overflow-y: auto; overscroll-behavior: contain; }
 .resultado, .escolhido {
   display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 8px; border-radius: 12px;
   border: 1px solid transparent; background: rgba(var(--cream-rgb), 0.03); color: var(--cream);
-  font: inherit; font-size: 0.8125rem; text-align: left; cursor: pointer;
+  font: inherit; font-size: 0.875rem; text-align: left; cursor: pointer;
 }
 .resultado:hover:not(:disabled), .resultado.marcado { border-color: rgba(var(--selecao-rgb), 0.46); background: rgba(var(--selecao-rgb), 0.06); }
 .resultado:disabled { opacity: 0.5; cursor: default; }

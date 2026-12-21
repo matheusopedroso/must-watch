@@ -80,8 +80,8 @@ watch(() => [props.aberto, props.lista], ([aberto, lista]) => {
 .item:hover:not(:disabled) { border-color: rgba(var(--gold-rgb),0.46); background: rgba(var(--gold-rgb),0.07); }
 .item:disabled { cursor: default; }
 .info { min-width: 0; display: grid; gap: 4px; }
-.info strong { font-size: 0.8125rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.extra, .obs { color: var(--muted); font-size: 0.6875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.info strong { font-size: 0.875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.extra, .obs { color: var(--muted); font-size: 0.75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .extra.gold { color: var(--gold); }
 .obs { font-style: italic; }
 .seta { width: 16px; height: 16px; stroke: var(--muted); stroke-width: 1.8; }

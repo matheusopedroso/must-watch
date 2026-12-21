@@ -120,9 +120,9 @@ function terminar(completo) {
 .link:hover { color: var(--cream); }
 .parte { flex: 1; height: 4px; background: rgba(var(--cream-rgb), 0.12); transition: background 0.3s; }
 .parte.feita { background: var(--gold); }
-.contador { margin: 0 0 8px; font-family: var(--ui); font-size: 0.6875rem; letter-spacing: 0.12em; }
+.contador { margin: 0 0 8px; font-family: var(--ui); font-size: 0.75rem; letter-spacing: 0.12em; }
 .titulo { margin: 0; font-family: var(--display); font-size: 2rem; line-height: 1.1; outline: none; }
-.texto { margin-top: 8px; font-size: 0.8125rem; line-height: 1.6; max-width: 52ch; }
+.texto { margin-top: 8px; font-size: 0.875rem; line-height: 1.6; max-width: 52ch; }
 /* a ação fica sempre à mão no fim da tela */
 .rodape {
   position: sticky; bottom: 0; z-index: 2;

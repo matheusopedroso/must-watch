@@ -174,7 +174,7 @@ const aparencia = (id) => ({ ...(APARENCIA_PLANO[id] || APARENCIA_PLANO.gratis),
 
 .veio-de {
   margin: 0 0 24px; border: 1px solid rgba(var(--gold-rgb), 0.35); background: rgba(var(--gold-rgb), 0.08);
-  color: var(--cream); font-size: 0.8125rem; line-height: 1.6; text-align: center;
+  color: var(--cream); font-size: 0.875rem; line-height: 1.6; text-align: center;
 }
 .veio-de strong { color: var(--gold); }
 
@@ -203,7 +203,7 @@ const aparencia = (id) => ({ ...(APARENCIA_PLANO[id] || APARENCIA_PLANO.gratis),
 
 .cabeca { justify-items: start; }
 .nome { font-family: var(--display); font-size: 1.75rem; color: rgb(var(--cor-plano)); }
-.frase { color: var(--muted); font-size: 0.8125rem; line-height: 1.5; }
+.frase { color: var(--muted); font-size: 0.875rem; line-height: 1.5; }
 .preco { margin-top: 8px; font-family: var(--display); font-size: 2rem; line-height: 1.1; }
 .acao {
   justify-self: stretch; min-height: 48px; margin-top: 8px; padding: 0 24px;
@@ -227,7 +227,7 @@ const aparencia = (id) => ({ ...(APARENCIA_PLANO[id] || APARENCIA_PLANO.gratis),
 
 .limites { padding: 16px; border-radius: var(--raio); background: rgba(var(--cream-rgb), 0.04); }
 .limite dt { color: var(--muted); font-size: 0.75rem; min-width: 0; }
-.limite dd { font-size: 0.8125rem; font-weight: 700; white-space: nowrap; }
+.limite dd { font-size: 0.875rem; font-weight: 700; white-space: nowrap; }
 .limite .valor.melhor { color: rgb(var(--cor-plano)); }
 
 .rodape {

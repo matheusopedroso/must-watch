@@ -126,6 +126,6 @@ const abrirPessoa = (p) => router.push({ name: 'ator', params: { id: p.pessoa.id
   color: var(--cream); font: inherit; font-weight: 700; font-size: 0.875rem; text-align: left;
 }
 .pessoa:hover { color: var(--gold); }
-.motivo { margin: 0; max-width: 80ch; font-size: 0.8125rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.motivo { margin: 0; max-width: 80ch; font-size: 0.875rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 .contato { margin: 0; color: var(--muted); font-size: 0.75rem; }
 </style>

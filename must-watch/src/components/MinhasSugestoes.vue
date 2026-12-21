@@ -73,7 +73,7 @@ const proposta = (s) => (s.tipo === 'estudio'
   background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.06);
 }
 .info { flex: 1; min-width: 0; display: grid; gap: 4px; }
-.info strong { font-size: 0.8125rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.info strong { font-size: 0.875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .info span { color: var(--muted); font-size: var(--texto-min); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .status {
   flex: 0 0 auto; padding: 4px 8px; border-radius: var(--raio-pilula); font-size: var(--texto-min); font-weight: 800;

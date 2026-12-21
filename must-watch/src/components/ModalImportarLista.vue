@@ -170,7 +170,7 @@ watch(() => props.aberto, (a) => { if (a && etapa.value !== 'parado' && !ocupado
 .descricao { margin: 0 0 16px; color: var(--muted); font-size: 0.75rem; text-align: center; line-height: 1.55; }
 .descricao b { color: var(--cream); }
 .tipos { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 8px; }
-.rotulo { display: block; margin: 16px 0 8px; color: var(--muted); font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.rotulo { display: block; margin: 16px 0 8px; color: var(--muted); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; }
 .rotulo small { text-transform: none; letter-spacing: 0; }
 .campo.area { min-height: 160px; font-size: 0.875rem; }
 .arquivo {

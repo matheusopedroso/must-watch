@@ -129,7 +129,7 @@ const abrirDublador = (v) => irPara(router, rotaPessoa(v?.id))
   .poster:hover { border-color: rgba(var(--gold-rgb), 0.6); }
   .poster:hover img { scale: 1.05; }
 }
-.sem-poster { display: grid; place-items: center; height: 100%; color: var(--muted); font-size: 0.6875rem; text-align: center; }
+.sem-poster { display: grid; place-items: center; height: 100%; color: var(--muted); font-size: 0.75rem; text-align: center; }
 .outra {
   width: 100%;
   padding: 8px 16px 8px 8px;

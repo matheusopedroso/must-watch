@@ -313,7 +313,7 @@ function salvar() {
 .resultado { cursor: pointer; }
 .resultado:hover:not(:disabled) { border-color: rgba(var(--gold-rgb), 0.46); background: rgba(var(--gold-rgb), 0.07); }
 .resultado:disabled { opacity: 0.5; cursor: default; }
-.resultado small { color: var(--muted); font-size: 0.6875rem; }
+.resultado small { color: var(--muted); font-size: 0.75rem; }
 .resultado-linha { position: relative; }
 .resultado.com-desativar { padding-right: 48px; }
 .desativar {
@@ -325,7 +325,7 @@ function salvar() {
 .desativar svg { width: 15px; height: 15px; stroke: var(--muted); stroke-width: 1.8; }
 .resultado-linha:hover .desativar { opacity: 1; }
 .desativar:hover svg, .desativar:focus-visible svg { stroke: var(--erro); }
-.nome { flex: 1; min-width: 0; font-family: var(--ui); font-size: 0.8125rem; font-weight: 700; }
+.nome { flex: 1; min-width: 0; font-family: var(--ui); font-size: 0.875rem; font-weight: 700; }
 svg { width: 18px; height: 18px; stroke: var(--muted); stroke-width: 1.8; }
 .remover {
   display: grid; place-items: center; width: 30px; height: 30px; flex: 0 0 auto;
@@ -335,13 +335,13 @@ svg { width: 18px; height: 18px; stroke: var(--muted); stroke-width: 1.8; }
 .remover:hover { border-color: var(--erro); }
 .remover:hover svg { stroke: var(--erro); }
 .temporadas { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
-.temporadas-rotulo { color: var(--muted); font-family: var(--ui); font-size: 0.6875rem; margin-right: 4px; }
+.temporadas-rotulo { color: var(--muted); font-family: var(--ui); font-size: 0.75rem; margin-right: 4px; }
 .chip-temporada {
   padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(var(--cream-rgb), 0.14);
-  background: none; color: var(--muted); font-family: var(--ui); font-size: 0.6875rem; font-weight: 700; cursor: pointer;
+  background: none; color: var(--muted); font-family: var(--ui); font-size: 0.75rem; font-weight: 700; cursor: pointer;
 }
 .chip-temporada.ativa { border-color: var(--selecao); background: rgba(var(--selecao-rgb), 0.14); color: var(--selecao); }
-.estudios-temporada { margin: 8px 4px 0; color: var(--muted); font-size: 0.6875rem; line-height: 1.5; }
+.estudios-temporada { margin: 8px 4px 0; color: var(--muted); font-size: 0.75rem; line-height: 1.5; }
 .campo-estudio { margin-top: 8px; padding: 8px 16px; font-size: 0.75rem; }
 .campo-observacao {
   width: 100%; box-sizing: border-box; margin-top: 8px; padding: 8px 16px; border-radius: 999px;
@@ -356,7 +356,7 @@ svg { width: 18px; height: 18px; stroke: var(--muted); stroke-width: 1.8; }
   font-family: var(--ui); font-size: 0.75rem; cursor: pointer;
 }
 .item.trocando { border-color: var(--gold); background: rgba(var(--gold-rgb), 0.08); }
-.origem { display: block; margin-top: 4px; color: var(--muted); font-size: 0.6875rem; font-weight: 400; }
+.origem { display: block; margin-top: 4px; color: var(--muted); font-size: 0.75rem; font-weight: 400; }
 .trocar { margin-right: 8px; }
 .trocar:hover { border-color: var(--gold); }
 .trocar:hover svg { stroke: var(--gold); }

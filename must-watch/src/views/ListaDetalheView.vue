@@ -423,7 +423,7 @@ async function excluir() {
 /* separa os chips de status do "Com dublagem" */
 /* lista que não existe: o "‹ Listas" e o aviso, sem banner */
 .sem-lista { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); margin: 0 auto; padding-top: 16px; }
-.sem-dublagem { margin: 0 auto; padding: 16px; max-width: 620px; font-size: 0.8125rem; }
+.sem-dublagem { margin: 0 auto; padding: 16px; max-width: 620px; font-size: 0.875rem; }
 .voltar {
   justify-self: start;
   color: var(--muted);

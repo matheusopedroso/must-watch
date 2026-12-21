@@ -399,7 +399,7 @@ const escolher = (acao) => {
 
 <style scoped>
 .dubladores { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); margin: 0 auto 48px; }
-.link-recontar { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 0.8125rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.link-recontar { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 0.875rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .voz { position: relative; min-width: 0; list-style: none; }
 .entrada .voz { animation: subir 0.25s ease both; }
 /* o "⋮" do admin no canto da foto (o "N títulos" fica no outro canto) */

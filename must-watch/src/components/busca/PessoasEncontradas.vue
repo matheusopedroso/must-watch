@@ -58,7 +58,7 @@ defineProps({
 }
 .nome {
   overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-  font-family: var(--ui); font-size: 0.8125rem; font-weight: 700; line-height: 1.3;
+  font-family: var(--ui); font-size: 0.875rem; font-weight: 700; line-height: 1.3;
 }
 .detalhe {
   overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;

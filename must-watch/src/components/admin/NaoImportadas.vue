@@ -239,7 +239,7 @@ const rotaDoTitulo = (chave) => {
 <style scoped>
 .busca {
   min-height: 40px; padding: 0 16px; border-radius: var(--raio-pilula); border: 1px solid rgba(var(--cream-rgb), 0.14);
-  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font-family: var(--ui); font-size: 0.8125rem; outline: none;
+  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font-family: var(--ui); font-size: 0.875rem; outline: none;
 }
 .busca { flex: 1 1 240px; min-width: 0; }
 .motivo { width: auto; flex: 0 1 280px; }

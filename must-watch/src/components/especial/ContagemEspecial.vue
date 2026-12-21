@@ -66,7 +66,7 @@ const quando = computed(() => formatarData(props.ate, { day: '2-digit', month: '
 <style scoped>
 .contagem { border: 1px solid rgba(var(--gold-rgb), 0.35); background: rgba(var(--gold-rgb), 0.06); }
 .rotulo { font-size: 1.125rem; }
-small { font-size: 0.8125rem; }
+small { font-size: 0.875rem; }
 .parte { min-width: 72px; text-align: center; background: rgba(var(--gold-rgb), 0.12); }
 .parte strong { font-size: 1.875rem; line-height: 1.1; color: var(--gold); font-variant-numeric: tabular-nums; }
 /* o evento: a borda acesa e um brilho que pulsa devagar */

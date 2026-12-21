@@ -156,5 +156,5 @@ a { color: var(--gold); }
 .fontes small { display: block; color: var(--muted); font-size: 0.75rem; }
 .dica { margin-top: 16px; color: var(--muted); font-size: 0.7812rem; }
 .acoes { margin-top: 8px; }
-.versao { margin: 16px 0 0; color: var(--muted); font-size: 0.6875rem; letter-spacing: 0.08em; }
+.versao { margin: 16px 0 0; color: var(--muted); font-size: 0.75rem; letter-spacing: 0.08em; }
 </style>

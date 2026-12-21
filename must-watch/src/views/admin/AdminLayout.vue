@@ -184,7 +184,7 @@ useEventListener(document, 'keydown', (e) => {
 .corpo { margin-left: 256px; min-height: 100vh; padding: 0 32px 40px; }
 .topo { padding: 32px 0 24px; }
 h1 { margin: 0; font-family: var(--display); font-size: 1.6rem; line-height: 1.2; }
-.subtitulo { margin: 4px 0 0; color: var(--muted); font-size: 0.8125rem; }
+.subtitulo { margin: 4px 0 0; color: var(--muted); font-size: 0.875rem; }
 .abrir, .fechar, .veu, .lupa { display: none; }
 
 /* celular e tablet: o menu vira gaveta e o topo gruda em cima */

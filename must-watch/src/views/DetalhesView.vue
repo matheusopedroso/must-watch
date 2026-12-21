@@ -605,7 +605,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
 .hero-titulo .hero-info,
 .hero-titulo .hero-extra { grid-column: 1; }
 .hero-ficha { grid-column: 2; grid-row: 1 / span 2; align-self: end; }
-.generos { margin: 0 0 8px; color: var(--cream); font-size: 0.8125rem; font-weight: 600; }
+.generos { margin: 0 0 8px; color: var(--cream); font-size: 0.875rem; font-weight: 600; }
 /* "Banner": no canto de cima, à direita, logo abaixo do menu (computador) ou da barra (celular) */
 .trocar-banner {
   position: absolute; z-index: 3;

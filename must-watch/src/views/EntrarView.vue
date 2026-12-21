@@ -112,14 +112,14 @@ h1 {
   background: linear-gradient(100deg, var(--cream) 30%, var(--gold) 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
-.texto { margin: 16px 0; color: var(--muted); font-size: 0.8125rem; line-height: 1.6; }
-.verificando { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--muted); font-size: 0.8125rem; }
+.texto { margin: 16px 0; color: var(--muted); font-size: 0.875rem; line-height: 1.6; }
+.verificando { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--muted); font-size: 0.875rem; }
 .giro { --giro-tamanho: 14px; }
 /* botões em pílula: assets/components/_botao-pilula.scss; os de conta, sem caixa alta */
-.btn-google { letter-spacing: 0.04em; text-transform: none; font-size: 0.8125rem; }
+.btn-google { letter-spacing: 0.04em; text-transform: none; font-size: 0.875rem; }
 .btn-google svg { width: 18px; height: 18px; flex: 0 0 auto; }
 button:disabled { opacity: 0.5; cursor: default; }
-.vantagens { margin: 0 0 24px; list-style: none; text-align: left; color: var(--cream); font-size: 0.8125rem; line-height: 1.5; }
+.vantagens { margin: 0 0 24px; list-style: none; text-align: left; color: var(--cream); font-size: 0.875rem; line-height: 1.5; }
 .vantagens li::before { content: '✓'; color: var(--gold); font-weight: 700; }
 .link-sobre {
   display: block; margin-top: 16px; color: var(--muted); font-size: 0.75rem; text-align: center;

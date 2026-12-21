@@ -93,7 +93,7 @@ const fracaoDisfarcada = computed(() => (props.previa?.amostra ? disfarcados.val
 /* o IP é curto: a coluna dele fica estreita e a dos user-agents (longos) ganha o resto */
 .grade-origem { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
 @media (max-width: 860px) { .grade-origem { grid-template-columns: 1fr; } }
-.tabela-origem { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
+.tabela-origem { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
 .tabela-origem th { color: var(--muted); font-family: var(--ui); font-size: 0.75rem; font-weight: 700; text-align: left; padding: 0 8px 8px 0; }
 .tabela-origem td { padding: 8px 8px 8px 0; border-top: 1px solid rgba(var(--cream-rgb), 0.06); }
 .tabela-origem th:last-child, .tabela-origem td:last-child { text-align: right; padding-right: 0; }

@@ -74,7 +74,7 @@ p { font-size: 0.875rem; line-height: 1.55; }
   border: 1px solid rgba(var(--gold-rgb), 0.5);
   background: rgba(var(--gold-rgb), 0.12);
   color: var(--gold);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;

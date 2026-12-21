@@ -457,7 +457,7 @@ function abrir(d) {
 .foto:focus-visible { outline: none; }
 
 .nome, .estudio { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.nome { font-size: 0.8125rem; line-height: 1.3; }
+.nome { font-size: 0.875rem; line-height: 1.3; }
 .papel { max-width: 100%; color: var(--muted); font-size: var(--texto-min); line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .estudio { color: var(--gold); font-size: var(--texto-min); font-weight: 700; line-height: 1.5; }
 .ficha-dublagem {
@@ -465,7 +465,7 @@ function abrir(d) {
   padding: 16px 16px; border-radius: var(--raio); background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.06);
 }
 .ficha-dublagem dt { color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
-.ficha-dublagem dd { margin: 4px 0 0; color: var(--cream); font-size: 0.8125rem; line-height: 1.4; }
+.ficha-dublagem dd { margin: 4px 0 0; color: var(--cream); font-size: 0.875rem; line-height: 1.4; }
 .acoes-cabecalho { display: flex; flex-wrap: wrap; gap: 8px; }
 .modal-titulo { margin: 8px 0 4px; font-family: var(--display); font-size: 1.375rem; text-align: center; }
 .modal-desc { margin: 0 0 16px; color: var(--muted); font-size: 0.75rem; text-align: center; }

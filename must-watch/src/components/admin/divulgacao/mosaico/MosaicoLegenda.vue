@@ -20,5 +20,5 @@ const emit = defineEmits(['copiar', 'voltar'])
 </template>
 
 <style scoped>
-textarea.campo { font-size: 0.8125rem; }
+textarea.campo { font-size: 0.875rem; }
 </style>

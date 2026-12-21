@@ -103,7 +103,7 @@ const detalhe = (d) => [props.ehSerie ? rotuloTemporadas(d.temporadas) : '', d.e
   gap: 8px;
 }
 .item-quem { gap: 4px; min-width: 0; }
-.item-quem strong { font-size: 0.8125rem; }
+.item-quem strong { font-size: 0.875rem; }
 .item-quem span { font-size: var(--texto-min); }
 .item-tags { justify-content: flex-end; min-width: 0; max-width: 320px; }
 .cortar { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -131,7 +131,7 @@ const detalhe = (d) => [props.ehSerie ? rotuloTemporadas(d.temporadas) : '', d.e
 
 .selo {
   padding: 4px 8px; border-radius: var(--raio-pilula); border: 1px solid rgba(var(--cream-rgb), 0.14);
-  color: var(--muted); font-size: 0.6875rem; font-weight: 700; white-space: nowrap;
+  color: var(--muted); font-size: 0.75rem; font-weight: 700; white-space: nowrap;
 }
 .novo .selo { border-color: rgba(var(--teal-rgb), 0.5); color: var(--teal); }
 .soma .selo { border-color: rgba(var(--gold-rgb), 0.5); color: var(--gold); }

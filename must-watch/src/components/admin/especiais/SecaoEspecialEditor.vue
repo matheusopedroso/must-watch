@@ -436,8 +436,8 @@ const tirarVoz = (id) => atualizar({ vozes: vozes.value.filter((v) => v.id !== i
 .item + .item { border-top: 1px solid rgba(var(--cream-rgb), 0.06); }
 .poster { width: 40px; aspect-ratio: 2 / 3; flex: 0 0 auto; object-fit: cover; background: rgba(var(--cream-rgb), 0.06); }
 .foto { width: 40px; height: 40px; flex: 0 0 auto; object-fit: cover; background: rgba(var(--cream-rgb), 0.06); }
-.dados { flex: 1; min-width: 0; font-size: 0.8125rem; }
+.dados { flex: 1; min-width: 0; font-size: 0.875rem; }
 .dados small { color: var(--muted); font-size: 0.75rem; }
-.sugestao { border: 1px solid rgba(var(--gold-rgb), 0.4); background: rgba(var(--gold-rgb), 0.08); font-size: 0.8125rem; }
+.sugestao { border: 1px solid rgba(var(--gold-rgb), 0.4); background: rgba(var(--gold-rgb), 0.08); font-size: 0.875rem; }
 .sugestao small { color: var(--muted); font-size: 0.75rem; }
 </style>

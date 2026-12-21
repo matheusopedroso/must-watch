@@ -117,7 +117,7 @@ watch(() => props.trailers, () => { indisponiveis.value = new Set() })
 .adicionar {
   align-self: start; aspect-ratio: 16 / 9; place-content: center; justify-items: center; gap: 8px; padding: 0; cursor: pointer;
   border: 1px dashed rgba(var(--cream-rgb), 0.28); background: rgba(var(--cream-rgb), 0.02);
-  color: var(--cream); font-family: var(--ui); font-size: 0.8125rem; font-weight: 700;
+  color: var(--cream); font-family: var(--ui); font-size: 0.875rem; font-weight: 700;
 }
 .adicionar:hover, .adicionar:focus-visible { border-color: rgba(var(--gold-rgb), 0.7); color: var(--gold); outline: none; }
 .mais { font-size: 1.5rem; line-height: 1; color: var(--gold); }
@@ -145,7 +145,7 @@ watch(() => props.trailers, () => { indisponiveis.value = new Set() })
 }
 .video:hover .play, .video:focus-visible .play { opacity: 1; }
 .play svg { width: 18px; height: 18px; margin-left: 4px; fill: #fff; }
-.nome { margin-top: 4px; font-family: var(--ui); font-size: 0.8125rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nome { margin-top: 4px; font-family: var(--ui); font-size: 0.875rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rotulo { color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); font-weight: 600; }
 
 @media (prefers-reduced-motion: reduce) {

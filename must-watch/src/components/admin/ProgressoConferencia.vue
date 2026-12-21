@@ -25,6 +25,6 @@ defineProps({ resumo: { type: Object, required: true } })
 </template>
 
 <style scoped>
-.topo { margin: 0; font-size: 0.8125rem; }
+.topo { margin: 0; font-size: 0.875rem; }
 small { font-size: 0.75rem; }
 </style>

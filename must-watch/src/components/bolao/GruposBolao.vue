@@ -92,8 +92,8 @@ const membros = (g) => (g.membrosIds || []).map((uid) => ({ uid, ...(g.membros?.
 .grupo { border: 1px solid rgba(var(--cream-rgb), 0.08); background: rgba(var(--cream-rgb), 0.03); }
 .grupo h3 { font-family: var(--display); font-size: 1.125rem; }
 .codigo-grupo { padding: 4px 8px; border: 1px solid rgba(var(--gold-rgb), 0.45); color: var(--gold); font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.12em; }
-.grupo header > .txt-color-muted, .vazio, .dica-grupo { font-size: 0.8125rem; }
-.membro { padding: 4px 16px 4px 4px; border: 1px solid rgba(var(--cream-rgb), 0.1); font-size: 0.8125rem; }
+.grupo header > .txt-color-muted, .vazio, .dica-grupo { font-size: 0.875rem; }
+.membro { padding: 4px 16px 4px 4px; border: 1px solid rgba(var(--cream-rgb), 0.1); font-size: 0.875rem; }
 .membro .foto { width: 24px; height: 24px; object-fit: cover; }
 .link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: var(--texto-min); text-decoration: underline; cursor: pointer; }
 .pequeno svg { width: 14px; height: 14px; }

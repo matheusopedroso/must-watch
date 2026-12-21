@@ -162,7 +162,7 @@ $fim-do-banner: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55
 
 /* celular: tudo centralizado, como o resto do topo */
 @media (max-width: 560px) {
-  .banner-sinopse, .banner-sinopse-idioma { margin-inline: auto; text-align: center; font-size: 0.8125rem; }
+  .banner-sinopse, .banner-sinopse-idioma { margin-inline: auto; text-align: center; font-size: 0.875rem; }
   .banner-ler-mais { display: block; margin-inline: auto; }
   .banner-progresso-linha { justify-content: center; }
   .banner-barra { flex: 1 1 auto; max-width: 200px; }

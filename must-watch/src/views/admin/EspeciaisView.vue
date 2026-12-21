@@ -118,7 +118,7 @@ function duplicar(especial) {
 <style scoped>
 .item + .item { border-top: 1px solid rgba(var(--cream-rgb), 0.06); }
 .cena { width: 96px; aspect-ratio: 16 / 9; flex: 0 0 auto; object-fit: cover; background: rgba(var(--cream-rgb), 0.06); }
-.dados { flex: 1; min-width: 0; font-size: 0.8125rem; }
+.dados { flex: 1; min-width: 0; font-size: 0.875rem; }
 .dados small { color: var(--muted); font-size: 0.75rem; }
 .nome { overflow: hidden; border: 0; background: none; color: var(--cream); font: inherit; font-weight: 700; text-align: left; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
 .nome:hover, .nome:focus-visible { color: var(--gold); }

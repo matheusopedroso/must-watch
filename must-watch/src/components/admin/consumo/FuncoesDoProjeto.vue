@@ -87,6 +87,6 @@ const totalCobrado = computed(() => (props.funcoes || []).reduce((s, f) => s + f
   .tabela-funcoes tbody tr:last-child { border-bottom: 0; }
   .tabela-funcoes th, .tabela-funcoes td { padding: 0; border: 0; text-align: left; }
   .tabela-funcoes th[scope="row"] { grid-column: 1 / -1; }
-  .tabela-funcoes td::before { content: attr(data-rotulo); display: block; color: var(--muted); font-size: 0.6875rem; }
+  .tabela-funcoes td::before { content: attr(data-rotulo); display: block; color: var(--muted); font-size: 0.75rem; }
 }
 </style>
