@@ -15,6 +15,8 @@ routes = [
   { pattern = "mustwatch.com.br/dados/estudio/*", zone_name = "mustwatch.com.br" },
   { pattern = "mustwatch.com.br/dados/partes/*", zone_name = "mustwatch.com.br" },
   { pattern = "mustwatch.com.br/dados/dublanet/*", zone_name = "mustwatch.com.br" },
+  # a API privada da dublagem (borda.js → apiDublagem; chave no segredo API_CHAVES, criado no painel)
+  { pattern = "mustwatch.com.br/api/v1/*", zone_name = "mustwatch.com.br" },
 ]
 
 # a guarda única das fichas do DubLanet (borda.js → fichasDoDublanet): vale para todos os data centers

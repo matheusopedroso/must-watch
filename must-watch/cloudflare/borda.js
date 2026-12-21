@@ -15,6 +15,7 @@
  * As regras são as mesmas das funções (functions/sentryEnvelope.js e functions/imagemOrigem.js,
  * importadas daqui): mudou lá, muda aqui. As funções do Firebase continuam publicadas como reserva —
  * se o Worker sair do ar (ou a rota for removida), o pedido volta a cair no Firebase Hosting.
+ *   /api/v1/*         a API privada da dublagem (apiDublagem): com chave, no formato do TMDB
  * Publicação: o CI (wrangler deploy, com CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID). Rotas: wrangler.toml.
  * Testes: tests/borda-cloudflare.test.mjs.
  */
@@ -24,6 +25,7 @@ import {
   VALIDADE_AUSENTE, VALIDADE_DOCUMENTO, VALIDADE_INDICE, VALIDADE_NAVEGADOR,
   camposDoFirestore, TOKEN_DE_PAGINA, documentoDoCaminho, dubladorDasPartes, enderecoDasPartes, enderecoDasPartesDoDublador, enderecoFirestore, estudioDoCaminho, indiceDoCaminho, respostaDaBorda,
 } from '../src/utils/dadosPublicos.js'
+import { dublagemParaApi } from '../src/utils/dublagemParaApi.js'
 
 const { conferir } = sentry
 const { TMDB_IMAGENS, USER_AGENT, REFERER_WIKI, origemDaImagem, TIPOS_DE_IMAGEM } = imagens
@@ -271,6 +273,66 @@ function navegador(resposta) {
   return saida
 }
 
+/*
+ * /api/v1/{movie|tv}/{tmdbId}/dubbing: a API privada da dublagem (utils/dublagemParaApi.js; design em
+ * docs/superpowers/specs/2026-12-21-api-dublagem-design.md). Lê pela MESMA cópia de /dados/doc/dublagens/…
+ * (documentosPublicos): obra já aberta no site não custa leitura do banco.
+ *   chave: Authorization: Bearer <uma das chaves do segredo API_CHAVES, separadas por vírgula>; o segredo é
+ *     criado no painel do Cloudflare (nunca no código). Sem segredo: 503 (desligada). Sem/errada: 401.
+ *   404: caminho fora do formato ou obra sem voz · 502: o Firestore não respondeu · OPTIONS: 204 (CORS)
+ */
+const ROTA_DA_API = /^\/api\/v1\/(movie|tv)\/(\d{1,10})\/dubbing$/
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, OPTIONS',
+  'Access-Control-Allow-Headers': 'Authorization',
+  'Access-Control-Max-Age': '86400',
+}
+const respostaDaApi = (status, corpo, extras = {}) => new Response(corpo === null ? null : JSON.stringify(corpo), {
+  status,
+  headers: { ...(corpo === null ? {} : { 'Content-Type': 'application/json; charset=utf-8' }), 'Cache-Control': 'no-store', ...CORS, ...extras },
+})
+
+// comparação em tempo constante (não revela, pelo tempo, quantas letras acertou)
+function mesmaChave(a, b) {
+  const x = String(a)
+  const y = String(b)
+  let diferenca = x.length ^ y.length
+  for (let i = 0; i < Math.max(x.length, y.length); i++) diferenca |= (x.charCodeAt(i) || 0) ^ (y.charCodeAt(i) || 0)
+  return diferenca === 0
+}
+export function chaveValida(cabecalho, segredo) {
+  const recebida = /^Bearer\s+(\S+)$/i.exec(String(cabecalho || '').trim())?.[1]
+  if (!recebida) return false
+  let ok = false
+  for (const chave of String(segredo || '').split(',').map((c) => c.trim()).filter(Boolean)) ok = mesmaChave(recebida, chave) || ok
+  return ok
+}
+
+export async function apiDublagem(request, { buscar = fetch, cache = globalThis.caches?.default, esperar = () => {}, env = {} } = {}) {
+  if (request.method === 'OPTIONS') return respostaDaApi(204, null)
+  if (request.method !== 'GET' && request.method !== 'HEAD') return respostaDaApi(405, { error: 'method_not_allowed' })
+  if (!String(env?.API_CHAVES || '').trim()) return respostaDaApi(503, { error: 'api_disabled' })
+  if (!chaveValida(request.headers.get('authorization'), env.API_CHAVES)) return respostaDaApi(401, { error: 'unauthorized' })
+  const url = new URL(request.url)
+  const m = ROTA_DA_API.exec(url.pathname)
+  if (!m) return respostaDaApi(404, { error: 'not_found' })
+  const tipo = m[1] === 'tv' ? 'serie' : 'filme'
+  const id = Number(m[2])
+
+  const doc = await documentosPublicos(new Request(`${url.origin}/dados/doc/dublagens/${tipo}:${id}`), { buscar, cache, esperar })
+  if (doc.status !== 200) return respostaDaApi(502, { error: 'upstream_unavailable' })
+  if (doc.headers.get('X-Existe') === '0') return respostaDaApi(404, { error: 'not_found' })
+  let dados
+  try {
+    dados = dublagemParaApi(camposDoFirestore((await doc.json())?.fields), { tipo, id })
+  } catch {
+    return respostaDaApi(502, { error: 'upstream_unavailable' })
+  }
+  if (!dados) return respostaDaApi(404, { error: 'not_found' })
+  return respostaDaApi(200, dados, { 'Cache-Control': 'private, max-age=3600' })
+}
+
 export default {
   async fetch(request, env, ctx) {
     const { pathname } = new URL(request.url)
@@ -283,6 +345,7 @@ export default {
     if (pathname.startsWith('/dados/doc/') || pathname.startsWith('/dados/estudio/') || pathname.startsWith('/dados/partes/')) {
       return documentosPublicos(request, { esperar: (p) => ctx.waitUntil(p) })
     }
+    if (pathname.startsWith('/api/')) return apiDublagem(request, { env, esperar: (p) => ctx.waitUntil(p) })
     // rota que não é desta borda (não deveria chegar: wrangler.toml só manda estas): segue para o Firebase
     return fetch(request)
   },
