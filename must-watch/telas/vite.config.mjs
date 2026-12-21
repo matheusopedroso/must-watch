@@ -24,6 +24,8 @@ export default defineConfig({
       { find: /^@\/repositorios\/auditoria$/, replacement: aqui('./falsos/auditoria.js') },
       { find: /^@\/repositorios\/loteManual$/, replacement: aqui('./falsos/loteManual.js') },
       { find: /^@\/repositorios\/dublagens\/obra$/, replacement: aqui('./falsos/obra.js') },
+      { find: /^@\/services\/popularidade$/, replacement: aqui('./falsos/popularidade.js') },
+      { find: /^@\/repositorios\/indices$/, replacement: aqui('./falsos/indices.js') },
       { find: /^@\/(services\/importarDublagem|repositorios\/dublagens\/pendencias|services\/fontes\/dublanet)$/, replacement: aqui('./falsos/motor.js') },
       { find: /^@\/components\/admin\/(ResumoDoLote|CompletarVersoes|CompletarComDublanet|NomesPersonagens|AmostrasEmLote|ResumoDosDubladores)\.vue$/, replacement: aqui('./falsos/FerramentaVazia.vue') },
       { find: /^@\/components\/DescricoesEmLote\.vue$/, replacement: aqui('./falsos/FerramentaVazia.vue') },

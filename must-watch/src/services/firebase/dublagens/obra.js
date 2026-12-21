@@ -359,18 +359,47 @@ export async function listarParaConferirFirebase(limite = 50, { fonte = '' } = {
   const [snap, contagem] = await Promise.all([ordenada, getCount(consulta)])
   return {
     total: contagem.data().count,
-    itens: snap.docs.map((d) => {
-      const dados = d.data() || {}
-      const [tipo, id] = String(dados.chave || d.id).split(':')
-      return {
-        chave: String(dados.chave || d.id), tipo, id: Number(id) || id,
-        pagina: dados.fonte?.titulo || null,
-        fonte: dados.fonte?.nome || '', // de onde veio (DubLanet, Dublagem Wiki, AniList): o selo da lista
-        vozes: Object.values(dados.atores || {}).filter((a) => a?.lista?.length).length,
-        em: Number(dados.revisao?.em) || 0,
-      }
-    }),
+    itens: snap.docs.map(itemParaConferir),
   }
+}
+
+/* um documento de dublagens/ → o item da lista "Para conferir" */
+function itemParaConferir(d) {
+  const dados = d.data() || {}
+  const [tipo, id] = String(dados.chave || d.id).split(':')
+  return {
+    chave: String(dados.chave || d.id), tipo, id: Number(id) || id,
+    pagina: dados.fonte?.titulo || null,
+    fonte: dados.fonte?.nome || '', // de onde veio (DubLanet, Dublagem Wiki, AniList): o selo da lista
+    vozes: Object.values(dados.atores || {}).filter((a) => a?.lista?.length).length,
+    em: Number(dados.revisao?.em) || 0,
+  }
+}
+
+/*
+ * "Para conferir" pela popularidade: fila = as chaves na ordem do ranking (utils/conferirPorPopularidade.js).
+ * Consulta de 30 em 30 (documentId in + status automática) e para ao juntar o limite ou no teto de
+ * lotes: cada documento achado é 1 leitura e cada lote vazio, 1 — o mesmo custo da ordem por data.
+ * → { itens (na ordem da fila), total (todas para conferir, da fonte escolhida), consultas }
+ */
+export async function listarParaConferirPorFilaFirebase(fila = [], limite = 50, { fonte = '', tamanho = 30, maxLotes = 20 } = {}) {
+  if (!firebaseConfigurado) return { itens: [], total: 0, consultas: 0 }
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return { itens: [], total: 0, consultas: 0 }
+  const { collection, documentId, getCount, getDocs, query, where } = contexto.firestore
+  const filtros = [where('revisao.status', '==', 'automatica'), ...(fonte ? [where('fonte.nome', '==', fonte)] : [])]
+  const colecao = collection(contexto.db, 'dublagens')
+  const contagem = getCount(query(colecao, ...filtros))
+  const achadas = []
+  let consultas = 0
+  for (let i = 0; i < fila.length && achadas.length < limite && consultas < maxLotes; i += tamanho) {
+    const lote = fila.slice(i, i + tamanho)
+    const snap = await getDocs(query(colecao, where(documentId(), 'in', lote), ...filtros))
+    consultas += 1
+    const porChave = new Map(snap.docs.map((d) => [d.id, itemParaConferir(d)]))
+    for (const chave of lote) if (porChave.has(chave)) achadas.push(porChave.get(chave))
+  }
+  return { itens: achadas.slice(0, limite), total: (await contagem).data().count, consultas }
 }
 
 /*

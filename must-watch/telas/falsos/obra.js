@@ -9,3 +9,8 @@ export async function listarParaConferir(limite, { fonte = '' } = {}) {
   const itens = fonte && !/dublanet/i.test(fonte) ? [] : DUBLANET
   return { total: itens.length, itens: itens.slice(0, limite) }
 }
+
+export async function listarParaConferirPorFila(fila, limite, { fonte = '' } = {}) {
+  const itens = fila.length ? (await listarParaConferir(limite, { fonte })).itens : []
+  return { total: itens.length, itens, consultas: 1 }
+}

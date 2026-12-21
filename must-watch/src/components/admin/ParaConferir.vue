@@ -6,6 +6,9 @@
  * Lê só ao tocar em "Ver": 1 contagem + até 50 documentos, as mais recentes primeiro; o filtro de fonte separa
  * o lote do DubLanet das que vieram da wiki (trocar a fonte depois de ver lê de novo).
  * A fonte fica na URL (?fonte=dublanet): o aviso do lote no celular e o card do painel abrem aqui já listando.
+ * Ordem "Mais populares no Brasil" (?ordem=populares): o ranking do arquivo estático cruzado com
+ * indices/obrasDubladas (nenhum dos dois lê o banco além do de sempre) e a consulta em lotes de 30
+ * até juntar 50 (utils/conferirPorPopularidade.js): o que mais gente abre é conferido primeiro.
  */
 import NomeDaObra from '@/components/admin/NomeDaObra.vue'
 import CampoSelect from '@/components/campos/CampoSelect.vue'
@@ -31,19 +34,45 @@ const FONTES = [
 const fonteNaUrl = useAbaNaUrl({ validas: FONTES.map((f) => f.valor), padrao: 'todas', parametro: 'fonte' })
 const fonte = computed({ get: () => fonteNaUrl.value, set: (v) => { fonteNaUrl.value = v } })
 const nomeDaFonte = computed(() => FONTES.find((f) => f.valor === fonte.value)?.nome || '')
-// trocar a fonte com a lista aberta: lê de novo (antes de "Ver", só guarda a escolha)
-watch(fonte, () => { if (resultado.value) ver() })
+const ORDENS = [
+  { valor: 'recentes', rotulo: 'Mais recentes' },
+  { valor: 'populares', rotulo: 'Mais populares no Brasil' },
+]
+const ordemNaUrl = useAbaNaUrl({ validas: ORDENS.map((o) => o.valor), padrao: 'recentes', parametro: 'ordem' })
+const ordem = computed({ get: () => ordemNaUrl.value, set: (v) => { ordemNaUrl.value = v } })
+const porPopularidade = computed(() => resultado.value?.ordem === 'populares')
+// trocar a fonte ou a ordem com a lista aberta: lê de novo (antes de "Ver", só guarda a escolha)
+watch([fonte, ordem], () => { if (resultado.value) ver() })
 // o selo de cada item: de onde veio
 const rotuloDaFonte = (nome) => FONTES.find((f) => f.nome && f.nome === nome)?.rotulo || nome || 'Importação automática'
 // chegou com a fonte no link (o aviso do lote, o card do painel): já lista
 onMounted(() => { if (fonte.value !== 'todas') ver() })
 
+async function listarPorData() {
+  const { listarParaConferir } = await import('@/repositorios/dublagens/obra')
+  return { ...(await listarParaConferir(50, { fonte: nomeDaFonte.value })), ordem: 'recentes' }
+}
+
+async function listarPorPopularidade() {
+  const [{ carregarRankingPopular }, { carregarObrasDubladas }, { listarParaConferirPorFila }, util] = await Promise.all([
+    import('@/services/popularidade'), import('@/repositorios/indices'),
+    import('@/repositorios/dublagens/obra'), import('@/utils/conferirPorPopularidade'),
+  ])
+  const [ranking, dubladas] = await Promise.all([carregarRankingPopular(), carregarObrasDubladas().catch(() => new Set())])
+  const fila = util.filaPorPopularidade(ranking, dubladas)
+  if (!fila.length) {
+    ui.avisar('A lista de populares não carregou agora; mostrando as mais recentes.', { icone: 'aviso' })
+    return listarPorData()
+  }
+  const r = await listarParaConferirPorFila(fila, 50, { fonte: nomeDaFonte.value, tamanho: util.TAMANHO_DO_LOTE, maxLotes: util.MAX_LOTES })
+  return { ...r, itens: util.comPosicao(r.itens, ranking), ordem: 'populares' }
+}
+
 async function ver() {
   if (carregando.value) return
   carregando.value = true
   try {
-    const { listarParaConferir } = await import('@/repositorios/dublagens/obra')
-    resultado.value = await listarParaConferir(50, { fonte: nomeDaFonte.value })
+    resultado.value = ordem.value === 'populares' ? await listarPorPopularidade() : await listarPorData()
   } catch (e) {
     ui.avisar(`Não deu para listar agora (${e?.message || e}).`, { icone: 'aviso' })
   } finally {
@@ -60,16 +89,20 @@ async function ver() {
       na aba Elenco e marque como conferida — a página passa a mostrar o selo "Conferida".
     </p>
 
-    <CampoSelect v-model="fonte" class="m-t-default" compacto rotulo="Fonte" :opcoes="FONTES" />
+    <div class="d-flex flex-wrap gap-default m-t-default">
+      <CampoSelect v-model="fonte" compacto rotulo="Fonte" :opcoes="FONTES" />
+      <CampoSelect v-model="ordem" compacto rotulo="Ordem" :opcoes="ORDENS" />
+    </div>
 
     <template v-if="resultado">
-      <p class="dica">{{ resultado.total ? `${plural(resultado.total, 'dublagem para conferir', 'dublagens para conferir')}${resultado.total > resultado.itens.length ? ` (aqui as ${resultado.itens.length} mais recentes)` : ''}` : 'Nada para conferir ✓' }}</p>
+      <p class="dica">{{ resultado.total ? `${plural(resultado.total, 'dublagem para conferir', 'dublagens para conferir')}${resultado.total > resultado.itens.length ? ` (aqui as ${resultado.itens.length} ${porPopularidade ? 'mais populares' : 'mais recentes'})` : ''}` : 'Nada para conferir ✓' }}</p>
       <ul v-if="resultado.itens.length" class="lista d-grid gap-sx">
         <li v-for="item in resultado.itens" :key="item.chave">
           <RouterLink class="item d-flex align-center justify-between gap-sx p-default radius-default" :to="{ name: 'elenco', params: { tipo: item.tipo, id: item.id } }">
             <span class="d-grid gap-sx">
               <strong><NomeDaObra :chave="item.chave" :titulo="item.titulo || item.pagina" /></strong>
               <span class="d-flex flex-wrap align-center gap-sx">
+                <span v-if="item.posicao" class="selo">nº {{ item.posicao }} no Brasil</span>
                 <span class="selo">{{ rotuloDaFonte(item.fonte) }}</span>
                 <span class="importada">{{ item.em ? `Importada em ${dataHora(item.em)}` : 'Importada (sem data)' }}</span>
               </span>

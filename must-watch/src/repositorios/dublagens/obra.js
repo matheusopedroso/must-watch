@@ -15,6 +15,7 @@ export {
   salvarFonteDublagemFirebase as salvarFonteDublagem,
   removerFonteDublagemFirebase as removerFonteDublagem,
   listarParaConferirFirebase as listarParaConferir,
+  listarParaConferirPorFilaFirebase as listarParaConferirPorFila,
   listarParaCompletarFirebase as listarParaCompletar,
   lerDublagensEmPaginasFirebase as lerDublagensEmPaginas,
   gravarPersonagensDaObraFirebase as gravarPersonagensDaObra,
