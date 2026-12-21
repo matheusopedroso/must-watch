@@ -19,6 +19,7 @@ import { normalizarFicha } from '@/utils/fichaDublagem'
 import { mesmoDublador, observacaoJunta, unirTemporadas, listaFinal } from '@/utils/listaImportacao'
 import { papelDe } from '@/utils/papelDublador'
 import { corrigirNome } from '@/utils/corrigirNome'
+import { limparNomeDePessoa, naoEhNomeDePessoa } from '@/utils/nomeDePessoa'
 import { fonteDublanet } from '@/utils/fichaDublanet'
 import { interpretarWikitexto } from '@/services/dublagemWiki/interpretar'
 import { lerFichaDublagem, lerInfoboxObra } from '@/services/dublagemWiki/infobox'
@@ -53,7 +54,10 @@ async function dubladoresDoApp() {
 }
 
 async function dubladorNoTmdb({ nome: nomeLido, estudio, estudios, temporadas, observacao, papel, imagem, versoes }, validas) {
-  const nome = corrigirNome(nomeLido) // grafias erradas/apelidos → nome certo (src/dados/correcoesDeNomes.js)
+  // o nome limpo antes de tudo (utils/nomeDePessoa.js → limparNomeDePessoa: "Fulano,", "Fulano (ep. 1-2)", "JosÃ©");
+  // o que nem assim é nome de pessoa ("1.07", "Locuções") fica de fora, como o nome desativado
+  const nome = corrigirNome(limparNomeDePessoa(nomeLido)) // grafias erradas/apelidos → nome certo (src/dados/correcoesDeNomes.js)
+  if (naoEhNomeDePessoa(nome)) return { id: null, local: null, nome: nome || String(nomeLido || ''), foto: null, desativado: true }
   const alvo = normalizarNome(nome)
   const [desativadas, aprendidos, doApp] = await Promise.all([
     Promise.resolve(io.desativadas()).catch(() => ({})),

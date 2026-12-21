@@ -813,6 +813,37 @@ var MARCADORES = /* @__PURE__ */ new Set([
 	"creditos amazon",
 	"ausentes na"
 ]);
+var PREFIXOS_COM_MAIUSCULA = /^(mc|mac|de|le|la|di|da|du|van|von|o)$/i;
+var QUEBRADO = /Ã[\u0080-\u00BF]|Ã[©§£¡³ºª­]|â€|\uFFFD/;
+function motivoDoNomeSuspeito(nome) {
+	const t = String(nome || "").trim();
+	if (naoEhNomeDePessoa(t)) return "não é nome de pessoa";
+	if (QUEBRADO.test(t)) return "caractere quebrado";
+	if (/[()[\]{}]/.test(t)) return "parêntese no nome";
+	if (/^[\s,;:.\-–—*/|]+|[,;:\-–—*/|]\s*$/.test(t)) return "pontuação nas pontas";
+	if (/\d/.test(t.replace(/\bn[ºo°]\s*\d+/gi, ""))) return "número no nome";
+	if (/[#@$%&+=<>_~^`\\]/.test(t)) return "caractere estranho";
+	return nomeSuspeitoPorFormato(t) ? "parece mais de uma pessoa ou não termina certo" : null;
+}
+function limparNomeDePessoa(nome) {
+	let t = String(nome || "");
+	if (/Ã[\u0080-\u00BF©§£¡³ºª­]|â€/.test(t)) try {
+		const bytes = Uint8Array.from([...t].map((c) => c.charCodeAt(0)));
+		if ([...t].every((c) => c.charCodeAt(0) < 256)) t = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+	} catch {}
+	return t.replace(/\([^)]*\)|\[[^\]]*\]/g, " ").replace(/["“”*]+/g, " ").replace(/\s+/g, " ").trim().replace(/^[\s,;:.\-–—/|]+/, "").replace(/[\s,;:\-–—/|]+$/, "").trim();
+}
+function nomeSuspeitoPorFormato(t) {
+	if (t.includes("/")) return true;
+	for (const m of t.matchAll(/(\p{L}+)(\p{Lu}\p{Ll}{2,})/gu)) {
+		const antes = m[1].replace(/^\p{Lu}/u, "");
+		if (/\p{Ll}{2,}$/u.test(m[1]) && !PREFIXOS_COM_MAIUSCULA.test(m[1]) && antes.length >= 3) return true;
+	}
+	const [esq, dir] = t.split(/\s+e\s+/);
+	if (dir && esq.split(/\s+/).length >= 2 && dir.split(/\s+/).length >= 2 && /^\p{Lu}/u.test(dir)) return true;
+	if (/[,;:?!]$/.test(t) || /\p{L}{3,}\.$/u.test(t) && !/\b(jr|sr)\.$/i.test(t)) return true;
+	return t.split(/\s+/).length >= 6;
+}
 function naoEhNomeDePessoa(nome) {
 	if (SOBRA_DE_MARCACAO.test(String(nome || ""))) return true;
 	const cru = String(nome || "").trim();
@@ -5598,7 +5629,14 @@ function criarMotorDeImportacao(io) {
 		}
 	}
 	async function dubladorNoTmdb({ nome: nomeLido, estudio, estudios, temporadas, observacao, papel, imagem, versoes }, validas) {
-		const nome = corrigirNome(nomeLido);
+		const nome = corrigirNome(limparNomeDePessoa(nomeLido));
+		if (naoEhNomeDePessoa(nome)) return {
+			id: null,
+			local: null,
+			nome: nome || String(nomeLido || ""),
+			foto: null,
+			desativado: true
+		};
 		const alvo = normalizarNome(nome);
 		const [desativadas, aprendidos, doApp] = await Promise.all([
 			Promise.resolve(io.desativadas()).catch(() => ({})),
@@ -6635,6 +6673,7 @@ exports.lerIndiceBusca = lerIndiceBusca;
 exports.lerObrasDubladas = lerObrasDubladas;
 exports.ligacoesDaObra = ligacoesDaObra;
 exports.limparAmostras = limparAmostras;
+exports.limparNomeDePessoa = limparNomeDePessoa;
 exports.limparNomeEstudio = limparNomeEstudio;
 exports.limparNomeGrupo = limparNomeGrupo;
 exports.limparPalpites = limparPalpites;
@@ -6657,6 +6696,7 @@ exports.montarIndiceBusca = montarIndiceBusca;
 exports.montarIndiceEstudios = montarIndiceEstudios;
 exports.montarIndiceLigacoes = montarIndiceLigacoes;
 exports.montarRanking = montarRanking;
+exports.motivoDoNomeSuspeito = motivoDoNomeSuspeito;
 exports.naoEhNomeDePessoa = naoEhNomeDePessoa;
 exports.nomeComAno = nomeComAno;
 exports.nomeDaFranquia = nomeDaFranquia;

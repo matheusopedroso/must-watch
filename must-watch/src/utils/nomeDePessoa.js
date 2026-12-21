@@ -45,9 +45,49 @@ const MARCADORES = new Set([
  *   "Natali Pazete e Marcela Duarte"), pontuação no fim ("Jaime Queiroz?"), nome comprido demais.
  */
 const PREFIXOS_COM_MAIUSCULA = /^(mc|mac|de|le|la|di|da|du|van|von|o)$/i
-export function nomeSuspeito(nome) {
+// "Ã©", "Ã§", "â€™", "�": o texto lido na codificação errada (latin1 lido como utf-8 e vice-versa)
+const QUEBRADO = /Ã[\u0080-\u00BF]|Ã[©§£¡³ºª­]|â€|\uFFFD/
+
+/*
+ * Por que o nome parece errado (o filtro "Suspeitos" mostra; null = parece nome). 21/12/2026: número, parêntese,
+ * caractere quebrado e pontuação nas pontas também (o admin ainda achava "Fulano 2", "Fulano,", "Fulano (ep. 1-2)").
+ */
+export function motivoDoNomeSuspeito(nome) {
   const t = String(nome || '').trim()
-  if (naoEhNomeDePessoa(t)) return true
+  if (naoEhNomeDePessoa(t)) return 'não é nome de pessoa'
+  if (QUEBRADO.test(t)) return 'caractere quebrado'
+  if (/[()[\]{}]/.test(t)) return 'parêntese no nome'
+  if (/^[\s,;:.\-–—*/|]+|[,;:\-–—*/|]\s*$/.test(t)) return 'pontuação nas pontas'
+  if (/\d/.test(t.replace(/\bn[ºo°]\s*\d+/gi, ''))) return 'número no nome'
+  if (/[#@$%&+=<>_~^`\\]/.test(t)) return 'caractere estranho'
+  return nomeSuspeitoPorFormato(t) ? 'parece mais de uma pessoa ou não termina certo' : null
+}
+export const nomeSuspeito = (nome) => motivoDoNomeSuspeito(nome) !== null
+
+/*
+ * O nome limpo antes de virar dublador (o ponto único: utils/motorDeImportacao.js → dubladorNoTmdb): sem o parêntese
+ * (a nota fica à parte), sem aspas e asterisco, sem pontuação nas pontas ("Fulano," "- Fulano;"), um espaço só, e o
+ * "JosÃ© MarÃ§al" consertado (o utf-8 lido como latin1). "Jr." fica.
+ */
+export function limparNomeDePessoa(nome) {
+  let t = String(nome || '')
+  if (/Ã[\u0080-\u00BF©§£¡³ºª­]|â€/.test(t)) {
+    try {
+      const bytes = Uint8Array.from([...t].map((c) => c.charCodeAt(0)))
+      if ([...t].every((c) => c.charCodeAt(0) < 256)) t = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+    } catch { /* não era isso: fica como veio */ }
+  }
+  return t
+    .replace(/\([^)]*\)|\[[^\]]*\]/g, ' ')
+    .replace(/["“”*]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^[\s,;:.\-–—/|]+/, '')
+    .replace(/[\s,;:\-–—/|]+$/, '')
+    .trim()
+}
+
+function nomeSuspeitoPorFormato(t) {
   if (t.includes('/')) return true
   // "CruzVanessa": minúscula colada numa maiúscula, com 3+ letras dos dois lados (não "McCord", "DeLisle")
   for (const m of t.matchAll(/(\p{L}+)(\p{Lu}\p{Ll}{2,})/gu)) {

@@ -14,7 +14,7 @@ export { idLocalDe } from './pessoaLocal'
 export { fotoExibidaDaPessoa } from './fotoPessoa'
 export { limparNomeEstudio, slugEstudio, nomesDoEstudio } from './nomeEstudio'
 // "Por identificar" não é dublador: não entra nos estúdios (functions/vinculos.js)
-export { naoEhNomeDePessoa } from './nomeDePessoa'
+export { naoEhNomeDePessoa, motivoDoNomeSuspeito, limparNomeDePessoa } from './nomeDePessoa'
 export { idDoVideoYoutube } from './youtube'
 // a cena de um especial (a prévia do link de /especial/:slug, functions/previaLink.js)
 export { fundoDoEspecial } from './especiais'

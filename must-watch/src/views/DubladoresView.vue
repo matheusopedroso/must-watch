@@ -30,7 +30,7 @@ import { useUiStore } from '@/stores/ui'
 import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
 import { useAcoesDublador } from '@/composables/useAcoesDublador'
 import { ehIdLocal } from '@/utils/pessoaLocal'
-import { nomeSuspeito } from '@/utils/nomeDePessoa'
+import { motivoDoNomeSuspeito, nomeSuspeito } from '@/utils/nomeDePessoa'
 import { chaveDoPar, duplicadosDeNomeIgual, duplicadosParecidos } from '@/utils/dubladorParecido'
 import {
   FILTROS_ADMIN, FILTROS_DUBLADORES, ORDENS_DUBLADORES, apareceNaLista, linhaDoPersonagem, opcoesDoDublador, ordenarDubladores,
@@ -130,9 +130,11 @@ const lista = computed(() => ordenarDubladores(dubladores.itens, ordem.value))
 const { estilo: colunas } = useColunasGrade({ densidadeFixa: () => 'padrao' })
 /* busca por personagem: id do dublador → { personagem, titulo } (vazio sem busca) */
 const vozesDaBusca = shallowRef(new Map())
-/* a linha embaixo do nome: o principal título (no filtro Parecidos, com quem parece; na busca por personagem, o papel) */
+/* a linha embaixo do nome: o principal título (no filtro Parecidos, com quem parece; em Suspeitos, o porquê; na busca por personagem, o papel) */
 const linhaDe = (d) => {
   if (filtro.value === 'parecidos') return resumoDoParecido(parecidos.value.get(d.id))
+  // no filtro Suspeitos, o porquê ("número no nome", "pontuação nas pontas"…: utils/nomeDePessoa.js)
+  if (filtro.value === 'suspeitos') return [motivoDoNomeSuspeito(d.nome), d.titulos[0]].filter(Boolean).join(' · ')
   if (filtro.value === 'semVoz') return [linhaDaVoz(d), d.titulos[0]].filter(Boolean).join(' · ')
   return linhaDoPersonagem(vozesDaBusca.value.get(String(d.id))) || d.titulos[0] || ''
 }
