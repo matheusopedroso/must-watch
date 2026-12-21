@@ -10,10 +10,23 @@ import { paraSlug, soLetrasENumeros } from './texto.js' // relativo: o vite.conf
  * temporada colado no nome ("Tecniart 4ª Temporada", "AK Produções 1ª-4ª", "Dubbing Company
  * (1ª-4ª)", "Vox Mundi 4ª em diante") sai: é o mesmo estúdio.
  */
-export function limparNomeEstudio(nome) {
+/*
+ * O resto do modelo da wiki que vem colado no nome ("Delart|direção_de_dublagem=…", "Álamo}}A Cidade do Ouro…",
+ * "Double Sound?"): sai já na GRAVAÇÃO (fichaDublagem.normalizarFicha e o motor da importação). O resto do
+ * nome (" - 3ª", " / Gigavoxx") fica como está: a exibição trata (limparNomeEstudio). Vazio → null.
+ */
+export function semLixoDeModelo(nome) {
   const limpo = String(nome || '')
     .replace(/\[\[([^\]|]*)\|?[^\]]*\]\]/g, '$1')
-    .split('|')[0]
+    .split(/\||\}\}|\{\{/)[0]
+    .replace(/\?(?=\s*(?:[-–]|$))/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+  return limpo || null
+}
+
+export function limparNomeEstudio(nome) {
+  const limpo = String(semLixoDeModelo(nome) || '')
     .replace(/[[\]{}]/g, '')          // colchetes/chaves soltos: "[Master Sound", "VTI }}"
     .replace(/\s*[-–—]\s*(?:AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)\s*$/, '')  // "Álamo - SP" -> "Álamo"
     .replace(/\s+/g, ' ').trim()

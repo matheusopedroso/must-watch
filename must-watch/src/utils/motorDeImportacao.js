@@ -21,6 +21,7 @@ import { papelDe } from '@/utils/papelDublador'
 import { corrigirNome } from '@/utils/corrigirNome'
 import { limparNomeDePessoa, naoEhNomeDePessoa } from '@/utils/nomeDePessoa'
 import { classeDoNome, partesDoNome, personagensDaObra } from '@/utils/classificarNome'
+import { semLixoDeModelo } from '@/utils/nomeEstudio'
 import { fonteDublanet } from '@/utils/fichaDublanet'
 import { interpretarWikitexto } from '@/services/dublagemWiki/interpretar'
 import { lerFichaDublagem, lerInfoboxObra } from '@/services/dublagemWiki/infobox'
@@ -123,7 +124,7 @@ async function dubladorNoTmdb({ nome: nomeLido, estudio, estudios, temporadas, o
   base ||= { id: null, nome, foto: null }
   // a prévia mostra quando o nome da wiki era outro ("escrito Mauro Rams na wiki")
   const corrigidoDe = divididoDe || (normalizarNome(base.nome) !== normalizarNome(nomeLido) ? nomeLido : null)
-  return { ...base, corrigidoDe, sugestao, confira, estudio: estudio || null, estudios: estudios || null, temporadas: (temporadas || []).filter((t) => validas.includes(t)), observacao: observacao || null, papel: papel || null, imagem: imagem || null, versoes: versoes || [] }
+  return { ...base, corrigidoDe, sugestao, confira, estudio: semLixoDeModelo(estudio), estudios: estudios?.length ? estudios.map(semLixoDeModelo).filter(Boolean) : null, temporadas: (temporadas || []).filter((t) => validas.includes(t)), observacao: observacao || null, papel: papel || null, imagem: imagem || null, versoes: versoes || [] }
 }
 
 

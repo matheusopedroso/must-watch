@@ -111,8 +111,11 @@ function limparTemporadas(valor) {
 	return [...new Set(valor.map(Number).filter((n) => Number.isInteger(n) && n > 0 && n <= 200))].sort((a, b) => a - b);
 }
 // src/utils/nomeEstudio.js
+function semLixoDeModelo(nome) {
+	return String(nome || "").replace(/\[\[([^\]|]*)\|?[^\]]*\]\]/g, "$1").split(/\||\}\}|\{\{/)[0].replace(/\?(?=\s*(?:[-–]|$))/g, "").replace(/\s+/g, " ").trim() || null;
+}
 function limparNomeEstudio(nome) {
-	const limpo = String(nome || "").replace(/\[\[([^\]|]*)\|?[^\]]*\]\]/g, "$1").split("|")[0].replace(/[[\]{}]/g, "").replace(/\s*[-–—]\s*(?:AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)\s*$/, "").replace(/\s+/g, " ").trim().replace(/\s*\((?=[^)]*(?:\d+\s*[ªº°]|temporad|em diante))[^)]*\)\s*$/i, "").replace(/\s*\(\s*T?\d+(?:\s*(?:[-–]|a|e)\s*\d+)*\s*\)\s*$|\s+T?\d+\s*[-–]\s*\d+\s*$/i, "").replace(/\s+\d+\s*[ªº°](?:\s*[-–]\s*\d+\s*[ªº°]?)?(?:\s.*)?$|\s+temporadas?\b.*$|\s+em diante\b.*$/i, "").slice(0, 120);
+	const limpo = String(semLixoDeModelo(nome) || "").replace(/[[\]{}]/g, "").replace(/\s*[-–—]\s*(?:AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)\s*$/, "").replace(/\s+/g, " ").trim().replace(/\s*\((?=[^)]*(?:\d+\s*[ªº°]|temporad|em diante))[^)]*\)\s*$/i, "").replace(/\s*\(\s*T?\d+(?:\s*(?:[-–]|a|e)\s*\d+)*\s*\)\s*$|\s+T?\d+\s*[-–]\s*\d+\s*$/i, "").replace(/\s+\d+\s*[ªº°](?:\s*[-–]\s*\d+\s*[ªº°]?)?(?:\s.*)?$|\s+temporadas?\b.*$|\s+em diante\b.*$/i, "").slice(0, 120);
 	if (!limpo || limpo.startsWith("?") || soLetrasENumeros(limpo).length < 2) return null;
 	if (/^(?:AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO|rio de janeiro|s[aã]o paulo|brasil|portugal|eua)$/i.test(limpo)) return null;
 	return limpo;
@@ -391,7 +394,7 @@ var texto$3 = (v, max) => String(v || "").replace(/\s+/g, " ").trim().slice(0, m
 function limparVersao(v) {
 	const saida = {};
 	for (const c of CAMPOS) {
-		const valor = texto$3(v?.[c], LIMITES[c]);
+		const valor = texto$3(c === "estudio" ? semLixoDeModelo(v?.[c]) : v?.[c], LIMITES[c]);
 		if (valor) saida[c] = valor;
 	}
 	return saida;
@@ -4181,6 +4184,10 @@ function mesmaPessoaProvavelNormalizados(a, b) {
 	while (comum < x.length && comum < y.length && x[comum] === y[comum]) comum++;
 	return comum >= PREFIXO_DO_PRIMEIRO_NOME && x[0] === y[0];
 }
+function umComecaOOutro(a, b) {
+	const [curto, longo] = [a.split(" "), b.split(" ")].sort((x, y) => x.length - y.length);
+	return curto.length >= 2 && longo.length > curto.length && curto.every((p, i) => p === longo[i]);
+}
 function sugestaoDeMesmaPessoa(nome, lista = [], desativado = () => false) {
 	const alvo = normalizarParaComparar(nome);
 	if (!alvo) return null;
@@ -4189,7 +4196,7 @@ function sugestaoDeMesmaPessoa(nome, lista = [], desativado = () => false) {
 	for (let i = 0; i < lista.length; i++) {
 		const d = lista[i];
 		if (!nomes[i] || desativado(d.id) || !(Number(d.obras) > 0)) continue;
-		if (mesmaPessoaProvavelNormalizados(alvo, nomes[i]) && (!melhor || (d.obras || 0) > (melhor.obras || 0))) melhor = d;
+		if ((mesmaPessoaProvavelNormalizados(alvo, nomes[i]) || umComecaOOutro(alvo, nomes[i])) && (!melhor || (d.obras || 0) > (melhor.obras || 0))) melhor = d;
 	}
 	return melhor;
 }
@@ -5831,8 +5838,8 @@ function criarMotorDeImportacao(io) {
 			corrigidoDe,
 			sugestao,
 			confira,
-			estudio: estudio || null,
-			estudios: estudios || null,
+			estudio: semLixoDeModelo(estudio),
+			estudios: estudios?.length ? estudios.map(semLixoDeModelo).filter(Boolean) : null,
 			temporadas: (temporadas || []).filter((t) => validas.includes(t)),
 			observacao: observacao || null,
 			papel: papel || null,

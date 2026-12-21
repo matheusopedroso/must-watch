@@ -23,7 +23,8 @@
 function limparNomeEstudio(nome) {
   const limpo = String(nome || '')
     .replace(/\[\[([^\]|]*)\|?[^\]]*\]\]/g, '$1')
-    .split('|')[0]
+    .split(/\||\}\}|\{\{/)[0] // o resto do modelo da wiki: "Delart|direção…", "Álamo}}A Cidade…"
+    .replace(/\?(?=\s*(?:[-–]|$))/g, '') // "Double Sound?"
     .replace(/[[\]{}]/g, '')
     .replace(/\s*[-–—]\s*(?:AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)\s*$/, '')
     .replace(/\s+/g, ' ').trim()

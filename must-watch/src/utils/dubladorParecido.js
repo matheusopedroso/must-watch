@@ -218,6 +218,15 @@ function mesmaPessoaProvavelNormalizados(a, b) {
 }
 export const mesmaPessoaProvavel = (nomeA, nomeB) => mesmaPessoaProvavelNormalizados(normalizarParaComparar(nomeA), normalizarParaComparar(nomeB))
 
+/*
+ * Um nome é o começo do outro, com 2 palavras ou mais ("Mauro Eduardo" × "Mauro Eduardo Lima", 21/12/2026: o
+ * índice tinha os dois). Só SUGERE (a prévia pergunta "É Mauro Eduardo Lima?"); nunca troca sozinho.
+ */
+function umComecaOOutro(a, b) {
+  const [curto, longo] = [a.split(' '), b.split(' ')].sort((x, y) => x.length - y.length)
+  return curto.length >= 2 && longo.length > curto.length && curto.every((p, i) => p === longo[i])
+}
+
 export function sugestaoDeMesmaPessoa(nome, lista = [], desativado = () => false) {
   const alvo = normalizarParaComparar(nome)
   if (!alvo) return null
@@ -226,7 +235,7 @@ export function sugestaoDeMesmaPessoa(nome, lista = [], desativado = () => false
   for (let i = 0; i < lista.length; i++) {
     const d = lista[i]
     if (!nomes[i] || desativado(d.id) || !(Number(d.obras) > 0)) continue
-    if (mesmaPessoaProvavelNormalizados(alvo, nomes[i]) && (!melhor || (d.obras || 0) > (melhor.obras || 0))) melhor = d
+    if ((mesmaPessoaProvavelNormalizados(alvo, nomes[i]) || umComecaOOutro(alvo, nomes[i])) && (!melhor || (d.obras || 0) > (melhor.obras || 0))) melhor = d
   }
   return melhor
 }

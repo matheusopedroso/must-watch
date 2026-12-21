@@ -7,7 +7,7 @@
  */
 import { pessoasDaFicha } from '@/utils/pessoasDaFicha'
 import { chaveEstudio, comIds } from '@/utils/versoesDublagem'
-import { nomesDoEstudio } from '@/utils/nomeEstudio'
+import { nomesDoEstudio, semLixoDeModelo } from '@/utils/nomeEstudio'
 
 const CAMPOS = ['estudio', 'ano', 'direcao', 'traducao', 'midia']
 const LIMITES = { estudio: 120, ano: 20, direcao: 300, traducao: 300, midia: 300 }
@@ -18,7 +18,7 @@ const texto = (v, max) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, m
 export function limparVersao(v) {
   const saida = {}
   for (const c of CAMPOS) {
-    const valor = texto(v?.[c], LIMITES[c])
+    const valor = texto(c === 'estudio' ? semLixoDeModelo(v?.[c]) : v?.[c], LIMITES[c])
     if (valor) saida[c] = valor
   }
   return saida
