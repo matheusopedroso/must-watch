@@ -1,0 +1,36 @@
+# Mede os ESTÚDIOS FALSOS (scripts/medirEstudiosFalsos.cjs): nomes que entraram como estúdio de uma versão sem ser
+# estúdio de dublagem e viraram página ("Um Novato na Máfia", "Temporada 7", "Disney+"). 1 leitura (indices/estudios).
+# NADA é gravado. Resultado no resumo da execução; a lista no artefato.
+name: Medir os estúdios falsos
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: must-watch
+jobs:
+  simular:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: must-watch/functions/package-lock.json
+      - name: Instalar dependências
+        run: (cd functions && npm ci --omit=dev)
+      - uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - name: Medir
+        run: node scripts/medirEstudiosFalsos.cjs
+      - name: Guardar a lista
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: estudios-falsos
+          path: must-watch/estudios-falsos.json
+          if-no-files-found: ignore
