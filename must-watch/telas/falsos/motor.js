@@ -6,8 +6,8 @@ const linhas = () => [
   { id: 'c', situacao: 'sem-ator', marcada: false, ator: null, linha: { original: 'Kazuhiko Inoue', personagem: 'Kakashi Hatake' }, dubladores: [dub('Márcio Araújo')] },
   // "Locução": sem ator e sem nome de pessoa — continua para escolher (o Kazuhiko Inoue vira "Só LOCAL automático")
   { id: 'e', situacao: 'sem-ator', marcada: false, ator: null, linha: { original: 'Locução', personagem: '' }, dubladores: [dub('Cido Tavares')] },
-  // a wiki só diz o personagem e a voz (Digimon): vira "Só personagem automático", sem ator
-  { id: 'f', situacao: 'sem-ator', marcada: false, ator: null, linha: { original: 'Tokomon', personagem: 'Tokomon' }, dubladores: [dub('Miriam Ficher')] },
+  // a wiki só diz o personagem e a voz (Digimon): o motor já devolve "Só personagem automático", sem ator
+  { id: 'f', situacao: 'novo', marcada: true, como: 'escolha', jeito: 'personagem', personagemAutomatico: true, ator: { id: 'mw-personagem-tokomon', nome: '', personagem: 'Tokomon', soNoApp: true, soPersonagem: true }, linha: { original: 'Tokomon', personagem: 'Tokomon' }, dubladores: [dub('Miriam Ficher')] },
   { id: 'd', situacao: 'igual', marcada: false, como: 'nome', ator: { id: 4, nome: 'Chie Nakamura' }, linha: { original: 'Chie Nakamura', personagem: 'Sakura Haruno' }, dubladores: [dub('Tatiane Keplmair')] },
 ]
 export async function montarLinhas() {

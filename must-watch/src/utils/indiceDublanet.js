@@ -221,7 +221,8 @@ export function divergenciasDoTopico(resultado, pares = {}, anoBate = true) {
   if (!topicoConfirmado(resultado, anoBate)) return []
   return (resultado?.linhas || [])
     .filter((l) => l.situacao === 'soma' && l.ator && l.novos?.length && CASOU_FORTE.has(l.como))
-    .map((l) => ({ ator: l.ator.nome, atorId: l.ator.id ? String(l.ator.id) : null, personagem: l.ator.personagem || '', cadastrado: (l.existentes || []).map(ladoDa).filter((d) => d.nome), dublanet: l.novos.map(ladoDa).filter((d) => d.nome) }))
+    // o "só o personagem" (sem ator: utils/pessoaLocal.js) aparece pelo personagem
+    .map((l) => ({ ator: l.ator.nome || l.ator.personagem || '', atorId: l.ator.id ? String(l.ator.id) : null, personagem: l.ator.personagem || '', cadastrado: (l.existentes || []).map(ladoDa).filter((d) => d.nome), dublanet: l.novos.map(ladoDa).filter((d) => d.nome) }))
     .filter((item) => !pares[chaveDoParDaDivergencia(item)])
     .slice(0, 20)
 }

@@ -4405,7 +4405,7 @@ var topicoConfirmado = (resultado, anoBate) => Boolean(anoBate) || atoresPeloNom
 function divergenciasDoTopico(resultado, pares = {}, anoBate = true) {
 	if (!topicoConfirmado(resultado, anoBate)) return [];
 	return (resultado?.linhas || []).filter((l) => l.situacao === "soma" && l.ator && l.novos?.length && CASOU_FORTE.has(l.como)).map((l) => ({
-		ator: l.ator.nome,
+		ator: l.ator.nome || l.ator.personagem || "",
 		atorId: l.ator.id ? String(l.ator.id) : null,
 		personagem: l.ator.personagem || "",
 		cadastrado: (l.existentes || []).map(ladoDa).filter((d) => d.nome),
@@ -5983,7 +5983,7 @@ function criarMotorDeImportacao(io) {
 			noTmdb: null
 		};
 	}
-	async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = {}, origem: origemDaFicha = "ficha", personagemDe = () => null, foraDoElenco = false } = {}) {
+	async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = {}, origem: origemDaFicha = "ficha", personagemDe = () => null, foraDoElenco = false, soPersonagem = true } = {}) {
 		const validas = midia?.tipo === "serie" ? numerosTemporadas(midia) : [];
 		const { ehWiki, origem, lido, elenco, casamentos } = await lerECasar(wikitexto, midia, {
 			origem: origemDaFicha,
@@ -6004,7 +6004,14 @@ function criarMotorDeImportacao(io) {
 				};
 			}
 			if (!casou.ator && foraDoElenco && !ehLinhaSoDePersonagem(linha)) casou = await atorForaDoElenco(linha);
-			return linhaDaPrevia({
+			const automatico = soPersonagem && !casou.ator && ehLinhaSoDePersonagem(linha);
+			if (automatico) casou = {
+				ator: personagemDaLinha(linha),
+				como: "escolha",
+				jeito: "personagem",
+				noTmdb: null
+			};
+			const pronta = await linhaDaPrevia({
 				id: i,
 				linha,
 				origem,
@@ -6015,6 +6022,10 @@ function criarMotorDeImportacao(io) {
 				personagemDe,
 				personagens
 			});
+			return automatico ? {
+				...pronta,
+				personagemAutomatico: true
+			} : pronta;
 		}));
 		const infobox = ehWiki ? lerInfoboxObra(wikitexto) : null;
 		const ficha = ehWiki ? normalizarFicha(lerFichaDublagem(wikitexto)) : normalizarFicha({ versoes: [{

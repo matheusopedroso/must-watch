@@ -125,21 +125,17 @@ async function escolher(l, valor) {
  * marcada e com o selo "Só LOCAL automático". Na dúvida a linha fica para escolher, como antes; dá para trocar na escolha.
  */
 /*
- * Antes, o "Só o personagem" automático (22/12/2026): a linha que só diz personagem → voz ("Tokomon: Miriam Ficher";
- * utils/pessoaLocal.js → ehLinhaSoDePersonagem) grava a voz no personagem, sem ator — nem um ator falso "Tokomon".
- * Vale antes do "Só LOCAL": "Taichi Yagami / Taichi Yagami" parece pessoa, mas é o personagem.
+ * O "Só o personagem" automático vem pronto do motor (utils/motorDeImportacao.js → montarLinhas: a linha que só diz
+ * personagem → voz, com o selo). Aqui, só o "Só LOCAL": e só com personagem na linha — "Taichi Yagami: Fulano"
+ * (ficha colada) pode ser o personagem, não dá para saber; fica para escolher.
  */
 async function escolherLocaisSozinho() {
-  const semAtor = linhas.value.filter((l) => l.situacao === 'sem-ator')
-  const soPersonagem = semAtor.filter((l) => ehLinhaSoDePersonagem(l.linha))
-  // sem personagem na linha ("Taichi Yagami: Fulano", da ficha colada) não dá para saber se o nome é de gente: fica para escolher
-  const locais = semAtor.filter((l) => !soPersonagem.includes(l) && String(l.linha?.personagem || '').trim() && pareceNomeDePessoa(l.linha?.original))
-  const alvos = [...soPersonagem.map((l) => [l, 'personagem']), ...locais.map((l) => [l, 'local'])]
-  const novas = await Promise.all(alvos.map(([l, tipo]) => escolherAtor(l, tipo, props.midia, existentesDe, personagemDe).catch(() => null)))
+  const alvos = linhas.value.filter((l) => l.situacao === 'sem-ator' && !ehLinhaSoDePersonagem(l.linha)
+    && String(l.linha?.personagem || '').trim() && pareceNomeDePessoa(l.linha?.original))
+  const novas = await Promise.all(alvos.map((l) => escolherAtor(l, 'local', props.midia, existentesDe, personagemDe).catch(() => null)))
   novas.forEach((nova, i) => {
-    const [l, tipo] = alvos[i]
-    const j = nova ? linhas.value.findIndex((x) => x.id === l.id) : -1
-    if (j >= 0) linhas.value.splice(j, 1, { ...nova, [tipo === 'personagem' ? 'personagemAutomatico' : 'localAutomatico']: true })
+    const j = nova ? linhas.value.findIndex((x) => x.id === alvos[i].id) : -1
+    if (j >= 0) linhas.value.splice(j, 1, { ...nova, localAutomatico: true })
   })
 }
 
@@ -362,7 +358,8 @@ async function montarPrevia(wikitexto, fonteEscolhida, origem = 'ficha', { foraD
   const escolhas = guardaPendencias.value
     ? await import('@/repositorios/dublagens/pendencias').then((m) => m.lerEscolhas(props.midia?.chave)).catch(() => ({}))
     : {}
-  const resultado = await montarLinhas(wikitexto, props.midia, existentesDe, { escolhas, origem, personagemDe, foraDoElenco })
+  // "só o personagem" automático: só o admin (o editor grava só atores do elenco do TMDB: functions/editores.js)
+  const resultado = await montarLinhas(wikitexto, props.midia, existentesDe, { escolhas, origem, personagemDe, foraDoElenco, soPersonagem: guardaPendencias.value })
   if (!resultado.linhas.length && !resultado.adicionais?.length) {
     erro.value = 'Não encontrei dubladores no texto. Na ficha, use uma linha por ator: "Ator: Dublador".'
     return

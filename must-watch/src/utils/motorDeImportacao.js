@@ -201,8 +201,10 @@ async function atorForaDoElenco(linha) {
  *   do modal, que você confere; a escolha do tópico e o lote não: atores famosos de outra obra
  *   fariam um tópico errado parecer certo)
  *   situacao: novo | soma (completa o atual) | igual | sem-ator
+ * soPersonagem: a linha que só diz personagem → voz já vem "só o personagem" (personagemAutomatico); false para o
+ *   editor, que só grava atores do elenco do TMDB
  */
-async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = {}, origem: origemDaFicha = 'ficha', personagemDe = () => null, foraDoElenco = false } = {}) {
+async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = {}, origem: origemDaFicha = 'ficha', personagemDe = () => null, foraDoElenco = false, soPersonagem = true } = {}) {
   const validas = midia?.tipo === 'serie' ? numerosTemporadas(midia) : []
   // ler e casar com o elenco: só regra, a mesma que o corpus de testes confere (utils/lerECasar.js; os
   // nomes latinos do elenco em outro alfabeto vêm do TMDB pelo completarNomesDoElenco daqui)
@@ -227,7 +229,13 @@ async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = {}, ori
     // TMDB não creditou nesta obra). Nome igual → liga a ele; mais de um com o nome → pede conferência
     // a linha que só diz o personagem ("Tokomon: Miriam Ficher") não procura: "Sora" acharia uma pessoa qualquer
     if (!casou.ator && foraDoElenco && !ehLinhaSoDePersonagem(linha)) casou = await atorForaDoElenco(linha)
-    return linhaDaPrevia({ id: i, linha, origem, ...casou }, { validas, existentesDe, personagemDe, personagens })
+    // "Só o personagem" automático (22/12/2026): a linha que só diz personagem → voz ("Tokomon: Miriam Ficher") fica no
+    // personagem, sem ator. Vale na prévia e nos lotes; o lote só grava quando a página está provada (ano ou atores
+    // pelo nome: correspondenciaWiki.js → linhasSeguras, como qualquer linha que não casou pelo nome)
+    const automatico = soPersonagem && !casou.ator && ehLinhaSoDePersonagem(linha)
+    if (automatico) casou = { ator: personagemDaLinha(linha), como: 'escolha', jeito: 'personagem', noTmdb: null }
+    const pronta = await linhaDaPrevia({ id: i, linha, origem, ...casou }, { validas, existentesDe, personagemDe, personagens })
+    return automatico ? { ...pronta, personagemAutomatico: true } : pronta
   }))
 
   const infobox = ehWiki ? lerInfoboxObra(wikitexto) : null

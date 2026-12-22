@@ -11,6 +11,8 @@ import { dublagemParaApi } from '@/utils/dublagemParaApi'
 import { dubladorParaApi } from '@/utils/dubladorParaApi'
 import { nomeParaExibir } from '@/services/nomesLatinos'
 import { resumoDaDublagem } from '@/utils/detalhesPessoa'
+import { linhasSeguras } from '@/utils/correspondenciaWiki'
+import { linhasSegurasDaVersao } from '@/utils/loteDublanet'
 
 test('só o personagem: o id é do app, mas não é de pessoa', () => {
   const id = idDePersonagem('Tokomon')
@@ -143,4 +145,27 @@ test('só o personagem: na ficha colada só com o nome à esquerda, a voz ainda 
   const doPersonagem = { 'mw-personagem-tokomon': [miriam] }
   const r = await motor.escolherAtor({ id: 0, linha, origem: 'ficha' }, { id: 777, nome: 'Fulana' }, midiaDigimon, (id) => doPersonagem[String(id)] || [], () => null)
   assert.deepEqual(r.substitui, ['mw-personagem-tokomon'])
+})
+
+test('só o personagem: automático no motor (prévia e lotes); o editor não recebe', async () => {
+  const motor = criarMotorDeImportacao(ioDeMentira)
+  const ficha = 'Tokomon (Tokomon): Miriam Ficher\nAngemon (Angemon): Miriam Ficher\n'
+  const r = await motor.montarLinhas(ficha, midiaDigimon, () => [], {})
+  assert.equal(r.linhas.length, 2)
+  for (const l of r.linhas) {
+    assert.equal(l.ator?.soPersonagem, true)
+    assert.equal(l.personagemAutomatico, true)
+    assert.equal(l.situacao, 'novo')
+  }
+  const doEditor = await motor.montarLinhas(ficha, midiaDigimon, () => [], { soPersonagem: false })
+  assert.ok(doEditor.linhas.every((l) => l.situacao === 'sem-ator'))
+})
+
+test('só o personagem: o lote só grava com a página provada (ano ou atores pelo nome)', async () => {
+  const motor = criarMotorDeImportacao(ioDeMentira)
+  const r = await motor.montarLinhas('Tokomon (Tokomon): Miriam Ficher\n', midiaDigimon, () => [], {})
+  assert.equal(linhasSeguras(r, false).length, 0) // nada prova que a página é desta obra
+  assert.equal(linhasSeguras(r, true).length, 1) // o ano bate
+  assert.equal(linhasSegurasDaVersao(r, true).length, 1)
+  assert.equal(linhasSegurasDaVersao(r, false).length, 0)
 })
