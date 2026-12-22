@@ -1,0 +1,43 @@
+# Migra o ANO DA DUBLAGEM (scripts/migrarAnoDublagem.cjs): grava `anoDublagem` nas entradas do índice dos dubladores
+# das obras com versão feita depois do lançamento. Sem "gravar", só conta. Primeiro UMA obra (campo "obra"), conferir,
+# depois todas. Leituras: ~1 por obra + 1 por dublador; gravações: 1 por dublador que muda (~686 em todas).
+name: Migrar o ano da dublagem
+on:
+  workflow_dispatch:
+    inputs:
+      obra:
+        description: 'Só estas obras (ex.: filme:238). Vazio = todas as com versão depois do lançamento'
+        default: ''
+      gravar:
+        description: 'Gravar (sem isto, só conta)'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: migrar-ano-dublagem
+  cancel-in-progress: false
+defaults:
+  run:
+    working-directory: must-watch
+jobs:
+  migrar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: must-watch/functions/package-lock.json
+      - name: Instalar dependências
+        run: (cd functions && npm ci --omit=dev)
+      - uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - name: Migrar
+        env:
+          OBRA: ${{ inputs.obra }}
+          GRAVAR: ${{ inputs.gravar }}
+        run: node scripts/migrarAnoDublagem.cjs ${OBRA:+--obra "$OBRA"} $([ "$GRAVAR" = "true" ] && echo --gravar)
