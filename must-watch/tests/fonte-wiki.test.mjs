@@ -60,7 +60,7 @@ test('fonte wiki: ler — o texto e o crédito pronto, com a página junto', asy
 
 test('fonte wiki: o modal, a importação automática e o lote leem a wiki pela fonte (não pela API direto)', () => {
   const raiz = join(import.meta.dirname, '..', 'src')
-  for (const arquivo of ['components/ModalImportarDublagem.vue', 'services/importarDublagem.js', 'services/importacaoEmLote.js']) {
+  for (const arquivo of ['composables/useFontesDaImportacao.js', 'services/importarDublagem.js', 'services/importacaoEmLote.js']) {
     const fonte = readFileSync(join(raiz, arquivo), 'utf8')
     // buscar e ler a página só pela fonte (as imagens dos personagens continuam na API: não são a página)
     assert.doesNotMatch(fonte, /\b(obterWikitexto|buscarPaginasWiki|paginasQueExistem|fonteDaPagina)\b/, `${arquivo} lê a wiki direto`)

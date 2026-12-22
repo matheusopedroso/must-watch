@@ -75,7 +75,7 @@ test('fonte dublanet: lerDaObra — já fora do ar: só a cópia da borda (sem p
 
 test('fonte dublanet: quem lia o DubLanet direto agora passa pela fonte', () => {
   const raiz = join(import.meta.dirname, '..', 'src')
-  for (const arquivo of ['services/importarDublagem.js', 'services/importacaoEmLote.js', 'composables/useTopicosDublanet.js', 'components/ModalImportarDublagem.vue']) {
+  for (const arquivo of ['services/importarDublagem.js', 'services/importacaoEmLote.js', 'composables/useTopicosDublanet.js', 'composables/useFontesDaImportacao.js']) {
     const fonte = readFileSync(join(raiz, arquivo), 'utf8')
     assert.doesNotMatch(fonte, /\b(buscarFichaDublanet|carregarIndiceDublanet|lerFichasDoDublanet)\b/, `${arquivo} lê o DubLanet direto`)
     assert.match(fonte, /fonteDoDublanet/, arquivo)

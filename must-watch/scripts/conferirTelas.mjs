@@ -21,7 +21,7 @@ const CASOS = [
   // rodando: "Começar de madrugada" some (só faz sentido parado)
   { nome: 'lote-rodando-mais-opcoes', caminho: '/lote?rodando=1', largura: 1180, antes: async (p) => p.click('summary'), ver: ['Processando: Naruto Shippuden', 'Recomeçar', 'Pausar'], naoVer: ['Começar de madrugada'] },
   { nome: 'lote-celular', caminho: '/lote?sim=1', largura: 400, ver: ['Lote da wiki', 'Simular'] },
-  { nome: 'modal-wiki', caminho: '/modal', largura: 1100, ver: ['Naruto Shippuden', 'Página da Dublagem Wiki'] },
+  { nome: 'modal-wiki', caminho: '/modal', largura: 1100, ver: ['Para Naruto', 'Naruto Shippuden', 'Página da Dublagem Wiki'] },
   { nome: 'modal-anilist', caminho: '/modal', largura: 1100, antes: async (p) => p.getByRole('tab', { name: /AniList/ }).first().click(), ver: ['mais provável', 'Série · 2002'] },
   // a prévia (admin): o tópico do DubLanet abre a prévia de mentira (telas/falsos/motor.js); a escolha do ator e as vozes
   {

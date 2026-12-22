@@ -46,7 +46,7 @@ test('fonte anilist: ler — o texto, o crédito com o link do anime e o andamen
 })
 
 test('fonte anilist: o modal lê o AniList pela fonte', () => {
-  const modal = readFileSync(join(import.meta.dirname, '..', 'src', 'components', 'ModalImportarDublagem.vue'), 'utf8')
+  const modal = readFileSync(join(import.meta.dirname, '..', 'src', 'composables', 'useFontesDaImportacao.js'), 'utf8')
   assert.doesNotMatch(modal, /services\/anilist'|buscarAnimesNoAnilist|lerFichaDoAnilist/)
   assert.match(modal, /fonteDoAnilist\.procurar/)
   assert.match(modal, /fonteDoAnilist\.ler/)
