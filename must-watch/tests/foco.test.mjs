@@ -48,6 +48,8 @@ test('homeDoFoco: a Início ordenada mostra a dublagem em cima para quem veio pe
 
 test('aba inicial do título e passos das boas-vindas pelo foco', () => {
   assert.equal(abaInicialDoTitulo('dublagem'), 'elenco')
+  assert.equal(abaInicialDoTitulo('dublagem', { comDubladores: true }), 'dubladores')
+  assert.equal(abaInicialDoTitulo('organizar', { comDubladores: true }), 'detalhes')
   assert.equal(abaInicialDoTitulo('organizar'), 'detalhes')
   assert.equal(abaInicialDoTitulo(undefined), 'detalhes')
   assert.deepEqual(passosDoFoco('dublagem'), ['historico', 'vozes', 'streamings'])

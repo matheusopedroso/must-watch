@@ -65,8 +65,9 @@ export function homeDoFoco(foco, home = {}) {
   }
 }
 
-/* a aba em que o título e o episódio abrem: quem veio pela dublagem cai no Elenco (com as vozes) */
-export const abaInicialDoTitulo = (foco) => (focoValido(foco) === 'dublagem' ? 'elenco' : 'detalhes')
+/* a aba em que o título e o episódio abrem: quem veio pela dublagem cai nas vozes — a aba Dubladores no título
+   (22/12/2026; comDubladores), o Elenco no episódio */
+export const abaInicialDoTitulo = (foco, { comDubladores = false } = {}) => (focoValido(foco) === 'dublagem' ? (comDubladores ? 'dubladores' : 'elenco') : 'detalhes')
 
 /*
  * Os passos das boas-vindas depois do foco: quem veio pela dublagem traz o histórico antes das

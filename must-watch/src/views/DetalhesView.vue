@@ -97,11 +97,20 @@ const { logo, logoFalhou } = useLogoTitulo(midia, () => usaLogoNoTitulo(config.a
 // Guia de pais saiu (o TMDB quase nunca detalha): a classificação fica no topo e o guia do IMDb em "⋮ Mais"
 // avaliações viraram seção no fim da aba Detalhes (não são mais aba)
 // quem escolheu o foco na dublagem abre direto no Elenco, com as vozes (utils/foco.js)
-const aba = useAbaNaUrl({ validas: ['detalhes', 'dubladores', 'elenco', 'novidades'], padrao: () => abaInicialDoTitulo(config.foco) })
+const aba = useAbaNaUrl({ validas: ['detalhes', 'dubladores', 'elenco', 'novidades'], padrao: () => abaInicialDoTitulo(config.foco, { comDubladores: true }) })
 // a página do elenco completo (rota 'elenco', /titulo/:tipo/:id/elenco): a mesma página, sem o topo nem as abas,
 // com a lista de antes (AbaElenco: busca, categorias, estúdio, ações do admin)
 const soElenco = computed(() => route.name === 'elenco')
-const abaVista = computed(() => (soElenco.value ? 'elenco-completo' : aba.value))
+/*
+ * A aba mostrada: "Dubladores" pedida (o foco "dublagem", um link) num título sem dublagem cai no Elenco — a aba só
+ * existe com dublagem (ABAS). Trocar de aba grava a escolha como antes.
+ */
+const temAbaDubladores = computed(() => ABAS.value.some((a) => a.id === 'dubladores'))
+const abaMostrada = computed({
+  get: () => (aba.value === 'dubladores' && !temAbaDubladores.value ? 'elenco' : aba.value),
+  set: (v) => { aba.value = v },
+})
+const abaVista = computed(() => (soElenco.value ? 'elenco-completo' : abaMostrada.value))
 // "← título": quem veio da aba Elenco volta pelo histórico (o voltar do celular não cai de novo aqui);
 // quem chegou direto (link, recarga) troca esta página pela do título
 const rotaDoTituloNoElenco = computed(() => ({ name: 'detalhes', params: { tipo: route.params.tipo, id: route.params.id }, query: { aba: 'elenco' } }))
@@ -389,7 +398,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
             <!-- uma linha só: classificação, ano, temporadas (ou duração) e as notas -->
             <DadosTitulo :midia="midia" :carregando="carregandoNotas" />
             <!-- a dublagem à vista: estúdio, direção e vozes (utils/linhaDublagem.js) -->
-            <LinhaDublagem :linha="linhaDublagem" @ver-vozes="abrirElencoDublado" />
+            <LinhaDublagem :linha="linhaDublagem" @ver-vozes="abrirDubladores" />
             <!-- admin: o quanto a dublagem está completa e o DubLanet (utils/completudeDublagem.js) -->
             <CompletudeDublagem v-if="ehAdmin && midia?.completo" :midia="midia" @importar-dublanet="(tid) => modais?.abrir('importar', null, { dublanet: tid })" />
 
@@ -473,7 +482,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
           <!-- admin: o DubLanet traz outro dublador para quem já tem voz (o lote anota) -->
           <AlertaDublanet v-if="ehAdmin && !soElenco" :chave="chave" :midia="midia" :elenco="elencoCompleto" @importar-dublanet="(tid) => modais?.abrir('importar', null, { dublanet: tid })" />
           <div ref="abasTitulo" class="ancora-abas" aria-hidden="true"></div>
-          <Abas v-if="!soElenco" v-model="aba" :abas="ABAS" variante="capsula" rotulo="Detalhes do título" />
+          <Abas v-if="!soElenco" v-model="abaMostrada" :abas="ABAS" variante="capsula" rotulo="Detalhes do título" />
 
           <AbaDetalhes
             v-if="abaVista === 'detalhes' || (abaVista === 'novidades' && !novidades.length)"
