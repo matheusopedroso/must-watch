@@ -6,6 +6,7 @@
  */
 export { montarGravacoesDublagem, idValidoDublagem } from './gravacoesDublagem'
 export { normalizarFicha } from './fichaDublagem'
+export { anoDaDublagem } from './versoesDublagem'
 // a ficha do DubLanet pelo link do tópico (functions/dublanet.js)
 export { fichaDoArquivoDublanet, urlArquivoDublanet, urlDoTopicoDublanet } from './fichaDublanet'
 // obras com a versão trocada pela importação antiga (lista da Auditoria, rotina de domingo)

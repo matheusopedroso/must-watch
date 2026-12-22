@@ -6829,6 +6829,7 @@ exports.adiarNaFila = adiarNaFila;
 exports.agruparPorDocumento = agruparPorDocumento;
 exports.algumGenerico = algumGenerico;
 exports.analisarPersonagem = analisarPersonagem;
+exports.anoDaDublagem = anoDaDublagem;
 exports.anosDoPremio = anosDoPremio;
 exports.anotarNaFila = anotarNaFila;
 exports.aplicarFichaNoIndice = aplicarFichaNoIndice;

@@ -1,0 +1,36 @@
+# Simula a migração do ANO DA DUBLAGEM (scripts/simularAnoDublagem.cjs): nas obras com versão feita depois do
+# lançamento, quantas entradas do índice dos dubladores ganhariam o ano e quantas gravações isso custaria. NADA é
+# gravado. Leituras: 1 por obra (~151). Resultado no resumo da execução; a lista no artefato.
+name: Simular o ano da dublagem
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: must-watch
+jobs:
+  simular:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: must-watch/functions/package-lock.json
+      - name: Instalar dependências
+        run: (cd functions && npm ci --omit=dev)
+      - uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - name: Simular
+        run: node scripts/simularAnoDublagem.cjs --exemplos 15
+      - name: Guardar a lista
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ano-dublagem
+          path: must-watch/ano-dublagem.json
+          if-no-files-found: ignore
