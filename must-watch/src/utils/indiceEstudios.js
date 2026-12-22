@@ -16,7 +16,7 @@
  * (functions/editores.js). Sem o índice, o app lê a coleção como antes.
  * Só regra; vai para o servidor pelo utils/paraServidor.js. Testes em tests/indice-estudios.test.mjs.
  */
-import { limparNomeEstudio, slugEstudio } from './nomeEstudio'
+import { limparNomeEstudio, semLixoDeModelo, slugEstudio } from './nomeEstudio'
 
 export const VERSAO_INDICE_ESTUDIOS = 1
 
@@ -43,10 +43,37 @@ const daLinha = ([id, nome, logo, localizacao, fundacao, encerrado, obras, vozes
   id, nome, desativado: false, logo: logo || '', localizacao: localizacao || '', fundacao: fundacao || '',
   situacao: encerrado ? 'encerrado' : 'ativo', obras: numero(obras), vozes: numero(vozes),
 })
-const documento = (entradas, agora) => {
+const documento = (entradas, agora, apelidos = {}) => {
   const ordenadas = [...entradas].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
-  return { versao: VERSAO_INDICE_ESTUDIOS, atualizadoEm: agora, total: ordenadas.length, dados: JSON.stringify(ordenadas.map(linha)) }
+  return { versao: VERSAO_INDICE_ESTUDIOS, atualizadoEm: agora, total: ordenadas.length, dados: JSON.stringify(ordenadas.map(linha)), apelidos }
 }
+
+/*
+ * Apelidos (21/12/2026): estúdio que mudou de nome ou foi juntado a outro. O cadastro antigo fica desativado e
+ * aponta para o atual (estudios/{antigo}.aliasDe); o índice guarda { slugAntigo: [slugAtual, 'Nome antigo'] }, a
+ * importação grava o nome atual (estudioCanonico) e a página do estúdio mostra "antes: …" (nomesAntigosDe).
+ */
+export function lerApelidosEstudios(doc) {
+  const a = doc?.apelidos
+  if (!a || typeof a !== 'object') return {}
+  return Object.fromEntries(Object.entries(a).filter(([, v]) => Array.isArray(v) && v[0]))
+}
+
+/* o nome atual de um estúdio (segue a corrente de apelidos; sem apelido, o próprio nome sem o lixo da wiki) */
+export function estudioCanonico(nome, apelidos = {}, nomePorId = new Map()) {
+  const limpo = semLixoDeModelo(nome)
+  if (!limpo) return null
+  let id = slugEstudio(limparNomeEstudio(limpo) || limpo)
+  const vistos = new Set()
+  while (apelidos[id] && !vistos.has(id) && vistos.size < 5) {
+    vistos.add(id)
+    id = apelidos[id][0]
+  }
+  return vistos.size ? (nomePorId.get(id) || limpo) : limpo
+}
+
+/* os nomes antigos de um estúdio */
+export const nomesAntigosDe = (id, apelidos = {}) => Object.values(apelidos).filter(([para]) => para === id).map(([, nome]) => nome).filter(Boolean)
 
 /*
  * Todos os documentos de estudios/ ([{ id, dados }]) → o índice. Nomes com lixo de importação
@@ -55,15 +82,19 @@ const documento = (entradas, agora) => {
  */
 export function montarIndiceEstudios(docs = [], agora = Date.now(), contagens = {}) {
   const porId = new Map()
+  const apelidos = {}
   for (const d of docs) {
     const e = entradaDoEstudio(d?.dados)
     if (!e) continue
+    if (d.dados?.desativado === true && d.dados?.aliasDe) apelidos[e.id] = [String(d.dados.aliasDe), e.nome]
     const anterior = porId.get(e.id)
     if (!anterior || (anterior.desativado && !e.desativado)) porId.set(e.id, e)
   }
   const comNumeros = [...porId.values()].filter((e) => !e.desativado)
     .map((e) => ({ ...e, obras: numero(contagens?.[e.id]?.obras), vozes: numero(contagens?.[e.id]?.vozes) }))
-  return documento(comNumeros, agora)
+  // apelido que virou estúdio ativo de novo deixa de ser apelido
+  for (const id of Object.keys(apelidos)) if (comNumeros.some((e) => e.id === id)) delete apelidos[id]
+  return documento(comNumeros, agora, apelidos)
 }
 
 /* o documento → [entrada] (vazio se não existe ou é de outra versão) */
@@ -85,8 +116,11 @@ export function lerIndiceEstudios(doc) {
  */
 export function aplicarNoIndiceEstudios(doc, mudancas = [], agora = Date.now()) {
   const porId = new Map(lerIndiceEstudios(doc).map((e) => [e.id, e]))
+  const apelidos = { ...lerApelidosEstudios(doc) }
   for (const m of mudancas) {
+    if (m?.apelido?.de && m.apelido.para) { apelidos[m.apelido.de] = [String(m.apelido.para), String(m.apelido.nome || m.apelido.de)]; continue }
     if (!m?.id) continue
+    if (!m.remover) delete apelidos[m.id]
     if (m.remover) { porId.delete(m.id); continue }
     const atual = porId.get(m.id) || { id: m.id, nome: '', logo: '', localizacao: '', fundacao: '', situacao: 'ativo' }
     const junto = { ...atual }
@@ -95,7 +129,7 @@ export function aplicarNoIndiceEstudios(doc, mudancas = [], agora = Date.now()) 
     // os números são da rotina de domingo: uma edição no meio da semana não os zera
     if (e) porId.set(m.id, { ...e, id: m.id, obras: numero(atual.obras), vozes: numero(atual.vozes) })
   }
-  return documento([...porId.values()], agora)
+  return documento([...porId.values()], agora, apelidos)
 }
 
 /* os números de um índice que já existe, para montar o novo sem perdê-los: { [slug]: { obras, vozes } } */

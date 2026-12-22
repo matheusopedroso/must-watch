@@ -3,7 +3,7 @@ import { dubladorExpandido } from '@/utils/indiceCompacto'
 import { PREFIXO_FOTO_WIKI } from '@/utils/fotoDaWiki'
 import { lerResumoEstudio } from '@/utils/resumoEstudio'
 import { limparNomeEstudio, slugEstudio } from '@/utils/nomeEstudio'
-import { aplicarNoIndiceEstudios, entradaDoEstudio, lerIndiceEstudios } from '@/utils/indiceEstudios'
+import { aplicarNoIndiceEstudios, entradaDoEstudio, lerApelidosEstudios, lerIndiceEstudios } from '@/utils/indiceEstudios'
 import { planoDeLotes, tamanhoAproximado } from '@/utils/lotesGravacao'
 import { lerPartesDoEstudioPelaBorda } from '@/services/borda'
 
@@ -30,6 +30,8 @@ function lerCadastroEstudio(id, dados) {
   // descrições puxadas antes da correção (services/dublagemWiki/perfis.js → lerAbertura) com a aba
   // da wiki colada no fim ("…no país. |-|Produções="): a tela já mostra sem
   saida.descricao = saida.descricao.split('|-|')[0].trim()
+  // os nomes que o estúdio já teve (renomeado ou juntado: "antes: Wan Macher" na página)
+  saida.nomesAntigos = Array.isArray(dados?.nomesAntigos) ? dados.nomesAntigos.map((n) => limparNomeEstudio(n)).filter(Boolean).slice(0, 10) : []
   saida.situacao = dados?.situacao === 'encerrado' ? 'encerrado' : 'ativo'
   saida.fonte = dados?.fonte?.url ? { titulo: String(dados.fonte.titulo || ''), url: String(dados.fonte.url) } : null
   return saida
@@ -60,7 +62,8 @@ export async function carregarEstudiosFirebase() {
   const { collection, doc, getDoc, getDocs } = contexto.firestore
   const indice = await getDoc(doc(contexto.db, 'indices', 'estudios')).catch(() => null)
   const doIndice = indice?.exists() ? lerIndiceEstudios(indice.data()) : []
-  if (doIndice.length) return doIndice
+  // os apelidos (estúdio que mudou de nome ou foi juntado) vão junto da lista, na mesma leitura
+  if (doIndice.length) return Object.assign(doIndice, { apelidos: lerApelidosEstudios(indice.data()) })
 
   const snapshot = await getDocs(collection(contexto.db, 'estudios'))
   // nomes com lixo de importação viram o nome certo; duplicados pelo slug somem
@@ -112,11 +115,17 @@ export async function carregarObrasDoEstudioFirebase(estudio) {
     const snap = await getDocs(collection(contexto.db, 'estudiosObras', slug, 'partes'))
     return lerResumoEstudio(snap.docs.map((d) => d.data()))
   }
-  const [cadastro, resumoDoLink] = await Promise.all([
+  const lerCadastro = (id) => getDoc(doc(contexto.db, 'estudios', id)).then((snap) => (snap.exists() ? snap.data() || null : null)).catch(() => null)
+  let [cadastro, resumoDoLink] = await Promise.all([
     // o cadastro é complementar: sem ele a página continua
-    getDoc(doc(contexto.db, 'estudios', alvo)).then((snap) => (snap.exists() ? snap.data() || null : null)).catch(() => null),
+    lerCadastro(alvo),
     lerResumo(alvo),
   ])
+  // link do nome antigo (renomeado ou juntado: aliasDe) → o estúdio atual
+  if (cadastro?.desativado === true && cadastro?.aliasDe && String(cadastro.aliasDe) !== alvo) {
+    cadastro = (await lerCadastro(String(cadastro.aliasDe))) || { nome: String(cadastro.aliasDe) }
+    resumoDoLink = null
+  }
 
   // cadastro com nome de outro slug (link antigo): o resumo é o do nome atual
   const nomeAlvo = limparNomeEstudio(cadastro?.nome) || nomeBase || estudio
@@ -187,11 +196,11 @@ export async function renomearEstudioFirebase(idAtual, nomeAtual, novoNome) {
 
   await trocarEstudioNasDublagens(contexto, slugEstudio(nomeAnterior), nomeNovo)
 
-  await setDoc(doc(contexto.db, 'estudios', novoId), { nome: nomeNovo, desativado: false, criadoEm: Date.now(), atualizadoEm: Date.now() }, { merge: true })
-  // O documento antigo permanece como alias desativado, pois as regras do app
-  // não permitem exclusão de estúdios.
-  await setDoc(doc(contexto.db, 'estudios', String(idAtual)), { nome: nomeAnterior, desativado: true, atualizadoEm: Date.now() }, { merge: true })
-  await sincronizarIndiceEstudios(contexto, [{ id: String(idAtual), remover: true }, { id: novoId, nome: nomeNovo }])
+  await setDoc(doc(contexto.db, 'estudios', novoId), { nome: nomeNovo, desativado: false, nomesAntigos: contexto.firestore.arrayUnion(nomeAnterior), criadoEm: Date.now(), atualizadoEm: Date.now() }, { merge: true })
+  // O documento antigo permanece como alias desativado (as regras do app não permitem excluir estúdios) e APONTA
+  // para o novo: a importação grava o nome atual e a página do estúdio mostra "antes: …" (utils/indiceEstudios.js)
+  await setDoc(doc(contexto.db, 'estudios', String(idAtual)), { nome: nomeAnterior, desativado: true, aliasDe: novoId, atualizadoEm: Date.now() }, { merge: true })
+  await sincronizarIndiceEstudios(contexto, [{ id: String(idAtual), remover: true }, { id: novoId, nome: nomeNovo }, { apelido: { de: String(idAtual), para: novoId, nome: nomeAnterior } }])
 
   return { id: novoId, nome: nomeNovo }
 }
@@ -410,15 +419,19 @@ export async function transferirDublagensEstudioFirebase(origemId, origemNome, d
 
   const obras = await trocarEstudioNasDublagens(contexto, String(origemId), destino, chaves ? new Set(chaves.map(String)) : null)
   // o destino passa a existir na lista (sem apagar dados que ele já tenha)
-  await setDoc(doc(contexto.db, 'estudios', destinoId), { nome: destino, atualizadoEm: Date.now() }, { merge: true })
+  await setDoc(doc(contexto.db, 'estudios', destinoId), {
+    nome: destino, atualizadoEm: Date.now(),
+    ...(desativarOrigem ? { nomesAntigos: contexto.firestore.arrayUnion(limparNomeEstudio(origemNome) || String(origemId)) } : {}),
+  }, { merge: true })
   if (desativarOrigem) {
+    // a origem aponta para o destino (aliasDe): a próxima importação com o nome antigo grava o do destino
     await setDoc(doc(contexto.db, 'estudios', String(origemId)), {
-      nome: limparNomeEstudio(origemNome) || String(origemId), desativado: true, atualizadoEm: Date.now(),
+      nome: limparNomeEstudio(origemNome) || String(origemId), desativado: true, aliasDe: destinoId, atualizadoEm: Date.now(),
     }, { merge: true })
   }
   await sincronizarIndiceEstudios(contexto, [
     { id: destinoId, nome: destino },
-    ...(desativarOrigem ? [{ id: String(origemId), remover: true }] : []),
+    ...(desativarOrigem ? [{ id: String(origemId), remover: true }, { apelido: { de: String(origemId), para: destinoId, nome: limparNomeEstudio(origemNome) || String(origemId) } }] : []),
   ])
   return { obras, destino: { id: destinoId, nome: destino } }
 }

@@ -2291,28 +2291,49 @@ var daLinha = ([id, nome, logo, localizacao, fundacao, encerrado, obras, vozes])
 	obras: numero(obras),
 	vozes: numero(vozes)
 });
-var documento = (entradas, agora) => {
+var documento = (entradas, agora, apelidos = {}) => {
 	const ordenadas = [...entradas].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
 	return {
 		versao: 1,
 		atualizadoEm: agora,
 		total: ordenadas.length,
-		dados: JSON.stringify(ordenadas.map(linha))
+		dados: JSON.stringify(ordenadas.map(linha)),
+		apelidos
 	};
 };
+function lerApelidosEstudios(doc) {
+	const a = doc?.apelidos;
+	if (!a || typeof a !== "object") return {};
+	return Object.fromEntries(Object.entries(a).filter(([, v]) => Array.isArray(v) && v[0]));
+}
+function estudioCanonico(nome, apelidos = {}, nomePorId = /* @__PURE__ */ new Map()) {
+	const limpo = semLixoDeModelo(nome);
+	if (!limpo) return null;
+	let id = slugEstudio(limparNomeEstudio(limpo) || limpo);
+	const vistos = /* @__PURE__ */ new Set();
+	while (apelidos[id] && !vistos.has(id) && vistos.size < 5) {
+		vistos.add(id);
+		id = apelidos[id][0];
+	}
+	return vistos.size ? nomePorId.get(id) || limpo : limpo;
+}
 function montarIndiceEstudios(docs = [], agora = Date.now(), contagens = {}) {
 	const porId = /* @__PURE__ */ new Map();
+	const apelidos = {};
 	for (const d of docs) {
 		const e = entradaDoEstudio(d?.dados);
 		if (!e) continue;
+		if (d.dados?.desativado === true && d.dados?.aliasDe) apelidos[e.id] = [String(d.dados.aliasDe), e.nome];
 		const anterior = porId.get(e.id);
 		if (!anterior || anterior.desativado && !e.desativado) porId.set(e.id, e);
 	}
-	return documento([...porId.values()].filter((e) => !e.desativado).map((e) => ({
+	const comNumeros = [...porId.values()].filter((e) => !e.desativado).map((e) => ({
 		...e,
 		obras: numero(contagens?.[e.id]?.obras),
 		vozes: numero(contagens?.[e.id]?.vozes)
-	})), agora);
+	}));
+	for (const id of Object.keys(apelidos)) if (comNumeros.some((e) => e.id === id)) delete apelidos[id];
+	return documento(comNumeros, agora, apelidos);
 }
 function lerIndiceEstudios(doc) {
 	if (!doc || Number(doc.versao) !== 1 || typeof doc.dados !== "string") return [];
@@ -2325,8 +2346,14 @@ function lerIndiceEstudios(doc) {
 }
 function aplicarNoIndiceEstudios(doc, mudancas = [], agora = Date.now()) {
 	const porId = new Map(lerIndiceEstudios(doc).map((e) => [e.id, e]));
+	const apelidos = { ...lerApelidosEstudios(doc) };
 	for (const m of mudancas) {
+		if (m?.apelido?.de && m.apelido.para) {
+			apelidos[m.apelido.de] = [String(m.apelido.para), String(m.apelido.nome || m.apelido.de)];
+			continue;
+		}
 		if (!m?.id) continue;
+		if (!m.remover) delete apelidos[m.id];
 		if (m.remover) {
 			porId.delete(m.id);
 			continue;
@@ -2358,7 +2385,7 @@ function aplicarNoIndiceEstudios(doc, mudancas = [], agora = Date.now()) {
 			vozes: numero(atual.vozes)
 		});
 	}
-	return documento([...porId.values()], agora);
+	return documento([...porId.values()], agora, apelidos);
 }
 // src/utils/mapaDoSite.js
 var MAXIMO_POR_ARQUIVO = 4e4;
@@ -5716,6 +5743,20 @@ async function lerECasar(texto, midia, { origem = "ficha", buscarOutrosNomes = n
 }
 // src/utils/motorDeImportacao.js
 function criarMotorDeImportacao(io) {
+	let estudiosConhecidos = null;
+	async function nomeAtualDoEstudio(nome) {
+		if (!semLixoDeModelo(nome)) return null;
+		estudiosConhecidos ||= Promise.resolve(io.indiceEstudios?.()).then((doc) => ({
+			apelidos: lerApelidosEstudios(doc),
+			nomes: new Map((Array.isArray(doc?.estudios) ? doc.estudios : lerIndiceEstudios(doc)).map((e) => [e.id, e.nome]))
+		})).catch(() => ({
+			apelidos: {},
+			nomes: /* @__PURE__ */ new Map()
+		}));
+		const { apelidos, nomes } = await estudiosConhecidos;
+		return estudioCanonico(nome, apelidos, nomes);
+	}
+	const nomesAtuais = async (lista) => lista?.length ? (await Promise.all(lista.map(nomeAtualDoEstudio))).filter(Boolean) : null;
 	const BRASIL = /bra[sz]il|rio de janeiro|s[aã]o paulo|minas gerais|bahia|paran[aá]|pernambuco|cear[aá]|rio grande do sul|santa catarina|goi[aá]s|esp[ií]rito santo|bras[ií]lia|\b(rj|sp|mg|ba|pr|pe|ce|rs|sc|go|es|df)\b/i;
 	async function confirmarDublador(pessoaId) {
 		const origem = await io.origemDaPessoa(pessoaId);
@@ -5838,8 +5879,8 @@ function criarMotorDeImportacao(io) {
 			corrigidoDe,
 			sugestao,
 			confira,
-			estudio: semLixoDeModelo(estudio),
-			estudios: estudios?.length ? estudios.map(semLixoDeModelo).filter(Boolean) : null,
+			estudio: await nomeAtualDoEstudio(estudio),
+			estudios: await nomesAtuais(estudios),
 			temporadas: (temporadas || []).filter((t) => validas.includes(t)),
 			observacao: observacao || null,
 			papel: papel || null,
@@ -5922,6 +5963,7 @@ function criarMotorDeImportacao(io) {
 			...l,
 			dubladores: []
 		}, elenco).ator?.id).filter((id) => id && !comDublador.has(String(id)) && !existentesDe(id)?.length).map(String))];
+		for (const v of ficha.versoes) if (v.estudio) v.estudio = await nomeAtualDoEstudio(v.estudio);
 		return {
 			linhas,
 			estudios: lido.estudios,

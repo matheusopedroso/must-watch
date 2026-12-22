@@ -9,6 +9,9 @@ import { ehFotoDaWiki } from '@/utils/fotoDaWiki'
 
 export const useEstudiosStore = defineStore('estudios', () => {
   const itens = useLocalStorage('mustwatch:estudios-cache', [])
+  // { slugAntigo: [slugAtual, 'Nome antigo'] }: estúdio que mudou de nome ou foi juntado (utils/indiceEstudios.js);
+  // guardado junto da lista (ela vem do aparelho por 1 dia)
+  const apelidos = useLocalStorage('mustwatch:estudios-apelidos', {})
   const atualizado = useLocalStorage('mustwatch:estudios-cache-atualizado', 0)
   const TTL = 24 * 60 * 60 * 1000
   let carregando = null
@@ -23,7 +26,10 @@ export const useEstudiosStore = defineStore('estudios', () => {
     if (carregando) return carregando
     carregando = (async () => {
       try {
-        itens.value = await carregarEstudios()
+        const lista = await carregarEstudios()
+        itens.value = lista
+        // { slugAntigo: [slugAtual, 'Nome antigo'] }: a importação grava o nome atual; a página mostra "antes: …"
+        apelidos.value = lista?.apelidos || {}
         atualizado.value = Date.now()
       } catch (erro) {
         console.warn('[Must Watch] Não foi possível carregar os estúdios:', erro)
@@ -163,6 +169,7 @@ export const useEstudiosStore = defineStore('estudios', () => {
 
   return {
     itens,
+    apelidos,
     copiarLogoDaWiki,
     ordenados,
     carregar,

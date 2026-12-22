@@ -59,6 +59,13 @@ const motor = criarMotorDeImportacao({
     const { useDubladoresStore } = await import('@/stores/dubladores')
     return useDubladoresStore().carregar()
   },
+  // o índice de estúdios (os apelidos: estúdio que mudou de nome ou foi juntado), o mesmo que a lista já leu
+  async indiceEstudios() {
+    const { useEstudiosStore } = await import('@/stores/estudios')
+    const estudios = useEstudiosStore()
+    await estudios.carregar()
+    return { estudios: estudios.itens, apelidos: estudios.apelidos }
+  },
   resolverImagens: resolverImagensDosPersonagens,
   // os cartões do elenco passam a mostrar o nome latino sem consultar de novo. Só o nome ACHADO:
   // lista vazia também é consulta que falhou, e gravar '' faria o aparelho nunca mais buscar

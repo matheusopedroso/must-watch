@@ -12,6 +12,7 @@
  *   /sobre              a página Sobre (de onde vêm os dados e o obrigado às comunidades)
  *   /completar-dubladores  Completar dubladores (a lista "Sem foto: para completar à mão")
  *   /consertar-nomes    o modal "Consertar nomes" (com dubladores de mentira, alguns de nome errado)
+ *   /juntar-estudios    o modal "Juntar estúdios" (com estúdios de mentira: grafias e parecidos)
  *   /comecados          a página Começados (títulos abertos no Stremio/Nuvio, de mentira)
  *   /limpar-sem-obras   o modal "Limpar sem obras" (cadastros com 0 títulos, cada um com o que tem de verdade)
  *   /auditoria          a Auditoria em abas (?aba=conferir&fonte=dublanet: o que o lote importou)
@@ -37,6 +38,7 @@ const telas = {
   '/consertar-nomes': () => import('@/components/admin/ModalConsertarNomes.vue'),
   '/limpar-sem-obras': () => import('@/components/admin/ModalLimparSemObras.vue'),
   '/comecados': () => import('@/views/ComecadosView.vue'),
+  '/juntar-estudios': () => import('@/components/admin/ModalJuntarEstudios.vue'),
 }
 const anime = { chave: 'serie:46260', tipo: 'serie', id: 46260, titulo: 'Naruto', tituloOriginal: 'NARUTO -ナルト-', ano: '2002', idioma: 'ja', generoIds: [16], elenco: [], elencoSecundario: [] }
 
@@ -53,7 +55,7 @@ const vazio = { render: () => null }
 const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: Tela }, { path: '/titulo/:tipo/:id', name: 'detalhes', component: vazio }, { path: '/admin/auditoria', name: 'auditoria', component: vazio }, { path: '/titulo/:tipo/:id/elenco', name: 'elenco', component: vazio }, { path: '/ator/:id', name: 'ator', component: vazio }, { path: '/entrar', name: 'entrar', component: vazio }, { path: '/dubladores', name: 'dubladores', component: vazio }, { path: '/sobre', name: 'sobre', component: vazio }, { path: '/ajustes', name: 'ajustes', component: vazio }] })
 const App = {
   render: () => h('div', { class: 'admin', style: 'padding:24px;max-width:1100px' }, [
-    caminho === '/modal' ? h(Tela, { aberto: true, midia: anime }) : ['/consertar-nomes', '/limpar-sem-obras'].includes(caminho) ? h(Tela, { aberto: true }) : caminho === '/titulos-dublados' ? h(Tela, { titulos: titulosFalsos, nomePessoa: 'Fulano' }) : caminho === '/elenco-cards' ? h(Tela, { midia: midiaElenco, podeEditar: new URLSearchParams(location.search).has('admin') }) : h(Tela),
+    caminho === '/modal' ? h(Tela, { aberto: true, midia: anime }) : ['/consertar-nomes', '/limpar-sem-obras', '/juntar-estudios'].includes(caminho) ? h(Tela, { aberto: true }) : caminho === '/titulos-dublados' ? h(Tela, { titulos: titulosFalsos, nomePessoa: 'Fulano' }) : caminho === '/elenco-cards' ? h(Tela, { midia: midiaElenco, podeEditar: new URLSearchParams(location.search).has('admin') }) : h(Tela),
   ]),
 }
 const pinia = createPinia()
@@ -70,6 +72,16 @@ if (caminho === '/elenco-cards') {
 if (caminho === '/consertar-nomes') {
   const { useDubladoresStore } = await import('@/stores/dubladores')
   useDubladoresStore(pinia).itens = (await import('./falsos/nomes.js')).DUBLADORES_COM_NOME_ERRADO
+}
+if (caminho === '/juntar-estudios') {
+  // a lista "carregada agora" (antes de criar o store: ele lê a data ao nascer e não busca de novo)
+  localStorage.setItem('mustwatch:estudios-cache-atualizado', String(Date.now()))
+  const { useEstudiosStore } = await import('@/stores/estudios')
+  const estudios = useEstudiosStore(pinia)
+  const e = (id, nome, obras) => ({ id, nome, obras, desativado: false, logo: '', localizacao: '', fundacao: '', situacao: 'ativo', vozes: 0 })
+  estudios.itens = [e('iyuno-brasil', 'Iyuno Brasil', 40), e('iyuno-brazil', 'Iyuno Brazil', 38), e('master-sound', 'Master Sound', 300),
+    e('mastersound', 'Mastersound', 11), e('universal-cinergia-dubbing', 'Universal Cinergia Dubbing', 23), e('universal-cinergia', 'Universal Cinergia', 4),
+    e('audio-corp', 'Audio Corp', 50), e('audio-news', 'Audio News', 60)]
 }
 if (caminho === '/limpar-sem-obras') {
   const { useDubladoresStore } = await import('@/stores/dubladores')

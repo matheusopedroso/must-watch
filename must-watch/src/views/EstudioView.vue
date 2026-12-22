@@ -194,6 +194,8 @@ const dadosEstudio = computed(() => [
   estudo.value?.fundacao && { rotulo: 'Fundação', valor: emLinha(estudo.value.fundacao) },
   estudo.value?.encerramento && { rotulo: 'Encerramento', valor: emLinha(estudo.value.encerramento) },
   estudo.value?.localizacao && { rotulo: 'Local', valor: emLinha(estudo.value.localizacao) },
+  // renomeado ou juntado: os nomes antigos (services/firebase/estudios.js → nomesAntigos)
+  estudo.value?.nomesAntigos?.length && { rotulo: estudo.value.nomesAntigos.length > 1 ? 'Nomes anteriores' : 'Nome anterior', valor: estudo.value.nomesAntigos.join(', ') },
 ].filter(Boolean))
 // a ficha no padrão da do dublador (utils/estudio.js → fichaDoEstudio), só com o que a página já leu
 const fichaEstudio = computed(() => fichaDoEstudio({

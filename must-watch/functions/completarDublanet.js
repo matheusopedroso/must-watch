@@ -44,6 +44,8 @@ function ioDoServidor({ tmdb, indiceAberto, lerDoc }) {
     // índices abertos: pela borda (cópia de 1 h) antes do Firestore (bordaServidor.js)
     desativadas: () => umaVez('desativadas', async () => (await indiceAberto('pessoasDesativadas'))?.pessoas || {}),
     apelidos: () => umaVez('apelidos', async () => (await lerDoc('indices/apelidosDublagem'))?.pessoas || {}),
+    // o índice de estúdios: os apelidos (estúdio que mudou de nome ou foi juntado), 1 leitura por rodada
+    indiceEstudios: () => umaVez('estudios', () => lerDoc('indices/estudios')),
     dubladoresDoApp: () => umaVez('busca', async () => {
       const principal = await indiceAberto(g.idParteBusca(0))
       const total = Math.max(1, Number(principal?.partes) || 1)

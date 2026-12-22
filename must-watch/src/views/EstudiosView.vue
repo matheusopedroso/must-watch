@@ -5,7 +5,7 @@
  * logo — estúdio não tem rosto nem pôster. Carrega de 48 em 48, sozinho ao chegar perto do fim.
  * A lista vem do cache da store (1 dia); "atualizar" força a leitura do Firestore.
  */
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { irPara, rotaEstudio } from '@/utils/rotasPessoa'
 import { useEstudiosStore } from '@/stores/estudios'
@@ -20,6 +20,8 @@ import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
 import BotaoOrdenar from '@/components/BotaoOrdenar.vue'
 import BotaoMaisAcoes from '@/components/BotaoMaisAcoes.vue'
 import ModalAcoes from '@/components/ModalAcoes.vue'
+// "Juntar estúdios" (admin): só carrega quando abre
+const ModalJuntarEstudios = defineAsyncComponent(() => import('@/components/admin/ModalJuntarEstudios.vue'))
 import { useAdminEstudio } from '@/composables/useAdminEstudio'
 import { avisoTransferencia, opcoesDoEstudioNaLista, revisaoDosEstudios, separarDatas } from '@/utils/estudio'
 import { useUiStore } from '@/stores/ui'
@@ -73,6 +75,7 @@ const seloDe = (e) => (e.obras ? plural(e.obras, 'título', 'títulos') : '')
 const estudoMenu = ref(null) // o cartão com o menu aberto
 const estudoAcao = ref(null) // em quem a ação age (o menu fecha antes da confirmação terminar)
 const { ehAdmin, escolherAdmin } = useAdminEstudio({ estudo: estudoAcao })
+const juntando = ref(false)
 const opcoesMenu = computed(() => opcoesDoEstudioNaLista(estudoMenu.value, revisao.value.get(estudoMenu.value?.id)))
 function escolherAcao(acao) {
   const e = estudoMenu.value
@@ -150,6 +153,7 @@ const COLUNAS_CENA = { '--colunas-xl': 4, '--colunas-largo': 4, '--colunas': 3, 
     <template #direita>
       <!-- reler a lista inteira: só quem está no beta (no visitante, cada toque custaria a coleção toda) -->
       <BotaoAtualizar v-if="conta.acesso" :carregando="carregando" @atualizar="carregar(true)" />
+      <button v-if="ehAdmin" class="btn-secundario pequeno" type="button" @click="juntando = true">Juntar estúdios…</button>
       <BotaoOrdenar :atual="infoOrdem.rotulo" :ativo="ordem !== ORDENS_POR_TITULOS[0].id" @click="ordensAbertas = true" />
     </template>
   </BarraFiltros>
@@ -189,6 +193,7 @@ const COLUNAS_CENA = { '--colunas-xl': 4, '--colunas-largo': 4, '--colunas': 3, 
       <BotaoCarregarMais automatico :restantes="listaEstudios.restantes.value" @carregar="listaEstudios.carregarMais()" />
     </div>
 
+    <ModalJuntarEstudios v-if="ehAdmin" :aberto="juntando" @fechar="juntando = false" />
     <ModalAcoes :aberto="ordensAbertas" titulo="Ordenar" subtitulo="Estúdios" :opcoes="opcoesDeOrdem" @escolher="ordem = $event" @fechar="ordensAbertas = false" />
     <ModalAcoes
       :aberto="Boolean(estudoMenu)"

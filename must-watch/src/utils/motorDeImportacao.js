@@ -22,6 +22,7 @@ import { corrigirNome } from '@/utils/corrigirNome'
 import { limparNomeDePessoa, naoEhNomeDePessoa } from '@/utils/nomeDePessoa'
 import { classeDoNome, partesDoNome, personagensDaObra } from '@/utils/classificarNome'
 import { semLixoDeModelo } from '@/utils/nomeEstudio'
+import { estudioCanonico, lerApelidosEstudios, lerIndiceEstudios } from '@/utils/indiceEstudios'
 import { fonteDublanet } from '@/utils/fichaDublanet'
 import { interpretarWikitexto } from '@/services/dublagemWiki/interpretar'
 import { lerFichaDublagem, lerInfoboxObra } from '@/services/dublagemWiki/infobox'
@@ -35,6 +36,21 @@ import { casarLinha, comoCasou, linhasSeguras, completarNomesDoElenco as complet
 import * as indice from '@/utils/indiceDublanet'
 
 export function criarMotorDeImportacao(io) {
+/*
+ * O nome atual de cada estúdio (estúdio que mudou de nome ou foi juntado: utils/indiceEstudios.js → apelidos).
+ * io.indiceEstudios(): o documento indices/estudios (o app já tem; o lote lê 1 vez por rodada). Sem ele, só limpa.
+ */
+let estudiosConhecidos = null
+async function nomeAtualDoEstudio(nome) {
+  if (!semLixoDeModelo(nome)) return null
+  estudiosConhecidos ||= Promise.resolve(io.indiceEstudios?.())
+    // o documento do índice (servidor) ou { estudios, apelidos } (o app, com a lista já carregada)
+    .then((doc) => ({ apelidos: lerApelidosEstudios(doc), nomes: new Map((Array.isArray(doc?.estudios) ? doc.estudios : lerIndiceEstudios(doc)).map((e) => [e.id, e.nome])) }))
+    .catch(() => ({ apelidos: {}, nomes: new Map() }))
+  const { apelidos, nomes } = await estudiosConhecidos
+  return estudioCanonico(nome, apelidos, nomes)
+}
+const nomesAtuais = async (lista) => (lista?.length ? (await Promise.all(lista.map(nomeAtualDoEstudio))).filter(Boolean) : null)
 // nascido fora do Brasil (quando o TMDB informa) = provavelmente um homônimo estrangeiro
 const BRASIL = /bra[sz]il|rio de janeiro|s[aã]o paulo|minas gerais|bahia|paran[aá]|pernambuco|cear[aá]|rio grande do sul|santa catarina|goi[aá]s|esp[ií]rito santo|bras[ií]lia|\b(rj|sp|mg|ba|pr|pe|ce|rs|sc|go|es|df)\b/i
 async function confirmarDublador(pessoaId) {
@@ -124,7 +140,7 @@ async function dubladorNoTmdb({ nome: nomeLido, estudio, estudios, temporadas, o
   base ||= { id: null, nome, foto: null }
   // a prévia mostra quando o nome da wiki era outro ("escrito Mauro Rams na wiki")
   const corrigidoDe = divididoDe || (normalizarNome(base.nome) !== normalizarNome(nomeLido) ? nomeLido : null)
-  return { ...base, corrigidoDe, sugestao, confira, estudio: semLixoDeModelo(estudio), estudios: estudios?.length ? estudios.map(semLixoDeModelo).filter(Boolean) : null, temporadas: (temporadas || []).filter((t) => validas.includes(t)), observacao: observacao || null, papel: papel || null, imagem: imagem || null, versoes: versoes || [] }
+  return { ...base, corrigidoDe, sugestao, confira, estudio: await nomeAtualDoEstudio(estudio), estudios: await nomesAtuais(estudios), temporadas: (temporadas || []).filter((t) => validas.includes(t)), observacao: observacao || null, papel: papel || null, imagem: imagem || null, versoes: versoes || [] }
 }
 
 
@@ -225,6 +241,8 @@ async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = {}, ori
     .map((l) => casarLinha({ ...l, dubladores: [] }, elenco).ator?.id)
     .filter((id) => id && !comDublador.has(String(id)) && !existentesDe(id)?.length)
     .map(String))]
+  // a ficha com o nome atual de cada estúdio (o que mudou de nome ou foi juntado: utils/indiceEstudios.js)
+  for (const v of ficha.versoes) if (v.estudio) v.estudio = await nomeAtualDoEstudio(v.estudio)
   return { linhas, estudios: lido.estudios, adicionais: lido.adicionais, notasAdicionais: lido.notasAdicionais || {}, infobox, ficha: ficha.versoes.length ? ficha : null, porIdentificar, personagens: [...personagens] }
 }
 

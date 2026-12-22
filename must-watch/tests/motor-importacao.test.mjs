@@ -120,3 +120,12 @@ test('motor: escolherTopicoDaObra — o tópico lido vira as linhas seguras (sem
   const semTopico = await motor.escolherTopicoDaObra(midia, { topicos: [], paraLer: [], fichas: new Map() }, nada, () => null)
   assert.equal(semTopico.motivo, 'sem-topico')
 })
+
+test('motor: o estúdio que mudou de nome entra com o nome atual (dublador e ficha)', async () => {
+  const { io } = ioDeMentira({})
+  io.indiceEstudios = async () => ({ estudios: [{ id: 'wan-marc', nome: 'Wan Marc' }], apelidos: { 'wan-macher': ['wan-marc', 'Wan Macher'] } })
+  const motor = criarMotorDeImportacao(io)
+  const d = await motor.dubladorNoTmdb({ nome: 'Ana Paula Silva', estudio: 'Wan Macher|direção=X', estudios: ['Wan Macher', 'Delart'] }, [])
+  assert.equal(d.estudio, 'Wan Marc')
+  assert.deepEqual(d.estudios, ['Wan Marc', 'Delart'])
+})
