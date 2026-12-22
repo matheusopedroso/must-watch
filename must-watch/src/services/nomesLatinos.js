@@ -72,7 +72,8 @@ export function nomeLatinoDe(p) {
 }
 
 /* o nome para mostrar e gravar nos índices: o latino quando há (inclusive o lido na importação) */
-export const nomeParaExibir = (p) => nomeLatinoDe(p) || nomeLatino(p?.nome, p?.outrosNomes) || p?.nome || ''
+// "só o personagem" (sem ator: utils/pessoaLocal.js): o nome que aparece é o do personagem
+export const nomeParaExibir = (p) => (p?.soPersonagem ? p.personagem || '' : nomeLatinoDe(p) || nomeLatino(p?.nome, p?.outrosNomes) || p?.nome || '')
 
 /*
  * O nome para ler em qualquer lugar (TagPessoa, a ficha do topo): o latino do TMDB guardado no

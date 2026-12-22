@@ -1,6 +1,6 @@
 import { computed, ref, watch } from 'vue'
 import { usePessoasStore } from '@/stores/pessoas'
-import { ehIdLocal, idDaPessoa } from '@/utils/pessoaLocal'
+import { ehIdDePersonagem, ehIdLocal, idDaPessoa } from '@/utils/pessoaLocal'
 import { personagemPtBr } from '@/utils/personagem'
 
 // o ator só do Must Watch ("mw-…": a wiki lista, o TMDB não tem) não tem página: sem link
@@ -37,7 +37,8 @@ export function useDublagemDaPessoa(dubladoresDoAtor, dublagens, vozesAdicionais
 
   const atoresDublados = computed(() => {
     const grupos = new Map()
-    for (const d of dublagens.value) {
+    // "só o personagem" (sem ator: utils/pessoaLocal.js) não é um ator dublado
+    for (const d of dublagens.value.filter((x) => !ehIdDePersonagem(x.atorId))) {
       const chave = `id:${d.atorId}`
       const g = grupos.get(chave) || {
         chave, id: idDoAtor(d.atorId), nome: d.atorNome || 'Ator', foto: d.atorFoto || null, legenda: 'Dublado por', obras: [],
@@ -56,8 +57,9 @@ export function useDublagemDaPessoa(dubladoresDoAtor, dublagens, vozesAdicionais
       if (!g.poster && d.poster) g.poster = d.poster
       // numa redublagem, o ano dela (o maior entre os papéis da pessoa na obra): o "Mais recente" da ficha
       if (d.anoDublagem && (!g.anoDublagem || d.anoDublagem > g.anoDublagem)) g.anoDublagem = d.anoDublagem
+      const soPersonagem = ehIdDePersonagem(d.atorId)
       g.atores.push({
-        id: idDoAtor(d.atorId), nome: d.atorNome || 'Ator', foto: d.atorFoto || null,
+        id: idDoAtor(d.atorId), nome: soPersonagem ? '' : d.atorNome || 'Ator', foto: d.atorFoto || null, ...(soPersonagem ? { soPersonagem } : {}),
         // gravado com "Si mesmo" antes (reality, documentário): sai (utils/personagem.js)
         personagem: personagemPtBr(d.personagem) || null, estudio: d.estudio || null, estudios: d.estudios || null, temporadas: d.temporadas || [], observacao: d.observacao || null,
         personagemImagem: d.personagemImagem || null, // o rosto do personagem (da wiki, copiado para o Storage)

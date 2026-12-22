@@ -290,7 +290,9 @@ async function dadosDaRota(rota, { chaveTmdb, db, leitor = leitorSoDoBanco(db), 
       .filter((p) => p?.id && p?.name)
       .map((p) => ({ id: p.id, nome: p.name, personagem: p.character || seo.papelPrincipal(p.roles) || '' })),
     // os atores só do Must Watch (a wiki lista, o TMDB não tem)
-    ...Object.entries(atores).filter(([id, v]) => /^mw-/.test(id) && v?.nome).map(([id, v]) => ({ id, nome: v.nome, personagem: v.personagem || '' }))]
+    ...Object.entries(atores).filter(([id, v]) => /^mw-/.test(id) && v?.nome).map(([id, v]) => ({ id, nome: v.nome, personagem: v.personagem || '' })),
+    // e os "só o personagem" (sem ator, sem nome: src/utils/pessoaLocal.js), para a página do personagem existir
+    ...Object.entries(atores).filter(([id, v]) => /^mw-personagem-/.test(id) && v?.personagem).map(([id, v]) => ({ id, nome: '', personagem: v.personagem }))]
     const listaDe = (a) => (Array.isArray(atores[String(a.id)]?.lista) ? atores[String(a.id)].lista : []).filter((x) => x?.nome && !seo.naoEhNomeDePessoa(x.nome))
     const todos = seo.personagensDaObra(elenco, listaDe, (a) => atores[String(a.id)]?.personagem || null)
     const p = todos.find((x) => x.slug === rota.slug) || todos.find((x) => x.slug.startsWith(rota.slug) || rota.slug.startsWith(x.slug))

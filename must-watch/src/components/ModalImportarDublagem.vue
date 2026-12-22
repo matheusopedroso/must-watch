@@ -12,7 +12,7 @@ import { useTopicosDublanet } from '@/composables/useTopicosDublanet'
 import { ANILIST_NOME, ehAnime, idDoLinkAnime, soLinkAnime } from '@/utils/fichaAnilist'
 import { fonteDoAnilist } from '@/services/fontes/anilist'
 import { fonteDaWiki } from '@/services/fontes/wiki'
-import { pareceNomeDePessoa } from '@/utils/pessoaLocal'
+import { ehLinhaSoDePersonagem, pareceNomeDePessoa } from '@/utils/pessoaLocal'
 import { dubladorNoTmdb, elencoParaEscolher, entradasDaImportacao, escolherAtor, estudiosUsados, listaDaPendencia, montarLinhas, vozesDaPrevia } from '@/services/importarDublagem'
 import { pessoaDaVoz } from '@/utils/vozesAdicionais'
 import { numero } from '@/utils/numeros'
@@ -124,12 +124,21 @@ async function escolher(l, valor) {
  * "Locução", "Título", "Narrador"… (utils/pessoaLocal.js → pareceNomeDePessoa) — já vem como o ator só do Must Watch,
  * marcada e com o selo "Só LOCAL automático". Na dúvida a linha fica para escolher, como antes; dá para trocar na escolha.
  */
+/*
+ * Antes, o "Só o personagem" automático (22/12/2026): a linha que só diz personagem → voz ("Tokomon: Miriam Ficher";
+ * utils/pessoaLocal.js → ehLinhaSoDePersonagem) grava a voz no personagem, sem ator — nem um ator falso "Tokomon".
+ * Vale antes do "Só LOCAL": "Taichi Yagami / Taichi Yagami" parece pessoa, mas é o personagem.
+ */
 async function escolherLocaisSozinho() {
-  const alvos = linhas.value.filter((l) => l.situacao === 'sem-ator' && pareceNomeDePessoa(l.linha?.original))
-  const novas = await Promise.all(alvos.map((l) => escolherAtor(l, 'local', props.midia, existentesDe, personagemDe).catch(() => null)))
+  const semAtor = linhas.value.filter((l) => l.situacao === 'sem-ator')
+  const soPersonagem = semAtor.filter((l) => ehLinhaSoDePersonagem(l.linha))
+  const locais = semAtor.filter((l) => !soPersonagem.includes(l) && pareceNomeDePessoa(l.linha?.original))
+  const alvos = [...soPersonagem.map((l) => [l, 'personagem']), ...locais.map((l) => [l, 'local'])]
+  const novas = await Promise.all(alvos.map(([l, tipo]) => escolherAtor(l, tipo, props.midia, existentesDe, personagemDe).catch(() => null)))
   novas.forEach((nova, i) => {
-    const j = nova ? linhas.value.findIndex((x) => x.id === alvos[i].id) : -1
-    if (j >= 0) linhas.value.splice(j, 1, { ...nova, localAutomatico: true })
+    const [l, tipo] = alvos[i]
+    const j = nova ? linhas.value.findIndex((x) => x.id === l.id) : -1
+    if (j >= 0) linhas.value.splice(j, 1, { ...nova, [tipo === 'personagem' ? 'personagemAutomatico' : 'localAutomatico']: true })
   })
 }
 

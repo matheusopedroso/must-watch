@@ -25,7 +25,7 @@ export function elencoPorDublador(elenco = [], dubladoresDe = () => []) {
       const grupo = porVoz.get(chave) || { chave, dublador: { id: d.id || null, local: d.local || null, nome: d.nome, foto: d.foto || null }, personagens: [] }
       if (!grupo.dublador.foto && d.foto) grupo.dublador.foto = d.foto
       grupo.personagens.push({
-        atorId: ator.id ?? null,
+        atorId: ator.soNoApp ? null : ator.id ?? null, // o só do Must Watch (e o "só o personagem") não tem página
         ator: ator.nome || '',
         foto: ator.foto || null,
         imagem: d.imagem || null, // a foto do personagem (da wiki), quando a importação trouxe

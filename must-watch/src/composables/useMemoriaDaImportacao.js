@@ -42,7 +42,7 @@ export function useMemoriaDaImportacao() {
   /* as escolhas à mão das linhas importadas (só o admin chama) */
   async function lembrarEscolhas(chave, selecionadas) {
     const mapa = Object.fromEntries(selecionadas
-      .filter((l) => l.como === 'escolha' && (l.jeito === 'manual' || l.jeito === 'local') && l.ator?.id)
+      .filter((l) => l.como === 'escolha' && ['manual', 'local', 'personagem'].includes(l.jeito) && l.ator?.id)
       .map((l) => [idDaPendencia(l.linha), l.ator.soNoApp ? String(l.ator.id) : Number(l.ator.id)])
       .filter(([id]) => id))
     if (!Object.keys(mapa).length) return

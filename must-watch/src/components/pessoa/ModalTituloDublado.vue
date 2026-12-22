@@ -10,7 +10,7 @@ import { nomesDosEstudios } from '@/utils/estudiosDublagem'
 import { usePessoasStore } from '@/stores/pessoas'
 import ModalBase from '@/components/ModalBase.vue'
 import FotoPessoa from '@/components/FotoPessoa.vue'
-import { watch } from 'vue'
+import { computed, watch } from 'vue'
 
 const props = defineProps({
   titulo: { type: Object, default: null },   // { chave, titulo, tipo, ano, poster, atores }
@@ -19,6 +19,12 @@ const props = defineProps({
 const emit = defineEmits(['fechar', 'abrir-obra', 'abrir-pessoa'])
 
 const pessoas = usePessoasStore()
+// "2 atores", "3 personagens" (só o personagem, sem ator: utils/pessoaLocal.js) ou os dois
+const contagemDosPapeis = computed(() => {
+  const atores = (props.titulo?.atores || []).filter((a) => !a.soPersonagem).length
+  const personagens = (props.titulo?.atores || []).length - atores
+  return [atores && `${atores} ${atores === 1 ? 'ator' : 'atores'}`, personagens && `${personagens} ${personagens === 1 ? 'personagem' : 'personagens'}`].filter(Boolean).join(' e ')
+})
 const fotoAtor = (a) => pessoas.fotoFinal(a.id, a.foto)
 watch(() => props.titulo, (t) => {
   const ids = (t?.atores || []).map((a) => a.id).filter(Boolean)
@@ -36,7 +42,7 @@ watch(() => props.titulo, (t) => {
           <h2 class="voz-modal-nome">{{ titulo.titulo }}</h2>
           <p class="voz-modal-sub">
             {{ [titulo.ano, titulo.tipo === 'serie' ? 'Série' : 'Filme'].filter(Boolean).join(' · ') }} ·
-            <template v-if="titulo.atores.length">{{ nomePessoa }} dublou {{ titulo.atores.length }} {{ titulo.atores.length === 1 ? 'ator' : 'atores' }}</template>
+            <template v-if="titulo.atores.length">{{ nomePessoa }} dublou {{ contagemDosPapeis }}</template>
             <template v-else>{{ nomePessoa }} fez vozes adicionais</template>
           </p>
           <p v-if="titulo.vozesAdicionais && titulo.atores.length" class="voz-modal-sub m-0">Também fez vozes adicionais{{ titulo.estudioVozes ? ` (${titulo.estudioVozes})` : '' }}.</p>
@@ -55,9 +61,10 @@ watch(() => props.titulo, (t) => {
         >
           <FotoPessoa :foto="fotoAtor(a)" :pessoa-id="a.id" :alt="a.nome" :tamanho="46" />
           <div class="voz-modal-info">
-            <strong>{{ a.nome }}</strong>
+            <strong>{{ a.soPersonagem ? a.personagem : a.nome }}</strong>
             <!-- o personagem leva à página dele (o clique não abre o ator da linha) -->
-            <span v-if="a.personagem">como <RouterLink v-if="rotaPersonagem(titulo, a.personagem)" class="voz-modal-personagem-link" :to="rotaPersonagem(titulo, a.personagem)" @click.stop="emit('fechar')">{{ a.personagem }}</RouterLink><template v-else>{{ a.personagem }}</template></span>
+            <span v-if="a.soPersonagem" class="voz-modal-extra">Personagem, sem ator</span>
+            <span v-else-if="a.personagem">como <RouterLink v-if="rotaPersonagem(titulo, a.personagem)" class="voz-modal-personagem-link" :to="rotaPersonagem(titulo, a.personagem)" @click.stop="emit('fechar')">{{ a.personagem }}</RouterLink><template v-else>{{ a.personagem }}</template></span>
             <!-- todos os estúdios: por temporada ou um por dublagem (Double Sound · Delart) -->
             <span v-if="nomesDosEstudios(a).length || a.temporadas?.length" class="voz-modal-extra">
               {{ [rotuloTemporadas(a.temporadas), ...nomesDosEstudios(a)].filter(Boolean).join(' · ') }}

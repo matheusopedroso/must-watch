@@ -33,15 +33,17 @@ const detalhe = (d) => [props.ehSerie ? rotuloTemporadas(d.temporadas) : '', d.e
       <input :checked="l.marcada" type="checkbox" :disabled="bloqueada" @change="emit('update:marcada', $event.target.checked)" />
       <FotoPessoa :foto="l.ator?.foto" :pessoa-id="l.ator?.soNoApp ? null : l.ator?.id" :alt="l.ator?.nome" :tamanho="40" />
       <div class="item-quem d-grid">
-        <strong class="cortar">{{ l.ator ? nomeParaExibir(l.ator) : l.linha.original }}</strong>
-        <span class="cortar txt-color-muted">{{ l.linha.personagem }}</span>
+        <!-- "só o personagem": nenhum ator, o personagem no lugar do nome -->
+        <strong class="cortar">{{ l.ator?.soPersonagem ? l.ator.personagem : l.ator ? nomeParaExibir(l.ator) : l.linha.original }}</strong>
+        <span class="cortar txt-color-muted">{{ l.ator?.soPersonagem ? 'Só o personagem, sem ator' : l.linha.personagem }}</span>
       </div>
       <div class="item-tags d-flex flex-wrap align-center gap-sx">
         <!-- como achou o ator: o "parecido" (uma letra de diferença) pede uma olhada antes de gravar -->
-        <span v-if="casamento && !l.localAutomatico" class="selo casamento d-flex align-center gap-sx" :class="{ conferir: casamento.conferir }" :title="casamento.texto">
+        <span v-if="casamento && !l.localAutomatico && !l.personagemAutomatico" class="selo casamento d-flex align-center gap-sx" :class="{ conferir: casamento.conferir }" :title="casamento.texto">
           <IconeApp v-if="casamento.conferir" nome="atencao" class="icon-sx" /><span class="cortar">{{ casamento.texto }}</span>
         </span>
         <span v-if="l.localAutomatico" class="selo casamento" title="Não está no elenco do TMDB e o nome parece de pessoa: entra como ator só do Must Watch (dá para trocar abaixo)">Só LOCAL automático</span>
+        <span v-if="l.personagemAutomatico" class="selo casamento" title="A wiki só diz o personagem e a voz: a voz fica no personagem, sem ator (dá para trocar abaixo)">Só personagem automático</span>
         <span v-if="l.substitui?.length" class="selo casamento conferir" title="Estava gravado só no Must Watch; a voz passa para o ator do TMDB">Troca o Só LOCAL</span>
         <span class="selo">{{ situacao }}</span>
       </div>

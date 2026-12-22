@@ -6,7 +6,7 @@
  * Testes em tests/editores-servidor.test.mjs (as gravações passam pela conferência do servidor).
  */
 import { imagemDoPapel, imagensPorPapelValidas, separarPapel } from '@/utils/papelDublador'
-import { ehIdLocal, idLocalDe } from '@/utils/pessoaLocal'
+import { ehIdDePersonagem, ehIdLocal, idLocalDe } from '@/utils/pessoaLocal'
 import { origemValida } from '@/utils/origemDublagem'
 import { limparEstudiosPorTemporada, nomesDosEstudios } from '@/utils/estudiosDublagem'
 import { limparTemporadas } from '@/utils/temporadas'
@@ -193,7 +193,11 @@ export function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras 
 
     // o ator só do Must Watch leva o nome e o personagem na obra (não há elenco do TMDB para lembrar)
     // e o do TMDB fora do elenco da obra (achado pelo nome): nome e foto, para o elenco da página
-    const doAtorLocal = atorLocal
+    // "só o personagem" (utils/pessoaLocal.js → ehIdDePersonagem): sem ator nenhum, só o personagem — sem `nome`
+    const soPersonagem = ehIdDePersonagem(atorId)
+    const doAtorLocal = soPersonagem
+      ? { local: true, soPersonagem: true, ...(personagem ? { personagem } : {}) }
+      : atorLocal
       ? { local: true, nome: textoDublagem(ator.nome, 120), ...(personagem ? { personagem } : {}) }
       : ator.foraDoElenco
         ? { foraDoElenco: true, nome: textoDublagem(ator.nome, 120), ...(ator.foto ? { foto: textoDublagem(ator.foto, 200) } : {}), ...(personagem ? { personagem } : {}) }
@@ -219,7 +223,7 @@ export function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras 
       alvo.obras[chaveIndice] = entradaParaGravar({
         ...dadosObra,
         atorId,
-        atorNome: String(nomeDoAtor(ator)).slice(0, 120), // 朝倉あき → "Aki Asakura" quando o TMDB tem
+        atorNome: soPersonagem ? '' : String(nomeDoAtor(ator)).slice(0, 120), // 朝倉あき → "Aki Asakura" quando o TMDB tem
         atorFoto: textoDublagem(ator.foto, 300),
         // a página do dublador mostra o papel DELE (Saldeath), não o do ator (Zoro)
         personagem: d.papel || personagem,

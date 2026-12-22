@@ -6,6 +6,8 @@ const linhas = () => [
   { id: 'c', situacao: 'sem-ator', marcada: false, ator: null, linha: { original: 'Kazuhiko Inoue', personagem: 'Kakashi Hatake' }, dubladores: [dub('Márcio Araújo')] },
   // "Locução": sem ator e sem nome de pessoa — continua para escolher (o Kazuhiko Inoue vira "Só LOCAL automático")
   { id: 'e', situacao: 'sem-ator', marcada: false, ator: null, linha: { original: 'Locução', personagem: '' }, dubladores: [dub('Cido Tavares')] },
+  // a wiki só diz o personagem e a voz (Digimon): vira "Só personagem automático", sem ator
+  { id: 'f', situacao: 'sem-ator', marcada: false, ator: null, linha: { original: 'Tokomon', personagem: 'Tokomon' }, dubladores: [dub('Miriam Ficher')] },
   { id: 'd', situacao: 'igual', marcada: false, como: 'nome', ator: { id: 4, nome: 'Chie Nakamura' }, linha: { original: 'Chie Nakamura', personagem: 'Sakura Haruno' }, dubladores: [dub('Tatiane Keplmair')] },
 ]
 export async function montarLinhas() {
@@ -14,7 +16,8 @@ export async function montarLinhas() {
 export const elencoParaEscolher = () => [{ id: 3, nome: 'Kazuhiko Inoue', personagem: 'Kakashi Hatake' }, { id: 5, nome: 'Хидэо Исикава', personagem: 'Itachi Uchiha' }]
 export const vozesDaPrevia = async (nomes) => Object.assign(nomes.map((nome, i) => ({ id: i ? null : 9, nome })), { fora: [{ nome: 'Locução', motivo: 'parece papel ou crédito técnico, não pessoa' }] })
 export const dubladorNoTmdb = async ({ nome }) => ({ id: null, local: null, nome, foto: null })
-export const escolherAtor = async (l, ator) => ({ ...l, como: 'escolha', jeito: 'manual', situacao: 'novo', marcada: true, ator: ator === 'local' ? { id: 'local', soNoApp: true, nome: l.linha.original } : ator })
+export const escolherAtor = async (l, ator) => ({ ...l, como: 'escolha', jeito: 'manual', situacao: 'novo', marcada: true, ator: ator === 'local' ? { id: 'local', soNoApp: true, nome: l.linha.original }
+  : ator === 'personagem' ? { id: 'mw-personagem-x', soNoApp: true, soPersonagem: true, nome: '', personagem: l.linha.personagem } : ator })
 export const entradasDaImportacao = () => ({ entradas: [], ficha: null, vozesAdicionais: null })
 export const estudiosUsados = () => []
 export const listaDaPendencia = async () => []

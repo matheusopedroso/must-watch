@@ -34,7 +34,9 @@ const emit = defineEmits(['abrir', 'ver-dubladores', 'acoes', 'episodios'])
 // o ator só do app (sem página no TMDB) não abre nada: a foto não tem cara de botão
 const abre = computed(() => Boolean(props.pessoa.id) && !props.pessoa.soNoApp)
 
-const nome = computed(() => props.pessoa.nomeLatino || props.pessoa.nome)
+// "só o personagem" (sem ator: utils/pessoaLocal.js): o personagem no lugar do nome
+const nome = computed(() => (props.pessoa.soPersonagem ? props.pessoa.personagem : props.pessoa.nomeLatino || props.pessoa.nome))
+const legenda = computed(() => (props.pessoa.soPersonagem ? 'Personagem, sem ator' : props.pessoa.personagem))
 const rotulo = computed(() => rotuloDasVozes(props.dubladores))
 const fotinhas = computed(() => props.dubladores.slice(0, 3))
 const dicaDasVozes = computed(() => props.dubladores.map((d) => d.nome).join(', '))
@@ -43,9 +45,9 @@ const dicaDasVozes = computed(() => props.dubladores.map((d) => d.nome).join(', 
 <template>
   <div class="cartao-elenco d-grid gap-sx">
     <div class="foto-area position-relative">
-      <button class="foto radius-default p-0" type="button" :disabled="!abre" :aria-label="`${nome}${pessoa.personagem ? `, ${pessoa.personagem}` : ''}`" @click="emit('abrir', pessoa)">
+      <button class="foto radius-default p-0" type="button" :disabled="!abre" :aria-label="`${nome}${legenda ? `, ${legenda}` : ''}`" @click="emit('abrir', pessoa)">
         <!-- as iniciais ficam embaixo e a foto entra por cima quando chega: o quadro nunca fica vazio -->
-        <AvatarVoz :nome="pessoa.nome" />
+        <AvatarVoz :nome="nome" />
         <img v-if="fotoOk(pessoa.foto)" v-surgir referrerpolicy="no-referrer" class="sobre-iniciais" :src="imagem(pessoa.foto, 'c')" alt="" loading="lazy" @error="aoFalharFoto($event, pessoa.foto)" />
       </button>
       <!-- as ações do card (adicionar/editar ou sugerir o dublador à mão…): quem usa abre o menu -->
@@ -58,7 +60,7 @@ const dicaDasVozes = computed(() => props.dubladores.map((d) => d.nome).join(', 
     </div>
 
     <button class="nome p-0" type="button" tabindex="-1" aria-hidden="true" :disabled="!abre" @click="emit('abrir', pessoa)">{{ nome }}</button>
-    <small v-if="pessoa.personagem" class="personagem txt-color-muted">{{ pessoa.personagem }}</small>
+    <small v-if="legenda" class="personagem txt-color-muted">{{ legenda }}</small>
     <button
       v-if="rotulo"
       class="vozes d-flex align-center gap-sx p-0"

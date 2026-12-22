@@ -16,6 +16,8 @@ const lista = (v) => (Array.isArray(v) ? v.filter((x) => x !== null && x !== und
 const tipoDaApi = (tipo) => (tipo === 'serie' ? 'tv' : 'movie')
 const estudiosDe = (e) => (lista(e?.estudios).length ? lista(e.estudios).map(String) : (e?.estudio ? [String(e.estudio)] : []))
 const pessoa = (id) => (/^\d+$/.test(String(id ?? '')) ? { tmdb_id: Number(id), mw_id: null } : { tmdb_id: null, mw_id: texto(id) })
+// "só o personagem" (sem ator: pessoaLocal.js): actor null e o personagem da dublagem (nosso, da wiki), que é o que identifica o papel
+const soPersonagem = (id) => String(id ?? '').startsWith('mw-personagem-')
 
 export function dubladorParaApi(doc = {}, { id, pagina = 1, totalPaginas = 1, obras = {} } = {}) {
   const works = []
@@ -23,7 +25,8 @@ export function dubladorParaApi(doc = {}, { id, pagina = 1, totalPaginas = 1, ob
     const e = entradaExpandida(chave, entrada)
     if (!e || !/^(filme|serie)$/.test(e.tipo) || !Number(e.id)) continue
     works.push({
-      media_type: tipoDaApi(e.tipo), id: Number(e.id), actor: pessoa(e.atorId),
+      media_type: tipoDaApi(e.tipo), id: Number(e.id),
+      ...(soPersonagem(e.atorId) ? { actor: null, character: texto(e.personagem) } : { actor: pessoa(e.atorId) }),
       studios: estudiosDe(e), seasons: lista(e.temporadas), note: texto(e.observacao),
       dubbing_year: Number(e.anoDublagem) || null, source: FONTE[e.origem] || 'manual',
     })

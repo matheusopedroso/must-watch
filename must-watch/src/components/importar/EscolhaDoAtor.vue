@@ -1,12 +1,14 @@
 <script setup>
 /*
  * A linha da prévia que não casou com o elenco ("quem é Kittisak?"): escolher o ator à mão, "Só LOCAL" (o admin:
- * o TMDB não tem esse ator; entra só no Must Watch) ou deixar pendente (a rotina grava quando aparecer).
+ * o TMDB não tem esse ator; entra só no Must Watch), "Só o personagem" (o admin: a voz fica no personagem, sem ator
+ * nenhum — utils/pessoaLocal.js → personagemDaLinha) ou deixar pendente (a rotina grava quando aparecer).
  * Só mostra e avisa a escolha: quem troca a linha é o ModalImportarDublagem.
  */
 import Carregando from '@/components/Carregando.vue'
 import CampoSelect from '@/components/campos/CampoSelect.vue'
 import { nomeLatinoDe } from '@/services/nomesLatinos'
+import { ehLinhaSoDePersonagem } from '@/utils/pessoaLocal'
 import { computed } from 'vue'
 
 const props = defineProps({
@@ -25,15 +27,23 @@ const rotuloDoAtor = (p) => {
   return [latino ? `${latino} (${p.nome})` : p.nome, p.personagem].filter(Boolean).join(' — ')
 }
 const escolhida = computed(() => props.linha.como === 'escolha')
+// a ficha colada "Tokomon: Miriam Ficher" lê o personagem no lugar do ator: sem personagem, o texto da linha
+const personagem = computed(() => String(props.linha.linha?.personagem || props.linha.linha?.original || '').trim())
 const opcoes = computed(() => [
   { valor: '', rotulo: escolhida.value ? 'Nenhum (deixar sem ator)' : 'Quem é no elenco? Escolher…' },
-  ...(props.admin ? [{ valor: 'local', rotulo: props.linha.linha.original, complemento: 'Só LOCAL' }] : []),
+  ...(props.admin && personagem.value ? [{ valor: 'personagem', rotulo: personagem.value, complemento: 'Só o personagem (sem ator)' }] : []),
+  // o "Só LOCAL" cadastra uma pessoa: não quando o nome é o do personagem (vira um ator falso)
+  ...(props.admin && !ehLinhaSoDePersonagem(props.linha.linha) ? [{ valor: 'local', rotulo: props.linha.linha.original, complemento: 'Só LOCAL' }] : []),
   ...props.elenco.map((p) => ({ valor: String(p.id), rotulo: rotuloDoAtor(p) })),
 ])
-const valor = computed(() => (escolhida.value ? (props.linha.ator?.soNoApp ? 'local' : String(props.linha.ator?.id)) : ''))
+const valor = computed(() => {
+  if (!escolhida.value) return ''
+  if (props.linha.ator?.soPersonagem) return 'personagem'
+  return props.linha.ator?.soNoApp ? 'local' : String(props.linha.ator?.id)
+})
 const dica = computed(() => {
   if (props.daAnilist) return 'Não está no elenco do TMDB: escolha o ator ou "Só LOCAL" (do AniList, não fica pendente).'
-  if (props.admin) return 'Não está no elenco do TMDB: escolha "Só LOCAL" ou deixe pendente (entra sozinho quando aparecer).'
+  if (props.admin) return 'Não está no elenco do TMDB: escolha "Só o personagem", "Só LOCAL" ou deixe pendente (entra sozinho quando aparecer).'
   return 'Não está no elenco do TMDB: escolha o ator para importar.'
 })
 // o bloco fica dentro do <label> da linha: tocar no texto não marca a caixa

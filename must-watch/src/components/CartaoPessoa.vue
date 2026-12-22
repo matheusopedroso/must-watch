@@ -21,7 +21,7 @@ import { computed } from 'vue'
 import { dubladoresDoCartao } from '@/utils/papelDublador'
 
 const props = defineProps({
-  pessoa: { type: Object, required: true },       // { id, nome, personagem, foto, nomeLatino? }
+  pessoa: { type: Object, required: true },       // { id, nome, personagem, foto, nomeLatino?, soPersonagem? }
   dubladores: { type: Array, default: () => [] },
   podeEditar: { type: Boolean, default: false },
   podeSugerir: { type: Boolean, default: false },
@@ -48,12 +48,15 @@ const tituloVer = () => {
 
     <div class="pessoa-info">
       <div class="pessoa-titulo">
-        <button class="nome pessoa-abrir" type="button" @click.stop="emit('abrir', pessoa)">{{ pessoa.nomeLatino || pessoa.nome }}<small v-if="pessoa.nomeLatino" class="nome-original txt-color-muted">{{ pessoa.nome }}</small></button>
+        <!-- "só o personagem" (sem ator: utils/pessoaLocal.js): o personagem no lugar do nome -->
+        <button v-if="pessoa.soPersonagem" class="nome pessoa-abrir" type="button" @click.stop="emit('abrir', pessoa)">{{ pessoa.personagem }}</button>
+        <button v-else class="nome pessoa-abrir" type="button" @click.stop="emit('abrir', pessoa)">{{ pessoa.nomeLatino || pessoa.nome }}<small v-if="pessoa.nomeLatino" class="nome-original txt-color-muted">{{ pessoa.nome }}</small></button>
         <slot name="extra" />
       </div>
       <!-- o nome da dublagem brasileira, quando a ficha tem; o do crédito original fica na dica -->
+      <span v-if="pessoa.soPersonagem" class="personagem txt-color-muted" title="A dublagem só diz o personagem e a voz: sem ator no elenco">Personagem, sem ator</span>
       <RouterLink
-        v-if="pessoa.personagem && rotaPersonagem"
+        v-else-if="pessoa.personagem && rotaPersonagem"
         class="personagem personagem-link"
         :to="rotaPersonagem"
         :title="pessoa.personagemOriginal ? `Ver ${pessoa.personagem} (no original: ${pessoa.personagemOriginal})` : `Ver ${pessoa.personagem}`"

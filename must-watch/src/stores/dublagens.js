@@ -7,7 +7,7 @@ import { normalizarFicha } from '@/utils/fichaDublagem'
 import { completudeMudou } from '@/utils/completudeDublagem'
 import { limparVersoesDoDublador } from '@/utils/versoesDublagem'
 import { origemValida } from '@/utils/origemDublagem'
-import { ehIdLocal, idDaPessoa, idLocalDe } from '@/utils/pessoaLocal'
+import { ehIdDePersonagem, ehIdLocal, idDaPessoa, idLocalDe, PREFIXO_PERSONAGEM } from '@/utils/pessoaLocal'
 import { anotarDublagens } from '@/composables/useObrasDubladas'
 import { CHAVE_CACHE_DUBLAGENS } from '@/utils/vozes'
 import * as dadosObra from '@/repositorios/dublagens/obra'
@@ -663,10 +663,13 @@ export const useDublagensStore = defineStore('dublagens', () => {
     const ja = idsDoElenco ? new Set([...idsDoElenco].map(String)) : null
     return Object.entries(dados.value?.[chave] || {})
       .filter(([id, v]) => (ehIdLocal(id) || v?.foraDoElenco) && listaDe(v).length && !ja?.has(String(id)))
-      .map(([id, v]) => (ehIdLocal(id)
+      .map(([id, v]) => (ehIdDePersonagem(id)
+        // "só o personagem" (utils/pessoaLocal.js): nenhum ator — o cartão mostra o personagem no lugar do nome
+        ? { id, nome: '', personagem: v?.personagem || nomeDoIdLocal(`mw-${id.slice(PREFIXO_PERSONAGEM.length)}`), foto: null, soNoApp: true, soPersonagem: true }
+        : ehIdLocal(id)
         ? { id, nome: v?.nome || nomeDoIdLocal(id), personagem: v?.personagem || '', foto: null, soNoApp: true }
         : { id: Number(id), nome: v?.nome || '', personagem: v?.personagem || '', foto: v?.foto || null, foraDoElenco: true }))
-      .filter((a) => a.nome)
+      .filter((a) => a.nome || a.soPersonagem)
   }
 
   // a wiki diz "Por identificar" e o ator ainda não tem dublador (a aba Elenco mostra)

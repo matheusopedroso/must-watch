@@ -140,7 +140,7 @@ export function htmlDoPersonagem({ personagem, obra, outros = [] }) {
     const estudio = limpo(String(d?.estudio || '').split(/\s+-\s+|\s*\(|\s*\//)[0])
     return `${link(caminhoDaPessoa(d), limpo(d.nome))}${estudio ? ` — ${link(slugEstudio(estudio) ? `/estudio/${slugEstudio(estudio)}` : null, estudio)}` : ''}`
   })
-  const atores = personagem.atores.map((a) => link(/^\d+$/.test(String(a.id)) ? `/ator/${a.id}` : null, limpo(a.nome)))
+  const atores = personagem.atores.filter((a) => a.nome).map((a) => link(/^\d+$/.test(String(a.id)) ? `/ator/${a.id}` : null, limpo(a.nome)))
   const corpo = [
     `<h1>${escaparHtml(limpo(personagem.nome))}</h1>`,
     `<p class="ssr-meta">Em ${link(caminhoObra, limpo(obra.nome))}${obra.ano ? ` (${escaparHtml(String(obra.ano))})` : ''}${personagem.original ? ` · no original, ${escaparHtml(limpo(personagem.original))}` : ''}</p>`,

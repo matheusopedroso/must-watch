@@ -71,7 +71,13 @@ async function carregar() {
 }
 watch(chave, carregar, { immediate: true })
 
-const elenco = computed(() => [...(midia.value?.elenco || []), ...(midia.value?.elencoSecundario || [])])
+// + os "só o personagem" (sem ator: utils/pessoaLocal.js): a página do Tokomon existe mesmo sem ator no TMDB
+const elenco = computed(() => {
+  const doTmdb = [...(midia.value?.elenco || []), ...(midia.value?.elencoSecundario || [])]
+  return [...doTmdb, ...dublagens.atoresLocais(chave.value, doTmdb.map((p) => p.id)).filter((a) => a.soPersonagem)]
+})
+// os atores de verdade do personagem (o "só o personagem" não tem)
+const atoresOriginais = computed(() => (personagem.value?.atores || []).filter((a) => a.nome && !String(a.id).startsWith('mw-')))
 // sem dublagem cadastrada, em obra brasileira o papel de voz tem a própria pessoa como a voz
 // (Quindim no Sítio: a voz original, utils/vozOriginal.js)
 const vozesDoAtor = (a) => {
@@ -112,7 +118,7 @@ watch(() => personagem.value?.dubladores, (lista) => {
 }, { immediate: true })
 
 const outros = computed(() => outrosDosAtores(personagens.value, personagem.value))
-const nomesDosAtores = computed(() => (personagem.value?.atores || []).map((a) => a.nome))
+const nomesDosAtores = computed(() => atoresOriginais.value.map((a) => a.nome))
 
 /* o mesmo personagem em outras obras: o índice da busca por personagem (o nome igual, outra obra) */
 const emOutras = ref([])
@@ -187,10 +193,10 @@ watchEffect(() => {
                 <dt>{{ tipo === 'serie' ? 'Série' : 'Filme' }}</dt>
                 <dd class="m-0"><RouterLink class="link-dado" :to="rotaObra">{{ midia.titulo }}</RouterLink><template v-if="midia.ano"> ({{ midia.ano }})</template></dd>
               </div>
-              <div class="d-grid gap-sx">
-                <dt>{{ personagem.atores.length > 1 ? 'Atores originais' : 'Ator original' }}</dt>
+              <div v-if="atoresOriginais.length" class="d-grid gap-sx">
+                <dt>{{ atoresOriginais.length > 1 ? 'Atores originais' : 'Ator original' }}</dt>
                 <dd class="m-0">
-                  <template v-for="(a, i) in personagem.atores" :key="a.id">
+                  <template v-for="(a, i) in atoresOriginais" :key="a.id">
                     <template v-if="i">, </template>
                     <RouterLink class="link-dado" :to="rotaPessoa(a.id)">{{ a.nome }}</RouterLink>
                   </template>

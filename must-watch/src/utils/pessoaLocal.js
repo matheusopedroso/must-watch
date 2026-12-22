@@ -48,6 +48,42 @@ export function atorLocalDaLinha(linha) {
 }
 
 /*
+ * "Só o personagem" (22/12/2026): a linha da wiki que só diz PERSONAGEM → VOZ ("Tokomon: Miriam Ficher", comum em
+ * anime, cujo elenco do TMDB só traz os dubladores japoneses principais). A voz grava ligada ao personagem, SEM
+ * ator: dublagens/{obra}.atores["mw-personagem-tokomon"] = { local, soPersonagem, personagem, lista } — sem `nome`,
+ * para o personagem nunca virar uma pessoa (nem no elenco, nem nos índices). O id começa por "mw-" (é do app:
+ * ehIdLocal) e por "mw-personagem-" (não é gente: ehIdDePersonagem). Quando o TMDB ganhar o ator, a voz passa
+ * para ele (motorDeImportacao.js → linhaDaPrevia: substitui).
+ */
+export const PREFIXO_PERSONAGEM = `${PREFIXO_LOCAL}personagem-`
+export const ehIdDePersonagem = (valor) => typeof valor === 'string' && valor.startsWith(PREFIXO_PERSONAGEM)
+export function idDePersonagem(nome) {
+  const slug = slugPessoa(nome)
+  if (slug) return `${PREFIXO_PERSONAGEM}${slug}`.slice(0, 90)
+  const limpo = String(nome || '').normalize('NFKC').toLowerCase().replace(/\s+/g, '')
+  return /[\p{L}\p{N}]/u.test(limpo) ? `${PREFIXO_PERSONAGEM}u-${resumoDoNome(limpo)}` : null
+}
+export function personagemDaLinha(linha) {
+  const personagem = String(linha?.personagem || '').trim() || String(linha?.original || '').trim()
+  const id = personagem ? idDePersonagem(personagem) : null
+  return id ? { id, nome: '', personagem, foto: null, soNoApp: true, soPersonagem: true } : null
+}
+// créditos da dublagem, não personagens: a linha fica para escolher
+const CREDITOS = new Set(['locucao', 'locucoes', 'locutor', 'narracao', 'titulo', 'titulos', 'letreiro', 'letreiros', 'placa', 'placas',
+  'insert', 'inserts', 'inserto', 'insertos', 'vinheta', 'vinhetas', 'trailer', 'coro', 'cancao', 'cancoes', 'musica', 'musicas',
+  'adicionais', 'adicional', 'diversos', 'diversas', 'figurantes', 'efeitos', 'gritos', 'creditos'])
+/*
+ * A linha é só personagem → voz: tem personagem, e o "nome do ator" da wiki é ele mesmo (normalizado igual) ou não veio.
+ * Créditos ("Locução", "Placas", "Títulos") ficam de fora.
+ */
+export function ehLinhaSoDePersonagem(linha) {
+  const personagem = paraComparar(String(linha?.personagem || '').trim())
+  const original = paraComparar(String(linha?.original || '').trim())
+  if (!personagem || (original && personagem !== original)) return false
+  return !personagem.split(' ').some((p) => CREDITOS.has(p))
+}
+
+/*
  * "Só LOCAL" automático na prévia da importação (ModalImportarDublagem.vue, 18/12/2026): a linha sem ator no elenco do
  * TMDB vira o ator só do Must Watch quando o nome parece de PESSOA — 2+ nomes de verdade (fora "de", "van"…), sem número
  * e sem palavra de papel genérico ou de crédito ("Locução", "Título", "Narrador", "Repórter de TV", "Voz do Rádio").

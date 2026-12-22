@@ -168,7 +168,7 @@ function salvar() {
     <h2 class="titulo-modal">Dubladores</h2>
     <p class="descricao-modal">
       Vozes brasileiras de <b>{{ nomeParaExibir(ator) }}</b>
-      <template v-if="ator?.personagem"> como {{ ator.personagem }}</template>
+      <template v-if="ator?.personagem && !ator.soPersonagem"> como {{ ator.personagem }}</template>
       <template v-if="titulo"> em <i>{{ titulo }}</i></template>
     </p>
 

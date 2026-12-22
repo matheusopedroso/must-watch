@@ -100,7 +100,8 @@ export function resumoDaDublagem(dublagens = []) {
   const personagens = new Set()
   for (const d of dublagens) {
     if (d.chave) titulos.add(d.chave)
-    const ator = d.atorId || d.atorNome
+    // "só o personagem" (mw-personagem-…) não conta como ator
+    const ator = String(d.atorId || '').startsWith('mw-personagem-') ? null : d.atorId || d.atorNome
     if (ator) atores.add(String(ator))
     for (const p of String(d.personagem || '').split(' / ')) {
       const nome = p.trim().toLowerCase()

@@ -95,6 +95,64 @@ function atorLocalDaLinha(linha) {
 		soNoApp: true
 	} : null;
 }
+var PREFIXO_PERSONAGEM = `mw-personagem-`;
+var ehIdDePersonagem = (valor) => typeof valor === "string" && valor.startsWith("mw-personagem-");
+function idDePersonagem(nome) {
+	const slug = slugPessoa(nome);
+	if (slug) return `${PREFIXO_PERSONAGEM}${slug}`.slice(0, 90);
+	const limpo = String(nome || "").normalize("NFKC").toLowerCase().replace(/\s+/g, "");
+	return /[\p{L}\p{N}]/u.test(limpo) ? `${PREFIXO_PERSONAGEM}u-${resumoDoNome(limpo)}` : null;
+}
+function personagemDaLinha(linha) {
+	const personagem = String(linha?.personagem || "").trim() || String(linha?.original || "").trim();
+	const id = personagem ? idDePersonagem(personagem) : null;
+	return id ? {
+		id,
+		nome: "",
+		personagem,
+		foto: null,
+		soNoApp: true,
+		soPersonagem: true
+	} : null;
+}
+var CREDITOS = /* @__PURE__ */ new Set([
+	"locucao",
+	"locucoes",
+	"locutor",
+	"narracao",
+	"titulo",
+	"titulos",
+	"letreiro",
+	"letreiros",
+	"placa",
+	"placas",
+	"insert",
+	"inserts",
+	"inserto",
+	"insertos",
+	"vinheta",
+	"vinhetas",
+	"trailer",
+	"coro",
+	"cancao",
+	"cancoes",
+	"musica",
+	"musicas",
+	"adicionais",
+	"adicional",
+	"diversos",
+	"diversas",
+	"figurantes",
+	"efeitos",
+	"gritos",
+	"creditos"
+]);
+function ehLinhaSoDePersonagem(linha) {
+	const personagem = paraComparar(String(linha?.personagem || "").trim());
+	const original = paraComparar(String(linha?.original || "").trim());
+	if (!personagem || original && personagem !== original) return false;
+	return !personagem.split(" ").some((p) => CREDITOS.has(p));
+}
 // src/utils/origemDublagem.js
 var ORIGENS_DUBLAGEM = [
 	"manual",
@@ -963,7 +1021,12 @@ function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras = {}, {
 		const personagemBr = textoDublagem(ator.personagemBr, 200);
 		const personagem = personagemBr || textoDublagem(ator.personagem, 200);
 		const chaveIndice = chaveIndiceDublagem(chave, atorId);
-		const doAtorLocal = atorLocal ? {
+		const soPersonagem = ehIdDePersonagem(atorId);
+		const doAtorLocal = soPersonagem ? {
+			local: true,
+			soPersonagem: true,
+			...personagem ? { personagem } : {}
+		} : atorLocal ? {
 			local: true,
 			nome: textoDublagem(ator.nome, 120),
 			...personagem ? { personagem } : {}
@@ -995,7 +1058,7 @@ function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras = {}, {
 			alvo.obras[chaveIndice] = entradaParaGravar({
 				...dadosObra,
 				atorId,
-				atorNome: String(nomeDoAtor(ator)).slice(0, 120),
+				atorNome: soPersonagem ? "" : String(nomeDoAtor(ator)).slice(0, 120),
 				atorFoto: textoDublagem(ator.foto, 300),
 				personagem: d.papel || personagem,
 				personagemImagem: d.imagem,
@@ -2607,7 +2670,7 @@ function htmlDoPersonagem({ personagem, obra, outros = [] }) {
 		const estudio = limpo$1(String(d?.estudio || "").split(/\s+-\s+|\s*\(|\s*\//)[0]);
 		return `${link(caminhoDaPessoa(d), limpo$1(d.nome))}${estudio ? ` — ${link(slugEstudio(estudio) ? `/estudio/${slugEstudio(estudio)}` : null, estudio)}` : ""}`;
 	});
-	const atores = personagem.atores.map((a) => link(/^\d+$/.test(String(a.id)) ? `/ator/${a.id}` : null, limpo$1(a.nome)));
+	const atores = personagem.atores.filter((a) => a.nome).map((a) => link(/^\d+$/.test(String(a.id)) ? `/ator/${a.id}` : null, limpo$1(a.nome)));
 	return moldura([
 		`<h1>${escaparHtml(limpo$1(personagem.nome))}</h1>`,
 		`<p class="ssr-meta">Em ${link(caminhoObra, limpo$1(obra.nome))}${obra.ano ? ` (${escaparHtml(String(obra.ano))})` : ""}${personagem.original ? ` · no original, ${escaparHtml(limpo$1(personagem.original))}` : ""}</p>`,
@@ -5932,7 +5995,7 @@ function criarMotorDeImportacao(io) {
 			let casou = casamentos[i];
 			if (!casou.ator) {
 				const lembrada = String(escolhas[idDaPendencia(linha)] ?? "");
-				const escolhido = ehIdLocal(lembrada) ? atorLocalDaLinha(linha) : elenco.find((p) => String(p.id) === lembrada);
+				const escolhido = ehIdDePersonagem(lembrada) ? personagemDaLinha(linha) : ehIdLocal(lembrada) ? atorLocalDaLinha(linha) : elenco.find((p) => String(p.id) === lembrada);
 				if (escolhido) casou = {
 					ator: escolhido,
 					como: "escolha",
@@ -5940,7 +6003,7 @@ function criarMotorDeImportacao(io) {
 					noTmdb: null
 				};
 			}
-			if (!casou.ator && foraDoElenco) casou = await atorForaDoElenco(linha);
+			if (!casou.ator && foraDoElenco && !ehLinhaSoDePersonagem(linha)) casou = await atorForaDoElenco(linha);
 			return linhaDaPrevia({
 				id: i,
 				linha,
@@ -5988,7 +6051,8 @@ function criarMotorDeImportacao(io) {
 			imagem: d.imagem || null,
 			versoes: d.versoes || []
 		})));
-		const substitui = ator && !ehIdLocal(ator.id) ? [...new Set([linha.original, ator.nome].filter(Boolean).map(idLocalDe))].filter((id) => id && existentesDe(id).length) : [];
+		const candidatos = !ator ? [] : ehIdLocal(ator.id) && !ehIdDePersonagem(ator.id) ? [idDePersonagem(linha.personagem)] : [...[linha.original, ator.nome].filter(Boolean).map(idLocalDe), idDePersonagem(linha.personagem)];
+		const substitui = [...new Set(candidatos)].filter((id) => id && String(id) !== String(ator?.id) && existentesDe(id).length);
 		const doLocal = substitui.flatMap((id) => existentesDe(id));
 		const doAtor = ator ? existentesDe(ator.id) : [];
 		const existentes = [...doAtor, ...doLocal.filter((d, i) => !doAtor.some((e) => mesmoDublador(e, d)) && doLocal.findIndex((x) => mesmoDublador(x, d)) === i)];
@@ -6024,11 +6088,11 @@ function criarMotorDeImportacao(io) {
 	}
 	function escolherAtor(linhaPrevia, ator, midia, existentesDe, personagemDe) {
 		const validas = midia?.tipo === "serie" ? numerosTemporadas(midia) : [];
-		const escolhido = ator === "local" ? atorLocalDaLinha(linhaPrevia.linha) : ator;
+		const escolhido = ator === "local" ? atorLocalDaLinha(linhaPrevia.linha) : ator === "personagem" ? personagemDaLinha(linhaPrevia.linha) : ator;
 		const casou = escolhido ? {
 			ator: escolhido,
 			como: "escolha",
-			jeito: ator === "local" ? "local" : "manual",
+			jeito: ator === "local" || ator === "personagem" ? ator : "manual",
 			noTmdb: null
 		} : {};
 		return linhaDaPrevia({
