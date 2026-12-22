@@ -3,10 +3,12 @@
  * services/importarDublagem.js → montarLinhas), as vozes adicionais e o que a tela conta e avisa (selecionadas,
  * pendentes, sem mudança, o limite do documento). As escolhas do admin na prévia (o ator à mão, "É pessoa",
  * "É Gaby Milani?") mudam só estas linhas: nada é gravado aqui (a gravação: useGravarImportacao.js).
+ * Prévia única (22/12/2026): a prévia guarda VÁRIAS fontes (a wiki, o DubLanet, o AniList, a ficha colada), cada uma
+ * montada pelo motor; as linhas de todas, juntas por ator, saem de utils/previaUnica.js (grupos, marcação, seções).
  *   midia: () => o título · admin: computed (guarda pendências, "Só LOCAL", vozes adicionais) · memoria: useMemoriaDaImportacao
  */
 import { computed, ref, watch } from 'vue'
-import { ANILIST_NOME } from '@/utils/fichaAnilist'
+import { agruparLinhas, marcarPadrao, pendenciasUnicas, PRIORIDADE_DAS_FONTES, secoesDaPrevia } from '@/utils/previaUnica'
 import { ehLinhaSoDePersonagem, pareceNomeDePessoa } from '@/utils/pessoaLocal'
 import { dubladorNoTmdb, elencoParaEscolher, escolherAtor, montarLinhas, vozesDaPrevia } from '@/services/importarDublagem'
 import { pessoaDaVoz } from '@/utils/vozesAdicionais'
@@ -24,15 +26,19 @@ export function usePreviaDaImportacao({ midia, admin, memoria }) {
   const chave = () => midia()?.chave
 
   const pronta = ref(false)          // a prévia montada (a etapa 2 pode abrir)
-  const fonte = ref(null)            // { nome, url, titulo, pageid, revid } da página escolhida
+  // as fontes lidas, na ordem da prioridade: [{ id: 'wiki'|'dublanet'|'anilist'|'ficha', fonte, origem, texto, resultado, anilist }]
+  const fontes = ref([])
   const estudio = ref('')
-  const linhas = ref([])
-  const adicionais = ref([])
-  const estudiosDaPagina = ref([])
-  const textoDaPrevia = ref('')      // o texto lido, para o "Mandar o caso" (importar/MandarCaso.vue)
-  const porIdentificar = ref([])     // atores que a wiki marca "Por identificar" (sem dublador ainda)
-  const fichaDublagem = ref(null)    // direção, tradução e mídia lidas da página/ficha
-  const avisoAnilist = ref(null)     // { personagens, linhas, portugal } do anime lido
+  const linhas = ref([])             // as de todas as fontes: id "fonte:n" e fonteId
+  const adicionais = computed(() => [...new Set(fontes.value.flatMap((f) => f.resultado.adicionais || []))])
+  const estudiosDaPagina = computed(() => [...new Set(fontes.value.flatMap((f) => f.resultado.estudios || []))])
+  // o texto lido, para o "Mandar o caso" (importar/MandarCaso.vue)
+  const textoDaPrevia = computed(() => fontes.value.map((f) => f.texto).filter(Boolean).join('\n\n'))
+  // atores que a wiki marca "Por identificar" (sem dublador ainda)
+  const porIdentificar = computed(() => [...new Set(fontes.value.flatMap((f) => f.resultado.porIdentificar || []))])
+  // a fonte da obra (a de maior prioridade: o crédito, o link do topo) e o anime lido do AniList (o aviso do topo)
+  const fonte = computed(() => fontes.value[0]?.fonte || null)
+  const avisoAnilist = computed(() => fontes.value.find((f) => f.anilist)?.anilist || null)
 
   const existentesDe = (atorId) => dublagens.dubladoresDe(chave(), atorId)
   // o nome brasileiro do personagem já gravado: a linha com um nome novo da ficha conta como "completa"
@@ -45,8 +51,8 @@ export function usePreviaDaImportacao({ midia, admin, memoria }) {
    * Do AniList não fica pendência: o anime lista centenas de seiyūs de figurante que o TMDB nunca vai
    * pôr no elenco (One Piece: ~218 linhas sem ator) — encheriam pendencias/ e indices/pendencias à toa.
    */
-  const daAnilist = computed(() => fonte.value?.nome === ANILIST_NOME)
-  const pendentes = computed(() => (admin.value && !daAnilist.value ? linhas.value.filter((l) => l.situacao === 'sem-ator') : []))
+  const daAnilist = computed(() => fontes.value.length > 0 && fontes.value.every((f) => f.id === 'anilist'))
+  const pendentes = computed(() => (admin.value ? pendenciasUnicas(linhas.value.filter((l) => l.fonteId !== 'anilist')) : []))
   const elencoNoTmdb = computed(() => linkElencoNoTmdb(chave()))
 
   /*
@@ -70,7 +76,7 @@ export function usePreviaDaImportacao({ midia, admin, memoria }) {
     const ator = valor === 'local' || valor === 'personagem' ? valor : elencoEscolhivel.value.find((p) => String(p.id) === String(valor)) || null
     escolhendo.value = l.id
     try {
-      trocarLinha(l.id, await escolherAtor(l, ator, midia(), existentesDe, personagemDe))
+      trocarLinha(l.id, { ...(await escolherAtor(l, ator, midia(), existentesDe, personagemDe)), fonteId: l.fonteId })
     } catch (e) {
       ui.avisar(`Não deu para usar esse ator (${e?.message || e}).`, { icone: 'aviso' })
     } finally {
@@ -88,7 +94,7 @@ export function usePreviaDaImportacao({ midia, admin, memoria }) {
     const alvos = linhas.value.filter((l) => l.situacao === 'sem-ator' && !ehLinhaSoDePersonagem(l.linha)
       && String(l.linha?.personagem || '').trim() && pareceNomeDePessoa(l.linha?.original))
     const novas = await Promise.all(alvos.map((l) => escolherAtor(l, 'local', midia(), existentesDe, personagemDe).catch(() => null)))
-    novas.forEach((nova, i) => { if (nova) trocarLinha(alvos[i].id, { ...nova, localAutomatico: true }) })
+    novas.forEach((nova, i) => { if (nova) trocarLinha(alvos[i].id, { ...nova, fonteId: alvos[i].fonteId, localAutomatico: true }) })
   }
 
   /*
@@ -100,16 +106,26 @@ export function usePreviaDaImportacao({ midia, admin, memoria }) {
   const vozesFora = ref([]) // os nomes que a prévia tirou: [{ nome, motivo }] ("É pessoa" devolve)
   const buscandoVozes = ref(false)
   const vozesEscolhidas = computed(() => vozes.value.filter((v) => v.marcada && !v.ja))
-  async function lerVozes(nomes, origem, notas = {}, personagens = []) {
+  // as vozes de todas as fontes, sem repetir a pessoa (a da fonte de maior prioridade fica)
+  async function lerVozes() {
     vozes.value = []
     vozesFora.value = []
-    if (!admin.value || !nomes?.length) return
+    if (!admin.value || !adicionais.value.length) return
     buscandoVozes.value = true
     try {
       const ja = new Set(dublagens.vozesDe(chave()).map(pessoaDaVoz))
-      const lidas = await vozesDaPrevia(nomes.slice(0, 80), origem, notas, { personagens })
-      vozes.value = lidas.map((v) => ({ ...v, ja: ja.has(pessoaDaVoz(v)), marcada: true }))
-      vozesFora.value = lidas.fora || []
+      const vistas = new Set()
+      for (const f of fontes.value) {
+        const nomes = f.resultado.adicionais || []
+        if (!nomes.length) continue
+        const lidas = await vozesDaPrevia(nomes.slice(0, 80), f.origem, f.resultado.notasAdicionais || {}, { personagens: f.resultado.personagens || [] })
+        for (const v of lidas) {
+          if (vistas.has(pessoaDaVoz(v))) continue
+          vistas.add(pessoaDaVoz(v))
+          vozes.value.push({ ...v, ja: ja.has(pessoaDaVoz(v)), marcada: true })
+        }
+        vozesFora.value.push(...(lidas.fora || []).filter((x) => !vozesFora.value.some((y) => y.nome === x.nome)))
+      }
     } finally {
       buscandoVozes.value = false
     }
@@ -154,54 +170,92 @@ export function usePreviaDaImportacao({ midia, admin, memoria }) {
   const semMudanca = computed(() => iguais.value + vozes.value.length - vozesNovas.value.length) // linhas iguais + vozes adicionais que já estão
   const nadaNovo = computed(() => pronta.value && !linhas.value.some((l) => l.situacao === 'novo' || l.situacao === 'soma'))
 
-  /*
-   * Monta a prévia do texto lido. → { ok: true } ou { erro } (o texto não trouxe ninguém).
-   *   opcoes.foraDoElenco: procurar no TMDB quem não está no elenco (o AniList não: centenas de linhas)
-   *   opcoes.anilist: o anime lido (o aviso do topo)
-   */
-  async function montar(wikitexto, fonteEscolhida, origem = 'ficha', { foraDoElenco = true, anilist = null } = {}) {
-    textoDaPrevia.value = wikitexto
-    avisoAnilist.value = null
-    // o admin: as escolhas à mão de importações anteriores desta obra (1 leitura)
-    const escolhas = admin.value
-      ? await import('@/repositorios/dublagens/pendencias').then((m) => m.lerEscolhas(chave())).catch(() => ({}))
-      : {}
+  // as escolhas à mão de importações anteriores desta obra (o admin; 1 leitura por abertura) e o "só o personagem"
+  let escolhasLidas = null
+  async function opcoesDoMotor() {
+    if (admin.value && !escolhasLidas) {
+      escolhasLidas = await import('@/repositorios/dublagens/pendencias').then((m) => m.lerEscolhas(chave())).catch(() => ({}))
+    }
     // "só o personagem" automático: só o admin (o editor grava só atores do elenco do TMDB: functions/editores.js)
-    const resultado = await montarLinhas(wikitexto, midia(), existentesDe, { escolhas, origem, personagemDe, foraDoElenco, soPersonagem: admin.value })
+    return { escolhas: escolhasLidas || {}, soPersonagem: admin.value }
+  }
+  const idDaFonte = (origem, fonteId) => fonteId || (['dublanet', 'anilist'].includes(origem) ? origem : 'ficha')
+  const ordemDaFonte = (id) => (PRIORIDADE_DAS_FONTES.indexOf(id) + 1) || 99
+
+  /*
+   * As fontes lidas viram a prévia: as linhas de todas (id "fonte:n"), o "Só LOCAL" automático, a marcação dos grupos
+   * (utils/previaUnica.js → marcarPadrao), as vozes adicionais e o estúdio padrão (o da wiki, se ela tem um só;
+   * senão o da próxima fonte).
+   */
+  async function aplicar(lista) {
+    fontes.value = [...lista].sort((a, b) => ordemDaFonte(a.id) - ordemDaFonte(b.id))
+    linhas.value = fontes.value.flatMap((f) => f.resultado.linhas.map((l) => ({ ...l, id: `${f.id}:${l.id}`, fonteId: f.id })))
+    if (admin.value) await escolherLocaisSozinho()
+    linhas.value = marcarPadrao(linhas.value)
+    await lerVozes()
+    const comUmEstudio = fontes.value.find((f) => (f.resultado.estudios || []).length === 1)
+    estudio.value = comUmEstudio ? comUmEstudio.resultado.estudios[0] : ''
+    mostrarIguais.value = false
+    pronta.value = true
+  }
+
+  /*
+   * Uma fonte lida → { ok: true } ou { erro } (o texto não trouxe ninguém).
+   *   opcoes.foraDoElenco: procurar no TMDB quem não está no elenco (o AniList não: centenas de linhas)
+   *   opcoes.anilist: o anime lido (o aviso do topo) · opcoes.fonteId: 'wiki' (a página da wiki)
+   */
+  async function lerFonte(texto, fonteEscolhida, origem = 'ficha', { foraDoElenco = true, anilist = null, fonteId = null } = {}) {
+    const resultado = await montarLinhas(texto, midia(), existentesDe, { ...(await opcoesDoMotor()), origem, personagemDe, foraDoElenco })
     if (!resultado.linhas.length && !resultado.adicionais?.length) {
       return { erro: 'Não encontrei dubladores no texto. Na ficha, use uma linha por ator: "Ator: Dublador".' }
     }
-    linhas.value = resultado.linhas
-    if (admin.value) await escolherLocaisSozinho()
-    adicionais.value = resultado.adicionais || []
-    await lerVozes(adicionais.value, origem, resultado.notasAdicionais, resultado.personagens)
-    // estúdio padrão: o do infobox quando é um só (colunas por estúdio já vêm preenchidas)
-    estudio.value = resultado.estudios.length === 1 ? resultado.estudios[0] : ''
-    estudiosDaPagina.value = resultado.estudios
-    fichaDublagem.value = resultado.ficha || null
-    porIdentificar.value = resultado.porIdentificar || [] // a wiki diz "Por identificar": o ator fica marcado
-    fonte.value = fonteEscolhida
-    avisoAnilist.value = anilist
-    mostrarIguais.value = false
-    pronta.value = true
+    return { fonte: { id: idDaFonte(origem, fonteId), fonte: fonteEscolhida, origem, texto, resultado, anilist } }
+  }
+  /* a prévia só com esta fonte (como era antes) */
+  async function montar(texto, fonteEscolhida, origem, opcoes) {
+    const r = await lerFonte(texto, fonteEscolhida, origem, opcoes)
+    if (r.erro) return r
+    await aplicar([r.fonte])
     return { ok: true }
   }
+  /* "+ Fonte": soma à prévia (a mesma fonte lida de novo troca a anterior) */
+  async function somar(texto, fonteEscolhida, origem, opcoes) {
+    const r = await lerFonte(texto, fonteEscolhida, origem, opcoes)
+    if (r.erro) return r
+    await aplicar([...fontes.value.filter((f) => f.id !== r.fonte.id), r.fonte])
+    return { ok: true }
+  }
+  /* as fontes achadas sozinhas ao abrir (o resultado já montado pelo motor): [{ id, fonte, origem, texto, resultado }] */
+  async function carregarResultados(lista = []) {
+    const validas = lista.filter((f) => f?.resultado?.linhas?.length || f?.resultado?.adicionais?.length)
+    if (!validas.length) return false
+    await aplicar(validas)
+    return true
+  }
+  /* tirar uma fonte da prévia (o ✕ do chip, com mais de uma) */
+  async function tirarFonte(id) {
+    if (fontes.value.length < 2) return
+    await aplicar(fontes.value.filter((f) => f.id !== id))
+  }
+
+  const grupos = computed(() => agruparLinhas(linhas.value))
+  const secoes = computed(() => secoesDaPrevia(grupos.value))
 
   /* ao abrir o modal: nada da importação anterior */
   function limpar() {
     pronta.value = false
+    fontes.value = []
     linhas.value = []
     vozes.value = []
     vozesFora.value = []
-    fonte.value = null
-    avisoAnilist.value = null
+    escolhasLidas = null
   }
 
   return {
-    pronta, fonte, estudio, linhas, adicionais, estudiosDaPagina, textoDaPrevia, porIdentificar, fichaDublagem, avisoAnilist,
+    pronta, fontes, fonte, estudio, linhas, adicionais, estudiosDaPagina, textoDaPrevia, porIdentificar, avisoAnilist, grupos, secoes,
     selecionadas, pendentes, daAnilist, elencoNoTmdb, elencoEscolhivel, escolhendo, podeEscolher, escolher,
     vozes, vozesFora, buscandoVozes, vozesEscolhidas, devolverNaLinha, devolverVoz,
     limite, mostrarIguais, iguais, linhasVisiveis, vozesNovas, vozesVisiveis, semMudanca, nadaNovo,
-    montar, limpar,
+    montar, somar, carregarResultados, tirarFonte, opcoesDoMotor, limpar,
   }
 }

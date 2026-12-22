@@ -60,3 +60,36 @@ test('prévia única: as seções — muda, sem ator e sem mudança', () => {
   const s = secoesDaPrevia(agruparLinhas(linhas))
   assert.deepEqual([s.muda.length, s.semAtor.length, s.iguais.length], [1, 1, 1])
 })
+
+test('prévia única: o tópico do DubLanet escolhido sozinho usa as opções da prévia e traz o texto', async () => {
+  const { criarMotorDeImportacao } = await import('@/utils/motorDeImportacao')
+  const io = { buscarAtores: async () => [], origemDaPessoa: async () => null, desativadas: () => ({}), apelidos: () => ({}), dubladoresDoApp: async () => [] }
+  const motor = criarMotorDeImportacao(io)
+  const midia = { chave: 'serie:1', tipo: 'serie', id: 1, titulo: 'Digimon', elenco: [], temporadas: [] }
+  const topico = { tid: 9, titulo: 'Digimon', anoBate: true }
+  const lidas = { topicos: [topico], paraLer: [topico], fichas: new Map([[9, { ficha: 'Tokomon (Tokomon): Miriam Ficher\n', titulo: 'Digimon', respostas: [] }]]) }
+  const comPersonagem = await motor.escolherTopicoDaObra(midia, lidas, () => [], () => null)
+  assert.equal(comPersonagem.texto, 'Tokomon (Tokomon): Miriam Ficher\n')
+  assert.equal(comPersonagem.resultado.linhas[0].ator?.soPersonagem, true)
+  const doEditor = await motor.escolherTopicoDaObra(midia, lidas, () => [], () => null, { soPersonagem: false })
+  assert.equal(doEditor.resultado.linhas[0].situacao, 'sem-ator')
+})
+
+test('prévia única: cada fonte grava com a ficha dela, e a obra guarda o crédito da wiki', async () => {
+  const { entradasPorFonte, fonteDaObra } = await import('@/utils/gravarPorFonte')
+  const { entradasDaImportacao } = await import('@/utils/listaImportacao')
+  const dub = (nome) => ({ id: null, local: null, nome, foto: null, estudio: null, temporadas: [], versoes: [] })
+  const sel = (fonteId, atorId, nome) => ({ fonteId, marcada: true, situacao: 'novo', ator: { id: atorId, nome: 'A' }, linha: { original: 'A', personagem: 'P' }, dubladores: [dub(nome)], novos: [dub(nome)], existentes: [] })
+  const fontes = [
+    { id: 'wiki', fonte: { nome: 'Dublagem Wiki', url: 'w' }, resultado: { ficha: { versoes: [{ id: 'v1', estudio: 'Delart' }] } } },
+    { id: 'dublanet', fonte: { nome: 'DubLanet', url: 'd' }, resultado: { ficha: { versoes: [{ id: 'v1', estudio: 'Herbert Richers' }] } } },
+  ]
+  const r = entradasPorFonte([sel('wiki', 1, 'Fulano'), sel('dublanet', 2, 'Beltrano')], fontes, null, null, {}, entradasDaImportacao)
+  const estudios = r.ficha.versoes.map((v) => v.estudio).sort()
+  assert.deepEqual(estudios, ['Delart', 'Herbert Richers'])
+  const idDe = (nome) => r.ficha.versoes.find((v) => v.estudio === nome).id
+  assert.deepEqual(r.entradas.find((e) => e.ator.id === 1).lista[0].versoes, [idDe('Delart')])
+  assert.deepEqual(r.entradas.find((e) => e.ator.id === 2).lista[0].versoes, [idDe('Herbert Richers')])
+  assert.equal(fonteDaObra([sel('dublanet', 2, 'B')], fontes).nome, 'DubLanet')
+  assert.equal(fonteDaObra([sel('dublanet', 2, 'B'), sel('wiki', 1, 'F')], fontes).nome, 'Dublagem Wiki')
+})

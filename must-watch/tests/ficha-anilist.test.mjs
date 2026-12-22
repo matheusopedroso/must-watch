@@ -99,7 +99,8 @@ test('AniList no Importar dublagem: completa os nomes latinos do elenco e não g
   assert.equal(regra.completaNomes(false, 'dublanet'), false)
   assert.equal(regra.completaNomes(true, 'ficha'), true)
   assert.match(servico, /lerECasar\(wikitexto, midia, \{ origem: origemDaFicha, completarNomes: completarNomesDoElenco \}\)/)
-  assert.match(modal, /admin\.value && !daAnilist\.value \?/)
+  // do AniList não fica pendência (a prévia única: só as linhas das outras fontes)
+  assert.match(modal, /l\.fonteId !== 'anilist'/)
   // o crédito da wiki não é trocado pelo do AniList
-  assert.match(modal, /fonte\.value\.nome === ANILIST_NOME && dublagens\.fonteDe\(chave\)/)
+  assert.match(modal, /fonte\.nome === ANILIST_NOME && dublagens\.fonteDe\(chave\)/)
 })

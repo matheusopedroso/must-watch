@@ -9,6 +9,7 @@ import { computed, ref } from 'vue'
 import { ANILIST_NOME } from '@/utils/fichaAnilist'
 import { entradasDaImportacao, estudiosUsados, listaDaPendencia } from '@/services/importarDublagem'
 import { idDaPendencia, pendenciaDaLinha } from '@/utils/pendenciasDublagem'
+import { entradasPorFonte, fonteDaObra } from '@/utils/gravarPorFonte'
 import { registrarEdicaoVista } from '@/utils/paginasAlteradas'
 import { useDublagensStore } from '@/stores/dublagens'
 import { useEstudiosStore } from '@/stores/estudios'
@@ -75,7 +76,7 @@ export function useGravarImportacao({ midia, previa, admin, memoria, aoConcluir 
   async function importar() {
     if (!temAlgo.value || salvando.value) return
     salvando.value = true
-    const { selecionadas, pendentes, vozesEscolhidas, fonte } = previa
+    const { selecionadas, pendentes, vozesEscolhidas, fontes } = previa
     const obra = midia()
     const chave = obra?.chave
     const padrao = previa.estudio.value.trim() || null
@@ -89,7 +90,7 @@ export function useGravarImportacao({ midia, previa, admin, memoria, aoConcluir 
     if (!selecionadas.value.length) {
       const retrato = retratoDe([])
       const guardadas = pendentes.value.length ? await guardarPendencias(padrao) : 0
-      const { vozesAdicionais } = entradasDaImportacao([], padrao, previa.fichaDublagem.value, dublagens.fichaDe(chave), opcoesVozes)
+      const { vozesAdicionais } = entradasDaImportacao([], padrao, fontes.value[0]?.resultado?.ficha || null, dublagens.fichaDe(chave), opcoesVozes)
       const vozesOk = vozesAdicionais ? await dublagens.salvarVozesAdicionais(chave, vozesAdicionais, obra || {}).catch(() => false) : false
       salvando.value = false
       const partes = [vozesOk && `${plural(vozesEscolhidas.value.length, 'voz adicional', 'vozes adicionais')} ✓`, guardadas && avisoPendentes(guardadas)].filter(Boolean)
@@ -100,13 +101,16 @@ export function useGravarImportacao({ midia, previa, admin, memoria, aoConcluir 
     // cadastra na lista do seletor todos os estúdios que serão usados
     for (const nome of estudiosUsados(selecionadas.value, padrao)) await estudios.adicionar(nome)
 
-    // tudo num lote só: cada documento é gravado uma única vez; a ficha soma à que a obra já tem
-    const { entradas, ficha, vozesAdicionais } = entradasDaImportacao(selecionadas.value, padrao, previa.fichaDublagem.value, dublagens.fichaDe(chave), opcoesVozes)
+    // tudo num lote só: cada documento é gravado uma única vez; cada fonte com a ficha dela, somada à que a obra já
+    // tem (utils/gravarPorFonte.js: a voz do DubLanet na versão do DubLanet)
+    const { entradas, ficha, vozesAdicionais } = entradasPorFonte(selecionadas.value, fontes.value, padrao, dublagens.fichaDe(chave), opcoesVozes, entradasDaImportacao)
     // o "Só LOCAL" antigo que virou o ator do TMDB (ou o personagem): as vozes já foram para ele (existentes), o local sai
     const locaisQueSaem = selecionadas.value.flatMap((l) => (l.substitui || []).map((id) => ({ ator: { id, nome: l.linha.original, personagem: l.linha.personagem || null }, lista: [] })))
     // o AniList não troca o crédito que a obra já tem (a wiki pede o crédito: CC BY-SA); o dele aparece
     // pela origem de cada dublador (CreditoDublagem.vue)
-    const gravarFonte = fonte.value && !(fonte.value.nome === ANILIST_NOME && dublagens.fonteDe(chave))
+    // a fonte da obra: a da wiki se alguma linha dela entra (utils/gravarPorFonte.js → fonteDaObra)
+    const fonte = fonteDaObra(selecionadas.value, fontes.value)
+    const gravarFonte = fonte && !(fonte.nome === ANILIST_NOME && dublagens.fonteDe(chave))
     const porIdentificar = previa.porIdentificar.value
     const retrato = retratoDe([...entradas, ...locaisQueSaem])
     const r = await dublagens.definirLote(
@@ -114,7 +118,7 @@ export function useGravarImportacao({ midia, previa, admin, memoria, aoConcluir 
       [...entradas, ...locaisQueSaem],
       obra,
       // com a prévia na tela, quem importa confere: a dublagem já entra como conferida
-      { ...(gravarFonte ? { fonte: fonte.value } : {}), ...(ficha ? { ficha } : {}), ...(vozesAdicionais ? { vozesAdicionais } : {}), ...(porIdentificar.length ? { porIdentificar } : {}), revisao: 'conferida' },
+      { ...(gravarFonte ? { fonte } : {}), ...(ficha ? { ficha } : {}), ...(vozesAdicionais ? { vozesAdicionais } : {}), ...(porIdentificar.length ? { porIdentificar } : {}), revisao: 'conferida' },
     )
 
     const ok = r === true || Boolean(r?.ok)
@@ -122,7 +126,8 @@ export function useGravarImportacao({ midia, previa, admin, memoria, aoConcluir 
     const guardadas = ok ? await guardarPendencias(padrao) : 0
     salvando.value = false
     // reimportou: esta edição da página já foi vista (Auditoria → Páginas que mudaram)
-    if (ok && fonte.value?.revid) registrarEdicaoVista(chave, fonte.value.revid)
+    const daWiki = fontes.value.find((f) => f.id === 'wiki')?.fonte
+    if (ok && daWiki?.revid) registrarEdicaoVista(chave, daWiki.revid)
     const total = entradas.length
     // aviso: o editor (pedido ao admin, obras que faltam hoje ou o limite do dia); ou as pendências
     const aviso = r?.aviso || (guardadas ? `${total} ${total === 1 ? 'importada' : 'importadas'} ✓ · ${avisoPendentes(guardadas)}` : null)

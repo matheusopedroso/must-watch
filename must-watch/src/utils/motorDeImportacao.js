@@ -374,7 +374,8 @@ async function vozesDaPrevia(nomes = [], origem = 'ficha', notas = {}, { persona
 }
 
 
-async function escolherTopicoDaObra(midia, lidas, existentesDe, personagemDe) {
+// opcoes: as da prévia (escolhas lembradas, soPersonagem, foraDoElenco) para montarLinhas; o lido leva o texto da ficha
+async function escolherTopicoDaObra(midia, lidas, existentesDe, personagemDe, opcoes = {}) {
   const { topicos, paraLer, fichas } = lidas
   if (!paraLer.length) return { motivo: topicos.length ? 'varias-versoes' : 'sem-topico', topicos }
   // cada tópico de mesmo nome é lido; o elenco decide (o que já está cadastrado igual também conta;
@@ -382,9 +383,9 @@ async function escolherTopicoDaObra(midia, lidas, existentesDe, personagemDe) {
   const lidos = []
   for (const topico of paraLer) {
     const lido = fichas.get(topico.tid)
-    const resultado = await montarLinhas(lido.ficha, midia, existentesDe, { origem: 'dublanet', personagemDe })
+    const resultado = await montarLinhas(lido.ficha, midia, existentesDe, { ...opcoes, origem: 'dublanet', personagemDe })
     const seguras = indice.linhasSegurasDoTopico(resultado, topico.anoBate, linhasSeguras)
-    lidos.push({ fonte: fonteDublanet(topico.tid, lido.titulo || topico.titulo), topico, resultado, seguras })
+    lidos.push({ fonte: fonteDublanet(topico.tid, lido.titulo || topico.titulo), topico, resultado, seguras, texto: lido.ficha, respostas: lido.respostas || [] })
   }
   const escolha = indice.escolherTopicoLido(lidos)
   if (escolha.lido) return escolha.lido

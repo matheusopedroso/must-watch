@@ -108,7 +108,8 @@ export async function buscarFichaNaWiki(midia, fonte, existentesDe) {
  * tabela e, de preferência, título/ano conferindo — e nunca uma página que contradiz os dois
  * (a continuação ou o remake, com elenco em comum). Devolve { pagina, resultado } ou null.
  */
-export async function encontrarPaginaAutomatica(midia, existentesDe, personagemDe) {
+// opcoes: as da prévia do modal (escolhas lembradas, soPersonagem…), para montarLinhas; devolve também o texto lido
+export async function encontrarPaginaAutomatica(midia, existentesDe, personagemDe, opcoes = {}) {
   // as candidatas: os nomes "Título (ano)" que existem, depois a busca (services/fontes/wiki.js)
   const { candidatas, titulos, ano } = await fonteDaWiki.candidatasDaObra(midia)
 
@@ -129,8 +130,8 @@ export async function encontrarPaginaAutomatica(midia, existentesDe, personagemD
     if (avaliacao.certeza) break // título e ano conferem: as outras não têm como ganhar
   }
   if (!melhor) return null
-  const resultado = await montarLinhas(melhor.pagina.wikitexto, midia, existentesDe, { personagemDe })
-  return { pontos: melhor.pontos, anoBate: melhor.anoBate, pagina: melhor.pagina.fonte, resultado }
+  const resultado = await montarLinhas(melhor.pagina.wikitexto, midia, existentesDe, { ...opcoes, personagemDe })
+  return { pontos: melhor.pontos, anoBate: melhor.anoBate, pagina: melhor.pagina.fonte, resultado, texto: melhor.pagina.wikitexto }
 }
 
 // o que a importação automática (e em lote) pode gravar sozinha: regra em utils/correspondenciaWiki.js
@@ -148,6 +149,6 @@ export { erroDublanetFora } from '@/services/fontes/dublanet'
  * e casa como no Importar dublagem. → { fonte, topico, resultado, seguras } ou { motivo }
  *   lidas: o que fonteDoDublanet.lerDaObra já trouxe (a importação em lote lê antes de gravar); sem ele, lê agora
  */
-export async function encontrarTopicoAutomatico(midia, existentesDe, personagemDe, lidas = null) {
-  return motor.escolherTopicoDaObra(midia, lidas || (await fonteDoDublanet.lerDaObra(midia)), existentesDe, personagemDe)
+export async function encontrarTopicoAutomatico(midia, existentesDe, personagemDe, lidas = null, opcoes = {}) {
+  return motor.escolherTopicoDaObra(midia, lidas || (await fonteDoDublanet.lerDaObra(midia)), existentesDe, personagemDe, opcoes)
 }
