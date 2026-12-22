@@ -27,7 +27,7 @@ const CASOS = [
   {
     nome: 'modal-previa', caminho: '/modal?admin', largura: 1100, altura: 1900, // alto: o modal rola por dentro
     antes: async (p) => { await p.getByRole('tab', { name: /DubLanet/ }).first().click(); await p.getByText('Naruto (Clássico)').click(); await p.waitForSelector('.item-importacao') },
-    ver: ['Tópico 1', 'depois da ficha', 'escolha "Só o personagem", "Só LOCAL" ou deixe pendente', 'Só LOCAL automático', 'Só personagem automático', 'Só o personagem, sem ator', 'Kazuhiko Inoue', 'Locução', 'É Ursula Bezerra?', '“Taxista”', 'parece papel ou crédito técnico', 'É pessoa', 'Vozes adicionais · 2 de 2', 'Mostrar 1 sem mudança', 'Algo errado nesta página?', 'Importar 4'],
+    ver: ['Tópico 1', 'depois da ficha', 'escolha "Só o personagem", "Só LOCAL" ou deixe pendente', 'Só LOCAL automático', 'Só personagem automático', 'Só o personagem, sem ator', 'Kazuhiko Inoue', 'Locução', 'É Ursula Bezerra?', '“Taxista”', 'parece papel ou crédito técnico', 'É pessoa', 'Vozes adicionais · 2 de 2', 'Mostrar 1 sem mudança', 'Algo errado nesta página?', 'Diferente do cadastrado', 'Importar 3'],
   },
   // a prévia única: a wiki e o DubLanet achados juntos ao abrir — o Naruto concorda (uma linha, dois selos), o Sasuke diverge
   {

@@ -38,12 +38,12 @@ export function useGravarImportacao({ midia, previa, admin, memoria, aoConcluir 
    * As linhas sem ator viram pendência; as que agora casaram saem dela (a pendência de uma
    * importação anterior resolvida por esta). Falhar aqui não desfaz a importação. → quantas ficaram
    */
-  async function guardarPendencias(padrao) {
+  async function guardarPendencias(padraoDe) {
     const obra = midia()
     if (!admin.value || !obra?.chave) return 0
     try {
-      const novos = (await Promise.all(previa.pendentes.value.map(async (l) => pendenciaDaLinha(l, await listaDaPendencia(l, obra, padrao))))).filter(Boolean)
-      for (const nome of estudiosUsados(novos.map((n) => ({ novos: n.lista })), padrao)) await estudios.adicionar(nome)
+      const novos = (await Promise.all(previa.pendentes.value.map(async (l) => pendenciaDaLinha(l, await listaDaPendencia(l, obra, padraoDe(l.fonteId)))))).filter(Boolean)
+      for (const nome of estudiosUsados(novos.map((n) => ({ novos: n.lista })))) await estudios.adicionar(nome)
       const resolvidos = previa.linhas.value.filter((l) => l.ator).map((l) => idDaPendencia(l.linha)).filter(Boolean)
       const { guardarPendencias: gravarPendencias } = await import('@/repositorios/dublagens/pendencias')
       await gravarPendencias(obra, novos, resolvidos)
@@ -79,7 +79,8 @@ export function useGravarImportacao({ midia, previa, admin, memoria, aoConcluir 
     const { selecionadas, pendentes, vozesEscolhidas, fontes } = previa
     const obra = midia()
     const chave = obra?.chave
-    const padrao = previa.estudio.value.trim() || null
+    // o estúdio padrão de cada fonte (usePreviaDaImportacao.js → estudioPadraoDa): o da wiki não vai para o DubLanet
+    const padraoDe = previa.estudioPadraoDa
     // as vozes adicionais escolhidas, somadas às da obra (na versão da ficha importada)
     const opcoesVozes = { vozes: vozesEscolhidas.value, vozesAtuais: dublagens.vozesDe(chave) }
     const retratoDe = (entradasDaVez) => retratoAntes(chave, entradasDaVez, {
@@ -89,8 +90,8 @@ export function useGravarImportacao({ midia, previa, admin, memoria, aoConcluir 
     // nenhuma linha nova: só pendências e/ou vozes adicionais
     if (!selecionadas.value.length) {
       const retrato = retratoDe([])
-      const guardadas = pendentes.value.length ? await guardarPendencias(padrao) : 0
-      const { vozesAdicionais } = entradasDaImportacao([], padrao, fontes.value[0]?.resultado?.ficha || null, dublagens.fichaDe(chave), opcoesVozes)
+      const guardadas = pendentes.value.length ? await guardarPendencias(padraoDe) : 0
+      const { vozesAdicionais } = entradasPorFonte([], fontes.value, padraoDe, dublagens.fichaDe(chave), opcoesVozes, entradasDaImportacao)
       const vozesOk = vozesAdicionais ? await dublagens.salvarVozesAdicionais(chave, vozesAdicionais, obra || {}).catch(() => false) : false
       salvando.value = false
       const partes = [vozesOk && `${plural(vozesEscolhidas.value.length, 'voz adicional', 'vozes adicionais')} ✓`, guardadas && avisoPendentes(guardadas)].filter(Boolean)
@@ -99,11 +100,13 @@ export function useGravarImportacao({ midia, previa, admin, memoria, aoConcluir 
     }
 
     // cadastra na lista do seletor todos os estúdios que serão usados
-    for (const nome of estudiosUsados(selecionadas.value, padrao)) await estudios.adicionar(nome)
+    for (const f of fontes.value) {
+      for (const nome of estudiosUsados(selecionadas.value.filter((l) => l.fonteId === f.id), padraoDe(f.id))) await estudios.adicionar(nome)
+    }
 
     // tudo num lote só: cada documento é gravado uma única vez; cada fonte com a ficha dela, somada à que a obra já
     // tem (utils/gravarPorFonte.js: a voz do DubLanet na versão do DubLanet)
-    const { entradas, ficha, vozesAdicionais } = entradasPorFonte(selecionadas.value, fontes.value, padrao, dublagens.fichaDe(chave), opcoesVozes, entradasDaImportacao)
+    const { entradas, ficha, vozesAdicionais } = entradasPorFonte(selecionadas.value, fontes.value, padraoDe, dublagens.fichaDe(chave), opcoesVozes, entradasDaImportacao)
     // o "Só LOCAL" antigo que virou o ator do TMDB (ou o personagem): as vozes já foram para ele (existentes), o local sai
     const locaisQueSaem = selecionadas.value.flatMap((l) => (l.substitui || []).map((id) => ({ ator: { id, nome: l.linha.original, personagem: l.linha.personagem || null }, lista: [] })))
     // o AniList não troca o crédito que a obra já tem (a wiki pede o crédito: CC BY-SA); o dele aparece
@@ -123,7 +126,7 @@ export function useGravarImportacao({ midia, previa, admin, memoria, aoConcluir 
 
     const ok = r === true || Boolean(r?.ok)
     if (ok) await Promise.all([admin.value && memoria.lembrarEscolhas(chave, selecionadas.value), memoria.aprenderNomes()])
-    const guardadas = ok ? await guardarPendencias(padrao) : 0
+    const guardadas = ok ? await guardarPendencias(padraoDe) : 0
     salvando.value = false
     // reimportou: esta edição da página já foi vista (Auditoria → Páginas que mudaram)
     const daWiki = fontes.value.find((f) => f.id === 'wiki')?.fonte

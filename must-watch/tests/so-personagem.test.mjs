@@ -163,9 +163,13 @@ test('só o personagem: automático no motor (prévia e lotes); o editor não re
 
 test('só o personagem: o lote só grava com a página provada (ano ou atores pelo nome)', async () => {
   const motor = criarMotorDeImportacao(ioDeMentira)
-  const r = await motor.montarLinhas('Tokomon (Tokomon): Miriam Ficher\n', midiaDigimon, () => [], {})
-  assert.equal(linhasSeguras(r, false).length, 0) // nada prova que a página é desta obra
-  assert.equal(linhasSeguras(r, true).length, 1) // o ano bate
-  assert.equal(linhasSegurasDaVersao(r, true).length, 1)
-  assert.equal(linhasSegurasDaVersao(r, false).length, 0)
+  // só personagens: nem com o ano batendo (nenhum ator do elenco prova que a ficha é desta obra)
+  const so = await motor.montarLinhas('Tokomon (Tokomon): Miriam Ficher\n', midiaDigimon, () => [], {})
+  assert.equal(linhasSeguras(so, true).length, 0)
+  assert.equal(linhasSegurasDaVersao(so, true).length, 0)
+  // com um ator do elenco casado pelo nome na mesma ficha
+  const r = await motor.montarLinhas('Toshiko Fujita (Taichi Yagami): Fulano de Tal\nTokomon (Tokomon): Miriam Ficher\n', midiaDigimon, () => [], {})
+  assert.equal(linhasSeguras(r, false).length, 1) // sem o ano: só o casado pelo nome
+  assert.equal(linhasSeguras(r, true).length, 2) // o ano bate: o personagem também
+  assert.equal(linhasSegurasDaVersao(r, true).length, 2)
 })

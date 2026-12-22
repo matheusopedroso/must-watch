@@ -50,10 +50,17 @@ O ano da dublagem na prévia e a migração (parte 2); completar as obras do lot
 - **Grupos (regra pura, `utils/previaUnica.js`, com testes):** a chave é o ator (`a:<id>`) ou, sem ator, a linha
   (`p:<idDaPendencia>`). Concorda = as mesmas pessoas nas linhas (`mesmoDublador`). Ação do grupo pela linha principal:
   `entra` (novo), `outra-voz` (soma com novos e já tinha voz), `completa` (soma sem novos), `igual`, `sem-ator`.
-  Marcação padrão: concorda → só a linha da fonte de maior prioridade (wiki > dublanet > anilist > ficha); diverge →
-  nenhuma se alguma é `igual`, senão a da prioridade; uma só → como hoje.
+  As fontes são comparadas pela união das pessoas de cada uma (o mesmo ator com dois papéis numa fonte); a fonte
+  escolhida do grupo é a primeira, pela prioridade (wiki > dublanet > anilist > ficha), que muda algo.
+  Marcação padrão: **a voz cadastrada vence** — a linha cuja voz não é nenhuma das cadastradas vem desmarcada com
+  "Diferente do cadastrado", com uma fonte ou várias (numa redublagem, marque você); concorda → as linhas da fonte
+  escolhida; diverge → nenhuma se alguma fonte traz a voz cadastrada, senão as da fonte escolhida.
+  (Revisão de 22/12: o "uma só → como hoje" desta seção contradizia a regra aprovada; corrigido.)
 - **Tela:** a barra das fontes no topo (o nome e o link de cada uma, "+ Fonte", "+ AniList" no anime); as seções;
   em cada linha o selo das fontes e, na divergência, "As fontes divergem". O resto da linha como hoje.
+- **Estúdio padrão por fonte:** o campo vale para a fonte de onde veio o estúdio dele; as outras ficam com o único
+  estúdio delas, ou nenhum (a versão da ficha diz). As vozes adicionais levam a fonte e gravam com a ficha dela.
+- **"+ Fonte" e ✕** não desfazem o que o admin fez nas fontes que ficam (ator escolhido, marcações, "É pessoa").
 - **Gravar:** por fonte, na ordem da prioridade: `entradasDaImportacao(linhasDaFonte, padrão, fichaDaFonte, fichaAteAqui)`;
   as vozes adicionais vão na primeira chamada; o "Só LOCAL" que sai, as pendências (sem repetir a mesma linha) e as
   escolhas lembradas como hoje.

@@ -3147,7 +3147,9 @@ function casarLinha(linha, elenco = [], { ficha = false } = {}) {
 }
 var PROVA_PELO_NOME = 3;
 var paginaProvadaPeloNome = (resultado) => (resultado?.linhas || []).filter((l) => l.como === "nome" && l.jeito !== "parecido" && l.jeito !== "homonimo").length >= 3;
+var temAtorDoElenco = (resultado) => (resultado?.linhas || []).some((l) => /^\d+$/.test(String(l.ator?.id ?? "")) && l.situacao !== "sem-ator");
 var linhasSeguras = (resultado, anoBate) => {
+	if (!temAtorDoElenco(resultado)) return [];
 	const provada = anoBate || paginaProvadaPeloNome(resultado);
 	return (resultado?.linhas || []).filter((l) => l.situacao === "novo" && l.jeito !== "parecido" && (provada || l.como === "nome"));
 };
@@ -6643,6 +6645,7 @@ function topicosDaVersaoParaImportar(topicos = []) {
 }
 function linhasSegurasDaVersao(resultado, anoBate) {
 	const linhas = resultado?.linhas || [];
+	if (!temAtorDoElenco(resultado)) return [];
 	if (!anoBate && linhas.filter((l) => l.como === "nome").length < 2) return [];
 	const provada = anoBate || paginaProvadaPeloNome(resultado);
 	return linhas.filter((l) => l.ator && [

@@ -238,7 +238,15 @@ export function casarLinha(linha, elenco = [], { ficha = false } = {}) {
 export const PROVA_PELO_NOME = 3
 export const paginaProvadaPeloNome = (resultado) => (resultado?.linhas || [])
   .filter((l) => l.como === 'nome' && l.jeito !== 'parecido' && l.jeito !== 'homonimo').length >= PROVA_PELO_NOME
+/*
+ * Alguma linha casou com o ELENCO do TMDB (pelo nome ou pelo personagem; a escolha à mão e o "só o personagem" não
+ * contam): sem isso nada prova que a página é da obra — uma ficha só de
+ * "só o personagem" (sem ator: utils/pessoaLocal.js) ou de atores só do app, mesmo com o ano batendo, não grava
+ * sozinha (22/12/2026). Vale para o lote da wiki e o do DubLanet (loteDublanet.js → linhasSegurasDaVersao).
+ */
+export const temAtorDoElenco = (resultado) => (resultado?.linhas || []).some((l) => l.como === 'nome' || l.como === 'personagem')
 export const linhasSeguras = (resultado, anoBate) => {
+  if (!temAtorDoElenco(resultado)) return []
   const provada = anoBate || paginaProvadaPeloNome(resultado)
   return (resultado?.linhas || []).filter((l) => l.situacao === 'novo' && l.jeito !== 'parecido' && (provada || l.como === 'nome'))
 }

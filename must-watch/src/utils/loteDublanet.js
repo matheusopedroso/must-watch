@@ -18,7 +18,7 @@
  */
 import { FORUNS_DUBLANET, ehAnimacao, lerTituloDoTopico, topicosDoTitulo, topicosParaAutomatico } from './indiceDublanet.js'
 import { paraComparar } from './texto.js'
-import { paginaProvadaPeloNome } from './correspondenciaWiki.js'
+import { paginaProvadaPeloNome, temAtorDoElenco } from './correspondenciaWiki.js'
 import { limparVoz, MAX_VOZES_ADICIONAIS, pessoaDaVoz } from './vozesAdicionais.js'
 
 export const BALDES_LOTE_DUBLANET = ['versao', 'sem-candidato', 'ambiguo', 'portugal', 'ja-no-app', 'repetido', 'falta']
@@ -382,6 +382,7 @@ export function topicosDaVersaoParaImportar(topicos = []) {
  */
 export function linhasSegurasDaVersao(resultado, anoBate) {
   const linhas = resultado?.linhas || []
+  if (!temAtorDoElenco(resultado)) return [] // só "só o personagem" ou atores do app: nada prova que é desta obra
   if (!anoBate && linhas.filter((l) => l.como === 'nome').length < 2) return []
   // com o ano, ou com a página provada pelos nomes (utils/correspondenciaWiki.js → paginaProvadaPeloNome), o "pelo personagem" também
   const provada = anoBate || paginaProvadaPeloNome(resultado)

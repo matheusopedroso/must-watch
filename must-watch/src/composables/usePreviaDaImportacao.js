@@ -8,7 +8,7 @@
  *   midia: () => o título · admin: computed (guarda pendências, "Só LOCAL", vozes adicionais) · memoria: useMemoriaDaImportacao
  */
 import { computed, ref, watch } from 'vue'
-import { agruparLinhas, marcarPadrao, pendenciasUnicas, PRIORIDADE_DAS_FONTES, secoesDaPrevia } from '@/utils/previaUnica'
+import { agruparLinhas, chaveDoGrupo, marcarPadrao, pendenciasUnicas, PRIORIDADE_DAS_FONTES, secoesDaPrevia } from '@/utils/previaUnica'
 import { ehLinhaSoDePersonagem, pareceNomeDePessoa } from '@/utils/pessoaLocal'
 import { dubladorNoTmdb, elencoParaEscolher, escolherAtor, montarLinhas, vozesDaPrevia } from '@/services/importarDublagem'
 import { pessoaDaVoz } from '@/utils/vozesAdicionais'
@@ -29,6 +29,16 @@ export function usePreviaDaImportacao({ midia, admin, memoria }) {
   // as fontes lidas, na ordem da prioridade: [{ id: 'wiki'|'dublanet'|'anilist'|'ficha', fonte, origem, texto, resultado, anilist }]
   const fontes = ref([])
   const estudio = ref('')
+  // a fonte de onde veio o estúdio padrão (o único estúdio dela): o campo vale para ela; as outras ficam com o delas
+  const estudioDaFonte = ref(null)
+  /* o estúdio padrão de cada fonte na gravação: o do campo para a fonte dele (ou para todas, se ele não veio de
+     nenhuma); as outras com o único estúdio delas, ou nenhum (a versão da ficha diz) */
+  function estudioPadraoDa(fonteId) {
+    const campo = estudio.value.trim() || null
+    if (!estudioDaFonte.value || estudioDaFonte.value === fonteId) return campo
+    const f = fontes.value.find((x) => x.id === fonteId)
+    return (f?.resultado?.estudios || []).length === 1 ? f.resultado.estudios[0] : null
+  }
   const linhas = ref([])             // as de todas as fontes: id "fonte:n" e fonteId
   const adicionais = computed(() => [...new Set(fontes.value.flatMap((f) => f.resultado.adicionais || []))])
   const estudiosDaPagina = computed(() => [...new Set(fontes.value.flatMap((f) => f.resultado.estudios || []))])
@@ -76,7 +86,11 @@ export function usePreviaDaImportacao({ midia, admin, memoria }) {
     const ator = valor === 'local' || valor === 'personagem' ? valor : elencoEscolhivel.value.find((p) => String(p.id) === String(valor)) || null
     escolhendo.value = l.id
     try {
-      trocarLinha(l.id, { ...(await escolherAtor(l, ator, midia(), existentesDe, personagemDe)), fonteId: l.fonteId })
+      // a mesma linha sem ator nas duas fontes (o mesmo grupo): a escolha vale para as duas (a gêmea não volta sozinha)
+      const doGrupo = l.situacao === 'sem-ator' ? linhas.value.filter((x) => x.situacao === 'sem-ator' && chaveDoGrupo(x) === chaveDoGrupo(l)) : [l]
+      const novas = await Promise.all(doGrupo.map(async (x) => ({ ...(await escolherAtor(x, ator, midia(), existentesDe, personagemDe)), fonteId: x.fonteId })))
+      novas.forEach((nova, i) => trocarLinha(doGrupo[i].id, nova))
+      if (novas.length > 1) linhas.value = marcarPadrao(linhas.value, { soGrupos: new Set(novas.map(chaveDoGrupo)) })
     } catch (e) {
       ui.avisar(`Não deu para usar esse ator (${e?.message || e}).`, { icone: 'aviso' })
     } finally {
@@ -90,8 +104,8 @@ export function usePreviaDaImportacao({ midia, admin, memoria }) {
    * 2+ nomes, sem "Locução", "Título", "Narrador"… (pareceNomeDePessoa) — e com personagem na linha ("Taichi Yagami:
    * Fulano", da ficha colada, pode ser o personagem: fica para escolher). Dá para trocar na escolha.
    */
-  async function escolherLocaisSozinho() {
-    const alvos = linhas.value.filter((l) => l.situacao === 'sem-ator' && !ehLinhaSoDePersonagem(l.linha)
+  async function escolherLocaisSozinho(dasFontes = null) {
+    const alvos = linhas.value.filter((l) => (!dasFontes || dasFontes.has(l.fonteId)) && l.situacao === 'sem-ator' && !ehLinhaSoDePersonagem(l.linha)
       && String(l.linha?.personagem || '').trim() && pareceNomeDePessoa(l.linha?.original))
     const novas = await Promise.all(alvos.map((l) => escolherAtor(l, 'local', midia(), existentesDe, personagemDe).catch(() => null)))
     novas.forEach((nova, i) => { if (nova) trocarLinha(alvos[i].id, { ...nova, fonteId: alvos[i].fonteId, localAutomatico: true }) })
@@ -106,23 +120,22 @@ export function usePreviaDaImportacao({ midia, admin, memoria }) {
   const vozesFora = ref([]) // os nomes que a prévia tirou: [{ nome, motivo }] ("É pessoa" devolve)
   const buscandoVozes = ref(false)
   const vozesEscolhidas = computed(() => vozes.value.filter((v) => v.marcada && !v.ja))
-  // as vozes de todas as fontes, sem repetir a pessoa (a da fonte de maior prioridade fica)
-  async function lerVozes() {
-    vozes.value = []
-    vozesFora.value = []
-    if (!admin.value || !adicionais.value.length) return
+  // as vozes das fontes pedidas, sem repetir a pessoa (a que já está na prévia fica); cada uma com o fonteId dela,
+  // para gravar com a ficha da sua fonte (utils/gravarPorFonte.js)
+  async function lerVozes(dasFontes = fontes.value) {
+    if (!admin.value) return
+    const pedidas = dasFontes.filter((f) => (f.resultado.adicionais || []).length)
+    if (!pedidas.length) return
     buscandoVozes.value = true
     try {
       const ja = new Set(dublagens.vozesDe(chave()).map(pessoaDaVoz))
-      const vistas = new Set()
-      for (const f of fontes.value) {
-        const nomes = f.resultado.adicionais || []
-        if (!nomes.length) continue
-        const lidas = await vozesDaPrevia(nomes.slice(0, 80), f.origem, f.resultado.notasAdicionais || {}, { personagens: f.resultado.personagens || [] })
+      for (const f of pedidas) {
+        const lidas = await vozesDaPrevia(f.resultado.adicionais.slice(0, 80), f.origem, f.resultado.notasAdicionais || {}, { personagens: f.resultado.personagens || [] })
+        const vistas = new Set(vozes.value.map(pessoaDaVoz))
         for (const v of lidas) {
           if (vistas.has(pessoaDaVoz(v))) continue
           vistas.add(pessoaDaVoz(v))
-          vozes.value.push({ ...v, ja: ja.has(pessoaDaVoz(v)), marcada: true })
+          vozes.value.push({ ...v, fonteId: f.id, ja: ja.has(pessoaDaVoz(v)), marcada: true })
         }
         vozesFora.value.push(...(lidas.fora || []).filter((x) => !vozesFora.value.some((y) => y.nome === x.nome)))
       }
@@ -167,7 +180,8 @@ export function usePreviaDaImportacao({ midia, admin, memoria }) {
   const linhasVisiveis = computed(() => (mostrarIguais.value ? linhas.value : linhas.value.filter((l) => l.situacao !== 'igual')))
   const vozesNovas = computed(() => vozes.value.filter((v) => !v.ja))
   const vozesVisiveis = computed(() => (mostrarIguais.value ? vozes.value : vozesNovas.value))
-  const semMudanca = computed(() => iguais.value + vozes.value.length - vozesNovas.value.length) // linhas iguais + vozes adicionais que já estão
+  // os grupos sem mudança (a mesma linha igual nas duas fontes conta uma vez) + as vozes adicionais que já estão
+  const semMudanca = computed(() => secoes.value.iguais.length + vozes.value.length - vozesNovas.value.length)
   const nadaNovo = computed(() => pronta.value && !linhas.value.some((l) => l.situacao === 'novo' || l.situacao === 'soma'))
 
   // as escolhas à mão de importações anteriores desta obra (o admin; 1 leitura por abertura) e o "só o personagem"
@@ -187,15 +201,30 @@ export function usePreviaDaImportacao({ midia, admin, memoria }) {
    * (utils/previaUnica.js → marcarPadrao), as vozes adicionais e o estúdio padrão (o da wiki, se ela tem um só;
    * senão o da próxima fonte).
    */
-  async function aplicar(lista) {
+  /*
+   * mantidas: as fontes que já estavam e ficam — as linhas e as vozes delas continuam como você deixou (o ator
+   * escolhido, o que marcou, o "É pessoa"); só as novas são montadas, e só os grupos onde elas entram são remarcados.
+   */
+  async function aplicar(lista, { mantidas = [] } = {}) {
+    const ficam = new Set(mantidas)
     fontes.value = [...lista].sort((a, b) => ordemDaFonte(a.id) - ordemDaFonte(b.id))
-    linhas.value = fontes.value.flatMap((f) => f.resultado.linhas.map((l) => ({ ...l, id: `${f.id}:${l.id}`, fonteId: f.id })))
-    if (admin.value) await escolherLocaisSozinho()
-    linhas.value = marcarPadrao(linhas.value)
-    await lerVozes()
-    const comUmEstudio = fontes.value.find((f) => (f.resultado.estudios || []).length === 1)
-    estudio.value = comUmEstudio ? comUmEstudio.resultado.estudios[0] : ''
-    mostrarIguais.value = false
+    const novas = fontes.value.filter((f) => !ficam.has(f.id))
+    const antes = linhas.value.filter((l) => ficam.has(l.fonteId))
+    const chegaram = novas.flatMap((f) => f.resultado.linhas.map((l) => ({ ...l, id: `${f.id}:${l.id}`, fonteId: f.id })))
+    linhas.value = [...antes, ...chegaram]
+    if (admin.value) await escolherLocaisSozinho(new Set(novas.map((f) => f.id)))
+    const tocados = ficam.size ? new Set(linhas.value.filter((l) => !ficam.has(l.fonteId)).map(chaveDoGrupo)) : null
+    linhas.value = marcarPadrao(linhas.value, { soGrupos: tocados })
+    vozes.value = vozes.value.filter((v) => ficam.has(v.fonteId))
+    vozesFora.value = ficam.size ? vozesFora.value : []
+    await lerVozes(novas)
+    // o estúdio padrão: o que você digitou fica; senão o da 1ª fonte (pela prioridade) que tem um só
+    if (!ficam.size || !estudio.value.trim()) {
+      const comUmEstudio = fontes.value.find((f) => (f.resultado.estudios || []).length === 1)
+      estudio.value = comUmEstudio ? comUmEstudio.resultado.estudios[0] : ''
+      estudioDaFonte.value = comUmEstudio?.id || null
+    }
+    if (!ficam.size) mostrarIguais.value = false
     pronta.value = true
   }
 
@@ -222,7 +251,8 @@ export function usePreviaDaImportacao({ midia, admin, memoria }) {
   async function somar(texto, fonteEscolhida, origem, opcoes) {
     const r = await lerFonte(texto, fonteEscolhida, origem, opcoes)
     if (r.erro) return r
-    await aplicar([...fontes.value.filter((f) => f.id !== r.fonte.id), r.fonte])
+    const outras = fontes.value.filter((f) => f.id !== r.fonte.id)
+    await aplicar([...outras, r.fonte], { mantidas: outras.map((f) => f.id) })
     return { ok: true }
   }
   /* as fontes achadas sozinhas ao abrir (o resultado já montado pelo motor): [{ id, fonte, origem, texto, resultado }] */
@@ -235,7 +265,9 @@ export function usePreviaDaImportacao({ midia, admin, memoria }) {
   /* tirar uma fonte da prévia (o ✕ do chip, com mais de uma) */
   async function tirarFonte(id) {
     if (fontes.value.length < 2) return
-    await aplicar(fontes.value.filter((f) => f.id !== id))
+    const ficam = fontes.value.filter((f) => f.id !== id)
+    linhas.value = linhas.value.filter((l) => l.fonteId !== id)
+    await aplicar(ficam, { mantidas: ficam.map((f) => f.id) })
   }
 
   const grupos = computed(() => agruparLinhas(linhas.value))
@@ -248,11 +280,12 @@ export function usePreviaDaImportacao({ midia, admin, memoria }) {
     linhas.value = []
     vozes.value = []
     vozesFora.value = []
+    estudioDaFonte.value = null
     escolhasLidas = null
   }
 
   return {
-    pronta, fontes, fonte, estudio, linhas, adicionais, estudiosDaPagina, textoDaPrevia, porIdentificar, avisoAnilist, grupos, secoes,
+    pronta, fontes, fonte, estudio, estudioPadraoDa, linhas, adicionais, estudiosDaPagina, textoDaPrevia, porIdentificar, avisoAnilist, grupos, secoes,
     selecionadas, pendentes, daAnilist, elencoNoTmdb, elencoEscolhivel, escolhendo, podeEscolher, escolher,
     vozes, vozesFora, buscandoVozes, vozesEscolhidas, devolverNaLinha, devolverVoz,
     limite, mostrarIguais, iguais, linhasVisiveis, vozesNovas, vozesVisiveis, semMudanca, nadaNovo,

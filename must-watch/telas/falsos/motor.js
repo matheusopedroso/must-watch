@@ -42,5 +42,5 @@ export async function encontrarPaginaAutomatica() {
   return juntas() ? { pagina: { nome: 'Dublagem Wiki', url: '#', titulo: 'Naruto' }, texto: 'wiki', resultado: daFonte([{ ...junko }, noriaki('Yuri Chesman')]) } : null
 }
 export async function encontrarTopicoAutomatico() {
-  return juntas() ? { fonte: { nome: 'DubLanet', url: '#', titulo: 'Tópico 1' }, texto: 'dublanet', respostas: [], resultado: daFonte([{ ...junko }, noriaki('Fábio Lucindo')]) } : { motivo: 'sem-topico' }
+  return juntas() ? { fonte: { nome: 'DubLanet', url: '#', titulo: 'Tópico 1' }, texto: 'dublanet', respostas: [], seguras: [junko], resultado: daFonte([{ ...junko }, noriaki('Fábio Lucindo')]) } : { motivo: 'sem-topico' }
 }

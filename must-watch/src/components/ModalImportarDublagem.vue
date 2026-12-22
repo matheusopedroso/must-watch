@@ -26,6 +26,7 @@ import BarraDeFontes from '@/components/importar/BarraDeFontes.vue'
 import { encontrarPaginaAutomatica, encontrarTopicoAutomatico } from '@/services/importarDublagem'
 import { useDublagensStore } from '@/stores/dublagens'
 import { ehAnime } from '@/utils/fichaAnilist'
+import { conflitaComCadastrado } from '@/utils/previaUnica'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },
@@ -58,7 +59,7 @@ const fontes = useFontesDaImportacao({
   midia: obraAtual,
   // 1 → 2: o texto lido vira a prévia (ou soma a ela); sem ninguém nele, fica na busca com o aviso
   async aoLer(texto, fonte, origem, opcoes) {
-    rodada++
+    invalidarProcura()
     const r = await (somando.value ? previa.somar : previa.montar)(texto, fonte, origem, opcoes)
     if (r.erro) {
       fontes.erro.value = r.erro
@@ -85,8 +86,16 @@ function voltar() {
  * sem a busca de quem está fora do elenco (seriam vários tópicos lidos). Nada no Firestore além das escolhas lembradas.
  */
 const procurandoJuntas = ref(false)
+// o admin escolheu uma fonte, o modal fechou ou abriu outro título: a procura em andamento não vale mais
+function invalidarProcura() {
+  rodada++
+  procurandoJuntas.value = false
+}
+watch(() => fontes.processando.value, (lendo) => { if (lendo) invalidarProcura() })
 async function procurarJuntas() {
   const minha = ++rodada
+  const chave = props.midia?.chave
+  const valendo = () => minha === rodada && props.aberto && props.midia?.chave === chave
   procurandoJuntas.value = true
   try {
     const obra = props.midia
@@ -97,12 +106,14 @@ async function procurarJuntas() {
       encontrarPaginaAutomatica(obra, existentesDe, personagemDe, { ...opcoes, foraDoElenco: true }).catch(() => null),
       encontrarTopicoAutomatico(obra, existentesDe, personagemDe, null, opcoes).catch(() => null),
     ])
-    if (minha !== rodada || !props.aberto) return
+    if (!valendo()) return
+    // o tópico só com prova de que é desta obra (como a automática): linhas seguras, ou alguma igual ao cadastrado
+    const topicoProvado = dublanet?.resultado && (dublanet.seguras?.length || dublanet.resultado.linhas.some((l) => l.situacao === 'igual'))
     const achadas = [
       wiki?.resultado && { id: 'wiki', fonte: wiki.pagina, origem: 'ficha', texto: wiki.texto, resultado: wiki.resultado },
-      dublanet?.resultado && { id: 'dublanet', fonte: dublanet.fonte, origem: 'dublanet', texto: dublanet.texto, resultado: dublanet.resultado },
+      topicoProvado && { id: 'dublanet', fonte: dublanet.fonte, origem: 'dublanet', texto: dublanet.texto, resultado: dublanet.resultado },
     ].filter(Boolean)
-    if (achadas.length && await previa.carregarResultados(achadas) && minha === rodada) {
+    if (achadas.length && valendo() && await previa.carregarResultados(achadas) && valendo()) {
       fontes.respostasDublanet.value = dublanet?.respostas || []
       etapa.value = 'previa'
     }
@@ -110,10 +121,16 @@ async function procurarJuntas() {
     if (minha === rodada) procurandoJuntas.value = false
   }
 }
+// ✕ numa fonte: as respostas do tópico saem junto com o DubLanet
+function tirarFonte(id) {
+  if (id === 'dublanet') fontes.respostasDublanet.value = []
+  return previa.tirarFonte(id)
+}
 const gravar = useGravarImportacao({ midia: obraAtual, previa, admin, memoria, aoConcluir: (r) => emit('concluido', r) })
 
 // immediate: o modal baixa no primeiro uso e já monta aberto (sem isso, a 1ª abertura vinha sem a busca)
 watch(() => props.aberto, async (v) => {
+  invalidarProcura()
   if (!v) return
   etapa.value = 'busca'
   somando.value = false
@@ -129,7 +146,7 @@ watch(() => props.aberto, async (v) => {
  * As seções da prévia: cada grupo mostra a linha principal (as fontes concordam) ou todas (divergem). O selo da
  * fonte só aparece com mais de uma fonte lida.
  */
-const linhasDosGrupos = (grupos) => grupos.flatMap((grupo) => (grupo.concorda ? [grupo.principal] : grupo.linhas).map((l) => ({ l, grupo })))
+const linhasDosGrupos = (grupos) => grupos.flatMap((grupo) => grupo.mostrar.map((l) => ({ l, grupo })))
 const blocos = computed(() => {
   const { muda, semAtor, iguais: iguaisDaPrevia } = secoes.value
   return [
@@ -190,7 +207,7 @@ const { salvando } = gravar
 
     <!-- 2. Prévia e confirmação -->
     <template v-else>
-      <BarraDeFontes :fontes="previa.fontes.value" :anime="ehAnime(midia)" @somar="somarFonte" @tirar="previa.tirarFonte" />
+      <BarraDeFontes :fontes="previa.fontes.value" :anime="ehAnime(midia)" @somar="somarFonte" @tirar="tirarFonte" />
       <TopoDaPrevia v-model:estudio="estudio" :fonte="null" :estudios-da-pagina="estudiosDaPagina" :respostas="respostasDublanet" :anilist="avisoAnilist" />
       <CaixaAviso v-if="nadaNovo" class="m-t-default" titulo="Nada novo nesta página">Tudo o que ela traz já está cadastrado.</CaixaAviso>
       <CaixaAviso v-if="limite" class="m-t-default" :tipo="limite.passou ? 'erro' : 'atencao'" :titulo="limite.titulo">{{ limite.texto }}</CaixaAviso>
@@ -211,9 +228,10 @@ const { salvando } = gravar
           :key="l.id"
           :linha="l"
           :situacao="ROTULO_SITUACAO[l.situacao]"
-          :estudio="estudio"
+          :estudio="previa.estudioPadraoDa(l.fonteId) || ''"
           :eh-serie="ehSerie"
           :fontes="seloDasFontes(grupo, l)"
+          :conflito="conflitaComCadastrado(l)"
           :diverge="grupo.diverge"
           @update:marcada="l.marcada = $event"
           @usar-sugestao="memoria.usarSugestao(l, $event)"

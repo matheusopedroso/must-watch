@@ -6,20 +6,27 @@
  *   fontes: [{ id, fonte, resultado: { ficha } }] (já na ordem) · montar: listaImportacao.js → entradasDaImportacao
  */
 
-/* → { entradas, ficha (a final, ou null), vozesAdicionais (na 1ª fonte com linha marcada) } */
-export function entradasPorFonte(selecionadas = [], fontes = [], padrao = null, fichaAtual = null, opcoesVozes = {}, montar) {
+/*
+ * → { entradas, ficha (a final, ou null), vozesAdicionais (a lista final, ou null) }
+ *   padraoDe(fonteId): o estúdio padrão DAQUELA fonte (o da wiki não vai para as vozes do DubLanet)
+ *   vozes: as vozes adicionais escolhidas, cada uma com o fonteId de onde veio (sem ele: a 1ª fonte)
+ * As vozes de cada fonte vão com a ficha dela; a lista vai somando (vozesAtuais da seguinte = a de antes).
+ */
+export function entradasPorFonte(selecionadas = [], fontes = [], padraoDe = () => null, fichaAtual = null, { vozes = [], vozesAtuais = [] } = {}, montar) {
   const entradas = []
   let fichaAteAqui = fichaAtual
   let ficha = null
+  let vozesAteAqui = vozesAtuais
   let vozesAdicionais = null
-  let vozesFeitas = false
+  const fonteDaVoz = (v) => (fontes.some((x) => x.id === v.fonteId) ? v.fonteId : fontes[0]?.id)
   for (const f of fontes) {
     const daFonte = selecionadas.filter((l) => l.fonteId === f.id)
-    if (!daFonte.length) continue
-    const r = montar(daFonte, padrao, f.resultado?.ficha || null, fichaAteAqui, vozesFeitas ? {} : opcoesVozes)
+    const vozesDaFonte = vozes.filter((v) => fonteDaVoz(v) === f.id)
+    if (!daFonte.length && !vozesDaFonte.length) continue
+    const r = montar(daFonte, padraoDe(f.id), f.resultado?.ficha || null, fichaAteAqui, { vozes: vozesDaFonte, vozesAtuais: vozesAteAqui })
     entradas.push(...r.entradas)
     if (r.ficha) ficha = fichaAteAqui = r.ficha
-    if (!vozesFeitas) { vozesAdicionais = r.vozesAdicionais; vozesFeitas = true }
+    if (r.vozesAdicionais) vozesAdicionais = vozesAteAqui = r.vozesAdicionais
   }
   return { entradas, ficha, vozesAdicionais }
 }
