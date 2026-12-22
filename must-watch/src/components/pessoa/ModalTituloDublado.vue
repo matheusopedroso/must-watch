@@ -59,7 +59,7 @@ watch(() => props.titulo, (t) => {
           :disabled="!a.id"
           @click="emit('abrir-pessoa', a.id)"
         >
-          <FotoPessoa :foto="fotoAtor(a)" :pessoa-id="a.id" :alt="a.nome" :tamanho="46" />
+          <FotoPessoa :foto="fotoAtor(a)" :pessoa-id="a.id" :alt="a.nome || a.personagem" :tamanho="46" />
           <div class="voz-modal-info">
             <strong>{{ a.soPersonagem ? a.personagem : a.nome }}</strong>
             <!-- o personagem leva à página dele (o clique não abre o ator da linha) -->

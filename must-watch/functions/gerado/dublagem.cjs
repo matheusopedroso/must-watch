@@ -5995,11 +5995,11 @@ function criarMotorDeImportacao(io) {
 			let casou = casamentos[i];
 			if (!casou.ator) {
 				const lembrada = String(escolhas[idDaPendencia(linha)] ?? "");
-				const escolhido = ehIdDePersonagem(lembrada) ? personagemDaLinha(linha) : ehIdLocal(lembrada) ? atorLocalDaLinha(linha) : elenco.find((p) => String(p.id) === lembrada);
+				const escolhido = ehIdDePersonagem(lembrada) || ehIdLocal(lembrada) && ehLinhaSoDePersonagem(linha) ? personagemDaLinha(linha) : ehIdLocal(lembrada) ? atorLocalDaLinha(linha) : elenco.find((p) => String(p.id) === lembrada);
 				if (escolhido) casou = {
 					ator: escolhido,
 					como: "escolha",
-					jeito: "lembrada",
+					jeito: escolhido.soPersonagem ? "personagem" : "lembrada",
 					noTmdb: null
 				};
 			}
@@ -6051,7 +6051,8 @@ function criarMotorDeImportacao(io) {
 			imagem: d.imagem || null,
 			versoes: d.versoes || []
 		})));
-		const candidatos = !ator ? [] : ehIdLocal(ator.id) && !ehIdDePersonagem(ator.id) ? [idDePersonagem(linha.personagem)] : [...[linha.original, ator.nome].filter(Boolean).map(idLocalDe), idDePersonagem(linha.personagem)];
+		const doPersonagem = idDePersonagem(linha.personagem || linha.original);
+		const candidatos = !ator ? [] : ehIdLocal(ator.id) && !ehIdDePersonagem(ator.id) ? [doPersonagem] : [...[linha.original, ator.nome].filter(Boolean).map(idLocalDe), doPersonagem];
 		const substitui = [...new Set(candidatos)].filter((id) => id && String(id) !== String(ator?.id) && existentesDe(id).length);
 		const doLocal = substitui.flatMap((id) => existentesDe(id));
 		const doAtor = ator ? existentesDe(ator.id) : [];

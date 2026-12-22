@@ -31,7 +31,7 @@ const detalhe = (d) => [props.ehSerie ? rotuloTemporadas(d.temporadas) : '', d.e
   <label class="item-importacao" :class="[l.situacao, { marcada: l.marcada, conferir: casamento?.conferir }]">
     <div class="item-topo p-sx">
       <input :checked="l.marcada" type="checkbox" :disabled="bloqueada" @change="emit('update:marcada', $event.target.checked)" />
-      <FotoPessoa :foto="l.ator?.foto" :pessoa-id="l.ator?.soNoApp ? null : l.ator?.id" :alt="l.ator?.nome" :tamanho="40" />
+      <FotoPessoa :foto="l.ator?.foto" :pessoa-id="l.ator?.soNoApp ? null : l.ator?.id" :alt="l.ator?.nome || l.ator?.personagem || l.linha.original" :tamanho="40" />
       <div class="item-quem d-grid">
         <!-- "só o personagem": nenhum ator, o personagem no lugar do nome -->
         <strong class="cortar">{{ l.ator?.soPersonagem ? l.ator.personagem : l.ator ? nomeParaExibir(l.ator) : l.linha.original }}</strong>

@@ -132,7 +132,8 @@ async function escolher(l, valor) {
 async function escolherLocaisSozinho() {
   const semAtor = linhas.value.filter((l) => l.situacao === 'sem-ator')
   const soPersonagem = semAtor.filter((l) => ehLinhaSoDePersonagem(l.linha))
-  const locais = semAtor.filter((l) => !soPersonagem.includes(l) && pareceNomeDePessoa(l.linha?.original))
+  // sem personagem na linha ("Taichi Yagami: Fulano", da ficha colada) não dá para saber se o nome é de gente: fica para escolher
+  const locais = semAtor.filter((l) => !soPersonagem.includes(l) && String(l.linha?.personagem || '').trim() && pareceNomeDePessoa(l.linha?.original))
   const alvos = [...soPersonagem.map((l) => [l, 'personagem']), ...locais.map((l) => [l, 'local'])]
   const novas = await Promise.all(alvos.map(([l, tipo]) => escolherAtor(l, tipo, props.midia, existentesDe, personagemDe).catch(() => null)))
   novas.forEach((nova, i) => {

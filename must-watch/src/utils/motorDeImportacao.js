@@ -218,9 +218,10 @@ async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = {}, ori
     if (!casou.ator) {
       const lembrada = String(escolhas[idDaPendencia(linha)] ?? '')
       // "só o personagem" antes do "só no Must Watch": o personagem nunca vira ator
-      const escolhido = ehIdDePersonagem(lembrada) ? personagemDaLinha(linha)
+      // e a escolha antiga "Só LOCAL" de uma linha que é só personagem (o ator falso mw-tokomon) também
+      const escolhido = ehIdDePersonagem(lembrada) || (ehIdLocal(lembrada) && ehLinhaSoDePersonagem(linha)) ? personagemDaLinha(linha)
         : ehIdLocal(lembrada) ? atorLocalDaLinha(linha) : elenco.find((p) => String(p.id) === lembrada)
-      if (escolhido) casou = { ator: escolhido, como: 'escolha', jeito: 'lembrada', noTmdb: null }
+      if (escolhido) casou = { ator: escolhido, como: 'escolha', jeito: escolhido.soPersonagem ? 'personagem' : 'lembrada', noTmdb: null }
     }
     // nem no elenco nem escolhido: o nome da ficha procurado entre as pessoas do TMDB (o ator que o
     // TMDB não creditou nesta obra). Nome igual → liga a ele; mais de um com o nome → pede conferência
@@ -263,9 +264,11 @@ async function linhaDaPrevia({ id, linha, origem, ator = null, como = null, jeit
   // (mw-nome: o elenco da série vinha cortado): a voz passa para o ator do TMDB e o local sai
   // e o mesmo entre os do app: o ator falso com o nome do personagem (mw-tokomon, de antes do "só o personagem") e o
   // "só o personagem" (mw-personagem-tokomon) que ganhou ator — o id escolhido nunca substitui a si mesmo
+  // (a ficha colada "Tokomon: Miriam Ficher" traz o personagem no original)
+  const doPersonagem = idDePersonagem(linha.personagem || linha.original)
   const candidatos = !ator ? [] : ehIdLocal(ator.id) && !ehIdDePersonagem(ator.id)
-    ? [idDePersonagem(linha.personagem)]
-    : [...[linha.original, ator.nome].filter(Boolean).map(idLocalDe), idDePersonagem(linha.personagem)]
+    ? [doPersonagem]
+    : [...[linha.original, ator.nome].filter(Boolean).map(idLocalDe), doPersonagem]
   const substitui = [...new Set(candidatos)].filter((id) => id && String(id) !== String(ator?.id) && existentesDe(id).length)
   const doLocal = substitui.flatMap((id) => existentesDe(id))
   const doAtor = ator ? existentesDe(ator.id) : []

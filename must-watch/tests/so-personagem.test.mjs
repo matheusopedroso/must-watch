@@ -122,3 +122,25 @@ test('só o personagem: na API, o papel sem ator', () => {
   assert.equal(dublador.works[0].actor, null)
   assert.equal(dublador.works[0].character, 'Tokomon')
 })
+
+test('só o personagem: a escolha antiga "Só LOCAL" (o ator falso) volta como personagem, e a voz sai do falso', async () => {
+  const motor = criarMotorDeImportacao(ioDeMentira)
+  const { idDaPendencia } = await import('@/utils/pendenciasDublagem')
+  const ficha = 'Tokomon (Tokomon): Miriam Ficher\n'
+  const gravado = { 'mw-tokomon': [miriam] }
+  const existentesDe = (id) => gravado[String(id)] || []
+  const escolhas = { [idDaPendencia({ original: 'Tokomon', personagem: 'Tokomon' })]: 'mw-tokomon' }
+  const r = await motor.montarLinhas(ficha, midiaDigimon, existentesDe, { escolhas })
+  const l = r.linhas[0]
+  assert.equal(l.ator?.soPersonagem, true)
+  assert.equal(l.ator?.id, 'mw-personagem-tokomon')
+  assert.deepEqual(l.substitui, ['mw-tokomon'])
+})
+
+test('só o personagem: na ficha colada só com o nome à esquerda, a voz ainda migra quando o ator aparece', async () => {
+  const motor = criarMotorDeImportacao(ioDeMentira)
+  const linha = { original: 'Tokomon', personagem: null, dubladores: [{ nome: 'Miriam Ficher' }] }
+  const doPersonagem = { 'mw-personagem-tokomon': [miriam] }
+  const r = await motor.escolherAtor({ id: 0, linha, origem: 'ficha' }, { id: 777, nome: 'Fulana' }, midiaDigimon, (id) => doPersonagem[String(id)] || [], () => null)
+  assert.deepEqual(r.substitui, ['mw-personagem-tokomon'])
+})
