@@ -1,8 +1,8 @@
 /*
  * Simula a MIGRAÇÃO DO ANO DA DUBLAGEM (22/12/2026, etapa 2 de docs/superpowers/specs/2026-12-18-ano-da-dublagem-design.md):
- * nas obras com uma versão feita depois do lançamento (o índice aberto indices/redublagens, pela borda), quantas
+ * nas obras com uma versão feita depois do lançamento (indices/redublagens), quantas
  * entradas do índice dos dubladores ganhariam `anoDublagem` e quantos documentos isso grava. NADA é gravado.
- * Leituras: 1 por obra (dublagens/{obra}); as entradas atuais dos dubladores não são lidas (a conta supõe que nenhuma
+ * Leituras: 1 (o índice) + 1 por obra (dublagens/{obra}); as entradas atuais dos dubladores não são lidas (a conta supõe que nenhuma
  * tem o ano ainda: o campo existe desde 18/12 — é o máximo).
  *   node scripts/simularAnoDublagem.cjs [--exemplos 10]
  * Workflow: .github/workflows/simular-ano-dublagem.yml. Saída: o resumo e ano-dublagem.json (artefato).
@@ -21,9 +21,9 @@ async function principal() {
   const i = process.argv.indexOf('--exemplos')
   const nExemplos = i >= 0 ? Number(process.argv[i + 1]) || 10 : 10
 
-  // as obras com versão depois do lançamento: o índice aberto (0 leituras no banco)
-  const resp = await fetch('https://mustwatch.com.br/dados/indices/redublagens')
-  const itens = JSON.parse((await resp.json()).dados.itens)
+  // as obras com versão depois do lançamento: o índice das redublagens (1 leitura; a borda da Cloudflare recusa os
+  // servidores do GitHub, então aqui é direto no banco)
+  const itens = JSON.parse((await db.collection('indices').doc('redublagens').get()).data()?.itens || '[]')
   const alvos = itens.filter(([, , , ano, versoes]) => ano && versoes.some(([, a]) => a && a > ano))
     .map(([curta, titulo, , ano]) => ({ chave: `${curta[0] === 's' ? 'serie' : 'filme'}:${curta.slice(1)}`, titulo, ano }))
 
