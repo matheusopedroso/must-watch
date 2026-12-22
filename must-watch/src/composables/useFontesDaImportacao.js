@@ -48,7 +48,7 @@ export function useFontesDaImportacao({ midia, aoLer }) {
     erro.value = ''
     try {
       const lida = await fonteDaWiki.ler({ titulo: pagina.titulo })
-      return await aoLer(lida.texto, lida.fonte)
+      return await aoLer(lida.texto, lida.fonte, 'ficha', { fonteId: 'wiki' })
     } catch {
       erro.value = 'Não foi possível abrir essa página. Tente de novo ou cole o código dela.'
       return false
@@ -150,6 +150,14 @@ export function useFontesDaImportacao({ midia, aoLer }) {
     else if (candidatosAnilist.value.length) abaFonte.value = 'anilist'
   })
 
+  /* "+ Fonte" da prévia: volta à escolha, na aba pedida, sem apagar o que já foi achado */
+  function voltarParaSomar(aba = 'wiki') {
+    erro.value = ''
+    escolheuAba = true
+    abaFonte.value = aba
+    if (!paginas.value.length && !buscando.value) buscarPaginas(true)
+  }
+
   /* ao abrir: tudo do zero e a busca nas fontes (ou direto na página / no tópico pedido) */
   function abrir({ pagina = '', dublanet = null } = {}) {
     erro.value = ''
@@ -171,6 +179,6 @@ export function useFontesDaImportacao({ midia, aoLer }) {
   return {
     termo, textoColado, paginas, buscando, processando, erro, abaFonte, abas, escolherAba,
     topicosDublanet, candidatosAnilist, progressoAnilist, respostasDublanet,
-    buscarPaginas, escolherPagina, usarTextoColado, usarTopicoDublanet, usarAnimeAnilist, abrir,
+    buscarPaginas, escolherPagina, usarTextoColado, usarTopicoDublanet, usarAnimeAnilist, abrir, voltarParaSomar,
   }
 }

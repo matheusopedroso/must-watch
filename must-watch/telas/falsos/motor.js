@@ -32,3 +32,15 @@ export const fonteDoDublanet = {
     return { texto: 'Naruto: Úrsula Bezerra', fonte: { nome: 'DubLanet', url: '#', titulo: `Tópico ${tid}` }, respostas: [{ autor: 'fã', texto: 'O Kakashi é o Márcio Araújo\nna fase clássica.' }] }
   },
 }
+
+// a prévia única (22/12/2026): ao abrir (admin), a wiki e o DubLanet achados juntos — só no caso ?juntas
+const juntas = () => new URLSearchParams(location.search).has('juntas')
+const daFonte = (lista) => ({ linhas: lista, adicionais: [], estudios: ['Álamo'], ficha: null, porIdentificar: [] })
+const junko = { id: 'a', situacao: 'novo', marcada: true, como: 'nome', ator: { id: 1, nome: 'Junko Takeuchi' }, linha: { original: 'Junko Takeuchi', personagem: 'Naruto Uzumaki' }, dubladores: [dub('Úrsula Bezerra')], novos: [dub('Úrsula Bezerra')], existentes: [] }
+const noriaki = (voz) => ({ id: 'b', situacao: 'novo', marcada: true, como: 'nome', ator: { id: 2, nome: 'Noriaki Sugiyama' }, linha: { original: 'Noriaki Sugiyama', personagem: 'Sasuke Uchiha' }, dubladores: [dub(voz)], novos: [dub(voz)], existentes: [] })
+export async function encontrarPaginaAutomatica() {
+  return juntas() ? { pagina: { nome: 'Dublagem Wiki', url: '#', titulo: 'Naruto' }, texto: 'wiki', resultado: daFonte([{ ...junko }, noriaki('Yuri Chesman')]) } : null
+}
+export async function encontrarTopicoAutomatico() {
+  return juntas() ? { fonte: { nome: 'DubLanet', url: '#', titulo: 'Tópico 1' }, texto: 'dublanet', respostas: [], resultado: daFonte([{ ...junko }, noriaki('Fábio Lucindo')]) } : { motivo: 'sem-topico' }
+}

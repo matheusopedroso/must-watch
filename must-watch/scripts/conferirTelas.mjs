@@ -29,6 +29,12 @@ const CASOS = [
     antes: async (p) => { await p.getByRole('tab', { name: /DubLanet/ }).first().click(); await p.getByText('Naruto (Clássico)').click(); await p.waitForSelector('.item-importacao') },
     ver: ['Tópico 1', 'depois da ficha', 'escolha "Só o personagem", "Só LOCAL" ou deixe pendente', 'Só LOCAL automático', 'Só personagem automático', 'Só o personagem, sem ator', 'Kazuhiko Inoue', 'Locução', 'É Ursula Bezerra?', '“Taxista”', 'parece papel ou crédito técnico', 'É pessoa', 'Vozes adicionais · 2 de 2', 'Mostrar 1 sem mudança', 'Algo errado nesta página?', 'Importar 4'],
   },
+  // a prévia única: a wiki e o DubLanet achados juntos ao abrir — o Naruto concorda (uma linha, dois selos), o Sasuke diverge
+  {
+    nome: 'modal-previa-unica', caminho: '/modal?admin&juntas', largura: 1100, altura: 1200,
+    antes: async (p) => p.waitForSelector('.item-importacao'),
+    ver: ['Fontes', '✓ Wiki', '✓ DubLanet', '+ Fonte', '2 de 3 selecionados', 'Muda (2)', 'As fontes divergem', 'Yuri Chesman', 'Fábio Lucindo', 'Importar 2'],
+  },
   { nome: 'lote-dublanet-painel', caminho: '/lote-dublanet', largura: 1100, ver: ['Lote do DubLanet', 'De hora em hora', 'Pausar', '11.346', 'Chame a Parteira', 'parou: chegou ao máximo', 'Últimas importadas', 'Ver tudo o que o lote importou'] },
   { nome: 'lote-dublanet-pausado', caminho: '/lote-dublanet?pausado', largura: 400, ver: ['Pausado', 'Retomar', 'As rodadas não começam'] },
   { nome: 'lote-dublanet-manual', caminho: '/lote-dublanet-manual', largura: 1100, antes: async (p) => p.getByRole('button', { name: 'Importar', exact: true }).click(), ver: ['Lote do DubLanet', '17.421', 'com versões', 'gravações que sobram hoje', 'a fila não tem mais obras com versões'] },

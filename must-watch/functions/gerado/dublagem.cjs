@@ -6183,7 +6183,7 @@ function criarMotorDeImportacao(io) {
 		}
 		return saida;
 	}
-	async function escolherTopicoDaObra(midia, lidas, existentesDe, personagemDe) {
+	async function escolherTopicoDaObra(midia, lidas, existentesDe, personagemDe, opcoes = {}) {
 		const { topicos, paraLer, fichas } = lidas;
 		if (!paraLer.length) return {
 			motivo: topicos.length ? "varias-versoes" : "sem-topico",
@@ -6193,6 +6193,7 @@ function criarMotorDeImportacao(io) {
 		for (const topico of paraLer) {
 			const lido = fichas.get(topico.tid);
 			const resultado = await montarLinhas(lido.ficha, midia, existentesDe, {
+				...opcoes,
 				origem: "dublanet",
 				personagemDe
 			});
@@ -6201,7 +6202,9 @@ function criarMotorDeImportacao(io) {
 				fonte: fonteDublanet(topico.tid, lido.titulo || topico.titulo),
 				topico,
 				resultado,
-				seguras
+				seguras,
+				texto: lido.ficha,
+				respostas: lido.respostas || []
 			});
 		}
 		const escolha = escolherTopicoLido(lidos);

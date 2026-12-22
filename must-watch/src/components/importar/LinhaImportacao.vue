@@ -9,6 +9,7 @@
 import FotoPessoa from '@/components/FotoPessoa.vue'
 import IconeApp from '@/components/IconeApp.vue'
 import { rotuloDoCasamento } from '@/utils/correspondenciaWiki'
+import { ROTULO_DA_FONTE } from '@/utils/previaUnica'
 import { nomeParaExibir } from '@/services/nomesLatinos'
 import { rotuloTemporadas } from '@/utils/temporadas'
 import { computed } from 'vue'
@@ -18,6 +19,9 @@ const props = defineProps({
   situacao: { type: String, default: '' }, // o rótulo do selo ("Novo", "Já cadastrado"…)
   estudio: { type: String, default: '' }, // o estúdio padrão da importação
   ehSerie: { type: Boolean, default: false },
+  // prévia única (utils/previaUnica.js): de que fontes veio a linha ('wiki', 'dublanet'…) e se elas divergem no ator
+  fontes: { type: Array, default: () => [] },
+  diverge: { type: Boolean, default: false },
 })
 const emit = defineEmits(['update:marcada', 'usar-sugestao', 'devolver'])
 
@@ -45,6 +49,8 @@ const detalhe = (d) => [props.ehSerie ? rotuloTemporadas(d.temporadas) : '', d.e
         <span v-if="l.localAutomatico" class="selo casamento" title="Não está no elenco do TMDB e o nome parece de pessoa: entra como ator só do Must Watch (dá para trocar abaixo)">Só LOCAL automático</span>
         <span v-if="l.personagemAutomatico" class="selo casamento" title="A wiki só diz o personagem e a voz: a voz fica no personagem, sem ator (dá para trocar abaixo)">Só personagem automático</span>
         <span v-if="l.substitui?.length" class="selo casamento conferir" title="Estava gravado só no Must Watch; a voz passa para o ator do TMDB">Troca o Só LOCAL</span>
+        <span v-if="diverge" class="selo casamento conferir" title="As fontes trazem vozes diferentes para este ator: escolha qual entra">As fontes divergem</span>
+        <span v-for="f in fontes" :key="`f-${f}`" class="selo casamento">{{ ROTULO_DA_FONTE[f] || f }}</span>
         <span class="selo">{{ situacao }}</span>
       </div>
     </div>

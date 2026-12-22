@@ -9,6 +9,7 @@ import { mesmoDublador } from '@/utils/listaImportacao'
 import { idDaPendencia } from '@/utils/pendenciasDublagem'
 
 export const PRIORIDADE_DAS_FONTES = ['wiki', 'dublanet', 'anilist', 'ficha']
+export const ROTULO_DA_FONTE = { wiki: 'Wiki', dublanet: 'DubLanet', anilist: 'AniList', ficha: 'Ficha colada' }
 const ordem = (fonteId) => {
   const i = PRIORIDADE_DAS_FONTES.indexOf(fonteId)
   return i < 0 ? PRIORIDADE_DAS_FONTES.length : i

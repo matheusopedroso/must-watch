@@ -22,6 +22,10 @@ import { useMemoriaDaImportacao } from '@/composables/useMemoriaDaImportacao'
 import { useFontesDaImportacao } from '@/composables/useFontesDaImportacao'
 import { ROTULO_SITUACAO, usePreviaDaImportacao } from '@/composables/usePreviaDaImportacao'
 import { useGravarImportacao } from '@/composables/useGravarImportacao'
+import BarraDeFontes from '@/components/importar/BarraDeFontes.vue'
+import { encontrarPaginaAutomatica, encontrarTopicoAutomatico } from '@/services/importarDublagem'
+import { useDublagensStore } from '@/stores/dublagens'
+import { ehAnime } from '@/utils/fichaAnilist'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },
@@ -32,6 +36,7 @@ const props = defineProps({
 const emit = defineEmits(['fechar', 'concluido'])
 
 const conta = useContaStore()
+const dublagens = useDublagensStore()
 // o admin: guarda pendências, "Só LOCAL"/"Só o personagem", vozes adicionais
 const admin = computed(() => Boolean(conta.usuario?.admin))
 // o título, para as etapas (função: acompanha a prop; no template, `midia` continua sendo a prop)
@@ -43,38 +48,106 @@ const etapa = ref('busca') // busca | previa (a gravação acontece na prévia: 
 // os nomes aprendidos ("É Gaby Milani?") e as escolhas à mão: a próxima importação lembra
 const memoria = useMemoriaDaImportacao()
 const previa = usePreviaDaImportacao({ midia: obraAtual, admin, memoria })
+/*
+ * Prévia única (22/12/2026): "+ Fonte" volta à escolha com `somando` ligado — o que for lido SOMA à prévia (utils/
+ * previaUnica.js). `rodada`: a procura das fontes ao abrir (abaixo) é descartada se o admin escolher algo antes.
+ */
+const somando = ref(false)
+let rodada = 0
 const fontes = useFontesDaImportacao({
   midia: obraAtual,
-  // 1 → 2: o texto lido vira a prévia; sem ninguém nele, fica na busca com o aviso
+  // 1 → 2: o texto lido vira a prévia (ou soma a ela); sem ninguém nele, fica na busca com o aviso
   async aoLer(texto, fonte, origem, opcoes) {
-    const r = await previa.montar(texto, fonte, origem, opcoes)
+    rodada++
+    const r = await (somando.value ? previa.somar : previa.montar)(texto, fonte, origem, opcoes)
     if (r.erro) {
       fontes.erro.value = r.erro
       return false
     }
+    somando.value = false
     etapa.value = 'previa'
     return true
   },
 })
+function somarFonte(aba) {
+  somando.value = true
+  fontes.voltarParaSomar(aba)
+  etapa.value = 'busca'
+}
+function voltar() {
+  somando.value = false
+  etapa.value = 'busca'
+}
+
+/*
+ * Ao abrir (o admin, sem página nem tópico pedidos): a página da wiki e o tópico do DubLanet procurados JUNTOS, com as
+ * regras da importação automática (services/importarDublagem.js); achou alguma → a prévia já abre com elas. O DubLanet
+ * sem a busca de quem está fora do elenco (seriam vários tópicos lidos). Nada no Firestore além das escolhas lembradas.
+ */
+const procurandoJuntas = ref(false)
+async function procurarJuntas() {
+  const minha = ++rodada
+  procurandoJuntas.value = true
+  try {
+    const obra = props.midia
+    const existentesDe = (atorId) => dublagens.dubladoresDe(obra?.chave, atorId)
+    const personagemDe = (atorId) => dublagens.personagemDe(obra?.chave, atorId)
+    const opcoes = await previa.opcoesDoMotor()
+    const [wiki, dublanet] = await Promise.all([
+      encontrarPaginaAutomatica(obra, existentesDe, personagemDe, { ...opcoes, foraDoElenco: true }).catch(() => null),
+      encontrarTopicoAutomatico(obra, existentesDe, personagemDe, null, opcoes).catch(() => null),
+    ])
+    if (minha !== rodada || !props.aberto) return
+    const achadas = [
+      wiki?.resultado && { id: 'wiki', fonte: wiki.pagina, origem: 'ficha', texto: wiki.texto, resultado: wiki.resultado },
+      dublanet?.resultado && { id: 'dublanet', fonte: dublanet.fonte, origem: 'dublanet', texto: dublanet.texto, resultado: dublanet.resultado },
+    ].filter(Boolean)
+    if (achadas.length && await previa.carregarResultados(achadas) && minha === rodada) {
+      fontes.respostasDublanet.value = dublanet?.respostas || []
+      etapa.value = 'previa'
+    }
+  } finally {
+    if (minha === rodada) procurandoJuntas.value = false
+  }
+}
 const gravar = useGravarImportacao({ midia: obraAtual, previa, admin, memoria, aoConcluir: (r) => emit('concluido', r) })
 
 // immediate: o modal baixa no primeiro uso e já monta aberto (sem isso, a 1ª abertura vinha sem a busca)
 watch(() => props.aberto, async (v) => {
   if (!v) return
   etapa.value = 'busca'
+  somando.value = false
   memoria.esquecer()
   previa.limpar()
   const abriu = await fontes.abrir({ pagina: props.pagina, dublanet: props.dublanet })
+  if (!props.pagina && !props.dublanet && admin.value) procurarJuntas()
   // reimportando e a página não trouxe nada novo: a mudança não foi na dublagem, a edição já foi vista
   if (abriu && props.pagina && previa.nadaNovo.value) registrarEdicaoVista(props.midia?.chave, previa.fonte.value?.revid)
 }, { immediate: true })
 
+/*
+ * As seções da prévia: cada grupo mostra a linha principal (as fontes concordam) ou todas (divergem). O selo da
+ * fonte só aparece com mais de uma fonte lida.
+ */
+const linhasDosGrupos = (grupos) => grupos.flatMap((grupo) => (grupo.concorda ? [grupo.principal] : grupo.linhas).map((l) => ({ l, grupo })))
+const blocos = computed(() => {
+  const { muda, semAtor, iguais: iguaisDaPrevia } = secoes.value
+  return [
+    muda.length && { id: 'muda', titulo: `Muda (${muda.length})`, linhas: linhasDosGrupos(muda) },
+    semAtor.length && { id: 'sem-ator', titulo: `Sem ator (${semAtor.length})`, linhas: linhasDosGrupos(semAtor) },
+    mostrarIguais.value && iguaisDaPrevia.length && { id: 'iguais', titulo: `Sem mudança (${iguaisDaPrevia.length})`, linhas: linhasDosGrupos(iguaisDaPrevia) },
+  ].filter(Boolean)
+})
+// as linhas que aparecem para marcar (a repetida de uma fonte que concorda não conta)
+const selecionaveis = computed(() => linhasDosGrupos([...secoes.value.muda, ...secoes.value.semAtor]).length)
+const seloDasFontes = (grupo, l) => (previa.fontes.value.length > 1 ? (grupo.concorda ? grupo.fontes : [l.fonteId]) : [])
+
 // o que o template usa direto (desembrulhado no topo do script, como antes)
 const { termo, textoColado, paginas, buscando, processando, erro, abaFonte, abas, topicosDublanet, candidatosAnilist, progressoAnilist, respostasDublanet } = fontes
 const {
-  fonte, estudio, linhas, adicionais, estudiosDaPagina, textoDaPrevia, avisoAnilist, selecionadas, daAnilist, elencoNoTmdb,
-  elencoEscolhivel, escolhendo, vozesFora, buscandoVozes, vozesEscolhidas, limite, mostrarIguais, iguais, linhasVisiveis, vozesNovas,
-  vozesVisiveis, semMudanca, nadaNovo,
+  fonte, estudio, linhas, adicionais, estudiosDaPagina, textoDaPrevia, avisoAnilist, selecionadas, elencoNoTmdb,
+  elencoEscolhivel, escolhendo, vozesFora, buscandoVozes, vozesEscolhidas, limite, mostrarIguais, vozesNovas,
+  vozesVisiveis, semMudanca, nadaNovo, secoes,
 } = previa
 const { salvando } = gravar
 </script>
@@ -106,30 +179,42 @@ const { salvando } = gravar
         @colar="fontes.usarTextoColado"
       />
       <Carregando v-if="processando" class="m-t-default" :texto="progressoAnilist || 'Lendo a fonte e procurando os dubladores no TMDB…'" />
+      <Carregando v-else-if="procurandoJuntas" class="m-t-default" texto="Procurando a página da wiki e o tópico do DubLanet…" />
+      <!-- "+ Fonte": o que for escolhido agora soma à prévia -->
+      <CaixaAviso v-if="somando && previa.pronta.value" class="m-t-default" tipo="info" titulo="Somando à prévia">
+        A fonte que você escolher entra junto com as que já estão.
+        <button class="btn-link p-0" type="button" @click="somando = false; etapa = 'previa'">Voltar à prévia</button>
+      </CaixaAviso>
       <CaixaAviso v-if="erro" class="m-t-default" tipo="erro">{{ erro }}</CaixaAviso>
     </template>
 
     <!-- 2. Prévia e confirmação -->
     <template v-else>
-      <TopoDaPrevia v-model:estudio="estudio" :fonte="fonte" :estudios-da-pagina="estudiosDaPagina" :respostas="respostasDublanet" :anilist="avisoAnilist" />
+      <BarraDeFontes :fontes="previa.fontes.value" :anime="ehAnime(midia)" @somar="somarFonte" @tirar="previa.tirarFonte" />
+      <TopoDaPrevia v-model:estudio="estudio" :fonte="null" :estudios-da-pagina="estudiosDaPagina" :respostas="respostasDublanet" :anilist="avisoAnilist" />
       <CaixaAviso v-if="nadaNovo" class="m-t-default" titulo="Nada novo nesta página">Tudo o que ela traz já está cadastrado.</CaixaAviso>
       <CaixaAviso v-if="limite" class="m-t-default" :tipo="limite.passou ? 'erro' : 'atencao'" :titulo="limite.titulo">{{ limite.texto }}</CaixaAviso>
 
       <div class="previa-topo">
-        <span>{{ selecionadas.length }} de {{ linhas.length - iguais }} selecionados</span>
+        <span>{{ selecionadas.length }} de {{ selecionaveis }} selecionados</span>
         <button v-if="semMudanca" class="btn-link p-0" type="button" :aria-pressed="mostrarIguais" @click="mostrarIguais = !mostrarIguais">
           {{ mostrarIguais ? 'Esconder' : 'Mostrar' }} {{ semMudanca }} sem mudança
         </button>
       </div>
 
-      <div v-if="linhasVisiveis.length" class="previa">
+      <!-- as seções (utils/previaUnica.js): o que muda, o que ficou sem ator e, a pedido, o que já está igual -->
+      <div v-if="blocos.length" class="previa">
+        <template v-for="b in blocos" :key="b.id">
+        <h3 class="rotulo-caps txt-color-muted txt-size-sx m-0 p-sx">{{ b.titulo }}</h3>
         <LinhaImportacao
-          v-for="l in linhasVisiveis"
+          v-for="{ l, grupo } in b.linhas"
           :key="l.id"
           :linha="l"
           :situacao="ROTULO_SITUACAO[l.situacao]"
           :estudio="estudio"
           :eh-serie="ehSerie"
+          :fontes="seloDasFontes(grupo, l)"
+          :diverge="grupo.diverge"
           @update:marcada="l.marcada = $event"
           @usar-sugestao="memoria.usarSugestao(l, $event)"
           @devolver="previa.devolverNaLinha(l, $event)"
@@ -140,13 +225,14 @@ const { salvando } = gravar
               :linha="l"
               :elenco="elencoEscolhivel"
               :admin="admin"
-              :da-anilist="daAnilist"
+              :da-anilist="l.fonteId === 'anilist'"
               :escolhendo="escolhendo === l.id"
               :elenco-no-tmdb="elencoNoTmdb"
               @escolher="previa.escolher(l, $event)"
             />
           </template>
         </LinhaImportacao>
+        </template>
       </div>
 
       <!-- vozes adicionais ("Outras vozes"): o admin escolhe quais entram (aba "Vozes adicionais" do Elenco) -->
@@ -169,7 +255,7 @@ const { salvando } = gravar
           <MandarCaso :midia="midia" :fonte="fonte" :texto="textoDaPrevia" :linhas="linhas" />
         </div>
         <div class="rodape-modal-botoes">
-          <button class="btn-secundario" type="button" :disabled="salvando" @click="etapa = 'busca'">Voltar</button>
+          <button class="btn-secundario" type="button" :disabled="salvando" @click="voltar">Voltar</button>
           <button class="btn-principal" type="button" :aria-busy="salvando" :disabled="salvando || buscandoVozes || limite?.passou || !gravar.temAlgo.value" @click="gravar.importar">
             {{ gravar.texto.value }}
           </button>
