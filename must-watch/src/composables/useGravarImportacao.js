@@ -10,6 +10,7 @@ import { ANILIST_NOME } from '@/utils/fichaAnilist'
 import { entradasDaImportacao, estudiosUsados, listaDaPendencia } from '@/services/importarDublagem'
 import { idDaPendencia, pendenciaDaLinha } from '@/utils/pendenciasDublagem'
 import { entradasPorFonte, fonteDaObra } from '@/utils/gravarPorFonte'
+import { comAnosDigitados, fichaDoAnoNovo } from '@/utils/anoDasVersoes'
 import { registrarEdicaoVista } from '@/utils/paginasAlteradas'
 import { useDublagensStore } from '@/stores/dublagens'
 import { useEstudiosStore } from '@/stores/estudios'
@@ -25,12 +26,15 @@ export function useGravarImportacao({ midia, previa, admin, memoria, aoConcluir 
   const ui = useUiStore()
   const salvando = ref(false)
 
-  const temAlgo = computed(() => Boolean(previa.selecionadas.value.length || previa.pendentes.value.length || previa.vozesEscolhidas.value.length))
+  // o ano digitado numa versão sem ano (utils/anoDasVersoes.js): sozinho também é uma mudança (salva a ficha)
+  const temAno = computed(() => Object.keys(previa.anosDigitados.value).length > 0)
+  const temAlgo = computed(() => Boolean(previa.selecionadas.value.length || previa.pendentes.value.length || previa.vozesEscolhidas.value.length || temAno.value))
   const texto = computed(() => {
     const { selecionadas, pendentes, vozesEscolhidas } = previa
     if (salvando.value) return 'Importando…'
     if (!selecionadas.value.length && pendentes.value.length) return `Guardar ${pendentes.value.length} pendente${pendentes.value.length === 1 ? '' : 's'}`
     if (!selecionadas.value.length && vozesEscolhidas.value.length) return `Importar ${plural(vozesEscolhidas.value.length, 'voz adicional', 'vozes adicionais')}`
+    if (!selecionadas.value.length && temAno.value) return 'Salvar o ano'
     return `Importar ${selecionadas.value.length}`
   })
 
@@ -93,9 +97,12 @@ export function useGravarImportacao({ midia, previa, admin, memoria, aoConcluir 
       const guardadas = pendentes.value.length ? await guardarPendencias(padraoDe) : 0
       const { vozesAdicionais } = entradasPorFonte([], fontes.value, padraoDe, dublagens.fichaDe(chave), opcoesVozes, entradasDaImportacao)
       const vozesOk = vozesAdicionais ? await dublagens.salvarVozesAdicionais(chave, vozesAdicionais, obra || {}).catch(() => false) : false
+      // só o ano: a ficha cadastrada com o ano nas versões que estavam sem
+      const comAno = comAnosDigitados(dublagens.fichaDe(chave), previa.anosDigitados.value)
+      const anoOk = comAno.mudou ? await dublagens.salvarFicha(chave, comAno.ficha, obra || {}).catch(() => false) : false
       salvando.value = false
-      const partes = [vozesOk && `${plural(vozesEscolhidas.value.length, 'voz adicional', 'vozes adicionais')} ✓`, guardadas && avisoPendentes(guardadas)].filter(Boolean)
-      aoConcluir({ importados: 0, total: 0, aviso: partes.join(' · ') || 'Não deu para gravar agora.', desfazer: vozesOk ? desfazerCom(retrato, obra) : null })
+      const partes = [vozesOk && `${plural(vozesEscolhidas.value.length, 'voz adicional', 'vozes adicionais')} ✓`, anoOk && 'Ano da dublagem ✓', guardadas && avisoPendentes(guardadas)].filter(Boolean)
+      aoConcluir({ importados: 0, total: 0, aviso: partes.join(' · ') || 'Não deu para gravar agora.', desfazer: vozesOk || anoOk ? desfazerCom(retrato, obra) : null })
       return
     }
 
@@ -106,7 +113,17 @@ export function useGravarImportacao({ midia, previa, admin, memoria, aoConcluir 
 
     // tudo num lote só: cada documento é gravado uma única vez; cada fonte com a ficha dela, somada à que a obra já
     // tem (utils/gravarPorFonte.js: a voz do DubLanet na versão do DubLanet)
-    const { entradas, ficha, vozesAdicionais } = entradasPorFonte(selecionadas.value, fontes.value, padraoDe, dublagens.fichaDe(chave), opcoesVozes, entradasDaImportacao)
+    // a obra sem versão nenhuma e o ano digitado (a linha "nova"): a 1ª fonte com linha marcada ganha uma ficha de
+    // uma versão (o estúdio padrão dela, o ano), para as vozes ficarem nela e o ano chegar ao índice
+    const anos = previa.anosDigitados.value
+    const comAnoNovo = anos.nova && !previa.versoes.value.some((v) => v.chave !== 'nova')
+      ? fontes.value.map((f) => (f.id === selecionadas.value[0]?.fonteId ? { ...f, resultado: { ...f.resultado, ficha: fichaDoAnoNovo(padraoDe(f.id), anos.nova) } } : f))
+      : fontes.value
+    const porFonte = entradasPorFonte(selecionadas.value, comAnoNovo, padraoDe, dublagens.fichaDe(chave), opcoesVozes, entradasDaImportacao)
+    const { entradas, vozesAdicionais } = porFonte
+    // os anos digitados nas versões que estavam sem (as cadastradas também): na ficha que vai junto
+    const comAnos = comAnosDigitados(porFonte.ficha || dublagens.fichaDe(chave), anos)
+    const ficha = comAnos.mudou ? comAnos.ficha : porFonte.ficha
     // o "Só LOCAL" antigo que virou o ator do TMDB (ou o personagem): as vozes já foram para ele (existentes), o local sai
     const locaisQueSaem = selecionadas.value.flatMap((l) => (l.substitui || []).map((id) => ({ ator: { id, nome: l.linha.original, personagem: l.linha.personagem || null }, lista: [] })))
     // o AniList não troca o crédito que a obra já tem (a wiki pede o crédito: CC BY-SA); o dele aparece

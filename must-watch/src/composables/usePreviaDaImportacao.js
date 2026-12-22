@@ -12,6 +12,7 @@ import { agruparLinhas, chaveDoGrupo, marcarPadrao, pendenciasUnicas, PRIORIDADE
 import { ehLinhaSoDePersonagem, pareceNomeDePessoa } from '@/utils/pessoaLocal'
 import { dubladorNoTmdb, elencoParaEscolher, escolherAtor, montarLinhas, vozesDaPrevia } from '@/services/importarDublagem'
 import { pessoaDaVoz } from '@/utils/vozesAdicionais'
+import { anoValido, versoesDaPrevia } from '@/utils/anoDasVersoes'
 import { linkElencoNoTmdb } from '@/utils/pendenciasDublagem'
 import { useDublagensStore } from '@/stores/dublagens'
 import { useUiStore } from '@/stores/ui'
@@ -270,6 +271,14 @@ export function usePreviaDaImportacao({ midia, admin, memoria }) {
     await aplicar(ficam, { mantidas: ficam.map((f) => f.id) })
   }
 
+  /*
+   * O ano da dublagem (utils/anoDasVersoes.js): as versões que a obra vai ter, com o ano de cada uma; nas que vêm sem,
+   * o admin digita (anos: { [chave da versão]: '2005' }). Vai na ficha e no índice de quem é importado agora.
+   */
+  const anos = ref({})
+  const versoes = computed(() => versoesDaPrevia(dublagens.fichaDe(chave()), fontes.value))
+  const anosDigitados = computed(() => Object.fromEntries(Object.entries(anos.value).filter(([, v]) => anoValido(v))))
+
   const grupos = computed(() => agruparLinhas(linhas.value))
   const secoes = computed(() => secoesDaPrevia(grupos.value))
 
@@ -281,11 +290,12 @@ export function usePreviaDaImportacao({ midia, admin, memoria }) {
     vozes.value = []
     vozesFora.value = []
     estudioDaFonte.value = null
+    anos.value = {}
     escolhasLidas = null
   }
 
   return {
-    pronta, fontes, fonte, estudio, estudioPadraoDa, linhas, adicionais, estudiosDaPagina, textoDaPrevia, porIdentificar, avisoAnilist, grupos, secoes,
+    pronta, fontes, fonte, estudio, estudioPadraoDa, anos, versoes, anosDigitados, linhas, adicionais, estudiosDaPagina, textoDaPrevia, porIdentificar, avisoAnilist, grupos, secoes,
     selecionadas, pendentes, daAnilist, elencoNoTmdb, elencoEscolhivel, escolhendo, podeEscolher, escolher,
     vozes, vozesFora, buscandoVozes, vozesEscolhidas, devolverNaLinha, devolverVoz,
     limite, mostrarIguais, iguais, linhasVisiveis, vozesNovas, vozesVisiveis, semMudanca, nadaNovo,

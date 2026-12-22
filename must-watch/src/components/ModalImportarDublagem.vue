@@ -23,6 +23,7 @@ import { useFontesDaImportacao } from '@/composables/useFontesDaImportacao'
 import { ROTULO_SITUACAO, usePreviaDaImportacao } from '@/composables/usePreviaDaImportacao'
 import { useGravarImportacao } from '@/composables/useGravarImportacao'
 import BarraDeFontes from '@/components/importar/BarraDeFontes.vue'
+import AnoDasVersoes from '@/components/importar/AnoDasVersoes.vue'
 import { encontrarPaginaAutomatica, encontrarTopicoAutomatico } from '@/services/importarDublagem'
 import { useDublagensStore } from '@/stores/dublagens'
 import { ehAnime } from '@/utils/fichaAnilist'
@@ -209,6 +210,8 @@ const { salvando } = gravar
     <template v-else>
       <BarraDeFontes :fontes="previa.fontes.value" :anime="ehAnime(midia)" @somar="somarFonte" @tirar="tirarFonte" />
       <TopoDaPrevia v-model:estudio="estudio" :fonte="null" :estudios-da-pagina="estudiosDaPagina" :respostas="respostasDublanet" :anilist="avisoAnilist" />
+      <!-- o ano de cada versão; nas que vêm sem, você digita (utils/anoDasVersoes.js) -->
+      <AnoDasVersoes v-model:anos="previa.anos.value" :versoes="previa.versoes.value" />
       <CaixaAviso v-if="nadaNovo" class="m-t-default" titulo="Nada novo nesta página">Tudo o que ela traz já está cadastrado.</CaixaAviso>
       <CaixaAviso v-if="limite" class="m-t-default" :tipo="limite.passou ? 'erro' : 'atencao'" :titulo="limite.titulo">{{ limite.texto }}</CaixaAviso>
 
