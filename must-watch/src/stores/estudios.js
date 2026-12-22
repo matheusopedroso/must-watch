@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import { useDublagensStore } from '@/stores/dublagens'
 import { useContaStore } from '@/stores/conta'
-import { carregarEstudios, carregarObrasDoEstudio, salvarEstudio, salvarDadosEstudio, definirEstudioDesativado, definirLogoEstudio, renomearEstudio, transferirDublagensEstudio } from '@/repositorios/estudios'
+import { carregarEstudios, carregarObrasDoEstudio, salvarEstudio, salvarDadosEstudio, definirEstudioDesativado, definirLogoEstudio, renomearEstudio, transferirDublagensEstudio, limparEstudioFalso } from '@/repositorios/estudios'
 import { slugEstudio, limparNomeEstudio, nomesDoEstudio } from '@/utils/nomeEstudio'
 import { ehFotoDaWiki } from '@/utils/fotoDaWiki'
 
@@ -155,6 +155,15 @@ export const useEstudiosStore = defineStore('estudios', () => {
     return resultado
   }
 
+  /* "Consertar estúdios": o nome que não é estúdio sai das obras e da lista (acao: 'midia' | 'tirar') */
+  async function limparFalso(origem, acao) {
+    const resultado = await limparEstudioFalso(origem.id, origem.nome, { acao })
+    if (!resultado) return null
+    useDublagensStore().esquecer(resultado.obras) // cache local das obras alteradas
+    itens.value = itens.value.map((e) => (e.id === origem.id ? { ...e, obras: 0, desativado: true } : e))
+    return resultado
+  }
+
   async function definirDesativado(id, nome, desativado) {
     const ok = await definirEstudioDesativado(id, nome, desativado)
     if (!ok) return false
@@ -180,5 +189,6 @@ export const useEstudiosStore = defineStore('estudios', () => {
     renomear,
     definirDesativado,
     transferir,
+    limparFalso,
   }
 })

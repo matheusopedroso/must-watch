@@ -365,15 +365,15 @@ function versaoDaColuna({ indice = 0, total = 1, estudio = "", cabecalho = "" } 
 	return null;
 }
 function versaoPelaOrdem(texto, versoes) {
-	const t = semAcento$3(texto);
+	const t = semAcento$4(texto);
 	const ordinal = Number((t.match(/(\d+)\s*[ªa°º]?\s*(?:dublagem|versao)/) || [])[1] || 0);
 	if (ordinal > 0 && versoes[ordinal - 1]) return versoes[ordinal - 1].id;
 	if (/redublag/.test(t) && versoes.length === 2) return versoes[1].id;
 	if (/(?:dublagem|versao) original|primeira dublagem/.test(t)) return versoes[0].id;
 	return null;
 }
-var semAcento$3 = semAcentoMinusculo;
-var palavras$1 = (t) => semAcento$3(t).replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean);
+var semAcento$4 = semAcentoMinusculo;
+var palavras$1 = (t) => semAcento$4(t).replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean);
 var VAZIAS = /* @__PURE__ */ new Set([
 	"a",
 	"o",
@@ -433,6 +433,103 @@ function versaoDaAnotacao(nota, versoes = []) {
 		so: !sobra.length
 	};
 }
+// src/utils/estudioFalso.js
+var semAcento$3 = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+var ROTULO = [
+	/^\d+\s*[aªº°](\s.*)?$/,
+	/^temporadas?\b.*$/,
+	/^\d*\s*[aªº°]?\s*fase\b.*$/,
+	/^fase\b.*$/,
+	/^trailer\b.*$/,
+	/^ep\.?\s*piloto$/,
+	/^piloto$/,
+	/^\d+\s*[aªº°]?\s*dub$/,
+	/^por adicionar$/,
+	/^vozes originais$/,
+	/^dubladores? brasileiros?$/,
+	/^final da$/,
+	/^distribuido pel[oa]\b.*$/
+];
+var CANAIS = /* @__PURE__ */ new Set([
+	"netflix",
+	"globo",
+	"rede globo",
+	"tv globo",
+	"sbt",
+	"record",
+	"rede record",
+	"band",
+	"rede bandeirantes",
+	"disney",
+	"disney+",
+	"disney channel",
+	"hbo",
+	"hbo max",
+	"max",
+	"sony",
+	"sony channel",
+	"axn",
+	"crunchyroll",
+	"funimation",
+	"fox",
+	"fox kids",
+	"paramount",
+	"paramount+",
+	"paramount pictures",
+	"amazon",
+	"amazon prime",
+	"prime video",
+	"amazon prime video",
+	"amazon prime televisao",
+	"telemundo",
+	"telemundo africa",
+	"usa network",
+	"cartoon network",
+	"nickelodeon",
+	"warner channel",
+	"discovery kids",
+	"gloob",
+	"tnt",
+	"universal channel",
+	"star+",
+	"apple tv+",
+	"tv cultura",
+	"dvd",
+	"vhs",
+	"blu-ray"
+]);
+var COLADO = /^(.+?[a-zà-ÿ])([A-ZÀ-Þ].*\s(?:é|e) uma?\s.*)$/;
+function classeDoEstudio(nome) {
+	const original = String(nome || "").trim();
+	if (!original) return { tipo: null };
+	const n = semAcento$3(original);
+	if (ROTULO.some((r) => r.test(n))) return { tipo: "rotulo" };
+	if (CANAIS.has(n)) return { tipo: "canal" };
+	const colado = original.match(COLADO);
+	if (colado) return {
+		tipo: "colado",
+		corrigido: colado[1].trim()
+	};
+	return { tipo: null };
+}
+function versaoSemEstudioFalso(v = {}) {
+	const c = classeDoEstudio(v.estudio);
+	if (c.tipo === "colado") return {
+		...v,
+		estudio: c.corrigido
+	};
+	return c.tipo === "rotulo" || c.tipo === "canal" ? moverParaMidia(v) : v;
+}
+function moverParaMidia(v = {}) {
+	const nome = String(v.estudio || "").trim();
+	const midias = String(v.midia || "").split(/\s*·\s*/).filter(Boolean);
+	if (nome && !midias.some((m) => semAcento$3(m) === semAcento$3(nome))) midias.push(nome);
+	return {
+		...v,
+		estudio: "",
+		midia: midias.join(" · ")
+	};
+}
 // src/utils/fichaDublagem.js
 var CAMPOS = [
 	"estudio",
@@ -455,7 +552,11 @@ function limparVersao(v) {
 		const valor = texto$3(c === "estudio" ? semLixoDeModelo(v?.[c]) : v?.[c], LIMITES[c]);
 		if (valor) saida[c] = valor;
 	}
-	return saida;
+	const certo = versaoSemEstudioFalso(saida);
+	if (certo === saida) return saida;
+	const limpa = {};
+	for (const c of CAMPOS) if (texto$3(certo[c], LIMITES[c])) limpa[c] = texto$3(certo[c], LIMITES[c]);
+	return limpa;
 }
 var temConteudo = (v) => CAMPOS.some((c) => v[c]);
 function normalizarFicha(ficha) {

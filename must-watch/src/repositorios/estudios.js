@@ -13,4 +13,5 @@ export {
   definirLogoEstudioFirebase as definirLogoEstudio,
   salvarDadosEstudioFirebase as salvarDadosEstudio,
   transferirDublagensEstudioFirebase as transferirDublagensEstudio,
+  limparEstudioFalsoFirebase as limparEstudioFalso,
 } from '@/services/firebase/estudios.js'

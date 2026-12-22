@@ -3,6 +3,7 @@ import { dubladorExpandido } from '@/utils/indiceCompacto'
 import { PREFIXO_FOTO_WIKI } from '@/utils/fotoDaWiki'
 import { lerResumoEstudio } from '@/utils/resumoEstudio'
 import { limparNomeEstudio, slugEstudio } from '@/utils/nomeEstudio'
+import { moverParaMidia } from '@/utils/estudioFalso'
 import { aplicarNoIndiceEstudios, entradaDoEstudio, lerApelidosEstudios, lerIndiceEstudios } from '@/utils/indiceEstudios'
 import { planoDeLotes, tamanhoAproximado } from '@/utils/lotesGravacao'
 import { lerPartesDoEstudioPelaBorda } from '@/services/borda'
@@ -300,7 +301,12 @@ export async function salvarDadosEstudioFirebase(idAtual, dados) {
  *   - lotes de até 400 gravações E ~8 MB (planoDeLotes, utils/lotesGravacao.js).
  * Devolve as chaves das obras alteradas.
  */
-async function trocarEstudioNasDublagens(contexto, alvo, nomeNovo, chaves = null) {
+/*
+ * nomeNovo '' (22/12/2026, "Consertar estúdios"): o nome SAI (não era estúdio) — o estúdio vira o outro que a voz tinha,
+ * ou nenhum. naVersao(v): como fica a versão da ficha que tinha o nome (sem ela: o estúdio vira o nome novo); a ficha
+ * também é regravada (antes, juntar/transferir deixava o nome antigo na ficha).
+ */
+async function trocarEstudioNasDublagens(contexto, alvo, nomeNovo, chaves = null, { naVersao = null } = {}) {
   const { collection, getDocs, query, where, documentId, doc, writeBatch } = contexto.firestore
   const permitida = (chave) => !chaves || chaves.has(String(chave))
   const ehAlvo = (nome) => Boolean(nome) && slugEstudio(limparNomeEstudio(nome)) === alvo
@@ -342,7 +348,13 @@ async function trocarEstudioNasDublagens(contexto, alvo, nomeNovo, chaves = null
   const { agruparPorDocumento, partesDoIndice } = await import('@/utils/indiceCompacto')
   dubladores.docs = await docsComPartes(contexto, dubladores.docs)
 
-  const { FieldPath } = contexto.firestore
+  const { FieldPath, deleteField } = contexto.firestore
+  // a lista de estúdios sem o alvo (com o nome novo no lugar, se há) e o principal: o novo, ou o que sobrou
+  const listaNova = (lista = []) => {
+    const nomes = lista.map((n) => (ehAlvo(n) ? nomeNovo : n)).filter(Boolean)
+    return nomes.filter((n, i) => nomes.findIndex((x) => slugEstudio(limparNomeEstudio(x)) === slugEstudio(limparNomeEstudio(n))) === i)
+  }
+  const principalNovo = (estudios = []) => nomeNovo || listaNova(estudios)[0] || ''
   const camposDosDubladores = [] // [ref, [FieldPath, valor, FieldPath, valor…]]: só o que muda
   for (const snap of dubladores.docs) {
     const obras = dubladorExpandido(snap.data() || {})?.obras // a forma de sempre (o que a compactação tirou volta)
@@ -352,8 +364,11 @@ async function trocarEstudioNasDublagens(contexto, alvo, nomeNovo, chaves = null
       const nosEstudios = Array.isArray(obra?.estudios) && obra.estudios.some(ehAlvo)
       if ((!ehAlvo(obra?.estudio) && !nosEstudios) || !permitida(obra.chave)) continue
       const campos = []
-      if (ehAlvo(obra?.estudio)) campos.push(new FieldPath('obras', chave, 'estudio'), nomeNovo)
-      if (nosEstudios) campos.push(new FieldPath('obras', chave, 'estudios'), obra.estudios.map((n) => (ehAlvo(n) ? nomeNovo : n)))
+      if (ehAlvo(obra?.estudio)) campos.push(new FieldPath('obras', chave, 'estudio'), principalNovo(obra.estudios) || deleteField())
+      if (nosEstudios) {
+        const lista = listaNova(obra.estudios)
+        campos.push(new FieldPath('obras', chave, 'estudios'), lista.length > 1 ? lista : deleteField())
+      }
       mudancas.push({ chaveIndice: chave, campos })
     }
     for (const [caminho, itens] of agruparPorDocumento(snap.id, mudancas, partesDoIndice(snap.data()))) {
@@ -365,6 +380,13 @@ async function trocarEstudioNasDublagens(contexto, alvo, nomeNovo, chaves = null
     const dados = snap.data() || {}
     const chaveObra = String(dados.chave || snap.id)
     if (!permitida(chaveObra)) continue
+    // a ficha: a versão com o nome (o estúdio novo, ou o que naVersao disser)
+    const versoes = Array.isArray(dados.ficha?.versoes) ? dados.ficha.versoes : []
+    if (versoes.some((v) => ehAlvo(v?.estudio))) {
+      const novas = versoes.map((v) => (!ehAlvo(v?.estudio) ? v : naVersao ? naVersao(v) : { ...v, estudio: nomeNovo }))
+      juntar('dublagens', snap.id, { ficha: { ...dados.ficha, versoes: novas } })
+      obrasAlteradas.add(chaveObra)
+    }
     const atores = dados.atores && typeof dados.atores === 'object' ? dados.atores : null
     if (!atores) continue
     const novosAtores = { ...atores }
@@ -375,11 +397,15 @@ async function trocarEstudioNasDublagens(contexto, alvo, nomeNovo, chaves = null
       if (!lista?.some(tem)) continue
       novosAtores[atorId] = {
         ...valor,
-        lista: lista.map((d) => (!tem(d) ? d : {
-          ...d,
-          estudio: ehAlvo(d.estudio) ? nomeNovo : d.estudio,
-          ...(d.estudios ? { estudios: d.estudios.map((e) => (ehAlvo(e?.nome) ? { ...e, nome: nomeNovo } : e)) } : {}),
-        })),
+        lista: lista.map((d) => {
+          if (!tem(d)) return d
+          const estudios = d.estudios ? d.estudios.map((e) => (ehAlvo(e?.nome) ? { ...e, nome: nomeNovo } : e)).filter((e) => e?.nome) : null
+          return {
+            ...d,
+            estudio: ehAlvo(d.estudio) ? (nomeNovo || estudios?.[0]?.nome || '') : d.estudio,
+            ...(d.estudios ? { estudios: estudios.length ? estudios : null } : {}),
+          }
+        }),
       }
       mudou = true
     }
@@ -402,6 +428,26 @@ async function trocarEstudioNasDublagens(contexto, alvo, nomeNovo, chaves = null
     await batch.commit()
   }
   return [...obrasAlteradas]
+}
+
+/*
+ * "Consertar estúdios" (22/12/2026, components/admin/ModalConsertarEstudios.vue): o nome que não é estúdio (rótulo,
+ * canal, título de filme: utils/estudioFalso.js) sai das obras — das vozes, do índice dos dubladores e da ficha — e a
+ * página falsa é desativada. acao: 'midia' (o nome vai para a mídia da versão) ou 'tirar' (sai da versão).
+ * As obras são as do resumo do estúdio (estudiosObras/{id}/partes). → { obras: [chave] } ou null
+ */
+export async function limparEstudioFalsoFirebase(origemId, origemNome, { acao = 'midia' } = {}) {
+  if (!firebaseConfigurado || !origemId) return null
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return null
+  const { doc, setDoc } = contexto.firestore
+  const naVersao = acao === 'midia' ? moverParaMidia : (v) => ({ ...v, estudio: '' })
+  const obras = await trocarEstudioNasDublagens(contexto, String(origemId), '', null, { naVersao })
+  await setDoc(doc(contexto.db, 'estudios', String(origemId)), {
+    nome: limparNomeEstudio(origemNome) || String(origemId), desativado: true, naoEhEstudio: true, atualizadoEm: Date.now(),
+  }, { merge: true })
+  await sincronizarIndiceEstudios(contexto, [{ id: String(origemId), remover: true }])
+  return { obras }
 }
 
 /*

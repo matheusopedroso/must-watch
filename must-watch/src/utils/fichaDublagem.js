@@ -8,6 +8,7 @@
 import { pessoasDaFicha } from '@/utils/pessoasDaFicha'
 import { chaveEstudio, comIds } from '@/utils/versoesDublagem'
 import { nomesDoEstudio, semLixoDeModelo } from '@/utils/nomeEstudio'
+import { versaoSemEstudioFalso } from '@/utils/estudioFalso'
 
 const CAMPOS = ['estudio', 'ano', 'direcao', 'traducao', 'midia']
 const LIMITES = { estudio: 120, ano: 20, direcao: 300, traducao: 300, midia: 300 }
@@ -15,13 +16,18 @@ export const MAX_VERSOES = 6
 
 const texto = (v, max) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, max)
 
+// o estúdio que não é estúdio (rótulo, canal, texto da wiki colado: utils/estudioFalso.js) não entra como estúdio
 export function limparVersao(v) {
   const saida = {}
   for (const c of CAMPOS) {
     const valor = texto(c === 'estudio' ? semLixoDeModelo(v?.[c]) : v?.[c], LIMITES[c])
     if (valor) saida[c] = valor
   }
-  return saida
+  const certo = versaoSemEstudioFalso(saida)
+  if (certo === saida) return saida
+  const limpa = {}
+  for (const c of CAMPOS) if (texto(certo[c], LIMITES[c])) limpa[c] = texto(certo[c], LIMITES[c])
+  return limpa
 }
 
 const temConteudo = (v) => CAMPOS.some((c) => v[c])

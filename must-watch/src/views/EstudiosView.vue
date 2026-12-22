@@ -22,6 +22,9 @@ import BotaoMaisAcoes from '@/components/BotaoMaisAcoes.vue'
 import ModalAcoes from '@/components/ModalAcoes.vue'
 // "Juntar estúdios" (admin): só carrega quando abre
 const ModalJuntarEstudios = defineAsyncComponent(() => import('@/components/admin/ModalJuntarEstudios.vue'))
+// "Consertar estúdios" (admin): os nomes que não são estúdio (só carrega quando abre)
+const ModalConsertarEstudios = defineAsyncComponent(() => import('@/components/admin/ModalConsertarEstudios.vue'))
+const consertando = ref(false)
 import { useAdminEstudio } from '@/composables/useAdminEstudio'
 import { avisoTransferencia, opcoesDoEstudioNaLista, revisaoDosEstudios, separarDatas } from '@/utils/estudio'
 import { useUiStore } from '@/stores/ui'
@@ -154,6 +157,7 @@ const COLUNAS_CENA = { '--colunas-xl': 4, '--colunas-largo': 4, '--colunas': 3, 
       <!-- reler a lista inteira: só quem está no beta (no visitante, cada toque custaria a coleção toda) -->
       <BotaoAtualizar v-if="conta.acesso" :carregando="carregando" @atualizar="carregar(true)" />
       <button v-if="ehAdmin" class="btn-secundario pequeno" type="button" @click="juntando = true">Juntar estúdios…</button>
+      <button v-if="ehAdmin" class="btn-secundario pequeno" type="button" @click="consertando = true">Consertar estúdios…</button>
       <BotaoOrdenar :atual="infoOrdem.rotulo" :ativo="ordem !== ORDENS_POR_TITULOS[0].id" @click="ordensAbertas = true" />
     </template>
   </BarraFiltros>
@@ -194,6 +198,7 @@ const COLUNAS_CENA = { '--colunas-xl': 4, '--colunas-largo': 4, '--colunas': 3, 
     </div>
 
     <ModalJuntarEstudios v-if="ehAdmin" :aberto="juntando" @fechar="juntando = false" />
+    <ModalConsertarEstudios v-if="ehAdmin" :aberto="consertando" @fechar="consertando = false" />
     <ModalAcoes :aberto="ordensAbertas" titulo="Ordenar" subtitulo="Estúdios" :opcoes="opcoesDeOrdem" @escolher="ordem = $event" @fechar="ordensAbertas = false" />
     <ModalAcoes
       :aberto="Boolean(estudoMenu)"
