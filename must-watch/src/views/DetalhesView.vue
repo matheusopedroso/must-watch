@@ -59,6 +59,8 @@ import { idDaPessoa } from '@/utils/pessoaLocal'
 import LinhaDublagem from '@/components/banner/LinhaDublagem.vue'
 const CompletudeDublagem = defineAsyncComponent(() => import('@/components/titulo/CompletudeDublagem.vue'))
 const AlertaDublanet = defineAsyncComponent(() => import('@/components/titulo/AlertaDublanet.vue'))
+// a aba Dubladores: só baixa quando alguém abre
+const AbaDubladores = defineAsyncComponent(() => import('@/components/titulo/AbaDubladores.vue'))
 import { linhaDaDublagem } from '@/utils/linhaDublagem'
 
 /* modais que a maioria nunca abre: baixam no primeiro uso (useJaAbriu), não com a página */
@@ -95,7 +97,7 @@ const { logo, logoFalhou } = useLogoTitulo(midia, () => usaLogoNoTitulo(config.a
 // Guia de pais saiu (o TMDB quase nunca detalha): a classificação fica no topo e o guia do IMDb em "⋮ Mais"
 // avaliações viraram seção no fim da aba Detalhes (não são mais aba)
 // quem escolheu o foco na dublagem abre direto no Elenco, com as vozes (utils/foco.js)
-const aba = useAbaNaUrl({ validas: ['detalhes', 'elenco', 'novidades'], padrao: () => abaInicialDoTitulo(config.foco) })
+const aba = useAbaNaUrl({ validas: ['detalhes', 'dubladores', 'elenco', 'novidades'], padrao: () => abaInicialDoTitulo(config.foco) })
 // a página do elenco completo (rota 'elenco', /titulo/:tipo/:id/elenco): a mesma página, sem o topo nem as abas,
 // com a lista de antes (AbaElenco: busca, categorias, estúdio, ações do admin)
 const soElenco = computed(() => route.name === 'elenco')
@@ -113,8 +115,11 @@ useSeoDoTitulo(midia, chave, soElenco)
 // Novidades (trailers, temporadas, estreias, dublagem): só com o que a página já carregou (utils/novidadesTitulo.js)
 const novidades = computed(() => novidadesDoTitulo({ midia: midia.value, atores: dublagens.dados?.[midia.value?.chave] }))
 // a aba só aparece quando há o que contar
+// a aba Dubladores (titulo/AbaDubladores.vue, 22/12/2026): o lugar da dublagem, só com dublagem cadastrada; o total é
+// o mesmo "N vozes" do topo
 const ABAS = computed(() => [
   { id: 'detalhes', rotulo: 'Detalhes' },
+  ...(vozesDaObra.value.size || dublagens.vozesDe(chave.value).length ? [{ id: 'dubladores', rotulo: 'Dubladores', total: vozesDaObra.value.size || null }] : []),
   { id: 'elenco', rotulo: 'Elenco' },
   ...(novidades.value.length ? [{ id: 'novidades', rotulo: 'Novidades', total: novidades.value.length }] : []),
 ])
@@ -142,6 +147,11 @@ function abrirAvaliacao() {
 // Faixa "Conheça os dubladores": vai para a aba Elenco e sobe até as abas
 function abrirElencoDublado() {
   aba.value = 'elenco'
+  abasTitulo.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+// "Ver todos" dos dubladores (a aba Detalhes): a aba Dubladores
+function abrirDubladores() {
+  aba.value = 'dubladores'
   abasTitulo.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 const pessoaEpisodios = ref(null)
@@ -219,11 +229,17 @@ const { apagandoDublagem, apagarDublagem } = useApagarDublagem(midia)
 // + os atores só do Must Watch (a wiki lista, o TMDB não tem): stores/dublagens.js → atoresLocais
 // a linha da dublagem no topo: estúdio(s), direção e quantas vozes (sem leitura a mais: o que a
 // página já carregou da dublagem)
+// as vozes do elenco (cada pessoa uma vez): o "N vozes" do topo e o total da aba Dubladores
+const vozesDaObra = computed(() => {
+  const vozes = new Map()
+  const c = midia.value?.chave
+  if (c) for (const ator of elencoCompleto.value) for (const d of dublagens.dubladoresDe(c, ator?.id)) vozes.set(idDaPessoa(d) || d.nome, d)
+  return vozes
+})
 const linhaDublagem = computed(() => {
   const chave = midia.value?.chave
   if (!chave) return null
-  const vozes = new Map()
-  for (const ator of elencoCompleto.value) for (const d of dublagens.dubladoresDe(chave, ator?.id)) vozes.set(idDaPessoa(d) || d.nome, d)
+  const vozes = vozesDaObra.value
   return linhaDaDublagem({
     versoes: dublagens.fichaDe(chave)?.versoes || [],
     estudiosDasVozes: [...vozes.values()].flatMap((d) => [d.estudio, ...(d.estudios || []).map((e) => (typeof e === 'string' ? e : e?.nome))]).filter(Boolean),
@@ -472,8 +488,10 @@ const montarLegenda = useJaAbriu(editandoLegenda)
             :visto="visto"
             :nota-pessoal="notaPessoal"
             @importar="modais?.abrir('importar')"
-            @ver-dublados="abrirElencoDublado"
+            @ver-dublados="abrirDubladores"
           />
+
+          <AbaDubladores v-else-if="abaVista === 'dubladores'" :key="`dub-${midia.chave}`" :midia="midia" :eh-admin="ehAdmin" />
 
           <AbaNovidades
             v-else-if="abaVista === 'novidades' && novidades.length"

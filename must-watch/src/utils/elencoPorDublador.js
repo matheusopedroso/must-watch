@@ -13,7 +13,9 @@ import { papelDe, separarPapel } from '@/utils/papelDublador'
  *   o personagem é o papel anotado quando há ("como Saldeath": outro papel do mesmo ator original)
  *   de quem fez mais personagens para quem fez menos (empate: pelo nome)
  */
-export function elencoPorDublador(elenco = [], dubladoresDe = () => []) {
+// ordem: 'personagens' (quem fez mais papéis primeiro) ou 'elenco' (a ordem do elenco: quem dubla o protagonista
+// primeiro — a aba Dubladores do título, titulo/AbaDubladores.vue)
+export function elencoPorDublador(elenco = [], dubladoresDe = () => [], { ordem = 'personagens' } = {}) {
   const porVoz = new Map()
   const vistos = new Set()
   for (const ator of elenco || []) {
@@ -36,8 +38,9 @@ export function elencoPorDublador(elenco = [], dubladoresDe = () => []) {
       porVoz.set(chave, grupo)
     }
   }
-  return [...porVoz.values()]
-    .sort((a, b) => b.personagens.length - a.personagens.length || a.dublador.nome.localeCompare(b.dublador.nome, 'pt-BR'))
+  const grupos = [...porVoz.values()]
+  if (ordem === 'elenco') return grupos
+  return grupos.sort((a, b) => b.personagens.length - a.personagens.length || a.dublador.nome.localeCompare(b.dublador.nome, 'pt-BR'))
 }
 
 /* a linha embaixo do nome: "Goku, Gohan e mais 2" (sem personagem: o nome do ator) */

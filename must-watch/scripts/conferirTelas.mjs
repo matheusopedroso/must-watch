@@ -41,6 +41,9 @@ const CASOS = [
   { nome: 'titulos-dublados-filtros', caminho: '/titulos-dublados', largura: 1100, antes: async (p) => { await p.getByRole('button', { name: 'Filtros' }).click(); await p.getByRole('button', { name: /Anos 90/ }).click() }, ver: ['Filtrar os títulos', 'Anos 90 · 3', 'Anos 2020 · 2', 'Antes de 1970 · 1', 'Sem ano · 1', 'Ver 3 títulos'] },
   { nome: 'titulos-dublados-celular', caminho: '/titulos-dublados', largura: 400, ver: ['Títulos dublados', 'Filtros'] },
   { nome: 'elenco-cards', caminho: '/elenco-cards', largura: 1100, ver: ['Destaques do elenco', 'Voz: Mariana Torres', '2 vozes', 'Pessoa Sem Foto', '62 episódios'] },
+  // a aba Dubladores: a foto do dublador, a fotinha do ator; quem dubla o protagonista primeiro; as vozes adicionais embaixo
+  { nome: 'dubladores-titulo', caminho: '/dubladores-titulo', largura: 1100, ver: ['vozes', 'Mariana Torres', 'voz de Daenerys Targaryen', 'Sansa Stark e Arya Stark', 'Vozes adicionais · 1', 'Fulana de Tal'] },
+  { nome: 'dubladores-titulo-celular', caminho: '/dubladores-titulo', largura: 400, ver: ['Mauro Ramos', 'voz de Tyrion Lannister'] },
   { nome: 'elenco-cards-celular', caminho: '/elenco-cards', largura: 400, ver: ['Elenco', 'Voz: Mauro Ramos'] },
   { nome: 'elenco-cards-admin', caminho: '/elenco-cards?admin', largura: 1100, ver: ['Elenco', 'Voz: Mariana Torres'] },
   { nome: 'elenco-cards-acoes', caminho: '/elenco-cards?admin', largura: 1100, antes: async (p) => p.getByRole('button', { name: 'Ações de Pessoa Sem Foto' }).click(), ver: ['Adicionar dublador', 'Ver os episódios', 'Abrir a página do ator'] },

@@ -33,3 +33,11 @@ test('a linha dos personagens', () => {
   assert.equal(textoDosPersonagens([p('Goku'), p('Gohan'), p('')]), 'Goku, Gohan e Ator')
   assert.equal(textoDosPersonagens([p('A'), p('B'), p('C'), p('D')]), 'A, B e mais 2')
 })
+
+test('por dublador: na ordem do elenco (a aba Dubladores), quem dubla o protagonista vem primeiro', async () => {
+  const { elencoPorDublador } = await import('@/utils/elencoPorDublador')
+  const elenco = [{ id: 1, nome: 'Robert', personagem: 'Tony' }, { id: 2, nome: 'Chris', personagem: 'Steve' }, { id: 3, nome: 'Scarlett', personagem: 'Natasha' }]
+  const vozes = { 1: [{ id: 10, nome: 'Marco Ribeiro' }], 2: [{ id: 20, nome: 'Duda Espinoza' }], 3: [{ id: 20, nome: 'Duda Espinoza' }] }
+  assert.deepEqual(elencoPorDublador(elenco, (a) => vozes[a.id], { ordem: 'elenco' }).map((g) => g.dublador.nome), ['Marco Ribeiro', 'Duda Espinoza'])
+  assert.deepEqual(elencoPorDublador(elenco, (a) => vozes[a.id]).map((g) => g.dublador.nome), ['Duda Espinoza', 'Marco Ribeiro'])
+})

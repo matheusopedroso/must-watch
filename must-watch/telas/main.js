@@ -12,6 +12,7 @@
  *   /sobre              a página Sobre (de onde vêm os dados e o obrigado às comunidades)
  *   /completar-dubladores  Completar dubladores (a lista "Sem foto: para completar à mão")
  *   /consertar-nomes    o modal "Consertar nomes" (com dubladores de mentira, alguns de nome errado)
+ *   /dubladores-titulo  a aba Dubladores do título (os dubladores em cards, com a fotinha do ator)
  *   /juntar-estudios    o modal "Juntar estúdios" (com estúdios de mentira: grafias e parecidos)
  *   /comecados          a página Começados (títulos abertos no Stremio/Nuvio, de mentira)
  *   /limpar-sem-obras   o modal "Limpar sem obras" (cadastros com 0 títulos, cada um com o que tem de verdade)
@@ -31,6 +32,7 @@ const telas = {
   '/lote-dublanet': () => import('@/components/admin/LoteDublanetAdmin.vue'),
   '/auditoria': () => import('@/views/admin/AuditoriaView.vue'),
   '/elenco-cards': () => import('@/components/titulo/AbaElencoCards.vue'),
+  '/dubladores-titulo': () => import('@/components/titulo/AbaDubladores.vue'),
   '/titulos-dublados': () => import('@/components/pessoa/AbaTitulosDublados.vue'),
   '/lote-dublanet-manual': () => import('@/components/admin/LoteDublanetManual.vue'),
   '/sobre': () => import('@/views/SobreView.vue'),
@@ -55,7 +57,7 @@ const vazio = { render: () => null }
 const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: Tela }, { path: '/titulo/:tipo/:id', name: 'detalhes', component: vazio }, { path: '/admin/auditoria', name: 'auditoria', component: vazio }, { path: '/titulo/:tipo/:id/elenco', name: 'elenco', component: vazio }, { path: '/ator/:id', name: 'ator', component: vazio }, { path: '/entrar', name: 'entrar', component: vazio }, { path: '/dubladores', name: 'dubladores', component: vazio }, { path: '/sobre', name: 'sobre', component: vazio }, { path: '/ajustes', name: 'ajustes', component: vazio }] })
 const App = {
   render: () => h('div', { class: 'admin', style: 'padding:24px;max-width:1100px' }, [
-    caminho === '/modal' ? h(Tela, { aberto: true, midia: anime }) : ['/consertar-nomes', '/limpar-sem-obras', '/juntar-estudios'].includes(caminho) ? h(Tela, { aberto: true }) : caminho === '/titulos-dublados' ? h(Tela, { titulos: titulosFalsos, nomePessoa: 'Fulano' }) : caminho === '/elenco-cards' ? h(Tela, { midia: midiaElenco, podeEditar: new URLSearchParams(location.search).has('admin') }) : h(Tela),
+    caminho === '/modal' ? h(Tela, { aberto: true, midia: anime }) : ['/consertar-nomes', '/limpar-sem-obras', '/juntar-estudios'].includes(caminho) ? h(Tela, { aberto: true }) : caminho === '/titulos-dublados' ? h(Tela, { titulos: titulosFalsos, nomePessoa: 'Fulano' }) : caminho === '/elenco-cards' ? h(Tela, { midia: midiaElenco, podeEditar: new URLSearchParams(location.search).has('admin') }) : caminho === '/dubladores-titulo' ? h(Tela, { midia: midiaElenco }) : h(Tela),
   ]),
 }
 const pinia = createPinia()
@@ -63,7 +65,7 @@ const app = createApp(App).use(pinia).use(router)
 // a aba Elenco em cards: a dublagem de mentira entra no store como se tivesse sido lida
 let midiaElenco = null
 const titulosFalsos = caminho === '/titulos-dublados' ? (await import('./falsos/titulos.js')).TITULOS_FALSOS : []
-if (caminho === '/elenco-cards') {
+if (caminho === '/elenco-cards' || caminho === '/dubladores-titulo') {
   const { MIDIA_ELENCO, DUBLAGEM_ELENCO } = await import('./falsos/elenco.js')
   const { useDublagensStore } = await import('@/stores/dublagens')
   useDublagensStore(pinia).usarLido(MIDIA_ELENCO.chave, DUBLAGEM_ELENCO)

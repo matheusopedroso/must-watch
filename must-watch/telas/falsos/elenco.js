@@ -22,6 +22,8 @@ export const DUBLAGEM_ELENCO = {
     2: { lista: [{ id: null, nome: 'Philippe Maia', estudio: 'Delart' }, { id: null, nome: 'Marcus Jardym', estudio: 'Herbert Richers' }] },
     3: { lista: [{ id: null, nome: 'Mauro Ramos', estudio: 'Delart' }] },
     8: { lista: [{ id: null, nome: 'Bruna Laynes', estudio: 'Delart' }] },
+    // a mesma voz em dois papéis (a aba Dubladores mostra "2 personagens")
+    7: { lista: [{ id: null, nome: 'Bruna Laynes', estudio: 'Delart' }] },
   },
-  vozesAdicionais: [],
+  vozesAdicionais: [{ id: null, local: 'mw-fulana-de-tal', nome: 'Fulana de Tal', estudio: 'Delart', versoes: [] }],
 }

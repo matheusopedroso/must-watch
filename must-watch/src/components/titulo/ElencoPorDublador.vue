@@ -1,21 +1,19 @@
 <script setup>
 /*
- * Aba "Por dublador" do Elenco (components/titulo/AbaElenco.vue): cada dublador do título uma vez,
- * com os personagens que fez ("Goku, Gohan e mais 2"). Leva para a página do dublador; "4 personagens"
- * abre o modal com cada personagem e o ator original (titulo/ModalPersonagensDoDublador.vue).
+ * A grade da aba Dubladores do título (titulo/AbaDubladores.vue; antes, a aba "Por dublador" do Elenco): cada
+ * dublador do título uma vez, no cartão em pé com a fotinha do ator (titulo/CartaoDubladorRetrato.vue). Leva para a
+ * página do dublador; "Goku, Gohan e mais 2 ›" abre o modal com cada personagem e o ator original
+ * (titulo/ModalPersonagensDoDublador.vue).
  * Usa a dublagem que a página já leu: nenhuma leitura a mais (as fotos do complemento, como no
  * resto do app, vêm do aparelho ou de 1 leitura por pessoa — stores/pessoas.js).
  * Regras em utils/elencoPorDublador.js.
  */
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import CartaoPessoa from '@/components/CartaoPessoa.vue'
-import IconeApp from '@/components/IconeApp.vue'
+import CartaoDubladorRetrato from '@/components/titulo/CartaoDubladorRetrato.vue'
 import { useJaAbriu } from '@/composables/useJaAbriu'
 import { usePessoasStore } from '@/stores/pessoas'
-import { textoDosPersonagens } from '@/utils/elencoPorDublador'
 import { idDaPessoa } from '@/utils/pessoaLocal'
-import { plural } from '@/utils/midia'
 import { rotaPessoa } from '@/utils/rotasPessoa'
 
 const ModalPersonagensDoDublador = defineAsyncComponent(() => import('@/components/titulo/ModalPersonagensDoDublador.vue'))
@@ -28,15 +26,7 @@ const props = defineProps({
 const router = useRouter()
 const pessoasStore = usePessoasStore()
 
-const cartoes = computed(() => props.grupos.map((g) => ({
-  ...g,
-  cartao: {
-    id: g.dublador.id || g.dublador.local,
-    nome: g.dublador.nome,
-    foto: pessoasStore.fotoFinal(idDaPessoa(g.dublador), g.dublador.foto),
-    personagem: textoDosPersonagens(g.personagens),
-  },
-})))
+const cartoes = computed(() => props.grupos.map((g) => ({ ...g, foto: pessoasStore.fotoFinal(idDaPessoa(g.dublador), g.dublador.foto) })))
 
 watch(() => props.grupos.map((g) => idDaPessoa(g.dublador)).filter(Boolean), (ids) => { if (ids.length) pessoasStore.carregarVarios(ids) }, { immediate: true })
 
@@ -66,21 +56,8 @@ function abrirDublador() {
 </script>
 
 <template>
-  <div class="d-grid gap-sx">
-    <CartaoPessoa v-for="g in cartoes" :key="g.chave" :pessoa="g.cartao" @abrir="abrir(g)">
-      <template v-if="g.personagens.length > 1" #acoes>
-        <button
-          class="acao-contagem"
-          type="button"
-          :title="`Ver os ${plural(g.personagens.length, 'personagem', 'personagens')}`"
-          :aria-label="`Ver os ${g.personagens.length} personagens de ${g.dublador.nome}`"
-          @click.stop="verPersonagens(g)"
-        >
-          <IconeApp nome="pessoa" />
-          <span class="acao-contagem-qtd" aria-hidden="true">{{ g.personagens.length }}</span>
-        </button>
-      </template>
-    </CartaoPessoa>
+  <div class="grade-dubladores d-grid gap-default">
+    <CartaoDubladorRetrato v-for="g in cartoes" :key="g.chave" :grupo="g" :foto="g.foto" @abrir="abrir" @personagens="verPersonagens" />
   </div>
   <ModalPersonagensDoDublador
     v-if="montar"
@@ -92,3 +69,9 @@ function abrirDublador() {
     @abrir-dublador="abrirDublador"
   />
 </template>
+
+<style scoped>
+/* cartões em pé, quantos couberem (no celular, 2 ou 3 por linha) */
+.grade-dubladores { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); }
+@media (max-width: 560px) { .grade-dubladores { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 16px 8px; } }
+</style>
