@@ -123,6 +123,27 @@ export function amostraDeVisita({ tela: t, versao, inp, cls, em = Date.now() }) 
   return { k: 'visita', t: tela(t), v: build(versao), ...(temInp ? { inp: Math.round(inp) } : {}), ...(temCls ? { cls: Math.round(cls * 10000) / 10000 } : {}), em }
 }
 
+/*
+ * Travada (23/12/2026): um quadro que segurou a tela por TRAVADA_MS ou mais (long-animation-frame, Chrome 123+), com os
+ * scripts que mais pesaram nele — qual arquivo, qual função, de onde foi chamado. É o que diz ONDE o app trava no
+ * aparelho de verdade (Admin → Desempenho; scripts/medirDesempenho.cjs).
+ *   quadro: a entrada do PerformanceObserver ({ duration, blockingDuration, scripts: [{ invoker, sourceFunctionName,
+ *           sourceURL, sourceCharPosition, duration }] })
+ * → { k: 'travada', t, v, d, b, s: [{ i: de onde, f: função, u: "arquivo.js:posição", d: ms }] (os 3 mais pesados; objetos:
+ *   o Firestore não aceita lista dentro de lista), em } ou null
+ */
+export const TRAVADA_MS = 400
+export function amostraDeTravada({ tela: t, versao, quadro, em = Date.now() }) {
+  const d = redondo(quadro?.duration)
+  if (!d || d < TRAVADA_MS) return null
+  const arquivo = (url) => String(url || '').split('/').pop().split('?')[0].slice(0, 60)
+  const s = [...(quadro.scripts || [])]
+    .sort((a, b) => (b.duration || 0) - (a.duration || 0))
+    .slice(0, 3)
+    .map((x) => ({ i: String(x.invoker || '').slice(0, 60), f: String(x.sourceFunctionName || '').slice(0, 40), u: `${arquivo(x.sourceURL)}:${x.sourceCharPosition ?? -1}`, d: redondo(x.duration) ?? 0 }))
+  return { k: 'travada', t: tela(t), v: build(versao), d, b: redondo(quadro.blockingDuration) ?? 0, s, em }
+}
+
 /* junta na fila do aparelho, sem passar do teto (as mais novas ficam) */
 export const juntarAmostras = (fila = [], nova) => (nova ? [...fila, nova].slice(-MAX_AMOSTRAS) : fila)
 

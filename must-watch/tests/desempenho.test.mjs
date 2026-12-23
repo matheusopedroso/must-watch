@@ -101,3 +101,21 @@ test('regras: desempenho/ só é criado com o formato certo e só o admin lê', 
   assert.match(bloco, /allow read, delete: if isAdmin\(\);/)
   assert.doesNotMatch(bloco, /allow update/)
 })
+
+test('amostraDeTravada: o quadro longo com os 3 scripts que mais pesaram (arquivo e posição)', async () => {
+  const { amostraDeTravada } = await import('@/utils/desempenho')
+  const quadro = {
+    duration: 1234.6, blockingDuration: 1180,
+    scripts: [
+      { invoker: 'Promise.then', sourceFunctionName: 'a', sourceURL: 'https://mustwatch.com.br/assets/BuscaView-Ab12.js?x=1', sourceCharPosition: 9876, duration: 900.4 },
+      { invoker: 'TimerHandler:setTimeout', sourceFunctionName: '', sourceURL: 'https://mustwatch.com.br/assets/index-Zz.js', sourceCharPosition: 10, duration: 50 },
+      { invoker: 'click', sourceFunctionName: 'b', sourceURL: '', duration: 200 },
+      { invoker: 'x', sourceFunctionName: 'c', sourceURL: '', duration: 1 },
+    ],
+  }
+  assert.deepEqual(amostraDeTravada({ tela: 'busca', versao: 'abc', quadro, em: 5 }), {
+    k: 'travada', t: 'busca', v: 'abc', d: 1235, b: 1180, em: 5,
+    s: [{ i: 'Promise.then', f: 'a', u: 'BuscaView-Ab12.js:9876', d: 900 }, { i: 'click', f: 'b', u: ':-1', d: 200 }, { i: 'TimerHandler:setTimeout', f: '', u: 'index-Zz.js:10', d: 50 }],
+  })
+  assert.equal(amostraDeTravada({ tela: 'busca', versao: 'abc', quadro: { duration: 120, scripts: [] } }), null)
+})

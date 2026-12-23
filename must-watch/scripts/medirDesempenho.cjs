@@ -17,6 +17,7 @@ async function principal() {
   const dias = i >= 0 ? Number(process.argv[i + 1]) || 7 : 7
   const tudo = process.argv.includes('--tudo')
   const snap = await db.collection('desempenho').where('criadoEm', '>=', Date.now() - dias * 864e5).limit(1000).get()
+  const travadas = [] // as travadas (services/desempenho.js → long-animation-frame), com os scripts culpados
   const grupos = new Map() // "tela | versão" → [inp]
   const cargas = new Map()
   let envios = 0
@@ -30,6 +31,7 @@ async function principal() {
         const k = `${a.t} | ${a.v} | ${dia}`
         grupos.set(k, [...(grupos.get(k) || []), a.inp])
       }
+      if (a.k === 'travada') travadas.push({ ...a, cel: aparelho.d })
       if (a.k === 'carga' && Number.isFinite(a.lcp)) {
         const k = `${a.t} | ${a.v}`
         cargas.set(k, [...(cargas.get(k) || []), a.lcp])
@@ -44,6 +46,8 @@ async function principal() {
     `- Envios: ${envios}`,
     '', '| tela · versão · dia | toques | INP p75 | pior | >500 ms |', '|---|---|---|---|---|',
     ...linhas.slice(0, 40).map((x) => `| ${x.k} | ${x.n} | ${x.p75} | ${x.max} | ${x.lentas} |`),
+    '', `### Travadas (${travadas.length}) — as mais longas, com os scripts que mais pesaram`,
+    ...travadas.sort((a, b) => b.d - a.d).slice(0, 30).map((x) => `- **${x.t}** · ${x.v} · ${new Date(x.em).toISOString().slice(5, 16)} · ${x.d} ms (bloqueio ${x.b}): ${(x.s || []).map((y) => `${y.d} ms ${y.f || '?'} em ${y.u} (${y.i})`).join(' · ')}`),
   ].join('\n')
   console.log(resumo)
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${resumo}\n`)

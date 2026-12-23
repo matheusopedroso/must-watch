@@ -13,7 +13,7 @@
  * Fora do ar (localhost) não mede — a não ser com localStorage 'mustwatch:medir-desempenho'.
  */
 import {
-  aparelhoDaAmostra, amostraDeCarga, amostraDeVisita, clsDe, horaDeEnviar, inpDe, juntarAmostras,
+  aparelhoDaAmostra, amostraDeCarga, amostraDeTravada, amostraDeVisita, clsDe, horaDeEnviar, inpDe, juntarAmostras,
 } from '@/utils/desempenho'
 
 const CHAVE = 'mustwatch:desempenho' // { fila: [], ultimoEnvio, id }
@@ -25,6 +25,8 @@ let carga = { ttfb: null, fcp: null, lcp: null, registrada: false }
 let lcpParado = false
 let deslocamentos = []
 const interacoes = new Map() // interactionId → maior duração
+let travadasNaTela = 0 // as travadas guardadas nesta passagem pela tela (no máximo MAX_TRAVADAS_POR_TELA)
+const MAX_TRAVADAS_POR_TELA = 5
 
 function lerEstado() {
   try {
@@ -68,6 +70,7 @@ function fecharVisita() {
   })
   deslocamentos = []
   interacoes.clear()
+  travadasNaTela = 0
   gravarEstado({ ...estado, fila: juntarAmostras(estado.fila, visita) })
 }
 
@@ -87,6 +90,19 @@ export function iniciarDesempenho(router) {
     interacoes.set(e.interactionId, Math.max(interacoes.get(e.interactionId) || 0, e.duration))
   }, { durationThreshold: 40 })
 
+  /*
+   * As travadas (23/12/2026): o quadro que segurou a tela 400 ms ou mais, com os scripts culpados (Chrome 123+; no
+   * Safari não existe e segue sem). Vai direto para a fila (até 5 por tela): é o que diz onde o app trava no aparelho.
+   */
+  observar('long-animation-frame', (quadro) => {
+    if (travadasNaTela >= MAX_TRAVADAS_POR_TELA) return
+    const amostra = amostraDeTravada({ tela: tela || 'abertura', versao: __APP_BUILD__, quadro })
+    if (!amostra) return
+    travadasNaTela++
+    const estado = lerEstado()
+    gravarEstado({ ...estado, fila: juntarAmostras(estado.fila, amostra) })
+  })
+
   // o LCP para no primeiro toque (o que aparece depois é resposta, não carregamento)
   const pararLcp = () => { lcpParado = true }
   addEventListener('pointerdown', pararLcp, { once: true, capture: true })
@@ -105,10 +121,12 @@ export function iniciarDesempenho(router) {
  * Envia a fila, se for hora (~1 vez por dia). Chamado no main.js com a conta conferida.
  * → true (enviou) | false
  */
-export async function enviarDesempenho() {
+// forcar: o admin manda as medições do aparelho dele na hora (Admin → Desempenho; o envio diário não inclui o admin)
+export async function enviarDesempenho({ forcar = false } = {}) {
   if (!iniciado) return false
+  if (forcar) fecharVisita() // a tela atual entra também
   const estado = lerEstado()
-  if (!horaDeEnviar({ fila: estado.fila, ultimoEnvio: estado.ultimoEnvio })) return false
+  if (forcar ? !estado.fila.length : !horaDeEnviar({ fila: estado.fila, ultimoEnvio: estado.ultimoEnvio })) return false
   const id = estado.id || Math.random().toString(36).slice(2, 12)
   const aparelho = aparelhoDaAmostra({
     largura: window.innerWidth,
@@ -128,4 +146,10 @@ export async function enviarDesempenho() {
     console.warn('[Must Watch] Não foi possível enviar as medições de desempenho:', e)
     return false
   }
+}
+
+/* quantas medições e travadas o aparelho tem guardadas (Admin → Desempenho: "Enviar as deste aparelho") */
+export function filaDoAparelho() {
+  const fila = lerEstado().fila
+  return { total: fila.length, travadas: fila.filter((a) => a.k === 'travada').length }
 }

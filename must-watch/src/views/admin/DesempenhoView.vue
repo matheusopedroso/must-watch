@@ -10,6 +10,7 @@ import TabelaDesempenho from '@/components/admin/TabelaDesempenho.vue'
 import { listarDesempenho } from '@/repositorios/desempenho'
 import { useUiStore } from '@/stores/ui'
 import { CHAVES_METRICAS, METRICAS, formatarMetrica, nomeDaTela, painelDeDesempenho } from '@/utils/desempenho'
+import { enviarDesempenho, filaDoAparelho } from '@/services/desempenho'
 
 const ui = useUiStore()
 const PERIODOS = [{ id: 7, rotulo: '7 dias' }, { id: 30, rotulo: '30 dias' }]
@@ -33,6 +34,24 @@ async function carregar() {
 }
 onMounted(carregar)
 watch(dias, carregar)
+
+/*
+ * Este aparelho (23/12/2026): o admin fica de fora do envio diário — aqui ele manda as medições e as TRAVADAS do
+ * aparelho dele na hora (1 gravação), para achar onde o app trava no celular (scripts/medirDesempenho.cjs).
+ */
+const doAparelho = ref(filaDoAparelho())
+const enviando = ref(false)
+async function enviarDoAparelho() {
+  enviando.value = true
+  try {
+    const ok = await enviarDesempenho({ forcar: true })
+    ui.avisar(ok ? 'Medições deste aparelho enviadas ✓' : 'Nada para enviar agora')
+    if (ok) await carregar()
+  } finally {
+    enviando.value = false
+    doAparelho.value = filaDoAparelho()
+  }
+}
 
 const painel = computed(() => painelDeDesempenho(documentos.value, { aparelho: aparelho.value }))
 const formatarBuild = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? `Build de ${v.slice(8, 10)}/${v.slice(5, 7)}` : v)
@@ -71,6 +90,12 @@ const formatarBuild = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? `Build de ${v.slic
       <p class="dica">
         {{ carregando ? 'Carregando…' : `${painel.total} medições de ${painel.aparelhos} aparelho(s)` }}
       </p>
+      <div class="d-flex flex-wrap align-center gap-sx m-t-default">
+        <span class="txt-size-smaller">Este aparelho: {{ doAparelho.total }} medições guardadas, {{ doAparelho.travadas }} travadas</span>
+        <button class="btn-secundario pequeno" type="button" :disabled="enviando || !doAparelho.total" @click="enviarDoAparelho">
+          {{ enviando ? 'Enviando…' : 'Enviar as deste aparelho' }}
+        </button>
+      </div>
     </section>
 
     <template v-if="painel.total">
