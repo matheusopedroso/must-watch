@@ -49,3 +49,14 @@ test('gravação do servidor: as vozes do lote vão para a obra e para cada dubl
   assert.deepEqual(obra.vozesAdicionais.map((v) => v.nome), ['Mauro Ramos', 'Antiga Voz'])
   assert.ok(gs.find(([c]) => c === 'dubladores/100')[1].vozesAdicionais['filme:9'])
 })
+
+test('dublador que JÁ EXISTE e entra só como voz adicional: sem obras undefined, e a voz vai para a página dele', () => {
+  const { gravacoesDoEditor } = require('../functions/editores.js')
+  const conferido = { entradas: [], ficha: null, fonte: null, vozesAdicionais: [{ id: 77, nome: 'Fulana de Tal', estudio: 'Delart' }] }
+  const obra = { tipo: 'filme', id: 5, titulo: 'Obra', poster: null, ano: 2001 }
+  const gravacoes = gravacoesDoEditor('filme:5', conferido, obra, { alteradaEm: 1 }, new Set(['dubladores/77']), '__apagar__', 1)
+  const [, valor] = gravacoes.find(([c]) => c === 'dubladores/77')
+  assert.ok(!('obras' in valor), 'obras undefined quebra o lote inteiro no Firestore')
+  assert.equal(valor.vozesAdicionais['filme:5'].titulo, 'Obra')
+  assert.ok(!('nome' in valor), 'quem já existe não tem o nome trocado')
+})

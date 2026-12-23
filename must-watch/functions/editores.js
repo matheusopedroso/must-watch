@@ -241,8 +241,15 @@ function gravacoesDoEditor(chave, conferido, obra, atual, existentes, apagar, ag
   return gravacoes.map(([caminho, valor]) => {
     if (caminho.startsWith('dubladores/') || caminho.startsWith('atoresDublados/')) {
       if (!existentes.has(caminho)) return [caminho, valor]
-      // quem já existe: só as obras desta obra (e a foto do dublador, que agora fica no documento)
-      return [caminho, { obras: valor.obras, ...(valor.foto && caminho.startsWith('dubladores/') ? { foto: valor.foto } : {}) }]
+      // quem já existe: só as entradas desta obra (obras e vozes adicionais) e a foto do dublador. Só o que veio:
+      // `obras: undefined` (o dublador que entra só como voz adicional) o Firestore recusa e o lote inteiro cai
+      const dublador = caminho.startsWith('dubladores/')
+      const soDaObra = {
+        ...(valor.obras ? { obras: valor.obras } : {}),
+        ...(dublador && valor.vozesAdicionais ? { vozesAdicionais: valor.vozesAdicionais } : {}),
+        ...(dublador && valor.foto ? { foto: valor.foto } : {}),
+      }
+      return Object.keys(soDaObra).length ? [caminho, soDaObra] : null
     }
     if (caminho === 'indices/pessoasLocais') {
       const pessoas = Object.fromEntries(Object.entries(valor.pessoas || {}).filter(([id]) => !existentes.has(`dubladores/${id}`)))
