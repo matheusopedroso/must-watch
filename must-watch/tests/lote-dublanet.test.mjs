@@ -249,3 +249,13 @@ test('à mão: o próximo da fila pelo tipo, e a fila contada', async () => {
   assert.equal(proximoDaFila(lerFila({ fila: '' }, '2026-12-16'), 'tudo'), null)
   assert.deepEqual(contarFila(estado), { total: 5, filmes: 3, series: 2, versoes: 2 })
 })
+
+test('devolverAFila: as últimas tentadas voltam para o início da fila como versões, sem repetir', async () => {
+  const { devolverAFila } = await import('../src/utils/loteDublanet.js')
+  const e = lerFila({ fila: 's9.12 f1.v', tentadas: 's1 f2 f3 f1' }, '2026-12-23')
+  const voltaram = devolverAFila(e, 3)
+  assert.deepEqual(voltaram, ['f2', 'f3']) // f1 já está na fila: não entra de novo (mas sai das tentadas)
+  assert.equal(filaParaGravar(e).fila, 'f2.v f3.v s9.12 f1.v')
+  assert.equal(filaParaGravar(e).tentadas, 's1')
+  assert.deepEqual(devolverAFila(lerFila({}, 'x'), 5), [])
+})

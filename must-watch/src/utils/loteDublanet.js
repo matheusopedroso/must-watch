@@ -459,3 +459,17 @@ export function contarFila(estado) {
     versoes: estado.fila.filter((f) => f.versoes).length,
   }
 }
+
+/*
+ * Devolve à fila as `quantas` últimas obras tentadas (scripts/devolverAFila.cjs): voltam no INÍCIO, como versões
+ * (".v"), e saem das tentadas. Para quando um erro do código tirou obras da fila (22–23/12/2026: a voz adicional
+ * de dublador já cadastrado derrubava a gravação). A que já está na fila não entra de novo. → as curtas devolvidas
+ */
+export function devolverAFila(estado, quantas = 0) {
+  const ultimas = [...estado.tentadas].slice(-Math.max(0, quantas))
+  const naFila = new Set(estado.fila.map((f) => f.curta))
+  const voltam = ultimas.filter((c) => !naFila.has(c) && daChaveCurta(c))
+  for (const c of ultimas) estado.tentadas.delete(c)
+  estado.fila = [...voltam.map((curta) => ({ curta, chave: daChaveCurta(curta), tid: null, versoes: true })), ...estado.fila]
+  return voltam
+}

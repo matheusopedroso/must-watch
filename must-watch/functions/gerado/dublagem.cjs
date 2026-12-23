@@ -6814,6 +6814,19 @@ function contarFila(estado) {
 		versoes: estado.fila.filter((f) => f.versoes).length
 	};
 }
+function devolverAFila(estado, quantas = 0) {
+	const ultimas = [...estado.tentadas].slice(-Math.max(0, quantas));
+	const naFila = new Set(estado.fila.map((f) => f.curta));
+	const voltam = ultimas.filter((c) => !naFila.has(c) && daChaveCurta(c));
+	for (const c of ultimas) estado.tentadas.delete(c);
+	estado.fila = [...voltam.map((curta) => ({
+		curta,
+		chave: daChaveCurta(curta),
+		tid: null,
+		versoes: true
+	})), ...estado.fila];
+	return voltam;
+}
 // src/utils/consumoFirestore.js
 var FUSO_DA_COTA = "America/Los_Angeles";
 var formatoDia = new Intl.DateTimeFormat("en-CA", {
@@ -6980,6 +6993,7 @@ exports.descricaoDoEpisodio = descricaoDoEpisodio;
 exports.descricaoDoEstudio = descricaoDoEstudio;
 exports.descricaoDoPersonagem = descricaoDoPersonagem;
 exports.descricaoDosDubladoresDoAtor = descricaoDosDubladoresDoAtor;
+exports.devolverAFila = devolverAFila;
 exports.diaDaCota = diaDaCota;
 exports.diaEm = diaEm;
 exports.divergenciasDoTopico = divergenciasDoTopico;

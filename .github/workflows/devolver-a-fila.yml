@@ -1,0 +1,42 @@
+# DEVOLVER À FILA (scripts/devolverAFila.cjs): as N últimas obras tentadas pelo lote do DubLanet voltam para o
+# início da fila, como versões. Sem "gravar": só mostra quais. Custo: 1 leitura e 1 gravação.
+name: Devolver à fila do DubLanet
+on:
+  workflow_dispatch:
+    inputs:
+      ultimas:
+        description: Quantas das últimas obras tentadas voltam (1 a 200)
+        required: true
+      gravar:
+        description: Gravar de verdade (desmarcado = só mostra)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: lote-dublanet
+  cancel-in-progress: false
+defaults:
+  run:
+    working-directory: must-watch
+jobs:
+  devolver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: must-watch/functions/package-lock.json
+      - name: Instalar dependências
+        run: (cd functions && npm ci --omit=dev)
+      - uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - name: Devolver
+        env:
+          ULTIMAS: ${{ inputs.ultimas }}
+          GRAVAR: ${{ inputs.gravar && '--gravar' || '' }}
+        run: node scripts/devolverAFila.cjs --ultimas "$ULTIMAS" $GRAVAR
