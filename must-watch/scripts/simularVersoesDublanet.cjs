@@ -25,7 +25,7 @@ const arg = (nome, padrao) => {
 async function principal() {
   const doFunctions = require('node:module').createRequire(path.join(__dirname, '..', 'functions', 'package.json'))
   const { initializeApp, applicationDefault } = doFunctions('firebase-admin/app')
-  const { getFirestore } = doFunctions('firebase-admin/firestore')
+  const { getFirestore, FieldValue } = doFunctions('firebase-admin/firestore')
   const nAmostra = Math.min(arg('amostra', 16), 40)
   const chaveTmdb = (process.env.TMDB_KEY || (String(process.env.ENV_PRODUCAO || '').match(/^VITE_TMDB_KEY=(.*)$/m) || [])[1] || '').trim()
   if (!chaveTmdb) throw new Error('Sem a chave do TMDB (TMDB_KEY ou ENV_PRODUCAO).')
@@ -142,6 +142,19 @@ async function principal() {
         procurar(p.caminhos, 'caminhos')
         procurar(p.paraGravar, 'paraGravar')
         if (vazios.length) linhas.push(`  - **campos undefined:** ${vazios.slice(0, 12).join(' · ')}`)
+        // a gravação A SECO (gravarPlano com o banco real só para ler; os lotes de escrita são conferidos e descartados)
+        if (p.status === 'completado') {
+          const { gravarPlano } = require(path.join(__dirname, '..', 'functions', 'loteDublanet.js'))
+          const seco = {
+            doc: (c) => db.doc(c), getAll: (...r) => db.getAll(...r),
+            batch: () => ({ set: (ref, v) => procurar(v, ref.path), update: (ref, v) => procurar(v, ref.path), commit: async () => {} }),
+          }
+          const antes = vazios.length
+          try {
+            const r = await gravarPlano(seco, FieldValue, p, { versao: true })
+            linhas.push(`  - gravação a seco: ${r.gravadas} escritas${r.motivo ? ` · ${r.motivo}` : ''}${vazios.length > antes ? ` · **undefined:** ${vazios.slice(antes, antes + 12).join(' · ')}` : ''}`)
+          } catch (erro) { linhas.push(`  - gravação a seco: ERRO ${erro?.message}`) }
+        }
         const c = p.paraGravar?.conferido
         if (c) {
           linhas.push(`  - ficha somada: ${(c.ficha?.versoes || []).map((v) => `${v.id} ${v.estudio || '?'}${v.ano ? ` ${v.ano}` : ''}`).join(' · ')}`)
