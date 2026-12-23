@@ -1,0 +1,27 @@
+# O desempenho real nos aparelhos (scripts/medirDesempenho.cjs): INP por tela e versão. Só lê (1 por envio).
+name: Medir o desempenho real
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: must-watch
+jobs:
+  simular:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: must-watch/functions/package-lock.json
+      - name: Instalar dependências
+        run: (cd functions && npm ci --omit=dev)
+      - uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - name: Medir
+        run: node scripts/medirDesempenho.cjs --dias 7
