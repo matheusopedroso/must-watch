@@ -1,0 +1,36 @@
+# Mede o custo da busca de personagens no aparelho (scripts/medirBuscaPersonagens.mjs): o tamanho das partes do índice
+# e o tempo de cada busca. Só lê (1 + as partes pedidas). NADA é gravado.
+name: Medir a busca de personagens
+on:
+  workflow_dispatch:
+    inputs:
+      termos:
+        description: 'O que buscar (separado por espaço)'
+        default: 'ma mauro goku naruto tony'
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: must-watch
+jobs:
+  medir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            must-watch/package-lock.json
+            must-watch/functions/package-lock.json
+      - name: Instalar dependências
+        run: npm ci && (cd functions && npm ci --omit=dev)
+      - uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - name: Medir
+        env:
+          TERMOS: ${{ inputs.termos }}
+        run: node --import ./tests/registrar.mjs scripts/medirBuscaPersonagens.mjs $TERMOS
