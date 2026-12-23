@@ -64,7 +64,7 @@ async function principal() {
   const contador = require('./contadorFirestore.cjs').instalarContador(db)
   const g = require(path.join(__dirname, '..', 'functions', 'gerado', 'dublagem.cjs'))
   const { contextoDoServidor } = require(path.join(__dirname, '..', 'functions', 'completarDublanet.js'))
-  const { travaDeCusto, mensagemDaRodada, processarItemDaFila, FALHAS_SEGUIDAS } = require(path.join(__dirname, '..', 'functions', 'loteDublanet.js'))
+  const { travaDeCusto, mensagemDaRodada, linhaDaFeita, processarItemDaFila, FALHAS_SEGUIDAS } = require(path.join(__dirname, '..', 'functions', 'loteDublanet.js'))
   const { lerRegistroDePartes } = require(path.join(__dirname, '..', 'functions', 'indiceDublador.js'))
 
   const agora = Date.now()
@@ -133,8 +133,7 @@ async function principal() {
     orcamento -= r.gasto
     if (r.feita) {
       feitas.push(r.feita)
-      const f = r.feita
-      console.log(`${f.chave} ${f.titulo || ''}${f.versoes ? ' (versões)' : ''}: ${f.status}${f.gravacoes ? ` (${f.vozes} vozes, ~${f.gravacoes} gravações)` : ''}${f.motivo ? ` · ${f.motivo}` : ''}${f.versoes ? ` · ${f.versoes.map((v) => `${v.tid} ${v.status}${v.vozes ? ` ${v.vozes}` : ''}${v.motivo ? ` (${v.motivo})` : ''}`).join(' | ')}` : ''}`)
+      console.log(linhaDaFeita(r.feita))
     }
     if (r.parou) { parou = r.parou; break }
     if (++desdeSalvo >= SALVAR_A_CADA) await salvar()

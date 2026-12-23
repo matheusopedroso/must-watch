@@ -304,4 +304,16 @@ function mensagemDaRodada(importadas = [], { naFila = 0 } = {}) {
   }
 }
 
-module.exports = { processarItemDaFila, mensagemDaRodada, importarVersoes, resolverTopicos, amostraDoLote, gravarPlano, travaDeCusto, emParalelo, EXTRA_OBRA_NOVA, FALHAS_SEGUIDAS, LIMITE_MES_DO_LOTE }
+/*
+ * A linha de uma obra no log da rodada (scripts/rodadaLoteDublanet.cjs). `versoes` é a lista das versões quando a
+ * obra de versões rodou, mas fica `true` (a marca do item da fila) quando ela deu erro antes: só lista se for lista.
+ */
+function linhaDaFeita(f) {
+  const versoes = Array.isArray(f.versoes)
+    ? ` · ${f.versoes.map((v) => `${v.tid} ${v.status}${v.vozes ? ` ${v.vozes}` : ''}${v.motivo ? ` (${v.motivo})` : ''}`).join(' | ')}`
+    : ''
+  return `${f.chave} ${f.titulo || ''}`.trimEnd() + `${f.versoes ? ' (versões)' : ''}: ${f.status}`
+    + `${f.gravacoes ? ` (${f.vozes} vozes, ~${f.gravacoes} gravações)` : ''}${f.motivo ? ` · ${f.motivo}` : ''}${versoes}`
+}
+
+module.exports = { linhaDaFeita, processarItemDaFila, mensagemDaRodada, importarVersoes, resolverTopicos, amostraDoLote, gravarPlano, travaDeCusto, emParalelo, EXTRA_OBRA_NOVA, FALHAS_SEGUIDAS, LIMITE_MES_DO_LOTE }

@@ -187,3 +187,12 @@ test('gravarPlano com completar: confere a base (a obra não mudou) em vez de re
   const plano = { status: 'completado', paraGravar: { base: 8 } }
   assert.equal((await gravarPlano(db, {}, plano, { completar: true })).motivo, 'a obra mudou depois do plano')
 })
+
+test('linhaDaFeita: a obra de versões que deu erro (versoes: true, do item) não derruba o log da rodada', () => {
+  const { linhaDaFeita } = require('../functions/loteDublanet.js')
+  const erro = { chave: 'serie:1', curta: 's1', versoes: true, status: 'erro', motivo: 'falhou o TMDB' }
+  assert.equal(linhaDaFeita(erro), 'serie:1 (versões): erro · falhou o TMDB')
+  const ok = { chave: 'filme:2', titulo: 'Psicose', versoes: [{ tid: 41001, status: 'completado', vozes: 5 }, { tid: 9, status: 'sem-voz', motivo: 'nada novo' }], status: 'completado', vozes: 5, gravacoes: 12 }
+  assert.equal(linhaDaFeita(ok), 'filme:2 Psicose (versões): completado (5 vozes, ~12 gravações) · 41001 completado 5 | 9 sem-voz (nada novo)')
+  assert.equal(linhaDaFeita({ chave: 'filme:3', titulo: 'X', status: 'sem-dublanet' }), 'filme:3 X: sem-dublanet')
+})
