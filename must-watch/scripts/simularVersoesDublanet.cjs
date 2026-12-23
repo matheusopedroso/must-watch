@@ -133,6 +133,15 @@ async function principal() {
       for (const topico of topicos) {
         const p = await planoDaObra(ctxPlano, { chave, dados }, { topico, midia })
         linhas.push(`- **${topico.titulo}** (${topico.tid}): ${p.status}${p.motivo ? ` · ${p.motivo}` : ''}${p.vozes ? ` · ${p.vozes} vozes · ~${g.custoDasGravacoes(p.caminhos)} gravações` : ''}`)
+        // o Firestore recusa undefined em qualquer campo: aponta onde ele está no que seria gravado
+        const vazios = []
+        const procurar = (v, onde) => {
+          if (v === undefined) { vazios.push(onde); return }
+          if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) procurar(x, `${onde}.${k}`)
+        }
+        procurar(p.caminhos, 'caminhos')
+        procurar(p.paraGravar, 'paraGravar')
+        if (vazios.length) linhas.push(`  - **campos undefined:** ${vazios.slice(0, 12).join(' · ')}`)
         const c = p.paraGravar?.conferido
         if (c) {
           linhas.push(`  - ficha somada: ${(c.ficha?.versoes || []).map((v) => `${v.id} ${v.estudio || '?'}${v.ano ? ` ${v.ano}` : ''}`).join(' · ')}`)
