@@ -402,7 +402,7 @@ async function escolherTopicoDaObra(midia, lidas, existentesDe, personagemDe, op
     if (!opcoes.foraDoElencoSeguro || !lido?.resultado || !provadaPeloElenco(lido.resultado, lido.topico?.anoBate)) return lido
     if (!lido.resultado.linhas?.some((l) => l.situacao === 'sem-ator')) return lido
     const comFora = await montarLinhas(lido.texto, midia, existentesDe, { ...opcoes, origem: 'dublanet', personagemDe, foraDoElenco: true })
-    const fora = linhasForaDoElencoSeguras(comFora, lido.resultado, lido.topico?.anoBate)
+    const fora = linhasForaDoElencoSeguras(comFora, lido.resultado, lido.topico?.anoBate, { dubladores: await dubladoresDoApp() })
     return fora.length ? { ...lido, foraDoElenco: fora, seguras: [...(lido.seguras || []), ...fora] } : lido
   }
 }

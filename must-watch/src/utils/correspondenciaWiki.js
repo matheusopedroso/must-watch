@@ -15,6 +15,7 @@ const normal = (t) => palavras(t).join(' ')
  */
 import { nomeForaDoLatim, nomesLatinos } from '@/utils/nomeLatino'
 import { paraComparar } from '@/utils/texto'
+import { normalizarNome } from '@/utils/personagens'
 export { nomeForaDoLatim, nomesLatinos }
 
 /* romanização japonesa com e sem vogal longa: "Kôra" = "Koura" = "Kora", "Ohno" = "Ono" */
@@ -254,9 +255,16 @@ export const temAtorDoElenco = (resultado) => (resultado?.linhas || []).some((l)
  *   resultadoComFora: as linhas lidas com a procura; resultado: as mesmas, só com o elenco (a prova)
  */
 export const provadaPeloElenco = (resultado, anoBate) => temAtorDoElenco(resultado) && Boolean(anoBate || paginaProvadaPeloNome(resultado))
-export const linhasForaDoElencoSeguras = (resultadoComFora, resultado, anoBate) => {
+// o personagem de linha quebrada da ficha ("1ªvoz)Joe Bucci (David Hart"): o nome à esquerda nem é o ator
+const personagemQuebrado = (p) => /[()]|\b\d+\s*[ªº]?\s*voz\b|\bvoz\b/i.test(String(p || ''))
+export const linhasForaDoElencoSeguras = (resultadoComFora, resultado, anoBate, { dubladores = [] } = {}) => {
   if (!provadaPeloElenco(resultado, anoBate)) return []
-  return (resultadoComFora?.linhas || []).filter((l) => l.ator && l.jeito === 'fora-do-elenco' && l.situacao === 'novo')
+  // a pessoa achada que o app conhece como DUBLADOR (24/12/2026: "Sílvia Goiabeira" do lado do ator numa linha quebrada)
+  const ids = new Set(dubladores.map((d) => String(d.id)))
+  const nomes = new Set(dubladores.map((d) => normalizarNome(d.nome)).filter(Boolean))
+  const ehDublador = (a) => ids.has(String(a.id)) || nomes.has(normalizarNome(a.nome))
+  return (resultadoComFora?.linhas || []).filter((l) => l.ator && l.jeito === 'fora-do-elenco' && l.situacao === 'novo'
+    && !personagemQuebrado(l.ator.personagem) && !ehDublador(l.ator))
 }
 export const linhasSeguras = (resultado, anoBate) => {
   if (!temAtorDoElenco(resultado)) return []

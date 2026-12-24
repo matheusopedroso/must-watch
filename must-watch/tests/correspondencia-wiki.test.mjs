@@ -275,3 +275,16 @@ test('linhasForaDoElencoSeguras: o lote só aceita o ator achado fora do elenco 
   const outros = { linhas: [{ ...fora, jeito: 'homonimo' }, { ...fora, situacao: 'soma' }, { ...fora, situacao: 'igual' }] }
   assert.deepEqual(linhasForaDoElencoSeguras(outros, provada, false), [])
 })
+
+test('linhasForaDoElencoSeguras: a pessoa achada que é DUBLADOR (linha quebrada da ficha) e o personagem quebrado ficam de fora', async () => {
+  const { linhasForaDoElencoSeguras } = await import('@/utils/correspondenciaWiki')
+  const doElenco = (n) => ({ como: 'nome', jeito: null, situacao: 'novo', ator: { id: n } })
+  const provada = { linhas: [doElenco(1), doElenco(2), doElenco(3)] }
+  const fora = (id, nome, personagem) => ({ como: 'nome', jeito: 'fora-do-elenco', situacao: 'novo', ator: { id, nome, personagem, foraDoElenco: true } })
+  const dubladora = fora(50, 'Sílvia Goiabeira', '1ªvoz)Joe Bucci (David Hart')
+  const comoDublador = fora(51, 'Silvia Goiabeira', 'David Hart') // o mesmo nome sem acento
+  const quebrado = fora(52, 'Joe Bucci', '1ª voz) David Hart')
+  const bom = fora(53, 'Kevin Fry', 'Detetive Particular')
+  const dubladores = [{ id: 50, nome: 'Sílvia Goiabeira' }]
+  assert.deepEqual(linhasForaDoElencoSeguras({ linhas: [dubladora, comoDublador, quebrado, bom] }, provada, false, { dubladores }), [bom])
+})

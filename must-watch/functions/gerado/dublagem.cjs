@@ -2997,6 +2997,8 @@ var dublagemParaHtml = (doc) => doc ? so(doc, [
 // src/utils/nomeLatino.js
 var nomeForaDoLatim = (nome) => Boolean(String(nome || "").trim()) && !/\p{Script=Latin}/u.test(nome);
 var nomesLatinos = (nomes = []) => [...new Set((Array.isArray(nomes) ? nomes : []).map((n) => String(n || "").trim()).filter((n) => /\p{Script=Latin}/u.test(n) && /^[\p{Script=Latin}\s.'’-]+$/u.test(n)))].slice(0, 8);
+// src/utils/personagens.js
+var normalizarNome$1 = (nome) => semAcentoMinusculo(nome).replace(/\([^)]*\)/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
 // src/utils/correspondenciaWiki.js
 var palavras = (t) => paraComparar(t).split(" ").filter(Boolean);
 var normal = (t) => palavras(t).join(" ");
@@ -3250,9 +3252,13 @@ var PROVA_PELO_NOME = 3;
 var paginaProvadaPeloNome = (resultado) => (resultado?.linhas || []).filter((l) => l.como === "nome" && l.jeito !== "parecido" && l.jeito !== "homonimo").length >= 3;
 var temAtorDoElenco = (resultado) => (resultado?.linhas || []).some((l) => l.como === "nome" || l.como === "personagem");
 var provadaPeloElenco = (resultado, anoBate) => temAtorDoElenco(resultado) && Boolean(anoBate || paginaProvadaPeloNome(resultado));
-var linhasForaDoElencoSeguras = (resultadoComFora, resultado, anoBate) => {
+var personagemQuebrado = (p) => /[()]|\b\d+\s*[ªº]?\s*voz\b|\bvoz\b/i.test(String(p || ""));
+var linhasForaDoElencoSeguras = (resultadoComFora, resultado, anoBate, { dubladores = [] } = {}) => {
 	if (!provadaPeloElenco(resultado, anoBate)) return [];
-	return (resultadoComFora?.linhas || []).filter((l) => l.ator && l.jeito === "fora-do-elenco" && l.situacao === "novo");
+	const ids = new Set(dubladores.map((d) => String(d.id)));
+	const nomes = new Set(dubladores.map((d) => normalizarNome$1(d.nome)).filter(Boolean));
+	const ehDublador = (a) => ids.has(String(a.id)) || nomes.has(normalizarNome$1(a.nome));
+	return (resultadoComFora?.linhas || []).filter((l) => l.ator && l.jeito === "fora-do-elenco" && l.situacao === "novo" && !personagemQuebrado(l.ator.personagem) && !ehDublador(l.ator));
 };
 var linhasSeguras = (resultado, anoBate) => {
 	if (!temAtorDoElenco(resultado)) return [];
@@ -6333,7 +6339,7 @@ function criarMotorDeImportacao(io) {
 				origem: "dublanet",
 				personagemDe,
 				foraDoElenco: true
-			}), lido.resultado, lido.topico?.anoBate);
+			}), lido.resultado, lido.topico?.anoBate, { dubladores: await dubladoresDoApp() });
 			return fora.length ? {
 				...lido,
 				foraDoElenco: fora,
