@@ -245,6 +245,19 @@ export const paginaProvadaPeloNome = (resultado) => (resultado?.linhas || [])
  * sozinha (22/12/2026). Vale para o lote da wiki e o do DubLanet (loteDublanet.js → linhasSegurasDaVersao).
  */
 export const temAtorDoElenco = (resultado) => (resultado?.linhas || []).some((l) => l.como === 'nome' || l.como === 'personagem')
+/*
+ * O ator FORA do elenco do TMDB no lote (24/12/2026): a fonte traz o ator e o personagem, mas o elenco da obra no TMDB
+ * não tem esse ator (anime e papéis pequenos). O lote procura o nome entre as pessoas do TMDB (motor: foraDoElenco)
+ * só DEPOIS da escolha do tópico, e a linha achada assim nunca prova nada: entra só com a página provada pelo ELENCO
+ * (o ano batendo com alguém do elenco, ou PROVA_PELO_NOME atores casados pelo nome), o nome igual a UMA pessoa só
+ * (o homônimo fica para a prévia) e a voz nova.
+ *   resultadoComFora: as linhas lidas com a procura; resultado: as mesmas, só com o elenco (a prova)
+ */
+export const provadaPeloElenco = (resultado, anoBate) => temAtorDoElenco(resultado) && Boolean(anoBate || paginaProvadaPeloNome(resultado))
+export const linhasForaDoElencoSeguras = (resultadoComFora, resultado, anoBate) => {
+  if (!provadaPeloElenco(resultado, anoBate)) return []
+  return (resultadoComFora?.linhas || []).filter((l) => l.ator && l.jeito === 'fora-do-elenco' && l.situacao === 'novo')
+}
 export const linhasSeguras = (resultado, anoBate) => {
   if (!temAtorDoElenco(resultado)) return []
   const provada = anoBate || paginaProvadaPeloNome(resultado)

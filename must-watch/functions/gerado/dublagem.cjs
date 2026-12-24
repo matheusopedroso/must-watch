@@ -3249,6 +3249,11 @@ function casarLinha(linha, elenco = [], { ficha = false } = {}) {
 var PROVA_PELO_NOME = 3;
 var paginaProvadaPeloNome = (resultado) => (resultado?.linhas || []).filter((l) => l.como === "nome" && l.jeito !== "parecido" && l.jeito !== "homonimo").length >= 3;
 var temAtorDoElenco = (resultado) => (resultado?.linhas || []).some((l) => l.como === "nome" || l.como === "personagem");
+var provadaPeloElenco = (resultado, anoBate) => temAtorDoElenco(resultado) && Boolean(anoBate || paginaProvadaPeloNome(resultado));
+var linhasForaDoElencoSeguras = (resultadoComFora, resultado, anoBate) => {
+	if (!provadaPeloElenco(resultado, anoBate)) return [];
+	return (resultadoComFora?.linhas || []).filter((l) => l.ator && l.jeito === "fora-do-elenco" && l.situacao === "novo");
+};
 var linhasSeguras = (resultado, anoBate) => {
 	if (!temAtorDoElenco(resultado)) return [];
 	const provada = anoBate || paginaProvadaPeloNome(resultado);
@@ -6311,15 +6316,30 @@ function criarMotorDeImportacao(io) {
 			});
 		}
 		const escolha = escolherTopicoLido(lidos);
-		if (escolha.lido) return escolha.lido;
+		if (escolha.lido) return comForaDoElenco(escolha.lido);
 		if (escolha.motivo === "varios-topicos") return {
 			motivo: "varios-topicos",
 			topicos: lidos.filter((l) => linhasQueBatem(l)).map((l) => l.topico)
 		};
-		return paraLer.length === 1 ? lidos[0] : {
+		return paraLer.length === 1 ? comForaDoElenco(lidos[0]) : {
 			motivo: "nenhum-bateu",
 			topicos: paraLer
 		};
+		async function comForaDoElenco(lido) {
+			if (!opcoes.foraDoElencoSeguro || !lido?.resultado || !provadaPeloElenco(lido.resultado, lido.topico?.anoBate)) return lido;
+			if (!lido.resultado.linhas?.some((l) => l.situacao === "sem-ator")) return lido;
+			const fora = linhasForaDoElencoSeguras(await montarLinhas(lido.texto, midia, existentesDe, {
+				...opcoes,
+				origem: "dublanet",
+				personagemDe,
+				foraDoElenco: true
+			}), lido.resultado, lido.topico?.anoBate);
+			return fora.length ? {
+				...lido,
+				foraDoElenco: fora,
+				seguras: [...lido.seguras || [], ...fora]
+			} : lido;
+		}
 	}
 	return {
 		dubladorNoTmdb,

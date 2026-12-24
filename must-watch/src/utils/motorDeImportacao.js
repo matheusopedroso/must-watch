@@ -32,7 +32,7 @@ import { pessoaDaBusca } from '@/utils/pessoasDaBusca'
 import { idDaPendencia } from '@/utils/pendenciasDublagem'
 import { atorLocalDaLinha, ehIdDePersonagem, ehIdLocal, ehLinhaSoDePersonagem, idDePersonagem, idLocalDe, personagemDaLinha } from '@/utils/pessoaLocal'
 import { elencoDe, lerECasar, numerosTemporadas, totalDeTemporadas } from '@/utils/lerECasar'
-import { casarLinha, comoCasou, linhasSeguras, completarNomesDoElenco as completarNomes } from '@/utils/correspondenciaWiki'
+import { casarLinha, comoCasou, linhasSeguras, linhasForaDoElencoSeguras, provadaPeloElenco, completarNomesDoElenco as completarNomes } from '@/utils/correspondenciaWiki'
 import * as indice from '@/utils/indiceDublanet'
 
 export function criarMotorDeImportacao(io) {
@@ -388,9 +388,23 @@ async function escolherTopicoDaObra(midia, lidas, existentesDe, personagemDe, op
     lidos.push({ fonte: fonteDublanet(topico.tid, lido.titulo || topico.titulo), topico, resultado, seguras, texto: lido.ficha, respostas: lido.respostas || [] })
   }
   const escolha = indice.escolherTopicoLido(lidos)
-  if (escolha.lido) return escolha.lido
+  if (escolha.lido) return comForaDoElenco(escolha.lido)
   if (escolha.motivo === 'varios-topicos') return { motivo: 'varios-topicos', topicos: lidos.filter((l) => indice.linhasQueBatem(l)).map((l) => l.topico) }
-  return paraLer.length === 1 ? lidos[0] : { motivo: 'nenhum-bateu', topicos: paraLer }
+  return paraLer.length === 1 ? comForaDoElenco(lidos[0]) : { motivo: 'nenhum-bateu', topicos: paraLer }
+
+  /*
+   * opcoes.foraDoElencoSeguro (o lote do DubLanet, 24/12/2026): com o tópico JÁ escolhido e provado pelo elenco, a
+   * ficha é lida de novo procurando no TMDB os atores que não estão no elenco da obra; os seguros
+   * (correspondenciaWiki.js → linhasForaDoElencoSeguras) somam às seguras e vão em `foraDoElenco`. A escolha e a prova
+   * nunca usam essas linhas (um ator famoso de outra obra faria um tópico errado parecer certo).
+   */
+  async function comForaDoElenco(lido) {
+    if (!opcoes.foraDoElencoSeguro || !lido?.resultado || !provadaPeloElenco(lido.resultado, lido.topico?.anoBate)) return lido
+    if (!lido.resultado.linhas?.some((l) => l.situacao === 'sem-ator')) return lido
+    const comFora = await montarLinhas(lido.texto, midia, existentesDe, { ...opcoes, origem: 'dublanet', personagemDe, foraDoElenco: true })
+    const fora = linhasForaDoElencoSeguras(comFora, lido.resultado, lido.topico?.anoBate)
+    return fora.length ? { ...lido, foraDoElenco: fora, seguras: [...(lido.seguras || []), ...fora] } : lido
+  }
 }
 
   return {

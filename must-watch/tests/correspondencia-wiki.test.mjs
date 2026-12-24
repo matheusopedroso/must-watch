@@ -255,3 +255,23 @@ test('personagem: "Mãe do X", "Pai da X", "X\'s Mom", "Friend of X" não são o
   assert.equal(mesmoPersonagem('Young Hae Sung', 'Hae Sung'), true)
   assert.equal(mesmoPersonagem('Anakin Skywalker / Darth Vader', 'Darth Vader'), true)
 })
+
+test('linhasForaDoElencoSeguras: o lote só aceita o ator achado fora do elenco com a página provada pelo elenco', async () => {
+  const { linhasForaDoElencoSeguras } = await import('@/utils/correspondenciaWiki')
+  const doElenco = (n) => ({ como: 'nome', jeito: null, situacao: 'novo', ator: { id: n } })
+  const fora = { como: 'nome', jeito: 'fora-do-elenco', situacao: 'novo', ator: { id: 99, foraDoElenco: true } }
+  const semAtor = { como: null, situacao: 'sem-ator', ator: null }
+  const provada = { linhas: [doElenco(1), doElenco(2), doElenco(3), semAtor] } // 3 pelo nome: PROVA_PELO_NOME
+  const comFora = { linhas: [doElenco(1), doElenco(2), doElenco(3), fora] }
+  assert.deepEqual(linhasForaDoElencoSeguras(comFora, provada, false), [fora])
+  // a página não provada (2 nomes, sem o ano): nada de fora do elenco
+  const fraca = { linhas: [doElenco(1), doElenco(2), semAtor] }
+  assert.deepEqual(linhasForaDoElencoSeguras(comFora, fraca, false), [])
+  // com o ano batendo, basta um ator do elenco
+  assert.deepEqual(linhasForaDoElencoSeguras(comFora, { linhas: [doElenco(1), semAtor] }, true), [fora])
+  // sem ninguém do elenco, nem com o ano
+  assert.deepEqual(linhasForaDoElencoSeguras(comFora, { linhas: [semAtor] }, true), [])
+  // homônimo, voz que já existe (soma/igual) e "parecido" ficam de fora
+  const outros = { linhas: [{ ...fora, jeito: 'homonimo' }, { ...fora, situacao: 'soma' }, { ...fora, situacao: 'igual' }] }
+  assert.deepEqual(linhasForaDoElencoSeguras(outros, provada, false), [])
+})

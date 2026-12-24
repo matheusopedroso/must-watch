@@ -35,7 +35,9 @@ function ioDoServidor({ tmdb, indiceAberto, lerDoc }) {
   return {
     async buscarAtores(nome) {
       const d = await umaVez(`busca:${nome}`, () => tmdb('search/person', { query: nome, include_adult: 'false' }))
-      return (d?.results || []).map((p) => ({ id: p.id, nome: p.name, foto: p.profile_path || null }))
+      // só quem atua (o ator fora do elenco, motor → atorForaDoElenco): o diretor de mesmo nome não é o ator da ficha
+      return (d?.results || []).filter((p) => !p.known_for_department || p.known_for_department === 'Acting')
+        .map((p) => ({ id: p.id, nome: p.name, foto: p.profile_path || null }))
     },
     async origemDaPessoa(id) {
       const p = await umaVez(`pessoa:${id}`, () => tmdb(`person/${id}`))
@@ -101,7 +103,7 @@ async function planoDaObra(ctx, { chave, dados = {} }, { topico = null, midia: m
       throw Object.assign(new Error(`o DubLanet não respondeu (${erro?.message || erro})`), { code: 'dublanet-fora' })
     }
   }
-  const r = await ctx.motor.escolherTopicoDaObra(midia, { topicos, paraLer, fichas }, existentesDe, personagemDe)
+  const r = await ctx.motor.escolherTopicoDaObra(midia, { topicos, paraLer, fichas }, existentesDe, personagemDe, { foraDoElencoSeguro: true })
   if (!r?.resultado) return saida({ status: 'sem-dublanet', titulo: midia.titulo, motivo: r?.motivo || null })
 
   // as divergências (outro dublador para quem já tem voz): vão para a obra e para a Auditoria, como no navegador
@@ -152,7 +154,7 @@ async function planoDaVersao(ctx, { chave, dados }, topico, midia, saida) {
   } catch (erro) {
     throw Object.assign(new Error(`o DubLanet não respondeu (${erro?.message || erro})`), { code: 'dublanet-fora' })
   }
-  const r = await ctx.motor.escolherTopicoDaObra(midia, { topicos: [topico], paraLer: [topico], fichas: new Map([[topico.tid, lido]]) }, existentesDe, personagemDe)
+  const r = await ctx.motor.escolherTopicoDaObra(midia, { topicos: [topico], paraLer: [topico], fichas: new Map([[topico.tid, lido]]) }, existentesDe, personagemDe, { foraDoElencoSeguro: true })
   if (!r?.resultado) return saida({ status: 'sem-dublanet', titulo: midia.titulo, motivo: r?.motivo || null })
   const padrao = r.resultado.estudios.length === 1 ? r.resultado.estudios[0] : null
   let fichaVinda = g.normalizarFicha(r.resultado.ficha)
@@ -164,7 +166,7 @@ async function planoDaVersao(ctx, { chave, dados }, topico, midia, saida) {
   // a versão gravada que o tópico é (pelo estúdio ou pelas mesmas vozes) e, nela, sem as divergências (utils/versoesDoDublanet.js)
   const alvo = g.versaoAlvoNaObra(r.resultado.linhas, fichaAtual, fichaVinda)
   fichaVinda = alvo.ficha
-  const seguras = g.semDivergenciasNaVersao(g.linhasSegurasDaVersao(r.resultado, r.topico?.anoBate), alvo.alvo, fichaAtual)
+  const seguras = g.semDivergenciasNaVersao([...g.linhasSegurasDaVersao(r.resultado, r.topico?.anoBate), ...(r.foraDoElenco || [])], alvo.alvo, fichaAtual)
   const vozes = g.vozesDaVersao(seguras)
   // as vozes adicionais que faltam também contam como novidade (18/12/2026): a versão sem voz nova do elenco ainda
   // completa a obra com elas — as linhas seguras (mesmo as 'igual') provam que o tópico é desta obra

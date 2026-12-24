@@ -83,7 +83,7 @@ async function principal() {
     }
     console.log(`${chave} ${plano.titulo}: ${plano.status}${plano.motivo ? ` (${plano.motivo})` : ''}, ${plano.vozes || 0} vozes, ~${custo} gravações${plano.url ? ` · ${plano.url}` : ''}`)
     // a mesma lista nos registros (o resumo da execução só abre no navegador)
-    for (const e of entradas) console.log(`  ${e.ator.nome} (${e.ator.personagemBr || e.ator.personagem || '?'}) → ${e.lista.map((d) => `${d.nome}${d.estudio ? ` [${d.estudio}]` : ''}`).join(', ')}`)
+    for (const e of entradas) console.log(`  ${e.ator.nome}${e.ator.foraDoElenco ? ' [FORA DO ELENCO]' : ''} (${e.ator.personagemBr || e.ator.personagem || '?'}) → ${e.lista.map((d) => `${d.nome}${d.estudio ? ` [${d.estudio}]` : ''}`).join(', ')}`)
     // as vozes adicionais que entram junto (utils/loteDublanet.js → vozesSegurasDoLote): a lista final da obra
     const vozesDaObra = plano.paraGravar?.conferido?.vozesAdicionais
     if (vozesDaObra) {
