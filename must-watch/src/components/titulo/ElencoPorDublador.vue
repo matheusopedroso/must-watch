@@ -72,6 +72,7 @@ function abrirDublador() {
 
 <style scoped>
 /* cartões em pé, quantos couberem (no celular, 2 ou 3 por linha) */
-.grade-dubladores { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); }
-@media (max-width: 560px) { .grade-dubladores { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 16px 8px; } }
+/* menos dubladores por linha (eram até 3 no celular): cada cartão tem foto, nome, personagem e o ator embaixo */
+.grade-dubladores { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 24px 16px; }
+@media (max-width: 560px) { .grade-dubladores { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; } }
 </style>
