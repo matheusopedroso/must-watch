@@ -87,3 +87,14 @@ test('parte grande demais segue em continuações, e o app junta tudo de volta',
   assert.equal(juntarPartes([inteiro.partes[0]]), inteiro.partes[0])
   assert.deepEqual(inteiro.principal.continuacoes, [])
 })
+
+test('personagensDaBusca: a parte do índice é lida UMA vez (2 MB de JSON a cada tecla prendia o celular)', async () => {
+  const { personagensDaBusca } = await import('@/utils/personagens')
+  let leituras = 0
+  const itens = JSON.stringify([['Homer Simpson', 's1', 0, 'Dan Castellaneta'], ['Bart Simpson', 's1', 0, 'Nancy Cartwright']])
+  const doc = { get itens() { leituras++; return itens }, obras: JSON.stringify({ s1: ['Os Simpsons', null, 1989] }), vozes: JSON.stringify([[7, 'Carlos Alberto']]) }
+  assert.equal(personagensDaBusca(doc, 'homer')[0].personagem, 'Homer Simpson')
+  assert.equal(personagensDaBusca(doc, 'bart')[0].personagem, 'Bart Simpson')
+  assert.equal(personagensDaBusca(doc, 'zzzz').length, 0) // as duas passadas (exato e parecido) sem reler
+  assert.equal(leituras, 1)
+})

@@ -74,15 +74,30 @@ export function personagensDaBusca(docParte, texto, max = MAX_PERSONAGENS) {
   return exatos.length ? exatos : personagensQueBatem(docParte, texto, max, comecaParecido)
 }
 
+/*
+ * A parte do índice já lida (24/12/2026): o JSON (~2 MB, ~19 mil personagens) e as palavras de cada nome, uma vez por
+ * documento — antes cada busca (e as duas passadas, exata e parecida) relia e normalizava tudo, e o celular travava.
+ * WeakMap: some junto com o documento (services/firebase/indices.js guarda as partes da sessão).
+ */
+const partesLidas = new WeakMap()
+function parteLida(docParte) {
+  let lida = partesLidas.get(docParte)
+  if (!lida) {
+    const itens = json(docParte.itens, [])
+    lida = { itens, palavras: itens.map(([personagem]) => palavrasDoNome(personagem)), obras: json(docParte.obras, {}), vozes: json(docParte.vozes, []) }
+    partesLidas.set(docParte, lida)
+  }
+  return lida
+}
+
 function personagensQueBatem(docParte, texto, max, bate) {
   const busca = palavrasDoNome(texto)
   if (!docParte || !busca.length) return []
-  const itens = json(docParte.itens, [])
-  const obras = json(docParte.obras, {})
-  const vozes = json(docParte.vozes, [])
+  const { itens, palavras: palavrasDe, obras, vozes } = parteLida(docParte)
   const grupos = new Map()
-  for (const [personagem, curta, posVoz, ator] of itens) {
-    const palavras = palavrasDoNome(personagem)
+  for (let i = 0; i < itens.length; i++) {
+    const [personagem, curta, posVoz, ator] = itens[i]
+    const palavras = palavrasDe[i]
     if (!busca.every((b) => palavras.some((p) => bate(p, b)))) continue
     const chaveObra = chaveLonga(curta)
     const info = obras[curta]
