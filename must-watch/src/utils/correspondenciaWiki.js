@@ -15,6 +15,7 @@ const normal = (t) => palavras(t).join(' ')
  */
 import { nomeForaDoLatim, nomesLatinos } from '@/utils/nomeLatino'
 import { paraComparar } from '@/utils/texto'
+import { normalizarNome } from '@/utils/personagens'
 export { nomeForaDoLatim, nomesLatinos }
 
 /* romanização japonesa com e sem vogal longa: "Kôra" = "Koura" = "Kora", "Ohno" = "Ono" */
@@ -245,6 +246,26 @@ export const paginaProvadaPeloNome = (resultado) => (resultado?.linhas || [])
  * sozinha (22/12/2026). Vale para o lote da wiki e o do DubLanet (loteDublanet.js → linhasSegurasDaVersao).
  */
 export const temAtorDoElenco = (resultado) => (resultado?.linhas || []).some((l) => l.como === 'nome' || l.como === 'personagem')
+/*
+ * O ator FORA do elenco do TMDB no lote (24/12/2026): a fonte traz o ator e o personagem, mas o elenco da obra no TMDB
+ * não tem esse ator (anime e papéis pequenos). O lote procura o nome entre as pessoas do TMDB (motor: foraDoElenco)
+ * só DEPOIS da escolha do tópico, e a linha achada assim nunca prova nada: entra só com a página provada pelo ELENCO
+ * (o ano batendo com alguém do elenco, ou PROVA_PELO_NOME atores casados pelo nome), o nome igual a UMA pessoa só
+ * (o homônimo fica para a prévia) e a voz nova.
+ *   resultadoComFora: as linhas lidas com a procura; resultado: as mesmas, só com o elenco (a prova)
+ */
+export const provadaPeloElenco = (resultado, anoBate) => temAtorDoElenco(resultado) && Boolean(anoBate || paginaProvadaPeloNome(resultado))
+// o personagem de linha quebrada da ficha ("1ªvoz)Joe Bucci (David Hart"): o nome à esquerda nem é o ator
+const personagemQuebrado = (p) => /[()]|\b\d+\s*[ªº]?\s*voz\b|\bvoz\b/i.test(String(p || ''))
+export const linhasForaDoElencoSeguras = (resultadoComFora, resultado, anoBate, { dubladores = [] } = {}) => {
+  if (!provadaPeloElenco(resultado, anoBate)) return []
+  // a pessoa achada que o app conhece como DUBLADOR (24/12/2026: "Sílvia Goiabeira" do lado do ator numa linha quebrada)
+  const ids = new Set(dubladores.map((d) => String(d.id)))
+  const nomes = new Set(dubladores.map((d) => normalizarNome(d.nome)).filter(Boolean))
+  const ehDublador = (a) => ids.has(String(a.id)) || nomes.has(normalizarNome(a.nome))
+  return (resultadoComFora?.linhas || []).filter((l) => l.ator && l.jeito === 'fora-do-elenco' && l.situacao === 'novo'
+    && !personagemQuebrado(l.ator.personagem) && !ehDublador(l.ator))
+}
 export const linhasSeguras = (resultado, anoBate) => {
   if (!temAtorDoElenco(resultado)) return []
   const provada = anoBate || paginaProvadaPeloNome(resultado)

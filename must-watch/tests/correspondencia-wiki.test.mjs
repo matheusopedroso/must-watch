@@ -255,3 +255,36 @@ test('personagem: "Mãe do X", "Pai da X", "X\'s Mom", "Friend of X" não são o
   assert.equal(mesmoPersonagem('Young Hae Sung', 'Hae Sung'), true)
   assert.equal(mesmoPersonagem('Anakin Skywalker / Darth Vader', 'Darth Vader'), true)
 })
+
+test('linhasForaDoElencoSeguras: o lote só aceita o ator achado fora do elenco com a página provada pelo elenco', async () => {
+  const { linhasForaDoElencoSeguras } = await import('@/utils/correspondenciaWiki')
+  const doElenco = (n) => ({ como: 'nome', jeito: null, situacao: 'novo', ator: { id: n } })
+  const fora = { como: 'nome', jeito: 'fora-do-elenco', situacao: 'novo', ator: { id: 99, foraDoElenco: true } }
+  const semAtor = { como: null, situacao: 'sem-ator', ator: null }
+  const provada = { linhas: [doElenco(1), doElenco(2), doElenco(3), semAtor] } // 3 pelo nome: PROVA_PELO_NOME
+  const comFora = { linhas: [doElenco(1), doElenco(2), doElenco(3), fora] }
+  assert.deepEqual(linhasForaDoElencoSeguras(comFora, provada, false), [fora])
+  // a página não provada (2 nomes, sem o ano): nada de fora do elenco
+  const fraca = { linhas: [doElenco(1), doElenco(2), semAtor] }
+  assert.deepEqual(linhasForaDoElencoSeguras(comFora, fraca, false), [])
+  // com o ano batendo, basta um ator do elenco
+  assert.deepEqual(linhasForaDoElencoSeguras(comFora, { linhas: [doElenco(1), semAtor] }, true), [fora])
+  // sem ninguém do elenco, nem com o ano
+  assert.deepEqual(linhasForaDoElencoSeguras(comFora, { linhas: [semAtor] }, true), [])
+  // homônimo, voz que já existe (soma/igual) e "parecido" ficam de fora
+  const outros = { linhas: [{ ...fora, jeito: 'homonimo' }, { ...fora, situacao: 'soma' }, { ...fora, situacao: 'igual' }] }
+  assert.deepEqual(linhasForaDoElencoSeguras(outros, provada, false), [])
+})
+
+test('linhasForaDoElencoSeguras: a pessoa achada que é DUBLADOR (linha quebrada da ficha) e o personagem quebrado ficam de fora', async () => {
+  const { linhasForaDoElencoSeguras } = await import('@/utils/correspondenciaWiki')
+  const doElenco = (n) => ({ como: 'nome', jeito: null, situacao: 'novo', ator: { id: n } })
+  const provada = { linhas: [doElenco(1), doElenco(2), doElenco(3)] }
+  const fora = (id, nome, personagem) => ({ como: 'nome', jeito: 'fora-do-elenco', situacao: 'novo', ator: { id, nome, personagem, foraDoElenco: true } })
+  const dubladora = fora(50, 'Sílvia Goiabeira', '1ªvoz)Joe Bucci (David Hart')
+  const comoDublador = fora(51, 'Silvia Goiabeira', 'David Hart') // o mesmo nome sem acento
+  const quebrado = fora(52, 'Joe Bucci', '1ª voz) David Hart')
+  const bom = fora(53, 'Kevin Fry', 'Detetive Particular')
+  const dubladores = [{ id: 50, nome: 'Sílvia Goiabeira' }]
+  assert.deepEqual(linhasForaDoElencoSeguras({ linhas: [dubladora, comoDublador, quebrado, bom] }, provada, false, { dubladores }), [bom])
+})

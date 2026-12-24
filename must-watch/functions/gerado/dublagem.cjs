@@ -2997,6 +2997,8 @@ var dublagemParaHtml = (doc) => doc ? so(doc, [
 // src/utils/nomeLatino.js
 var nomeForaDoLatim = (nome) => Boolean(String(nome || "").trim()) && !/\p{Script=Latin}/u.test(nome);
 var nomesLatinos = (nomes = []) => [...new Set((Array.isArray(nomes) ? nomes : []).map((n) => String(n || "").trim()).filter((n) => /\p{Script=Latin}/u.test(n) && /^[\p{Script=Latin}\s.'’-]+$/u.test(n)))].slice(0, 8);
+// src/utils/personagens.js
+var normalizarNome$1 = (nome) => semAcentoMinusculo(nome).replace(/\([^)]*\)/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
 // src/utils/correspondenciaWiki.js
 var palavras = (t) => paraComparar(t).split(" ").filter(Boolean);
 var normal = (t) => palavras(t).join(" ");
@@ -3249,6 +3251,15 @@ function casarLinha(linha, elenco = [], { ficha = false } = {}) {
 var PROVA_PELO_NOME = 3;
 var paginaProvadaPeloNome = (resultado) => (resultado?.linhas || []).filter((l) => l.como === "nome" && l.jeito !== "parecido" && l.jeito !== "homonimo").length >= 3;
 var temAtorDoElenco = (resultado) => (resultado?.linhas || []).some((l) => l.como === "nome" || l.como === "personagem");
+var provadaPeloElenco = (resultado, anoBate) => temAtorDoElenco(resultado) && Boolean(anoBate || paginaProvadaPeloNome(resultado));
+var personagemQuebrado = (p) => /[()]|\b\d+\s*[ªº]?\s*voz\b|\bvoz\b/i.test(String(p || ""));
+var linhasForaDoElencoSeguras = (resultadoComFora, resultado, anoBate, { dubladores = [] } = {}) => {
+	if (!provadaPeloElenco(resultado, anoBate)) return [];
+	const ids = new Set(dubladores.map((d) => String(d.id)));
+	const nomes = new Set(dubladores.map((d) => normalizarNome$1(d.nome)).filter(Boolean));
+	const ehDublador = (a) => ids.has(String(a.id)) || nomes.has(normalizarNome$1(a.nome));
+	return (resultadoComFora?.linhas || []).filter((l) => l.ator && l.jeito === "fora-do-elenco" && l.situacao === "novo" && !personagemQuebrado(l.ator.personagem) && !ehDublador(l.ator));
+};
 var linhasSeguras = (resultado, anoBate) => {
 	if (!temAtorDoElenco(resultado)) return [];
 	const provada = anoBate || paginaProvadaPeloNome(resultado);
@@ -6311,15 +6322,30 @@ function criarMotorDeImportacao(io) {
 			});
 		}
 		const escolha = escolherTopicoLido(lidos);
-		if (escolha.lido) return escolha.lido;
+		if (escolha.lido) return comForaDoElenco(escolha.lido);
 		if (escolha.motivo === "varios-topicos") return {
 			motivo: "varios-topicos",
 			topicos: lidos.filter((l) => linhasQueBatem(l)).map((l) => l.topico)
 		};
-		return paraLer.length === 1 ? lidos[0] : {
+		return paraLer.length === 1 ? comForaDoElenco(lidos[0]) : {
 			motivo: "nenhum-bateu",
 			topicos: paraLer
 		};
+		async function comForaDoElenco(lido) {
+			if (!opcoes.foraDoElencoSeguro || !lido?.resultado || !provadaPeloElenco(lido.resultado, lido.topico?.anoBate)) return lido;
+			if (!lido.resultado.linhas?.some((l) => l.situacao === "sem-ator")) return lido;
+			const fora = linhasForaDoElencoSeguras(await montarLinhas(lido.texto, midia, existentesDe, {
+				...opcoes,
+				origem: "dublanet",
+				personagemDe,
+				foraDoElenco: true
+			}), lido.resultado, lido.topico?.anoBate, { dubladores: await dubladoresDoApp() });
+			return fora.length ? {
+				...lido,
+				foraDoElenco: fora,
+				seguras: [...lido.seguras || [], ...fora]
+			} : lido;
+		}
 	}
 	return {
 		dubladorNoTmdb,
