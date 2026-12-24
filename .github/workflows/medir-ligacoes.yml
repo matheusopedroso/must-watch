@@ -1,0 +1,42 @@
+# Mede as LIGAÇÕES da dublagem (scripts/medirLigacoes.cjs): quantos papéis salvos ficaram ligados ao elenco do TMDB
+# e quantos pela metade (ator só do app, só o personagem, fora do elenco). NADA é gravado. Custo: 1 leitura por obra
+# da amostra. Resultado no resumo da execução; a lista no artefato.
+name: Medir as ligações da dublagem
+on:
+  workflow_dispatch:
+    inputs:
+      amostra:
+        description: Quantas obras ler (1 leitura cada)
+        default: '3000'
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: must-watch
+jobs:
+  medir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: must-watch/functions/package-lock.json
+      - name: Instalar dependências
+        run: (cd functions && npm ci --omit=dev)
+      - uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - name: Medir
+        env:
+          AMOSTRA: ${{ inputs.amostra }}
+        run: node scripts/medirLigacoes.cjs --amostra "$AMOSTRA"
+      - name: Guardar a lista
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ligacoes
+          path: must-watch/ligacoes.json
+          if-no-files-found: ignore
