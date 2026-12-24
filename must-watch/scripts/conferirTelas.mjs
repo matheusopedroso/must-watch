@@ -57,6 +57,8 @@ const CASOS = [
   { nome: 'auditoria-nao-importadas', caminho: '/auditoria', largura: 1100, ver: ['Não importadas', 'Para conferir', 'Páginas alteradas', 'Erros · 2', 'Matrix', 'A wiki não respondeu'] },
   { nome: 'conferir-populares', caminho: '/auditoria?aba=conferir&fonte=dublanet&ordem=populares', largura: 400, ver: ['Mais populares no Brasil', '10% da base revisada', '40 conferidas nos últimos 7 dias', '519 cadastradas à mão', 'nº 40 no Brasil', 'nº 120 no Brasil', 'Green Book: O Guia'] },
   { nome: 'auditoria-lote-dublanet', caminho: '/auditoria?aba=conferir&fonte=dublanet', largura: 400, ver: ['DubLanet', 'Chame a Parteira', '2 dublagens para conferir', 'Importada em 15/12/2026'] },
+  // o topo do admin no celular: o uso do dia desce para a linha de baixo (não espreme o título)
+  { nome: 'topo-admin-celular', caminho: '/topo-admin', largura: 400, altura: 300, ver: ['leituras', 'gravações'] },
   { nome: 'modal-sem-wiki-celular', caminho: '/modal?semwiki=1', largura: 400, ver: ['Naruto (Clássico)', 'Tópico do DubLanet'] },
 ]
 

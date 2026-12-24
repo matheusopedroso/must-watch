@@ -129,7 +129,7 @@ useEventListener(document, 'keydown', (e) => {
           <p v-if="route.meta.subtitulo" class="subtitulo">{{ route.meta.subtitulo }}</p>
         </div>
         <!-- o uso do Firestore hoje (leituras e gravações), em toda tela do admin -->
-        <UsoDoDia class="m-l-auto" compacto />
+        <UsoDoDia class="uso m-l-auto" compacto />
         <button class="botao-icone lupa radius-pilula" type="button" aria-label="Buscar no admin" @click="abrirBusca">
           <IconeApp nome="lupa" />
         </button>
@@ -201,6 +201,12 @@ h1 { margin: 0; font-family: var(--display); font-size: 1.6rem; line-height: 1.2
   }
   h1 { font-size: 1.15rem; }
   .subtitulo { display: none; }
+}
+/* celular: o uso do dia não cabe ao lado do título; desce para uma linha própria, embaixo (a lupa fica na 1ª) */
+@media (max-width: 720px) {
+  .topo { flex-wrap: wrap; row-gap: 8px; }
+  .lupa { margin-left: auto; }
+  .uso { order: 3; flex-basis: 100%; margin-left: 0; flex-wrap: wrap; white-space: normal; }
 }
 @media (prefers-reduced-motion: reduce) { .lateral { transition: none; } }
 </style>

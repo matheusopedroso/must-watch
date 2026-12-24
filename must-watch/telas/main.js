@@ -32,6 +32,7 @@ const telas = {
   '/modal': () => import('@/components/ModalImportarDublagem.vue'),
   '/lote-dublanet': () => import('@/components/admin/LoteDublanetAdmin.vue'),
   '/auditoria': () => import('@/views/admin/AuditoriaView.vue'),
+  '/topo-admin': () => import('@/views/admin/AdminLayout.vue'),
   '/elenco-cards': () => import('@/components/titulo/AbaElencoCards.vue'),
   '/dubladores-titulo': () => import('@/components/titulo/AbaDubladores.vue'),
   '/titulos-dublados': () => import('@/components/pessoa/AbaTitulosDublados.vue'),
@@ -56,10 +57,15 @@ if (caminho === '/completar-dubladores') {
 const Tela = (await (telas[caminho] || telas['/lote'])()).default
 // as rotas com nome que as telas linkam (RouterLink por nome quebra sem elas)
 const vazio = { render: () => null }
-const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: Tela }, { path: '/titulo/:tipo/:id', name: 'detalhes', component: vazio }, { path: '/admin/auditoria', name: 'auditoria', component: vazio }, { path: '/titulo/:tipo/:id/elenco', name: 'elenco', component: vazio }, { path: '/ator/:id', name: 'ator', component: vazio }, { path: '/entrar', name: 'entrar', component: vazio }, { path: '/dubladores', name: 'dubladores', component: vazio }, { path: '/sobre', name: 'sobre', component: vazio }, { path: '/ajustes', name: 'ajustes', component: vazio }] })
+// o topo do admin: o RouterView dele mostraria a própria tela de novo; o menu linka as telas do admin por nome
+const { MENU_ADMIN } = await import('@/utils/adminMenu')
+const doMenu = caminho === '/topo-admin'
+  ? [...new Set(MENU_ADMIN.flatMap((s) => s.itens.map((i) => i.para?.name)).filter((n) => n && n !== 'auditoria'))].map((name) => ({ path: `/m/${name}`, name, component: vazio }))
+  : []
+const router = createRouter({ history: createMemoryHistory(), routes: [...doMenu, { path: '/', component: doMenu.length ? vazio : Tela }, { path: '/inicio', name: 'home', component: vazio }, { path: '/m/importacao-lote', name: 'importacao-lote', component: vazio }, { path: '/titulo/:tipo/:id', name: 'detalhes', component: vazio }, { path: '/admin/auditoria', name: 'auditoria', component: vazio }, { path: '/titulo/:tipo/:id/elenco', name: 'elenco', component: vazio }, { path: '/ator/:id', name: 'ator', component: vazio }, { path: '/entrar', name: 'entrar', component: vazio }, { path: '/dubladores', name: 'dubladores', component: vazio }, { path: '/sobre', name: 'sobre', component: vazio }, { path: '/ajustes', name: 'ajustes', component: vazio }] })
 const App = {
   render: () => h('div', { class: 'admin', style: 'padding:24px;max-width:1100px' }, [
-    caminho === '/modal' ? h(Tela, { aberto: true, midia: anime }) : ['/consertar-nomes', '/limpar-sem-obras', '/juntar-estudios', '/consertar-estudios'].includes(caminho) ? h(Tela, { aberto: true }) : caminho === '/titulos-dublados' ? h(Tela, { titulos: titulosFalsos, nomePessoa: 'Fulano' }) : caminho === '/elenco-cards' ? h(Tela, { midia: midiaElenco, podeEditar: new URLSearchParams(location.search).has('admin') }) : caminho === '/dubladores-titulo' ? h(Tela, { midia: midiaElenco }) : h(Tela),
+    caminho === '/topo-admin' ? h(Tela) : caminho === '/modal' ? h(Tela, { aberto: true, midia: anime }) : ['/consertar-nomes', '/limpar-sem-obras', '/juntar-estudios', '/consertar-estudios'].includes(caminho) ? h(Tela, { aberto: true }) : caminho === '/titulos-dublados' ? h(Tela, { titulos: titulosFalsos, nomePessoa: 'Fulano' }) : caminho === '/elenco-cards' ? h(Tela, { midia: midiaElenco, podeEditar: new URLSearchParams(location.search).has('admin') }) : caminho === '/dubladores-titulo' ? h(Tela, { midia: midiaElenco }) : h(Tela),
   ]),
 }
 const pinia = createPinia()
