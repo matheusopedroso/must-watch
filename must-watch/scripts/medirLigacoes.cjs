@@ -8,7 +8,7 @@
  *   só personagem  a voz e o personagem, sem ator nenhum
  *   vozes adicionais  a voz sem ator e sem personagem
  * NADA é gravado. Custo: 1 leitura a cada mil (a contagem) + 1 por obra da amostra (--amostra, padrão 3000).
- *   node scripts/medirLigacoes.cjs [--amostra 3000]
+ *   node scripts/medirLigacoes.cjs [--amostra 3000] [--de serie:]   (--de: começa por essa chave; sem ela, pelos filmes)
  * Workflow: .github/workflows/medir-ligacoes.yml. As obras com mais papéis pela metade no artefato ligacoes.json.
  */
 const path = require('node:path')
@@ -24,14 +24,16 @@ function classificar(atorId, ator) {
 async function principal() {
   const doFunctions = require('node:module').createRequire(path.join(__dirname, '..', 'functions', 'package.json'))
   const { initializeApp, applicationDefault } = doFunctions('firebase-admin/app')
-  const { getFirestore } = doFunctions('firebase-admin/firestore')
+  const { getFirestore, FieldPath } = doFunctions('firebase-admin/firestore')
   const i = process.argv.indexOf('--amostra')
   const amostra = Math.min(20000, Math.max(1, Number(i >= 0 ? process.argv[i + 1] : 3000) || 3000))
+  const k = process.argv.indexOf('--de')
+  const de = k >= 0 ? String(process.argv[k + 1] || '') : '' // 'serie:' = começa pelas séries
   initializeApp({ credential: applicationDefault() })
   const db = getFirestore()
 
   const total = (await db.collection('dublagens').count().get()).data().count
-  const docs = (await db.collection('dublagens').select('atores', 'vozesAdicionais').limit(amostra).get()).docs
+  const docs = (await (de ? db.collection('dublagens').orderBy(FieldPath.documentId()).startAt(de) : db.collection('dublagens')).select('atores', 'vozesAdicionais').limit(amostra).get()).docs
   const soma = { ligado: 0, foraDoElenco: 0, atorLocal: 0, atorLocalSemPersonagem: 0, soPersonagem: 0, vozesAdicionais: 0 }
   const porTipo = {}
   const obras = []

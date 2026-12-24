@@ -8,6 +8,9 @@ on:
       amostra:
         description: Quantas obras ler (1 leitura cada)
         default: '3000'
+      de:
+        description: Começar por (ex. serie:) — vazio = filmes
+        default: ''
 permissions:
   contents: read
 defaults:
@@ -32,7 +35,8 @@ jobs:
       - name: Medir
         env:
           AMOSTRA: ${{ inputs.amostra }}
-        run: node scripts/medirLigacoes.cjs --amostra "$AMOSTRA"
+          DE: ${{ inputs.de }}
+        run: node scripts/medirLigacoes.cjs --amostra "$AMOSTRA" ${DE:+--de "$DE"}
       - name: Guardar a lista
         if: always()
         uses: actions/upload-artifact@v7
