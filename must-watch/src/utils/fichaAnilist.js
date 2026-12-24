@@ -61,13 +61,15 @@ const limpar = (nome) => String(nome || '').replace(/[():/;,[\]{}]/g, ' ').repla
  * Os personagens (edges do GraphQL: { role, node: { name: { full } }, voiceActors: [...] }) → a ficha em texto.
  *   vozesJp: Map(id do personagem → nome do seiyuu) — a mesma consulta traz os japoneses à parte
  * Fica só quem tem voz em português de fora de Portugal; principais primeiro, depois coadjuvantes.
- * → { texto, linhas, portugal } (portugal: quantas vozes de Portugal saíram)
+ * → { texto, linhas, portugal, seiyuus } (portugal: quantas vozes de Portugal saíram; seiyuus: { nome na ficha: código do
+ *   AniList } de quem entrou, para o Wikidata ligar ao TMDB: services/anilist.js)
  */
 const ORDEM_PAPEL = { MAIN: 0, SUPPORTING: 1, BACKGROUND: 2 }
 export function fichaDosPersonagens(edges = []) {
   let portugal = 0
   const vistas = new Set()
   const linhas = []
+  const seiyuus = {}
   const ordenados = [...edges].sort((a, b) => (ORDEM_PAPEL[a?.role] ?? 3) - (ORDEM_PAPEL[b?.role] ?? 3))
   for (const e of ordenados) {
     const personagem = limpar(e?.node?.name?.full)
@@ -85,8 +87,9 @@ export function fichaDosPersonagens(edges = []) {
     if (vistas.has(linha)) continue // o mesmo personagem repetido na paginação
     vistas.add(linha)
     linhas.push(linha)
+    if (seiyuu && Number(e.japones?.id) > 0) seiyuus[seiyuu] = Number(e.japones.id)
   }
-  return { texto: linhas.join('\n'), linhas: linhas.length, portugal }
+  return { texto: linhas.join('\n'), linhas: linhas.length, portugal, seiyuus }
 }
 
 /*

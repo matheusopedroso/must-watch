@@ -6097,7 +6097,24 @@ function criarMotorDeImportacao(io) {
 			noTmdb: null
 		};
 	}
-	async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = {}, origem: origemDaFicha = "ficha", personagemDe = () => null, foraDoElenco = false, soPersonagem = true } = {}) {
+	async function atorConhecido(linha, atoresConhecidos) {
+		const id = Number(atoresConhecidos[normalizarNome(String(linha?.original || ""))]);
+		if (!id) return {};
+		const p = await io.origemDaPessoa(id);
+		return {
+			ator: {
+				id,
+				nome: p?.nome || String(linha.original).trim(),
+				foto: p?.foto || null,
+				personagem: linha.personagem || "",
+				foraDoElenco: true
+			},
+			como: "nome",
+			jeito: "fora-do-elenco",
+			noTmdb: null
+		};
+	}
+	async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = {}, origem: origemDaFicha = "ficha", personagemDe = () => null, foraDoElenco = false, soPersonagem = true, atoresConhecidos = null } = {}) {
 		const validas = midia?.tipo === "serie" ? numerosTemporadas(midia) : [];
 		const { ehWiki, origem, lido, elenco, casamentos } = await lerECasar(wikitexto, midia, {
 			origem: origemDaFicha,
@@ -6117,6 +6134,7 @@ function criarMotorDeImportacao(io) {
 					noTmdb: null
 				};
 			}
+			if (!casou.ator && atoresConhecidos && !ehLinhaSoDePersonagem(linha)) casou = await atorConhecido(linha, atoresConhecidos);
 			if (!casou.ator && foraDoElenco && !ehLinhaSoDePersonagem(linha)) casou = await atorForaDoElenco(linha);
 			const automatico = soPersonagem && !casou.ator && ehLinhaSoDePersonagem(linha);
 			if (automatico) casou = {

@@ -129,3 +129,20 @@ test('motor: o estúdio que mudou de nome entra com o nome atual (dublador e fic
   assert.equal(d.estudio, 'Wan Marc')
   assert.deepEqual(d.estudios, ['Wan Marc', 'Delart'])
 })
+
+test('motor: o seiyuu fora do elenco ligado pelo código (AniList → Wikidata → TMDB), com nome e foto do TMDB', async () => {
+  const { io, pedidos } = ioDeMentira({ origem: { 122193: { nome: 'Hiromi Tsuru', foto: '/h.jpg', area: 'Acting' } } })
+  const motor = criarMotorDeImportacao(io)
+  const anime = { chave: 'serie:12971', tipo: 'serie', id: 12971, titulo: 'Dragon Ball Z', ano: '1989', elenco: [{ id: 1, nome: 'Masako Nozawa', personagem: 'Goku' }] }
+  const texto = 'Hiromi Tsuru (Bulma): Tânia Gaidarji\nMasako Nozawa (Goku): Wendel Bezerra\nOutro Seiyuu (Kuririn): Fulano'
+  const r = await motor.montarLinhas(texto, anime, nada, { origem: 'anilist', atoresConhecidos: { 'hiromi tsuru': 122193 } })
+  const bulma = r.linhas.find((l) => l.linha.personagem === 'Bulma')
+  assert.equal(bulma.ator.id, 122193)
+  assert.equal(bulma.ator.nome, 'Hiromi Tsuru')
+  assert.equal(bulma.ator.foto, '/h.jpg')
+  assert.equal(bulma.ator.foraDoElenco, true)
+  assert.equal(bulma.jeito, 'fora-do-elenco')
+  assert.equal(r.linhas.find((l) => l.linha.personagem === 'Goku').ator.id, 1) // o elenco vence
+  assert.equal(r.linhas.find((l) => l.linha.personagem === 'Kuririn').ator, null) // sem código: segue sem ator
+  assert.equal(pedidos.some(([t, n]) => t === 'busca' && n === 'Hiromi Tsuru'), false) // o ator não é procurado pelo nome
+})

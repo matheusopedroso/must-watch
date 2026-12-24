@@ -104,3 +104,34 @@ export const paginaDoCommons = (arquivo) => `https://commons.wikimedia.org/wiki/
 
 /* a abertura da Wikipédia (resumo da API), sem as sobras: até 5.000 caracteres */
 export const biografiaDoResumo = (resumo) => (resumo?.type === 'standard' ? String(resumo.extract || '').trim().slice(0, 5000) || null : null)
+
+
+/*
+ * A PONTE de códigos (24/12/2026): a pessoa do AniList (P11227, "AniList staff ID") → a mesma pessoa no TMDB (P4985).
+ * Liga o seiyuu que o elenco do anime no TMDB não traz PELO CÓDIGO, sem procurar pelo nome (sem homônimo). Medido no
+ * corpus: 80 de 84 seiyuus "sem ator" ligam. O pedido: services/wikidata.js → tmdbDoAnilist.
+ */
+export const LOTE_WIKIDATA = 200 // códigos por consulta (a consulta vai na URL)
+
+const codigos = (ids) => [...new Set((ids || []).map((v) => String(v)).filter((v) => /^[1-9]\d{0,9}$/.test(v)))]
+
+/* os códigos do AniList → a consulta SPARQL ('' sem códigos) */
+export function consultaTmdbDoAnilist(ids) {
+  const lista = codigos(ids)
+  if (!lista.length) return ''
+  return `SELECT ?aid ?tmdb WHERE { VALUES ?aid { ${lista.map((v) => `"${v}"`).join(' ')} } ?p wdt:P11227 ?aid . ?p wdt:${PROP_TMDB_PESSOA} ?tmdb }`
+}
+
+/* a resposta → { [código do AniList]: código do TMDB }; quem tem dois códigos do TMDB fica de fora (não sabemos qual) */
+export function tmdbDaResposta(json) {
+  const vistos = {}
+  for (const b of json?.results?.bindings || []) {
+    const aid = b?.aid?.value
+    const tmdb = Number(b?.tmdb?.value)
+    if (!aid || !Number.isInteger(tmdb) || tmdb <= 0) continue
+    ;(vistos[aid] ||= new Set()).add(tmdb)
+  }
+  const r = {}
+  for (const [aid, ids] of Object.entries(vistos)) if (ids.size === 1) r[aid] = [...ids][0]
+  return r
+}

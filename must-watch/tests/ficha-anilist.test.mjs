@@ -104,3 +104,14 @@ test('AniList no Importar dublagem: completa os nomes latinos do elenco e não g
   // o crédito da wiki não é trocado pelo do AniList
   assert.match(modal, /fonte\.nome === ANILIST_NOME && dublagens\.fonteDe\(chave\)/)
 })
+
+test('fichaDosPersonagens: guarda o código do AniList de cada seiyuu (para o Wikidata ligar ao TMDB)', async () => {
+  const { fichaDosPersonagens } = await import('@/utils/fichaAnilist')
+  const edges = [
+    { role: 'MAIN', node: { name: { full: 'Bulma' } }, voiceActors: [{ name: { full: 'Tânia Gaidarji' } }], japones: { id: 95100, name: { full: 'Hiromi Tsuru' } } },
+    { role: 'SUPPORTING', node: { name: { full: 'Sem Japonês' } }, voiceActors: [{ name: { full: 'Fulana' } }], japones: null },
+    { role: 'SUPPORTING', node: { name: { full: 'Só japonês' } }, voiceActors: [], japones: { id: 7, name: { full: 'Ninguém Dubla' } } },
+  ]
+  const r = fichaDosPersonagens(edges)
+  assert.deepEqual(r.seiyuus, { 'Hiromi Tsuru': 95100 }) // só de quem entra na ficha
+})

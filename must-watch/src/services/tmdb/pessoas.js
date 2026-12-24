@@ -95,6 +95,8 @@ export function origemDaPessoa(pessoaId) {
       // outros nomes: o nome principal da pessoa e os "também conhecido como" — o crédito da
       // obra pode vir pelo nome artístico ("Chespirito") e a wiki usar o civil ("Roberto Gómez Bolaños")
       .then((d) => ({
+        nome: d?.name || '',
+        foto: d?.profile_path || null,
         localNascimento: d?.place_of_birth || '',
         area: d?.known_for_department || '',
         outrosNomes: [d?.name, ...(Array.isArray(d?.also_known_as) ? d.also_known_as : [])].filter(Boolean),

@@ -191,6 +191,19 @@ async function atorForaDoElenco(linha) {
 
 
 /*
+ * A linha cujo ator já tem o código do TMDB conhecido por outra fonte (atoresConhecidos: { nome normalizado: tmdbId };
+ * o AniList → Wikidata). O nome e a foto vêm do TMDB (origemDaPessoa, 1 consulta em cache). → { ator, como, jeito } ou {}
+ */
+async function atorConhecido(linha, atoresConhecidos) {
+  const id = Number(atoresConhecidos[normalizarNome(String(linha?.original || ''))])
+  if (!id) return {}
+  const p = await io.origemDaPessoa(id)
+  const ator = { id, nome: p?.nome || String(linha.original).trim(), foto: p?.foto || null, personagem: linha.personagem || '', foraDoElenco: true }
+  return { ator, como: 'nome', jeito: 'fora-do-elenco', noTmdb: null }
+}
+
+
+/*
  * Lê o wikitexto (ou uma ficha em texto simples, "Ator: Dublador") e monta as linhas da prévia.
  * existentesDe(atorId) devolve os dubladores já cadastrados para o ator.
  * escolhas: { [idDaPendencia]: atorId } — o ator que o admin escolheu à mão numa importação
@@ -204,7 +217,7 @@ async function atorForaDoElenco(linha) {
  * soPersonagem: a linha que só diz personagem → voz já vem "só o personagem" (personagemAutomatico); false para o
  *   editor, que só grava atores do elenco do TMDB
  */
-async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = {}, origem: origemDaFicha = 'ficha', personagemDe = () => null, foraDoElenco = false, soPersonagem = true } = {}) {
+async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = {}, origem: origemDaFicha = 'ficha', personagemDe = () => null, foraDoElenco = false, soPersonagem = true, atoresConhecidos = null } = {}) {
   const validas = midia?.tipo === 'serie' ? numerosTemporadas(midia) : []
   // ler e casar com o elenco: só regra, a mesma que o corpus de testes confere (utils/lerECasar.js; os
   // nomes latinos do elenco em outro alfabeto vêm do TMDB pelo completarNomesDoElenco daqui)
@@ -228,6 +241,9 @@ async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = {}, ori
     // nem no elenco nem escolhido: o nome da ficha procurado entre as pessoas do TMDB (o ator que o
     // TMDB não creditou nesta obra). Nome igual → liga a ele; mais de um com o nome → pede conferência
     // a linha que só diz o personagem ("Tokomon: Miriam Ficher") não procura: "Sora" acharia uma pessoa qualquer
+    // o ator já CONHECIDO pelo código (o seiyuu do AniList ligado ao TMDB pelo Wikidata: services/anilist.js), antes da
+    // busca pelo nome: sem homônimo
+    if (!casou.ator && atoresConhecidos && !ehLinhaSoDePersonagem(linha)) casou = await atorConhecido(linha, atoresConhecidos)
     if (!casou.ator && foraDoElenco && !ehLinhaSoDePersonagem(linha)) casou = await atorForaDoElenco(linha)
     // "Só o personagem" automático (22/12/2026): a linha que só diz personagem → voz ("Tokomon: Miriam Ficher") fica no
     // personagem, sem ator. Vale na prévia e nos lotes; o lote só grava quando a página está provada (ano ou atores

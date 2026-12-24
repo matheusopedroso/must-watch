@@ -107,3 +107,21 @@ test('linksDaEntidade: Instagram, X, IMDb e Wikipédia; o que não tem cara de v
   assert.equal(linksDaEntidade(ent).instagram, undefined)
   assert.equal(linksDaEntidade(ent).imdb, undefined)
 })
+
+import { consultaTmdbDoAnilist, tmdbDaResposta, LOTE_WIKIDATA } from '@/utils/wikidata'
+
+test('consultaTmdbDoAnilist: só códigos inteiros, sem repetir, na consulta SPARQL', () => {
+  const q = consultaTmdbDoAnilist([95100, '95100', 'x"; DROP', 7, 0])
+  assert.match(q, /VALUES \?aid \{ "95100" "7" \}/)
+  assert.match(q, /wdt:P11227 \?aid/)
+  assert.match(q, /wdt:P4985 \?tmdb/)
+  assert.equal(consultaTmdbDoAnilist([]), '')
+  assert.ok(LOTE_WIKIDATA >= 50)
+})
+
+test('tmdbDaResposta: código do AniList → código do TMDB; dois TMDB para a mesma pessoa não ligam', () => {
+  const b = (aid, tmdb) => ({ aid: { value: String(aid) }, tmdb: { value: String(tmdb) } })
+  const json = { results: { bindings: [b(95100, 122193), b(7, 1), b(7, 2), b(8, 'abc'), { aid: { value: '9' } }] } }
+  assert.deepEqual(tmdbDaResposta(json), { 95100: 122193 })
+  assert.deepEqual(tmdbDaResposta(null), {})
+})

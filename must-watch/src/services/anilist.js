@@ -10,6 +10,7 @@
  * fica guardado na sessão. Nada vai ao banco.
  */
 import { candidatosDoAnilist, fichaDosPersonagens } from '@/utils/fichaAnilist'
+import { normalizarNome } from '@/services/dublagemWiki/marcacao'
 
 const URL = 'https://graphql.anilist.co'
 const INTERVALO = 2000
@@ -57,7 +58,7 @@ export async function buscarAnimesNoAnilist(midia) {
   return []
 }
 
-const Q_PERSONAGENS = `query($id:Int,$mal:Int,$p:Int){Media(id:$id,idMal:$mal,type:ANIME){id title{romaji} characters(page:$p,perPage:25){pageInfo{hasNextPage} edges{role node{id name{full}} pt:voiceActors(language:PORTUGUESE){name{full} homeTown description} jp:voiceActors(language:JAPANESE){name{full}}}}}}`
+const Q_PERSONAGENS = `query($id:Int,$mal:Int,$p:Int){Media(id:$id,idMal:$mal,type:ANIME){id title{romaji} characters(page:$p,perPage:25){pageInfo{hasNextPage} edges{role node{id name{full}} pt:voiceActors(language:PORTUGUESE){name{full} homeTown description} jp:voiceActors(language:JAPANESE){id name{full}}}}}}`
 
 /*
  * Todos os personagens do anime com voz em português → a ficha em texto (utils/fichaAnilist.js).
@@ -65,6 +66,18 @@ const Q_PERSONAGENS = `query($id:Int,$mal:Int,$p:Int){Media(id:$id,idMal:$mal,ty
  *   aoAvancar(lidos, pagina): para a tela mostrar o andamento
  * → { id, titulo, texto, linhas, portugal } ou null (o anime não existe no AniList)
  */
+/*
+ * Os seiyuus da ficha → o código deles no TMDB pelo Wikidata (services/wikidata.js; 1 pedido para o anime inteiro):
+ * { nome normalizado: tmdbId }, o "atoresConhecidos" do motor (utils/motorDeImportacao.js → montarLinhas).
+ */
+async function atoresPeloWikidata(seiyuus = {}) {
+  const ids = Object.values(seiyuus)
+  if (!ids.length) return {}
+  const { tmdbDoAnilist } = await import('@/services/wikidata')
+  const tmdb = await tmdbDoAnilist(ids)
+  return Object.fromEntries(Object.entries(seiyuus).filter(([, id]) => tmdb[id]).map(([nome, id]) => [normalizarNome(nome), tmdb[id]]))
+}
+
 export async function lerFichaDoAnilist(alvo, { aoAvancar } = {}) {
   const chave = alvo?.anilist ? `a${alvo.anilist}` : `m${alvo?.mal}`
   if (lidos.has(chave)) return lidos.get(chave)
@@ -80,7 +93,7 @@ export async function lerFichaDoAnilist(alvo, { aoAvancar } = {}) {
     if (!media.characters?.pageInfo?.hasNextPage) break
   }
   const ficha = fichaDosPersonagens(edges)
-  const r = { id: media.id, titulo: media.title?.romaji || '', personagens: edges.length, ...ficha }
+  const r = { id: media.id, titulo: media.title?.romaji || '', personagens: edges.length, ...ficha, atoresConhecidos: await atoresPeloWikidata(ficha.seiyuus) }
   lidos.set(chave, r)
   lidos.set(`a${media.id}`, r)
   return r

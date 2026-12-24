@@ -41,7 +41,7 @@ function ioDoServidor({ tmdb, indiceAberto, lerDoc }) {
     },
     async origemDaPessoa(id) {
       const p = await umaVez(`pessoa:${id}`, () => tmdb(`person/${id}`))
-      return p ? { localNascimento: p.place_of_birth || null, outrosNomes: p.also_known_as || [] } : null
+      return p ? { nome: p.name || '', foto: p.profile_path || null, localNascimento: p.place_of_birth || null, outrosNomes: p.also_known_as || [] } : null
     },
     // índices abertos: pela borda (cópia de 1 h) antes do Firestore (bordaServidor.js)
     desativadas: () => umaVez('desativadas', async () => (await indiceAberto('pessoasDesativadas'))?.pessoas || {}),

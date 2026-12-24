@@ -232,10 +232,10 @@ export function usePreviaDaImportacao({ midia, admin, memoria }) {
   /*
    * Uma fonte lida → { ok: true } ou { erro } (o texto não trouxe ninguém).
    *   opcoes.foraDoElenco: procurar no TMDB quem não está no elenco (o AniList não: centenas de linhas)
-   *   opcoes.anilist: o anime lido (o aviso do topo) · opcoes.fonteId: 'wiki' (a página da wiki)
+   *   opcoes.anilist: o anime lido (o aviso do topo; os seiyuus ligados pelo Wikidata, atoresConhecidos) · opcoes.fonteId: 'wiki'
    */
   async function lerFonte(texto, fonteEscolhida, origem = 'ficha', { foraDoElenco = true, anilist = null, fonteId = null } = {}) {
-    const resultado = await montarLinhas(texto, midia(), existentesDe, { ...(await opcoesDoMotor()), origem, personagemDe, foraDoElenco })
+    const resultado = await montarLinhas(texto, midia(), existentesDe, { ...(await opcoesDoMotor()), origem, personagemDe, foraDoElenco, atoresConhecidos: anilist?.atoresConhecidos || null })
     if (!resultado.linhas.length && !resultado.adicionais?.length) {
       return { erro: 'Não encontrei dubladores no texto. Na ficha, use uma linha por ator: "Ator: Dublador".' }
     }
