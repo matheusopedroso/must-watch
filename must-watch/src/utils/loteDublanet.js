@@ -200,8 +200,11 @@ export function projecaoDoLote(amostra = [], faltam = 0, orcamentoDia = 6000) {
  *                                         TENTATIVAS_DA_FICHA, sai como "ficha-lenta" (não trava a fila)
  * Um documento só: ~11 mil obras ≈ 200 KB (o limite do Firestore é 1 MiB).
  */
-export const LIMITE_DO_LOTE = 10000         // gravações por dia: 50% da franquia grátis (20 mil); era 30% até 14/12/2026
-export const LIMITE_DO_DIA_TODO = 15000     // o app inteiro no dia (= LIMITE_DA_IMPORTACAO): com o resto do app junto
+// 25/12/2026: a cota passa da franquia grátis (20 mil/dia). O que passa é cobrado (São Paulo: US$ 0,18 a cada 100 mil
+// gravações → +30 mil/dia ≈ US$ 1,60/mês); a trava de R$ 30 no mês (functions/loteDublanet.js → travaDeCusto) segue valendo.
+export const LIMITE_DO_LOTE = 40000         // gravações por dia do lote (era 10 mil: 50% da franquia grátis)
+export const LIMITE_DO_DIA_TODO = 50000     // o app inteiro no dia: o lote + folga para o resto do app (era 15 mil)
+export const LIMITE_POR_OBRA = 10000        // uma obra (ou versão) que passa disso fica "grande demais" (o limite antigo do lote)
 export const LEITURAS_DO_DIA_TODO = 40000   // as leituras do app inteiro no dia (= LIMITE_LEITURAS_DA_AUTOMACAO)
 export const TENTATIVAS_DA_FICHA = 3
 

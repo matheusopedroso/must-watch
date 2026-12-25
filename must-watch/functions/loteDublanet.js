@@ -193,7 +193,7 @@ async function importarVersoes(ctx, db, FieldValue, chave, { partesDe, cabe = ()
     const plano = await planoDaObra(ctx, { chave, dados }, { topico, midia })
     if (plano.status !== 'completado') { saida.versoes.push({ tid: topico.tid, status: plano.status, motivo: plano.motivo || null }); continue }
     const custo = g.custoDasGravacoes(plano.caminhos) + EXTRA_OBRA_NOVA
-    if (custo > g.LIMITE_DO_LOTE) { saida.versoes.push({ tid: topico.tid, status: 'grande-demais' }); continue }
+    if (custo > g.LIMITE_POR_OBRA) { saida.versoes.push({ tid: topico.tid, status: 'grande-demais' }); continue }
     if (!cabe(custo)) { saida.parou = `a próxima versão (${midia.titulo}, ~${custo} gravações) não cabe no que sobra hoje`; break }
     if (!gravar) { saida.versoes.push({ tid: topico.tid, status: 'completado', vozes: plano.vozes, custo }); saida.vozes += plano.vozes; saida.gravacoes += custo; continue }
     const r = await gravarPlano(db, FieldValue, plano, { partesDe, versao: true })
@@ -262,7 +262,7 @@ async function processarItemDaFila(ctx, db, FieldValue, estado, item, { partesDe
   let motivo = plano.motivo || null
   if (status === 'completado') {
     const custo = g.custoDasGravacoes(plano.caminhos) + EXTRA_OBRA_NOVA
-    if (custo > g.LIMITE_DO_LOTE) {
+    if (custo > g.LIMITE_POR_OBRA) {
       status = 'grande-demais' // nunca caberia num dia do lote: fica para o admin
     } else if (custo > orcamento) {
       return { feita: null, gasto: 0, parou: `a próxima obra (${plano.titulo}, ~${custo} gravações) não cabe no que sobra hoje (${orcamento})` }

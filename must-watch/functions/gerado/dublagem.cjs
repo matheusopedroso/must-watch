@@ -6606,8 +6606,9 @@ function projecaoDoLote(amostra = [], faltam = 0, orcamentoDia = 6e3) {
 		dias: orcamentoDia ? Math.ceil(custoTotal / orcamentoDia) : null
 	};
 }
-var LIMITE_DO_LOTE = 1e4;
-var LIMITE_DO_DIA_TODO = 15e3;
+var LIMITE_DO_LOTE = 4e4;
+var LIMITE_DO_DIA_TODO = 5e4;
+var LIMITE_POR_OBRA = 1e4;
 var LEITURAS_DO_DIA_TODO = 4e4;
 var daChaveCurta = (c) => c?.[0] === "s" ? `serie:${c.slice(1)}` : c?.[0] === "f" ? `filme:${c.slice(1)}` : "";
 function montarFila(faltam = [], tentadas = /* @__PURE__ */ new Set()) {
@@ -6963,6 +6964,7 @@ exports.LEITURAS_DO_DIA_TODO = LEITURAS_DO_DIA_TODO;
 exports.LEMBRETE_ANTES_MS = LEMBRETE_ANTES_MS;
 exports.LIMITE_DO_DIA_TODO = LIMITE_DO_DIA_TODO;
 exports.LIMITE_DO_LOTE = LIMITE_DO_LOTE;
+exports.LIMITE_POR_OBRA = LIMITE_POR_OBRA;
 exports.MAXIMO_PARTE_CREDITOS = MAXIMO_PARTE_CREDITOS;
 exports.MAXIMO_POR_ARQUIVO = MAXIMO_POR_ARQUIVO;
 exports.MAX_AMOSTRAS = MAX_AMOSTRAS;

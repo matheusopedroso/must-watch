@@ -135,7 +135,8 @@ test('a fila: monta sem as já tentadas, lê, anota cada obra e volta para o doc
 test('o orçamento da rodada: o limite do lote e o do dia todo do app; sem o uso do dia, metade do lote', () => {
   assert.equal(orcamentoDaRodada({ hojeDoLote: 0, usoDoDia: 2000 }), LIMITE_DO_LOTE)
   assert.equal(orcamentoDaRodada({ hojeDoLote: 5000, usoDoDia: 7000 }), Math.min(LIMITE_DO_LOTE - 5000, LIMITE_DO_DIA_TODO - 7000))
-  assert.equal(LIMITE_DO_LOTE, 10000) // 50% da franquia grátis (14/12/2026)
+  assert.equal(LIMITE_DO_LOTE, 40000) // passa da franquia grátis; a trava de R$ 30 no mês segue (25/12/2026)
+  assert.ok(LIMITE_DO_DIA_TODO > LIMITE_DO_LOTE) // o resto do app sempre tem folga
   assert.equal(orcamentoDaRodada({ hojeDoLote: 0, usoDoDia: LIMITE_DO_DIA_TODO - 300 }), 300)
   assert.equal(orcamentoDaRodada({ hojeDoLote: 0, usoDoDia: LIMITE_DO_DIA_TODO + 1 }), 0)
   assert.equal(orcamentoDaRodada({ hojeDoLote: 1000, usoDoDia: null }), LIMITE_DO_LOTE / 2 - 1000)

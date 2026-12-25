@@ -3,7 +3,7 @@
  * as próximas obras da fila (admin/loteDublanet, montada por simularLoteDublanet.cjs --guardar-fila) passam
  * pela importação do Completar e são gravadas (functions/loteDublanet.js → gravarPlano), sem pressa:
  *   - para sem gravar nada se: a fila está pausada (pausado: true), o freio está ligado, a conta do mês passou
- *     de R$ 30, o orçamento do dia acabou (o lote: 10 mil gravações; o app todo: 15 mil) ou o fórum está lento;
+ *     de R$ 30, o orçamento do dia acabou (o lote: 40 mil gravações; o app todo: 50 mil — utils/loteDublanet.js) ou o fórum está lento;
  *   - a obra que não cabe no que sobra do orçamento fica para a próxima rodada;
  *   - no máximo --max-obras por rodada (padrão 15: um lote pequeno de cada vez);
  *   - a ficha que não responde vai para o fim da fila (na 3ª rodada, sai como "ficha lenta");

@@ -4,7 +4,7 @@
  * (desenho: docs/superpowers/specs/2026-12-16-lote-dublanet-manual-design.md). Cada obra é uma chamada à função
  * do servidor (functions/loteManual.js → importarDoLoteDublanet), que roda o MESMO motor da rodada automática,
  * com as mesmas travas de custo; uma chamada por vez (a próxima só depois da anterior voltar).
- * O que sai aqui sai da fila; o automático segue de onde parou. O limite do dia é o mesmo (10 mil gravações do lote).
+ * O que sai aqui sai da fila; o automático segue de onde parou. O limite do dia é o mesmo (LIMITE_DO_LOTE: 40 mil gravações do lote).
  * A lista das últimas fica neste navegador.
  */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
