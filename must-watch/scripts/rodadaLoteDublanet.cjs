@@ -41,8 +41,11 @@ async function usoDoDiaDoProjeto(g, agora) {
 
 async function forumRespondendo() {
   const inicio = Date.now()
-  const r = await fetch('https://www.dublanet.com.br/comunidade/archive/index.php?thread-9666.html', { signal: AbortSignal.timeout(15000) }).catch(() => null)
-  return { ok: !!r?.ok, ms: Date.now() - inicio }
+  let erro = ''
+  const r = await fetch('https://www.dublanet.com.br/comunidade/archive/index.php?thread-9666.html', { signal: AbortSignal.timeout(15000) })
+    .catch((e) => { erro = e?.name === 'TimeoutError' ? 'sem resposta' : (e?.cause?.code || e?.message || 'erro de rede'); return null })
+  // o motivo no log: HTTP 403/503 (bloqueio ou manutenção do fórum) não é o mesmo que demora
+  return { ok: !!r?.ok, ms: Date.now() - inicio, motivo: r ? `HTTP ${r.status}` : erro }
 }
 
 async function principal() {
@@ -90,7 +93,7 @@ async function principal() {
   if (orcamento < ORCAMENTO_MINIMO) return sair(`o orçamento do dia acabou (sobram ${orcamento} gravações)`)
   if (uso && uso.leituras >= g.LEITURAS_DO_DIA_TODO) return sair(`as leituras do dia chegaram a ${uso.leituras} (o limite das automações: ${g.LEITURAS_DO_DIA_TODO})`)
   const forum = await forumRespondendo()
-  if (!forum.ok) return sair(`o DubLanet está lento ou fora (${Math.round(forum.ms / 1000)} s sem resposta)`)
+  if (!forum.ok) return sair(`o DubLanet está lento ou fora (${forum.motivo}, ${Math.round(forum.ms / 1000)} s)`)
 
   // enquanto a rodada roda, a importação à mão espera (functions/loteManual.js lê rodandoAte)
   await ref.set({ rodandoAte: agora + maxMinutos * 60_000 }, { merge: true })
