@@ -38,6 +38,7 @@ const telas = {
   '/titulos-dublados': () => import('@/components/pessoa/AbaTitulosDublados.vue'),
   '/lote-dublanet-manual': () => import('@/components/admin/LoteDublanetManual.vue'),
   '/sobre': () => import('@/views/SobreView.vue'),
+  '/banner-lancamento': () => import('@/components/BannerEscolhas.vue'),
   '/completar-dubladores': () => import('@/views/admin/CompletarDubladoresView.vue'),
   '/consertar-nomes': () => import('@/components/admin/ModalConsertarNomes.vue'),
   '/limpar-sem-obras': () => import('@/components/admin/ModalLimparSemObras.vue'),
@@ -65,9 +66,14 @@ const doMenu = caminho === '/topo-admin'
 const router = createRouter({ history: createMemoryHistory(), routes: [...doMenu, { path: '/', component: doMenu.length ? vazio : Tela }, { path: '/inicio', name: 'home', component: vazio }, { path: '/m/importacao-lote', name: 'importacao-lote', component: vazio }, { path: '/titulo/:tipo/:id', name: 'detalhes', component: vazio }, { path: '/admin/auditoria', name: 'auditoria', component: vazio }, { path: '/titulo/:tipo/:id/elenco', name: 'elenco', component: vazio }, { path: '/ator/:id', name: 'ator', component: vazio }, { path: '/entrar', name: 'entrar', component: vazio }, { path: '/dubladores', name: 'dubladores', component: vazio }, { path: '/sobre', name: 'sobre', component: vazio }, { path: '/ajustes', name: 'ajustes', component: vazio }] })
 const App = {
   render: () => h('div', { class: 'admin', style: 'padding:24px;max-width:1100px' }, [
-    caminho === '/topo-admin' ? h(Tela) : caminho === '/modal' ? h(Tela, { aberto: true, midia: anime }) : ['/consertar-nomes', '/limpar-sem-obras', '/juntar-estudios', '/consertar-estudios'].includes(caminho) ? h(Tela, { aberto: true }) : caminho === '/titulos-dublados' ? h(Tela, { titulos: titulosFalsos, nomePessoa: 'Fulano' }) : caminho === '/elenco-cards' ? h(Tela, { midia: midiaElenco, podeEditar: new URLSearchParams(location.search).has('admin') }) : caminho === '/dubladores-titulo' ? h(Tela, { midia: midiaElenco }) : h(Tela),
+    caminho === '/topo-admin' ? h(Tela) : caminho === '/modal' ? h(Tela, { aberto: true, midia: anime }) : ['/consertar-nomes', '/limpar-sem-obras', '/juntar-estudios', '/consertar-estudios'].includes(caminho) ? h(Tela, { aberto: true }) : caminho === '/titulos-dublados' ? h(Tela, { titulos: titulosFalsos, nomePessoa: 'Fulano' }) : caminho === '/elenco-cards' ? h(Tela, { midia: midiaElenco, podeEditar: new URLSearchParams(location.search).has('admin') }) : caminho === '/dubladores-titulo' ? h(Tela, { midia: midiaElenco }) : caminho === '/banner-lancamento' ? h(Tela, { telaCheia: true, midias: BANNER_FALSO }) : h(Tela),
   ]),
 }
+// o banner da Início: um lançamento nos cinemas (utils/lancamentos.js) e uma sugestão
+const BANNER_FALSO = [
+  { chave: 'filme:1', tipo: 'filme', id: 1, titulo: 'Grande Estreia', ano: '2026', poster: '/p.jpg', fundo: '/f.jpg', nota: 7.9, votos: 120, sinopse: 'Um lançamento nos cinemas.', generoIds: [28], emCartaz: true },
+  { chave: 'filme:2', tipo: 'filme', id: 2, titulo: 'Clássico Sorteado', ano: '1999', poster: '/p.jpg', fundo: '/f.jpg', nota: 8.1, votos: 900, sinopse: 'Uma sugestão.', generoIds: [18] },
+]
 const pinia = createPinia()
 const app = createApp(App).use(pinia).use(router)
 // a aba Elenco em cards: a dublagem de mentira entra no store como se tivesse sido lida

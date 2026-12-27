@@ -296,7 +296,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
         :class="{ ativo: i === posicao, trocando: m.chave === trocando, 'radius-default': !telaCheia }"
         role="group"
         aria-roledescription="slide"
-        :aria-label="`Sugestão ${i + 1} de ${n}: ${m.titulo}`"
+        :aria-label="`${m.emCartaz ? 'Lançamento nos cinemas' : 'Sugestão'} ${i + 1} de ${n}: ${m.titulo}`"
         :aria-busy="m.chave === trocando"
         :inert="i !== posicao"
       >
@@ -324,8 +324,10 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 
         <div class="texto d-grid gap-sx p-md">
           <!-- o h1 da Início fica na SugestoesDaInicio (só para leitor de tela); aqui é o rótulo à vista -->
-          <span v-if="telaCheia" class="rotulo-banner" aria-hidden="true">Sugestões para você</span>
-          <span v-if="novidade(m)" class="selo radius-pilula">Novidade</span>
+          <span v-if="telaCheia" class="rotulo-banner" aria-hidden="true">{{ m.emCartaz ? 'Lançamento' : 'Sugestões para você' }}</span>
+          <!-- os maiores lançamentos nos cinemas abrem o banner (utils/lancamentos.js) -->
+          <span v-if="m.emCartaz" class="selo radius-pilula">Nos cinemas</span>
+          <span v-else-if="novidade(m)" class="selo radius-pilula">Novidade</span>
           <strong class="titulo" :class="{ 'com-logo': logoDe(m) }">
             <img v-if="logoDe(m)" class="logo-banner" :src="imagem(logoDe(m), 'g')" :alt="m.titulo" @error="logoFalhou(m)" />
             <template v-else>{{ m.titulo }}</template>

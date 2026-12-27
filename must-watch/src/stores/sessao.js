@@ -3,6 +3,8 @@
   Agora a sessão pode trabalhar com filmes, séries ou os dois juntos.
 */
 import { filtrosDeGenero } from '@/utils/generos'
+import { maioresLancamentos, comLancamentosNoTopo } from '@/utils/lancamentos'
+import { lancamentosNosCinemas } from '@/services/tmdb/lancamentos'
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
@@ -416,9 +418,13 @@ const generoDoDia = () => (modo.value === 'sessao'
       }
 
       if (resultado.length < 2) throw new Error('poucos resultados')
+      // o banner da Início: os maiores lançamentos nos cinemas primeiro (utils/lancamentos.js; 1 consulta por dia)
+      const lancamentos = modo.value === 'home' && inicioEmBanner.value
+        ? maioresLancamentos(await lancamentosNosCinemas(), { evitar })
+        : []
       if (meu !== token) return
 
-      midias.value = resultado.slice(0, qtd)
+      midias.value = comLancamentosNoTopo(resultado, lancamentos, qtd)
       registrarSorteados(midias.value)
       if (modo.value === 'home') guardarSorteioDoDia(chaveAtual, midias.value)
       estado.value = 'pronto'
