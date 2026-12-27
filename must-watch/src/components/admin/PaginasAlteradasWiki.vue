@@ -2,16 +2,18 @@
 /*
  * Admin → Auditoria → "Páginas que mudaram na wiki": as obras cuja página da Dublagem Wiki foi
  * editada depois da importação. Lê o índice da rotina de domingo (1 leitura) e a última edição de
- * cada página direto da wiki, 50 por consulta, sem o texto. "Reimportar" abre o título com o
- * Importar dublagem já na página: a prévia mostra só o que é novo ou completa o atual (nada do que
- * foi escrito à mão é apagado). Reimportada ou dispensada, a edição fica guardada no aparelho e a
- * obra só volta se a página mudar de novo. Regras: utils/paginasAlteradas.js.
+ * cada página direto da wiki, 50 por consulta, sem o texto. "Reimportar" abre o Importar dublagem
+ * AQUI, já na página (27/12/2026: antes ia para o título e a lista se perdia): a prévia mostra só o
+ * que é novo ou completa o atual (nada do que foi escrito à mão é apagado). Importada, a linha fica
+ * "Importada ✓" com "Abrir título" (conferir) e "Já conferi". Dispensada, a edição fica guardada no
+ * aparelho e a obra só volta se a página mudar de novo. Regras: utils/paginasAlteradas.js.
  */
 import EstadoVazio from '@/components/EstadoVazio.vue'
-import { computed, ref } from 'vue'
+import { computed, defineAsyncComponent, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useLocalStorage } from '@vueuse/core'
 import { useUiStore } from '@/stores/ui'
+import { useDublagensStore } from '@/stores/dublagens'
 import { emParalelo } from '@/utils/paralelo'
 import { plural } from '@/utils/midia'
 import { lerVinculos } from '@/utils/vinculosWiki'
@@ -23,6 +25,8 @@ import { diaMesHora, formatarData } from '@/utils/datas'
 import { numero } from '@/utils/numeros'
 
 const POR_VEZ = 20
+// o modal é pesado: só baixa no primeiro "Reimportar"
+const ModalImportarDublagem = defineAsyncComponent(() => import('@/components/ModalImportarDublagem.vue'))
 
 const ui = useUiStore()
 const vistos = useLocalStorage(CHAVE_EDICOES_VISTAS, {})
@@ -30,6 +34,10 @@ const resultado = useLocalStorage(CHAVE_PAGINAS_ALTERADAS, null, { serializer: {
 const conferindo = ref(false)
 const andamento = ref('')
 const mostrando = ref(POR_VEZ)
+const dublagens = useDublagensStore()
+const abrindo = ref('') // a chave da obra que está carregando para o modal
+const importacao = ref(null) // { item, midia } com o modal aberto
+const importadas = ref(new Set()) // reimportadas nesta visita: mostram "Abrir título" e "Já conferi"
 
 const pendentes = computed(() => alteradasPendentes(resultado.value?.alteradas || [], vistos.value))
 
@@ -70,6 +78,33 @@ function dispensar(v) {
   vistos.value = { ...vistos.value, [v.chave]: v.edicao.revid }
 }
 
+/* o Importar dublagem aqui mesmo: o título completo (com o elenco) e a dublagem atual da obra, depois o modal na página */
+async function reimportar(v) {
+  if (abrindo.value) return
+  abrindo.value = v.chave
+  try {
+    const { detalhes } = await import('@/services/tmdb/detalhes')
+    const midia = await detalhes(v.tipo, v.id, { comNotas: false })
+    midia.completo = true
+    await dublagens.carregar(midia.chave, true) // a versão do banco: a prévia compara com o que já está cadastrado
+    importacao.value = { item: v, midia }
+  } catch (e) {
+    ui.avisar(`Não deu para abrir a importação (${e?.message || e}).`, { icone: 'aviso' })
+  } finally {
+    abrindo.value = ''
+  }
+}
+
+function aoImportar({ importados, total, aviso, desfazer = null } = {}) {
+  const v = importacao.value?.item
+  importacao.value = null
+  if (v) importadas.value = new Set([...importadas.value, v.chave])
+  if (aviso) { ui.avisar(aviso, { desfazer }); return }
+  ui.avisar(importados === total
+    ? `${importados} ${importados === 1 ? 'dublagem importada' : 'dublagens importadas'} ✓`
+    : `${importados} de ${total} importadas — algumas falharam`, { desfazer })
+}
+
 const data = (ms) => formatarData(ms, 'dataCurta')
 const quando = computed(() => diaMesHora(resultado.value?.em))
 const resumo = computed(() => {
@@ -107,9 +142,14 @@ const resumo = computed(() => {
               </small>
               <small v-if="v.edicao.comentario" class="comentario txt-color-muted">“{{ v.edicao.comentario }}”</small>
             </span>
-            <span class="d-flex flex-wrap gap-sx">
+            <span v-if="importadas.has(v.chave)" class="flex-center-y flex-wrap gap-sx">
+              <span class="selo-importada txt-size-sx radius-pilula">Importada ✓</span>
+              <RouterLink class="btn-secundario" :to="{ name: 'detalhes', params: { tipo: v.tipo, id: v.id } }" target="_blank">Abrir título</RouterLink>
+              <button class="btn-secundario" type="button" @click="dispensar(v)">Já conferi</button>
+            </span>
+            <span v-else class="d-flex flex-wrap gap-sx">
               <a class="btn-secundario" :href="linkDaMudanca(v.pagina, v.revid)" target="_blank" rel="noopener">{{ v.revid ? 'Ver a mudança' : 'Ver o histórico' }}</a>
-              <RouterLink class="btn-secundario" :to="{ name: 'elenco', params: { tipo: v.tipo, id: v.id }, query: { reimportar: v.pagina } }">Reimportar</RouterLink>
+              <button class="btn-secundario" type="button" :disabled="Boolean(abrindo)" :aria-busy="abrindo === v.chave" @click="reimportar(v)">{{ abrindo === v.chave ? 'Abrindo…' : 'Reimportar' }}</button>
               <button class="btn-secundario" type="button" @click="dispensar(v)">Já conferi</button>
             </span>
           </li>
@@ -126,10 +166,20 @@ const resumo = computed(() => {
       </button>
     </div>
     <p v-if="andamento" class="atual"><span class="giro" aria-hidden="true" />{{ andamento }}</p>
+
+    <ModalImportarDublagem
+      v-if="importacao"
+      :aberto="true"
+      :midia="importacao.midia"
+      :pagina="importacao.item.pagina"
+      @fechar="importacao = null"
+      @concluido="aoImportar"
+    />
   </section>
 </template>
 
 <style scoped>
 .item { border: 1px solid rgba(var(--cream-rgb), 0.07); background: rgba(var(--cream-rgb), 0.03); font-size: 0.875rem; }
 .comentario { font-style: italic; overflow-wrap: anywhere; }
+.selo-importada { padding: 4px 8px; background: rgba(var(--alerta-sucesso-rgb), 0.16); color: rgb(var(--alerta-sucesso-rgb)); font-weight: 700; }
 </style>
