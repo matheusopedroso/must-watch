@@ -85,3 +85,4 @@ export { custoDasGravacoes } from './franquiaDiaria'
 
 // as versões do DubLanet numa obra que já tem dublagem (functions/completarDublanet.js → planoDaVersao)
 export { versaoAlvoNaObra, semDivergenciasNaVersao } from './versoesDoDublanet'
+export { mudaAlgo } from './semMudanca'

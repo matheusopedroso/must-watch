@@ -127,11 +127,24 @@ async function gravarPlano(db, FieldValue, plano, { partesDe = null, agora = Dat
   const refsEstudios = estudiosNovos.map((n) => [n, db.doc(`estudios/${g.slugEstudio(n)}`)]).filter(([, r]) => r.id)
   const todas = [...refsPessoas, ...refsEstudios.map(([, r]) => r)]
   const existentes = new Set()
-  for (let i = 0; i < todas.length; i += 100) {
-    for (const s of await db.getAll(...todas.slice(i, i + 100))) if (s.exists) existentes.add(s.ref.path)
+  const lidos = new Map() // caminho → dados (para pular o que não muda)
+  const ler = async (refs) => {
+    for (let i = 0; i < refs.length; i += 100) {
+      for (const s of await db.getAll(...refs.slice(i, i + 100))) {
+        lidos.set(s.ref.path, s.exists ? s.data() : null)
+        if (s.exists) existentes.add(s.ref.path)
+      }
+    }
   }
+  await ler(todas)
 
-  const gravacoes = g.rotearGravacoesDoDublador(gravacoesDoEditor(chave, conferido, obra, atual, existentes, apagar, agora, mais), partesDe)
+  const roteadas = g.rotearGravacoesDoDublador(gravacoesDoEditor(chave, conferido, obra, atual, existentes, apagar, agora, mais), partesDe)
+  // 27/12/2026: o dublador (ou parte) que já está igual não é regravado — cada gravação em dubladores/ dispara o
+  // gatilho do espelho dos estúdios, que é o que o Google cobra (utils/semMudanca.js). As partes são lidas aqui.
+  const ehPessoa = (c) => c.startsWith('dubladores/') || c.startsWith('atoresDublados/')
+  await ler(roteadas.map(([c]) => c).filter((c) => ehPessoa(c) && !lidos.has(c)).map((c) => db.doc(c)))
+  const ehApagar = (v) => v === apagar || (typeof v?.isEqual === 'function' && v.isEqual(apagar))
+  const gravacoes = roteadas.filter(([c, valor]) => !ehPessoa(c) || g.mudaAlgo(lidos.get(c), valor, { ehApagar }))
   const daObra = gravacoes.filter(([c]) => c === `dublagens/${chave}`)
   const ordem = [
     ...refsEstudios.filter(([, r]) => !existentes.has(r.path)).map(([nome, r]) => [r.path, { nome, criadoEm: agora, criadoPor }]),
@@ -153,7 +166,7 @@ async function gravarPlano(db, FieldValue, plano, { partesDe = null, agora = Dat
     }
     await batch.commit()
   }
-  return { gravadas: ordem.length }
+  return { gravadas: ordem.length, iguais: roteadas.length - gravacoes.length }
 }
 
 /*

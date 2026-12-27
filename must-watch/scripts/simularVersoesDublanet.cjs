@@ -152,7 +152,7 @@ async function principal() {
           const antes = vazios.length
           try {
             const r = await gravarPlano(seco, FieldValue, p, { versao: true })
-            linhas.push(`  - gravação a seco: ${r.gravadas} escritas${r.motivo ? ` · ${r.motivo}` : ''}${vazios.length > antes ? ` · **undefined:** ${vazios.slice(antes, antes + 12).join(' · ')}` : ''}`)
+            linhas.push(`  - gravação a seco: ${r.gravadas} escritas${r.iguais ? ` (${r.iguais} iguais puladas)` : ''}${r.motivo ? ` · ${r.motivo}` : ''}${vazios.length > antes ? ` · **undefined:** ${vazios.slice(antes, antes + 12).join(' · ')}` : ''}`)
           } catch (erro) { linhas.push(`  - gravação a seco: ERRO ${erro?.message}`) }
         }
         const c = p.paraGravar?.conferido
