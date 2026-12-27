@@ -202,3 +202,13 @@ jobs:
               c = dias[dia]
               print(f"{dia} | {c['read']} | {c['write']} | {c['delete']}")
           PY
+      # o que existe na conta (27/12/2026: a conta de dezembro veio quase toda de Cloud Run, Pub/Sub e Scheduler)
+      - name: Infraestrutura — agendadas, Pub/Sub e funções
+        continue-on-error: true
+        run: |
+          echo "## Agendadas (Cloud Scheduler)"; gcloud scheduler jobs list --location=southamerica-east1 --format="table(name.basename(),schedule,state)" 2>&1 | head -40
+          for r in us-central1 southamerica-east1; do echo "-- $r"; gcloud scheduler jobs list --location=$r --format="value(name.basename(),schedule,state)" 2>&1 | head -40; done
+          echo "## Pub/Sub: tópicos e assinaturas"; gcloud pubsub topics list --format="value(name.basename())" 2>&1 | head -60
+          gcloud pubsub subscriptions list --format="value(name.basename(),topic.basename())" 2>&1 | head -80
+          echo "## Funções (Cloud Run)"; gcloud run services list --format="table(metadata.name,region)" 2>&1 | head -80
+          echo "## Gatilhos (Eventarc)"; gcloud eventarc triggers list --location=southamerica-east1 --format="table(name.basename(),destination.cloudRun.service)" 2>&1 | head -40
