@@ -6957,6 +6957,39 @@ function semDivergenciasNaVersao(seguras = [], alvo = null, fichaAtual = null) {
 	const atuais = normalizarFicha(fichaAtual).versoes;
 	return seguras.filter((l) => l.situacao !== "soma" || !l.existentes?.some((e) => versoesDoDublador(e, atuais).includes(alvo)));
 }
+// src/utils/semMudanca.js
+var ehMapa = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v) && Object.getPrototypeOf(v) === Object.prototype;
+function igual(a, b) {
+	if (a === b) return true;
+	if (Array.isArray(a) || Array.isArray(b)) return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((x, i) => igual(x, b[i]));
+	if (ehMapa(a) && ehMapa(b)) {
+		const ka = Object.keys(a);
+		return ka.length === Object.keys(b).length && ka.every((k) => Object.hasOwn(b, k) && igual(a[k], b[k]));
+	}
+	return false;
+}
+function mudaAlgo(atual, valor, { ehApagar = () => false, ignorar = ["atualizadoEm"] } = {}) {
+	if (!ehMapa(atual)) return true;
+	const pular = new Set(ignorar);
+	const muda = (velho, novo) => {
+		for (const [k, v] of Object.entries(novo)) {
+			if (pular.has(k)) continue;
+			const tem = Object.hasOwn(velho, k);
+			if (ehApagar(v)) {
+				if (tem) return true;
+				continue;
+			}
+			if (!tem) return true;
+			if (ehMapa(v) && ehMapa(velho[k])) {
+				if (muda(velho[k], v)) return true;
+				continue;
+			}
+			if (!igual(velho[k], v)) return true;
+		}
+		return false;
+	};
+	return muda(atual, valor);
+}
 exports.CANDIDATOS_POR_BUSCA = CANDIDATOS_POR_BUSCA;
 exports.FUSO_AGENDA = FUSO;
 exports.GENERO_ANIMACAO = GENERO_ANIMACAO;
@@ -7129,6 +7162,7 @@ exports.montarIndiceEstudios = montarIndiceEstudios;
 exports.montarIndiceLigacoes = montarIndiceLigacoes;
 exports.montarRanking = montarRanking;
 exports.motivoDoNomeSuspeito = motivoDoNomeSuspeito;
+exports.mudaAlgo = mudaAlgo;
 exports.naoEhNomeDePessoa = naoEhNomeDePessoa;
 exports.nomeComAno = nomeComAno;
 exports.nomeDaFranquia = nomeDaFranquia;
