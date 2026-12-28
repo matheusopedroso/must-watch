@@ -136,10 +136,10 @@ export function useAdminPessoa(
 
   /*
    * O apelido também na importação (utils/apelidoDublador.js): a ficha com o apelido cai nesta pessoa.
-   * 1 leitura (a lista de apelidos) e 1 gravação, só quando o apelido muda. → o nome de quem já tem o apelido, ou ''
+   * 1 leitura (a lista de apelidos) a cada salvar de quem tem apelido; 1 gravação só quando a lista muda. → o nome de quem já tem o apelido, ou ''
    */
   async function apelidoNaImportacao(antes, depois) {
-    if (String(antes).trim() === String(depois).trim()) return ''
+    if (!String(antes).trim() && !String(depois).trim()) return ''
     try {
       const [{ carregarApelidosDublagem, salvarApelidoDublagem, removerApelidoDublagem }, { normalizarNome }, { mudancaDeApelido, quemEh }] = await Promise.all([
         import('@/repositorios/pessoas'), import('@/services/dublagemWiki/marcacao'), import('@/utils/apelidoDublador'),

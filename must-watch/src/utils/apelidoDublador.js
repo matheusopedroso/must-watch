@@ -21,8 +21,9 @@ export function mudancaDeApelido(antes, depois, pessoa, atuais = {}, normalizar)
   const velho = normalizar(antes)
   const novo = normalizar(depois)
   const saida = { salvar: null, remover: null }
-  if (velho === novo) return saida
-  if (velho && mesma(atuais[velho], pessoa)) saida.remover = velho
+  // o mesmo apelido já registrado para ela: nada a fazer (o que ainda não está na lista é registrado abaixo)
+  if (velho === novo && (!novo || mesma(atuais[novo], pessoa))) return saida
+  if (velho && velho !== novo && mesma(atuais[velho], pessoa)) saida.remover = velho
   if (novo && novo !== normalizar(pessoa.nome)) {
     const dono = atuais[novo]
     if (dono && !mesma(dono, pessoa)) return { ...saida, conflito: dono.nome }

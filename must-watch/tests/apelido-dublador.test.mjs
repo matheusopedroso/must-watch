@@ -26,6 +26,8 @@ test('mudancaDeApelido: não mexe no apelido de OUTRA pessoa, nem quando nada mu
   assert.deepEqual(mudancaDeApelido('Carlinhos', '', carlos, deOutro, norm), { salvar: null, remover: null })
   // o apelido já usado por outra pessoa não é tomado (a importação continuaria indo para ela): o admin resolve em Nomes dos dubladores
   assert.deepEqual(mudancaDeApelido('', 'Carlinhos', carlos, deOutro, norm), { salvar: null, remover: null, conflito: 'Carlos Outro' })
-  assert.deepEqual(mudancaDeApelido('Carlinhos', 'carlinhos ', carlos, {}, norm), { salvar: null, remover: null })
+  assert.deepEqual(mudancaDeApelido('Carlinhos', 'carlinhos ', carlos, { carlinhos: carlos }, norm), { salvar: null, remover: null })
+  // salvo antes de existir a ligação com a importação: salvar de novo, sem mudar, registra
+  assert.deepEqual(mudancaDeApelido('Carlinhos', 'Carlinhos', carlos, {}, norm), { salvar: ['carlinhos', carlos], remover: null })
   assert.deepEqual(mudancaDeApelido('', 'Carlos Silveira', carlos, {}, norm), { salvar: null, remover: null })
 })
