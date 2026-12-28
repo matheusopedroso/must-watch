@@ -7,6 +7,8 @@
  *   - até 2 estúdios (o 1º é o principal, que a Busca mostra) e 2 títulos de até 40 letras
  *   - "Em memória" (tela /dubladores): o ano do falecimento, ou 1 quando só se sabe que faleceu;
  *     quem está vivo não leva o 6º item (marcaDeFalecimento)
+ *   - o apelido ("Conhecido como", 28/12/2026) no 7º item, para a Busca achar por ele; quem tem apelido e está
+ *     vivo leva 0 no 6º
  * O formato antigo ([nome, foto, obras, estúdio, [títulos], [estúdios]]) continua sendo lido.
  *
  * Partes: passando de ALVO_PARTE_BUSCA, o índice se divide sozinho (dividirIndiceBusca):
@@ -59,7 +61,9 @@ export function montarIndiceBusca(lista = []) {
       (d.estudios || []).filter(Boolean).slice(0, MAX_ESTUDIOS).map((e) => cortar(e, 60)),
       (d.titulos || []).filter(Boolean).slice(0, MAX_TITULOS).map((t) => cortar(t, MAX_TITULO)),
     ]
-    if (Number(d.falecido) > 0) pessoas[d.id].push(Number(d.falecido))
+    const apelido = String(d.apelido || '').trim().slice(0, 60)
+    if (Number(d.falecido) > 0 || apelido) pessoas[d.id].push(Number(d.falecido) > 0 ? Number(d.falecido) : 0)
+    if (apelido) pessoas[d.id].push(apelido)
   }
   return pessoas
 }
@@ -80,6 +84,7 @@ export function lerIndiceBusca(doc) {
     // só no formato 2 (no antigo, o 6º item eram os estúdios)
     const falecimento = v2 ? Number(item[5]) || 0 : 0
     if (falecimento) Object.assign(lido, { falecido: true, anoFalecimento: falecimento > 1 ? falecimento : null })
+    if (v2 && typeof item[6] === 'string' && item[6]) lido.apelido = item[6]
     return lido
   })
 }

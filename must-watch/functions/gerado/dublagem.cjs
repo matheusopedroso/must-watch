@@ -1589,7 +1589,9 @@ function montarIndiceBusca(lista = []) {
 			(d.estudios || []).filter(Boolean).slice(0, MAX_ESTUDIOS).map((e) => cortar(e, 60)),
 			(d.titulos || []).filter(Boolean).slice(0, MAX_TITULOS).map((t) => cortar(t, MAX_TITULO))
 		];
-		if (Number(d.falecido) > 0) pessoas[d.id].push(Number(d.falecido));
+		const apelido = String(d.apelido || "").trim().slice(0, 60);
+		if (Number(d.falecido) > 0 || apelido) pessoas[d.id].push(Number(d.falecido) > 0 ? Number(d.falecido) : 0);
+		if (apelido) pessoas[d.id].push(apelido);
 	}
 	return pessoas;
 }
@@ -1620,6 +1622,7 @@ function lerIndiceBusca(doc) {
 			falecido: true,
 			anoFalecimento: falecimento > 1 ? falecimento : null
 		});
+		if (v2 && typeof item[6] === "string" && item[6]) lido.apelido = item[6];
 		return lido;
 	});
 }

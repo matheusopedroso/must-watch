@@ -45,3 +45,29 @@ test('dividirIndiceBusca: uma parte enquanto cabe; divide ao passar do alvo e l�
   assert.equal(idParteBusca(0), 'dubladoresBusca')
   assert.equal(idParteBusca(2), 'dubladoresBusca-2')
 })
+
+test('buscarNomes: acha também pelo apelido ("Carlinhos" → Carlos Silveira)', () => {
+  const indice = criarBuscaDeNomes([
+    { id: '1', nome: 'Carlos Silveira', apelido: 'Carlinhos Silveira', obras: 50 },
+    { id: '2', nome: 'Carlos Seidl', obras: 80 },
+  ])
+  assert.deepEqual(buscarNomes(indice, 'carlinhos').map((d) => d.id), ['1'])
+  assert.deepEqual(buscarNomes(indice, 'carlos silveira').map((d) => d.id), ['1'])
+})
+
+test('índice da Busca: o apelido vai no 7º item (com o falecimento 0 de quem está vivo) e volta na leitura', () => {
+  const pessoas = montarIndiceBusca([
+    { id: 1, nome: 'Carlos Silveira', apelido: 'Carlinhos Silveira', foto: null, obras: 3, titulos: [], estudios: [] },
+    { id: 2, nome: 'Fulano', foto: null, obras: 1, titulos: [], estudios: [], falecido: 1990 },
+    { id: 3, nome: 'Beltrano', foto: null, obras: 1, titulos: [], estudios: [] },
+  ])
+  assert.equal(pessoas[1].length, 7)
+  assert.equal(pessoas[1][5], 0)
+  assert.equal(pessoas[3].length, 5) // sem apelido nem falecimento: nada a mais no índice
+  const lidos = lerIndiceBusca({ versao: 2, dados: JSON.stringify(pessoas) })
+  const carlos = lidos.find((d) => d.id === '1')
+  assert.equal(carlos.apelido, 'Carlinhos Silveira')
+  assert.equal(carlos.falecido, undefined)
+  assert.equal(lidos.find((d) => d.id === '2').anoFalecimento, 1990)
+  assert.equal(lidos.find((d) => d.id === '3').apelido, undefined)
+})

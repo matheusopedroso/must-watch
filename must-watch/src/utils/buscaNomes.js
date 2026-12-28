@@ -22,7 +22,7 @@ const OPCOES_BUSCA = {
 /* lista: [{ id, nome, obras? }] → índice pronto para buscarNomes */
 export function criarBuscaDeNomes(lista = []) {
   const busca = new MiniSearch({
-    fields: ['nome'],
+    fields: ['nome', 'apelido'], // o apelido ("Carlinhos Silveira"): utils/indiceBusca.js
     idField: 'id',
     tokenize: (texto) => String(texto || '').split(/[\s\-.'’"()]+/),
     processTerm: (termo) => semAcento(termo) || null,
@@ -33,7 +33,7 @@ export function criarBuscaDeNomes(lista = []) {
     if (!id || !item.nome || porId.has(id)) continue // id repetido derrubaria o MiniSearch
     porId.set(id, item)
   }
-  busca.addAll([...porId.values()].map((item) => ({ id: String(item.id), nome: item.nome })))
+  busca.addAll([...porId.values()].map((item) => ({ id: String(item.id), nome: item.nome, apelido: item.apelido || '' })))
   return { busca, porId }
 }
 

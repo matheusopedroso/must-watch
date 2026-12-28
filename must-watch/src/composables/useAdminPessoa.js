@@ -124,11 +124,35 @@ export function useAdminPessoa(
   }
 
   async function salvarComplemento({ complemento: dados, perfil }) {
+    const apelidoAntes = pessoasStore.complementoDe(id.value)?.apelido || ''
     const ok = await pessoasStore.salvar(id.value, dados)
     // perfil de dublador (situação, link de apoio) vai junto, no mesmo formulário
     const okPerfil = perfil ? await salvarPerfil(perfil) : true
     completando.value = false
-    ui.avisar(ok && okPerfil ? 'Dados salvos ✓' : 'Não foi possível salvar tudo')
+    const conflito = ok ? await apelidoNaImportacao(apelidoAntes, dados?.apelido || '') : ''
+    ui.avisar(!(ok && okPerfil) ? 'Não foi possível salvar tudo'
+      : conflito ? `Dados salvos ✓ — o apelido já aponta para ${conflito} na importação (Admin → Nomes dos dubladores)` : 'Dados salvos ✓')
+  }
+
+  /*
+   * O apelido também na importação (utils/apelidoDublador.js): a ficha com o apelido cai nesta pessoa.
+   * 1 leitura (a lista de apelidos) e 1 gravação, só quando o apelido muda. → o nome de quem já tem o apelido, ou ''
+   */
+  async function apelidoNaImportacao(antes, depois) {
+    if (String(antes).trim() === String(depois).trim()) return ''
+    try {
+      const [{ carregarApelidosDublagem, salvarApelidoDublagem, removerApelidoDublagem }, { normalizarNome }, { mudancaDeApelido, quemEh }] = await Promise.all([
+        import('@/repositorios/pessoas'), import('@/services/dublagemWiki/marcacao'), import('@/utils/apelidoDublador'),
+      ])
+      const pessoaAtual = quemEh(id.value, pessoa.value?.nome || '')
+      const m = mudancaDeApelido(antes, depois, pessoaAtual, await carregarApelidosDublagem(), normalizarNome)
+      if (m.remover) await removerApelidoDublagem(m.remover)
+      if (m.salvar) await salvarApelidoDublagem(m.salvar[0], { ...m.salvar[1], de: String(depois).trim() })
+      return m.conflito || ''
+    } catch (e) {
+      console.warn('[Must Watch] O apelido não entrou na importação:', e)
+      return ''
+    }
   }
 
   /* ── transferir dublagens para outra pessoa (corrige homônimo da importação) ── */

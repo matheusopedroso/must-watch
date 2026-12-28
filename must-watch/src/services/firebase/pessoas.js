@@ -288,6 +288,9 @@ export function listaDeDubladores(docs = [], complementos = null) {
     const item = { id: d.id, nome: nome.slice(0, 120), foto, obras: chaves.size, titulos, estudios: [...estudios] }
     const falecido = marcaDeFalecimento(complementos?.get(d.id), dados)
     if (falecido) item.falecido = falecido
+    // o apelido ("Conhecido como"): a Busca acha por ele (utils/indiceBusca.js, 7º item)
+    const apelido = String(complementos?.get(d.id)?.apelido || '').trim()
+    if (apelido) item.apelido = apelido
     lista.push(item)
   })
   return lista

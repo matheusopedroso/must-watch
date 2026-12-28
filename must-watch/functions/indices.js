@@ -36,6 +36,9 @@ function listaDeDubladores(docs = [], complementos = null) {
     const item = { id: d.id, nome: nome.slice(0, 120), foto, obras: chaves.size, titulos, estudios: [...estudios] }
     const falecido = marcaDeFalecimento(complementos?.get(d.id), dados)
     if (falecido) item.falecido = falecido
+    // o apelido ("Conhecido como"): a Busca acha por ele (utils/indiceBusca.js, 7º item)
+    const apelido = String(complementos?.get(d.id)?.apelido || '').trim()
+    if (apelido) item.apelido = apelido
     lista.push(item)
   }
   return lista
@@ -88,17 +91,19 @@ function calcularCobertura(docsDublagens = []) {
 
 /* ---------- gravação (servidor) ---------- */
 /*
- * Quem faleceu, pelo complemento (pessoas/): só os que têm a situação "falecido" ou uma data de
- * falecimento — algumas centenas de leituras por semana, não a coleção inteira.
+ * Quem faleceu (e quem tem apelido), pelo complemento (pessoas/): só os que têm a situação "falecido", uma data de
+ * falecimento ou um apelido — algumas centenas de leituras por semana, não a coleção inteira.
  * → Map id → dados (marcaDeFalecimento decide, com a situação "Meu" e o perfil antigo)
  */
 async function complementosDeFalecidos(db) {
-  const [porSituacao, porData] = await Promise.all([
+  const [porSituacao, porData, comApelido] = await Promise.all([
     db.collection('pessoas').where('situacao', '==', 'falecido').get(),
     db.collection('pessoas').where('falecimento', '>=', '').get(),
+    // 28/12/2026: e quem tem apelido ("Conhecido como"), para a Busca achar por ele — poucos documentos
+    db.collection('pessoas').where('apelido', '>=', '').get(),
   ])
   const mapa = new Map()
-  for (const d of [...porSituacao.docs, ...porData.docs]) mapa.set(d.id, d.data())
+  for (const d of [...porSituacao.docs, ...porData.docs, ...comApelido.docs]) mapa.set(d.id, d.data())
   return mapa
 }
 
