@@ -22,7 +22,7 @@ import { dubladoresIncompletos, dubladoresParaDescricao, obrasParaDescricao } fr
  * Para quem tem TMDB, cada campo só aparece quando o TMDB não tem aquele dado.
  * ------------------------------------------------------------------ */
 // creditoFoto: autor e licença da foto do Wikimedia Commons ("Fulano · CC BY-SA 4.0"), que a licença exige mostrar
-const CAMPOS_PESSOA = ['nome', 'foto', 'biografia', 'localNascimento', 'nascimento', 'falecimento', 'situacao', 'creditoFoto']
+const CAMPOS_PESSOA = ['nome', 'apelido', 'foto', 'biografia', 'localNascimento', 'nascimento', 'falecimento', 'situacao', 'creditoFoto']
 const LIMITES_PESSOA = { nome: 120, foto: 500, biografia: 5000, localNascimento: 160, nascimento: 10, falecimento: 10, situacao: 12, creditoFoto: 200 }
 // campos em que o dado local prevalece sobre o TMDB ("Usar: Meu")
 const CAMPOS_SOBREPOR = ['nome', 'foto', 'biografia', 'localNascimento', 'nascimento', 'falecimento', 'situacao']

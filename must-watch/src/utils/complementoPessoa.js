@@ -7,6 +7,8 @@
  */
 
 export const CAMPOS_DO_FORM = [
+  // 28/12/2026: o nome pelo qual o público conhece ("Carlinhos Silveira"): pequeno, entre parênteses, abaixo do nome
+  { campo: 'apelido', rotulo: 'Conhecido como (apelido)', tipo: 'texto', dica: 'Ex.: Carlinhos Silveira' },
   { campo: 'biografia', rotulo: 'Biografia', tipo: 'area' },
   { campo: 'localNascimento', rotulo: 'Local de nascimento', tipo: 'texto', dica: 'Ex.: Rio de Janeiro, RJ' },
   { campo: 'nascimento', rotulo: 'Nascimento', tipo: 'data' },
@@ -26,6 +28,7 @@ export function formDoComplemento(complemento, perfil, { semTmdb = false, nomeAt
   return {
     nome: c.nome || (semTmdb ? nomeAtual : ''),
     foto: c.foto || '',
+    apelido: c.apelido || '',
     biografia: c.biografia || '',
     localNascimento: c.localNascimento || '',
     nascimento: c.nascimento || '',

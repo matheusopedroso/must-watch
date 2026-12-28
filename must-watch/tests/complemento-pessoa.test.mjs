@@ -8,13 +8,17 @@ import {
 
 test('formDoComplemento: o salvo; nome só para quem não tem TMDB; situação antiga do perfil', () => {
   assert.deepEqual(formDoComplemento({ foto: '/f', starTalent: true }, null), {
-    nome: '', foto: '/f', biografia: '', localNascimento: '', nascimento: '', falecimento: '', situacao: '', starTalent: true,
+    nome: '', apelido: '', foto: '/f', biografia: '', localNascimento: '', nascimento: '', falecimento: '', situacao: '', starTalent: true,
   })
   assert.equal(formDoComplemento(null, null, { semTmdb: true, nomeAtual: 'Fulano' }).nome, 'Fulano')
   assert.equal(formDoComplemento({ nome: 'Salvo' }, null, { semTmdb: true, nomeAtual: 'Fulano' }).nome, 'Salvo')
   assert.equal(formDoComplemento(null, { situacao: 'aposentado' }).situacao, 'aposentado')
   assert.equal(formDoComplemento(null, { falecido: true }).situacao, 'falecido')
   assert.equal(formDoComplemento({ situacao: 'ativo' }, { falecido: true }).situacao, 'ativo')
+  // o apelido (28/12/2026): volta para o formulário e é salvo como veio
+  assert.equal(formDoComplemento({ apelido: 'Carlinhos Silveira' }, null).apelido, 'Carlinhos Silveira')
+  const { complemento } = dadosParaSalvar({ form: { ...formDoComplemento(null, null), apelido: ' Carlinhos Silveira ' }, sobrepor: new Set(), situacao: 'ativo' })
+  assert.equal(complemento.apelido.trim(), 'Carlinhos Silveira')
 })
 
 test('valorDoTmdb e fonteDoCampo', () => {

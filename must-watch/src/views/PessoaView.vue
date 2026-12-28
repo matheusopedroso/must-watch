@@ -135,6 +135,10 @@ const nomeExibido = computed(() => {
   const p = pessoa.value
   return p?.nomeLatino && nomeForaDoLatim(p.nome) ? p.nomeLatino : p?.nome || ''
 })
+const apelido = computed(() => {
+  const a = String(complemento.value?.apelido || '').trim()
+  return a && a !== nomeExibido.value ? a : ''
+})
 const nomeOriginal = computed(() => (pessoa.value && nomeExibido.value !== pessoa.value.nome ? pessoa.value.nome : ''))
 watch(() => pessoa.value?.nomeLatino, (nome) => { if (nome && pessoa.value?.id) lembrarNomeLatino(pessoa.value.id, nome) })
 
@@ -332,6 +336,8 @@ function aoEnviarRemocao() {
             </div>
             <h1 class="titulo-pagina" :class="{ 'titulo-longo': nomeExibido.length > 40 }">{{ nomeExibido }}</h1>
             <p v-if="nomeOriginal" class="nome-original txt-color-muted">{{ nomeOriginal }}</p>
+            <!-- o apelido pelo qual o público conhece (cadastro do admin: complementoPessoa.js) -->
+            <p v-if="apelido" class="nome-original txt-color-muted">({{ apelido }})</p>
 
             <!-- nascimento (com a idade) e local numa linha discreta, logo abaixo do nome -->
             <!-- os dados em colunas com rótulo, como no Muvy -->

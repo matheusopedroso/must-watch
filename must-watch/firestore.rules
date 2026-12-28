@@ -277,7 +277,7 @@ service cloud.firestore {
       // os cartões pedem até 30 de uma vez (where id in [...] + limit): o visitante também
       allow list: if temAcesso() || (request.query.limit != null && request.query.limit <= 30);
       allow write: if isAdmin()
-        && request.resource.data.keys().hasOnly(['nome', 'foto', 'biografia', 'origemBiografia', 'localNascimento', 'nascimento', 'falecimento', 'situacao', 'sobrepor', 'starTalent', 'creditoFoto', 'wikidata', 'links', 'origens', 'amostras', 'perfilDublagem', 'atualizadoEm'])
+        && request.resource.data.keys().hasOnly(['nome', 'apelido', 'foto', 'biografia', 'origemBiografia', 'localNascimento', 'nascimento', 'falecimento', 'situacao', 'sobrepor', 'starTalent', 'creditoFoto', 'wikidata', 'links', 'origens', 'amostras', 'perfilDublagem', 'atualizadoEm'])
         // Wikidata (utils/origemPessoa.js): o código, os links da página e de onde veio cada dado
         && (!('wikidata' in request.resource.data) || request.resource.data.wikidata.matches('^Q[0-9]{1,12}$'))
         && (!('links' in request.resource.data) || (request.resource.data.links is map
