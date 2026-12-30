@@ -77,3 +77,29 @@ export function nomesDoEstudio(nome) {
   }
   return nomes
 }
+
+/*
+ * Os nomes que o estúdio já teve (estudios/{id}.nomesAntigos), com o período opcional:
+ * "Tecnisom (1980–1995)". O período fica no texto (o limparNomeEstudio tiraria "(1980-1995)"
+ * achando que é temporada). Um nome por estúdio: o que tem período ganha do que não tem
+ * (o Transferir grava só "Tecnisom"; a edição completa com o período). No máximo 10.
+ */
+const PERIODO = /^(.*?)\s*\(([^()]*\d{4}[^()]*)\)\s*$/
+export function lerNomeAntigo(texto) {
+  const bruto = String(texto || '').trim()
+  const casou = bruto.match(PERIODO)
+  const nome = limparNomeEstudio(casou ? casou[1] : bruto)
+  if (!nome) return null
+  const periodo = casou ? casou[2].replace(/\s*[-—]\s*/g, '–').replace(/\s+/g, ' ').trim().slice(0, 30) : ''
+  return { nome, periodo, texto: periodo ? `${nome} (${periodo})` : nome }
+}
+export function nomesAntigosLimpos(lista) {
+  const itens = (Array.isArray(lista) ? lista : String(lista || '').split(/\n+/)).map(lerNomeAntigo).filter(Boolean)
+  const porId = new Map()
+  for (const item of itens) {
+    const id = slugDe(item.nome)
+    const ja = porId.get(id)
+    if (!ja || (!ja.periodo && item.periodo)) porId.set(id, item)
+  }
+  return [...porId.values()].slice(0, 10).map((i) => i.texto)
+}

@@ -2,7 +2,7 @@ import { firebaseConfigurado, obterContextoFirestore } from './base.js'
 import { dubladorExpandido } from '@/utils/indiceCompacto'
 import { PREFIXO_FOTO_WIKI } from '@/utils/fotoDaWiki'
 import { lerResumoEstudio } from '@/utils/resumoEstudio'
-import { limparNomeEstudio, slugEstudio } from '@/utils/nomeEstudio'
+import { limparNomeEstudio, nomesAntigosLimpos, slugEstudio } from '@/utils/nomeEstudio'
 import { moverParaMidia } from '@/utils/estudioFalso'
 import { aplicarNoIndiceEstudios, entradaDoEstudio, lerApelidosEstudios, lerIndiceEstudios } from '@/utils/indiceEstudios'
 import { planoDeLotes, tamanhoAproximado } from '@/utils/lotesGravacao'
@@ -32,7 +32,8 @@ function lerCadastroEstudio(id, dados) {
   // da wiki colada no fim ("…no país. |-|Produções="): a tela já mostra sem
   saida.descricao = saida.descricao.split('|-|')[0].trim()
   // os nomes que o estúdio já teve (renomeado ou juntado: "antes: Wan Macher" na página)
-  saida.nomesAntigos = Array.isArray(dados?.nomesAntigos) ? dados.nomesAntigos.map((n) => limparNomeEstudio(n)).filter(Boolean).slice(0, 10) : []
+  // com o período opcional: "Tecnisom (1980–1995)" (utils/nomeEstudio.js → nomesAntigosLimpos)
+  saida.nomesAntigos = nomesAntigosLimpos(Array.isArray(dados?.nomesAntigos) ? dados.nomesAntigos : [])
   saida.situacao = dados?.situacao === 'encerrado' ? 'encerrado' : 'ativo'
   saida.fonte = dados?.fonte?.url ? { titulo: String(dados.fonte.titulo || ''), url: String(dados.fonte.url) } : null
   return saida
@@ -43,6 +44,8 @@ function limparDadosEstudio(dados) {
   for (const [campo, limite] of Object.entries(CAMPOS_ESTUDIO)) {
     saida[campo] = String(dados?.[campo] || '').trim().slice(0, limite)
   }
+  // editados no modal (um por linha); quem não manda o campo não mexe nos nomes
+  if (dados?.nomesAntigos !== undefined) saida.nomesAntigos = nomesAntigosLimpos(dados.nomesAntigos)
   saida.situacao = dados?.situacao === 'encerrado' ? 'encerrado' : 'ativo'
   saida.fonte = dados?.fonte?.url
     ? { titulo: String(dados.fonte.titulo || '').slice(0, 300), url: String(dados.fonte.url).slice(0, 500) }

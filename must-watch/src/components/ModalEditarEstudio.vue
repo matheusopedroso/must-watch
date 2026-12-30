@@ -15,7 +15,7 @@ const emit = defineEmits(['salvar', 'fechar'])
 
 const vazio = () => ({
   nome: '', descricao: '', logo: '', fundacao: '', encerramento: '', localizacao: '', fundadores: '', site: '',
-  situacao: 'ativo', fonte: null,
+  situacao: 'ativo', fonte: null, nomesAntigos: '',
 })
 const form = ref(vazio())
 const opcoesStatus = [
@@ -42,6 +42,7 @@ watch(() => props.aberto, (aberto) => {
   for (const campo of Object.keys(base)) if (typeof base[campo] === 'string') base[campo] = String(e[campo] || '')
   base.situacao = e.situacao === 'encerrado' ? 'encerrado' : 'ativo'
   base.fonte = e.fonte || null
+  base.nomesAntigos = (e.nomesAntigos || []).join('\n') // um por linha; o período entre parênteses
   form.value = base
   nomeWiki.value = e.fonte?.titulo || e.nome || ''
   avisoWiki.value = null
@@ -157,6 +158,11 @@ function salvar() {
           <input v-model="form[c.campo]" class="campo" type="text" :maxlength="c.limite" :placeholder="c.placeholder" />
         </label>
       </div>
+
+      <label class="campo-bloco">
+        <span class="rotulo">Nomes anteriores</span>
+        <textarea v-model="form.nomesAntigos" class="campo area" rows="3" maxlength="600" placeholder="Um por linha, com o período se souber. Ex.: Tecnisom (1980–1995)"></textarea>
+      </label>
 
       <SeletorSituacao v-model="form.situacao" rotulo="Status" :opcoes="opcoesStatus" />
     </div>
