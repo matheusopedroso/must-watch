@@ -59,6 +59,8 @@ const CASOS = [
   { nome: 'auditoria-lote-dublanet', caminho: '/auditoria?aba=conferir&fonte=dublanet', largura: 400, ver: ['DubLanet', 'Chame a Parteira', '2 dublagens para conferir', 'Importada em 15/12/2026'] },
   // o topo do admin no celular: o uso do dia desce para a linha de baixo (não espreme o título)
   // o banner da Início abre com o maior lançamento nos cinemas (selo e rótulo próprios)
+  // o modal de editar estúdio no computador: largo (tamanho g, 720 px), com espaço para a descrição
+  { nome: 'editar-estudio', caminho: '/editar-estudio', largura: 1280, altura: 860, ver: ['Editar estúdio', 'Preencher pela wiki', 'Fundação', 'Encerramento'] },
   { nome: 'banner-lancamento', caminho: '/banner-lancamento', largura: 400, altura: 700, ver: ['Nos cinemas', 'Lançamento', 'Grande Estreia'] },
   { nome: 'topo-admin-celular', caminho: '/topo-admin', largura: 400, altura: 300, ver: ['leituras', 'gravações'] },
   { nome: 'modal-sem-wiki-celular', caminho: '/modal?semwiki=1', largura: 400, ver: ['Naruto (Clássico)', 'Tópico do DubLanet'] },

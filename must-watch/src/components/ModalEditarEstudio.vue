@@ -97,7 +97,7 @@ function salvar() {
 </script>
 
 <template>
-  <ModalBase :aberto="aberto" :camada="300" rotulo="Editar estúdio" @fechar="emit('fechar')">
+  <ModalBase :aberto="aberto" :camada="300" tamanho="g" rotulo="Editar estúdio" @fechar="emit('fechar')">
     <h2 class="titulo">Editar estúdio</h2>
     <p class="descricao-modal">Atualize as informações exibidas na página do estúdio.</p>
 
