@@ -18,6 +18,7 @@ import { idDaPessoa } from '@/utils/pessoaLocal'
 import { versoesParaExibir } from '@/utils/fichaDublagem'
 import { useJaAbriu } from '@/composables/useJaAbriu'
 import { doEstudio } from '@/utils/estudiosDoElenco'
+import { useEpocasDosEstudios } from '@/composables/useEpocasDosEstudios'
 
 const ModalDublador = defineAsyncComponent(() => import('@/components/ModalDublador.vue'))
 const ModalDubladores = defineAsyncComponent(() => import('@/components/ModalDubladores.vue'))
@@ -52,7 +53,8 @@ const montarEstudios = useJaAbriu(estudiosEmLote)
 
 const dubladoresDe = (p) => dublagens.dubladoresDe(props.midia?.chave, p?.id)
 // as dublagens (versões) da ficha, para o editor marcar em qual cada voz está
-const versoesDaFicha = computed(() => versoesParaExibir(dublagens.fichaDe(props.midia?.chave)?.versoes || [])
+const epocas = useEpocasDosEstudios(() => dublagens.fichaDe(props.midia?.chave)?.versoes)
+const versoesDaFicha = computed(() => versoesParaExibir(dublagens.fichaDe(props.midia?.chave)?.versoes || [], [], { epocas: epocas.value })
   .map((v) => ({ id: v.id, rotulo: v.rotulo, estudio: v.estudio, ano: v.ano })))
 
 function abrir(tipo, ator = null, { pagina = '', estudio = '', papel = '', dublanet = null } = {}) {

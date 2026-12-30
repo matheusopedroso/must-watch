@@ -32,6 +32,7 @@ import { useJaAbriu } from '@/composables/useJaAbriu'
 import { cartoesPorDublador, comFotoPrimeiro, ordenarPeloDestaque, principaisSemFoto, vozDe, dicaDoCartao } from '@/utils/vozesDaObra'
 import { nomeParaExibir } from '@/services/nomesLatinos'
 import { useObrasDubladas } from '@/composables/useObrasDubladas'
+import { useEpocasDosEstudios } from '@/composables/useEpocasDosEstudios'
 
 // "Comparar dublagens": só baixa ao abrir (utils/compararDublagens.js)
 const ModalComparacaoDublagens = defineAsyncComponent(() => import('@/components/titulo/ModalComparacaoDublagens.vue'))
@@ -124,7 +125,9 @@ const esperando = computed(() => !vozes.value.length
  * tradução e mídia. Leitura num modal com uma aba por versão; o admin edita no mesmo formato.
  */
 // para exibir: versões sem estúdio herdam o único estúdio da obra ("Delart - 1ª Dublagem")
-const versoes = computed(() => versoesParaExibir(props.ficha?.versoes || [], estudios.value))
+// "Tecnisom (hoje Delart) · 1971–1984": o período do nome da época quando a versão não tem o ano
+const epocas = useEpocasDosEstudios(() => props.ficha?.versoes)
+const versoes = computed(() => versoesParaExibir(props.ficha?.versoes || [], estudios.value, { epocas: epocas.value }))
 const temFicha = computed(() => versoes.value.length > 0)
 /*
  * Com mais de uma dublagem, a aba de cada versão mostra quem dubla nela: o dublador aponta para

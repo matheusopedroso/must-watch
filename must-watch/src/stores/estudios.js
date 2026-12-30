@@ -12,6 +12,8 @@ export const useEstudiosStore = defineStore('estudios', () => {
   // { slugAntigo: [slugAtual, 'Nome antigo'] }: estúdio que mudou de nome ou foi juntado (utils/indiceEstudios.js);
   // guardado junto da lista (ela vem do aparelho por 1 dia)
   const apelidos = useLocalStorage('mustwatch:estudios-apelidos', {})
+  // { slugAntigo: '1971–1984' }: o período de cada nome antigo (utils/indiceEstudios.js → épocas)
+  const epocas = useLocalStorage('mustwatch:estudios-epocas', {})
   const atualizado = useLocalStorage('mustwatch:estudios-cache-atualizado', 0)
   const TTL = 24 * 60 * 60 * 1000
   let carregando = null
@@ -30,6 +32,7 @@ export const useEstudiosStore = defineStore('estudios', () => {
         itens.value = lista
         // { slugAntigo: [slugAtual, 'Nome antigo'] }: a importação grava o nome atual; a página mostra "antes: …"
         apelidos.value = lista?.apelidos || {}
+        epocas.value = lista?.epocas || {}
         atualizado.value = Date.now()
       } catch (erro) {
         console.warn('[Must Watch] Não foi possível carregar os estúdios:', erro)
@@ -179,6 +182,7 @@ export const useEstudiosStore = defineStore('estudios', () => {
   return {
     itens,
     apelidos,
+    epocas,
     copiarLogoDaWiki,
     ordenados,
     carregar,

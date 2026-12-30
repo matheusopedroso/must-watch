@@ -38,6 +38,7 @@ import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import CabecalhoPainel from '@/components/CabecalhoPainel.vue'
 import ErroCarregar from '@/components/ErroCarregar.vue'
 import RetratoVoz from '@/components/pessoa/RetratoVoz.vue'
+import { useEpocasDosEstudios } from '@/composables/useEpocasDosEstudios'
 
 const route = useRoute()
 const router = useRouter()
@@ -106,7 +107,8 @@ const imagemDoPersonagem = computed(() => {
   return melhorRosto(p.nome, { imagem: p.imagem, ano: midia.value?.ano }, p.atores.map((a) => a.id), obrasDasVozes)
 })
 const rosto = computed(() => imagemDoPersonagem.value || midia.value?.poster || personagem.value?.atores[0]?.foto || '')
-const versoes = computed(() => versoesParaExibir(dublagens.fichaDe(chave.value)?.versoes || []))
+const epocas = useEpocasDosEstudios(() => dublagens.fichaDe(chave.value)?.versoes)
+const versoes = computed(() => versoesParaExibir(dublagens.fichaDe(chave.value)?.versoes || [], [], { epocas: epocas.value }))
 
 const fotoDe = (d) => pessoas.fotoFinal(idDaPessoa(d), d.foto) || ''
 const resumoDaVoz = (d) => (d.original ? 'Voz original' : [rotuloTemporadas(d.temporadas), ...nomesDosEstudios(d, versoes.value)].filter(Boolean).join(' · '))

@@ -4,7 +4,7 @@ import { PREFIXO_FOTO_WIKI } from '@/utils/fotoDaWiki'
 import { lerResumoEstudio } from '@/utils/resumoEstudio'
 import { limparNomeEstudio, nomesAntigosLimpos, slugEstudio } from '@/utils/nomeEstudio'
 import { moverParaMidia } from '@/utils/estudioFalso'
-import { aplicarNoIndiceEstudios, entradaDoEstudio, lerApelidosEstudios, lerIndiceEstudios } from '@/utils/indiceEstudios'
+import { aplicarNoIndiceEstudios, entradaDoEstudio, lerApelidosEstudios, lerEpocasEstudios, lerIndiceEstudios } from '@/utils/indiceEstudios'
 import { planoDeLotes, tamanhoAproximado } from '@/utils/lotesGravacao'
 import { lerPartesDoEstudioPelaBorda } from '@/services/borda'
 
@@ -67,7 +67,7 @@ export async function carregarEstudiosFirebase() {
   const indice = await getDoc(doc(contexto.db, 'indices', 'estudios')).catch(() => null)
   const doIndice = indice?.exists() ? lerIndiceEstudios(indice.data()) : []
   // os apelidos (estúdio que mudou de nome ou foi juntado) vão junto da lista, na mesma leitura
-  if (doIndice.length) return Object.assign(doIndice, { apelidos: lerApelidosEstudios(indice.data()) })
+  if (doIndice.length) return Object.assign(doIndice, { apelidos: lerApelidosEstudios(indice.data()), epocas: lerEpocasEstudios(indice.data()) })
 
   const snapshot = await getDocs(collection(contexto.db, 'estudios'))
   // nomes com lixo de importação viram o nome certo; duplicados pelo slug somem
@@ -286,7 +286,8 @@ export async function salvarDadosEstudioFirebase(idAtual, dados) {
   await setDoc(doc(contexto.db, 'estudios', id), registro, { merge: true })
   if (!registro.desativado) {
     const e = entradaDoEstudio(registro)
-    if (e) await sincronizarIndiceEstudios(contexto, [{ ...e, id }])
+    // os nomes antigos levam as épocas para o índice ("Tecnisom (hoje Delart) · 1971–1984" no título)
+    if (e) await sincronizarIndiceEstudios(contexto, [{ ...e, id, ...(registro.nomesAntigos !== undefined ? { nomesAntigos: registro.nomesAntigos } : {}) }])
   }
   return lerCadastroEstudio(id, registro)
 }

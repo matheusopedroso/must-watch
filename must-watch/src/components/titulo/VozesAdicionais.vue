@@ -23,6 +23,7 @@ import { idDaPessoa } from '@/utils/pessoaLocal'
 import { rotaPessoa } from '@/utils/rotasPessoa'
 import { ehDoEstudio } from '@/utils/estudiosDoElenco'
 import { legendaDaVoz, pessoaDaVoz } from '@/utils/vozesAdicionais'
+import { useEpocasDosEstudios } from '@/composables/useEpocasDosEstudios'
 
 const props = defineProps({
   chave: { type: String, required: true },
@@ -37,7 +38,8 @@ const dublagens = useDublagensStore()
 const pessoasStore = usePessoasStore()
 const ui = useUiStore()
 
-const versoes = computed(() => versoesParaExibir(dublagens.fichaDe(props.chave)?.versoes || []))
+const epocas = useEpocasDosEstudios(() => dublagens.fichaDe(props.chave)?.versoes)
+const versoes = computed(() => versoesParaExibir(dublagens.fichaDe(props.chave)?.versoes || [], [], { epocas: epocas.value }))
 const vozes = computed(() => dublagens.vozesDe(props.chave)
   .filter((v) => ehDoEstudio(v, props.estudio) && (!props.filtro || normalizarBusca(v.nome).includes(props.filtro)))
   .map((v) => ({

@@ -16,7 +16,7 @@
  * (functions/editores.js). Sem o índice, o app lê a coleção como antes.
  * Só regra; vai para o servidor pelo utils/paraServidor.js. Testes em tests/indice-estudios.test.mjs.
  */
-import { limparNomeEstudio, semLixoDeModelo, slugEstudio } from './nomeEstudio'
+import { lerNomeAntigo, limparNomeEstudio, semLixoDeModelo, slugEstudio } from './nomeEstudio'
 
 export const VERSAO_INDICE_ESTUDIOS = 1
 
@@ -43,9 +43,30 @@ const daLinha = ([id, nome, logo, localizacao, fundacao, encerrado, obras, vozes
   id, nome, desativado: false, logo: logo || '', localizacao: localizacao || '', fundacao: fundacao || '',
   situacao: encerrado ? 'encerrado' : 'ativo', obras: numero(obras), vozes: numero(vozes),
 })
-const documento = (entradas, agora, apelidos = {}) => {
+const documento = (entradas, agora, apelidos = {}, epocas = {}) => {
   const ordenadas = [...entradas].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
-  return { versao: VERSAO_INDICE_ESTUDIOS, atualizadoEm: agora, total: ordenadas.length, dados: JSON.stringify(ordenadas.map(linha)), apelidos }
+  return { versao: VERSAO_INDICE_ESTUDIOS, atualizadoEm: agora, total: ordenadas.length, dados: JSON.stringify(ordenadas.map(linha)), apelidos, epocas }
+}
+
+/*
+ * Épocas (30/12/2026): o período de cada nome antigo, para a aba do título sem ano da dublagem mostrar
+ * "Tecnisom (hoje Delart) · 1971–1984" (utils/fichaDublagem.js → versoesParaExibir). Vem dos nomesAntigos
+ * do cadastro ("Tecnisom (1971–1984)"); só os que têm período. { slugAntigo: [slugDoEstudio, '1971–1984'] }:
+ * o dono vai junto para a edição de um estúdio trocar só as épocas dele.
+ */
+export function epocasDoEstudio(id, nomesAntigos = []) {
+  const saida = {}
+  for (const texto of Array.isArray(nomesAntigos) ? nomesAntigos : []) {
+    const n = lerNomeAntigo(texto)
+    const antigo = n?.periodo && slugEstudio(n.nome)
+    if (antigo && antigo !== id) saida[antigo] = [id, n.periodo]
+  }
+  return saida
+}
+export function lerEpocasEstudios(doc) {
+  const e = doc?.epocas
+  if (!e || typeof e !== 'object') return {}
+  return Object.fromEntries(Object.entries(e).filter(([, v]) => Array.isArray(v) && v[0] && v[1]).map(([k, v]) => [k, String(v[1])]))
 }
 
 /*
@@ -83,9 +104,11 @@ export const nomesAntigosDe = (id, apelidos = {}) => Object.values(apelidos).fil
 export function montarIndiceEstudios(docs = [], agora = Date.now(), contagens = {}) {
   const porId = new Map()
   const apelidos = {}
+  const epocas = {}
   for (const d of docs) {
     const e = entradaDoEstudio(d?.dados)
     if (!e) continue
+    if (d.dados?.desativado !== true) Object.assign(epocas, epocasDoEstudio(e.id, d.dados?.nomesAntigos))
     if (d.dados?.desativado === true && d.dados?.aliasDe) apelidos[e.id] = [String(d.dados.aliasDe), e.nome]
     const anterior = porId.get(e.id)
     if (!anterior || (anterior.desativado && !e.desativado)) porId.set(e.id, e)
@@ -94,7 +117,7 @@ export function montarIndiceEstudios(docs = [], agora = Date.now(), contagens = 
     .map((e) => ({ ...e, obras: numero(contagens?.[e.id]?.obras), vozes: numero(contagens?.[e.id]?.vozes) }))
   // apelido que virou estúdio ativo de novo deixa de ser apelido
   for (const id of Object.keys(apelidos)) if (comNumeros.some((e) => e.id === id)) delete apelidos[id]
-  return documento(comNumeros, agora, apelidos)
+  return documento(comNumeros, agora, apelidos, epocas)
 }
 
 /* o documento → [entrada] (vazio se não existe ou é de outra versão) */
@@ -117,11 +140,18 @@ export function lerIndiceEstudios(doc) {
 export function aplicarNoIndiceEstudios(doc, mudancas = [], agora = Date.now()) {
   const porId = new Map(lerIndiceEstudios(doc).map((e) => [e.id, e]))
   const apelidos = { ...lerApelidosEstudios(doc) }
+  const epocas = Object.fromEntries(Object.entries(doc?.epocas && typeof doc.epocas === 'object' ? doc.epocas : {}).filter(([, v]) => Array.isArray(v) && v[0] && v[1]))
+  // { id, nomesAntigos }: as épocas desse estúdio são trocadas pelas novas; { id, remover }: saem
+  const trocarEpocas = (id, nomes) => {
+    for (const [k, v] of Object.entries(epocas)) if (v[0] === id) delete epocas[k]
+    Object.assign(epocas, epocasDoEstudio(id, nomes))
+  }
   for (const m of mudancas) {
     if (m?.apelido?.de && m.apelido.para) { apelidos[m.apelido.de] = [String(m.apelido.para), String(m.apelido.nome || m.apelido.de)]; continue }
     if (!m?.id) continue
     if (!m.remover) delete apelidos[m.id]
-    if (m.remover) { porId.delete(m.id); continue }
+    if (m.remover) { porId.delete(m.id); trocarEpocas(m.id, []); continue }
+    if (m.nomesAntigos !== undefined) trocarEpocas(m.id, m.nomesAntigos)
     const atual = porId.get(m.id) || { id: m.id, nome: '', logo: '', localizacao: '', fundacao: '', situacao: 'ativo' }
     const junto = { ...atual }
     for (const campo of ['nome', 'logo', 'localizacao', 'fundacao', 'situacao']) if (m[campo] !== undefined) junto[campo] = m[campo]
@@ -129,7 +159,7 @@ export function aplicarNoIndiceEstudios(doc, mudancas = [], agora = Date.now()) 
     // os números são da rotina de domingo: uma edição no meio da semana não os zera
     if (e) porId.set(m.id, { ...e, id: m.id, obras: numero(atual.obras), vozes: numero(atual.vozes) })
   }
-  return documento([...porId.values()], agora, apelidos)
+  return documento([...porId.values()], agora, apelidos, epocas)
 }
 
 /* os números de um índice que já existe, para montar o novo sem perdê-los: { [slug]: { obras, vozes } } */

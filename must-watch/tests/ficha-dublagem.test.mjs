@@ -30,3 +30,15 @@ test('juntarFichas: a reimportação com o nome da época ("Tecnisom") cai na ve
   assert.equal(ficha.versoes[0].direcao, 'Mário Monjardim')
   assert.equal(ficha.versoes[0].creditado, 'Tecnisom')
 })
+
+test('aba da versão com o nome da época e sem ano mostra o período do nome antigo', async () => {
+  const { versoesParaExibir } = await import('@/utils/fichaDublagem')
+  const epocas = { tecnisom: '1971–1984' }
+  const [sem, com] = versoesParaExibir([
+    { id: 'v1', estudio: 'Delart', creditado: 'Tecnisom' },
+    { id: 'v2', estudio: 'Herbert Richers', creditado: 'Tecnisom', ano: '1978' },
+  ], [], { epocas })
+  assert.equal(sem.rotulo, 'Tecnisom (hoje Delart) · 1971–1984')
+  assert.equal(com.rotulo, 'Tecnisom (hoje Herbert Richers) · 1978') // o ano da ficha ganha do período
+  assert.equal(versoesParaExibir([{ id: 'v1', estudio: 'Delart', creditado: 'Tecnisom' }])[0].rotulo, 'Tecnisom (hoje Delart)')
+})

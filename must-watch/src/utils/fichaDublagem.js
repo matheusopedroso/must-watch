@@ -9,7 +9,7 @@
  */
 import { pessoasDaFicha } from '@/utils/pessoasDaFicha'
 import { chaveEstudio, comIds } from '@/utils/versoesDublagem'
-import { nomesDoEstudio, semLixoDeModelo } from '@/utils/nomeEstudio'
+import { nomesDoEstudio, semLixoDeModelo, slugEstudio } from '@/utils/nomeEstudio'
 import { versaoSemEstudioFalso } from '@/utils/estudioFalso'
 
 const CAMPOS = ['estudio', 'ano', 'direcao', 'traducao', 'midia', 'creditado']
@@ -93,9 +93,11 @@ export function juntarFichas(atual, importada) {
  * Rótulo da aba: "Delart - 1ª Dublagem" quando o estúdio se repete (ou foi herdado);
  * "Herbert Richers · 1980" quando cada aba tem estúdio próprio.
  */
-export function versoesParaExibir(versoes = [], estudiosDaObra = []) {
+// epocas: { slugAntigo: '1971–1984' } (stores/estudios → epocas): sem o ano, a aba do nome da época mostra o período
+export function versoesParaExibir(versoes = [], estudiosDaObra = [], { epocas = {} } = {}) {
   const unico = estudiosDaObra.length === 1 ? estudiosDaObra[0] : ''
-  const lista = versoes.map((v) => ({ ...v, estudio: v.estudio || unico, herdado: !v.estudio && Boolean(unico) }))
+  const epocaDe = (v) => (!v.ano && v.creditado && epocas[slugEstudio(v.creditado)]) || ''
+  const lista = versoes.map((v) => ({ ...v, estudio: v.estudio || unico, herdado: !v.estudio && Boolean(unico), epoca: epocaDe(v) }))
   // nome do estúdio na aba sem as temporadas ("MGE Studios / (1ª-5ª Temporada)" → "MGE Studios")
   const nomeAba = (v) => estudiosFormatados(v.estudio).map((e) => e.split(' - ')[0]).join(', ')
   const contagem = new Map()
@@ -112,7 +114,7 @@ export function rotuloVersao(v, i, numerar = false) {
   if (!v.estudio) return [ordem, v.ano].filter(Boolean).join(' · ')
   const estudio = comNomeDaEpoca(v)
   if (numerar) return `${estudio} - ${ordem}`
-  return [estudio, v.ano].filter(Boolean).join(' · ')
+  return [estudio, v.ano || v.epoca].filter(Boolean).join(' · ')
 }
 
 /* o estúdio como foi creditado: "Tecnisom (hoje Delart)"; sem nome da época (ou o mesmo), só o atual */

@@ -207,6 +207,19 @@ function nomesDoEstudio(nome) {
 	}
 	return nomes;
 }
+var PERIODO = /^(.*?)\s*\(([^()]*\d{4}[^()]*)\)\s*$/;
+function lerNomeAntigo(texto) {
+	const bruto = String(texto || "").trim();
+	const casou = bruto.match(PERIODO);
+	const nome = limparNomeEstudio(casou ? casou[1] : bruto);
+	if (!nome) return null;
+	const periodo = casou ? casou[2].replace(/\s*[-—]\s*/g, "–").replace(/\s+/g, " ").trim().slice(0, 30) : "";
+	return {
+		nome,
+		periodo,
+		texto: periodo ? `${nome} (${periodo})` : nome
+	};
+}
 // src/utils/estudiosDublagem.js
 var nomeLimpo = (v) => String(v || "").replace(/\s+/g, " ").trim().slice(0, 120);
 function limparEstudiosPorTemporada(lista) {
@@ -2461,16 +2474,26 @@ var daLinha = ([id, nome, logo, localizacao, fundacao, encerrado, obras, vozes])
 	obras: numero(obras),
 	vozes: numero(vozes)
 });
-var documento = (entradas, agora, apelidos = {}) => {
+var documento = (entradas, agora, apelidos = {}, epocas = {}) => {
 	const ordenadas = [...entradas].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
 	return {
 		versao: 1,
 		atualizadoEm: agora,
 		total: ordenadas.length,
 		dados: JSON.stringify(ordenadas.map(linha)),
-		apelidos
+		apelidos,
+		epocas
 	};
 };
+function epocasDoEstudio(id, nomesAntigos = []) {
+	const saida = {};
+	for (const texto of Array.isArray(nomesAntigos) ? nomesAntigos : []) {
+		const n = lerNomeAntigo(texto);
+		const antigo = n?.periodo && slugEstudio(n.nome);
+		if (antigo && antigo !== id) saida[antigo] = [id, n.periodo];
+	}
+	return saida;
+}
 function lerApelidosEstudios(doc) {
 	const a = doc?.apelidos;
 	if (!a || typeof a !== "object") return {};
@@ -2490,9 +2513,11 @@ function estudioCanonico(nome, apelidos = {}, nomePorId = /* @__PURE__ */ new Ma
 function montarIndiceEstudios(docs = [], agora = Date.now(), contagens = {}) {
 	const porId = /* @__PURE__ */ new Map();
 	const apelidos = {};
+	const epocas = {};
 	for (const d of docs) {
 		const e = entradaDoEstudio(d?.dados);
 		if (!e) continue;
+		if (d.dados?.desativado !== true) Object.assign(epocas, epocasDoEstudio(e.id, d.dados?.nomesAntigos));
 		if (d.dados?.desativado === true && d.dados?.aliasDe) apelidos[e.id] = [String(d.dados.aliasDe), e.nome];
 		const anterior = porId.get(e.id);
 		if (!anterior || anterior.desativado && !e.desativado) porId.set(e.id, e);
@@ -2503,7 +2528,7 @@ function montarIndiceEstudios(docs = [], agora = Date.now(), contagens = {}) {
 		vozes: numero(contagens?.[e.id]?.vozes)
 	}));
 	for (const id of Object.keys(apelidos)) if (comNumeros.some((e) => e.id === id)) delete apelidos[id];
-	return documento(comNumeros, agora, apelidos);
+	return documento(comNumeros, agora, apelidos, epocas);
 }
 function lerIndiceEstudios(doc) {
 	if (!doc || Number(doc.versao) !== 1 || typeof doc.dados !== "string") return [];
@@ -2517,6 +2542,11 @@ function lerIndiceEstudios(doc) {
 function aplicarNoIndiceEstudios(doc, mudancas = [], agora = Date.now()) {
 	const porId = new Map(lerIndiceEstudios(doc).map((e) => [e.id, e]));
 	const apelidos = { ...lerApelidosEstudios(doc) };
+	const epocas = Object.fromEntries(Object.entries(doc?.epocas && typeof doc.epocas === "object" ? doc.epocas : {}).filter(([, v]) => Array.isArray(v) && v[0] && v[1]));
+	const trocarEpocas = (id, nomes) => {
+		for (const [k, v] of Object.entries(epocas)) if (v[0] === id) delete epocas[k];
+		Object.assign(epocas, epocasDoEstudio(id, nomes));
+	};
 	for (const m of mudancas) {
 		if (m?.apelido?.de && m.apelido.para) {
 			apelidos[m.apelido.de] = [String(m.apelido.para), String(m.apelido.nome || m.apelido.de)];
@@ -2526,8 +2556,10 @@ function aplicarNoIndiceEstudios(doc, mudancas = [], agora = Date.now()) {
 		if (!m.remover) delete apelidos[m.id];
 		if (m.remover) {
 			porId.delete(m.id);
+			trocarEpocas(m.id, []);
 			continue;
 		}
+		if (m.nomesAntigos !== void 0) trocarEpocas(m.id, m.nomesAntigos);
 		const atual = porId.get(m.id) || {
 			id: m.id,
 			nome: "",
@@ -2555,7 +2587,7 @@ function aplicarNoIndiceEstudios(doc, mudancas = [], agora = Date.now()) {
 			vozes: numero(atual.vozes)
 		});
 	}
-	return documento([...porId.values()], agora, apelidos);
+	return documento([...porId.values()], agora, apelidos, epocas);
 }
 // src/utils/mapaDoSite.js
 var MAXIMO_POR_ARQUIVO = 4e4;
