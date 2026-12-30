@@ -72,11 +72,11 @@ export function useAdminEstudio({ estudo, tirarTitulos }) {
 
   const transferindo = ref(false)
   const salvandoTransferencia = ref(false)
-  async function transferirDublagens({ destino, chaves, desativarOrigem }) {
+  async function transferirDublagens({ destino, chaves, desativarOrigem, mudouDeNome = false }) {
     if (!estudo.value || salvandoTransferencia.value) return
     salvandoTransferencia.value = true
     try {
-      const resultado = await estudiosStore.transferir(estudo.value, destino, { chaves, desativarOrigem })
+      const resultado = await estudiosStore.transferir(estudo.value, destino, { chaves, desativarOrigem, mudouDeNome })
       if (!resultado) {
         ui.avisar('Não foi possível transferir agora')
         return

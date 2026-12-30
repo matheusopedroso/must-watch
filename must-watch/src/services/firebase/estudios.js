@@ -455,7 +455,12 @@ export async function limparEstudioFalsoFirebase(origemId, origemNome, { acao = 
  * chaves: obras a transferir (null = todas). desativarOrigem: some do seletor.
  * Devolve { obras: [chave] } ou null.
  */
-export async function transferirDublagensEstudioFirebase(origemId, origemNome, destinoNome, { chaves = null, desativarOrigem = false } = {}) {
+/*
+ * mudouDeNome (30/12/2026): a origem é o MESMO estúdio com o nome antigo (Tecnisom → Delart). Cada versão da ficha
+ * guarda o nome com que foi creditada (utils/fichaDublagem.js → versaoComNomeDaEpoca: "Tecnisom (hoje Delart)") e o
+ * nome entra em "Nomes anteriores" do destino. Sem ele (nome errado ou duplicado): o nome some de vez.
+ */
+export async function transferirDublagensEstudioFirebase(origemId, origemNome, destinoNome, { chaves = null, desativarOrigem = false, mudouDeNome = false } = {}) {
   const destino = limparNomeEstudio(destinoNome)
   const destinoId = slugEstudio(destino)
   if (!firebaseConfigurado || !origemId || !destinoId || destinoId === String(origemId)) return null
@@ -463,11 +468,14 @@ export async function transferirDublagensEstudioFirebase(origemId, origemNome, d
   if (!contexto) return null
   const { doc, setDoc } = contexto.firestore
 
-  const obras = await trocarEstudioNasDublagens(contexto, String(origemId), destino, chaves ? new Set(chaves.map(String)) : null)
+  const { versaoComNomeDaEpoca } = await import('@/utils/fichaDublagem')
+  const naVersao = mudouDeNome ? (v) => versaoComNomeDaEpoca(v, destino) : null
+  const obras = await trocarEstudioNasDublagens(contexto, String(origemId), destino, chaves ? new Set(chaves.map(String)) : null, { naVersao })
   // o destino passa a existir na lista (sem apagar dados que ele já tenha)
   await setDoc(doc(contexto.db, 'estudios', destinoId), {
     nome: destino, atualizadoEm: Date.now(),
-    ...(desativarOrigem ? { nomesAntigos: contexto.firestore.arrayUnion(limparNomeEstudio(origemNome) || String(origemId)) } : {}),
+    // "Nomes anteriores" só de quem mudou de nome (o nome errado ou duplicado não é história do estúdio)
+    ...(desativarOrigem && mudouDeNome ? { nomesAntigos: contexto.firestore.arrayUnion(limparNomeEstudio(origemNome) || String(origemId)) } : {}),
   }, { merge: true })
   if (desativarOrigem) {
     // a origem aponta para o destino (aliasDe): a próxima importação com o nome antigo grava o do destino

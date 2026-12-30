@@ -172,7 +172,7 @@ const editandoFicha = ref(false)
 const salvandoFicha = ref(false)
 const formVersoes = ref([])
 const abaEdicao = ref(0)
-const versaoVazia = () => ({ estudio: '', ano: '', direcao: '', traducao: '', midia: '' })
+const versaoVazia = () => ({ estudio: '', ano: '', direcao: '', traducao: '', midia: '', creditado: '' })
 function abrirFicha() {
   vendoFicha.value = false
   const atuais = versoes.value.length ? versoes.value : [{ ...versaoVazia(), estudio: estudios.value.length === 1 ? estudios.value[0] : '' }]
@@ -413,6 +413,8 @@ function abrir(d) {
         <label><span class="rotulo-campo">Estúdio</span><input v-model="formVersoes[abaEdicao].estudio" class="campo" type="text" maxlength="120" /></label>
         <label><span class="rotulo-campo">Ano</span><input v-model="formVersoes[abaEdicao].ano" class="campo" type="text" maxlength="20" placeholder="Ex.: 1997" /></label>
       </div>
+      <!-- o estúdio que mudou de nome: o nome com que esta dublagem foi creditada ("Tecnisom (hoje Delart)") -->
+      <label><span class="rotulo-campo">Creditado como (nome da época)</span><input v-model="formVersoes[abaEdicao].creditado" class="campo" type="text" maxlength="120" placeholder="Só se o estúdio mudou de nome. Ex.: Tecnisom" /></label>
       <label><span class="rotulo-campo">Direção de dublagem</span><input v-model="formVersoes[abaEdicao].direcao" class="campo" type="text" maxlength="300" placeholder="Nomes separados por vírgula" /></label>
       <label><span class="rotulo-campo">Tradução</span><input v-model="formVersoes[abaEdicao].traducao" class="campo" type="text" maxlength="300" placeholder="Nomes separados por vírgula" /></label>
       <label><span class="rotulo-campo">Mídia</span><input v-model="formVersoes[abaEdicao].midia" class="campo" type="text" maxlength="300" placeholder="Ex.: Cinema / TV (Globo) / Netflix" /></label>

@@ -536,15 +536,18 @@ var CAMPOS = [
 	"ano",
 	"direcao",
 	"traducao",
-	"midia"
+	"midia",
+	"creditado"
 ];
 var LIMITES = {
 	estudio: 120,
 	ano: 20,
 	direcao: 300,
 	traducao: 300,
-	midia: 300
+	midia: 300,
+	creditado: 120
 };
+var DE_CONTEUDO = CAMPOS.filter((c) => c !== "creditado");
 var texto$3 = (v, max) => String(v || "").replace(/\s+/g, " ").trim().slice(0, max);
 function limparVersao(v) {
 	const saida = {};
@@ -558,7 +561,7 @@ function limparVersao(v) {
 	for (const c of CAMPOS) if (texto$3(certo[c], LIMITES[c])) limpa[c] = texto$3(certo[c], LIMITES[c]);
 	return limpa;
 }
-var temConteudo = (v) => CAMPOS.some((c) => v[c]);
+var temConteudo = (v) => DE_CONTEUDO.some((c) => v[c]);
 function normalizarFicha(ficha) {
 	if (!ficha || typeof ficha !== "object") return { versoes: [] };
 	let versoes = Array.isArray(ficha.versoes) ? ficha.versoes : [];
@@ -590,7 +593,7 @@ function juntarFichas(atual, importada) {
 	const anoBate = (a, b) => !a.ano || !b.ano || a.ano === b.ano;
 	const destinos = vindas.map((v) => {
 		const chave = chaveEstudio(v.estudio);
-		let i = versoes.findIndex((x, j) => j < gravadas && !usadas.has(j) && anoBate(x, v) && (chave ? chaveEstudio(x.estudio) === chave : !x.estudio));
+		let i = versoes.findIndex((x, j) => j < gravadas && !usadas.has(j) && anoBate(x, v) && (chave ? chaveEstudio(x.estudio) === chave || chaveEstudio(x.creditado) === chave : !x.estudio));
 		if (i < 0 && !chave && gravadas === 1 && vindas.length === 1) i = 0;
 		if (i >= 0) {
 			for (const c of CAMPOS) if (!versoes[i][c] && v[c]) versoes[i][c] = v[c];

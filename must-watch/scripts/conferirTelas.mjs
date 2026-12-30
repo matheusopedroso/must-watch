@@ -60,6 +60,8 @@ const CASOS = [
   // o topo do admin no celular: o uso do dia desce para a linha de baixo (não espreme o título)
   // o banner da Início abre com o maior lançamento nos cinemas (selo e rótulo próprios)
   // o modal de editar estúdio no computador: largo (tamanho g, 720 px), com espaço para a descrição
+  // o Transferir pergunta o que aconteceu com o nome: errado/duplicado (some) ou mudou de nome (fica "hoje …")
+  { nome: 'transferir-estudio', caminho: '/transferir-estudio', largura: 1280, altura: 900, ver: ['O que aconteceu com', 'Nome errado ou duplicado', 'O estúdio mudou de nome'] },
   { nome: 'editar-estudio', caminho: '/editar-estudio', largura: 1280, altura: 860, ver: ['Editar estúdio', 'Preencher pela wiki', 'Fundação', 'Encerramento'] },
   { nome: 'banner-lancamento', caminho: '/banner-lancamento', largura: 400, altura: 700, ver: ['Nos cinemas', 'Lançamento', 'Grande Estreia'] },
   { nome: 'topo-admin-celular', caminho: '/topo-admin', largura: 400, altura: 300, ver: ['leituras', 'gravações'] },

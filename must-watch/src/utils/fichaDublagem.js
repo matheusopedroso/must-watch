@@ -1,7 +1,9 @@
 /*
  * Ficha da dublagem de uma obra: uma "versão" por dublagem/estúdio
  * (ex.: Herbert Richers 1980 · Delart 1997 · Delart 2015).
- *   { versoes: [{ id, estudio, ano, direcao, traducao, midia }] }
+ *   { versoes: [{ id, estudio, ano, direcao, traducao, midia, creditado? }] }
+ *   creditado (30/12/2026): o nome com que a versão foi creditada, do estúdio que depois mudou de nome
+ *   ("Tecnisom", hoje Delart). `estudio` é sempre o atual (é ele que agrupa, liga e conta); o creditado só aparece.
  * `id` ('v1', 'v2'…) é estável: é para ele que cada dublador aponta (utils/versoesDublagem.js).
  * Formato antigo ({ direcao, traducao, midia } soltos) vira uma versão só.
  */
@@ -10,8 +12,10 @@ import { chaveEstudio, comIds } from '@/utils/versoesDublagem'
 import { nomesDoEstudio, semLixoDeModelo } from '@/utils/nomeEstudio'
 import { versaoSemEstudioFalso } from '@/utils/estudioFalso'
 
-const CAMPOS = ['estudio', 'ano', 'direcao', 'traducao', 'midia']
-const LIMITES = { estudio: 120, ano: 20, direcao: 300, traducao: 300, midia: 300 }
+const CAMPOS = ['estudio', 'ano', 'direcao', 'traducao', 'midia', 'creditado']
+const LIMITES = { estudio: 120, ano: 20, direcao: 300, traducao: 300, midia: 300, creditado: 120 }
+// o que faz uma versão existir (só o nome da época, sem mais nada, não é versão)
+const DE_CONTEUDO = CAMPOS.filter((c) => c !== 'creditado')
 export const MAX_VERSOES = 6
 
 const texto = (v, max) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, max)
@@ -30,7 +34,7 @@ export function limparVersao(v) {
   return limpa
 }
 
-const temConteudo = (v) => CAMPOS.some((c) => v[c])
+const temConteudo = (v) => DE_CONTEUDO.some((c) => v[c])
 
 export function normalizarFicha(ficha) {
   if (!ficha || typeof ficha !== 'object') return { versoes: [] }
@@ -66,7 +70,8 @@ export function juntarFichas(atual, importada) {
   const destinos = vindas.map((v) => {
     const chave = chaveEstudio(v.estudio)
     let i = versoes.findIndex((x, j) => j < gravadas && !usadas.has(j) && anoBate(x, v)
-      && (chave ? chaveEstudio(x.estudio) === chave : !x.estudio))
+      // a que chega com o nome da época ("Tecnisom") casa com a de hoje que guarda esse nome (creditado)
+      && (chave ? chaveEstudio(x.estudio) === chave || chaveEstudio(x.creditado) === chave : !x.estudio))
     if (i < 0 && !chave && gravadas === 1 && vindas.length === 1) i = 0
     if (i >= 0) {
       for (const c of CAMPOS) if (!versoes[i][c] && v[c]) versoes[i][c] = v[c]
@@ -105,8 +110,24 @@ export function versoesParaExibir(versoes = [], estudiosDaObra = []) {
 export function rotuloVersao(v, i, numerar = false) {
   const ordem = `${i + 1}ª Dublagem`
   if (!v.estudio) return [ordem, v.ano].filter(Boolean).join(' · ')
-  if (numerar) return `${v.estudio} - ${ordem}`
-  return [v.estudio, v.ano].filter(Boolean).join(' · ')
+  const estudio = comNomeDaEpoca(v)
+  if (numerar) return `${estudio} - ${ordem}`
+  return [estudio, v.ano].filter(Boolean).join(' · ')
+}
+
+/* o estúdio como foi creditado: "Tecnisom (hoje Delart)"; sem nome da época (ou o mesmo), só o atual */
+export function comNomeDaEpoca(v) {
+  const epoca = texto(v?.creditado, LIMITES.creditado)
+  const atual = String(v?.estudio || '')
+  return epoca && epoca.toLowerCase() !== atual.toLowerCase() ? `${epoca} (hoje ${atual})` : atual
+}
+
+/*
+ * O Transferir de um estúdio que MUDOU DE NOME (services/firebase/estudios.js → naVersao): a versão passa ao estúdio
+ * atual e guarda o nome com que foi creditada. Se já tinha um nome da época (Tecnisom → Rivaton → Delart), fica o primeiro.
+ */
+export function versaoComNomeDaEpoca(v, nomeAtual) {
+  return { ...v, estudio: nomeAtual, creditado: v?.creditado || semLixoDeModelo(v?.estudio) || v?.estudio }
 }
 
 /* ------------------------------------------------------------------
@@ -172,6 +193,7 @@ export function versaoParaEdicao(v = {}) {
     direcao: nomes(v.direcao),
     traducao: nomes(v.traducao),
     midia: v.midia || '',
+    creditado: v.creditado || '', // o nome da época vai junto: salvar a ficha não o apaga
   }
 }
 

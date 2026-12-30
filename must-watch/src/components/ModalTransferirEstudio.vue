@@ -21,12 +21,16 @@ const emit = defineEmits(['confirmar', 'fechar'])
 const destino = ref('')
 const marcadas = ref(new Set())
 const desativarOrigem = ref(true)
+// o que aconteceu com o nome (30/12/2026): 'errado' (duplicado, grafia) some de vez; 'mudou' (o mesmo estúdio com o
+// nome antigo) fica em cada título como "Tecnisom (hoje Delart)" e em "Nomes anteriores"
+const motivo = ref('errado')
 
 watch(() => props.aberto, (aberto) => {
   if (!aberto) return
   destino.value = ''
   marcadas.value = new Set(props.obras.map((o) => o.chave))
   desativarOrigem.value = true
+  motivo.value = 'errado'
 })
 
 const todas = computed(() => props.obras.length > 0 && marcadas.value.size === props.obras.length)
@@ -47,6 +51,7 @@ function confirmar() {
     destino: limparNomeEstudio(destino.value),
     chaves: todas.value ? null : [...marcadas.value], // null = tudo (inclui registros antigos sem título)
     desativarOrigem: todas.value && desativarOrigem.value,
+    mudouDeNome: motivo.value === 'mudou',
   })
 }
 </script>
@@ -85,6 +90,18 @@ function confirmar() {
       </label>
     </div>
 
+    <fieldset class="motivo">
+      <legend class="rotulo">O que aconteceu com <b>{{ origem?.nome }}</b>?</legend>
+      <label class="opcao">
+        <input v-model="motivo" type="radio" value="errado" />
+        <span><b>Nome errado ou duplicado</b> — o nome some de vez</span>
+      </label>
+      <label class="opcao">
+        <input v-model="motivo" type="radio" value="mudou" />
+        <span><b>O estúdio mudou de nome</b> — cada título mostra “{{ origem?.nome }} (hoje {{ destino || '…' }})” e o nome fica em “Nomes anteriores”</span>
+      </label>
+    </fieldset>
+
     <label v-if="todas" class="opcao">
       <input v-model="desativarOrigem" type="checkbox" />
       <span>Desativar <b>{{ origem?.nome }}</b> depois (some do seletor; pode ser reativado)</span>
@@ -106,6 +123,9 @@ function confirmar() {
 .sem-poster { width: 34px; aspect-ratio: 2 / 3; border-radius: 6px; object-fit: cover; background: var(--ink-2); }
 .opcao { display: flex; align-items: center; gap: 8px; margin-top: 16px; color: var(--muted); font-size: 0.75rem; cursor: pointer; }
 .opcao b { color: var(--cream); }
+.motivo { margin: 16px 0 0; padding: 0; border: 0; }
+.motivo .opcao { margin-top: 8px; }
+.motivo legend b { color: var(--cream); text-transform: none; letter-spacing: 0; }
 .acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 
 /* aqui a prévia mostra pôsteres, não fotos */
