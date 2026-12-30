@@ -4,6 +4,7 @@ import { ref, watch } from 'vue'
 import ModalBase from '@/components/ModalBase.vue'
 import SeletorSituacao from '@/components/SeletorSituacao.vue'
 import { buscarPerfilEstudioWiki } from '@/services/dublagemWiki/perfis'
+import { nomesAntigosLimpos } from '@/utils/nomeEstudio'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },
@@ -73,6 +74,11 @@ async function preencherPelaWiki() {
     aplicar('fundadores', perfil.fundadores, 'fundadores')
     aplicar('site', perfil.site, 'site')
     aplicar('situacao', perfil.situacao, 'status')
+    // os nomes anteriores somam aos que já estão no campo (o com período ganha: utils/nomeEstudio.js)
+    if (perfil.nomesAnteriores?.length) {
+      form.value.nomesAntigos = nomesAntigosLimpos([...form.value.nomesAntigos.split('\n'), ...perfil.nomesAnteriores]).join('\n')
+      preenchidos.push('nomes anteriores')
+    }
     form.value.fonte = { titulo: perfil.pagina.titulo, url: perfil.pagina.url }
     avisoWiki.value = {
       tipo: 'ok',

@@ -4,6 +4,7 @@
 import { buscarPaginasWiki, obterWikitexto, urlDaImagemWiki } from './api.js'
 import { campoInfobox, cortarProximoCampo, limparMarcacao, normalizarNome, semValor } from './marcacao.js'
 import { limparPerfilDublagem } from '../../utils/perfilDublagem.js'
+import { lerNomesAnterioresWiki } from './nomesAnteriores.js'
 
 /* ------------------------------------------------------------------
  * Perfil de dublador (página de pessoa na wiki, "Infobox de dublador")
@@ -280,9 +281,10 @@ const ehPaginaDeEstudio = (wiki) =>
 /*
  * Lê a página de um estúdio. Os nomes dos campos variam entre páginas, então
  * cada dado aceita vários apelidos. Devolve só o que encontrou:
- *   { nome, arquivoLogo, fundacao, encerramento, localizacao, fundadores, situacao, site, descricao }
+ *   { nome, arquivoLogo, fundacao, encerramento, localizacao, fundadores, situacao, site, descricao,
+ *     nomesAnteriores: ['Tecnisom (1971–1984)', …] } (titulo: o da página, para não contar o nome atual)
  */
-export function lerPerfilEstudioWiki(texto, { exigirInfobox = true } = {}) {
+export function lerPerfilEstudioWiki(texto, { exigirInfobox = true, titulo = '' } = {}) {
   const wiki = String(texto || '')
   if (QUADRO_DUBLADOR.test(wiki)) return null
   if (exigirInfobox && !ehPaginaDeEstudio(wiki)) return null
@@ -316,6 +318,7 @@ export function lerPerfilEstudioWiki(texto, { exigirInfobox = true } = {}) {
     situacao,
     site: (String(campoInfobox(wiki, 'site') || campoInfobox(wiki, 'website') || '').match(/https?:\/\/[^\s\]|]+/) || [null])[0],
     descricao: lerAbertura(wiki).slice(0, 5000) || null,
+    nomesAnteriores: lerNomesAnterioresWiki(wiki, [titulo, campo('nome').split(',')[0]]),
   }
 }
 
@@ -332,7 +335,7 @@ export async function buscarPerfilEstudioWiki(nome) {
   for (const pagina of ordenadas) {
     const { titulo, url, wikitexto } = await obterWikitexto(pagina.titulo)
     // título exato pode não ter infobox; os demais só valem se forem página de estúdio
-    const perfil = lerPerfilEstudioWiki(wikitexto, { exigirInfobox: !bate(pagina) })
+    const perfil = lerPerfilEstudioWiki(wikitexto, { exigirInfobox: !bate(pagina), titulo })
     if (!perfil) continue
     const logo = perfil.arquivoLogo ? await urlDaImagemWiki(perfil.arquivoLogo).catch(() => null) : null
     return { ...perfil, logo, pagina: { titulo, url } }
