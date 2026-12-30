@@ -95,6 +95,6 @@ test('a escolha da pessoa e o <html>', () => {
 test('regras: o tema é público para ler (o visitante também vê) e só o admin grava', () => {
   const regras = readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8')
   const bloco = regras.slice(regras.indexOf('match /indices/{indiceId}'))
-  assert.match(bloco.slice(0, 900), /'legendas', 'tema'\]/)
+  assert.match(bloco.slice(0, 900), /'legendas', 'tema'(, '[a-zA-Z]+')*\]/)
   assert.match(bloco.slice(0, 900), /allow write: if isAdmin\(\)/)
 })

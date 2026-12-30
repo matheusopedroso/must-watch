@@ -4279,7 +4279,8 @@ var INDICES_ABERTOS = /* @__PURE__ */ new Set([
 	"redublagens",
 	"pessoasDesativadas",
 	"legendas",
-	"tema"
+	"tema",
+	"estudios"
 ]);
 var INDICES_EM_PARTES = /^(creditosFicha|dubladoresBusca)(-[0-9]{1,2})?$/;
 var indicePublico = (id) => INDICES_ABERTOS.has(String(id)) || INDICES_EM_PARTES.test(String(id));

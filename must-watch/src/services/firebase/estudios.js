@@ -7,6 +7,7 @@ import { moverParaMidia } from '@/utils/estudioFalso'
 import { aplicarNoIndiceEstudios, entradaDoEstudio, lerApelidosEstudios, lerEpocasEstudios, lerIndiceEstudios } from '@/utils/indiceEstudios'
 import { planoDeLotes, tamanhoAproximado } from '@/utils/lotesGravacao'
 import { lerPartesDoEstudioPelaBorda } from '@/services/borda'
+import { lerIndiceAberto } from './indicesAbertos.js'
 
 /*
  * Firebase — estúdios de dublagem (estudios/{slug}).
@@ -54,8 +55,10 @@ function limparDadosEstudio(dados) {
 }
 
 /*
- * A lista de estúdios: indices/estudios (1 leitura; utils/indiceEstudios.js). Sem o índice
- * (antes do 1º domingo com ele), a coleção inteira como antes.
+ * A lista de estúdios: indices/estudios (utils/indiceEstudios.js), aberto a todos desde 30/12/2026 e lido
+ * pela cópia de 1 hora da borda (lerIndiceAberto; o admin lê direto do banco). Antes as regras só o abriam
+ * para quem tinha acesso: o visitante da /estudios (e cada visita do Google) caía na coleção inteira, ~250
+ * leituras. A coleção agora só é lida se o índice não existir; erro na leitura não cai nela.
  */
 export async function carregarEstudiosFirebase() {
   if (!firebaseConfigurado) return []
@@ -63,11 +66,12 @@ export async function carregarEstudiosFirebase() {
   const contexto = await obterContextoFirestore()
   if (!contexto) return []
 
-  const { collection, doc, getDoc, getDocs } = contexto.firestore
-  const indice = await getDoc(doc(contexto.db, 'indices', 'estudios')).catch(() => null)
-  const doIndice = indice?.exists() ? lerIndiceEstudios(indice.data()) : []
-  // os apelidos (estúdio que mudou de nome ou foi juntado) vão junto da lista, na mesma leitura
-  if (doIndice.length) return Object.assign(doIndice, { apelidos: lerApelidosEstudios(indice.data()), epocas: lerEpocasEstudios(indice.data()) })
+  const { collection, getDocs } = contexto.firestore
+  // erro na leitura sobe: o store guarda a lista que já tinha (não grava uma vazia por 1 dia)
+  const indice = await lerIndiceAberto('estudios')
+  const doIndice = indice ? lerIndiceEstudios(indice) : []
+  // os apelidos (estúdio que mudou de nome ou foi juntado) e as épocas vão junto da lista, na mesma leitura
+  if (doIndice.length) return Object.assign(doIndice, { apelidos: lerApelidosEstudios(indice), epocas: lerEpocasEstudios(indice) })
 
   const snapshot = await getDocs(collection(contexto.db, 'estudios'))
   // nomes com lixo de importação viram o nome certo; duplicados pelo slug somem

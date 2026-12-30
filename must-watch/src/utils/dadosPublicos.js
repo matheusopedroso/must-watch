@@ -13,7 +13,7 @@ export const PROJETO_FIRESTORE = 'filmtoday-1276'
 export const CHAVE_PUBLICA = 'AIzaSyDIOYrmUITuXHF3nKA_u9h6EnCvqee1w2w'
 
 // os índices que firestore.rules abre para todos (mudou lá, muda aqui)
-const INDICES_ABERTOS = new Set(['planos', 'obrasDubladas', 'redublagens', 'pessoasDesativadas', 'legendas', 'tema'])
+const INDICES_ABERTOS = new Set(['planos', 'obrasDubladas', 'redublagens', 'pessoasDesativadas', 'legendas', 'tema', 'estudios'])
 const INDICES_EM_PARTES = /^(creditosFicha|dubladoresBusca)(-[0-9]{1,2})?$/
 
 export const indicePublico = (id) => INDICES_ABERTOS.has(String(id)) || INDICES_EM_PARTES.test(String(id))

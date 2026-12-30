@@ -225,3 +225,9 @@ test('etapa 2, app: converte no navegador; sem o carimbo da borda (index.html), 
   assert.equal(await lerDocumentoPelaBorda('pessoas', '1', { buscar: async () => new Response('<!doctype html>', { headers: { 'content-type': 'text/html' } }) }), null)
   _reiniciarBorda()
 })
+
+test('a lista de estúdios (indices/estudios) é aberta e vai pela borda (30/12/2026)', async () => {
+  const { indicePublico, indiceDoCaminho } = await import('@/utils/dadosPublicos')
+  assert.equal(indicePublico('estudios'), true)
+  assert.equal(indiceDoCaminho('/dados/indices/estudios'), 'estudios')
+})
