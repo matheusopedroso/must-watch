@@ -98,7 +98,25 @@ O usuário escolheu o caminho A.
   - "Ver todos" leva à `/dubladores` ordenada por número de obras.
 - **Meta:** título "Dublagem brasileira: dubladores, estúdios e lançamentos dublados | Must Watch",
   descrição própria; entra no mapa do site.
-- **Menu:** "Dublagem" entra no menu principal (decisão minha, ver abaixo).
+- **Cabeçalho (pedido do usuário, 02/01):** exatamente o do app (`components/app/TopoApp.vue`: logo, abas no
+  vidro do meio, avisos e perfil à direita; no celular, o logo no canto e a barra de vidro embaixo), só com
+  os itens da dublagem: **Descobrir** (`/dublagem`) · **Dubladores** · **Obras** (`/dublagem/obras`) ·
+  **Estúdios**. Visitante: à direita o mesmo "Pedir convite / Entrar" do `TopoVisitante`.
+- **Menu do app:** "Dublagem" entra no menu principal (decisão minha, ver abaixo).
+- **Desenho aprovado:** canvas "Must Watch — porta da dublagem"
+  (https://claude.ai/artifact/9KaAiMGH47c3Wky3fo1xzz), computador e celular.
+
+## A página Obras (`/dublagem/obras`)
+
+Pedido do usuário (02/01): o item "Obras" do menu ganha uma página própria com as obras dubladas.
+- **Fonte:** a lista estática dos ~5 mil títulos mais populares no Brasil (`/dados/titulos-populares.json`,
+  montada na publicação, com os nomes; `utils/popularidade.js`) cruzada com as obras com voz
+  (`obrasDubladas` + `ultimasDublagens`). Zero leitura a mais do banco.
+- **Ordem:** da mais popular para a menos. Filtro Todos / Filmes / Séries. Busca pelo nome, no aparelho
+  (nome e título original da lista).
+- **Cartões:** pôster pelo TMDB (cache diário), de 24 em 24 ("Carregar mais", o automático do app).
+- **Limite conhecido:** uma obra dublada fora dos ~5 mil populares não aparece aqui (aparece nas outras
+  páginas). A página diz quantas são: "Mostrando as N obras dubladas mais populares".
 
 ## O índice novo `indices/ultimasDublagens`
 
